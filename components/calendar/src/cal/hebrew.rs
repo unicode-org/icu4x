@@ -30,7 +30,7 @@ use core::cmp::Ordering;
 ///
 /// [changed over time]: https://hakirah.org/vol20AjdlerAppendices.pdf
 ///
-/// This corresponds to the `"hebrew"` [CLDR calendar](https://unicode.org/reports/tr35/#UnicodeCalendarIdentifier).
+/// This corresponds to the `hebrew` [CLDR calendar](https://unicode.org/reports/tr35/#UnicodeCalendarIdentifier).
 ///
 /// # Era codes
 ///
@@ -507,7 +507,7 @@ mod tests {
     const LEAP_YEARS_IN_TESTS: [i32; 1] = [5782];
     // If any of the years here are leap years, add them to
     // [`LEAP_YEARS_IN_TESTS`] (we have this manually so we don't
-    // end up exercising potentially buggy codepaths to test this)
+    // end up exercising potentially buggy code paths to test this)
     #[expect(clippy::type_complexity)]
     const ISO_HEBREW_DATE_PAIRS: [((i32, u8, u8), (i32, Month, u8)); 48] = [
         ((2021, 1, 10), (5781, TEVET, 26)),

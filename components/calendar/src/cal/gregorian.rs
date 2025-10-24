@@ -78,7 +78,7 @@ impl GregorianYears for CeBce {
 ///
 /// This implementation extends proleptically for dates before the calendar's creation.
 ///
-/// This corresponds to the `"gregory"` [CLDR calendar](https://unicode.org/reports/tr35/#UnicodeCalendarIdentifier).
+/// This corresponds to the `gregory` [CLDR calendar](https://unicode.org/reports/tr35/#UnicodeCalendarIdentifier).
 ///
 /// # Era codes
 ///
@@ -91,7 +91,7 @@ impl GregorianYears for CeBce {
 /// July (`M07`, 31 days), August (`M08`, 31 days), September (`M09`, 30 days),
 /// October (`M10`, 31 days), November (`M11`, 30 days), December (`M12`, 31 days).
 ///
-/// In leap years (years divisible by 4 but not 100 except when divisble by 400), February gains a 29th day.
+/// In leap years (years divisible by 4 but not 100 except when divisible by 400), February gains a 29th day.
 ///
 /// Standard years thus have 365 days, and leap years 366.
 ///
@@ -106,7 +106,7 @@ impl GregorianYears for CeBce {
 /// This type implements the [*proleptic* Gregorian calendar](
 /// https://en.wikipedia.org/wiki/Gregorian_calendar#Proleptic_Gregorian_calendar),
 /// with dates before 1582 CE using the rules projected backwards. Care needs to be taken
-/// when intepreting historical dates before or during the transition from the Julian to
+/// when interpreting historical dates before or during the transition from the Julian to
 /// the Gregorian calendar. [Some regions](https://en.wikipedia.org/wiki/Adoption_of_the_Gregorian_calendar)
 /// continued using the Julian calendar as late as the 20th century. Sources often
 /// mark dates as "New Style" (Gregorian) or "Old Style" (Julian) if there is ambiguity.
@@ -116,7 +116,7 @@ impl GregorianYears for CeBce {
 /// been used with the [Anno Domini](https://en.wikipedia.org/wiki/Anno_Domini)/[Common era](
 /// https://en.wikipedia.org/wiki/Common_Era) since its inception. However, some countries
 /// that have adopted the Gregorian calendar more recently are still using their traditional
-/// year-reckoning schemes. This crate implements some of these as different types, i.e the Thai
+/// year-reckoning schemes. This crate implements some of these as different types, i.e. the Thai
 /// [`Buddhist`](super::Buddhist) calendar, the [`Japanese`](super::Japanese) calendar, and the
 /// Chinese Republican Calendar ([`Roc`](super::Roc)).
 #[derive(Copy, Clone, Debug, Default)]

@@ -17,7 +17,7 @@ use crate::Date;
 
 /// A calendar implementation
 ///
-/// Only implementors of [`Calendar`] should care about these methods, in general users of
+/// Only implementers of [`Calendar`] should care about these methods, in general users of
 /// these calendars should use the methods on [`Date`](crate::Date) instead.
 ///
 /// Individual [`Calendar`] implementations may have inherent utility methods
@@ -25,7 +25,7 @@ use crate::Date;
 ///
 /// <div class="stab unstable">
 /// 🚫 This trait is sealed; it should not be implemented by user code. If an API requests an item that implements this
-/// trait, please consider using a type from the implementors listed below.
+/// trait, please consider using a type from the implementers listed below.
 ///
 /// It is still possible to implement this trait in userland (since `UnstableSealed` is public),
 /// do not do so unless you are prepared for things to occasionally break.
@@ -48,7 +48,7 @@ pub trait Calendar: crate::cal::scaffold::UnstableSealed {
     ///
     /// The year is the [extended year](crate::Date::extended_year) if no era is provided
     ///
-    /// This is used by the deprecated [`Date::try_new_from_codes()`]. Implementors
+    /// This is used by the deprecated [`Date::try_new_from_codes()`]. Implementers
     /// should rely on the default impl which adapts this to using [`Self::new_date()`].
     #[expect(clippy::wrong_self_convention)]
     #[deprecated(since = "2.2.0", note = "use `new_date`")]

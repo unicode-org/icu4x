@@ -85,7 +85,7 @@ impl WeekInformation {
             })
     }
 
-    /// Weekdays that are part of the 'weekend', for calendar purposes.
+    /// Weekdays that are part of the "weekend", for calendar purposes.
     /// Days may not be contiguous, and order is based off the first weekday.
     #[inline]
     pub fn weekend(self) -> WeekdaySetIterator {
@@ -114,10 +114,10 @@ impl WeekCalculator {
     /// Computes & returns the week of given month/year according to `calendar`.
     ///
     /// # Arguments
-    ///  - calendar: Calendar information used to compute the week number.
+    ///  - `calendar`: Calendar information used to compute the week number.
     ///  - `num_days_in_previous_unit`: The number of days in the preceding month/year.
     ///  - `num_days_in_unit`: The number of days in the month/year.
-    ///  - day: 1-based day of month/year.
+    ///  - `day`: 1-based day of month/year.
     ///  - `week_day`: The weekday of `day`..
     ///
     /// # Error
@@ -173,7 +173,7 @@ fn add_to_weekday(weekday: Weekday, num_days: i32) -> Weekday {
 enum RelativeWeek {
     /// A week that is assigned to the last week of the previous year/month. e.g. 2021-01-01 is week 54 of 2020 per the ISO calendar.
     LastWeekOfPreviousUnit,
-    /// A week that's assigned to the current year/month. The offset is 1-based. e.g. 2021-01-11 is week 2 of 2021 per the ISO calendar so would be WeekOfCurrentUnit(2).
+    /// A week that's assigned to the current year/month. The offset is 1-based. e.g. 2021-01-11 is week 2 of 2021 per the ISO calendar so would be `WeekOfCurrentUnit(2)`.
     WeekOfCurrentUnit(u8),
     /// A week that is assigned to the first week of the next year/month. e.g. 2019-12-31 is week 1 of 2020 per the ISO calendar.
     FirstWeekOfNextUnit,
@@ -182,7 +182,7 @@ enum RelativeWeek {
 /// Information about a year or month.
 #[derive(Clone, Copy)]
 struct UnitInfo {
-    /// The weekday of this year/month's first day.
+    /// The weekday of this year or month's first day.
     first_day: Weekday,
     /// The number of days in this year/month.
     duration_days: u16,

@@ -23,7 +23,7 @@ use tinystr::tinystr;
 /// This implementation extends proleptically for dates before the calendar's creation.
 ///
 /// While no country uses the Julian calendar as its civil calendar today, it is still
-/// used by eastern Christian churches to determine lithurgical dates like Christmas and
+/// used by eastern Christian churches to determine liturgical dates like Christmas and
 /// Easter.
 ///
 /// # Era codes

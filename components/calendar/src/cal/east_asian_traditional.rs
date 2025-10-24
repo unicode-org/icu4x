@@ -105,10 +105,10 @@ fn ecma_reference_year_common(
 /// The type parameter specifies a particular set of calculation rules and local
 /// time information, which differs by country and over time.
 /// It must implement the currently-unstable `Rules` trait, at the moment this crate exports two stable
-/// implementors of `Rules`: [`China`] and [`Korea`]. Please comment on [this issue](https://github.com/unicode-org/icu4x/issues/6962)
+/// implementers of `Rules`: [`China`] and [`Korea`]. Please comment on [this issue](https://github.com/unicode-org/icu4x/issues/6962)
 /// if you would like to see this trait stabilized.
 ///
-/// This corresponds to the `"chinese"` and `"dangi"` [CLDR calendars](https://unicode.org/reports/tr35/#UnicodeCalendarIdentifier)
+/// This corresponds to the `chinese` and `dangi` [CLDR calendars](https://unicode.org/reports/tr35/#UnicodeCalendarIdentifier)
 /// respectively, when used with the [`China`] and [`Korea`] [`Rules`] types.
 ///
 /// # Year and Era codes
@@ -161,7 +161,7 @@ pub struct EastAsianTraditional<R>(pub R);
 ///
 /// <div class="stab unstable">
 /// 🚫 This trait is sealed; it should not be implemented by user code. If an API requests an item that implements this
-/// trait, please consider using a type from the implementors listed below.
+/// trait, please consider using a type from the implementers listed below.
 ///
 /// It is still possible to implement this trait in userland (since `UnstableSealed` is public),
 /// do not do so unless you are prepared for things to occasionally break.

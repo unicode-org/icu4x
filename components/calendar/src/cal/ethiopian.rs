@@ -21,7 +21,7 @@ const AMETE_MIHRET_OFFSET: i32 = -276;
 /// The Coptic year of the Amete Alem epoch
 const AMETE_ALEM_OFFSET: i32 = -5776;
 
-/// Which era style the ethiopian calendar uses
+/// Which era style the Ethiopian calendar uses
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, PartialOrd, Ord)]
 #[non_exhaustive]
 pub enum EthiopianEraStyle {
@@ -53,8 +53,8 @@ impl EthiopianEraStyle {
 ///
 /// This implementation extends proleptically for dates before the calendar's creation.
 ///
-/// This corresponds to the `"ethiopic"` and `"ethioaa"` [CLDR calendars](https://unicode.org/reports/tr35/#UnicodeCalendarIdentifier),
-/// with `"ethiopic"` being for [`EthiopianEraStyle::AmeteMihret`]
+/// This corresponds to the `ethiopic` and `ethioaa` [CLDR calendars](https://unicode.org/reports/tr35/#UnicodeCalendarIdentifier),
+/// with `ethiopic` being for [`EthiopianEraStyle::AmeteMihret`]
 ///
 /// # Era codes
 ///
@@ -67,7 +67,7 @@ impl EthiopianEraStyle {
 ///
 /// The 13 months are called Mäskäräm (`M01`, 30 days), Ṭəqəmt (`M02`, 30 days),
 /// Ḫədar (`M03`, 30 days), Taḫśaś (`M04`, 30 days), Ṭərr (`M05`, 30 days), Yäkatit (`M06`, 30 days),
-/// Mägabit (`M07`, 30 days), Miyazya (`M08`, 30 days), Gənbo (`M09`, 30 days),
+/// Mägabit (`M07`, 30 days), Miyazya (`M08`, 30 days), Gənbot (`M09`, 30 days),
 /// Säne (`M10`, 30 days), Ḥamle (`M11`, 30 days), Nähase (`M12`, 30 days), Ṗagʷəmen (`M13`, 5 days).
 ///
 /// In leap years (years divisible by 4), Ṗagʷəmen gains a 6th day.

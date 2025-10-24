@@ -16,13 +16,13 @@ use tinystr::tinystr;
 /// The [Coptic Calendar](https://en.wikipedia.org/wiki/Coptic_calendar)
 ///
 /// The Coptic calendar, also called the Alexandrian Calendar, is a solar calendar that
-/// is influenced by both the ancient Egpytian calendar and the [`Julian`](crate::cal::Julian)
+/// is influenced by both the ancient Egyptian calendar and the [`Julian`](crate::cal::Julian)
 /// calendar. It was introduced in Egypt under Roman rule in the first century BCE, and
 /// replaced for civil use in 1875, however continues to be used liturgically.
 ///
 /// This implementation extends proleptically for dates before the calendar's creation.
 ///
-/// This corresponds to the `"coptic"` [CLDR calendar](https://unicode.org/reports/tr35/#UnicodeCalendarIdentifier).
+/// This corresponds to the `coptic` [CLDR calendar](https://unicode.org/reports/tr35/#UnicodeCalendarIdentifier).
 ///
 /// # Era codes
 ///

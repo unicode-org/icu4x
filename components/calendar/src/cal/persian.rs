@@ -22,7 +22,7 @@ use calendrical_calculations::rata_die::RataDie;
 /// This implementation extends proleptically for dates before the calendar's creation
 /// in 458 AP (1079 CE).
 ///
-/// This corresponds to the `"persian"` [CLDR calendar](https://unicode.org/reports/tr35/#UnicodeCalendarIdentifier).
+/// This corresponds to the `persian` [CLDR calendar](https://unicode.org/reports/tr35/#UnicodeCalendarIdentifier).
 ///
 /// # Era codes
 ///

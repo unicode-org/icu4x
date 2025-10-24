@@ -61,7 +61,7 @@ impl<C: AsCalendar> AsCalendar for Arc<C> {
 ///
 /// Unfortunately,
 /// [`AsCalendar`] cannot be implemented on `&'a T` directly because
-/// `&'a T` is `#[fundamental]` and the impl would clash with the one above with
+/// `&'a T` is `#[fundamental]` and the implementation would clash with the one above with
 /// `AsCalendar` for `C: Calendar`.
 ///
 /// Use `Date<Ref<'a, C>>` where you would use `Date<&'a C>`
@@ -120,7 +120,7 @@ impl<C> Deref for Ref<'_, C> {
 /// This range is currently dates with an ISO year between `-999_999..=999_999`, but
 /// we reserve the right to change these bounds in the future.
 ///
-/// Since `icu_calendar` is intended to be usable by implementors of the ECMA Temporal specification,
+/// Since `icu_calendar` is intended to be usable by implementers of the ECMA Temporal specification,
 /// this range will never be smaller than Temporal's validity range, which roughly maps to ISO years
 /// -271,821 to 275,760 (precisely speaking, it is ± 100,000,000 days from January 1, 1970).
 ///
@@ -504,7 +504,7 @@ impl<A: AsCalendar> Date<A> {
 
     /// Get a reference to the contained calendar wrapper
     ///
-    /// (Useful in case the user wishes to e.g. clone an Rc)
+    /// (Useful in case the user wishes to e.g. clone an [`Rc`])
     #[inline]
     pub fn calendar_wrapper(&self) -> &A {
         &self.calendar

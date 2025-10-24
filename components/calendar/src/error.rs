@@ -545,7 +545,7 @@ impl core::error::Error for DateAddError {}
 ///
 /// // To compare the dates, convert them to the same calendar.
 /// // Note that the result may differ based on the calendar used,
-/// // e.g if comparing in months and days.
+/// // e.g. if comparing in months and days.
 ///
 /// let mut options = DateDifferenceOptions::default();
 /// options.largest_unit = Some(DateDurationUnit::Months);
@@ -803,7 +803,7 @@ mod inner {
         ///
         /// Note: This currently encodes Chinese/Dangi-specific specced
         /// semantics. Before graduation, we should consider having this be
-        /// something like UseIfConstrain(y, m, d).
+        /// something like `UseIfConstrain(y, m, d)`.
         UseRegularIfConstrain,
     }
 }

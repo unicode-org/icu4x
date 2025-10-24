@@ -190,7 +190,7 @@ impl PackWithMD for i32 {
 
 /// Trait for converting from era codes, month codes, and other fields to year/month/day ordinals.
 pub(crate) trait DateFieldsResolver: Calendar {
-    /// This stores the year as either an i32, or a type containing more
+    /// This stores the year as either an `i32`, or a type containing more
     /// useful computational information.
     type YearInfo: Copy + Debug + Hash + Ord + Sub<Output = i32> + PackWithMD;
 
@@ -213,7 +213,7 @@ pub(crate) trait DateFieldsResolver: Calendar {
     /// Some calendars with complex calculations use this precondition to
     /// ensure that the year is in a range where their arithmetic code is well-behaved.
     ///
-    /// Calendar implementors who need this are encouraged to debug assert that the invariant
+    /// Calendar implementers who need this are encouraged to debug assert that the invariant
     /// is upheld.
     ///
     /// This should primarily be used in constructors that range-check with
@@ -238,7 +238,7 @@ pub(crate) trait DateFieldsResolver: Calendar {
 
     /// The number of months for the given year.
     ///
-    /// The default impl is for non-lunisolar calendars with 12 months!
+    /// The default implementation is for non-lunisolar calendars with 12 months!
     #[inline]
     fn months_in_provided_year(_year: Self::YearInfo) -> u8 {
         12
@@ -253,7 +253,7 @@ pub(crate) trait DateFieldsResolver: Calendar {
     /// The default impl is for non-lunisolar calendars with 12 months!
     ///
     /// `until()` will debug assert if this ever returns a value greater than the
-    /// month diff betweeen two dates.
+    /// month diff between two dates.
     #[inline]
     fn min_months_from(_start: Self::YearInfo, years: i32) -> i32 {
         12 * years
@@ -283,7 +283,7 @@ pub(crate) trait DateFieldsResolver: Calendar {
     ///
     /// The caller must ensure that the ordinal is in range.
     ///
-    /// The default impl is for non-lunisolar calendars!
+    /// The default implementation is for non-lunisolar calendars!
     #[inline]
     fn month_from_ordinal(&self, _year: Self::YearInfo, ordinal_month: u8) -> Month {
         Month::new_unchecked(ordinal_month, false)
@@ -593,7 +593,6 @@ impl<C: DateFieldsResolver> ArithmeticDate<C> {
         // date is in the valid year range, and therefore in the valid RD range
         Ok(ArithmeticDate::new_unchecked(year_info, month, day))
     }
-
     /// Implements the Temporal abstract operation `BalanceNonISODate`.
     ///
     /// This takes a year, month, and day, where the month and day might be out of range, then

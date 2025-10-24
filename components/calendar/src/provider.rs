@@ -678,8 +678,8 @@ fn japanese_eras_bake() {
     );
 }
 
-/// An ICU4X mapping to a subset of CLDR weekData.
-/// See CLDR-JSON's weekData.json for more context.
+/// An ICU4X mapping to a subset of CLDR `weekData`.
+/// See CLDR-JSON's `weekData.json` for more context.
 ///
 /// <div class="stab unstable">
 /// 🚧 This code is considered unstable; it may change at any time, in breaking or non-breaking ways,
@@ -694,7 +694,7 @@ fn japanese_eras_bake() {
 pub struct WeekData {
     /// The first day of a week.
     pub first_weekday: Weekday,
-    /// Bitset representing weekdays that are part of the 'weekend', for calendar purposes.
+    /// Bitset representing weekdays that are part of the "weekend", for calendar purposes.
     /// The number of days can be different between locales, and may not be contiguous.
     pub weekend: WeekdaySet,
 }

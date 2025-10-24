@@ -23,7 +23,7 @@ use tinystr::tinystr;
 /// This implementation extends proleptically for dates before the calendar's creation
 /// in 2484 BE (1941 CE).
 ///
-/// This corresponds to the `"buddhist"` [CLDR calendar](https://unicode.org/reports/tr35/#UnicodeCalendarIdentifier).
+/// This corresponds to the `buddhist` [CLDR calendar](https://unicode.org/reports/tr35/#UnicodeCalendarIdentifier).
 ///
 /// # Era codes
 ///

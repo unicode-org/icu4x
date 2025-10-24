@@ -21,7 +21,7 @@ use icu_provider::prelude::*;
 /// This implementation extends proleptically for dates before the calendar's creation
 /// in 6 Meiji (1873 CE). Gregorian eras are used before that.
 ///
-/// This corresponds to the `"japanese"` [CLDR calendar](https://unicode.org/reports/tr35/#UnicodeCalendarIdentifier).
+/// This corresponds to the `japanese` [CLDR calendar](https://unicode.org/reports/tr35/#UnicodeCalendarIdentifier).
 ///
 /// [Japanese calendar]: https://en.wikipedia.org/wiki/Japanese_calendar
 ///
@@ -138,7 +138,7 @@ impl Date<Japanese> {
     /// eras (e.g. dates past April 30 Heisei 31 must be in Reiwa; "Jun 5 Heisei 31" and "Jan 1 Heisei 32"
     /// will not be adjusted to being in Reiwa 1 and 2 respectively)
     ///
-    /// However, dates may always be specified in "bce" or "ce" and they will be adjusted as necessary.
+    /// However, dates may always be specified in BCE or CE and they will be adjusted as necessary.
     ///
     /// This function accepts years in the range `-9999..=9999`, where the Gregorian year
     /// is also in the range `-9999..=9999`.

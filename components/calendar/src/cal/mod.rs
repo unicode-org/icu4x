@@ -50,7 +50,7 @@ pub mod hijri {
 
     #[doc(hidden)]
     /// These are unstable traits but we expose them on stable to
-    /// icu_datetime.
+    /// `icu::datetime`.
     pub mod unstable_internal {
         pub use super::super::hijri_internal::Rules;
     }

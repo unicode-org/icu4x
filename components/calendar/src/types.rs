@@ -328,7 +328,7 @@ impl YearInfo {
         }
     }
 
-    /// Get the cyclic year informat, if available
+    /// Get the cyclic year information, if available
     #[inline]
     pub fn cyclic(self) -> Option<CyclicYear> {
         match self {
@@ -370,7 +370,7 @@ pub struct EraYear {
     /// The only guarantee we make is that these values are stable. These do *not*
     /// match the indices produced by ICU4C or CLDR.
     ///
-    /// These are used by ICU4X datetime formatting for efficiently storing data.
+    /// These are used by `icu::datetime` for efficiently storing data.
     pub era_index: Option<u8>,
     /// The ambiguity of the era/year combination
     pub ambiguity: YearAmbiguity,
@@ -789,9 +789,9 @@ impl MonthInfo {
         self.to_input().is_leap()
     }
 
-    /// Gets the month number. A month number N is not necessarily the Nth month in the year
-    /// if there are leap months in the year, rather it is associated with the Nth month of a "regular"
-    /// year. There may be multiple month Ns in a year
+    /// Gets the month number. A month number _n_ is not necessarily the Nth month in the year
+    /// if there are leap months in the year, rather it is associated with the _n_<sup>th</sup> month of a "regular"
+    /// year. There may be multiple months _n_ in a year
     #[inline]
     #[deprecated(since = "2.2.0", note = "use `number`")]
     pub fn month_number(self) -> u8 {

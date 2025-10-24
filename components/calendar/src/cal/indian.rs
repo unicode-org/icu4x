@@ -21,7 +21,7 @@ use tinystr::tinystr;
 /// This implementation extends proleptically for dates before the calendar's creation
 /// in 1879 Śaka (1957 CE).
 ///
-/// This corresponds to the `"indian"` [CLDR calendar](https://unicode.org/reports/tr35/#UnicodeCalendarIdentifier).
+/// This corresponds to the `indian` [CLDR calendar](https://unicode.org/reports/tr35/#UnicodeCalendarIdentifier).
 ///
 /// # Era codes
 ///

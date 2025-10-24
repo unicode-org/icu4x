@@ -29,15 +29,15 @@ mod ummalqura_data;
 /// The [Hijri Calendar](https://en.wikipedia.org/wiki/Islamic_calendar)
 ///
 /// There are many variants of this calendar, using different lunar observations or calculations
-/// (see [`Rules`]). Currently, [`Rules`] is an unstable trait, but some of its implementors
+/// (see [`Rules`]). Currently, [`Rules`] is an unstable trait, but some of its implementers
 /// are stable, and can be constructed via the various `Hijri::new_*` constructors. Please comment
 /// on [this issue](https://github.com/unicode-org/icu4x/issues/6962)
 /// if you would like to see this the ability to implement custom [`Rules`] stabilized.
 ///
 /// This implementation supports only variants where months are either 29 or 30 days.
 ///
-/// This corresponds to various `"islamic-*"` [CLDR calendars](https://unicode.org/reports/tr35/#UnicodeCalendarIdentifier),
-/// see the individual implementors of [`Rules`] ([`TabularAlgorithm`], [`UmmAlQura`], [`AstronomicalSimulation`]) for more information.
+/// This corresponds to various `islamic-*` [CLDR calendars](https://unicode.org/reports/tr35/#UnicodeCalendarIdentifier),
+/// see the individual implementers of [`Rules`] ([`TabularAlgorithm`], [`UmmAlQura`], [`AstronomicalSimulation`]) for more information.
 ///
 /// # Era codes
 ///
@@ -101,7 +101,7 @@ pub struct Hijri<S>(pub S);
 ///
 /// <div class="stab unstable">
 /// 🚫 This trait is sealed; it should not be implemented by user code. If an API requests an item that implements this
-/// trait, please consider using a type from the implementors listed below.
+/// trait, please consider using a type from the implementers listed below.
 ///
 /// It is still possible to implement this trait in userland (since `UnstableSealed` is public),
 /// do not do so unless you are prepared for things to occasionally break.
@@ -238,7 +238,7 @@ impl Rules for AstronomicalSimulation {
 /// - We decide to use a different algorithm outside the KACST range
 /// - We decide to expand or reduce the range where we are correctly handling past dates.
 ///
-/// This corresponds to the `"islamic-umalqura"` [CLDR calendar](https://unicode.org/reports/tr35/#UnicodeCalendarIdentifier).
+/// This corresponds to the `islamic-umalqura` [CLDR calendar](https://unicode.org/reports/tr35/#UnicodeCalendarIdentifier).
 #[derive(Copy, Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct UmmAlQura;
@@ -322,7 +322,7 @@ impl Rules for UmmAlQura {
 /// not implement the parameters you need, please file an issue.
 ///
 /// When constructed with [`TabularAlgorithmLeapYears::TypeII`], and either [`TabularAlgorithmEpoch::Friday`] or [`TabularAlgorithmEpoch::Thursday`],
-/// this corresponds to the `"islamic-civil"` and `"islamic-tbla"` [CLDR calendars](https://unicode.org/reports/tr35/#UnicodeCalendarIdentifier) respectively.
+/// this corresponds to the `islamic-civil` and `islamic-tbla` [CLDR calendars](https://unicode.org/reports/tr35/#UnicodeCalendarIdentifier) respectively.
 #[derive(Copy, Clone, Debug, Hash, Eq, PartialEq, PartialOrd, Ord)]
 pub struct TabularAlgorithm {
     pub(crate) leap_years: TabularAlgorithmLeapYears,
