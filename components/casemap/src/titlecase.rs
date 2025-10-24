@@ -43,9 +43,9 @@ use writeable::Writeable;
 #[non_exhaustive]
 #[derive(Copy, Clone, Default, PartialEq, Eq, Hash, Debug)]
 pub enum TrailingCase {
-    /// Preserve the casing of the rest of the string (`spoNgEBoB` -> `SpoNgEBoB`)
+    /// Preserve the casing of the rest of the string (`spoNgEBoB` → `SpoNgEBoB`)
     Unchanged,
-    /// Lowercase the rest of the string (`spoNgEBoB` -> `Spongebob`)
+    /// Lowercase the rest of the string (`spoNgEBoB` → `Spongebob`)
     #[default]
     Lower,
 }
@@ -123,10 +123,10 @@ pub enum TrailingCase {
 #[derive(Copy, Clone, Default, PartialEq, Eq, Hash, Debug)]
 pub enum LeadingAdjustment {
     /// Start titlecasing immediately, even if the character is not one that is relevant for casing
-    /// ("'twixt" -> "'twixt", "twixt" -> "Twixt")
+    /// ("'twixt" → "'twixt", "twixt" → "Twixt")
     None,
     /// Adjust the string to the first relevant character before beginning to apply casing
-    /// ("'twixt" -> "'Twixt"). "Relevant" character is picked by best available algorithm,
+    /// ("'twixt" → "'Twixt"). "Relevant" character is picked by best available algorithm,
     /// by default will adjust to first letter, number, symbol, or private use character,
     /// but if no data is available (e.g. this API is being called via [`CaseMapperBorrowed::titlecase_segment_with_only_case_data()`]),
     /// then may be equivalent to "adjust to cased".
@@ -135,7 +135,7 @@ pub enum LeadingAdjustment {
     #[default]
     Auto,
     /// Adjust the string to the first cased character before beginning to apply casing
-    /// ("'twixt" -> "'Twixt")
+    /// ("'twixt" → "'Twixt")
     ToCased,
 }
 

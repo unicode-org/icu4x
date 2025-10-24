@@ -552,7 +552,7 @@ impl<'a> CaseMapperBorrowed<'a> {
     /// each character of a string.  Note that the resulting
     /// equivalence relation is different from that obtained
     /// by [`CaseMapperBorrowed::fold`]:
-    /// The strings "Straße" and "STRASSE" are distinct
+    /// The strings `Straße` and `STRASSE` are distinct
     /// under simple case folding, but are equivalent under
     /// default (full) case folding.
     ///
@@ -712,7 +712,7 @@ mod tests {
     use icu_locale_core::langid;
 
     #[test]
-    /// Tests for SpecialCasing.txt. Some of the special cases are data-driven, some are code-driven
+    /// Tests for `SpecialCasing.txt`. Some of the special cases are data-driven, some are code-driven
     fn test_special_cases() {
         let cm = CaseMapper::new();
         let root = langid!("und");

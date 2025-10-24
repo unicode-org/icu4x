@@ -4,12 +4,12 @@
 
 //! This module contains internal data handling tools for the special-cased Greek uppercasing
 //! code. The Greek uppercasing algorithm is code-driven, not user-data-driven, however the code
-//! relies on a CodePointTrie generated based on some Unicode rules.
+//! relies on a `CodePointTrie` generated based on some Unicode rules.
 //!
 //! We try to keep most of the Greek-specific logic in here, though the actual logic to remove
-//! accents is in full_helper() as it must integrate with the control flow.
+//! accents is in `full_helper()` as it must integrate with the control flow.
 //!
-//! This is public and doc(hidden) so that it can be accessed from the gen_greek_to_me test file,
+//! This is public and `doc(hidden)` so that it can be accessed from the `gen_greek_to_me` test file,
 //! and should not be used otherwise.
 
 #[rustfmt::skip]
@@ -44,7 +44,7 @@ pub(crate) fn get_data(ch: char) -> Option<GreekPrecomposedLetterData> {
 /// If the whole thing is a zero then it is assumed to be an empty entry.
 ///
 /// In the vowel case, the next three bits are the next three elements of [`GreekDiacritics`],
-/// in order (accented, dialytika, ypogegrammeni), and the four bits after that identify
+/// in order (`accented`, `dialytika`, `ypogegrammeni`), and the four bits after that identify
 /// a [`GreekVowel`] value.
 ///
 /// In the consonant case, the remaining seven bits identify a consonant value.
@@ -107,7 +107,7 @@ pub enum GreekPrecomposedLetterData {
     Vowel(GreekVowel, GreekDiacritics),
     /// A consonant or vowel that does not take diacritics
     ///
-    /// The boolean is true when the consonant is a rho, which is handled specially since
+    /// The `bool` is true when the consonant is a rho, which is handled specially since
     /// it can take breathing marks (but is *not* a vowel)
     Consonant(bool),
 }
@@ -242,7 +242,7 @@ macro_rules! diacritics {
 ///
 /// - `ACCENTS`
 /// - `BREATHING_AND_LENGTH`
-/// - `DIALYTIKA`, `DIALYTIKA_TONOS`, and `DIALITYKA_ALL`
+/// - `DIALYTIKA`, `DIALYTIKA_TONOS`, and `DIALYTIKA_ALL`
 /// - `YPOGEGRAMMENI`
 ///
 /// This is a macro to make it easy to keep the lists of accents in sync.
@@ -250,7 +250,7 @@ pub use crate::diacritics;
 
 impl GreekDiacritics {
     /// Whilst forwards-iterating from an existing character,
-    /// consume all further greek diacritics and store their existence into this struct.
+    /// consume all further Greek diacritics and store their existence into this struct.
     pub(crate) fn consume_greek_diacritics(&mut self, context_after: impl Iterator<Item = char>) {
         for c in context_after {
             match c {
@@ -304,7 +304,7 @@ pub(crate) fn preceding_greek_vowel_diacritics(
                         combining,
                     });
                 } else {
-                    // Not a greek vowel.
+                    // Not a Greek vowel.
                     return None;
                 }
             }
@@ -313,7 +313,7 @@ pub(crate) fn preceding_greek_vowel_diacritics(
     None
 }
 
-/// Is the character a diacritic expected to be used with greek (except ypogegrammeni).
+/// Is the character a diacritic expected to be used with Greek (except ypogegrammeni).
 pub(crate) fn is_greek_diacritic_except_ypogegrammeni(c: char) -> bool {
     matches!(
         c,

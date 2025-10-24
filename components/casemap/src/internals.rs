@@ -36,7 +36,7 @@ impl FoldOptions {
     }
 }
 
-/// Helper type that wraps a writeable in a prefix string
+/// Helper type that wraps a [`Writeable`] in a prefix string
 pub(crate) struct StringAndWriteable<'a, W> {
     pub string: &'a str,
     pub writeable: W,
@@ -600,7 +600,7 @@ impl<'data> CaseMap<'data> {
         }
     }
     /// `IS_TITLE_CONTEXT` is true iff the mapping is [`MappingKind::Title`], primarily exists
-    /// to avoid perf impacts on other more common modes of operation
+    /// to avoid performance impacts on other more common modes of operation
     ///
     /// `titlecase_tail_casing` is only read in `IS_TITLE_CONTEXT`
     pub(crate) fn full_helper_writeable<'a: 'data, const IS_TITLE_CONTEXT: bool>(
@@ -678,9 +678,9 @@ impl<'data> CaseMap<'data> {
     /// Also adds special case closure mappings.
     /// The character itself is not added.
     /// For example, the mappings
-    /// - for s include long s
-    /// - for sharp s include ss
-    /// - for k include the Kelvin sign
+    /// - for `s` include long s
+    /// - for sharp s include `ss`
+    /// - for `k` include the Kelvin sign
     pub(crate) fn add_case_closure_to<S: ClosureSink>(&self, c: char, set: &mut S) {
         // Hardcode the case closure of i and its relatives and ignore the
         // data file data for these characters.
@@ -1013,7 +1013,7 @@ impl<'a> ContextIterator<'a> {
     }
 }
 
-/// Data on an i, I, í, or Í at the beginning of a string
+/// Data on an `i`, `I`, `í`, or `Í` at the beginning of a string
 #[derive(PartialEq, Eq, Debug, Clone)]
 struct DutchIData<'a> {
     /// The rest of the string after this i
@@ -1163,14 +1163,14 @@ fn write_ascii_run<T: AsciiUnit, W: fmt::Write + ?Sized>(
     Ok(len)
 }
 
-/// This checks for a Dutch-relevant IJ pair at the beginning of a string.
-/// This is an I followed by a J, with any casing, and no accents other than acute.
+/// This checks for a Dutch-relevant `IJ` pair at the beginning of a string.
+/// This is an `I` followed by a `J`, with any casing, and no accents other than acute.
 /// Acute accents must be on both or neither.
 ///
 /// This returns the number of characters (codepoint-wise, not code unit-wise)
-/// in the IJ pair, not including any combining characters on the J.
+/// in the `IJ` pair, not including any combining characters on the `J`.
 ///
-/// In dutch titlecasing mode, the first N characters should be uppercased:
+/// In Dutch titlecasing mode, the first N characters should be uppercased:
 /// `ijabc` should titlecase to `IJabc`.
 fn dutch_ij_pair_at_beginning_count(s: &str, mapping: &CaseMap) -> Option<usize> {
     let i_at_beginning = dutch_i_at_beginning(s)?;
@@ -1231,7 +1231,7 @@ fn test_dutch_i_at_beginning() {
         })
     }
 
-    // Should remove the dutch I (capital or lowercase, possibly accented I)
+    // Should remove the Dutch I (capital or lowercase, possibly accented I)
     // and return the rest of the string
     assert_eq!(dutch_i_at_beginning("iX"), id("X", false, 1));
     assert_eq!(dutch_i_at_beginning("íX"), id("X", true, 1));
@@ -1284,7 +1284,7 @@ fn test_dutch_ij_at_beginning() {
 
 /// ASCII skips `full_helper` in `FullCaseWriteable::write_to`. Check that the output is the
 /// same as sending every character through `full_helper`, for ASCII next to the characters
-/// whose mapping depends on their neighbours or that are such neighbours.
+/// whose mapping depends on their neighbors or that are such neighbors.
 #[test]
 fn test_ascii_matches_full_helper() {
     let data = crate::CaseMapperBorrowed::new().data;

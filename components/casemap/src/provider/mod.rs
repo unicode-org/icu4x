@@ -87,7 +87,7 @@ pub use self::unfold::CaseMapUnfold;
 #[cfg_attr(feature = "datagen", derive(serde::Serialize, databake::Bake))]
 #[cfg_attr(feature = "datagen", databake(path = icu_casemap::provider))]
 #[yoke(prove_covariance_manually)]
-/// CaseMapper provides low-level access to the data necessary to
+/// [`CaseMap`] provides low-level access to the data necessary to
 /// convert characters and strings to upper, lower, or title case.
 pub struct CaseMap<'data> {
     /// Case mapping data

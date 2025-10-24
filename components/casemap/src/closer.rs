@@ -221,9 +221,9 @@ impl CaseMapCloserBorrowed<'_> {
     /// The character itself is not added.
     ///
     /// For example, the mappings
-    /// - for s include long s
-    /// - for sharp s include ss
-    /// - for k include the Kelvin sign
+    /// - for `s` include long s
+    /// - for sharp s include `ss`
+    /// - for `k` include the Kelvin sign
     ///
     /// This function is identical to [`CaseMapperBorrowed::add_case_closure_to()`]; if you don't
     /// need [`Self::add_string_case_closure_to()`] consider using a [`CaseMapper`] to avoid

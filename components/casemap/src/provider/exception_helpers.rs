@@ -43,7 +43,7 @@ pub struct ExceptionBits {
 }
 
 impl ExceptionBits {
-    /// Extract from the upper half of an ICU4C-format u16
+    /// Extract from the upper half of an ICU4C-format `u16`
     pub(crate) fn from_integer(int: u8) -> Self {
         let ule = ExceptionBitsULE(int);
         let no_simple_case_folding = ule.no_simple_case_folding();
@@ -63,7 +63,7 @@ impl ExceptionBits {
         }
     }
 
-    /// Convert to an ICU4C-format upper half of u16
+    /// Convert to an ICU4C-format upper half of `u16`
     pub(crate) fn to_integer(self) -> u8 {
         let mut int = 0;
         let dot_data = (self.dot_type as u8) << ExceptionBitsULE::DOT_SHIFT;
@@ -128,7 +128,7 @@ impl SlotPresence {
 
 /// The bitflags on an exception header.
 ///
-/// Format from icu4c, documented in casepropsbuilder.cpp, shifted 8 bits since ICU4C has this packed
+/// Format from ICU4C, documented in `casepropsbuilder.cpp`, shifted 8 bits since ICU4C has this packed
 /// alongside a [`SlotPresence`]
 ///
 /// ```text

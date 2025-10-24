@@ -431,9 +431,9 @@ impl TrieValue for CaseMapData {
     }
 }
 
-/// Packed casemappingdata type
+/// Packed [`CaseMapData`] type
 ///
-/// Data format, copied from ICU4C casepropsbuilder.cpp:
+/// Data format, copied from ICU4C `casepropsbuilder.cpp`:
 ///
 /// ```text
 /// Trie data word:
@@ -495,9 +495,9 @@ impl CaseMapDataULE {
 ///
 /// Safety checklist for `ULE`:
 ///
-/// 1. The type *must not* include any uninitialized or padding bytes: repr(transparent)
+/// 1. The type *must not* include any uninitialized or padding bytes: `repr(transparent)`
 ///    wrapper around ULE type
-/// 2. The type must have an alignment of 1 byte: repr(transparent) wrapper around ULE type
+/// 2. The type must have an alignment of 1 byte: `repr(transparent)` wrapper around ULE type
 /// 3. The impl of [`ULE::validate_bytes()`] *must* return an error if the given byte slice
 ///    would not represent a valid slice of this type: It does
 /// 4. The impl of [`ULE::validate_bytes()`] *must* return an error if the given byte slice

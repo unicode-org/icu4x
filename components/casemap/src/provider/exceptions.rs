@@ -74,7 +74,7 @@ impl CaseMapExceptions<'_> {
 /// on [`ExceptionULE`].
 ///
 /// The `bits` contain supplementary data, whereas
-/// `slot_presence` marks te presence of various extra data
+/// `slot_presence` marks the presence of various extra data
 /// in the `data` field.
 ///
 /// The `data` field is not validated to contain all of this data,
@@ -103,22 +103,22 @@ impl CaseMapExceptions<'_> {
 pub struct Exception<'a> {
     /// The various bit based exception data associated with this.
     ///
-    /// Format: Just a u8 of bitflags, some flags unused. See [`ExceptionBits`] and its ULE type for more.
+    /// Format: Just a `u8` of bitflags, some flags unused. See [`ExceptionBits`] and its ULE type for more.
     pub bits: ExceptionBits,
     /// Which slots are present in `data`.
     ///
-    /// Format: a u8 of bitflags
+    /// Format: a `u8` of bitflags
     pub slot_presence: SlotPresence,
-    /// Format : `[char slots] [optional closure length] [ closure slot ] [ full mappings data ]`
+    /// Format: `[char slots] [optional closure length] [ closure slot ] [ full mappings data ]`
     ///
-    /// For each set [`SlotPresence`] bit, except for the two stringy slots (Closure/FullMapping),
+    /// For each set [`SlotPresence`] bit, except for the two stringy slots (`Closure`/`FullMapping`),
     /// this will have one entry in the string, packed together.
     ///
     /// Note that the `simple_case` delta is stored as a [`u32`] normalized to a `char`, where [`u32`]s
     /// which are from or beyond the surrogate range `0xD800-0xDFFF` are stored as chars
     /// starting from `0xE000`. The sign is stored in `bits.negative_delta`.
     ///
-    /// If both Closure/FullMapping are present, the next char will be the length of the closure slot,
+    /// If both `Closure`/`FullMapping` are present, the next `char` will be the length of the closure slot,
     /// bisecting the rest of the data.
     /// If only one is present, the rest of the data represents that slot.
     ///
@@ -168,7 +168,7 @@ impl ExceptionULE {
     /// Get the `simple_case` delta (i.e. the `delta` slot), given the character
     /// this data belongs to.
     ///
-    /// Normalizes the delta from char-format to u32 format
+    /// Normalizes the delta from `char`-format to `u32` format
     ///
     /// Does *not* handle the sign of the delta; see `self.bits.negative_delta`
     fn get_simple_case_delta(&self) -> Option<u32> {
@@ -457,7 +457,7 @@ pub struct DecodedException<'a> {
 }
 
 impl DecodedException<'_> {
-    /// Convert to a wire-format encodeable (VarULE-encodeable) [`Exception`]
+    /// Convert to a wire-format encodable (`VarULE`-encodable) [`Exception`]
     pub fn encode(&self) -> Exception<'static> {
         let bits = self.bits;
         let mut slot_presence = SlotPresence(0);
