@@ -109,7 +109,6 @@ use native::Builder;
 /// or links natively to ICU4C as specified by the `ICU4C_LIB_PATH` env var
 ///
 /// ✨ *Enabled with either the `wasm` or the `icu4c` Cargo feature.*
-#[allow(clippy::exhaustive_structs)]
 #[derive(Debug)]
 #[cfg(any(feature = "wasm", feature = "icu4c"))]
 pub struct CodePointTrieBuilder<T: TrieValue> {

@@ -210,7 +210,7 @@ fn date_benches(c: &mut Criterion) {
         |y, m, d, c| Date::try_new_hijri_with_calendar(y, m, d, c).unwrap(),
     );
 
-    #[allow(deprecated)]
+    #[expect(deprecated)]
     bench_calendar(
         &mut group,
         "calendar/islamic/observational",

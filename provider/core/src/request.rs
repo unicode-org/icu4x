@@ -24,7 +24,7 @@ pub use icu_locale_core::DataLocale;
 
 /// The request type passed into all data provider implementations.
 #[derive(Default, Debug, Clone, Copy, PartialEq, Eq)]
-#[allow(clippy::exhaustive_structs)] // this type is stable
+#[expect(clippy::exhaustive_structs, reason = "stable")]
 pub struct DataRequest<'a> {
     /// The data identifier for which to load data.
     ///
@@ -355,7 +355,7 @@ impl DataMarkerAttributes {
         note = "use `data_marker_attributes!` or `Self::try_from_str`"
     )]
     pub const fn from_str_or_panic(s: &str) -> &Self {
-        #[allow(clippy::panic)] // documented
+        #[expect(clippy::panic, reason = "documented")]
         let Ok(r) = Self::try_from_str(s) else {
             panic!("Invalid marker attribute syntax")
         };

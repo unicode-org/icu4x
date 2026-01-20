@@ -581,7 +581,7 @@ impl<A: AsCalendar> ZonedDateTime<A, TimeZoneInfo<models::AtTime>> {
     }
 }
 
-#[allow(deprecated)]
+#[expect(deprecated)]
 impl<A: AsCalendar> ZonedDateTime<A, TimeZoneInfo<models::Full>> {
     /// Create a [`ZonedDateTime`] in any calendar from an RFC 9557 string.
     #[deprecated(since = "2.1.0", note = "use `try_strict_from_str`")]

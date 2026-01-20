@@ -603,7 +603,7 @@ mod tests {
                 Ok(date)
             );
 
-            #[allow(deprecated)] // should still test
+            #[expect(deprecated, reason = "should still test")]
             {
                 assert_eq!(
                     Date::try_new_hebrew(

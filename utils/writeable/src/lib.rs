@@ -118,7 +118,7 @@ pub mod adapters {
     /// and ignores any errors.
     #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
     #[repr(transparent)]
-    #[allow(clippy::exhaustive_structs)] // newtype
+    #[expect(clippy::exhaustive_structs, reason = "newtype")]
     pub struct LossyWrap<T>(pub T);
 
     impl<T: TryWriteable> Writeable for LossyWrap<T> {
