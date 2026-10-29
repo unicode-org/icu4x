@@ -4028,6 +4028,24 @@ let termini = Object.assign({
         ]
     },
 
+    "PartKind.category": {
+        func: (self) => new icu.PartKind(self).category,
+        // For avoiding webpacking minifying issues:
+        funcName: "PartKind.category",
+        expr: (self) => "new icu.PartKind(self).category".replace(/([\( ])self([,\) \n])/, '$1' + self + '$2'),
+        display: displayOptionalEnum,
+        parameters: [
+            
+            {
+                name: "self",
+                type: "PartKind",
+                typeUse: "enumerator",
+                values: ["Unknown", "WriteableError", "ListElement", "ListLiteral", "DecimalDigitsInteger", "DecimalDigitsFraction", "DecimalSymbolsPlusSign", "DecimalSymbolsMinusSign", "DecimalSymbolsGroup", "DecimalSymbolsDecimal", "DatetimeEra", "DatetimeYear", "DatetimeRelatedYear", "DatetimeYearName", "DatetimeMonth", "DatetimeDay", "DatetimeExtendedYear", "DatetimeJulianDay", "DatetimeWeekday", "DatetimeDayPeriod", "DatetimeHour", "DatetimeMinute", "DatetimeSecond", "DatetimeTimeZoneName", "DatetimeRangeStart", "DatetimeRangeEnd", "DatetimeRelativeLiteral", "DurationLiteral", "DurationYear", "DurationMonth", "DurationWeek", "DurationDay", "DurationHour", "DurationMinute", "DurationSecond", "DurationMillisecond", "DurationMicrosecond", "DurationNanosecond"]
+            }
+            
+        ]
+    },
+
     "PluralCategory.getForCldrString": {
         func: (s) => icu.PluralCategory.getForCldrString(s),
         // For avoiding webpacking minifying issues:
