@@ -1605,6 +1605,10 @@ where
             }
         }
         let mut starter = '\u{0}'; // The compiler can't figure out this gets overwritten before use.
+        // It would be fancier to bundle `starter` and `starter_is_lv` into an encapsulating
+        // struct, but that would result in lots of useless assignments to `starter_is_lv`.
+        // Using `debug_assert!(!starter_is_lv);` a lot instead.
+        let mut starter_is_lv = false;
 
         // The point of having this boolean is to have only one call site to
         // `self.decomposition.decomposing_next`, which is hopefully beneficial for
@@ -1614,15 +1618,19 @@ where
             if let Some(unprocessed) = self.unprocessed_starter.take() {
                 debug_assert_eq!(undecomposed_starter, CharacterAndTrieValue::new('\u{0}', 0));
                 debug_assert_eq!(starter, '\u{0}');
+                debug_assert!(!starter_is_lv);
                 starter = unprocessed;
             } else {
                 debug_assert_eq!(self.decomposition.buffer_pos, 0);
                 let next_starter = self.decomposition.decomposing_next(undecomposed_starter);
                 if !attempt_composition {
+                    debug_assert!(!starter_is_lv);
                     starter = next_starter;
-                } else if let Some((composed, _)) =
-                    self.compose_starter(starter, next_starter, false)
+                } else if let Some((composed, is_lv)) =
+                    self.compose_starter(starter, next_starter, starter_is_lv)
                 {
+                    // Normal non-enclosed Hangul is composed here.
+                    starter_is_lv = is_lv;
                     starter = composed;
                 } else {
                     // This is our yield point. We'll pick this up above in the
@@ -1646,7 +1654,10 @@ where
                     self.decomposition.buffer_pos = 0;
                     break;
                 };
+                starter_is_lv = false;
+                // In NFKC, enclosed Hangul is recomposed here.
                 if let Some(composed) = self.compose(starter, character) {
+                    debug_assert!(!starter_is_lv);
                     starter = composed;
                     self.decomposition.buffer_pos += 1;
                     continue;
@@ -1685,6 +1696,7 @@ where
                         // so the linear slice could be reused here.
                         if let Some(composed) = self.compose(starter, character) {
                             self.decomposition.buffer.remove(i);
+                            debug_assert!(!starter_is_lv);
                             starter = composed;
                             continue;
                         }
@@ -1804,6 +1816,9 @@ macro_rules! composing_normalize_to {
                             $composition.decomposition.buffer_pos = 0;
                             break;
                         };
+                        // In NFKC, enclosed Hangul get recomposed here.
+                        // Furthermore, in NFC if input has lv followed by t, lv gets
+                        // decomposed above and recomposed here.
                         if let Some(composed) = $composition.compose(starter, character) {
                             starter = composed;
                             $composition.decomposition.buffer_pos += 1;
@@ -1876,31 +1891,49 @@ macro_rules! composing_normalize_to {
                         // We had non-empty buffer, so can't compose with upcoming.
                         continue 'outer;
                     }
-                    // Now we need to check if composition with an upcoming starter is possible.
-                    if $composition.decomposition.pending.is_some() {
-                        // We know that `pending_starter` decomposes to start with a starter.
-                        // Otherwise, it would have been moved to `composition.decomposition.buffer`
-                        // by `composition.decomposing_next()`. We do this set lookup here in order
-                        // to get an opportunity to go back to the fast track.
-                        // Note that this check has to happen _after_ checking that `pending`
-                        // holds a character, because this flag isn't defined to be meaningful
-                        // when `pending` isn't holding a character.
-                        let pending = $composition.decomposition.pending.as_ref().unwrap();
-                        if !pending.can_combine_backwards()
-                        {
-                            // Won't combine backwards anyway.
-                            $sink.write_char(starter)?;
-                            continue 'outer;
+                    // We can loop back in case we compose a Hangul LV. Looping back
+                    // makes this code much simpler than trying to have a special
+                    // case that advances the underlying iterator in the branch that
+                    // now says `continue;` below.
+                    let mut starter_is_lv = false;
+                    loop {
+                        // Now we need to check if composition with an upcoming starter is possible.
+                        if $composition.decomposition.pending.is_some() {
+                            // We know that `pending_starter` decomposes to start with a starter.
+                            // Otherwise, it would have been moved to `composition.decomposition.buffer`
+                            // by `composition.decomposing_next()`. We do this set lookup here in order
+                            // to get an opportunity to go back to the fast track.
+                            // Note that this check has to happen _after_ checking that `pending`
+                            // holds a character, because this flag isn't defined to be meaningful
+                            // when `pending` isn't holding a character.
+                            let pending = $composition.decomposition.pending.as_ref().unwrap();
+                            if !pending.can_combine_backwards()
+                            {
+                                // Won't combine backwards anyway.
+                                $sink.write_char(starter)?;
+                                continue 'outer;
+                            }
+                            let pending_starter = $composition.decomposition.pending.take().unwrap();
+                            let decomposed = $composition.decomposition.decomposing_next(pending_starter);
+                            // Normal non-enclosed Hangul is composed here. The case where we have LV and T,
+                            // but LV was not composed here previously is possible.
+                            if let Some((composed, is_lv)) = $composition.compose_starter(starter, decomposed, starter_is_lv) {
+                                starter = composed;
+                                if is_lv && $composition.decomposition.buffer.is_empty() {
+                                    starter_is_lv = true;
+                                    // TODO: Put a Hangul fast-path that deals with conjoining jamo and ASCII
+                                    // in a manner specialized for the UTF (i.e. not doing surrogate checks,
+                                    // since surrogates are neither conjoining jamo nor ASCII) here.
+                                    // https://github.com/unicode-org/icu4x/issues/7516
+                                    continue;
+                                }
+                            } else {
+                                $sink.write_char(starter)?;
+                                starter = decomposed;
+                            }
+                            continue 'bufferloop;
                         }
-                        let pending_starter = $composition.decomposition.pending.take().unwrap();
-                        let decomposed = $composition.decomposition.decomposing_next(pending_starter);
-                        if let Some((composed, _)) = $composition.compose_starter(starter, decomposed, false) {
-                            starter = composed;
-                        } else {
-                            $sink.write_char(starter)?;
-                            starter = decomposed;
-                        }
-                        continue 'bufferloop;
+                        break;
                     }
                     // End of input
                     $sink.write_char(starter)?;
