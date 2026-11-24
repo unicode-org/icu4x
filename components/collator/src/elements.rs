@@ -209,7 +209,7 @@ const NO_CE_VALUE: u64 =
     ((NO_CE_PRIMARY as u64) << 32) | ((NO_CE_SECONDARY as u64) << 16) | (NO_CE_TERTIARY as u64); // 0x101000100
 
 // See ICU4C collation.h and https://www.unicode.org/reports/tr10/#Trailing_Weights
-const FFFD_PRIMARY: u32 = 0xFFFD0000; // U+FFFD
+pub(crate) const FFFD_PRIMARY: u32 = 0xFFFD0000; // U+FFFD
 pub(crate) const FFFD_CE_VALUE: u64 = ((FFFD_PRIMARY as u64) << 32) | COMMON_SEC_AND_TER_CE;
 pub(crate) const FFFD_CE: CollationElement = CollationElement(FFFD_CE_VALUE);
 pub(crate) const FFFD_CE32_VALUE: u32 = 0xFFFD0505;
@@ -419,6 +419,53 @@ impl CollationElement32 {
         debug_assert!(self.low_byte() >= SPECIAL_CE32_LOW_BYTE);
         // Safety: Tag has values 0 to 15, which are filtered for with the 0xF mask.
         unsafe { core::mem::transmute::<u8, Tag>(self.low_byte() & 0xF) }
+    }
+
+    /// Returns `false` if the first collation element that this CE32 maps to
+    /// is known to have a non-zero primary weight and `true` otherwise.
+    ///
+    /// Note: The Hangul syllable placeholder used in the identical prefix
+    /// analysis is `FFFD_CE32`, which has a non-zero primary, so it
+    /// correctly yields `false` without special-casing.
+    #[inline(always)]
+    pub(crate) fn may_start_with_primary_ignorable(self, data: &CollationData) -> bool {
+        let mut ce32 = self;
+        loop {
+            let t = ce32.low_byte();
+            if t < SPECIAL_CE32_LOW_BYTE {
+                // Not special
+                return (ce32.0 & 0xFFFF0000) == 0;
+            }
+            return match ce32.tag() {
+                Tag::Expansion => data.get_primary_from_ces(ce32.index()) == 0,
+                // A LongPrimary decoding to zero is possible but counts as GIGO.
+                Tag::LongPrimary => false,
+                Tag::Digit => {
+                    // In the numeric case, digits get a non-zero numeric
+                    // primary, which is checked in the deseriazation.
+                    // Bogus data can map digits to primary-ignorables in
+                    // the non-numeric case, but that's GIGO for practical
+                    // purposes, and we don't guarantee coherent behavior.
+                    false
+                }
+                Tag::LongSecondary => true,
+                // Assume that contractions and prefixes may
+                // result in a primary-ignorable.
+                Tag::Contraction | Tag::Prefix => true,
+                // Offset and Implicit are non-zero by construction even
+                // with bogus data.
+                Tag::Offset | Tag::Implicit => false,
+                Tag::Expansion32 => {
+                    ce32 = data.get_ce32(ce32.index());
+                    continue;
+                }
+                _ => {
+                    // The rest is one of 1) GIGO, 2) already excluded, or 3) not supposed to occur in ICU4X data.
+                    debug_assert!(false);
+                    true
+                }
+            };
+        }
     }
 
     /// Expands to 64 bits if the expansion is to a single 64-bit collation

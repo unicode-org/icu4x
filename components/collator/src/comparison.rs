@@ -209,13 +209,81 @@ fn in_inclusive_range16(i: u16, start: u16, end: u16) -> bool {
 /// ✨ *Enabled with the `latin1` Cargo feature.*
 #[cfg(feature = "latin1")]
 trait Latin1Chars {
-    fn latin1_chars(&self) -> impl DoubleEndedIterator<Item = char>;
+    fn latin1_chars(&self) -> Latin1CharsIter<'_>;
 }
 
 #[cfg(feature = "latin1")]
 impl Latin1Chars for [u8] {
-    fn latin1_chars(&self) -> impl DoubleEndedIterator<Item = char> {
-        self.iter().map(|b| char::from(*b))
+    fn latin1_chars(&self) -> Latin1CharsIter<'_> {
+        Latin1CharsIter(self.iter())
+    }
+}
+
+/// `char` iterator over Latin1 data.
+///
+/// This is a named type instead of `impl Iterator` in order to be able
+/// to implement `RemainingLen` for it.
+///
+/// ✨ *Enabled with the `latin1` Cargo feature.*
+#[cfg(feature = "latin1")]
+#[derive(Debug, Clone)]
+struct Latin1CharsIter<'a>(core::slice::Iter<'a, u8>);
+
+#[cfg(feature = "latin1")]
+impl Iterator for Latin1CharsIter<'_> {
+    type Item = char;
+
+    #[inline(always)]
+    fn next(&mut self) -> Option<char> {
+        self.0.next().map(|b| char::from(*b))
+    }
+
+    #[inline(always)]
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        self.0.size_hint()
+    }
+}
+
+#[cfg(feature = "latin1")]
+impl DoubleEndedIterator for Latin1CharsIter<'_> {
+    #[inline(always)]
+    fn next_back(&mut self) -> Option<char> {
+        self.0.next_back().map(|b| char::from(*b))
+    }
+}
+
+/// Remaining length, in code units of the underlying slice, of
+/// a slice-backed `char` iterator.
+trait RemainingLen {
+    fn remaining_len(&self) -> usize;
+}
+
+impl RemainingLen for core::str::Chars<'_> {
+    #[inline(always)]
+    fn remaining_len(&self) -> usize {
+        self.as_str().len()
+    }
+}
+
+impl RemainingLen for utf8_iter::Utf8Chars<'_> {
+    #[inline(always)]
+    fn remaining_len(&self) -> usize {
+        self.as_slice().len()
+    }
+}
+
+impl RemainingLen for utf16_iter::Utf16Chars<'_> {
+    #[inline(always)]
+    fn remaining_len(&self) -> usize {
+        self.as_slice().len()
+    }
+}
+
+#[cfg(feature = "latin1")]
+impl RemainingLen for Latin1CharsIter<'_> {
+    #[inline(always)]
+    fn remaining_len(&self) -> usize {
+        self.0.as_slice().len()
     }
 }
 
@@ -649,10 +717,13 @@ macro_rules! compare {
             if left_tail.is_empty() && right_tail.is_empty() {
                 return Ordering::Equal;
             }
-            let ret = self.compare_impl(left_tail.$left_to_iter(), right_tail.$right_to_iter(), head.$left_to_iter().rev());
+            // Passing a reference to `head_len` is very simple. Transferring the info via return value would be _very_ messy!
+            let mut head_len = head.len();
+            let ret = self.compare_impl(left_tail.$left_to_iter(), right_tail.$right_to_iter(), head.$left_to_iter(), &mut head_len);
+            #[allow(clippy::indexing_slicing)] // In range by construction
             if self.options.strength() == Strength::Identical && ret == Ordering::Equal {
-                return Decomposition::new(left_tail.$left_to_iter(), self.decompositions, self.tables).map(|c| if c != MERGE_SEPARATOR { c as i32 } else { -1i32 }).cmp(
-                    Decomposition::new(right_tail.$right_to_iter(), self.decompositions, self.tables).map(|c| if c != MERGE_SEPARATOR { c as i32 } else { -1i32 }),
+                return Decomposition::new(left[head_len..].$left_to_iter(), self.decompositions, self.tables).map(|c| if c != MERGE_SEPARATOR { c as i32 } else { -1i32 }).cmp(
+                    Decomposition::new(right[head_len..].$right_to_iter(), self.decompositions, self.tables).map(|c| if c != MERGE_SEPARATOR { c as i32 } else { -1i32 }),
                 );
             }
             ret
@@ -902,18 +973,24 @@ impl<'a> CollatorBorrowed<'a> {
 
     /// The implementation of the comparison operation.
     ///
-    /// `head_chars` is an iterator _backward_ over the identical
-    /// prefix and `left_chars` and `right_chars` are iterators
+    /// `head_chars` is an iterator over the identical prefix that is
+    /// consumed _backward_ and `left_chars` and `right_chars` are iterators
     /// _forward_ over the parts after the identical prefix.
+    ///
+    /// On return, `head_len` is the length, in code units, of the part of
+    /// the identical prefix that was not handed to the collation element
+    /// iterators, i.e. `left[head_len..]` and `right[head_len..]` are
+    /// what was actually compared.
     fn compare_impl<
         L: Iterator<Item = char>,
         R: Iterator<Item = char>,
-        H: Iterator<Item = char>,
+        H: DoubleEndedIterator<Item = char> + RemainingLen,
     >(
         &self,
         left_chars: L,
         right_chars: R,
         mut head_chars: H,
+        head_len: &mut usize,
     ) -> Ordering {
         // Sadly, it looks like variable CEs and backward second level
         // require us to store the full 64-bit CEs instead of storing only
@@ -986,13 +1063,15 @@ impl<'a> CollatorBorrowed<'a> {
         // This loop is only broken out of as goto forward.
         #[expect(clippy::never_loop)]
         'prefix: loop {
-            if let Some(mut head_last_c) = head_chars.next() {
+            if let Some(mut head_last_c) = head_chars.next_back() {
                 let norm_trie = &self.decompositions.trie;
                 let mut head_last = CharacterAndClassAndTrieValue::new_with_trie_val(
                     head_last_c,
                     norm_trie.get(head_last_c),
                 );
                 let mut head_last_ce32 = CollationElement32::default();
+                // This needs to be kept in sync with `head_last_ce32`.
+                let mut head_last_data = tailoring;
                 let mut head_last_ok = false;
                 if let Some(left_different) = left.iter_next_before_init() {
                     left.prepend_upcoming_before_init(left_different.clone());
@@ -1084,6 +1163,10 @@ impl<'a> CollatorBorrowed<'a> {
 
                             let mut left_ce32 = CollationElement32::default();
                             let mut right_ce32 = CollationElement32::default();
+                            // These need to be kept in sync with `left_ce32` and `right_ce32`.
+                            // (Irrelevant for Hangul syllables.)
+                            let mut left_data = tailoring;
+                            let mut right_data = tailoring;
                             let left_c;
                             let right_c;
 
@@ -1130,8 +1213,10 @@ impl<'a> CollatorBorrowed<'a> {
                             // in which case `head_last_ce32` already is a non-default placeholder.
                             if head_last_ce32 == CollationElement32::default() {
                                 head_last_ce32 = tailoring.ce32_for_char(head_last_c);
+                                debug_assert_eq!(head_last_data as *const _, tailoring as *const _);
                                 if head_last_ce32 == FALLBACK_CE32 {
                                     head_last_ce32 = self.root.ce32_for_char(head_last_c);
+                                    head_last_data = self.root;
                                 }
                                 if head_last_ce32.tag_checked() == Some(Tag::Contraction)
                                     && head_last_ce32.at_least_one_suffix_contains_starter()
@@ -1145,6 +1230,7 @@ impl<'a> CollatorBorrowed<'a> {
                                 left_ce32 = tailoring.ce32_for_char(left_c);
                                 if left_ce32 == FALLBACK_CE32 {
                                     left_ce32 = self.root.ce32_for_char(left_c);
+                                    left_data = self.root;
                                 }
                                 if left_ce32.tag_checked() == Some(Tag::Prefix) {
                                     break;
@@ -1154,10 +1240,20 @@ impl<'a> CollatorBorrowed<'a> {
                                 right_ce32 = tailoring.ce32_for_char(right_c);
                                 if right_ce32 == FALLBACK_CE32 {
                                     right_ce32 = self.root.ce32_for_char(right_c);
+                                    right_data = self.root;
                                 }
                                 if right_ce32.tag_checked() == Some(Tag::Prefix) {
                                     break;
                                 }
+                            }
+                            // When variable characters are shifted, primary ignorable after
+                            // the identical prefix is not OK, because the prefix may have
+                            // ended with a variable character.
+                            if variable_top != 0
+                                && (left_ce32.may_start_with_primary_ignorable(left_data)
+                                    || right_ce32.may_start_with_primary_ignorable(right_data))
+                            {
+                                break;
                             }
                             if self.options.numeric()
                                 && head_last_ce32.tag_checked() == Some(Tag::Digit)
@@ -1173,6 +1269,8 @@ impl<'a> CollatorBorrowed<'a> {
                 }
                 let mut tail_first_c;
                 let mut tail_first_ce32;
+                // This needs to be kept in sync with `tail_first_ce32`.
+                let mut tail_first_data;
                 let mut tail_first_ok;
                 loop {
                     // Take a step back.
@@ -1181,9 +1279,11 @@ impl<'a> CollatorBorrowed<'a> {
 
                     tail_first_c = head_last_c;
                     tail_first_ce32 = head_last_ce32;
+                    tail_first_data = head_last_data;
                     tail_first_ok = head_last_ok;
 
-                    head_last_c = if let Some(head_last_c) = head_chars.next() {
+                    *head_len = head_chars.remaining_len();
+                    head_last_c = if let Some(head_last_c) = head_chars.next_back() {
                         head_last_c
                     } else {
                         // We need to step back beyond the start of the prefix.
@@ -1196,6 +1296,7 @@ impl<'a> CollatorBorrowed<'a> {
                         decomposition,
                     );
                     head_last_ce32 = CollationElement32::default();
+                    head_last_data = tailoring;
                     head_last_ok = false;
 
                     if (decomposition & !(BACKWARD_COMBINING_MARKER | NON_ROUND_TRIP_MARKER)) == 0 {
@@ -1221,8 +1322,10 @@ impl<'a> CollatorBorrowed<'a> {
                     // level. Now let's check its ce32 unless it's a Hangul syllable.
                     if head_last_ce32 == CollationElement32::default() {
                         head_last_ce32 = tailoring.ce32_for_char(head_last_c);
+                        debug_assert_eq!(head_last_data as *const _, tailoring as *const _);
                         if head_last_ce32 == FALLBACK_CE32 {
                             head_last_ce32 = self.root.ce32_for_char(head_last_c);
+                            head_last_data = self.root;
                         }
                         if head_last_ce32.tag_checked() == Some(Tag::Contraction)
                             && head_last_ce32.at_least_one_suffix_contains_starter()
@@ -1235,11 +1338,20 @@ impl<'a> CollatorBorrowed<'a> {
                     // trip if applicable.
                     if tail_first_ce32 == CollationElement32::default() {
                         tail_first_ce32 = tailoring.ce32_for_char(tail_first_c);
+                        tail_first_data = tailoring;
                         if tail_first_ce32 == FALLBACK_CE32 {
                             tail_first_ce32 = self.root.ce32_for_char(tail_first_c);
+                            tail_first_data = self.root;
                         }
                     } // else we already have a trie value from the previous loop iteration or we have Hangul syllable
                     if tail_first_ce32.tag_checked() == Some(Tag::Prefix) {
+                        continue;
+                    }
+                    // When variables are shifted, a boundary before a primary-ignorable
+                    // is not OK, because it may be following a variable character.
+                    if variable_top != 0
+                        && tail_first_ce32.may_start_with_primary_ignorable(tail_first_data)
+                    {
                         continue;
                     }
                     if self.options.numeric()
