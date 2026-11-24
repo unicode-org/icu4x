@@ -223,6 +223,15 @@ impl<'data> CollationData<'data> {
             FFFD_CE32_VALUE
         })
     }
+    pub(crate) fn get_primary_from_ces(&'data self, index: usize) -> u32 {
+        if let Some(ce) = self.ces.get(index) {
+            (ce >> 32) as u32
+        } else {
+            // GIGO case
+            debug_assert!(false);
+            0
+        }
+    }
     pub(crate) fn get_ce32s(&'data self, index: usize, len: usize) -> &'data ZeroSlice<u32> {
         if len > 0
             && let Some(slice) = self.ce32s.get_subslice(index..index + len)
