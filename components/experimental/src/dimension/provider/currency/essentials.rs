@@ -63,8 +63,12 @@ icu_provider::data_struct!(CurrencyEssentials<'_>, #[cfg(feature = "datagen")]);
 /// The getters on [`CurrencyEssentials`] use this to choose the `alphaNextToNumber`
 /// patterns, which add a space when a letter of the symbol would touch the number
 /// (`USD 12.00` instead of `USD12.00`).
+///
+/// `First` and `Last` refer to the symbol's own text, not sides of the number:
+/// a pattern can put the symbol before the number (last character next to it) or
+/// after it (first character next to it).
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
-pub enum SymbolLetters {
+pub enum SymbolEdgeLetters {
     /// Neither end is a letter, like `$` or `€`.
     Neither,
     /// Only the first character is a letter, like `US$`.
@@ -75,7 +79,7 @@ pub enum SymbolLetters {
     Both,
 }
 
-impl SymbolLetters {
+impl SymbolEdgeLetters {
     fn first_is_letter(self) -> bool {
         matches!(self, Self::First | Self::Both)
     }
@@ -86,7 +90,7 @@ impl SymbolLetters {
 }
 
 impl<'a> CurrencyEssentials<'a> {
-    pub fn get_positive(&'a self, letters: SymbolLetters) -> &'a DoublePlaceholderPattern {
+    pub fn get_positive(&'a self, letters: SymbolEdgeLetters) -> &'a DoublePlaceholderPattern {
         let standard = self
             .patterns
             .get(self.indices.standard as usize)
@@ -114,7 +118,10 @@ impl<'a> CurrencyEssentials<'a> {
     /// If the category has no explicit negative pattern, `None` is returned and the caller
     /// falls back to the positive pattern of the same category, applying the sign
     /// itself per UTS #35 (LDML Part 3: Numbers, Section 3.2.1).
-    pub fn get_negative(&'a self, letters: SymbolLetters) -> Option<&'a DoublePlaceholderPattern> {
+    pub fn get_negative(
+        &'a self,
+        letters: SymbolEdgeLetters,
+    ) -> Option<&'a DoublePlaceholderPattern> {
         let Some(standard) = self.patterns.get(self.indices.standard as usize) else {
             debug_assert!(false, "Standard pattern index is out of bounds");
             return None;
@@ -138,7 +145,7 @@ impl<'a> CurrencyEssentials<'a> {
 
     pub fn get_positive_accounting(
         &'a self,
-        letters: SymbolLetters,
+        letters: SymbolEdgeLetters,
     ) -> &'a DoublePlaceholderPattern {
         let standard = self
             .patterns
@@ -169,7 +176,7 @@ impl<'a> CurrencyEssentials<'a> {
     /// sign itself per UTS #35 (LDML Part 3: Numbers, Section 3.2.1).
     pub fn get_negative_accounting(
         &'a self,
-        letters: SymbolLetters,
+        letters: SymbolEdgeLetters,
     ) -> Option<&'a DoublePlaceholderPattern> {
         let Some(accounting) = self.patterns.get(self.indices.accounting_positive as usize) else {
             debug_assert!(false, "Accounting pattern index is out of bounds");
@@ -193,7 +200,7 @@ impl<'a> CurrencyEssentials<'a> {
     }
 }
 
-fn is_alpha_next_to_number(pattern: &DoublePlaceholderPattern, letters: SymbolLetters) -> bool {
+fn is_alpha_next_to_number(pattern: &DoublePlaceholderPattern, letters: SymbolEdgeLetters) -> bool {
     let position = |key| {
         pattern
             .iter()
@@ -216,22 +223,22 @@ fn is_alpha_next_to_number(pattern: &DoublePlaceholderPattern, letters: SymbolLe
 #[test]
 fn test_is_alpha_next_to_number() {
     #[track_caller]
-    fn check(pattern: &str, letters: SymbolLetters, expected: bool) {
+    fn check(pattern: &str, letters: SymbolEdgeLetters, expected: bool) {
         let pattern = DoublePlaceholderPattern::try_from_str(pattern, Default::default()).unwrap();
         assert_eq!(is_alpha_next_to_number(&pattern, letters), expected);
     }
 
     // The symbol comes right after the number: its first character is next to the number.
-    check("{0}{1}", SymbolLetters::First, true);
-    check("{0}{1}", SymbolLetters::Last, false);
+    check("{0}{1}", SymbolEdgeLetters::First, true);
+    check("{0}{1}", SymbolEdgeLetters::Last, false);
     // The symbol comes right before the number: its last character is next to the number.
-    check("{1}{0}", SymbolLetters::Last, true);
-    check("{1}{0}", SymbolLetters::First, false);
+    check("{1}{0}", SymbolEdgeLetters::Last, true);
+    check("{1}{0}", SymbolEdgeLetters::First, false);
     // No letters at either end.
-    check("{1}{0}", SymbolLetters::Neither, false);
+    check("{1}{0}", SymbolEdgeLetters::Neither, false);
     // A space separates them.
-    check("{1} {0}", SymbolLetters::Both, false);
+    check("{1} {0}", SymbolEdgeLetters::Both, false);
     // A pattern without one of the placeholders.
-    check("{1}", SymbolLetters::Both, false);
-    check("{0}", SymbolLetters::Both, false);
+    check("{1}", SymbolEdgeLetters::Both, false);
+    check("{0}", SymbolEdgeLetters::Both, false);
 }

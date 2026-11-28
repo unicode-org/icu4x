@@ -14,7 +14,7 @@ use zerovec::ule::vartuple::{VarTuple, VarTupleULE};
 
 use crate::dimension::currency::CurrencyType;
 
-use super::essentials::SymbolLetters;
+use super::essentials::SymbolEdgeLetters;
 
 icu_provider::data_marker!(
     /// Currency symbol data needed for short and narrow currency formatting.
@@ -115,12 +115,12 @@ impl CurrencySymbol<'_> {
     }
 
     /// Returns which ends of the symbol are letters.
-    pub fn letters(&self) -> SymbolLetters {
+    pub fn edge_letters(&self) -> SymbolEdgeLetters {
         match (self.starts_with_letter(), self.ends_with_letter()) {
-            (false, false) => SymbolLetters::Neither,
-            (true, false) => SymbolLetters::First,
-            (false, true) => SymbolLetters::Last,
-            (true, true) => SymbolLetters::Both,
+            (false, false) => SymbolEdgeLetters::Neither,
+            (true, false) => SymbolEdgeLetters::First,
+            (false, true) => SymbolEdgeLetters::Last,
+            (true, true) => SymbolEdgeLetters::Both,
         }
     }
 
