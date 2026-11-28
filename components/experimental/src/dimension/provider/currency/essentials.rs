@@ -66,8 +66,12 @@ icu_provider::data_struct!(CurrencyEssentials<'_>, #[cfg(feature = "datagen")]);
 /// [`CurrencyEssentials::patterns`] uses this to choose the `alphaNextToNumber`
 /// patterns, which add a space when a letter of the symbol would touch the number
 /// (`USD 12.00` instead of `USD12.00`).
+///
+/// `First` and `Last` refer to the symbol's own text, not sides of the number:
+/// a pattern can put the symbol before the number (last character next to it) or
+/// after it (first character next to it).
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
-pub enum SymbolLetters {
+pub enum SymbolEdgeLetters {
     /// Neither end is a letter, like `$` or `€`.
     Neither,
     /// Only the first character is a letter, like `US$`.
@@ -78,7 +82,7 @@ pub enum SymbolLetters {
     Both,
 }
 
-impl SymbolLetters {
+impl SymbolEdgeLetters {
     fn first_is_letter(self) -> bool {
         matches!(self, Self::First | Self::Both)
     }
@@ -90,7 +94,7 @@ impl SymbolLetters {
 
 impl<'a> CurrencyEssentials<'a> {
     /// Returns the patterns for `usage` and a symbol with the given `letters`.
-    pub fn patterns(&'a self, usage: CurrencyUsage, letters: SymbolLetters) -> PatternPair<'a> {
+    pub fn patterns(&'a self, usage: CurrencyUsage, letters: SymbolEdgeLetters) -> PatternPair<'a> {
         let i = self.indices;
         let (plain, alpha_next_to_number) = match usage {
             CurrencyUsage::Standard => (
@@ -185,7 +189,7 @@ fn test_symbol_placement() {
 #[test]
 fn test_patterns() {
     use CurrencyUsage::{Accounting, Standard};
-    use SymbolLetters::{Both, First, Last, Neither};
+    use SymbolEdgeLetters::{Both, First, Last, Neither};
 
     let patterns: Vec<_> = [
         // Standard: the symbol is just before the number.

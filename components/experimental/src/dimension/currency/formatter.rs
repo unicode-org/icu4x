@@ -5,7 +5,7 @@
 use core::fmt::Display;
 
 use super::super::provider::currency::{
-    essentials::{CurrencyEssentialsV1, SymbolLetters},
+    essentials::{CurrencyEssentialsV1, SymbolEdgeLetters},
     extended::CurrencyExtendedDataV1,
     fractions::{CurrencyFractionsV1, FractionInfo, Rounding},
     no_currency::CurrencyPatternsNoCurrencyV1,
@@ -1507,7 +1507,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
             } => {
                 let (pattern, sign) = essential
                     .get()
-                    .patterns(self.usage, SymbolLetters::Both)
+                    .patterns(self.usage, SymbolEdgeLetters::Both)
                     .for_sign(rounded_value.sign);
                 (pattern, iso_code.as_str(), sign)
             }
@@ -1519,7 +1519,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
                 let symbol = symbol.get();
                 let (pattern, sign) = essential
                     .get()
-                    .patterns(self.usage, symbol.letters())
+                    .patterns(self.usage, symbol.edge_letters())
                     .for_sign(rounded_value.sign);
                 (pattern, symbol.as_str(), sign)
             }

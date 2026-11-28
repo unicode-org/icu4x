@@ -204,8 +204,8 @@ fn test_essentials() {
     let provider = SourceDataProvider::new_testing();
 
     // `$` has no letters; an ISO code like `USD` is all letters.
-    let dollar = SymbolLetters::Neither;
-    let usd = SymbolLetters::Both;
+    let dollar = SymbolEdgeLetters::Neither;
+    let usd = SymbolEdgeLetters::Both;
 
     let en: DataPayload<CurrencyEssentialsV1> = provider
         .load(DataRequest {
