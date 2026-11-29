@@ -94,6 +94,10 @@ impl<'a, const IS_TITLE_CONTEXT: bool> Writeable for FullCaseWriteable<'a, '_, I
                     .position(|b| !b.is_ascii())
                     .unwrap_or(rest.len());
                 write_ascii_run(&rest[..len], mapping, sink)?;
+                // A lone space between words is the common case; `iter` is already past it
+                if len == 1 {
+                    continue;
+                }
                 offset = i + len;
                 iter = src[offset..].char_indices();
                 continue;
@@ -1061,10 +1065,12 @@ fn test_ascii_matches_full_helper() {
         'a', 'I', 'i', 'J', 'j', ' ', '\'', '.', 'Σ', 'σ', 'ά', 'ΐ', '\u{300}', '\u{301}',
         '\u{307}', '\u{345}', 'İ', 'ı', 'ß', 'և',
     ];
+    // Every ASCII character in the middle, between the others
+    let middle: Vec<char> = (0..=0x7Fu8).map(char::from).chain(alphabet).collect();
     let mut input = String::new();
     let mut expected = String::new();
     for a in alphabet {
-        for b in alphabet {
+        for &b in &middle {
             for c in alphabet {
                 for (before, after) in [("", ""), ("abcDEFgh", "ijKLM")] {
                     input.clear();
