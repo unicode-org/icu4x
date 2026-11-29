@@ -64,43 +64,6 @@ impl<'a, const IS_TITLE_CONTEXT: bool> Writeable for FullCaseWriteable<'a, '_, I
     fn write_to<W: fmt::Write + ?Sized>(&self, sink: &mut W) -> fmt::Result {
         let src = self.src;
         let mut mapping = self.mapping;
-        // ASCII maps to ASCII regardless of context, except when titlecasing and under
-        // the I/i/J/j rules of Turkic and Lithuanian, so runs of it can skip `full_helper`.
-        if !IS_TITLE_CONTEXT
-            && !matches!(
-                self.locale,
-                CaseMapLocale::Turkish | CaseMapLocale::Lithuanian
-            )
-        {
-            let mut pos = 0;
-            while pos < src.len() {
-                let rest = &src[pos..];
-                let ascii_len = rest
-                    .bytes()
-                    .position(|b| !b.is_ascii())
-                    .unwrap_or(rest.len());
-                write_ascii_run(&rest[..ascii_len], mapping, sink)?;
-                let non_ascii_start = pos + ascii_len;
-                // Everything up to the next ASCII character, or to the end
-                pos = src.len();
-                for (i, c) in src[non_ascii_start..].char_indices() {
-                    let i = non_ascii_start + i;
-                    if c.is_ascii() {
-                        pos = i;
-                        break;
-                    }
-                    let context = ContextIterator::new(&src[..i], &src[i..]);
-                    self.data.full_helper::<IS_TITLE_CONTEXT, W>(
-                        c,
-                        context,
-                        self.locale,
-                        mapping,
-                        sink,
-                    )?;
-                }
-            }
-            return Ok(());
-        }
         let mut iter = src.char_indices();
         // Number of characters to titlecase at the beginning
         // for the dutch IJ case.
@@ -113,7 +76,28 @@ impl<'a, const IS_TITLE_CONTEXT: bool> Writeable for FullCaseWriteable<'a, '_, I
         } else {
             None
         };
-        for (i, c) in &mut iter {
+        // ASCII maps to ASCII regardless of context, except when titlecasing and under the
+        // I/i/J/j rules of Turkic and Lithuanian. Its neighbours still see it as context.
+        let ascii_fast_path = !IS_TITLE_CONTEXT
+            && !matches!(
+                self.locale,
+                CaseMapLocale::Turkish | CaseMapLocale::Lithuanian
+            );
+        // Byte offset of `iter` into `src`, which moves when a run of ASCII is skipped
+        let mut offset = 0;
+        while let Some((i, c)) = iter.next() {
+            let i = offset + i;
+            if ascii_fast_path && c.is_ascii() {
+                let rest = &src[i..];
+                let len = rest
+                    .bytes()
+                    .position(|b| !b.is_ascii())
+                    .unwrap_or(rest.len());
+                write_ascii_run(&rest[..len], mapping, sink)?;
+                offset = i + len;
+                iter = src[offset..].char_indices();
+                continue;
+            }
             let context = ContextIterator::new(&src[..i], &src[i..]);
             self.data
                 .full_helper::<IS_TITLE_CONTEXT, W>(c, context, self.locale, mapping, sink)?;
@@ -1065,4 +1049,61 @@ fn test_dutch_ij_at_beginning() {
     );
     assert_eq!(dutch_ij_pair_at_beginning_count("íJabcd", data), None);
     assert_eq!(dutch_ij_pair_at_beginning_count("abcdijk", data), None);
+}
+
+/// ASCII skips `full_helper` in `FullCaseWriteable::write_to`. Check that the output is the
+/// same as sending every character through `full_helper`, for ASCII next to the characters
+/// whose mapping depends on their neighbours or that are such neighbours.
+#[test]
+fn test_ascii_matches_full_helper() {
+    let data = crate::CaseMapperBorrowed::new().data;
+    let alphabet = [
+        'a', 'I', 'i', 'J', 'j', ' ', '\'', '.', 'Σ', 'σ', 'ά', 'ΐ', '\u{300}', '\u{301}',
+        '\u{307}', '\u{345}', 'İ', 'ı', 'ß', 'և',
+    ];
+    let mut input = String::new();
+    let mut expected = String::new();
+    for a in alphabet {
+        for b in alphabet {
+            for c in alphabet {
+                for (before, after) in [("", ""), ("abcDEFgh", "ijKLM")] {
+                    input.clear();
+                    input.push_str(before);
+                    input.extend([a, b, c]);
+                    input.push_str(after);
+                    for locale in [
+                        CaseMapLocale::Root,
+                        CaseMapLocale::Turkish,
+                        CaseMapLocale::Lithuanian,
+                        CaseMapLocale::Greek,
+                        CaseMapLocale::Dutch,
+                        CaseMapLocale::Armenian,
+                    ] {
+                        for kind in [MappingKind::Lower, MappingKind::Upper, MappingKind::Fold] {
+                            expected.clear();
+                            for (i, ch) in input.char_indices() {
+                                let context = ContextIterator::new(&input[..i], &input[i..]);
+                                data.full_helper::<false, _>(
+                                    ch,
+                                    context,
+                                    locale,
+                                    kind,
+                                    &mut expected,
+                                )
+                                .unwrap();
+                            }
+                            let writeable = data.full_helper_writeable::<false>(
+                                &input,
+                                locale,
+                                kind,
+                                TrailingCase::default(),
+                            );
+                            let actual = writeable.write_to_string();
+                            assert_eq!(actual, expected, "{input:?} {locale:?} {kind:?}");
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
