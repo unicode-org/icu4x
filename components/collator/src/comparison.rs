@@ -659,6 +659,7 @@ macro_rules! compare {
             if self.options.strength() == Strength::Identical && ret == Ordering::Equal {
                 // Both iterators start with an extra U+0000. Since it's the same
                 // on both sides, it cancels out and doesn't need to be discarded.
+                // See `icu_normalizer::DecompositionInner::new_with_supplements`.
                 return icu_normalizer::new_decomposition(left_tail.$left_to_iter(norm_trie), self.tables).map(|c| if c != MERGE_SEPARATOR { c as i32 } else { -1i32 }).cmp(
                     icu_normalizer::new_decomposition(right_tail.$right_to_iter(norm_trie), self.tables).map(|c| if c != MERGE_SEPARATOR { c as i32 } else { -1i32 }),
                 );
@@ -1790,7 +1791,7 @@ impl<'data> CollatorBorrowed<'data> {
             sink.write_byte(&mut state, LEVEL_SEPARATOR_BYTE)?;
 
             let mut iter = icu_normalizer::new_decomposition(iter, self.tables);
-            let _ = iter.next(); // Discard the U+0000.
+            let _ = iter.next(); // Discard the U+0000; see `icu_normalizer::DecompositionInner::new_with_supplements`.
             write_identical_level(iter, sink, &mut state)?;
         }
 
