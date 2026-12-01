@@ -959,7 +959,7 @@ where
                 None,
             ),
         };
-        ret.inner.init(); // Discard the U+0000.
+        ret.inner.init(); // Discard the U+0000; see `DecompositionInner::new_with_supplements`.
         ret
     }
 }
@@ -983,7 +983,8 @@ where
 /// with `tables`.
 ///
 /// The iterator first yields an extra U+0000 and then
-/// the sequence actually corresponding to the input.
+/// the sequence actually corresponding to the input;
+/// see `DecompositionInner::new_with_supplements`.
 #[doc(hidden)] // used in collator
 #[inline(always)]
 pub fn new_decomposition<'data, I, T>(
@@ -1036,7 +1037,8 @@ where
     ///
     /// The iterator first yields a U+0000 and only then the sequence
     /// corresponding to the input. Unfortunately, due to the way
-    /// stack placement of structs works in Rust, the caller is responsible
+    /// stack placement of structs works in Rust, to avoid a concrete
+    /// move of the struct instance, the caller is responsible
     /// for dealing with the initial U+0000. Callers within this crate
     /// can (and should) do so by calling `init()`.
     #[inline(always)]
@@ -1763,7 +1765,7 @@ macro_rules! composing_normalize_to {
         ) -> core::fmt::Result {
             $prolog
             let mut $composition = self.normalize_iter_private::<_, Trie, Uax15Policy>($text.$chars_with_trie(self.trie()));
-            $composition.decomposition.init(); // Discard the U+0000.
+            $composition.decomposition.init(); // Discard the U+0000; see `DecompositionInner::new_with_supplements`.
 
             for cc in $composition.decomposition.buffer.drain(..) {
                 $sink.write_char(cc.character())?;
@@ -1948,8 +1950,8 @@ macro_rules! decomposing_normalize_to {
         ) -> core::fmt::Result {
             $prolog
 
-            let mut $decomposition = $self.normalize_iter_private::<_, Trie, Uax15Policy>($text.$chars_with_trie($self.trie()));
-            let _ = $decomposition.init(); // Discard the U+0000.
+            let mut $decomposition = self.normalize_iter_private::<_, Trie, Uax15Policy>($text.$chars_with_trie(self.trie()));
+            $decomposition.init(); // Discard the U+0000; see `DecompositionInner::new_with_supplements`.
 
             $outer: loop {
                 for cc in $decomposition.buffer.drain(..) {
@@ -2472,11 +2474,12 @@ impl<'data> DecomposingNormalizerBorrowed<'data> {
         let mut ret = Decomposition {
             inner: self.normalize_iter_private(CharIterWithTrie::new(iter, self.trie())),
         };
-        ret.inner.init(); // Discard the U+0000.
+        ret.inner.init(); // Discard the U+0000; see `DecompositionInner::new_with_supplements`.
         ret
     }
 
-    /// There's an extra U+0000 at the start. The caller must deal with it.
+    /// There's an extra U+0000 at the start. The caller must deal with it;
+    /// see `DecompositionInner::new_with_supplements`.
     #[inline(always)]
     fn normalize_iter_private<
         I: Iterator<Item = (char, u32)> + WithTrie<'data, T, u32>,
@@ -3330,11 +3333,12 @@ impl<'data> ComposingNormalizerBorrowed<'data> {
         let mut ret = Composition {
             inner: self.normalize_iter_private(CharIterWithTrie::new(iter, self.trie())),
         };
-        ret.inner.decomposition.init(); // Discard the U+0000.
+        ret.inner.decomposition.init(); // Discard the U+0000; see `DecompositionInner::new_with_supplements`.
         ret
     }
 
-    /// There's an extra U+0000 at the start. The caller must deal with it.
+    /// There's an extra U+0000 at the start. The caller must deal with it;
+    /// see `DecompositionInner::new_with_supplements`.
     #[inline(always)]
     fn normalize_iter_private<
         I: Iterator<Item = (char, u32)> + WithTrie<'data, T, u32>,
