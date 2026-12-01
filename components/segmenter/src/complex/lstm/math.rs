@@ -66,7 +66,7 @@ mod tests {
         for x in inputs().filter(|x| (-87.0..=88.0).contains(x)) {
             let expected = f64::from(x).exp();
             let rel = ((f64::from(exp(x)) - expected) / expected).abs();
-            assert!(rel < 1e-6, "exp({x}): relative error {rel}");
+            assert!(rel < 1e-7, "exp({x}): relative error {rel}");
         }
         // Clamped instead of overflowing or becoming subnormal.
         for x in [-1e30, -1000.0, -88.0, 89.0, 1000.0, 1e30, f32::INFINITY] {
