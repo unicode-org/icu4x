@@ -780,7 +780,15 @@ impl HasCcc for CharacterAndClassAndTrieValue {
     }
 }
 
+/// Out-of-line `O(n log n)` fallback for unusually long combining-mark runs.
+///
+/// Using the shared `HasCcc::ccc` function item here instead of distinct
+/// closures at each call site keeps `slice::sort_by_key` to a single
+/// monomorphization per element type `T`, and `#[inline(never)]` keeps its
+/// driftsort code and scratch-buffer allocation out of the hot small-slice
+/// callers.
 #[cold]
+#[inline(never)]
 fn sort_by_ccc_large<T: HasCcc>(slice: &mut [T]) {
     slice.sort_by_key(HasCcc::ccc);
 }
@@ -788,11 +796,15 @@ fn sort_by_ccc_large<T: HasCcc>(slice: &mut [T]) {
 /// Stable insertion sort for small combining-character buffers.
 ///
 /// Preserves the relative order of items with equal combining class per
-/// Unicode D109 while avoiding monomorphizing `slice::sort_by_key`'s
-/// driftsort seven times per element type, falling back to `sort_by_key`
-/// for unusually long runs (> 32 items).
+/// Unicode D109. Real combining runs are almost always tiny, typically 2
+/// items, so sorting small runs (`<= 32` items) in place avoids calling into
+/// `slice::sort_by_key` and needing scratch space, while sharing a single
+/// `HasCcc`-based fallback avoids duplicating driftsort code across call sites
+/// and `SpanMode` instantiations.
 #[inline]
 fn sort_by_ccc<T: HasCcc>(slice: &mut [T]) {
+    // Fall back to `O(n log n)` `sort_by_key` on long runs to avoid quadratic
+    // denial of service on adversarial inputs with many combining marks.
     if slice.len() > 32 {
         sort_by_ccc_large(slice);
         return;
