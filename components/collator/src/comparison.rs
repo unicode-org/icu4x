@@ -57,7 +57,7 @@ use icu_normalizer::provider::NormalizerNfdTablesV1;
 use icu_provider::prelude::*;
 use smallvec::SmallVec;
 
-type NormTrie<'trie> = FastCodePointTrie<'trie, u32>;
+pub(crate) type NormTrie<'trie> = FastCodePointTrie<'trie, u32>;
 
 // Special sort key bytes for all levels.
 const LEVEL_SEPARATOR_BYTE: u8 = 1;
@@ -657,6 +657,9 @@ macro_rules! compare {
             let norm_trie = self.norm_trie();
             let ret = self.compare_impl(left_tail.$left_to_iter(norm_trie), right_tail.$right_to_iter(norm_trie), head.$left_to_iter(norm_trie));
             if self.options.strength() == Strength::Identical && ret == Ordering::Equal {
+                // Both iterators start with an extra U+0000. Since it's the same
+                // on both sides, it cancels out and doesn't need to be discarded.
+                // See `icu_normalizer::DecompositionInner::new_with_supplements`.
                 return icu_normalizer::new_decomposition(left_tail.$left_to_iter(norm_trie), self.tables).map(|c| if c != MERGE_SEPARATOR { c as i32 } else { -1i32 }).cmp(
                     icu_normalizer::new_decomposition(right_tail.$right_to_iter(norm_trie), self.tables).map(|c| if c != MERGE_SEPARATOR { c as i32 } else { -1i32 }),
                 );
@@ -793,7 +796,7 @@ impl<'data> CollatorBorrowed<'data> {
         self.options.into()
     }
 
-    fn norm_trie(&self) -> &'data NormTrie<'data> {
+    pub(crate) fn norm_trie(&self) -> &'data NormTrie<'data> {
         <&NormTrie<'data>>::try_from(&self.decompositions.trie)
             .unwrap_or_else(|_| unreachable!("Incompatible data"))
     }
@@ -1787,7 +1790,8 @@ impl<'data> CollatorBorrowed<'data> {
         if let Some(iter) = identical {
             sink.write_byte(&mut state, LEVEL_SEPARATOR_BYTE)?;
 
-            let iter = icu_normalizer::new_decomposition(iter, self.tables);
+            let mut iter = icu_normalizer::new_decomposition(iter, self.tables);
+            let _ = iter.next(); // Discard the U+0000; see `icu_normalizer::DecompositionInner::new_with_supplements`.
             write_identical_level(iter, sink, &mut state)?;
         }
 
@@ -2226,6 +2230,27 @@ impl<'data> CollatorBorrowed<'data> {
         write_level!(quaternaries, QUATERNARY_LEVEL_FLAG);
 
         Ok(())
+    }
+
+    #[inline(always)]
+    pub(crate) fn collation_elements_with_spans<I, Mode>(
+        &self,
+        iter: I,
+    ) -> CollationElements<'data, I, NormTrie<'data>, Mode>
+    where
+        I: crate::spans::CharWithTrieStream<'data, NormTrie<'data>, Mode>,
+        Mode: crate::spans::SpanMode,
+    {
+        CollationElements::new_with_spans(
+            iter,
+            self.root,
+            self.tailoring,
+            self.jamo.as_array(),
+            &self.diacritics.secondaries,
+            self.tables,
+            self.numeric_primary(),
+            self.options.lithuanian_dot_above(),
+        )
     }
 }
 
