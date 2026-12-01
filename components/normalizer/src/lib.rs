@@ -3552,6 +3552,12 @@ impl<'data> ComposingNormalizerBorrowed<'data> {
                                 // Fast-track succeeded!
                                 continue 'fast;
                             }
+                            if unlikely(in_inclusive_range16(upcoming_code_unit, 0x2013, 0x2022)) && upcoming_code_unit != 0x2017 {
+                                // Don't allow dashes and smart quotes to fall off the trie-bypass
+                                // path.
+                                // Fast-track succeeded!
+                                continue 'fast;
+                            }
                             // This is intentionally bimodal so that if we exit the above trie-bypass path,
                             // we stay on the trie-reading path until we've processed a non-BMP character
                             // (likely emoji) or to the end of this passthrough run. This makes NFC faster
