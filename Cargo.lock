@@ -1537,6 +1537,7 @@ dependencies = [
  "time",
  "tinystr",
  "ureq",
+ "utf8_iter",
  "writeable",
  "zerotrie",
  "zerovec",
@@ -1991,7 +1992,6 @@ dependencies = [
 name = "icu_segmenter"
 version = "2.4.0"
 dependencies = [
- "core_maths",
  "criterion",
  "databake",
  "icu",
