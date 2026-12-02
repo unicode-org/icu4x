@@ -67,6 +67,30 @@ extern crate libc_alloc;
 #[cfg(feature = "datetime")]
 pub(crate) mod datetime_helpers;
 
+#[cfg(feature = "normalizer")]
+pub(crate) struct Write16Adapter<'a>(pub(crate) &'a mut diplomat_runtime::DiplomatWrite16);
+
+#[cfg(feature = "normalizer")]
+impl write16::Write16 for Write16Adapter<'_> {
+    #[inline(always)]
+    fn write_slice(&mut self, s: &[u16]) -> core::fmt::Result {
+        self.0.write_slice(s);
+        Ok(())
+    }
+
+    #[inline(always)]
+    fn write_char(&mut self, c: char) -> core::fmt::Result {
+        self.0.write_char_as_utf16(c);
+        Ok(())
+    }
+
+    #[inline(always)]
+    fn size_hint(&mut self, upcoming: usize) -> core::fmt::Result {
+        self.0.reserve(upcoming);
+        Ok(())
+    }
+}
+
 /// The Rust API of this crate is **UNSTABLE**; this crate is primarily intended
 /// to be used from its FFI bindings, packaged with the crate.
 ///
