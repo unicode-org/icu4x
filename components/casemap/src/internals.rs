@@ -633,8 +633,30 @@ impl<'data> CaseMap<'data> {
         sink.size_hint(src.len())?;
         let mut sink = Write16Adapter(sink);
         let mut iter = utf16_iter::ErrorReportingUtf16CharIndices::new(src);
+        // ASCII maps to ASCII regardless of context, except under the I/i/J/j rules of
+        // Turkic and Lithuanian. Its neighbours still see it as context.
+        let ascii_fast_path = supports_ascii_fast_path(locale);
+        // Code-unit offset of `iter` into `src`, which moves when a run of ASCII is skipped
+        let mut offset = 0;
         while let Some((i, c)) = iter.next() {
+            let i = offset + i;
             match c {
+                Ok(c) if ascii_fast_path && c.is_ascii() => {
+                    let len = write_ascii_run(
+                        src.get(i..).unwrap_or_default(),
+                        mapping,
+                        &mut sink,
+                        |sink, out| sink.0.write_slice(out),
+                    )?;
+                    // A lone space between words is the common case; `iter` is already past it
+                    if len == 1 {
+                        continue;
+                    }
+                    offset = i + len;
+                    iter = utf16_iter::ErrorReportingUtf16CharIndices::new(
+                        src.get(offset..).unwrap_or_default(),
+                    );
+                }
                 Ok(c) => {
                     let context = ContextIterator::Utf16 {
                         before: src.get(..i).unwrap_or_default(),
@@ -1070,6 +1092,27 @@ impl AsciiUnit for u8 {
     #[inline]
     fn from_ascii_byte(b: u8) -> Self {
         b
+    }
+}
+
+#[cfg(feature = "utf16_iter")]
+impl AsciiUnit for u16 {
+    const ZERO: Self = 0;
+
+    #[inline]
+    fn is_ascii_unit(self) -> bool {
+        self <= 0x7F
+    }
+
+    #[inline]
+    fn to_ascii_byte(self) -> u8 {
+        debug_assert!(self <= 0x7F);
+        self as u8
+    }
+
+    #[inline]
+    fn from_ascii_byte(b: u8) -> Self {
+        u16::from(b)
     }
 }
 
