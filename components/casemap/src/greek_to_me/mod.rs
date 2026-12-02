@@ -294,10 +294,16 @@ pub(crate) fn preceding_greek_vowel_diacritics(
                 combining.accented = true;
             }
             diacritics!(DIALYTIKA) => combining.dialytika = true,
-            diacritics!(BREATHING_AND_LENGTH) => continue,
+            diacritics!(BREATHING_AND_LENGTH | YPOGEGRAMMENI) => continue,
             _ => {
                 let data = get_data(c);
-                if let Some(GreekPrecomposedLetterData::Vowel(_vowel, diacritics)) = data {
+                // GreekVowel::ϒ (U+03D2/03D3/03D4, upsilon with hook symbol) is stored in
+                // GreekVowel only to pack its precomposed diacritics; per the Greek uppercasing
+                // spec (GREEK_BASE_VOWELS), it is not a vowel that triggers dialytika on a
+                // following iota or upsilon.
+                if let Some(GreekPrecomposedLetterData::Vowel(vowel, diacritics)) = data
+                    && vowel != GreekVowel::ϒ
+                {
                     return Some(GreekCombiningCharacterSequenceDiacritics {
                         precomposed: diacritics,
                         combining,

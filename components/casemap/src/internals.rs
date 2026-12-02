@@ -85,6 +85,7 @@ impl<'a, const IS_TITLE_CONTEXT: bool> Writeable for FullCaseWriteable<'a, '_, I
             );
         // Byte offset of `iter` into `src`, which moves when a run of ASCII is skipped
         let mut offset = 0;
+        let mut prev_greek_vowel_gained_dialytika = false;
         while let Some((i, c)) = iter.next() {
             let i = offset + i;
             if ascii_fast_path && c.is_ascii() {
@@ -103,8 +104,14 @@ impl<'a, const IS_TITLE_CONTEXT: bool> Writeable for FullCaseWriteable<'a, '_, I
                 continue;
             }
             let context = ContextIterator::new(&src[..i], &src[i..]);
-            self.data
-                .full_helper::<IS_TITLE_CONTEXT, W>(c, context, self.locale, mapping, sink)?;
+            self.data.full_helper::<IS_TITLE_CONTEXT, W>(
+                c,
+                context,
+                self.locale,
+                mapping,
+                &mut prev_greek_vowel_gained_dialytika,
+                sink,
+            )?;
             if IS_TITLE_CONTEXT {
                 // Check if we're uppercasing a dutch IJ
                 if let Some(count) = dutch_titlecase_count {
@@ -254,6 +261,7 @@ impl<'data> CaseMap<'data> {
         context: ContextIterator,
         locale: CaseMapLocale,
         kind: MappingKind,
+        prev_greek_vowel_gained_dialytika: &mut bool,
         sink: &mut W,
     ) -> fmt::Result {
         // If using a title mapping IS_TITLE_CONTEXT must be true
@@ -285,12 +293,15 @@ impl<'data> CaseMap<'data> {
                     // Get the diacritics on the character itself, and add any further combining diacritics
                     // from the context.
                     let mut diacritics = context.add_greek_diacritics(precomposed_diacritics);
-                    // If the previous vowel had an accent (which would be removed) but no dialytika,
-                    // and this is an iota or upsilon, add a dialytika since it is necessary to disambiguate
-                    // the now-unaccented adjacent vowels from a digraph/diphthong.
+                    // If the previous vowel had an accent (which would be removed) and did not
+                    // already have (or gain) a dialytika, and this is an iota or upsilon, add a
+                    // dialytika since it is necessary to disambiguate the now-unaccented adjacent
+                    // vowels from a digraph/diphthong.
                     // Use a precomposed dialytika if the accent was precomposed, and a combining dialytika
                     // if the accent was combining, so as to map NFD to NFD and NFC to NFC.
+                    let mut gained_dialytika = false;
                     if !diacritics.dialytika
+                        && !*prev_greek_vowel_gained_dialytika
                         && (vowel == GreekVowel::Ι || vowel == GreekVowel::Υ)
                         && let Some(preceding_vowel) = context.preceding_greek_vowel_diacritics()
                         && !preceding_vowel.combining.dialytika
@@ -298,10 +309,13 @@ impl<'data> CaseMap<'data> {
                     {
                         if preceding_vowel.combining.accented {
                             diacritics.dialytika = true;
-                        } else {
-                            precomposed_diacritics.dialytika = preceding_vowel.precomposed.accented;
+                            gained_dialytika = true;
+                        } else if preceding_vowel.precomposed.accented {
+                            precomposed_diacritics.dialytika = true;
+                            gained_dialytika = true;
                         }
                     }
+                    *prev_greek_vowel_gained_dialytika = gained_dialytika;
                     // Write the base of the uppercased combining character sequence.
                     // In most branches this is [`upper_base`], i.e., the uppercase letter with all accents removed.
                     // In some branches the base has a precomposed diacritic.
@@ -1098,6 +1112,7 @@ fn test_ascii_matches_full_helper() {
                     ] {
                         for kind in [MappingKind::Lower, MappingKind::Upper, MappingKind::Fold] {
                             expected.clear();
+                            let mut prev_greek_vowel_gained_dialytika = false;
                             for (i, ch) in input.char_indices() {
                                 let context = ContextIterator::new(&input[..i], &input[i..]);
                                 data.full_helper::<false, _>(
@@ -1105,6 +1120,7 @@ fn test_ascii_matches_full_helper() {
                                     context,
                                     locale,
                                     kind,
+                                    &mut prev_greek_vowel_gained_dialytika,
                                     &mut expected,
                                 )
                                 .unwrap();

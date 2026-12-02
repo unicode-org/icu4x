@@ -443,6 +443,42 @@ fn test_greek_upper() {
         "Σ\u{0308}Ι"
     );
     assert_greek_uppercase("ͺ\u{0308}", "ͺ\u{0308}");
+
+    // Accented vowels with ypogegrammeni before iota/upsilon
+    assert_greek_uppercase("ᾴυ", "ΑΙΫ");
+    assert_greek_uppercase("ᾴι", "ΑΙΪ");
+    assert_greek_uppercase("ῄυ", "ΗΙΫ");
+    assert_greek_uppercase("ῴι", "ΩΙΪ");
+
+    // U+03D2..U+03D4 (upsilon with hook symbol) should not trigger dialytika on following iota/upsilon
+    assert_greek_uppercase("ϓι", "ϒΙ");
+    assert_greek_uppercase("ϓυ", "ϒΥ");
+    assert_greek_uppercase("ϓ", "ϒ");
+    // greek-upper only recomposes Ϊ/Ϋ, not ϔ, so both NFC and NFD emit ϒ\u{0308}.
+    assert_eq!(cm.uppercase_to_string("ϔ", modern_greek), "ϒ\u{0308}");
+    assert_eq!(
+        cm.uppercase_to_string("ϒ\u{0308}", modern_greek),
+        "ϒ\u{0308}"
+    );
+    assert_eq!(cm.uppercase_to_string("ϔι", modern_greek), "ϒ\u{0308}Ι");
+    assert_eq!(
+        cm.uppercase_to_string("ϒ\u{0308}ι", modern_greek),
+        "ϒ\u{0308}Ι"
+    );
+
+    // Do not add a dialytika if the preceding accented vowel already gained one
+    assert_greek_uppercase("άύι", "ΑΫΙ");
+    assert_greek_uppercase("ύύι", "ΥΫΙ");
+    assert_greek_uppercase("άύύι", "ΑΫΥΪ");
+    assert_greek_uppercase("ύύύι", "ΥΫΥΪ");
+    assert_greek_uppercase("ᾴύ\u{0345}ι", "ΑΙΫΙΙ");
+    assert_greek_uppercase("αύι", "ΑΥΪ");
+
+    // Canonical equivalence cases (disjunctive eta + dialytika, combining dialytika + accent)
+    assert_greek_uppercase("ή\u{0308}", "Ή\u{0308}");
+    assert_greek_uppercase("ΐι", "ΪΙ");
+    assert_greek_uppercase("ΰυ", "ΫΥ");
+    assert_greek_uppercase("ά\u{0308}ι", "Α\u{0308}Ι");
 }
 
 #[test]
