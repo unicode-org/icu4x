@@ -21,7 +21,7 @@ mod lifetimes;
 mod visitor;
 
 use proc_macro::TokenStream;
-use proc_macro2::TokenStream as TokenStream2;
+use proc_macro2::{Span, TokenStream as TokenStream2};
 use quote::quote;
 use syn::ext::IdentExt as _;
 use syn::spanned::Spanned;
@@ -329,10 +329,18 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
         };
     }
 
+    let output_structure = {
+        let mut structure = Structure::new(input);
+        structure
+            .bind_with(|_| synstructure::BindStyle::Move)
+            .binding_name(|_, i| Ident::new(&format!("__output_{i}"), Span::mixed_site()));
+        structure
+    };
+    let is_multi_variant = structure.variants().len() > 1;
+
     // `prove_covariance_manually` requires additional bounds
     let mut manual_proof_bounds: Vec<WherePredicate> = Vec::new();
-    let mut yokeable_checks = TokenStream2::new();
-    let mut output_checks = TokenStream2::new();
+    let mut field_checks = TokenStream2::new();
     let mut field_info = field_info.into_iter();
 
     // See `synstructure::Structure::each` and `synstructure::VariantInfo::each`
@@ -340,13 +348,19 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
     // to `synstructure`, since we know that each check defines no local variables, items, etc.
 
     // We iterate over the fields of `structure` in the same way that `field_info` was created.
-    for variant_info in structure.variants() {
-        let mut yokeable_check_body = TokenStream2::new();
-        let mut output_check_body = TokenStream2::new();
+    for (variant_info, output_variant_info) in
+        structure.variants().iter().zip(output_structure.variants())
+    {
+        let mut variant_check_body = TokenStream2::new();
 
-        for field_binding_info in variant_info.bindings() {
+        for (field_binding_info, output_binding_info) in variant_info
+            .bindings()
+            .iter()
+            .zip(output_variant_info.bindings())
+        {
             let field = field_binding_info.ast();
             let field_binding = &field_binding_info.binding;
+            let output_binding = &output_binding_info.binding;
 
             // This invariant is somewhat complicated, but immutable variables, iteration order,
             // and creating/using one `FieldParamUsage per iteration ensure that `field_info`
@@ -447,7 +461,7 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
                 // Therefore, `FieldTy` must be a subtype of something which implements
                 // `Yokeable<'a>` in order for this to compile. (Though that is not a _sufficient_
                 // condition to compile, as some weird macro type could break stuff.)
-                yokeable_check_body.extend(quote! {
+                variant_check_body.extend(quote! {
                     __yoke_derive_require_yokeable::<#yoke_lt, #fty_static>(&raw const #field_binding);
                 });
             } else {
@@ -464,15 +478,25 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
                 // Note that creating and using `#fty_output` is not necessary here, since
                 // `field.ty == fty_static == fty_output` (no lifetime was visibly present which
                 // could be replaced).
-                output_check_body.extend(quote! {
-                    __yoke_derive_require_static::<#yoke_lt, #fty_static>(&raw const #field_binding);
+                variant_check_body.extend(quote! {
+                    __yoke_derive_require_static::<#yoke_lt, #fty_static>(&raw const #output_binding);
                 });
             }
         }
 
         let pat = variant_info.pat();
-        yokeable_checks.extend(quote! { #pat => { #yokeable_check_body }});
-        output_checks.extend(quote! { #pat => { #output_check_body }});
+        let output_pat = output_variant_info.pat();
+        let fallback = if is_multi_variant {
+            quote! { _ => {} }
+        } else {
+            quote! {}
+        };
+        field_checks.extend(quote! {
+            #pat => match y {
+                #output_pat => { #variant_check_body }
+                #fallback
+            }
+        });
     }
 
     quote! {
@@ -520,11 +544,6 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
                         #yoke_lt: #yoke_lt,
                         T: yoke::Yokeable<#yoke_lt>,
                     >(_t: *const &#yoke_lt mut T) {}
-
-                    match self {
-                        #yokeable_checks
-                    }
-                } else if false {
                     // Same deal as above.
                     #[allow(dead_code)]
                     fn __yoke_derive_require_static<
@@ -532,8 +551,8 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
                         T: 'static,
                     >(_t: *const &#yoke_lt mut T) {}
 
-                    match y {
-                        #output_checks
+                    match self {
+                        #field_checks
                     }
                 } else {
                     f(y)
