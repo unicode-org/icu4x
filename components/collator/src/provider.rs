@@ -958,3 +958,23 @@ fn test_special_primaries_serde_roundtrip() {
     let deserialized: CollationSpecialPrimaries<'_> = serde_json::from_str(&json).unwrap();
     assert_eq!(payload.get(), &deserialized);
 }
+
+/// Lists the locale and collation keyword combinations that the collator knows about.
+/// The `locale` field of the iterator item contains the locale. The keyword is obtained
+/// by calling `as_str()` on the `marker_attributes` field of the iterator item.
+///
+/// The `standard` collation is represented as the empty string.
+/// The root collation is represented as `und`.
+/// Chinese collations are listed as `und-Hani` with `und-Hant` and `und-Hans` resolving
+/// to `stroke` and `pinyin`, respectively, despite not listing the collation keyword.
+///
+/// The iterator may (in practice _will_) yield duplicate items.
+#[cfg(all(feature = "compiled_data", feature = "unstable"))]
+pub fn list_locales() -> impl Iterator<Item = DataIdentifierCow<'static>> {
+    use icu_provider::baked::DataStore;
+    Baked::DATA_COLLATION_METADATA_V1
+        .iter()
+        .chain(Baked::DATA_COLLATION_TAILORING_V2.iter())
+        .chain(Baked::DATA_COLLATION_REORDERING_V1.iter())
+        .chain(Baked::DATA_COLLATION_DIACRITICS_V1.iter())
+}
