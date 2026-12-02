@@ -19,13 +19,13 @@
     {
       "header": 8,
       "patterns": [
-        "MMM–MMM"
+        "LLL–LLL"
       ]
     },
     {
       "header": 8,
       "patterns": [
-        "M–M"
+        "L–L"
       ]
     }
   ]

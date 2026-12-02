@@ -6,8 +6,8 @@
     0,
     0,
     4,
-    4,
-    5
+    5,
+    6
   ],
   "elements": [
     {
@@ -33,17 +33,25 @@
     {
       "header": 104,
       "patterns": [
-        "G MMM–MMM y",
-        "G MMM y – MMM y",
-        "G MMM y"
+        "GGG MMMM–MMMM y",
+        "GGG MMMM y – MMMM y",
+        "GGG MMMM y"
       ]
     },
     {
       "header": 104,
       "patterns": [
-        "GGGGG MM.y – MM.y",
-        "G MM.y – MM.y",
-        "GGGGG MM.y"
+        "GGG MMM–MMM y",
+        "GGG MMM y – MMM y",
+        "GGG MMM y"
+      ]
+    },
+    {
+      "header": 104,
+      "patterns": [
+        "GGG MM.y – MM.y",
+        "GGG MM.y – MM.y",
+        "GGG MM.y"
       ]
     }
   ]
