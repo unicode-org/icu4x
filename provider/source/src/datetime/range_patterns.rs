@@ -19,7 +19,7 @@ use icu::datetime::provider::pattern::runtime::{GenericPattern, Pattern};
 use icu::datetime::provider::range_patterns::*;
 use icu::datetime::provider::semantic_skeletons::GluePattern;
 use icu::datetime::provider::skeleton::{
-    find_best_skeleton, is_bad_match_for_single_field, reference::Skeleton,
+    adjust_range_patterns, find_best_skeleton, is_bad_match_for_single_field, reference::Skeleton,
 };
 use icu_locale_core::preferences::extensions::unicode::keywords::HourCycle;
 use icu_pattern::{DoublePlaceholderPattern, PatternItem as ParserPatternItem};
@@ -59,12 +59,10 @@ impl<'a> PackedPatternItem for PatternsByGreatestDifference<'a> {
     ) -> Self {
         let matched = match_range_skeleton(context, fields);
         // Fall back to placeholder PGD that triggers fallback to glue pattern in runtime
-        matched
-            .map(|(_, pgd)| pgd.clone())
-            .unwrap_or(PatternsByGreatestDifference {
-                header: GreatestDifferenceHeader::new(0),
-                patterns: zerovec::VarZeroVec::new(),
-            })
+        matched.unwrap_or(PatternsByGreatestDifference {
+            header: GreatestDifferenceHeader::new(0),
+            patterns: zerovec::VarZeroVec::new(),
+        })
     }
 
     fn finalize_item(self) -> Self::FinalItem {
@@ -334,12 +332,16 @@ fn parse_interval_patterns(
     (date_map, time_map)
 }
 
-/// Finds the best matching range skeleton for a given list of fields.
-fn match_range_skeleton<'a, 'data>(
-    skeletons: &'a BTreeMap<Skeleton, PatternsByGreatestDifference<'data>>,
+/// Finds the best matching range skeleton for a given list of fields and adjusts field lengths.
+fn match_range_skeleton<'data>(
+    skeletons: &BTreeMap<Skeleton, PatternsByGreatestDifference<'data>>,
     fields: &[Field],
-) -> Option<(&'a Skeleton, &'a PatternsByGreatestDifference<'data>)> {
+) -> Option<PatternsByGreatestDifference<'data>> {
     let matched = find_best_skeleton(skeletons, fields)?;
+
+    if matched.missing_fields == fields.len() {
+        return None;
+    }
 
     // A single field was requested and the best pattern either includes extra fields
     // or can't be adjusted to match (e.g. text vs numeric). We reject the match
@@ -350,7 +352,7 @@ fn match_range_skeleton<'a, 'data>(
         return None;
     }
 
-    Some((matched.skeleton, matched.value))
+    Some(adjust_range_patterns(matched, fields))
 }
 
 impl SourceDataProvider {
