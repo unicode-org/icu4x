@@ -385,6 +385,11 @@ impl SourceDataProvider {
                 ComponentsType::Time => gen_time_components(length, attributes, data),
                 ComponentsType::Date => gen_date_components(length, attributes, data),
             },
+            |_length| {
+                icu::datetime::pattern::FixedCalendarDateTimeNames::<()>::new_without_number_formatting(
+                    Default::default(),
+                )
+            },
         )?;
 
         Ok(packed_data)

@@ -226,8 +226,8 @@ impl<'a> PackedPatternItem for PatternsWithDistance<PluralElements<runtime::Patt
 }
 
 impl SourceDataProvider {
-    fn load_datetime_skeletons_key<'data, M>(
-        &'data self,
+    fn load_datetime_skeletons_key<M>(
+        &self,
         req: DataRequest,
         calendar: Option<DatagenCalendar>,
         to_components_bag: impl Fn(
@@ -243,12 +243,35 @@ impl SourceDataProvider {
         self.check_req::<M>(req)?;
         // let neo_components = from_id_str(req.id.marker_attributes)
         //     .expect("Skeleton data provider called with unknown skeleton");
-        let packed_skeleton_data = self.make_packed_skeleton_data::<PatternsWithDistance<
-            PluralElements<runtime::Pattern<'data>>,
-        >>(
+        let packed_skeleton_data = self.make_single_skeleton_data(
             req.id.locale,
             calendar,
             req.id.marker_attributes,
+            to_components_bag,
+        )?;
+        Ok(DataResponse {
+            metadata: Default::default(),
+            payload: DataPayload::from_owned(packed_skeleton_data),
+        })
+    }
+
+    pub(crate) fn make_single_skeleton_data<'data>(
+        &'data self,
+        locale: &DataLocale,
+        calendar: Option<DatagenCalendar>,
+        attributes: &DataMarkerAttributes,
+        to_components_bag: impl Fn(
+            Length,
+            &DataMarkerAttributes,
+            &cldr_serde::ca::Dates,
+        ) -> components::Bag,
+    ) -> Result<PackedPatterns<'static>, DataError> {
+        self.make_packed_skeleton_data::<PatternsWithDistance<
+            PluralElements<runtime::Pattern<'data>>,
+        >>(
+            locale,
+            calendar,
+            attributes,
             |data| {
                 // Note: We default to atTime here (See https://github.com/unicode-org/conformance/issues/469)
                 let length_combinations_v1 = convert_length_patterns(
@@ -265,11 +288,10 @@ impl SourceDataProvider {
                 }
             },
             to_components_bag,
-        )?;
-        Ok(DataResponse {
-            metadata: Default::default(),
-            payload: DataPayload::from_owned(packed_skeleton_data),
-        })
+            |_length| {
+                FixedCalendarDateTimeNames::<()>::new_without_number_formatting(Default::default())
+            },
+        )
     }
 
     pub(crate) fn make_packed_skeleton_data<'data, T>(
@@ -283,6 +305,7 @@ impl SourceDataProvider {
             &DataMarkerAttributes,
             &cldr_serde::ca::Dates,
         ) -> components::Bag,
+        init_names: impl Fn(Length) -> FixedCalendarDateTimeNames<()>,
     ) -> Result<GenericPackedPatterns<'static, T::Ule>, DataError>
     where
         T: PackedPatternItem,
@@ -364,12 +387,10 @@ impl SourceDataProvider {
                 for variant in variant_patterns.iter_in_quality_order_mut(|v| v.match_quality()) {
                     variant.apply_numeric_overrides(lp);
                 }
-                variant_patterns
+                (length, variant_patterns)
             })
-            .map(|mut trio| {
-                let mut names = FixedCalendarDateTimeNames::<()>::new_without_number_formatting(
-                    Default::default(),
-                );
+            .map(|(length, mut trio)| {
+                let mut names = init_names(length);
                 for variant in trio.iter_in_quality_order_mut(|v| v.match_quality()) {
                     variant.enforce_consistency(&mut names, locale, calendar, attributes);
                 }
