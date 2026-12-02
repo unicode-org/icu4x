@@ -89,6 +89,8 @@ const _: () = {
     impl_collation_metadata_v1!(Baked);
     impl_collation_special_primaries_v1!(Baked);
     impl_collation_reordering_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_collation_search_v1!(Baked);
 };
 
 const SCRIPT_FALLBACK: icu_provider::fallback::LocaleFallbackConfig = {
