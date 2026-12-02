@@ -526,3 +526,129 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
         }
     }
 }
+
+/// Regression tests for `#[yoke(prove_covariance_manually)]` soundness checks.
+///
+/// Invariant `Cell` inside a derived zero-lifetime `Yokeable` wrapper (GHSA-7h76-qh3x-xmgv):
+/// ```rust,compile_fail
+/// use core::cell::Cell;
+/// use yoke::Yokeable;
+///
+/// #[derive(Yokeable)]
+/// struct W<T>(T);
+///
+/// #[derive(Yokeable)]
+/// #[yoke(prove_covariance_manually)]
+/// struct S<'a>(W<Cell<&'a str>>);
+/// ```
+///
+/// Invariant `Cell` inside `Vec`:
+/// ```rust,compile_fail
+/// use core::cell::Cell;
+/// use yoke::Yokeable;
+///
+/// #[derive(Yokeable)]
+/// #[yoke(prove_covariance_manually)]
+/// struct S<'a>(Vec<Cell<&'a str>>);
+/// ```
+///
+/// Invariant `Cell` inside `PhantomData`:
+/// ```rust,compile_fail
+/// use core::cell::Cell;
+/// use core::marker::PhantomData;
+/// use yoke::Yokeable;
+///
+/// #[derive(Yokeable)]
+/// #[yoke(prove_covariance_manually)]
+/// struct S<'a>(PhantomData<Cell<&'a str>>);
+/// ```
+///
+/// Invariant lifetime in a generic parameter of a `Yokeable` type:
+/// ```rust,compile_fail
+/// use yoke::Yokeable;
+///
+/// #[derive(Yokeable)]
+/// struct Invariant<'a, T>(&'a mut T);
+///
+/// #[derive(Yokeable)]
+/// #[yoke(prove_covariance_manually)]
+/// struct S<'a>(Invariant<'a, &'a str>);
+/// ```
+///
+/// Contravariant function pointer inside a derived zero-lifetime `Yokeable` wrapper:
+/// ```rust,compile_fail
+/// use yoke::Yokeable;
+///
+/// #[derive(Yokeable)]
+/// struct W<T>(T);
+///
+/// #[derive(Yokeable)]
+/// #[yoke(prove_covariance_manually)]
+/// struct S<'a>(W<fn(&'a str)>);
+/// ```
+///
+/// Contravariant function pointer inside `Vec`:
+/// ```rust,compile_fail
+/// use yoke::Yokeable;
+///
+/// #[derive(Yokeable)]
+/// #[yoke(prove_covariance_manually)]
+/// struct S<'a>(Vec<fn(&'a str)>);
+/// ```
+///
+/// Contravariant function pointer inside `PhantomData`:
+/// ```rust,compile_fail
+/// use core::marker::PhantomData;
+/// use yoke::Yokeable;
+///
+/// #[derive(Yokeable)]
+/// #[yoke(prove_covariance_manually)]
+/// struct S<'a>(PhantomData<fn(&'a str)>);
+/// ```
+///
+/// Multi-variant enum with one non-covariant variant:
+/// ```rust,compile_fail
+/// use core::cell::Cell;
+/// use yoke::Yokeable;
+///
+/// #[derive(Yokeable)]
+/// struct W<T>(T);
+///
+/// #[derive(Yokeable)]
+/// #[yoke(prove_covariance_manually)]
+/// enum E<'a> {
+///     Good(&'a str),
+///     Bad(W<Cell<&'a str>>),
+/// }
+/// ```
+///
+/// Generic struct with `uses_ty && uses_lt` instantiated with a concrete type:
+/// ```rust,compile_fail
+/// use core::cell::Cell;
+/// use yoke::{Yoke, Yokeable};
+///
+/// #[derive(Yokeable)]
+/// struct W<T>(T);
+///
+/// #[derive(Yokeable)]
+/// #[yoke(prove_covariance_manually)]
+/// struct S<'a, T>(W<Cell<&'a T>>);
+///
+/// fn check(_: Yoke<S<'static, u8>, Box<[u8]>>) {}
+/// ```
+///
+/// Contravariant function pointer hidden behind a type macro (`!uses_lt` check):
+/// ```rust,compile_fail
+/// use yoke::Yokeable;
+///
+/// macro_rules! id {
+///     ($t:ty) => {
+///         $t
+///     };
+/// }
+///
+/// #[derive(Yokeable)]
+/// #[yoke(prove_covariance_manually)]
+/// struct S<'a>(id!(fn(&'a str)));
+/// ```
+const _: () = ();
