@@ -46,6 +46,8 @@ use crate::provider::CollationReorderingV1;
 #[cfg(feature = "serde")]
 use crate::provider::CollationRootV1;
 use crate::provider::CollationRootV2;
+#[cfg(feature = "unstable")]
+use crate::provider::CollationSearchV1;
 use crate::provider::CollationSpecialPrimaries;
 use crate::provider::CollationSpecialPrimariesV1;
 #[cfg(feature = "serde")]
@@ -519,32 +521,96 @@ impl LocaleSpecificDataHolder {
         }
 
         let tailored_diacritics = metadata.tailored_diacritics();
-        let diacritics: DataPayload<CollationDiacriticsV1> = provider
-            .load(if tailored_diacritics {
-                req
-            } else {
-                Default::default()
-            })?
-            .payload;
-
-        if tailored_diacritics {
-            // In the tailored case we accept a shorter table in which case the tailoring is
-            // responsible for supplying the missing values in the trie.
-            // As of June 2022, none of the collations actually use a shortened table.
-            // Vietnamese and Ewe load a full-length alternative table and the rest use
-            // the default one.
-            if diacritics.get().secondaries.len() > OPTIMIZED_DIACRITICS_MAX_COUNT {
-                return Err(DataError::custom("invalid").with_marker(CollationDiacriticsV1::INFO));
-            }
-        } else if diacritics.get().secondaries.len() != OPTIMIZED_DIACRITICS_MAX_COUNT {
-            return Err(DataError::custom("invalid").with_marker(CollationDiacriticsV1::INFO));
-        }
+        let diacritics = load_diacritics(provider, req, tailored_diacritics)?;
 
         Ok(LocaleSpecificDataHolder {
             tailoring,
             diacritics,
             metadata,
             reordering,
+        })
+    }
+}
+
+fn load_diacritics<D>(
+    provider: &D,
+    req: DataRequest,
+    tailored_diacritics: bool,
+) -> Result<DataPayload<CollationDiacriticsV1>, DataError>
+where
+    D: DataProvider<CollationDiacriticsV1> + ?Sized,
+{
+    let diacritics: DataPayload<CollationDiacriticsV1> = provider
+        .load(if tailored_diacritics {
+            req
+        } else {
+            Default::default()
+        })?
+        .payload;
+
+    // In the tailored case we accept a shorter table in which case the tailoring is
+    // responsible for supplying the missing values in the trie.
+    // As of June 2022, none of the collations actually use a shortened table.
+    // Vietnamese and Ewe load a full-length alternative table and the rest use
+    // the default one.
+    let valid = if tailored_diacritics {
+        diacritics.get().secondaries.len() <= OPTIMIZED_DIACRITICS_MAX_COUNT
+    } else {
+        diacritics.get().secondaries.len() == OPTIMIZED_DIACRITICS_MAX_COUNT
+    };
+    if !valid {
+        return Err(DataError::custom("invalid").with_marker(CollationDiacriticsV1::INFO));
+    }
+    Ok(diacritics)
+}
+
+#[cfg(feature = "unstable")]
+// All search collations share Punctuation max_variable + tailored bit, with no
+// tailored diacritics or script reordering (enforced by datagen).
+const SEARCH_METADATA: CollationMetadata = CollationMetadata { bits: 0x0009 };
+
+#[cfg(feature = "unstable")]
+const _: () = {
+    assert!(SEARCH_METADATA.tailored());
+    assert!(!SEARCH_METADATA.tailored_diacritics());
+    assert!(!SEARCH_METADATA.reordering());
+};
+
+struct CommonCollationData {
+    special_primaries: DataPayload<CollationSpecialPrimariesV1>,
+    jamo: DataPayload<CollationJamoV1>,
+    decompositions: DataPayload<NormalizerNfdDataV1>,
+    tables: DataPayload<NormalizerNfdTablesV1>,
+}
+
+impl CommonCollationData {
+    fn load<D>(provider: &D) -> Result<Self, DataError>
+    where
+        D: DataProvider<CollationSpecialPrimariesV1>
+            + DataProvider<CollationJamoV1>
+            + DataProvider<NormalizerNfdDataV1>
+            + DataProvider<NormalizerNfdTablesV1>
+            + ?Sized,
+    {
+        let decompositions: DataPayload<NormalizerNfdDataV1> =
+            provider.load(Default::default())?.payload;
+        #[cfg(feature = "serde")]
+        let decompositions =
+            icu_normalizer::provider::decomposition_data_with_fast_trie(decompositions);
+        // `CollatorBorrowed::norm_trie` assumes the trie type `NormTrie`.
+        if <&NormTrie>::try_from(&decompositions.get().trie).is_err() {
+            return Err(
+                DataError::custom("incorrect trie type").with_marker(NormalizerNfdDataV1::INFO)
+            );
+        }
+        let tables = provider.load(Default::default())?.payload;
+        let jamo = provider.load(Default::default())?.payload;
+        let special_primaries = provider.load(Default::default())?.payload;
+        Ok(Self {
+            special_primaries,
+            jamo,
+            decompositions,
+            tables,
         })
     }
 }
@@ -705,22 +771,10 @@ impl Collator {
             + DataProvider<NormalizerNfdTablesV1>
             + ?Sized,
     {
-        let decompositions: DataPayload<NormalizerNfdDataV1> =
-            provider.load(Default::default())?.payload;
-        #[cfg(feature = "serde")]
-        let decompositions =
-            icu_normalizer::provider::decomposition_data_with_fast_trie(decompositions);
-        // `CollatorBorrowed::norm_trie` assumes the trie type `NormTrie`.
-        if <&NormTrie>::try_from(&decompositions.get().trie).is_err() {
-            return Err(
-                DataError::custom("incorrect trie type").with_marker(NormalizerNfdDataV1::INFO)
-            );
-        }
-        let ccc = CanonicalCombiningClassMapBorrowed::new_with_nfd_data(decompositions.get());
+        let common = CommonCollationData::load(provider)?;
+        let ccc =
+            CanonicalCombiningClassMapBorrowed::new_with_nfd_data(common.decompositions.get());
         let root = load_root(&ccc)?;
-        let tables = provider.load(Default::default())?.payload;
-        let jamo = provider.load(Default::default())?.payload;
-        let special_primaries = provider.load(Default::default())?.payload;
 
         let LocaleSpecificDataHolder {
             tailoring,
@@ -732,15 +786,124 @@ impl Collator {
         })?;
 
         Ok(Collator {
-            special_primaries,
+            special_primaries: common.special_primaries,
             root,
             tailoring,
-            jamo,
+            jamo: common.jamo,
             diacritics,
             options: options.resolve(metadata, prefs.case_first, prefs.numeric_ordering),
             reordering,
-            decompositions,
-            tables,
+            decompositions: common.decompositions,
+            tables: common.tables,
+        })
+    }
+
+    /// Creates `CollatorBorrowed` for the given locale and options using search collation data.
+    ///
+    /// This loads [`CollationSearchV1`] instead of general collation tailorings, metadata, and
+    /// reordering tables, reducing binary and data size when constructing search collators.
+    /// Any `collation_type` in `prefs` is ignored.
+    ///
+    /// ✨ *Enabled with the `unstable` and `compiled_data` Cargo features.*
+    #[cfg(feature = "compiled_data")]
+    #[cfg(feature = "unstable")]
+    pub fn try_new_search(
+        prefs: CollatorPreferences,
+        options: CollatorOptions,
+    ) -> Result<CollatorBorrowed<'static>, DataError> {
+        CollatorBorrowed::try_new_search(prefs, options)
+    }
+
+    /// Creates `Collator` for the given locale and options from a buffer provider using search collation data.
+    ///
+    /// Root data is loaded as v2 if available; otherwise v1 root data is loaded and upgraded to v2.
+    ///
+    /// ✨ *Enabled with the `unstable` and `serde` Cargo features.*
+    #[cfg(feature = "serde")]
+    #[cfg(feature = "unstable")]
+    #[doc = icu_provider::gen_buffer_unstable_docs!(BUFFER, Self::try_new_search)]
+    pub fn try_new_search_with_buffer_provider(
+        provider: &(impl BufferProvider + ?Sized),
+        prefs: CollatorPreferences,
+        options: CollatorOptions,
+    ) -> Result<Self, DataError> {
+        use icu_provider::buf::AsDeserializingBufferProvider;
+        let provider = &provider.as_deserializing();
+        Self::try_new_search_with_loaders(provider, prefs, options, |ccc| {
+            load_v2_or_upgrade_v1::<CollationRootV2, CollationRootV1, _>(
+                provider,
+                Default::default(),
+                ccc,
+            )
+        })
+    }
+
+    /// Creates `Collator` for the given locale and options from an unstable data provider using search collation data.
+    ///
+    /// ✨ *Enabled with the `unstable` Cargo feature.*
+    #[cfg(feature = "unstable")]
+    #[doc = icu_provider::gen_buffer_unstable_docs!(UNSTABLE, Self::try_new_search)]
+    pub fn try_new_search_unstable<D>(
+        provider: &D,
+        prefs: CollatorPreferences,
+        options: CollatorOptions,
+    ) -> Result<Self, DataError>
+    where
+        D: DataProvider<CollationSpecialPrimariesV1>
+            + DataProvider<CollationRootV2>
+            + DataProvider<CollationSearchV1>
+            + DataProvider<CollationDiacriticsV1>
+            + DataProvider<CollationJamoV1>
+            + DataProvider<NormalizerNfdDataV1>
+            + DataProvider<NormalizerNfdTablesV1>
+            + ?Sized,
+    {
+        Self::try_new_search_with_loaders(provider, prefs, options, |_| {
+            Ok(provider.load(Default::default())?.payload)
+        })
+    }
+
+    #[cfg(feature = "unstable")]
+    fn try_new_search_with_loaders<D>(
+        provider: &D,
+        prefs: CollatorPreferences,
+        options: CollatorOptions,
+        load_root: impl FnOnce(
+            &CanonicalCombiningClassMapBorrowed<'_>,
+        ) -> Result<DataPayload<CollationRootV2>, DataError>,
+    ) -> Result<Self, DataError>
+    where
+        D: DataProvider<CollationSpecialPrimariesV1>
+            + DataProvider<CollationSearchV1>
+            + DataProvider<CollationDiacriticsV1>
+            + DataProvider<CollationJamoV1>
+            + DataProvider<NormalizerNfdDataV1>
+            + DataProvider<NormalizerNfdTablesV1>
+            + ?Sized,
+    {
+        let common = CommonCollationData::load(provider)?;
+        let ccc =
+            CanonicalCombiningClassMapBorrowed::new_with_nfd_data(common.decompositions.get());
+        let root = load_root(&ccc)?;
+        let diacritics = load_diacritics(provider, Default::default(), false)?;
+
+        let data_locale = CollationSearchV1::make_locale(prefs.locale_preferences);
+        let req = DataRequest {
+            id: DataIdentifierBorrowed::for_locale(&data_locale),
+            ..Default::default()
+        };
+        let search: DataPayload<CollationSearchV1> = provider.load(req)?.payload;
+
+        Ok(Collator {
+            special_primaries: common.special_primaries,
+            root,
+            tailoring: Some(search.cast()),
+            jamo: common.jamo,
+            diacritics,
+            options: options.resolve(SEARCH_METADATA, prefs.case_first, prefs.numeric_ordering),
+            reordering: None,
+            decompositions: common.decompositions,
+            tables: common.tables,
         })
     }
 }
@@ -934,6 +1097,58 @@ impl CollatorBorrowed<'static> {
             diacritics,
             options: options.resolve(metadata, prefs.case_first, prefs.numeric_ordering),
             reordering,
+            decompositions,
+            tables,
+        })
+    }
+
+    /// Creates a collator for the given locale and options using search collation data
+    /// from compiled data.
+    ///
+    /// This loads [`CollationSearchV1`] instead of general collation tailorings, metadata, and
+    /// reordering tables, reducing binary and data size when constructing search collators.
+    /// Any `collation_type` in `prefs` is ignored.
+    ///
+    /// ✨ *Enabled with the `unstable` and `compiled_data` Cargo features.*
+    #[cfg(feature = "compiled_data")]
+    #[cfg(feature = "unstable")]
+    pub fn try_new_search(
+        prefs: CollatorPreferences,
+        options: CollatorOptions,
+    ) -> Result<Self, DataError> {
+        let provider = &crate::provider::Baked;
+
+        let decompositions = icu_normalizer::provider::Baked::SINGLETON_NORMALIZER_NFD_DATA_V1;
+        let tables = icu_normalizer::provider::Baked::SINGLETON_NORMALIZER_NFD_TABLES_V1;
+        let root = crate::provider::Baked::SINGLETON_COLLATION_ROOT_V2;
+        let jamo = crate::provider::Baked::SINGLETON_COLLATION_JAMO_V1;
+        let special_primaries = crate::provider::Baked::SINGLETON_COLLATION_SPECIAL_PRIMARIES_V1;
+        const _: () = assert!(
+            crate::provider::Baked::COLLATION_DIACRITICS_V1_UND
+                .secondaries
+                .as_slice()
+                .len()
+                == OPTIMIZED_DIACRITICS_MAX_COUNT
+        );
+        let diacritics = crate::provider::Baked::COLLATION_DIACRITICS_V1_UND;
+
+        let data_locale = CollationSearchV1::make_locale(prefs.locale_preferences);
+        let req = DataRequest {
+            id: DataIdentifierBorrowed::for_locale(&data_locale),
+            ..Default::default()
+        };
+        let search = DataProvider::<CollationSearchV1>::load(provider, req)?.payload;
+        #[expect(clippy::unwrap_used)] // baked provider
+        let tailoring = search.get_static().unwrap();
+
+        Ok(CollatorBorrowed {
+            special_primaries,
+            root,
+            tailoring,
+            jamo,
+            diacritics,
+            options: options.resolve(SEARCH_METADATA, prefs.case_first, prefs.numeric_ordering),
+            reordering: None,
             decompositions,
             tables,
         })
