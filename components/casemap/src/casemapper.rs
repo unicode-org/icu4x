@@ -859,4 +859,62 @@ mod tests {
         assert_eq!(case_mapping.fold_turkic_string("Ꭰ"), "Ꭰ");
         assert_eq!(case_mapping.fold_turkic_string("ꭰ"), "Ꭰ");
     }
+
+    #[cfg(feature = "utf16_iter")]
+    #[test]
+    fn test_utf16_mapping() {
+        let cm = CaseMapper::new();
+        let root = langid!("und");
+        let tr = langid!("tr");
+        let lt = langid!("lt");
+        let el = langid!("el");
+
+        // Turkish
+        let mut buf = Vec::new();
+        cm.lowercase_utf16_to(&[0x0130, 0x0049], &tr, &mut buf)
+            .unwrap();
+        assert_eq!(buf, &[0x0069, 0x0131]);
+
+        buf.clear();
+        cm.uppercase_utf16_to(&[0x0069, 0x0131], &tr, &mut buf)
+            .unwrap();
+        assert_eq!(buf, &[0x0130, 0x0049]);
+
+        // Lithuanian soft-dotted + acute (i + U+0307 + U+0301 <-> I + U+0301)
+        buf.clear();
+        cm.lowercase_utf16_to(&[0x0049, 0x0301], &lt, &mut buf)
+            .unwrap();
+        assert_eq!(buf, &[0x0069, 0x0307, 0x0301]);
+
+        buf.clear();
+        cm.uppercase_utf16_to(&[0x0069, 0x0307, 0x0301], &lt, &mut buf)
+            .unwrap();
+        assert_eq!(buf, &[0x0049, 0x0301]);
+
+        // Greek final sigma and uppercasing (including dialytika insertion after accented vowel)
+        let greek_in: Vec<u16> = "ΙΙΙΣ".encode_utf16().collect();
+        let greek_lower: Vec<u16> = "ιιις".encode_utf16().collect();
+        buf.clear();
+        cm.lowercase_utf16_to(&greek_in, &el, &mut buf).unwrap();
+        assert_eq!(buf, greek_lower);
+
+        let greek_accent_in: Vec<u16> = "άέήίόύώ".encode_utf16().collect();
+        let greek_accent_upper: Vec<u16> = "ΑΕΗΪΟΫΩ".encode_utf16().collect();
+        buf.clear();
+        cm.uppercase_utf16_to(&greek_accent_in, &el, &mut buf)
+            .unwrap();
+        assert_eq!(buf, greek_accent_upper);
+
+        // Unpaired surrogates (lone high 0xD800, lone low 0xDC00, high followed by non-surrogate)
+        // and supplementary cased letters (Deseret U+10400 <-> U+10428)
+        let unpaired_and_supp = [0xD800u16, 0x0041, 0xDC00, 0xD801, 0xDC00, 0xD83D];
+        buf.clear();
+        cm.lowercase_utf16_to(&unpaired_and_supp, &root, &mut buf)
+            .unwrap();
+        assert_eq!(buf, &[0xD800u16, 0x0061, 0xDC00, 0xD801, 0xDC28, 0xD83D]);
+
+        let mut upper_buf = Vec::new();
+        cm.uppercase_utf16_to(&buf, &root, &mut upper_buf).unwrap();
+        assert_eq!(upper_buf, unpaired_and_supp);
+    }
 }
