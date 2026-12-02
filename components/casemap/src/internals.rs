@@ -102,7 +102,8 @@ impl<'a, const IS_TITLE_CONTEXT: bool> Writeable for FullCaseWriteable<'a, '_, I
                 iter = src[offset..].char_indices();
                 continue;
             }
-            let context = ContextIterator::new(&src[..i], &src[i..]);
+            let context =
+                ContextIterator::from_utf8(src.get(..i).unwrap_or_default(), iter.as_str());
             self.data.full_helper::<IS_TITLE_CONTEXT, W>(
                 c,
                 &context,
@@ -791,12 +792,8 @@ pub(crate) struct ContextIterator<'a> {
 
 impl<'a> ContextIterator<'a> {
     // Returns a context iterator with the characters before
-    // and after the character at a given index, given the preceding
-    // string and the succeeding string including the character itself
-    pub fn new(before: &'a str, char_and_after: &'a str) -> Self {
-        let mut char_and_after = char_and_after.chars();
-        char_and_after.next(); // skip the character itself
-        let after = char_and_after.as_str();
+    // and after the current character.
+    pub fn from_utf8(before: &'a str, after: &'a str) -> Self {
         Self { before, after }
     }
 
@@ -1124,8 +1121,10 @@ fn test_ascii_matches_full_helper() {
                     ] {
                         for kind in [MappingKind::Lower, MappingKind::Upper, MappingKind::Fold] {
                             expected.clear();
-                            for (i, ch) in input.char_indices() {
-                                let context = ContextIterator::new(&input[..i], &input[i..]);
+                            let mut iter = input.char_indices();
+                            while let Some((i, ch)) = iter.next() {
+                                let context =
+                                    ContextIterator::from_utf8(&input[..i], iter.as_str());
                                 data.full_helper::<false, _>(
                                     ch,
                                     &context,
