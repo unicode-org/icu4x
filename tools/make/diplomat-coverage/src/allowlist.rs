@@ -302,6 +302,7 @@ lazy_static::lazy_static! {
 
         "icu::collator::Collator::try_new_search",
         "icu::collator::CollatorBorrowed::try_new_search",
+        "icu::collator::search",
 
         "icu::datetime::fieldbag",
 
