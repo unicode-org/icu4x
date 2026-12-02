@@ -6,6 +6,7 @@ include!("collation_jamo_v1.rs.data");
 include!("collation_metadata_v1.rs.data");
 include!("collation_tailoring_v2.rs.data");
 include!("collation_special_primaries_v1.rs.data");
+include!("collation_search_v1.rs.data");
 /// Marks a type as a data provider. You can then use macros like
 /// `impl_core_helloworld_v1` to add implementations.
 ///
@@ -47,5 +48,6 @@ macro_rules! impl_data_provider {
         impl_collation_metadata_v1!($provider);
         impl_collation_tailoring_v2!($provider);
         impl_collation_special_primaries_v1!($provider);
+        impl_collation_search_v1!($provider);
     };
 }
