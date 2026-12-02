@@ -300,6 +300,9 @@ lazy_static::lazy_static! {
         // We should occasionally review these
         // =========================
 
+        "icu::collator::Collator::try_new_search",
+        "icu::collator::CollatorBorrowed::try_new_search",
+
         "icu::datetime::fieldbag",
 
         "icu::decimal::CompactDecimalFormatter",

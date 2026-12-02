@@ -2270,3 +2270,287 @@ fn test_shifted_max_variable_currency() {
     let collator = Collator::try_new(prefs, options).unwrap();
     assert_eq!(collator.compare("", " "), Ordering::Equal);
 }
+
+#[cfg(all(feature = "unstable", feature = "compiled_data"))]
+mod search_ctor_tests {
+    use super::*;
+
+    struct SearchOnlyTestingProvider;
+
+    #[allow(unused_imports)]
+    const _: () = {
+        use icu_collator_data::*;
+        pub mod icu {
+            pub use crate as collator;
+            pub use icu_collections as collections;
+            pub use icu_normalizer as normalizer;
+        }
+        make_provider!(SearchOnlyTestingProvider);
+        impl_collation_root_v2!(SearchOnlyTestingProvider);
+        impl_collation_search_v1!(SearchOnlyTestingProvider);
+        impl_collation_diacritics_v1!(SearchOnlyTestingProvider);
+        impl_collation_jamo_v1!(SearchOnlyTestingProvider);
+        impl_collation_special_primaries_v1!(SearchOnlyTestingProvider);
+
+        icu_normalizer_data::impl_normalizer_nfd_data_v1!(SearchOnlyTestingProvider);
+        icu_normalizer_data::impl_normalizer_nfd_tables_v1!(SearchOnlyTestingProvider);
+    };
+
+    fn assert_resolved_options_eq(
+        actual: ResolvedCollatorOptions,
+        expected: ResolvedCollatorOptions,
+        ctx: &str,
+    ) {
+        assert_eq!(actual.strength, expected.strength, "{ctx}: strength");
+        assert_eq!(
+            actual.alternate_handling, expected.alternate_handling,
+            "{ctx}: alternate_handling"
+        );
+        assert_eq!(actual.case_first, expected.case_first, "{ctx}: case_first");
+        assert_eq!(
+            actual.max_variable, expected.max_variable,
+            "{ctx}: max_variable"
+        );
+        assert_eq!(actual.case_level, expected.case_level, "{ctx}: case_level");
+        assert_eq!(actual.numeric, expected.numeric, "{ctx}: numeric");
+    }
+
+    #[test]
+    fn test_search_collator_owned_borrowed_and_tailorings() {
+        let samples = [
+            "a", "à", "ä", "ae", "æ", "å", "aa", "o", "ö", "ø", "oe", "u", "ü", "y", "s", "ß",
+            "ss", "c", "ç", "ch", "n", "ñ", "ll", "l", "i", "ı", "İ", "I", "g", "ğ", "ş", "z", "ž",
+            "č", "ć", "đ", "dž", "lj", "nj", "þ", "ð",
+        ];
+
+        for lang in [
+            "und", "az", "bs", "ca", "da", "de", "es", "fi", "fo", "gl", "hr", "is", "ko", "no",
+            "sk", "sr-Latn", "sv", "tr", "en", "en-US", "de-AT", "zh", "ja",
+        ] {
+            let loc: Locale = lang.parse().unwrap();
+            for strength in [Strength::Primary, Strength::Secondary, Strength::Tertiary] {
+                let mut opts = CollatorOptions::default();
+                opts.strength = Some(strength);
+
+                let owned = Collator::try_new_search(loc.clone().into(), opts).unwrap();
+                let borrowed = CollatorBorrowed::try_new_search(loc.clone().into(), opts).unwrap();
+
+                assert_resolved_options_eq(
+                    owned.resolved_options(),
+                    borrowed.resolved_options(),
+                    lang,
+                );
+                assert_eq!(owned.resolved_options().strength, strength, "{lang}");
+                assert_eq!(
+                    owned.resolved_options().case_first,
+                    CollationCaseFirst::False,
+                    "{lang}"
+                );
+                assert_eq!(
+                    owned.resolved_options().max_variable,
+                    MaxVariable::Punctuation,
+                    "{lang}"
+                );
+
+                for &left in &samples {
+                    for &right in &samples {
+                        assert_eq!(
+                            owned.compare(left, right),
+                            borrowed.compare(left, right),
+                            "owned vs borrowed {lang} {strength:?} {left} vs {right}"
+                        );
+                    }
+                }
+            }
+        }
+
+        // Verify search tailorings apply rather than standard or fallback root tailorings:
+        let mut opts = CollatorOptions::default();
+        opts.strength = Some(Strength::Primary);
+
+        let de = Collator::try_new_search(locale!("de").into(), opts).unwrap();
+        assert_eq!(de.compare("ä", "ae"), Ordering::Equal);
+        assert_eq!(de.compare("ö", "oe"), Ordering::Equal);
+        assert_eq!(de.compare("ü", "ue"), Ordering::Equal);
+        assert_eq!(de.compare("ß", "ss"), Ordering::Equal);
+        // Distinct from German standard collation where ä != ae:
+        let de_std = Collator::try_new(locale!("de").into(), opts).unwrap();
+        assert_ne!(de_std.compare("ä", "ae"), Ordering::Equal);
+
+        let da = Collator::try_new_search(locale!("da").into(), opts).unwrap();
+        assert_eq!(da.compare("æ", "ä"), Ordering::Equal);
+        assert_eq!(da.compare("ø", "ö"), Ordering::Equal);
+        assert_eq!(da.compare("å", "aa"), Ordering::Equal);
+
+        let sv = Collator::try_new_search(locale!("sv").into(), opts).unwrap();
+        assert_ne!(sv.compare("å", "a"), Ordering::Equal);
+        assert_ne!(sv.compare("ä", "a"), Ordering::Equal);
+        assert_ne!(sv.compare("ö", "o"), Ordering::Equal);
+
+        let es = Collator::try_new_search(locale!("es").into(), opts).unwrap();
+        assert_ne!(es.compare("n", "n\u{0303}"), Ordering::Equal);
+
+        // Non-search fallback locales match `und` (`root_search`).
+        let und = Collator::try_new_search(locale!("und").into(), opts).unwrap();
+        let en = Collator::try_new_search(locale!("en-US").into(), opts).unwrap();
+        let zh = Collator::try_new_search(locale!("zh").into(), opts).unwrap();
+        for &left in &samples {
+            for &right in &samples {
+                assert_eq!(en.compare(left, right), und.compare(left, right));
+                assert_eq!(zh.compare(left, right), und.compare(left, right));
+            }
+        }
+    }
+
+    #[test]
+    fn test_search_collator_preferences_and_co_override() {
+        let mut opts = CollatorOptions::default();
+        opts.strength = Some(Strength::Primary);
+
+        // Passing a non-search -u-co keyword must still select the search collation.
+        let es_trad: Locale = locale!("es-u-co-trad");
+        let es_search = Collator::try_new_search(es_trad.into(), opts).unwrap();
+        assert_eq!(es_search.compare("ch", "cz"), Ordering::Less);
+
+        let de_phonebk: Locale = locale!("de-u-co-phonebk");
+        let de_search = Collator::try_new_search(de_phonebk.into(), opts).unwrap();
+        assert_eq!(de_search.compare("ä", "ae"), Ordering::Equal);
+
+        // Numeric ordering and case_first preferences must still be honored.
+        let mut num_prefs: CollatorPreferences = locale!("en").into();
+        num_prefs.numeric_ordering = Some(CollationNumericOrdering::True);
+        let num_search = Collator::try_new_search(num_prefs, opts).unwrap();
+        assert_eq!(num_search.compare("a10", "a2"), Ordering::Greater);
+
+        let mut upper_prefs: CollatorPreferences = locale!("en").into();
+        upper_prefs.case_first = Some(CollationCaseFirst::Upper);
+        let upper_search =
+            Collator::try_new_search(upper_prefs, CollatorOptions::default()).unwrap();
+        assert_eq!(upper_search.compare("A", "a"), Ordering::Less);
+    }
+
+    #[test]
+    fn test_search_collator_minimal_provider_isolation() {
+        for loc in [
+            locale!("und"),
+            locale!("de"),
+            locale!("da"),
+            locale!("sv"),
+            locale!("es"),
+            locale!("tr"),
+            locale!("en-US"),
+        ] {
+            let mut opts = CollatorOptions::default();
+            opts.strength = Some(Strength::Primary);
+
+            let unstable = Collator::try_new_search_unstable(
+                &SearchOnlyTestingProvider,
+                loc.clone().into(),
+                opts,
+            )
+            .unwrap();
+            let compiled = Collator::try_new_search(loc.into(), opts).unwrap();
+            assert_eq!(
+                unstable.as_borrowed().compare("ä", "ae"),
+                compiled.compare("ä", "ae")
+            );
+            assert_eq!(
+                unstable.as_borrowed().compare("ß", "ss"),
+                compiled.compare("ß", "ss")
+            );
+            assert_eq!(
+                unstable.as_borrowed().compare("å", "aa"),
+                compiled.compare("å", "aa")
+            );
+            assert_eq!(
+                unstable.as_borrowed().compare("ı", "i"),
+                compiled.compare("ı", "i")
+            );
+        }
+    }
+
+    #[cfg(feature = "datagen")]
+    #[test]
+    fn test_search_collator_serde_roundtrip() {
+        struct OverrideSearchProvider<'a>(&'a CollationData<'static>);
+
+        impl DataProvider<CollationSearchV1> for OverrideSearchProvider<'_> {
+            fn load(
+                &self,
+                _req: DataRequest,
+            ) -> Result<DataResponse<CollationSearchV1>, DataError> {
+                Ok(DataResponse {
+                    metadata: Default::default(),
+                    payload: DataPayload::from_owned(self.0.clone()),
+                })
+            }
+        }
+        impl DataProvider<CollationSpecialPrimariesV1> for OverrideSearchProvider<'_> {
+            fn load(
+                &self,
+                req: DataRequest,
+            ) -> Result<DataResponse<CollationSpecialPrimariesV1>, DataError> {
+                SearchOnlyTestingProvider.load(req)
+            }
+        }
+        impl DataProvider<CollationRootV2> for OverrideSearchProvider<'_> {
+            fn load(&self, req: DataRequest) -> Result<DataResponse<CollationRootV2>, DataError> {
+                SearchOnlyTestingProvider.load(req)
+            }
+        }
+        impl DataProvider<CollationDiacriticsV1> for OverrideSearchProvider<'_> {
+            fn load(
+                &self,
+                req: DataRequest,
+            ) -> Result<DataResponse<CollationDiacriticsV1>, DataError> {
+                SearchOnlyTestingProvider.load(req)
+            }
+        }
+        impl DataProvider<CollationJamoV1> for OverrideSearchProvider<'_> {
+            fn load(&self, req: DataRequest) -> Result<DataResponse<CollationJamoV1>, DataError> {
+                SearchOnlyTestingProvider.load(req)
+            }
+        }
+        impl DataProvider<icu_normalizer::provider::NormalizerNfdDataV1> for OverrideSearchProvider<'_> {
+            fn load(
+                &self,
+                req: DataRequest,
+            ) -> Result<DataResponse<icu_normalizer::provider::NormalizerNfdDataV1>, DataError>
+            {
+                SearchOnlyTestingProvider.load(req)
+            }
+        }
+        impl DataProvider<icu_normalizer::provider::NormalizerNfdTablesV1> for OverrideSearchProvider<'_> {
+            fn load(
+                &self,
+                req: DataRequest,
+            ) -> Result<DataResponse<icu_normalizer::provider::NormalizerNfdTablesV1>, DataError>
+            {
+                SearchOnlyTestingProvider.load(req)
+            }
+        }
+
+        let de_req = DataRequest {
+            id: DataIdentifierBorrowed::for_locale(&data_locale!("de")),
+            ..Default::default()
+        };
+        let payload: DataPayload<CollationSearchV1> =
+            DataProvider::<CollationSearchV1>::load(&SearchOnlyTestingProvider, de_req)
+                .unwrap()
+                .payload;
+        let json = serde_json::to_string(payload.get()).unwrap();
+        let roundtripped: CollationData<'static> =
+            serde_json::from_str(Box::leak(json.into_boxed_str())).unwrap();
+        assert_eq!(payload.get(), &roundtripped);
+
+        let mut opts = CollatorOptions::default();
+        opts.strength = Some(Strength::Primary);
+        let collator = Collator::try_new_search_unstable(
+            &OverrideSearchProvider(&roundtripped),
+            locale!("de").into(),
+            opts,
+        )
+        .unwrap();
+        assert_eq!(collator.as_borrowed().compare("ä", "ae"), Ordering::Equal);
+    }
+}
