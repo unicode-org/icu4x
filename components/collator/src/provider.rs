@@ -960,26 +960,21 @@ fn test_special_primaries_serde_roundtrip() {
 }
 
 /// Lists the locale and collation keyword combinations that the collator knows about.
+/// The `locale` field of the iterator item contains the locale. The keyword is obtained
+/// by calling `as_str()` on the `marker_attributes` field of the iterator item.
+///
 /// The `standard` collation is represented as the empty string.
 /// The root collation is represented as `und`.
 /// Chinese collations are listed as `und-Hani` with `und-Hant` and `und-Hans` resolving
-/// to `stroke` and `pinyin` despite not listing the collation keyword.
+/// to `stroke` and `pinyin`, respectively, despite not listing the collation keyword.
 ///
 /// The iterator may (in practice _will_) yield duplicate items.
 #[cfg(all(feature = "compiled_data", feature = "unstable"))]
-#[expect(clippy::expect_used)] // baked provider
-pub fn list_locales() -> impl Iterator<Item = (DataLocale, tinystr::TinyAsciiStr<8>)> {
+pub fn list_locales() -> impl Iterator<Item = DataIdentifierCow<'static>> {
     use icu_provider::baked::DataStore;
     Baked::DATA_COLLATION_METADATA_V1
         .iter()
         .chain(Baked::DATA_COLLATION_TAILORING_V2.iter())
         .chain(Baked::DATA_COLLATION_REORDERING_V1.iter())
         .chain(Baked::DATA_COLLATION_DIACRITICS_V1.iter())
-        .map(|d| {
-            (
-                d.locale,
-                tinystr::TinyAsciiStr::<8>::try_from_str(d.marker_attributes.as_str())
-                    .expect("Marker attribute invariants upheld"),
-            )
-        })
 }
