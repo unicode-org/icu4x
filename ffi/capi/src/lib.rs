@@ -67,10 +67,10 @@ extern crate libc_alloc;
 #[cfg(feature = "datetime")]
 pub(crate) mod datetime_helpers;
 
-#[cfg(feature = "normalizer")]
+#[cfg(any(feature = "casemap", feature = "normalizer"))]
 pub(crate) struct Write16Adapter<'a>(pub(crate) &'a mut diplomat_runtime::DiplomatWrite16);
 
-#[cfg(feature = "normalizer")]
+#[cfg(any(feature = "casemap", feature = "normalizer"))]
 impl write16::Write16 for Write16Adapter<'_> {
     #[inline(always)]
     fn write_slice(&mut self, s: &[u16]) -> core::fmt::Result {
