@@ -78,22 +78,21 @@ impl<'a, const IS_TITLE_CONTEXT: bool> Writeable for FullCaseWriteable<'a, '_, I
         };
         // ASCII maps to ASCII regardless of context, except when titlecasing and under the
         // I/i/J/j rules of Turkic and Lithuanian. Its neighbours still see it as context.
-        let ascii_fast_path = !IS_TITLE_CONTEXT
-            && !matches!(
-                self.locale,
-                CaseMapLocale::Turkish | CaseMapLocale::Lithuanian
-            );
+        let ascii_fast_path = !IS_TITLE_CONTEXT && supports_ascii_fast_path(self.locale);
         // Byte offset of `iter` into `src`, which moves when a run of ASCII is skipped
         let mut offset = 0;
         while let Some((i, c)) = iter.next() {
             let i = offset + i;
             if ascii_fast_path && c.is_ascii() {
-                let rest = &src[i..];
-                let len = rest
-                    .bytes()
-                    .position(|b| !b.is_ascii())
-                    .unwrap_or(rest.len());
-                write_ascii_run(&rest[..len], mapping, sink)?;
+                let len = write_ascii_run(
+                    src.as_bytes().get(i..).unwrap_or_default(),
+                    mapping,
+                    sink,
+                    |sink, out| {
+                        // ASCII in, ASCII out: this is always valid UTF-8
+                        sink.write_str(core::str::from_utf8(out).map_err(|_| fmt::Error)?)
+                    },
+                )?;
                 // A lone space between words is the common case; `iter` is already past it
                 if len == 1 {
                     continue;
@@ -1041,43 +1040,84 @@ fn dutch_i_at_beginning(s: &'_ str) -> Option<DutchIData<'_>> {
     }
 }
 
-/// Writes an ASCII-only string uppercased for [`MappingKind::Upper`], lowercased otherwise.
-fn write_ascii_run<W: fmt::Write + ?Sized>(
-    ascii: &str,
+/// Returns true if ASCII characters map context-independently to ASCII for `locale`
+/// when lowercasing, uppercasing, or folding.
+#[inline]
+fn supports_ascii_fast_path(locale: CaseMapLocale) -> bool {
+    !matches!(locale, CaseMapLocale::Turkish | CaseMapLocale::Lithuanian)
+}
+
+trait AsciiUnit: Copy {
+    const ZERO: Self;
+    fn is_ascii_unit(self) -> bool;
+    fn to_ascii_byte(self) -> u8;
+    fn from_ascii_byte(b: u8) -> Self;
+}
+
+impl AsciiUnit for u8 {
+    const ZERO: Self = 0;
+
+    #[inline]
+    fn is_ascii_unit(self) -> bool {
+        self.is_ascii()
+    }
+
+    #[inline]
+    fn to_ascii_byte(self) -> u8 {
+        self
+    }
+
+    #[inline]
+    fn from_ascii_byte(b: u8) -> Self {
+        b
+    }
+}
+
+/// Scans the leading ASCII run of `rest`, writes it uppercased for [`MappingKind::Upper`]
+/// or lowercased otherwise, and returns the run length in code units.
+fn write_ascii_run<T: AsciiUnit, W: fmt::Write + ?Sized>(
+    rest: &[T],
     mapping: MappingKind,
     sink: &mut W,
-) -> fmt::Result {
-    debug_assert!(ascii.is_ascii());
+    mut write_slice: impl FnMut(&mut W, &[T]) -> fmt::Result,
+) -> Result<usize, fmt::Error> {
+    let len = rest
+        .iter()
+        .position(|&u| !u.is_ascii_unit())
+        .unwrap_or(rest.len());
+    let ascii = rest.get(..len).unwrap_or_default();
     let upper = mapping == MappingKind::Upper;
     // Not worth a buffer: this is the lone space or punctuation mark in non-ASCII text
     if ascii.len() < 4 {
-        for c in ascii.chars() {
-            sink.write_char(if upper {
-                c.to_ascii_uppercase()
+        for &u in ascii {
+            let b = u.to_ascii_byte();
+            sink.write_char(char::from(if upper {
+                b.to_ascii_uppercase()
             } else {
-                c.to_ascii_lowercase()
-            })?;
+                b.to_ascii_lowercase()
+            }))?;
         }
-        return Ok(());
+        return Ok(len);
     }
-    // Converted on the stack, so that the sink gets a few `write_str`s rather than one
+    // Converted on the stack, so that the sink gets a few slice writes rather than one
     // `write_char` per character.
-    let mut buf = [0u8; 64];
-    for chunk in ascii.as_bytes().chunks(buf.len()) {
+    let mut buf = [T::ZERO; 64];
+    for chunk in ascii.chunks(buf.len()) {
         let Some(out) = buf.get_mut(..chunk.len()) else {
             debug_assert!(false, "chunks are at most buf.len() long");
             return Err(fmt::Error);
         };
-        out.copy_from_slice(chunk);
-        if upper {
-            out.make_ascii_uppercase();
-        } else {
-            out.make_ascii_lowercase();
+        for (dst, &src) in out.iter_mut().zip(chunk) {
+            let b = src.to_ascii_byte();
+            *dst = T::from_ascii_byte(if upper {
+                b.to_ascii_uppercase()
+            } else {
+                b.to_ascii_lowercase()
+            });
         }
-        // ASCII in, ASCII out: this is always valid UTF-8
-        sink.write_str(core::str::from_utf8(out).map_err(|_| fmt::Error)?)?;
+        write_slice(sink, out)?;
     }
-    Ok(())
+    Ok(len)
 }
 
 /// This checks for a Dutch-relevant IJ pair at the beginning of a string.
