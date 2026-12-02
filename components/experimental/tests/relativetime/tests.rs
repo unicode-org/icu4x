@@ -1193,6 +1193,9 @@ fn test_write_to_parts() {
     use icu_experimental::relativetime::parts;
     use writeable::assert_writeable_parts_eq;
 
+    assert_eq!(parts::LITERAL.category, "datetimeRelative");
+    assert_eq!(parts::LITERAL.value, "literal");
+
     let mut options = RelativeTimeFormatterOptions::default();
     options.numeric = Some(Numeric::Auto);
 

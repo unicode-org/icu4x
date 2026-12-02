@@ -18,7 +18,7 @@ macro_rules! create_unit_parts {
         $(
             /// A [`Part`] used by [`FormattedDuration`](super::FormattedDuration) to mark a duration unit.
             pub const $part: Part = Part {
-                category: "durationunit",
+                category: "duration",
                 value: $unit.as_unit_formatter_name(),
             };
         )*
@@ -599,7 +599,7 @@ impl FormattedDuration<'_> {
 
                 let formatted_unit = WithPart {
                     part: writeable::Part {
-                        category: "durationunit",
+                        category: "duration",
                         value: unit.as_unit_formatter_name(),
                     },
                     writeable: nf.format_fixed_decimal(formatted_fixed_decimal),
@@ -691,8 +691,8 @@ mod tests {
 
     #[test]
     fn test_duration_formatter_parts() {
-        assert_eq!(parts::YEAR.category, "durationunit");
-        assert_eq!(parts::HOUR.category, "durationunit");
+        assert_eq!(parts::YEAR.category, "duration");
+        assert_eq!(parts::HOUR.category, "duration");
         assert_eq!(parts::LITERAL.category, "duration");
 
         let duration = Duration {
