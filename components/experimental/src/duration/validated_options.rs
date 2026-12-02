@@ -126,7 +126,7 @@ impl ValidatedDurationFormatterOptions {
                         Some(FieldStyle::Fractional | FieldStyle::Numeric | FieldStyle::TwoDigit)
                     ) {
                         // 1. If unit is not one of "minutes" or "seconds", then
-                        if unit != Unit::Minute || unit != Unit::Second {
+                        if !matches!(unit, Unit::Minute | Unit::Second) {
                             // a. Set displayDefault to "auto".
                             default_visibility = FieldDisplay::Auto;
                         }
@@ -482,6 +482,24 @@ mod tests {
             ValidatedDurationFormatterOptions::validate(options),
             Err(DurationFormatterOptionsError::PreviousNumeric)
         );
+    }
+
+    #[test]
+    fn test_default_display_after_numeric_unit() {
+        // Minutes and seconds have no style of their own here. They follow numeric hours.
+        let options = ValidatedDurationFormatterOptions::validate(DurationFormatterOptions {
+            hour: Some(HourStyle::Numeric),
+            ..Default::default()
+        })
+        .unwrap();
+
+        for (unit, _, display) in options.iter_units() {
+            let expected = match unit {
+                Unit::Hour | Unit::Minute | Unit::Second => FieldDisplay::Always,
+                _ => FieldDisplay::Auto,
+            };
+            assert_eq!(display, expected, "{unit:?}");
+        }
     }
 
     #[test]
