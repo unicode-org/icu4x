@@ -605,6 +605,54 @@ impl<'a> CaseMapperBorrowed<'a> {
         self.data
             .simple_fold(c, FoldOptions::with_turkic_mappings())
     }
+
+    /// Writes the full lowercase mapping of the given UTF-16 slice into a [`Write16`](write16::Write16) sink.
+    ///
+    /// This function is context and language sensitive. Callers should pass the text's language
+    /// as a `LanguageIdentifier` (usually the `id` field of the `Locale`) if available, or
+    /// `Default::default()` for the root locale.
+    ///
+    /// Unpaired surrogates are passed through unchanged.
+    ///
+    /// ✨ *Enabled with the `utf16_iter` Cargo feature.*
+    #[cfg(feature = "utf16_iter")]
+    pub fn lowercase_utf16_to<W: write16::Write16 + ?Sized>(
+        self,
+        src: &[u16],
+        langid: &LanguageIdentifier,
+        sink: &mut W,
+    ) -> core::fmt::Result {
+        self.data.full_helper_utf16(
+            src,
+            CaseMapLocale::from_langid(langid),
+            MappingKind::Lower,
+            sink,
+        )
+    }
+
+    /// Writes the full uppercase mapping of the given UTF-16 slice into a [`Write16`](write16::Write16) sink.
+    ///
+    /// This function is context and language sensitive. Callers should pass the text's language
+    /// as a `LanguageIdentifier` (usually the `id` field of the `Locale`) if available, or
+    /// `Default::default()` for the root locale.
+    ///
+    /// Unpaired surrogates are passed through unchanged.
+    ///
+    /// ✨ *Enabled with the `utf16_iter` Cargo feature.*
+    #[cfg(feature = "utf16_iter")]
+    pub fn uppercase_utf16_to<W: write16::Write16 + ?Sized>(
+        self,
+        src: &[u16],
+        langid: &LanguageIdentifier,
+        sink: &mut W,
+    ) -> core::fmt::Result {
+        self.data.full_helper_utf16(
+            src,
+            CaseMapLocale::from_langid(langid),
+            MappingKind::Upper,
+            sink,
+        )
+    }
 }
 
 impl CaseMapper {

@@ -623,6 +623,36 @@ impl<'data> CaseMap<'data> {
         }
     }
 
+    #[cfg(feature = "utf16_iter")]
+    pub(crate) fn full_helper_utf16<W: write16::Write16 + ?Sized>(
+        &self,
+        src: &[u16],
+        locale: CaseMapLocale,
+        mapping: MappingKind,
+        sink: &mut W,
+    ) -> fmt::Result {
+        sink.size_hint(src.len())?;
+        let mut sink = Write16Adapter(sink);
+        let mut iter = utf16_iter::ErrorReportingUtf16CharIndices::new(src);
+        while let Some((i, c)) = iter.next() {
+            match c {
+                Ok(c) => {
+                    let context = ContextIterator::Utf16 {
+                        before: src.get(..i).unwrap_or_default(),
+                        after: iter.as_slice(),
+                    };
+                    self.full_helper::<false, _>(c, &context, locale, mapping, &mut sink)?;
+                }
+                Err(_) => {
+                    if let Some(unit) = src.get(i..i + 1) {
+                        sink.0.write_slice(unit)?;
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
     /// Adds all simple case mappings and the full case folding for `c` to `set`.
     /// Also adds special case closure mappings.
     /// The character itself is not added.
@@ -785,24 +815,96 @@ impl Writeable for FullMappingResult<'_> {
     }
 }
 
-pub(crate) struct ContextIterator<'a> {
-    before: &'a str,
-    after: &'a str,
+#[cfg(feature = "utf16_iter")]
+struct Write16Adapter<'a, W: ?Sized>(&'a mut W);
+
+#[cfg(feature = "utf16_iter")]
+impl<W: write16::Write16 + ?Sized> fmt::Write for Write16Adapter<'_, W> {
+    fn write_str(&mut self, s: &str) -> fmt::Result {
+        for c in s.chars() {
+            self.0.write_char(c)?;
+        }
+        Ok(())
+    }
+
+    #[inline]
+    fn write_char(&mut self, c: char) -> fmt::Result {
+        self.0.write_char(c)
+    }
+}
+
+enum ContextChars<'a> {
+    Utf8(core::str::Chars<'a>),
+    #[cfg(feature = "utf16_iter")]
+    Utf16(utf16_iter::ErrorReportingUtf16Chars<'a>),
+}
+
+impl Iterator for ContextChars<'_> {
+    type Item = char;
+
+    #[inline]
+    fn next(&mut self) -> Option<char> {
+        match self {
+            Self::Utf8(iter) => iter.next(),
+            #[cfg(feature = "utf16_iter")]
+            Self::Utf16(iter) => iter
+                .next()
+                .map(|r| r.unwrap_or(char::REPLACEMENT_CHARACTER)),
+        }
+    }
+}
+
+impl DoubleEndedIterator for ContextChars<'_> {
+    #[inline]
+    fn next_back(&mut self) -> Option<char> {
+        match self {
+            Self::Utf8(iter) => iter.next_back(),
+            #[cfg(feature = "utf16_iter")]
+            Self::Utf16(iter) => iter
+                .next_back()
+                .map(|r| r.unwrap_or(char::REPLACEMENT_CHARACTER)),
+        }
+    }
+}
+
+pub(crate) enum ContextIterator<'a> {
+    Utf8 {
+        before: &'a str,
+        after: &'a str,
+    },
+    #[cfg(feature = "utf16_iter")]
+    Utf16 {
+        before: &'a [u16],
+        after: &'a [u16],
+    },
 }
 
 impl<'a> ContextIterator<'a> {
     // Returns a context iterator with the characters before
     // and after the current character.
     pub fn from_utf8(before: &'a str, after: &'a str) -> Self {
-        Self { before, after }
+        Self::Utf8 { before, after }
     }
 
-    fn before_chars(&self) -> core::iter::Rev<core::str::Chars<'a>> {
-        self.before.chars().rev()
+    fn before_chars(&self) -> core::iter::Rev<ContextChars<'a>> {
+        match *self {
+            Self::Utf8 { before, .. } => ContextChars::Utf8(before.chars()),
+            #[cfg(feature = "utf16_iter")]
+            Self::Utf16 { before, .. } => {
+                ContextChars::Utf16(utf16_iter::ErrorReportingUtf16Chars::new(before))
+            }
+        }
+        .rev()
     }
 
-    fn after_chars(&self) -> core::str::Chars<'a> {
-        self.after.chars()
+    fn after_chars(&self) -> ContextChars<'a> {
+        match *self {
+            Self::Utf8 { after, .. } => ContextChars::Utf8(after.chars()),
+            #[cfg(feature = "utf16_iter")]
+            Self::Utf16 { after, .. } => {
+                ContextChars::Utf16(utf16_iter::ErrorReportingUtf16Chars::new(after))
+            }
+        }
     }
 
     fn add_greek_diacritics(&self, mut diacritics: GreekDiacritics) -> GreekDiacritics {
