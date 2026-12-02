@@ -385,11 +385,12 @@ impl<'data> CaseMap<'data> {
             if exception.bits.has_conditional_special()
                 && let Some(special) = match kind {
                     MappingKind::Lower => {
-                        self.full_lower_special_case::<IS_TITLE_CONTEXT>(c, context, locale)
+                        self.full_lower_special_case(c, context, locale, IS_TITLE_CONTEXT)
                     }
                     MappingKind::Fold => self.full_fold_special_case(c, context, locale),
-                    MappingKind::Upper | MappingKind::Title => self
-                        .full_upper_or_title_special_case::<IS_TITLE_CONTEXT>(c, context, locale),
+                    MappingKind::Upper | MappingKind::Title => {
+                        self.full_upper_or_title_special_case(c, context, locale, IS_TITLE_CONTEXT)
+                    }
                 }
             {
                 return special.write_to(sink);
@@ -446,11 +447,12 @@ impl<'data> CaseMap<'data> {
         }
     }
 
-    fn full_lower_special_case<const IS_TITLE_CONTEXT: bool>(
+    fn full_lower_special_case(
         &self,
         c: char,
         context: &ContextIterator<'_>,
         locale: CaseMapLocale,
+        is_title_context: bool,
     ) -> Option<FullMappingResult<'_>> {
         if locale == CaseMapLocale::Lithuanian {
             // Lithuanian retains the dot in a lowercase i when followed by accents.
@@ -482,7 +484,7 @@ impl<'data> CaseMap<'data> {
             if c == '\u{130}' {
                 // I and i-dotless; I-dot and i are case pairs in Turkish and Azeri
                 return Some(FullMappingResult::CodePoint('i'));
-            } else if c == '\u{307}' && context.preceded_by_capital_i::<IS_TITLE_CONTEXT>(self) {
+            } else if c == '\u{307}' && context.preceded_by_capital_i(self, is_title_context) {
                 // When lowercasing, remove dot_above in the sequence I + dot_above,
                 // which will turn into i. This matches the behaviour of the
                 // canonically equivalent I-dot_above.
@@ -516,11 +518,12 @@ impl<'data> CaseMap<'data> {
         None
     }
 
-    fn full_upper_or_title_special_case<const IS_TITLE_CONTEXT: bool>(
+    fn full_upper_or_title_special_case(
         &self,
         c: char,
         context: &ContextIterator<'_>,
         locale: CaseMapLocale,
+        is_title_context: bool,
     ) -> Option<FullMappingResult<'_>> {
         if locale == CaseMapLocale::Turkish && c == 'i' {
             // In Turkic languages, i turns into a dotted capital I.
@@ -536,7 +539,7 @@ impl<'data> CaseMap<'data> {
         }
         // ICU4C's non-standard extension for Armenian ligature ech-yiwn.
         if c == 'և' {
-            return match (locale, IS_TITLE_CONTEXT) {
+            return match (locale, is_title_context) {
                 (CaseMapLocale::Armenian, false) => Some(FullMappingResult::String("ԵՎ")),
                 (CaseMapLocale::Armenian, true) => Some(FullMappingResult::String("Եվ")),
                 (_, false) => Some(FullMappingResult::String("ԵՒ")),
@@ -792,15 +795,12 @@ impl<'a> ContextIterator<'a> {
     }
     /// Checks if the preceding character is a capital I, allowing for non-Above combining characters in between.
     ///
-    /// If `I_MUST_NOT_START_STRING` is true, additionally will require that the capital I does not start the string
-    fn preceded_by_capital_i<const I_MUST_NOT_START_STRING: bool>(
-        &self,
-        mapping: &CaseMap,
-    ) -> bool {
+    /// If `i_must_not_start_string` is true, additionally will require that the capital I does not start the string
+    fn preceded_by_capital_i(&self, mapping: &CaseMap, i_must_not_start_string: bool) -> bool {
         let mut iter = self.before.chars().rev();
         while let Some(c) = iter.next() {
             if c == 'I' {
-                if I_MUST_NOT_START_STRING {
+                if i_must_not_start_string {
                     return iter.next().is_some();
                 } else {
                     return true;
