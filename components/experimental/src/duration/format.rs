@@ -249,7 +249,7 @@ impl FormattedDuration<'_> {
             } else {
                 return Decimal::new(
                     prev_formatted.sign,
-                    UnsignedDecimal::from(val + prev_val / 1000)
+                    UnsignedDecimal::from(val.saturating_add(prev_val / 1000))
                         .concatenated_end(prev_formatted.absolute.multiplied_pow10(-3))
                         .unwrap(),
                 );
@@ -833,7 +833,7 @@ mod tests {
             "0.5 sec"
         );
 
-        // 3. Auto-visibility numeric seconds when seconds = 0 and sub-second fractional/carry is non-zero
+        // 3. Numeric seconds (default Always visibility) when seconds = 0 and sub-second fractional/carry is non-zero
         let duration3 = Duration {
             nanoseconds: 1500,
             microseconds: 2500,
@@ -868,6 +868,23 @@ mod tests {
         assert_eq!(
             formatter4.format(&duration4).write_to_string().into_owned(),
             "-0.5 sec"
+        );
+
+        // 5. Numeric seconds with explicit Auto display, seconds = 0 and non-zero milliseconds
+        let duration5 = Duration {
+            milliseconds: 500,
+            ..Default::default()
+        };
+        let options5 = DurationFormatterOptions {
+            second: Some(SecondStyle::Numeric),
+            second_visibility: Some(FieldDisplay::Auto),
+            ..Default::default()
+        };
+        let options5 = ValidatedDurationFormatterOptions::validate(options5).unwrap();
+        let formatter5 = DurationFormatter::try_new(locale!("en").into(), options5).unwrap();
+        assert_eq!(
+            formatter5.format(&duration5).write_to_string().into_owned(),
+            "0.5"
         );
     }
 
