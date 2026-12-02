@@ -476,7 +476,7 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
     }
 
     quote! {
-        // SAFETY: we assert covariance in `borrowed_checks`
+        // SAFETY: we assert covariance in `transform_mut()`
         unsafe impl<#yoke_lt, #(#tybounds),*> yoke::Yokeable<#yoke_lt>
         for #name<'static, #(#typarams),*>
         where
@@ -491,38 +491,7 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
             type Output = #name<#yoke_lt, #(#typarams),*>;
             #[inline]
             fn transform(&#yoke_lt self) -> &#yoke_lt Self::Output {
-                // These are just type asserts, we don't need to run them
-                if false {
-                    // This could, hypothetically, conflict with the name of one of the `FieldTy`s
-                    // we read (and cause a compilation error). However, such a conflict cannot
-                    // cause unsoundness, since this function is in scope no matter what.
-                    // (The problem is that attempting to refer to a type named
-                    // `__yoke_derive_require_yokeable` would instead refer to this function item
-                    // and therefore fail.)
-                    #[allow(dead_code)]
-                    fn __yoke_derive_require_yokeable<
-                        #yoke_lt: #yoke_lt,
-                        T: yoke::Yokeable<#yoke_lt>,
-                    >(_t: *const &#yoke_lt T) {}
-
-                    match self {
-                        #yokeable_checks
-                    }
-                }
-                let output = unsafe { ::core::mem::transmute::<&#yoke_lt Self, &#yoke_lt Self::Output>(self) };
-                if false {
-                    // Same deal as above.
-                    #[allow(dead_code)]
-                    fn __yoke_derive_require_static<
-                        #yoke_lt: #yoke_lt,
-                        T: 'static,
-                    >(_t: *const &#yoke_lt T) {}
-
-                    match output {
-                        #output_checks
-                    }
-                }
-                output
+                unsafe { ::core::mem::transmute::<&#yoke_lt Self, &#yoke_lt Self::Output>(self) }
             }
             #[inline]
             fn transform_owned(self) -> Self::Output {
@@ -536,8 +505,39 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
             fn transform_mut<F>(&#yoke_lt mut self, f: F)
             where
                 F: 'static + for<#bound_lt> FnOnce(&#bound_lt mut Self::Output) {
-                let y = unsafe { &mut *(self as *mut Self as *mut Self::Output) };
-                f(y)
+                let y: &#yoke_lt mut Self::Output =
+                    unsafe { &mut *(self as *mut Self as *mut Self::Output) };
+                // These are just type asserts, we don't need to run them
+                if false {
+                    // This could, hypothetically, conflict with the name of one of the `FieldTy`s
+                    // we read (and cause a compilation error). However, such a conflict cannot
+                    // cause unsoundness, since this function is in scope no matter what.
+                    // (The problem is that attempting to refer to a type named
+                    // `__yoke_derive_require_yokeable` would instead refer to this function item
+                    // and therefore fail.)
+                    #[allow(dead_code)]
+                    fn __yoke_derive_require_yokeable<
+                        #yoke_lt: #yoke_lt,
+                        T: yoke::Yokeable<#yoke_lt>,
+                    >(_t: *const &#yoke_lt mut T) {}
+
+                    match self {
+                        #yokeable_checks
+                    }
+                } else if false {
+                    // Same deal as above.
+                    #[allow(dead_code)]
+                    fn __yoke_derive_require_static<
+                        #yoke_lt: #yoke_lt,
+                        T: 'static,
+                    >(_t: *const &#yoke_lt mut T) {}
+
+                    match y {
+                        #output_checks
+                    }
+                } else {
+                    f(y)
+                }
             }
         }
     }
