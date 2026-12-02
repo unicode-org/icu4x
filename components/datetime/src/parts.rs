@@ -146,14 +146,14 @@ mod range {
 
     /// A [`Part`] used by [`FormattedDateRange`](crate::range::FormattedDateRange)
     pub const RANGE_START: Part = Part {
-        category: "daterange",
-        value: "startRange",
+        category: "datetimeRange",
+        value: "start",
     };
 
     /// A [`Part`] used by [`FormattedDateRange`](crate::range::FormattedDateRange)
     pub const RANGE_END: Part = Part {
-        category: "daterange",
-        value: "endRange",
+        category: "datetimeRange",
+        value: "end",
     };
 }
 

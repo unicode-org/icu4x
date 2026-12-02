@@ -515,8 +515,10 @@ fn test_root_fallback_issues_field_order() {
 }
 #[test]
 fn test_date_range_parts() {
-    assert_eq!(datetime_parts::RANGE_START.category, "daterange");
-    assert_eq!(datetime_parts::RANGE_END.category, "daterange");
+    assert_eq!(datetime_parts::RANGE_START.category, "datetimeRange");
+    assert_eq!(datetime_parts::RANGE_START.value, "start");
+    assert_eq!(datetime_parts::RANGE_END.category, "datetimeRange");
+    assert_eq!(datetime_parts::RANGE_END.value, "end");
     assert_eq!(datetime_parts::YEAR.category, "datetime");
 
     let start = DateTime {
