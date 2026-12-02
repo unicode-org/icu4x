@@ -503,3 +503,100 @@ fn test_ascii_runs() {
     assert_eq!(cm.fold_string("HI Iİ"), "hi ii\u{307}");
     assert_eq!(cm.fold_turkic_string("HI Iİ"), "hı ıi");
 }
+
+#[cfg(feature = "utf16_iter")]
+#[test]
+fn test_ascii_runs_utf16() {
+    let cm = CaseMapper::new();
+    let assert_lower_upper =
+        |input: &str,
+         expected_lower: &str,
+         expected_upper: &str,
+         locale: &icu_locale_core::LanguageIdentifier| {
+            let input_u16: Vec<u16> = input.encode_utf16().collect();
+            let mut out = Vec::new();
+            cm.lowercase_utf16_to(&input_u16, locale, &mut out).unwrap();
+            assert_eq!(out, expected_lower.encode_utf16().collect::<Vec<_>>());
+            out.clear();
+            cm.uppercase_utf16_to(&input_u16, locale, &mut out).unwrap();
+            assert_eq!(out, expected_upper.encode_utf16().collect::<Vec<_>>());
+        };
+
+    let all_ascii: String = (0..=0x7Fu8).map(char::from).collect();
+    for locale in [langid!("und"), langid!("el"), langid!("nl"), langid!("hy")] {
+        assert_lower_upper(
+            &all_ascii,
+            &all_ascii.to_ascii_lowercase(),
+            &all_ascii.to_ascii_uppercase(),
+            &locale,
+        );
+
+        for len in 0..=200 {
+            let ascii: String = "aB3 Yz-".chars().cycle().take(len).collect();
+            let lower = ascii.to_ascii_lowercase();
+            let upper = ascii.to_ascii_uppercase();
+            assert_lower_upper(&ascii, &lower, &upper, &locale);
+            assert_lower_upper(
+                &format!("É{ascii}ß{ascii}Ж"),
+                &format!("é{lower}ß{lower}ж"),
+                &format!("É{upper}SS{upper}Ж"),
+                &locale,
+            );
+        }
+    }
+
+    // Context across ASCII runs and locale exclusions
+    let root = langid!("und");
+    let el = langid!("el");
+    let tr = langid!("tr");
+    let az = langid!("az");
+    let lt = langid!("lt");
+    assert_lower_upper("AΣ", "aς", "AΣ", &root);
+    assert_lower_upper("AΣ B", "aς b", "AΣ B", &root);
+    assert_lower_upper("AΣB", "aσb", "AΣB", &root);
+    assert_lower_upper("ΑΣ.b", "ασ.b", "ΑΣ.B", &root);
+    assert_lower_upper("ab άδικος, cd", "ab άδικος, cd", "AB ΑΔΙΚΟΣ, CD", &el);
+    assert_lower_upper("HI Iİ J", "hı ıi j", "HI Iİ J", &tr);
+    assert_lower_upper("hi ıi j", "hi ıi j", "Hİ Iİ J", &tr);
+    assert_lower_upper("BAKI", "bakı", "BAKI", &az);
+    assert_lower_upper("iki", "iki", "İKİ", &az);
+    assert_lower_upper(
+        "I\u{300} J\u{301} ab",
+        "i\u{307}\u{300} j\u{307}\u{301} ab",
+        "I\u{300} J\u{301} AB",
+        &lt,
+    );
+    assert_lower_upper("i\u{307} ab", "i\u{307} ab", "I AB", &lt);
+
+    // Unpaired surrogates adjacent to short and long ASCII runs pass through unchanged
+    for len in [1, 3, 4, 65] {
+        let ascii: Vec<u16> = "aB3-".encode_utf16().cycle().take(len).collect();
+        let lower: Vec<u16> = "ab3-".encode_utf16().cycle().take(len).collect();
+        let upper: Vec<u16> = "AB3-".encode_utf16().cycle().take(len).collect();
+
+        let mut input = vec![0xD800];
+        input.extend_from_slice(&ascii);
+        input.extend_from_slice(&[0xDC00, 0xD801, 0xDC00]);
+        input.extend_from_slice(&ascii);
+        input.push(0xD83D);
+
+        let mut expected_lower = vec![0xD800];
+        expected_lower.extend_from_slice(&lower);
+        expected_lower.extend_from_slice(&[0xDC00, 0xD801, 0xDC28]);
+        expected_lower.extend_from_slice(&lower);
+        expected_lower.push(0xD83D);
+
+        let mut expected_upper = vec![0xD800];
+        expected_upper.extend_from_slice(&upper);
+        expected_upper.extend_from_slice(&[0xDC00, 0xD801, 0xDC00]);
+        expected_upper.extend_from_slice(&upper);
+        expected_upper.push(0xD83D);
+
+        let mut out = Vec::new();
+        cm.lowercase_utf16_to(&input, &root, &mut out).unwrap();
+        assert_eq!(out, expected_lower);
+        out.clear();
+        cm.uppercase_utf16_to(&input, &root, &mut out).unwrap();
+        assert_eq!(out, expected_upper);
+    }
+}
