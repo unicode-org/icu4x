@@ -798,18 +798,18 @@ impl<'a> ContextIterator<'a> {
     }
 
     fn add_greek_diacritics(&self, mut diacritics: GreekDiacritics) -> GreekDiacritics {
-        diacritics.consume_greek_diacritics(self.after);
+        diacritics.consume_greek_diacritics(self.after.chars());
         diacritics
     }
 
     fn preceded_by_greek_letter(&self) -> bool {
-        greek_to_me::preceded_by_greek_letter(self.before)
+        greek_to_me::preceded_by_greek_letter(self.before.chars().rev())
     }
 
     fn preceding_greek_vowel_diacritics(
         &self,
     ) -> Option<GreekCombiningCharacterSequenceDiacritics> {
-        greek_to_me::preceding_greek_vowel_diacritics(self.before)
+        greek_to_me::preceding_greek_vowel_diacritics(self.before.chars().rev())
     }
 
     fn preceded_by_soft_dotted(&self, mapping: &CaseMap) -> bool {
