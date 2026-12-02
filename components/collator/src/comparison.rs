@@ -1230,6 +1230,41 @@ impl<'data> CollatorBorrowed<'data> {
             .unwrap_or_else(|_| unreachable!("Incompatible data"))
     }
 
+    #[cfg(feature = "unstable")]
+    #[inline(always)]
+    pub(crate) fn options_bitfield(&self) -> CollatorOptionsBitField {
+        self.options
+    }
+
+    #[cfg(feature = "unstable")]
+    #[inline(always)]
+    pub(crate) fn tables(&self) -> &'data DecompositionTables<'data> {
+        self.tables
+    }
+
+    #[cfg(feature = "unstable")]
+    #[inline(always)]
+    pub(crate) fn nfd_has_boundary_before(&self, c: char) -> bool {
+        let tv = self.decompositions.trie.get(c);
+        (tv & 0x3FFFFE00) != 0xD800 && (tv & BACKWARD_COMBINING_MARKER) == 0
+    }
+
+    #[cfg(feature = "unstable")]
+    #[inline(always)]
+    pub(crate) const fn copy_borrowed(&self) -> Self {
+        Self {
+            special_primaries: self.special_primaries,
+            root: self.root,
+            tailoring: self.tailoring,
+            jamo: self.jamo,
+            diacritics: self.diacritics,
+            options: self.options,
+            reordering: self.reordering,
+            decompositions: self.decompositions,
+            tables: self.tables,
+        }
+    }
+
     compare!(
         /// Compare guaranteed well-formed UTF-8 slices.
         ,
@@ -1447,7 +1482,7 @@ impl<'data> CollatorBorrowed<'data> {
     }
 
     #[inline(always)]
-    fn variable_top(&self) -> u32 {
+    pub(crate) fn variable_top(&self) -> u32 {
         if self.options.alternate_handling() == AlternateHandling::NonIgnorable {
             0
         } else {
