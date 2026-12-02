@@ -47,6 +47,18 @@ fn main() {
             GreekPrecomposedLetterData::Vowel(vowel, diacritics)
         } else {
             let is_rho = letter == greek_to_me::CAPITAL_RHO;
+            if !is_rho {
+                let mut ch_buf = [0u8; 4];
+                let mut letter_buf = [0u8; 4];
+                assert_eq!(
+                    cm.uppercase_to_string(
+                        ch.encode_utf8(&mut ch_buf),
+                        &icu_locale_core::langid!("und"),
+                    ),
+                    &*letter.encode_utf8(&mut letter_buf),
+                    "Greek consonant {ch:?} must have a simple 1-to-1 uppercase mapping"
+                );
+            }
             for diacritic in nfd {
                 match diacritic {
                     // Rho takes breathing marks but other consonants should not

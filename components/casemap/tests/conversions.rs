@@ -428,6 +428,21 @@ fn test_greek_upper() {
 
     // Handle breathing marks on rho
     assert_greek_uppercase("ῥήματα ῤήματα", "ΡΗΜΑΤΑ ΡΗΜΑΤΑ");
+
+    // Preserve combining dialytika on Greek consonants (including rho)
+    assert_greek_uppercase("Σ\u{0308}", "Σ\u{0308}");
+    assert_greek_uppercase("Σ\u{0344}", "Σ\u{0308}");
+    assert_greek_uppercase("σ\u{0308} ς\u{0308}", "Σ\u{0308} Σ\u{0308}");
+    assert_greek_uppercase(
+        "ρ\u{0308} ῥ\u{0308} Ῥ\u{0308} ϱ\u{0308}",
+        "Ρ\u{0308} Ρ\u{0308} Ρ\u{0308} Ρ\u{0308}",
+    );
+    assert_greek_uppercase("Σ\u{0308}\u{0345}", "Σ\u{0308}Ι");
+    assert_eq!(
+        cm.uppercase_to_string("Σ\u{0345}\u{0308}", modern_greek),
+        "Σ\u{0308}Ι"
+    );
+    assert_greek_uppercase("ͺ\u{0308}", "ͺ\u{0308}");
 }
 
 #[test]

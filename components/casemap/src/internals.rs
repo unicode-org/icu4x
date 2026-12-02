@@ -354,13 +354,24 @@ impl<'data> CaseMap<'data> {
 
                     return Ok(());
                 }
-                // Rho might have breathing marks, we handle it specially
-                // to remove them
-                Some(GreekPrecomposedLetterData::Consonant(true)) => {
-                    sink.write_char(greek_to_me::CAPITAL_RHO)?;
+                // Rho might have breathing marks, so we write capital rho directly to strip them.
+                // Other Greek consonants use simple_upper (verified in gen_greek_to_me to match full
+                // uppercasing). Either way, any combining dialytika stripped above must be re-emitted.
+                Some(GreekPrecomposedLetterData::Consonant(is_rho)) => {
+                    if is_rho {
+                        sink.write_char(greek_to_me::CAPITAL_RHO)?;
+                    } else {
+                        sink.write_char(self.simple_upper(c))?;
+                    }
+                    if context
+                        .add_greek_diacritics(GreekDiacritics::default())
+                        .dialytika
+                    {
+                        sink.write_char(greek_to_me::DIALYTIKA)?;
+                    }
                     return Ok(());
                 }
-                _ => (),
+                None => (),
             }
         }
 
