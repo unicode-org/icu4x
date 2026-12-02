@@ -1474,6 +1474,7 @@ dependencies = [
  "serde_json",
  "smallvec",
  "tinystr",
+ "utf_types",
  "zerovec",
 ]
 
@@ -1537,6 +1538,7 @@ dependencies = [
  "time",
  "tinystr",
  "ureq",
+ "utf8_iter",
  "writeable",
  "zerotrie",
  "zerovec",
@@ -1758,6 +1760,7 @@ dependencies = [
  "smallvec",
  "utf16_iter",
  "utf8_iter",
+ "utf_types",
  "write16",
  "zerovec",
 ]
@@ -1991,7 +1994,6 @@ dependencies = [
 name = "icu_segmenter"
 version = "2.4.0"
 dependencies = [
- "core_maths",
  "criterion",
  "databake",
  "icu",

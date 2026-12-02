@@ -685,6 +685,18 @@ impl DecompositionTrieValues {
         for (&c, &value) in &self.values {
             builder.set_value(c as u32, value);
         }
+        for i in HANGUL_L_BASE..HANGUL_L_BASE + HANGUL_L_COUNT {
+            // Performance optimization to fall off the fast path
+            // more efficiently when composing. This is not a correctness
+            // break in either direction: New data works with old code
+            // and old data works with new code in terms of computing
+            // correct results.
+            let value = char::from_u32(i)
+                .and_then(|c| self.values.get(&c))
+                .copied()
+                .unwrap_or(0);
+            builder.set_value(i, DecompositionData::NON_ROUND_TRIP_MARKER | value);
+        }
         DecompositionData {
             trie: builder.build(),
             passthrough_cap: self.passthrough_cap,
@@ -1182,7 +1194,8 @@ impl NormalizerData {
     }
 
     /// Constructs an NFC normalizer from NFD data where all decompositions are marked as
-    /// not round-tripping, and where passthrough is disabled.
+    /// not round-tripping, and where passthrough is limited to ASCII, which is the minimum
+    /// that the normalizer accepts.
     fn bootstrap_nfc(
         nfd_mapping: &Mapping,
         ccc: CodePointMapDataBorrowed<CanonicalCombiningClass>,
@@ -1241,7 +1254,7 @@ impl NormalizerData {
             data: DecompositionTrieValues {
                 values,
                 surrogates_to_replacement_character: true,
-                passthrough_cap: 0,
+                passthrough_cap: 0x80,
             }
             .build(TrieType::Fast),
             tables: tables.nfd,
