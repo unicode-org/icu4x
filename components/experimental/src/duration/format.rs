@@ -656,6 +656,50 @@ mod tests {
     }
 
     #[test]
+    fn test_digital_formatter_zero_fields() {
+        #[track_caller]
+        fn check(formatter: &DurationFormatter, duration: Duration, expected: &str) {
+            writeable::assert_writeable_eq!(formatter.format(&duration), expected);
+        }
+
+        let options = DurationFormatterOptions {
+            base: BaseStyle::Digital,
+            ..Default::default()
+        };
+        let options = ValidatedDurationFormatterOptions::validate(options).unwrap();
+        let formatter = DurationFormatter::try_new(locale!("en").into(), options).unwrap();
+
+        // Hours, minutes, and seconds are displayed even when they are zero.
+        check(&formatter, Duration::default(), "0:00:00");
+        check(
+            &formatter,
+            Duration {
+                seconds: 5,
+                ..Default::default()
+            },
+            "0:00:05",
+        );
+        check(
+            &formatter,
+            Duration {
+                sign: DurationSign::Negative,
+                minutes: 7,
+                ..Default::default()
+            },
+            "-0:07:00",
+        );
+        check(
+            &formatter,
+            Duration {
+                days: 2,
+                seconds: 5,
+                ..Default::default()
+            },
+            "2 days, 0:00:05",
+        );
+    }
+
+    #[test]
     fn test_duration_formatter() {
         let duration = Duration {
             sign: DurationSign::Negative,
