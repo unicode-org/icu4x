@@ -743,6 +743,41 @@ mod tests {
     }
 
     #[test]
+    fn test_zero_minutes_and_seconds_after_numeric_unit() {
+        #[track_caller]
+        fn check(options: DurationFormatterOptions, duration: Duration, expected: &str) {
+            let options = ValidatedDurationFormatterOptions::validate(options).unwrap();
+            let formatter = DurationFormatter::try_new(locale!("en").into(), options).unwrap();
+            writeable::assert_writeable_eq!(formatter.format(&duration), expected);
+        }
+
+        // Minutes and seconds follow the numeric hours, and are displayed even when they are zero.
+        check(
+            DurationFormatterOptions {
+                hour: Some(HourStyle::Numeric),
+                ..Default::default()
+            },
+            Duration {
+                hours: 1,
+                ..Default::default()
+            },
+            "1:00:00",
+        );
+        // Seconds follow the numeric minutes.
+        check(
+            DurationFormatterOptions {
+                minute: Some(MinuteStyle::Numeric),
+                ..Default::default()
+            },
+            Duration {
+                minutes: 2,
+                ..Default::default()
+            },
+            "2:00",
+        );
+    }
+
+    #[test]
     fn test_positive_negative_zero() {
         let positive_duration = Duration {
             sign: DurationSign::Positive,
