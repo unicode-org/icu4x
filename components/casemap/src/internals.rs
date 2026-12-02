@@ -797,23 +797,31 @@ impl<'a> ContextIterator<'a> {
         Self { before, after }
     }
 
+    fn before_chars(&self) -> core::iter::Rev<core::str::Chars<'a>> {
+        self.before.chars().rev()
+    }
+
+    fn after_chars(&self) -> core::str::Chars<'a> {
+        self.after.chars()
+    }
+
     fn add_greek_diacritics(&self, mut diacritics: GreekDiacritics) -> GreekDiacritics {
-        diacritics.consume_greek_diacritics(self.after.chars());
+        diacritics.consume_greek_diacritics(self.after_chars());
         diacritics
     }
 
     fn preceded_by_greek_letter(&self) -> bool {
-        greek_to_me::preceded_by_greek_letter(self.before.chars().rev())
+        greek_to_me::preceded_by_greek_letter(self.before_chars())
     }
 
     fn preceding_greek_vowel_diacritics(
         &self,
     ) -> Option<GreekCombiningCharacterSequenceDiacritics> {
-        greek_to_me::preceding_greek_vowel_diacritics(self.before.chars().rev())
+        greek_to_me::preceding_greek_vowel_diacritics(self.before_chars())
     }
 
     fn preceded_by_soft_dotted(&self, mapping: &CaseMap) -> bool {
-        for c in self.before.chars().rev() {
+        for c in self.before_chars() {
             match mapping.dot_type(c) {
                 DotType::SoftDotted => return true,
                 DotType::OtherAccent => continue,
@@ -826,7 +834,7 @@ impl<'a> ContextIterator<'a> {
     ///
     /// If `i_must_not_start_string` is true, additionally will require that the capital I does not start the string
     fn preceded_by_capital_i(&self, mapping: &CaseMap, i_must_not_start_string: bool) -> bool {
-        let mut iter = self.before.chars().rev();
+        let mut iter = self.before_chars();
         while let Some(c) = iter.next() {
             if c == 'I' {
                 if i_must_not_start_string {
@@ -842,7 +850,7 @@ impl<'a> ContextIterator<'a> {
         false
     }
     fn preceded_by_cased_letter(&self, mapping: &CaseMap) -> bool {
-        for c in self.before.chars().rev() {
+        for c in self.before_chars() {
             let data = mapping.lookup_data(c);
             if !data.is_ignorable() {
                 return data.case_type().is_some();
@@ -851,7 +859,7 @@ impl<'a> ContextIterator<'a> {
         false
     }
     fn followed_by_cased_letter(&self, mapping: &CaseMap) -> bool {
-        for c in self.after.chars() {
+        for c in self.after_chars() {
             let data = mapping.lookup_data(c);
             if !data.is_ignorable() {
                 return data.case_type().is_some();
@@ -860,7 +868,7 @@ impl<'a> ContextIterator<'a> {
         false
     }
     fn followed_by_more_above(&self, mapping: &CaseMap) -> bool {
-        for c in self.after.chars() {
+        for c in self.after_chars() {
             match mapping.dot_type(c) {
                 DotType::Above => return true,
                 DotType::OtherAccent => continue,
@@ -870,7 +878,7 @@ impl<'a> ContextIterator<'a> {
         false
     }
     fn followed_by_dot_above(&self, mapping: &CaseMap) -> bool {
-        for c in self.after.chars() {
+        for c in self.after_chars() {
             if c == '\u{307}' {
                 return true;
             }
