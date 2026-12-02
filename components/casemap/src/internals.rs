@@ -103,8 +103,13 @@ impl<'a, const IS_TITLE_CONTEXT: bool> Writeable for FullCaseWriteable<'a, '_, I
                 continue;
             }
             let context = ContextIterator::new(&src[..i], &src[i..]);
-            self.data
-                .full_helper::<IS_TITLE_CONTEXT, W>(c, context, self.locale, mapping, sink)?;
+            self.data.full_helper::<IS_TITLE_CONTEXT, W>(
+                c,
+                &context,
+                self.locale,
+                mapping,
+                sink,
+            )?;
             if IS_TITLE_CONTEXT {
                 // Check if we're uppercasing a dutch IJ
                 if let Some(count) = dutch_titlecase_count {
@@ -251,7 +256,7 @@ impl<'data> CaseMap<'data> {
     fn full_helper<const IS_TITLE_CONTEXT: bool, W: fmt::Write + ?Sized>(
         &self,
         c: char,
-        context: ContextIterator,
+        context: &ContextIterator<'_>,
         locale: CaseMapLocale,
         kind: MappingKind,
         sink: &mut W,
@@ -444,7 +449,7 @@ impl<'data> CaseMap<'data> {
     fn full_lower_special_case<const IS_TITLE_CONTEXT: bool>(
         &self,
         c: char,
-        context: ContextIterator,
+        context: &ContextIterator<'_>,
         locale: CaseMapLocale,
     ) -> Option<FullMappingResult<'_>> {
         if locale == CaseMapLocale::Lithuanian {
@@ -514,7 +519,7 @@ impl<'data> CaseMap<'data> {
     fn full_upper_or_title_special_case<const IS_TITLE_CONTEXT: bool>(
         &self,
         c: char,
-        context: ContextIterator,
+        context: &ContextIterator<'_>,
         locale: CaseMapLocale,
     ) -> Option<FullMappingResult<'_>> {
         if locale == CaseMapLocale::Turkish && c == 'i' {
@@ -544,7 +549,7 @@ impl<'data> CaseMap<'data> {
     fn full_fold_special_case(
         &self,
         c: char,
-        _context: ContextIterator,
+        _context: &ContextIterator<'_>,
         locale: CaseMapLocale,
     ) -> Option<FullMappingResult<'_>> {
         let is_turkic = locale == CaseMapLocale::Turkish;
@@ -1091,7 +1096,7 @@ fn test_ascii_matches_full_helper() {
                                 let context = ContextIterator::new(&input[..i], &input[i..]);
                                 data.full_helper::<false, _>(
                                     ch,
-                                    context,
+                                    &context,
                                     locale,
                                     kind,
                                     &mut expected,
