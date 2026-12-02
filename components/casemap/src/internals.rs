@@ -259,7 +259,7 @@ impl<'data> CaseMap<'data> {
         context: &ContextIterator<'_>,
         locale: CaseMapLocale,
         kind: MappingKind,
-        sink: &mut W,
+        mut sink: &mut W,
     ) -> fmt::Result {
         // If using a title mapping IS_TITLE_CONTEXT must be true
         debug_assert!(kind != MappingKind::Title || IS_TITLE_CONTEXT);
@@ -271,7 +271,7 @@ impl<'data> CaseMap<'data> {
         if !IS_TITLE_CONTEXT
             && locale == CaseMapLocale::Greek
             && kind == MappingKind::Upper
-            && self.full_helper_greek_upper(c, context, sink)?
+            && self.full_helper_greek_upper(c, context, &mut sink)?
         {
             return Ok(());
         }
@@ -287,21 +287,23 @@ impl<'data> CaseMap<'data> {
                 sink.write_char(c)
             }
         } else {
-            self.full_helper_exception(c, data, context, locale, kind, IS_TITLE_CONTEXT, sink)
+            self.full_helper_exception(c, data, context, locale, kind, IS_TITLE_CONTEXT, &mut sink)
         }
     }
 
+    // Outlined cold path so Greek uppercasing is not duplicated per sink/encoding.
+    //
     // ICU4C's non-standard extension for Greek uppercasing:
     // https://icu.unicode.org/design/case/greek-upper.
     // Effectively removes Greek accents from Greek vowels during uppercasing,
     // whilst attempting to preserve additional marks like the dialytika (diæresis)
     // and ypogegrammeni (combining small iota).
     #[inline(never)]
-    fn full_helper_greek_upper<W: fmt::Write + ?Sized>(
+    fn full_helper_greek_upper(
         &self,
         c: char,
         context: &ContextIterator<'_>,
-        sink: &mut W,
+        sink: &mut dyn fmt::Write,
     ) -> Result<bool, fmt::Error> {
         // Remove all combining diacritics on a Greek letter.
         // Ypogegrammeni is not an accent mark and is handled by regular casemapping (it turns into
@@ -398,9 +400,10 @@ impl<'data> CaseMap<'data> {
         }
     }
 
+    // Outlined cold path so exception and conditional special-case logic is not duplicated per sink/encoding.
     #[inline(never)]
     #[expect(clippy::too_many_arguments)]
-    fn full_helper_exception<W: fmt::Write + ?Sized>(
+    fn full_helper_exception(
         &self,
         c: char,
         data: CaseMapData,
@@ -408,7 +411,7 @@ impl<'data> CaseMap<'data> {
         locale: CaseMapLocale,
         kind: MappingKind,
         is_title_context: bool,
-        sink: &mut W,
+        sink: &mut dyn fmt::Write,
     ) -> fmt::Result {
         let idx = data.exception_index();
         let exception = self.exceptions.get(idx);
