@@ -10,7 +10,7 @@ use crate::greek_to_me::{
     self, GreekCombiningCharacterSequenceDiacritics, GreekDiacritics, GreekPrecomposedLetterData,
     GreekVowel,
 };
-use crate::provider::data::{DotType, MappingKind};
+use crate::provider::data::{CaseMapData, DotType, MappingKind};
 use crate::provider::exception_helpers::ExceptionSlot;
 use crate::provider::{CaseMap, CaseMapUnfold};
 use crate::set::ClosureSink;
@@ -268,105 +268,12 @@ impl<'data> CaseMap<'data> {
             !IS_TITLE_CONTEXT || kind == MappingKind::Title || kind == MappingKind::Lower
         );
 
-        // ICU4C's non-standard extension for Greek uppercasing:
-        // https://icu.unicode.org/design/case/greek-upper.
-        // Effectively removes Greek accents from Greek vowels during uppercasing,
-        // whilst attempting to preserve additional marks like the dialytika (diæresis)
-        // and ypogegrammeni (combining small iota).
-        if !IS_TITLE_CONTEXT && locale == CaseMapLocale::Greek && kind == MappingKind::Upper {
-            // Remove all combining diacritics on a Greek letter.
-            // Ypogegrammeni is not an accent mark and is handled by regular casemapping (it turns into
-            // a capital iota).
-            // The dialytika is removed here, but it may be added again when the base letter is being processed.
-            if greek_to_me::is_greek_diacritic_except_ypogegrammeni(c)
-                && context.preceded_by_greek_letter()
-            {
-                return Ok(());
-            }
-            let data = greek_to_me::get_data(c);
-            // Check if the character is a Greek vowel
-            match data {
-                Some(GreekPrecomposedLetterData::Vowel(vowel, mut precomposed_diacritics)) => {
-                    // Get the diacritics on the character itself, and add any further combining diacritics
-                    // from the context.
-                    let mut diacritics = context.add_greek_diacritics(precomposed_diacritics);
-                    // If the previous vowel had an accent (which would be removed) but no dialytika,
-                    // and this is an iota or upsilon, add a dialytika since it is necessary to disambiguate
-                    // the now-unaccented adjacent vowels from a digraph/diphthong.
-                    // Use a precomposed dialytika if the accent was precomposed, and a combining dialytika
-                    // if the accent was combining, so as to map NFD to NFD and NFC to NFC.
-                    if !diacritics.dialytika
-                        && (vowel == GreekVowel::Ι || vowel == GreekVowel::Υ)
-                        && let Some(preceding_vowel) = context.preceding_greek_vowel_diacritics()
-                        && !preceding_vowel.combining.dialytika
-                        && !preceding_vowel.precomposed.dialytika
-                    {
-                        if preceding_vowel.combining.accented {
-                            diacritics.dialytika = true;
-                        } else {
-                            precomposed_diacritics.dialytika = preceding_vowel.precomposed.accented;
-                        }
-                    }
-                    // Write the base of the uppercased combining character sequence.
-                    // In most branches this is [`upper_base`], i.e., the uppercase letter with all accents removed.
-                    // In some branches the base has a precomposed diacritic.
-                    // In the case of the Greek disjunctive "or", a combining tonos may also be written.
-                    match vowel {
-                        GreekVowel::Η => {
-                            // The letter η (eta) is allowed to retain a tonos when it is form a single-letter word to distinguish
-                            // the feminine definite article ἡ (monotonic η) from the disjunctive "or" ἤ (monotonic ή).
-                            //
-                            // A lone η with an accent other than the oxia/tonos is not expected,
-                            // so there is no need to special-case the oxia/tonos.
-                            // The ancient ᾖ (exist.PRS.SUBJ.3s) has a iota subscript as well as the circumflex,
-                            // so it would not be given an oxia/tonos under this rule, and the subjunctive is formed with a particle
-                            // (e.g. να είναι) since Byzantine times anyway.
-                            if diacritics.accented
-                                && !context.followed_by_cased_letter(self)
-                                && !context.preceded_by_cased_letter(self)
-                                && !diacritics.ypogegrammeni
-                            {
-                                if precomposed_diacritics.accented {
-                                    sink.write_char('Ή')?;
-                                } else {
-                                    sink.write_char('Η')?;
-                                    sink.write_char(greek_to_me::TONOS)?;
-                                }
-                            } else {
-                                sink.write_char('Η')?;
-                            }
-                        }
-                        GreekVowel::Ι => sink.write_char(if precomposed_diacritics.dialytika {
-                            diacritics.dialytika = false;
-                            'Ϊ'
-                        } else {
-                            vowel.into()
-                        })?,
-                        GreekVowel::Υ => sink.write_char(if precomposed_diacritics.dialytika {
-                            diacritics.dialytika = false;
-                            'Ϋ'
-                        } else {
-                            vowel.into()
-                        })?,
-                        _ => sink.write_char(vowel.into())?,
-                    };
-                    if diacritics.dialytika {
-                        sink.write_char(greek_to_me::DIALYTIKA)?;
-                    }
-                    if precomposed_diacritics.ypogegrammeni {
-                        sink.write_char('Ι')?;
-                    }
-
-                    return Ok(());
-                }
-                // Rho might have breathing marks, we handle it specially
-                // to remove them
-                Some(GreekPrecomposedLetterData::Consonant(true)) => {
-                    sink.write_char(greek_to_me::CAPITAL_RHO)?;
-                    return Ok(());
-                }
-                _ => (),
-            }
+        if !IS_TITLE_CONTEXT
+            && locale == CaseMapLocale::Greek
+            && kind == MappingKind::Upper
+            && self.full_helper_greek_upper(c, context, sink)?
+        {
+            return Ok(());
         }
 
         let data = self.lookup_data(c);
@@ -380,42 +287,164 @@ impl<'data> CaseMap<'data> {
                 sink.write_char(c)
             }
         } else {
-            let idx = data.exception_index();
-            let exception = self.exceptions.get(idx);
-            if exception.bits.has_conditional_special()
-                && let Some(special) = match kind {
-                    MappingKind::Lower => {
-                        self.full_lower_special_case(c, context, locale, IS_TITLE_CONTEXT)
-                    }
-                    MappingKind::Fold => self.full_fold_special_case(c, context, locale),
-                    MappingKind::Upper | MappingKind::Title => {
-                        self.full_upper_or_title_special_case(c, context, locale, IS_TITLE_CONTEXT)
+            self.full_helper_exception(c, data, context, locale, kind, IS_TITLE_CONTEXT, sink)
+        }
+    }
+
+    // ICU4C's non-standard extension for Greek uppercasing:
+    // https://icu.unicode.org/design/case/greek-upper.
+    // Effectively removes Greek accents from Greek vowels during uppercasing,
+    // whilst attempting to preserve additional marks like the dialytika (diæresis)
+    // and ypogegrammeni (combining small iota).
+    #[inline(never)]
+    fn full_helper_greek_upper<W: fmt::Write + ?Sized>(
+        &self,
+        c: char,
+        context: &ContextIterator<'_>,
+        sink: &mut W,
+    ) -> Result<bool, fmt::Error> {
+        // Remove all combining diacritics on a Greek letter.
+        // Ypogegrammeni is not an accent mark and is handled by regular casemapping (it turns into
+        // a capital iota).
+        // The dialytika is removed here, but it may be added again when the base letter is being processed.
+        if greek_to_me::is_greek_diacritic_except_ypogegrammeni(c)
+            && context.preceded_by_greek_letter()
+        {
+            return Ok(true);
+        }
+        let data = greek_to_me::get_data(c);
+        // Check if the character is a Greek vowel
+        match data {
+            Some(GreekPrecomposedLetterData::Vowel(vowel, mut precomposed_diacritics)) => {
+                // Get the diacritics on the character itself, and add any further combining diacritics
+                // from the context.
+                let mut diacritics = context.add_greek_diacritics(precomposed_diacritics);
+                // If the previous vowel had an accent (which would be removed) but no dialytika,
+                // and this is an iota or upsilon, add a dialytika since it is necessary to disambiguate
+                // the now-unaccented adjacent vowels from a digraph/diphthong.
+                // Use a precomposed dialytika if the accent was precomposed, and a combining dialytika
+                // if the accent was combining, so as to map NFD to NFD and NFC to NFC.
+                if !diacritics.dialytika
+                    && (vowel == GreekVowel::Ι || vowel == GreekVowel::Υ)
+                    && let Some(preceding_vowel) = context.preceding_greek_vowel_diacritics()
+                    && !preceding_vowel.combining.dialytika
+                    && !preceding_vowel.precomposed.dialytika
+                {
+                    if preceding_vowel.combining.accented {
+                        diacritics.dialytika = true;
+                    } else {
+                        precomposed_diacritics.dialytika = preceding_vowel.precomposed.accented;
                     }
                 }
-            {
-                return special.write_to(sink);
-            }
-            if let Some(mapped_string) = exception.get_fullmappings_slot_for_kind(kind)
-                && !mapped_string.is_empty()
-            {
-                return sink.write_str(mapped_string);
-            }
+                // Write the base of the uppercased combining character sequence.
+                // In most branches this is [`upper_base`], i.e., the uppercase letter with all accents removed.
+                // In some branches the base has a precomposed diacritic.
+                // In the case of the Greek disjunctive "or", a combining tonos may also be written.
+                match vowel {
+                    GreekVowel::Η => {
+                        // The letter η (eta) is allowed to retain a tonos when it is form a single-letter word to distinguish
+                        // the feminine definite article ἡ (monotonic η) from the disjunctive "or" ἤ (monotonic ή).
+                        //
+                        // A lone η with an accent other than the oxia/tonos is not expected,
+                        // so there is no need to special-case the oxia/tonos.
+                        // The ancient ᾖ (exist.PRS.SUBJ.3s) has a iota subscript as well as the circumflex,
+                        // so it would not be given an oxia/tonos under this rule, and the subjunctive is formed with a particle
+                        // (e.g. να είναι) since Byzantine times anyway.
+                        if diacritics.accented
+                            && !context.followed_by_cased_letter(self)
+                            && !context.preceded_by_cased_letter(self)
+                            && !diacritics.ypogegrammeni
+                        {
+                            if precomposed_diacritics.accented {
+                                sink.write_char('Ή')?;
+                            } else {
+                                sink.write_char('Η')?;
+                                sink.write_char(greek_to_me::TONOS)?;
+                            }
+                        } else {
+                            sink.write_char('Η')?;
+                        }
+                    }
+                    GreekVowel::Ι => sink.write_char(if precomposed_diacritics.dialytika {
+                        diacritics.dialytika = false;
+                        'Ϊ'
+                    } else {
+                        vowel.into()
+                    })?,
+                    GreekVowel::Υ => sink.write_char(if precomposed_diacritics.dialytika {
+                        diacritics.dialytika = false;
+                        'Ϋ'
+                    } else {
+                        vowel.into()
+                    })?,
+                    _ => sink.write_char(vowel.into())?,
+                };
+                if diacritics.dialytika {
+                    sink.write_char(greek_to_me::DIALYTIKA)?;
+                }
+                if precomposed_diacritics.ypogegrammeni {
+                    sink.write_char('Ι')?;
+                }
 
-            if kind == MappingKind::Fold && exception.bits.no_simple_case_folding() {
-                return sink.write_char(c);
+                Ok(true)
             }
+            // Rho might have breathing marks, we handle it specially
+            // to remove them
+            Some(GreekPrecomposedLetterData::Consonant(true)) => {
+                sink.write_char(greek_to_me::CAPITAL_RHO)?;
+                Ok(true)
+            }
+            _ => Ok(false),
+        }
+    }
 
-            if data.is_relevant_to(kind)
-                && let Some(simple) = exception.get_simple_case_slot_for(c)
-            {
-                return sink.write_char(simple);
+    #[inline(never)]
+    #[expect(clippy::too_many_arguments)]
+    fn full_helper_exception<W: fmt::Write + ?Sized>(
+        &self,
+        c: char,
+        data: CaseMapData,
+        context: &ContextIterator<'_>,
+        locale: CaseMapLocale,
+        kind: MappingKind,
+        is_title_context: bool,
+        sink: &mut W,
+    ) -> fmt::Result {
+        let idx = data.exception_index();
+        let exception = self.exceptions.get(idx);
+        if exception.bits.has_conditional_special()
+            && let Some(special) = match kind {
+                MappingKind::Lower => {
+                    self.full_lower_special_case(c, context, locale, is_title_context)
+                }
+                MappingKind::Fold => self.full_fold_special_case(c, context, locale),
+                MappingKind::Upper | MappingKind::Title => {
+                    self.full_upper_or_title_special_case(c, context, locale, is_title_context)
+                }
             }
+        {
+            return special.write_to(sink);
+        }
+        if let Some(mapped_string) = exception.get_fullmappings_slot_for_kind(kind)
+            && !mapped_string.is_empty()
+        {
+            return sink.write_str(mapped_string);
+        }
 
-            if let Some(slot_char) = exception.slot_char_for_kind(kind) {
-                sink.write_char(slot_char)
-            } else {
-                sink.write_char(c)
-            }
+        if kind == MappingKind::Fold && exception.bits.no_simple_case_folding() {
+            return sink.write_char(c);
+        }
+
+        if data.is_relevant_to(kind)
+            && let Some(simple) = exception.get_simple_case_slot_for(c)
+        {
+            return sink.write_char(simple);
+        }
+
+        if let Some(slot_char) = exception.slot_char_for_kind(kind) {
+            sink.write_char(slot_char)
+        } else {
+            sink.write_char(c)
         }
     }
 
