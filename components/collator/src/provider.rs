@@ -18,6 +18,10 @@
 // Provider structs must be stable
 #![allow(clippy::exhaustive_structs, clippy::exhaustive_enums)]
 
+#[cfg(feature = "datagen")]
+use alloc::collections::BTreeSet;
+#[cfg(feature = "datagen")]
+use icu_collections::char16trie::Char16Trie;
 use icu_collections::char16trie::Char16TrieCursor;
 use icu_collections::codepointtrie::SmallCodePointTrie;
 use icu_collections::codepointtrie::TypedCodePointTrie;
@@ -178,6 +182,22 @@ icu_provider::data_marker!(
     CollationSpecialPrimaries<'static>,
     is_singleton = true,
 );
+#[cfg(feature = "unstable")]
+icu_provider::data_marker!(
+    /// Data marker for search collation data.
+    ///
+    /// <div class="stab unstable">
+    /// 🚧 This code is considered unstable; it may change at any time, in breaking or non-breaking ways,
+    /// including in SemVer minor releases. Use with caution.
+    /// <a href="https://github.com/unicode-org/icu4x/issues/7944">issue #7944</a>
+    /// </div>
+    ///
+    /// ✨ *Enabled with the `unstable` Cargo feature.*
+    CollationSearchV1,
+    "collation/search/v1",
+    CollationData<'static>,
+    fallback_config = SCRIPT_FALLBACK,
+);
 
 #[cfg(feature = "datagen")]
 /// The latest minimum set of markers required by this component.
@@ -189,6 +209,8 @@ pub const MARKERS: &[DataMarkerInfo] = &[
     CollationMetadataV1::INFO,
     CollationReorderingV1::INFO,
     CollationSpecialPrimariesV1::INFO,
+    #[cfg(feature = "unstable")]
+    CollationSearchV1::INFO,
 ];
 
 /// `true` iff `ce32`, when interpreted as `CollationElement32`,
@@ -407,6 +429,72 @@ impl<'data> CollationData<'data> {
             ce32s: ZeroVec::alloc_from_slice(&augmented_ce32s),
             contexts: self.contexts.clone(),
         })
+    }
+
+    /// Removes trailing entries from `ce32s` that are not reachable from `trie`
+    /// or `contexts`.
+    ///
+    /// ICU's `genrb -X` exporter flattens `root@collation=search` into every
+    /// `*_search_data.toml` and drops `U+1100..U+11FF` from `trie` because
+    /// ICU4X stores Hangul Jamo separately in [`CollationJamoV1`]. The
+    /// compiled Jamo entries remain orphaned at the tail of `ce32s`: 121
+    /// entries in every search tailoring, and 347 entries in `ko_search` that
+    /// otherwise prevent `ko` from deduplicating against `und`. Tracing
+    /// reachability from `trie` and `contexts` trims that dead tail without
+    /// hardcoding Jamo weight values.
+    ///
+    /// For use by datagen only.
+    ///
+    /// <div class="stab unstable">
+    /// 🚧 This code is considered unstable; it may change at any time, in breaking or non-breaking ways,
+    /// including in SemVer minor releases.
+    /// </div>
+    #[cfg(feature = "datagen")]
+    #[doc(hidden)]
+    pub fn prune_trailing_unreferenced_ce32s(&mut self) {
+        let mut max_end = 0usize;
+        let mut worklist = Vec::new();
+        let mut visited_contexts = BTreeSet::new();
+
+        for range in self.trie.as_untyped_ref().iter_ranges() {
+            worklist.push(CollationElement32::new(range.value));
+        }
+
+        while let Some(ce32) = worklist.pop() {
+            if ce32.to_ce_self_contained().is_some() {
+                continue;
+            }
+            match ce32.tag() {
+                Tag::Expansion32 => {
+                    max_end = max_end.max(ce32.index() + ce32.len());
+                }
+                Tag::Digit => {
+                    let idx = ce32.index();
+                    max_end = max_end.max(idx + 1);
+                    if let Some(u) = self.ce32s.get(idx) {
+                        worklist.push(CollationElement32::new(u));
+                    }
+                }
+                Tag::Prefix | Tag::Contraction => {
+                    let ctx_idx = ce32.index();
+                    if visited_contexts.insert(ctx_idx) {
+                        let (default_ce32, trie_slice) = self.get_default_and_trie_impl(ctx_idx);
+                        worklist.push(default_ce32);
+                        for (_, val) in Char16Trie::new(trie_slice.as_zerovec()).iter2() {
+                            worklist.push(CollationElement32::new(val as u32));
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+
+        let max_end = max_end.min(self.ce32s.len());
+        if max_end < self.ce32s.len()
+            && let Some(used) = self.ce32s.get_subslice(0..max_end)
+        {
+            self.ce32s = used.iter().collect();
+        }
     }
 }
 
