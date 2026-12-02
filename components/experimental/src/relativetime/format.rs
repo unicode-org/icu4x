@@ -30,7 +30,7 @@ pub mod parts {
 pub struct FormattedRelativeTime<'a> {
     pub(crate) formatter: &'a RelativeTimeFormatter,
     pub(crate) options: &'a RelativeTimeFormatterOptions,
-    pub(crate) value: &'a Decimal,
+    pub(crate) value: Decimal,
     pub(crate) is_negative: bool,
 }
 
@@ -55,11 +55,8 @@ impl Writeable for FormattedRelativeTime<'_> {
         } else {
             &self.formatter.rt.get().future
         }
-        .get(self.value.into(), &self.formatter.plural_rules)
-        .interpolate((self
-            .formatter
-            .decimal_formatter
-            .format_unsigned(&self.value.absolute),))
+        .get((&self.value).into(), &self.formatter.plural_rules)
+        .interpolate((self.formatter.decimal_formatter.format(&self.value),))
         .write_to_parts(sink)
     }
 }
