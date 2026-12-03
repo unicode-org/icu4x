@@ -684,6 +684,22 @@ impl SubsecondDigits {
             _ => None,
         }
     }
+
+    /// Returns the power-of-10 divisor that truncates nanoseconds to this many fractional digits.
+    #[cfg(feature = "unstable")]
+    pub(crate) const fn nanosecond_divisor(self) -> u32 {
+        match self {
+            Self::S1 => 100_000_000,
+            Self::S2 => 10_000_000,
+            Self::S3 => 1_000_000,
+            Self::S4 => 100_000,
+            Self::S5 => 10_000,
+            Self::S6 => 1_000,
+            Self::S7 => 100,
+            Self::S8 => 10,
+            Self::S9 => 1,
+        }
+    }
 }
 
 impl From<SubsecondDigits> for u8 {
