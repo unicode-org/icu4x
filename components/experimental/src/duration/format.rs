@@ -16,14 +16,16 @@ use writeable::{PartsWrite, Writeable, adapters::WithPart};
 macro_rules! create_unit_parts {
     ($($part:ident, $unit:expr),*) => {
         $(
+            /// A [`Part`] used by [`FormattedDuration`](super::FormattedDuration) to mark a duration unit.
             pub const $part: Part = Part {
-                category: "unit",
+                category: "duration",
                 value: $unit.as_unit_formatter_name(),
             };
         )*
     };
 }
 
+/// [`Part`](writeable::Part)s used by [`FormattedDuration`].
 pub mod parts {
     // The below constants are not directly used in the library,
     // but are instead generated programmatically by [`super::FormattedDuration::partition_duration_format_pattern`].
@@ -55,6 +57,7 @@ pub mod parts {
         Unit::Nanosecond
     );
 
+    /// A [`Part`] used by [`FormattedDuration`](super::FormattedDuration) to mark digital duration separators.
     pub const LITERAL: Part = Part {
         category: "duration",
         value: "literal",
@@ -601,7 +604,7 @@ impl FormattedDuration<'_> {
 
                 let formatted_unit = WithPart {
                     part: writeable::Part {
-                        category: "unit",
+                        category: "duration",
                         value: unit.as_unit_formatter_name(),
                     },
                     writeable: nf.format_fixed_decimal(formatted_fixed_decimal),
@@ -737,6 +740,10 @@ mod tests {
 
     #[test]
     fn test_duration_formatter_parts() {
+        assert_eq!(parts::YEAR.category, "duration");
+        assert_eq!(parts::HOUR.category, "duration");
+        assert_eq!(parts::LITERAL.category, "duration");
+
         let duration = Duration {
             sign: DurationSign::Negative,
             years: 0,

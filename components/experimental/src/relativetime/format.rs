@@ -19,7 +19,7 @@ pub mod parts {
     /// The [`Part`] used by [`FormattedRelativeTime`](crate::relativetime::FormattedRelativeTime) to mark the
     /// part of the string that is without a placeholder.
     pub const LITERAL: Part = Part {
-        category: "relativetime",
+        category: "datetimeRelative",
         value: "literal",
     };
 }
