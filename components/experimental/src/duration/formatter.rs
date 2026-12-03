@@ -177,12 +177,16 @@ impl DurationUnitFormatter {
             let w = DurationUnitFormatter::field_style_to_unit_width(style, options.base);
             let options = UnitsFormatterOptions { width: w };
 
+            let unit_name = unit.as_unit_formatter_name();
+            let mut measure_unit = MeasureUnit::try_from_str(unit_name).unwrap();
+            measure_unit.id = Some(unit_name);
+
             CategorizedFormatter::<crate::measure::category::Duration>::try_new_heavy_unstable(
                 provider,
                 (&prefs).into(),
                 CategorizedMeasureUnit {
                     _category: PhantomData,
-                    unit: MeasureUnit::try_from_str(unit.as_unit_formatter_name()).unwrap(),
+                    unit: measure_unit,
                 },
                 options,
             )
