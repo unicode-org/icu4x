@@ -152,7 +152,9 @@ impl<'a> RangeFormatterCore<'a> {
         // 2. Select pattern and format
         let inner = match diff {
             Difference::None => FormattedDateRangeInner::Single(self.format_datetime(start)),
-            Difference::Incomparable | Difference::Second => self.format_fallback(start, end),
+            Difference::Incomparable | Difference::Second | Difference::Subsecond(_) => {
+                self.format_fallback(start, end)
+            }
             diff => {
                 if is_mixed {
                     // Case 3: Mixed range, only time differs (date diff was handled by early fallback).
@@ -222,7 +224,8 @@ impl<'a> RangeFormatterCore<'a> {
             match self.selection.options.time_precision.unwrap_or_default() {
                 TimePrecision::Hour => Difference::Hour,
                 TimePrecision::Minute | TimePrecision::MinuteOptional => Difference::Minute,
-                TimePrecision::Second | TimePrecision::Subsecond(_) => Difference::Second,
+                TimePrecision::Second => Difference::Second,
+                TimePrecision::Subsecond(digits) => Difference::Subsecond(digits),
             }
         } else {
             match self.selection.options.date_fields {
