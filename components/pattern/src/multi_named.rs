@@ -62,6 +62,13 @@ pub struct MultiNamedPlaceholderKey<'a>(pub &'a str);
 pub struct MultiNamedPlaceholderKeyCow<'a>(pub Cow<'a, str>);
 
 #[cfg(feature = "alloc")]
+impl<'a> From<MultiNamedPlaceholderKey<'a>> for MultiNamedPlaceholderKeyCow<'a> {
+    fn from(value: MultiNamedPlaceholderKey<'a>) -> Self {
+        Self(Cow::Borrowed(value.0))
+    }
+}
+
+#[cfg(feature = "alloc")]
 impl FromStr for MultiNamedPlaceholderKeyCow<'_> {
     type Err = Error;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
