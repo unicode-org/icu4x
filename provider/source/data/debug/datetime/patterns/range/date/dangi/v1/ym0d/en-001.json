@@ -1,14 +1,23 @@
 {
+  "has_explicit_medium": true,
   "has_explicit_short": true,
   "variant_pattern_indices": [
     0,
     0,
     0,
-    0,
+    2,
     0,
     0
   ],
   "elements": [
+    {
+      "header": 26,
+      "patterns": [
+        "d – d MMMM U",
+        "d MMMM – d MMMM U",
+        "d MMMM U"
+      ]
+    },
     {
       "header": 26,
       "patterns": [
