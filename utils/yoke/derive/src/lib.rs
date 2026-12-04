@@ -343,6 +343,8 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
         structure
     };
     let is_multi_variant = structure.variants().len() > 1;
+    let self_ident = Ident::new("__self", Span::mixed_site());
+    let output_ident = Ident::new("__output", Span::mixed_site());
 
     // `prove_covariance_manually` requires additional bounds
     let mut manual_proof_bounds: Vec<WherePredicate> = Vec::new();
@@ -462,7 +464,7 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
             quote! {}
         };
         field_checks.extend(quote! {
-            #pat => match *y {
+            #pat => match *#output_ident {
                 #output_pat => { #variant_check_body }
                 #fallback
             }
@@ -499,8 +501,6 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
             fn transform_mut<F>(&#yoke_lt mut self, f: F)
             where
                 F: 'static + for<#bound_lt> FnOnce(&#bound_lt mut Self::Output) {
-                let y: &#yoke_lt mut Self::Output =
-                    unsafe { &mut *(self as *mut Self as *mut Self::Output) };
                 // These are just type asserts, we don't need to run them
                 if false {
                     #[allow(dead_code)]
@@ -522,12 +522,15 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
                         _output: *const &#yoke_lt mut T,
                     ) {}
 
-                    match *self {
-                        #field_checks
-                    }
-                } else {
-                    f(y)
+                    let _ = |#self_ident: &#yoke_lt mut Self,
+                             #output_ident: &#yoke_lt mut Self::Output| {
+                        match *#self_ident {
+                            #field_checks
+                        }
+                    };
                 }
+                let y = unsafe { &mut *(self as *mut Self as *mut Self::Output) };
+                f(y)
             }
         }
     }
