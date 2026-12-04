@@ -2,26 +2,78 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
+use core::convert::Infallible;
+use either::Either;
 use fixed_decimal::{Decimal, Sign};
 use icu_decimal::DecimalFormatter;
-
-use crate::alloc::borrow::ToOwned;
-use alloc::borrow::Cow;
-use writeable::Writeable;
+use icu_pattern::{MultiNamedPlaceholderKey, PlaceholderValueProvider};
+use writeable::adapters::{Concat, WithPart, WriteableAsTryWriteableInfallible};
+use writeable::{PartsWrite, Writeable};
 
 use crate::dimension::provider::percent::PercentEssentials;
 
 use super::options::{Display, PercentFormatterOptions};
 
-struct Append<W1, W2>(W1, W2);
-// This allows us to combines two writeables together.
-impl<W1: Writeable, W2: Writeable> Writeable for Append<W1, W2> {
-    fn write_to<W>(&self, sink: &mut W) -> Result<(), core::fmt::Error>
+/// [`Part`](writeable::Part)s used by [`FormattedPercent`].
+pub mod parts {
+    use writeable::Part;
+
+    /// A [`Part`] used by [`FormattedPercent`](super::FormattedPercent) to mark the percent sign.
+    pub const PERCENT_SIGN: Part = Part {
+        category: "percent",
+        value: "percentSign",
+    };
+
+    /// A [`Part`] used by [`FormattedPercent`](super::FormattedPercent) to mark the approximately sign.
+    pub const APPROXIMATELY_SIGN: Part = Part {
+        category: "percent",
+        value: "approximatelySign",
+    };
+}
+
+struct SignedPercentPlaceholders<V, S, P> {
+    value: V,
+    sign: S,
+    percent: P,
+}
+
+impl<V, S, P> PlaceholderValueProvider<MultiNamedPlaceholderKey<'_>>
+    for SignedPercentPlaceholders<V, S, P>
+where
+    V: Writeable,
+    S: Writeable,
+    P: Writeable,
+{
+    type Error = Infallible;
+
+    type W<'a>
+        =
+        WriteableAsTryWriteableInfallible<Either<&'a V, Either<&'a S, Either<&'a P, &'static str>>>>
     where
-        W: core::fmt::Write + ?Sized,
-    {
-        self.0.write_to(sink)?;
-        self.1.write_to(sink)
+        Self: 'a;
+
+    type L<'a, 'l>
+        = &'l str
+    where
+        Self: 'a;
+
+    #[inline]
+    fn value_for(&self, key: MultiNamedPlaceholderKey<'_>) -> Self::W<'_> {
+        let writeable = match key.0 {
+            "0" => Either::Left(&self.value),
+            "1" => Either::Right(Either::Left(&self.sign)),
+            "2" => Either::Right(Either::Right(Either::Left(&self.percent))),
+            _ => {
+                debug_assert!(false, "unexpected placeholder key: {}", key.0);
+                Either::Right(Either::Right(Either::Right("")))
+            }
+        };
+        WriteableAsTryWriteableInfallible(writeable)
+    }
+
+    #[inline]
+    fn map_literal<'a, 'l>(&'a self, literal: &'l str) -> Self::L<'a, 'l> {
+        literal
     }
 }
 
@@ -34,64 +86,98 @@ pub struct FormattedPercent<'l> {
 }
 
 impl Writeable for FormattedPercent<'_> {
-    fn write_to<W>(&self, sink: &mut W) -> Result<(), core::fmt::Error>
+    fn write_to_parts<S>(&self, sink: &mut S) -> Result<(), core::fmt::Error>
     where
-        W: core::fmt::Write + ?Sized,
+        S: PartsWrite + ?Sized,
     {
-        // Removing the sign from the value
-        let abs_value = match self.value.sign() {
-            Sign::Negative => self.value.clone().with_sign(Sign::None),
-            _ => self.value.to_owned(),
+        let value = self.decimal_formatter.format_unsigned(&self.value.absolute);
+        let percent = WithPart {
+            part: parts::PERCENT_SIGN,
+            writeable: &*self.essential.percent_sign,
         };
 
-        let value = self.decimal_formatter.format(&abs_value);
-
-        match self.options.display {
-            // In the Standard display, we take the unsigned pattern only when the value is positive.
-            Display::Standard => {
-                if self.value.sign() == Sign::Negative {
-                    self.essential
-                        .signed_pattern
-                        .interpolate((value, &self.essential.minus_sign))
-                        .write_to(sink)?
-                } else {
-                    self.essential
-                        .unsigned_pattern
-                        .interpolate([value])
-                        .write_to(sink)?
-                };
-            }
-            Display::Approximate => {
-                let sign = if self.value.sign() == Sign::Negative {
-                    // The approximate sign gets pre-pended
-                    Append(
-                        &self.essential.approximately_sign,
-                        &self.essential.minus_sign,
-                    )
-                } else {
-                    Append(&self.essential.approximately_sign, &Cow::Borrowed(""))
-                };
-
-                self.essential
-                    .signed_pattern
-                    .interpolate((value, sign))
-                    .write_to(sink)?;
-            }
-            Display::ExplicitSign => self
+        match (self.options.display, self.value.sign()) {
+            // In the Standard display, use the unsigned pattern when there is no sign.
+            (Display::Standard, Sign::None) => self
+                .essential
+                .unsigned_pattern
+                .interpolate((value, percent))
+                .write_to_parts(sink),
+            (Display::Standard | Display::ExplicitSign, Sign::Negative) => self
                 .essential
                 .signed_pattern
-                .interpolate((
+                .interpolate(SignedPercentPlaceholders {
                     value,
-                    if self.value.sign() == Sign::Negative {
-                        &self.essential.minus_sign
-                    } else {
-                        &self.essential.plus_sign
+                    sign: WithPart {
+                        part: icu_decimal::parts::MINUS_SIGN,
+                        writeable: &*self.essential.minus_sign,
                     },
-                ))
-                .write_to(sink)?,
-        };
-
-        Ok(())
+                    percent,
+                })
+                .write_to_parts(sink),
+            (Display::Standard, Sign::Positive)
+            | (Display::ExplicitSign, Sign::Positive | Sign::None) => self
+                .essential
+                .signed_pattern
+                .interpolate(SignedPercentPlaceholders {
+                    value,
+                    sign: WithPart {
+                        part: icu_decimal::parts::PLUS_SIGN,
+                        writeable: &*self.essential.plus_sign,
+                    },
+                    percent,
+                })
+                .write_to_parts(sink),
+            (Display::Approximate, Sign::Negative) => self
+                .essential
+                .signed_pattern
+                .interpolate(SignedPercentPlaceholders {
+                    value,
+                    // The approximate sign gets prepended to the minus sign.
+                    sign: Concat(
+                        WithPart {
+                            part: parts::APPROXIMATELY_SIGN,
+                            writeable: &*self.essential.approximately_sign,
+                        },
+                        WithPart {
+                            part: icu_decimal::parts::MINUS_SIGN,
+                            writeable: &*self.essential.minus_sign,
+                        },
+                    ),
+                    percent,
+                })
+                .write_to_parts(sink),
+            (Display::Approximate, Sign::Positive) => self
+                .essential
+                .signed_pattern
+                .interpolate(SignedPercentPlaceholders {
+                    value,
+                    sign: Concat(
+                        WithPart {
+                            part: parts::APPROXIMATELY_SIGN,
+                            writeable: &*self.essential.approximately_sign,
+                        },
+                        WithPart {
+                            part: icu_decimal::parts::PLUS_SIGN,
+                            writeable: &*self.essential.plus_sign,
+                        },
+                    ),
+                    percent,
+                })
+                .write_to_parts(sink),
+            (Display::Approximate, Sign::None) => self
+                .essential
+                .signed_pattern
+                .interpolate(SignedPercentPlaceholders {
+                    value,
+                    sign: WithPart {
+                        part: parts::APPROXIMATELY_SIGN,
+                        writeable: &*self.essential.approximately_sign,
+                    },
+                    percent,
+                })
+                .write_to_parts(sink),
+        }
     }
 }
 

@@ -7,7 +7,7 @@
 //! Read more about data providers: [`icu_provider`]
 
 use alloc::borrow::Cow;
-use icu_pattern::{DoublePlaceholderPattern, SinglePlaceholderPattern};
+use icu_pattern::{DoublePlaceholderPattern, MultiNamedPlaceholderPattern};
 use icu_provider::prelude::*;
 use zerovec::VarZeroCow;
 
@@ -29,22 +29,28 @@ icu_provider::data_marker!(
 pub struct PercentEssentials<'data> {
     #[cfg_attr(feature = "serde", serde(borrow))]
     /// Represents the standard pattern for signed percents.
-    /// NOTE: place holder 0 is the place of the percent value.
-    ///       place holder 1 is the place of the plus, minus, or approximate signs.
-    pub signed_pattern: VarZeroCow<'data, DoublePlaceholderPattern>,
+    /// NOTE: placeholder `{0}` is the place of the percent value,
+    ///       placeholder `{1}` is the place of the plus, minus, or approximate sign,
+    ///       placeholder `{2}` is the place of the percent sign.
+    pub signed_pattern: VarZeroCow<'data, MultiNamedPlaceholderPattern>,
 
     #[cfg_attr(feature = "serde", serde(borrow))]
     /// Represents the standard pattern for unsigned percents.
-    pub unsigned_pattern: VarZeroCow<'data, SinglePlaceholderPattern>,
+    /// NOTE: placeholder `{0}` is the place of the percent value,
+    ///       placeholder `{1}` is the place of the percent sign.
+    pub unsigned_pattern: VarZeroCow<'data, DoublePlaceholderPattern>,
 
     #[cfg_attr(feature = "serde", serde(borrow))]
-    /// The localize approximate sign.
+    /// The localized percent sign.
+    pub percent_sign: Cow<'data, str>,
+    #[cfg_attr(feature = "serde", serde(borrow))]
+    /// The localized approximate sign.
     pub approximately_sign: Cow<'data, str>,
     #[cfg_attr(feature = "serde", serde(borrow))]
-    /// The localize minus sign.
+    /// The localized minus sign.
     pub minus_sign: Cow<'data, str>,
     #[cfg_attr(feature = "serde", serde(borrow))]
-    /// The localize plus sign.
+    /// The localized plus sign.
     pub plus_sign: Cow<'data, str>,
 }
 
