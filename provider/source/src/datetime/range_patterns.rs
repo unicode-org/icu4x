@@ -104,21 +104,36 @@ impl<'a> PackedPatternItem for PatternsByGreatestDifference<'a> {
 
         for pattern in self.patterns.iter() {
             let runtime_pattern = Pattern::zero_from(pattern);
-            let dt_pattern = DateTimePattern::from(runtime_pattern);
-            if let Err(e) = names.load_for_pattern(&DebugProvider, &dt_pattern)
-                && let PatternLoadError::ConflictingField {
+            let dt_pattern = DateTimePattern::from(runtime_pattern.clone());
+            match names.load_for_pattern(&DebugProvider, &dt_pattern) {
+                Ok(_) => {}
+                Err(PatternLoadError::ConflictingField {
                     field: requested_field,
                     previous_field,
-                } = e
-            {
-                let requested_field = Field::from(requested_field);
-                let previous_field = Field::from(previous_field);
-                let attributes = attributes.as_str();
-                let calendar = calendar.map(|c| c.cldr_name()).unwrap_or("generic");
-                source_issue!(
-                    *locale,
-                    "{calendar}/{attributes}: conflicting field in range pattern: {previous_field} <=> {requested_field}"
-                );
+                }) => {
+                    let requested_field = Field::from(requested_field);
+                    let previous_field = Field::from(previous_field);
+                    let attributes = attributes.as_str();
+                    let calendar = calendar.map(|c| c.cldr_name()).unwrap_or("generic");
+                    source_issue!(
+                        *locale,
+                        "{calendar}/{attributes}: conflicting field in range pattern: {previous_field} <=> {requested_field}"
+                    );
+                }
+                Err(PatternLoadError::UnsupportedLength(error_field))
+                    if matches!(
+                        Field::from(error_field).symbol,
+                        fields::FieldSymbol::Year(fields::Year::WeekOf)
+                    ) =>
+                {
+                    panic!(
+                        "Unnormalized Year::WeekOf in range pattern `{runtime_pattern}` for {locale}"
+                    );
+                }
+                Err(_) => {
+                    // Other pre-existing CLDR range pattern issues (e.g. `kek` using `e`
+                    // with length 1) are not currently fixed here.
+                }
             }
         }
     }
@@ -178,11 +193,14 @@ fn extract_glue_from_double_pat(double_pat: &DoublePlaceholderPattern) -> Option
 fn decompose_pattern(
     pattern_str: &cldr_serde::ca::CldrPatternString,
     fallback_pattern: Option<&DoublePlaceholderPattern>,
-) -> RangePatternInfo<'static> {
-    let ref_pat = match pattern_str.parse_reference_pattern() {
-        Ok(p) => p,
+) -> (
+    RangePatternInfo<'static>,
+    Result<(), super::YearFieldMismatch>,
+) {
+    let (ref_pat, year_res) = match pattern_str.parse_reference_pattern() {
+        Ok(v) => v,
         Err(_) => {
-            return RangePatternInfo::FullRange(Pattern::default());
+            return (RangePatternInfo::FullRange(Pattern::default()), Ok(()));
         }
     };
 
@@ -198,12 +216,12 @@ fn decompose_pattern(
                 .collect();
 
             if left == right {
-                return RangePatternInfo::Symmetric(left);
+                return (RangePatternInfo::Symmetric(left), year_res);
             }
         }
     }
 
-    RangePatternInfo::FullRange(runtime_pat)
+    (RangePatternInfo::FullRange(runtime_pat), year_res)
 }
 
 /// Finds the starting index of a glue string within `items`.
@@ -229,13 +247,21 @@ fn parse_pgd_generic(
     fallback_pattern: Option<&DoublePlaceholderPattern>,
     map_fn: impl Fn(&str) -> Option<u8>,
     log_desc: &str,
+    on_year_mismatch: &mut impl FnMut(
+        &str,
+        &cldr_serde::ca::CldrPatternString,
+        super::YearFieldMismatch,
+    ),
 ) -> Option<PatternsByGreatestDifference<'static>> {
     let mut parsed = Vec::new();
     for (field_str, pattern_str) in field_patterns.iter() {
         let Some(field_u8) = map_fn(field_str.as_str()) else {
             continue;
         };
-        let info = decompose_pattern(pattern_str, fallback_pattern);
+        let (info, year_res) = decompose_pattern(pattern_str, fallback_pattern);
+        if let Err(mismatch) = year_res {
+            on_year_mismatch(field_str, pattern_str, mismatch);
+        }
         parsed.push((field_u8, info));
     }
 
@@ -259,12 +285,18 @@ fn parse_pgd_generic(
 fn parse_date_pgd(
     field_patterns: &HashMap<String, cldr_serde::ca::CldrPatternString>,
     fallback_pattern: Option<&DoublePlaceholderPattern>,
+    on_year_mismatch: &mut impl FnMut(
+        &str,
+        &cldr_serde::ca::CldrPatternString,
+        super::YearFieldMismatch,
+    ),
 ) -> Option<PatternsByGreatestDifference<'static>> {
     parse_pgd_generic(
         field_patterns,
         fallback_pattern,
         |field_str| DateGreatestDifferenceField::from_symbol(field_str).map(|f| f as u8),
         "date",
+        on_year_mismatch,
     )
 }
 
@@ -275,12 +307,18 @@ fn parse_date_pgd(
 fn parse_time_pgd(
     field_patterns: &HashMap<String, cldr_serde::ca::CldrPatternString>,
     fallback_pattern: Option<&DoublePlaceholderPattern>,
+    on_year_mismatch: &mut impl FnMut(
+        &str,
+        &cldr_serde::ca::CldrPatternString,
+        super::YearFieldMismatch,
+    ),
 ) -> Option<PatternsByGreatestDifference<'static>> {
     parse_pgd_generic(
         field_patterns,
         fallback_pattern,
         |field_str| TimeGreatestDifferenceField::from_symbol(field_str).map(|f| f as u8),
         "time",
+        on_year_mismatch,
     )
 }
 
@@ -296,9 +334,10 @@ fn parse_interval_patterns(
 ) -> (
     BTreeMap<Skeleton, PatternsByGreatestDifference<'static>>,
     BTreeMap<Skeleton, PatternsByGreatestDifference<'static>>,
+    Vec<super::YearFieldIssue>,
 ) {
     let Some(interval_formats) = interval_formats else {
-        return (BTreeMap::new(), BTreeMap::new());
+        return (BTreeMap::new(), BTreeMap::new(), Vec::new());
     };
 
     let fallback_pattern = interval_formats
@@ -307,13 +346,26 @@ fn parse_interval_patterns(
         .ok();
     let fallback_pattern_ref = fallback_pattern.as_deref();
 
+    let mut issues = Vec::new();
     let parsed =
         super::parse_cldr_skeletons(&interval_formats.patterns, |skeleton, field_patterns| {
+            let mut on_year_mismatch =
+                |field_str: &str,
+                 pattern_str: &cldr_serde::ca::CldrPatternString,
+                 mismatch: super::YearFieldMismatch| {
+                    issues.push(super::YearFieldIssue {
+                        context: format!("intervalFormats/{skeleton}[{field_str}]"),
+                        raw_pattern: pattern_str.clone(),
+                        mismatch,
+                    });
+                };
             let is_time = skeleton_has_time_fields(skeleton);
             if is_time {
-                parse_time_pgd(field_patterns, fallback_pattern_ref).map(ParsedPattern::Time)
+                parse_time_pgd(field_patterns, fallback_pattern_ref, &mut on_year_mismatch)
+                    .map(ParsedPattern::Time)
             } else {
-                parse_date_pgd(field_patterns, fallback_pattern_ref).map(ParsedPattern::Date)
+                parse_date_pgd(field_patterns, fallback_pattern_ref, &mut on_year_mismatch)
+                    .map(ParsedPattern::Date)
             }
         });
 
@@ -330,7 +382,7 @@ fn parse_interval_patterns(
         }
     }
 
-    (date_map, time_map)
+    (date_map, time_map, issues)
 }
 
 /// Finds the best matching range skeleton for a given list of fields.
@@ -371,9 +423,12 @@ impl SourceDataProvider {
             &format!("datetime/interval_patterns/{cal_name}/{locale}"),
             || {
                 let data = self.get_dates_resource(locale, calendar)?;
-                Ok(parse_interval_patterns(
-                    data.datetime_formats.interval_formats.as_ref(),
-                ))
+                let (date_map, time_map, issues) =
+                    parse_interval_patterns(data.datetime_formats.interval_formats.as_ref());
+                for issue in issues {
+                    source_issue!(*locale, "{cal_name}/{issue}");
+                }
+                Ok((date_map, time_map))
             },
         )?;
         let skeletons = if components_type == ComponentsType::Time {

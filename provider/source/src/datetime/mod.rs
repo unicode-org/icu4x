@@ -289,6 +289,95 @@ where
     result
 }
 
+/// Describes a year-field mismatch normalized by [`normalize_year_field`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum YearFieldMismatch {
+    /// Non-week pattern used week-based year `Y` instead of calendar year `y`.
+    UnexpectedWeekYear,
+    /// Week-of-year (`w`) pattern used calendar year `y` instead of week-based year `Y`.
+    #[allow(dead_code)] // TODO(#5643): returned once `Week::WeekOfYear` (`w`) is supported
+    UnexpectedCalendarYear,
+}
+
+impl core::fmt::Display for YearFieldMismatch {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        match self {
+            Self::UnexpectedWeekYear => f.write_str(
+                "uses week-based year `Y` instead of `y`; mapping to `y` (https://unicode-org.atlassian.net/browse/CLDR-19873)",
+            ),
+            Self::UnexpectedCalendarYear => f.write_str(
+                "uses calendar year `y` instead of `Y` with week-of-year `w`; mapping to `Y`",
+            ),
+        }
+    }
+}
+
+/// A normalized year-field mismatch reported up to datagen callers for logging.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct YearFieldIssue {
+    pub(crate) context: String,
+    pub(crate) raw_pattern: cldr_serde::ca::CldrPatternString,
+    pub(crate) mismatch: YearFieldMismatch,
+}
+
+impl core::fmt::Display for YearFieldIssue {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        write!(f, "{}: pattern `", self.context)?;
+        self.raw_pattern.write_raw_for_log(f)?;
+        write!(f, "` {}", self.mismatch)
+    }
+}
+
+/// Workaround for a CLDR bug (<https://unicode-org.atlassian.net/browse/CLDR-19873>)
+/// where non-week date patterns erroneously use week-based year `Y` instead of calendar
+/// year `y`.
+///
+/// Normalizes [`Year::WeekOf`](icu::datetime::provider::fields::Year::WeekOf) (`Y`) vs
+/// [`Year::Calendar`](icu::datetime::provider::fields::Year::Calendar) (`y`) in place
+/// to match whether the pattern contains a week-of-year (`w`) field.
+///
+/// Returns `Err` if any year field was rewritten so the caller can report the issue.
+pub(crate) fn normalize_year_field(
+    pattern: &mut icu::datetime::provider::pattern::reference::Pattern,
+) -> Result<(), YearFieldMismatch> {
+    use icu::datetime::provider::fields::{FieldSymbol, Year};
+    use icu::datetime::provider::pattern::PatternItem;
+
+    let mut items = core::mem::take(pattern).into_items();
+
+    // 1. Check whether the pattern contains a week-of-year (`w`) field.
+    // TODO(#5643): Once `Week::WeekOfYear` (`w`) is supported, loop over `items`
+    // here to detect whether a `w` field is present.
+    let has_week_of_year = false;
+
+    // 2. Ensure `y` (`Year::Calendar`) vs `Y` (`Year::WeekOf`) matches `has_week_of_year`.
+    let (expected, unexpected, mismatch) = if has_week_of_year {
+        (
+            Year::WeekOf,
+            Year::Calendar,
+            YearFieldMismatch::UnexpectedCalendarYear,
+        )
+    } else {
+        (
+            Year::Calendar,
+            Year::WeekOf,
+            YearFieldMismatch::UnexpectedWeekYear,
+        )
+    };
+    let mut rewritten = false;
+    for item in &mut items {
+        if let PatternItem::Field(field) = item
+            && field.symbol == FieldSymbol::Year(unexpected)
+        {
+            field.symbol = FieldSymbol::Year(expected);
+            rewritten = true;
+        }
+    }
+    *pattern = items.into();
+
+    if rewritten { Err(mismatch) } else { Ok(()) }
+}
+
 /// Transposes a length-major structure of pattern trios into a variant-major builder structure,
 /// performing fallback using `to_builder_item` to avoid cloning.
 ///
@@ -435,10 +524,52 @@ mod test {
     };
 
     #[test]
+    fn test_normalize_year_field() {
+        use icu::datetime::provider::pattern::{reference, runtime};
+
+        for (input, expected, expected_res) in [
+            (
+                "d MMMM Y G, E",
+                "d MMMM y G, E",
+                Err(YearFieldMismatch::UnexpectedWeekYear),
+            ),
+            (
+                "MMMM 'de' Y G",
+                "MMMM 'de' y G",
+                Err(YearFieldMismatch::UnexpectedWeekYear),
+            ),
+            (
+                "dd-MM-YYYY\u{2009}E",
+                "dd-MM-yyyy\u{2009}E",
+                Err(YearFieldMismatch::UnexpectedWeekYear),
+            ),
+            ("'Ymd'", "'Ymd'", Ok(())),
+            (
+                "'o''clock' Y",
+                "'o\\'clock' y",
+                Err(YearFieldMismatch::UnexpectedWeekYear),
+            ),
+            ("d. MMMM y G", "d. MMMM y G", Ok(())),
+        ] {
+            let mut pattern: reference::Pattern = input.parse().unwrap();
+            assert_eq!(
+                normalize_year_field(&mut pattern),
+                expected_res,
+                "input={input}"
+            );
+            assert_eq!(
+                runtime::Pattern::from(&pattern).to_string(),
+                expected,
+                "input={input}"
+            );
+        }
+    }
+
+    #[test]
     #[ignore] // TODO(#5643)
     fn test_datetime_skeletons() {
         let provider = SourceDataProvider::new_testing();
-        let skeletons = provider
+        let (skeletons, _) = provider
             .get_dates_resource(&data_locale!("fil"), Some(DatagenCalendar::Gregorian))
             .unwrap()
             .datetime_formats

@@ -109,6 +109,88 @@ macro_rules! check_all_calendars {
 }
 
 #[test]
+fn test_interval_week_year_normalization() {
+    use cldr_serde::ca::{CldrGenericPatternString, CldrPatternString};
+
+    let kok_intervals = cldr_serde::ca::IntervalFormats {
+        fallback: CldrGenericPatternString::from_raw_str("{0} – {1}"),
+        interval_format_ranges: HashMap::new(),
+        patterns: HashMap::from([
+            (
+                "GyMd".to_string(),
+                HashMap::from([(
+                    "G".to_string(),
+                    CldrPatternString::from_raw_str("d-M-y GGGGG – d-M-Y GGGGG"),
+                )]),
+            ),
+            (
+                "GyMEd".to_string(),
+                HashMap::from([(
+                    "d".to_string(),
+                    CldrPatternString::from_raw_str("E, d-M-Y GGGGG – E-d-M-y"),
+                )]),
+            ),
+            (
+                "yMMM".to_string(),
+                HashMap::from([
+                    (
+                        "M".to_string(),
+                        CldrPatternString::from_raw_str("MMM\u{2009}–\u{2009}MMM Y G"),
+                    ),
+                    (
+                        "y".to_string(),
+                        CldrPatternString::from_raw_str("MMM y–\u{2009}MMM Y G"),
+                    ),
+                ]),
+            ),
+        ]),
+    };
+
+    let (date_map, _, issues) = parse_interval_patterns(Some(&kok_intervals));
+    assert_eq!(issues.len(), 4);
+
+    // GyMd[G] normalizes `Y` -> `y`, making both halves identical ("d-M-y GGGGG") so it compresses to Symmetric
+    let gymd = date_map.get(&Skeleton::try_from("GyMd").unwrap()).unwrap();
+    let era_idx = DateGreatestDifferenceField::Era as u8;
+    assert_eq!(gymd.header.get_state(era_idx), RangeStructure::Symmetric);
+    let sym_pat = Pattern::zero_from(
+        gymd.patterns
+            .get(gymd.header.get_pattern_index(era_idx))
+            .unwrap(),
+    );
+    assert_eq!(sym_pat.to_string(), "d-M-y GGGGG");
+
+    // GyMEd[d] normalizes `Y` -> `y`
+    let gymed = date_map.get(&Skeleton::try_from("GyMEd").unwrap()).unwrap();
+    let day_idx = DateGreatestDifferenceField::Day as u8;
+    assert_eq!(gymed.header.get_state(day_idx), RangeStructure::FullRange);
+    let full_pat = Pattern::zero_from(
+        gymed
+            .patterns
+            .get(gymed.header.get_pattern_index(day_idx))
+            .unwrap(),
+    );
+    assert_eq!(full_pat.to_string(), "E, d-M-y GGGGG – E-d-M-y");
+
+    // yMMM[M] and yMMM[y] normalize `Y` -> `y`
+    let ymmm = date_map.get(&Skeleton::try_from("yMMM").unwrap()).unwrap();
+    let month_idx = DateGreatestDifferenceField::Month as u8;
+    let year_idx = DateGreatestDifferenceField::Year as u8;
+    let m_pat = Pattern::zero_from(
+        ymmm.patterns
+            .get(ymmm.header.get_pattern_index(month_idx))
+            .unwrap(),
+    );
+    assert_eq!(m_pat.to_string(), "MMM\u{2009}–\u{2009}MMM y G");
+    let y_pat = Pattern::zero_from(
+        ymmm.patterns
+            .get(ymmm.header.get_pattern_index(year_idx))
+            .unwrap(),
+    );
+    assert_eq!(y_pat.to_string(), "MMM y–\u{2009}MMM y G");
+}
+
+#[test]
 fn test_ej_overlap_coverage_testing() {
     let provider = SourceDataProvider::new_testing();
     check_all_calendars!(&provider);
