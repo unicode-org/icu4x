@@ -180,15 +180,17 @@ fn decompose_pattern(
     pattern_str: &cldr_serde::ca::CldrPatternString,
     fallback_pattern: Option<&DoublePlaceholderPattern>,
 ) -> RangePatternInfo<'static> {
-    let runtime_pat = match pattern_str.parse_pattern() {
+    let ref_pat = match pattern_str.parse_reference_pattern() {
         Ok(p) => p,
         Err(_) => {
             return RangePatternInfo::FullRange(Pattern::default());
         }
     };
 
+    let runtime_pat = Pattern::from(&ref_pat);
+
     if let Some(glue) = fallback_pattern.and_then(extract_glue_from_double_pat) {
-        let items = runtime_pat.items.to_vec();
+        let items = ref_pat.into_items();
         if let Some(idx) = find_glue_in_items(&items, glue) {
             let left: Pattern = items[..idx].iter().copied().collect();
             let right: Pattern = items[idx + glue.chars().count()..]

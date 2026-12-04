@@ -10,6 +10,7 @@
 //! <https://github.com/unicode-org/cldr-json/blob/main/cldr-json/cldr-dates-full/main/en/ca-gregorian.json>
 
 use crate::cldr_serde::alt::WithAlt;
+use icu::datetime::provider::pattern::{PatternError, reference, runtime};
 use icu::datetime::provider::semantic_skeletons::marker_attrs::{Context, Length, PatternLength};
 use icu_pattern::DoublePlaceholder;
 use icu_pattern::PatternString;
@@ -134,32 +135,30 @@ pub(crate) struct DayPeriodSymbols {
 /// `dateSkeletons`, `timeSkeletons`, `availableFormats`, or `intervalFormats`).
 ///
 /// The inner string is private so callers parse CLDR patterns through a single
-/// centralized entry point ([`Self::parse_pattern`]) rather than calling
-/// `.parse::<runtime::Pattern>()` ad-hoc.
+/// centralized entry point ([`Self::parse_reference_pattern`] /
+/// [`Self::parse_runtime_pattern`]) rather than parsing raw strings ad-hoc into
+/// `reference::Pattern` or `runtime::Pattern`.
 #[derive(PartialEq, Eq, Debug, Deserialize, Clone)]
 #[serde(transparent)]
 pub(crate) struct CldrPatternString(String);
 
 impl CldrPatternString {
-    /// Parses this CLDR pattern string into a `runtime::Pattern`.
-    pub(crate) fn parse_pattern(
-        &self,
-    ) -> Result<
-        icu::datetime::provider::pattern::runtime::Pattern<'static>,
-        icu::datetime::provider::pattern::PatternError,
-    > {
+    /// Parses this CLDR pattern string into a `reference::Pattern`.
+    pub(crate) fn parse_reference_pattern(&self) -> Result<reference::Pattern, PatternError> {
         self.0.parse()
     }
 
-    /// Returns whether the raw pattern string contains `ch`.
+    /// Parses this CLDR pattern string into a `runtime::Pattern`.
+    pub(crate) fn parse_runtime_pattern(&self) -> Result<runtime::Pattern<'static>, PatternError> {
+        self.parse_reference_pattern()
+            .map(|p| runtime::Pattern::from(&p))
+    }
+
+    /// Returns whether the raw unparsed pattern string (including quoted literals)
+    /// contains `ch`. Used for fast pre-parse scans such as flexible day-period (`'B'`)
+    /// detection.
     pub(crate) fn contains_char(&self, ch: char) -> bool {
         self.0.contains(ch)
-    }
-}
-
-impl core::fmt::Display for CldrPatternString {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        f.write_str(&self.0)
     }
 }
 

@@ -450,12 +450,11 @@ pub(crate) fn preferred_hour_cycle(
         &other.time_skeletons.medium,
         &other.time_skeletons.short,
     ] {
-        let pattern = s
-            .get_pattern()
-            .parse_pattern()
-            .expect("Failed to create pattern from bytes");
-        let Some(hour_cycle) = CoarseHourCycle::determine(&reference::Pattern::from(&pattern))
-        else {
+        let Some(hour_cycle) = CoarseHourCycle::determine(
+            &s.get_pattern()
+                .parse_reference_pattern()
+                .expect("Failed to crate pattern from bytes"),
+        ) else {
             continue;
         };
 
@@ -542,28 +541,15 @@ pub(crate) fn gen_date_components(
 ) -> components::Bag {
     // Pull the field lengths from the date length patterns, and then use
     // those lengths for classical skeleton datetime pattern generation.
-    let date_pattern = match length {
-        Length::Long => data
-            .date_skeletons
-            .long
-            .get_pattern()
-            .parse_pattern()
-            .unwrap(),
-        Length::Medium => data
-            .date_skeletons
-            .medium
-            .get_pattern()
-            .parse_pattern()
-            .unwrap(),
-        Length::Short => data
-            .date_skeletons
-            .short
-            .get_pattern()
-            .parse_pattern()
-            .unwrap(),
+    let date_pattern_ref = match length {
+        Length::Long => &data.date_skeletons.long,
+        Length::Medium => &data.date_skeletons.medium,
+        Length::Short => &data.date_skeletons.short,
         _ => unreachable!(),
-    };
-    let date_pattern_ref: reference::Pattern = (&date_pattern).into();
+    }
+    .get_pattern()
+    .parse_reference_pattern()
+    .unwrap();
     let date_bag = components::Bag::from(&date_pattern_ref);
     let mut filtered_components = components::Bag::empty();
     if check_for_field(attributes, "y") {

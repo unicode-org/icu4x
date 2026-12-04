@@ -68,8 +68,8 @@ impl cldr_serde::ca::AvailableFormats {
                 .with_few_value(patterns.get(&PluralCategory::Few).copied())
                 .with_many_value(patterns.get(&PluralCategory::Many).copied())
                 .map(|s| {
-                    s.parse_pattern()
-                        .unwrap_or_else(|e| panic!("Failed to parse `{s}`: {e}"))
+                    s.parse_runtime_pattern()
+                        .unwrap_or_else(|e| panic!("Failed to parse {s:?}: {e}"))
                 });
             Some(patterns)
         })
