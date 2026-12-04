@@ -58,12 +58,8 @@ impl<'a> PackedPatternItem for PatternsByGreatestDifference<'a> {
         fields: &[Field],
     ) -> Self {
         match create_best_range_pattern_for_fields(context, fields, components_bag) {
-            // TODO(#8070): Reject MissingOrExtraFields (e.g. `de`/`ej` matching `MEd`,
-            // `hms` matching `hm`) in a follow-up PR.
-            BestSkeleton::AllFieldsMatch(pgd, _) | BestSkeleton::MissingOrExtraFields(pgd, _) => {
-                pgd
-            }
-            BestSkeleton::NoMatch => {
+            BestSkeleton::AllFieldsMatch(pgd, _) => pgd,
+            BestSkeleton::MissingOrExtraFields(_, _) | BestSkeleton::NoMatch => {
                 // Fall back to empty PGD that triggers fallback to glue pattern in runtime
                 PatternsByGreatestDifference::default()
             }

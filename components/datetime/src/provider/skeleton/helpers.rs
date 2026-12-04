@@ -640,7 +640,10 @@ pub fn get_best_available_format_pattern<'data>(
 /// pattern for those fields.
 ///
 /// This is the range-pattern counterpart to [`create_best_pattern_for_fields`], sharing the
-/// skeleton matching, field-length adjustment, and component override logic.
+/// skeleton matching, field-length adjustment, and component override logic. Unlike single
+/// patterns, range patterns have a high-quality runtime fallback (the range glue pattern), so
+/// matches with missing or extra fields, substantial symbol differences, or text-vs-numeric
+/// mismatches return [`BestSkeleton::NoMatch`].
 ///
 /// <div class="stab unstable">
 /// 🚧 This code is considered unstable; it may change at any time, in breaking or non-breaking ways,
@@ -656,17 +659,11 @@ pub fn create_best_range_pattern_for_fields<'data>(
         return BestSkeleton::NoMatch;
     };
 
-    if matched.missing_fields == fields.len()
-        || is_bad_match_for_single_field(fields, matched.distance)
-    {
+    if matched.missing_fields == fields.len() || matched.distance >= TEXT_VS_NUMERIC_DISTANCE {
         return BestSkeleton::NoMatch;
     }
 
-    let is_missing_or_extra = matched.distance >= SKELETON_EXTRA_SYMBOL;
-    // Only adjust field lengths when all requested fields matched; adjusting a
-    // MissingOrExtraFields match (such as `hms` matching `hm`) would shrink
-    // locale-specified numeric widths like `mm` to `m`.
-    let needs_length_adjust = matched.distance > NO_DISTANCE && !is_missing_or_extra;
+    let needs_length_adjust = matched.distance > NO_DISTANCE;
     let needs_component_adjust = components.hour_cycle.is_some()
         || components.time_zone_name.is_some()
         || components.subsecond.is_some();
@@ -682,9 +679,5 @@ pub fn create_best_range_pattern_for_fields<'data>(
         })
     };
 
-    if is_missing_or_extra {
-        BestSkeleton::MissingOrExtraFields(patterns, SkeletonQuality(matched.distance))
-    } else {
-        BestSkeleton::AllFieldsMatch(patterns, SkeletonQuality(matched.distance))
-    }
+    BestSkeleton::AllFieldsMatch(patterns, SkeletonQuality(matched.distance))
 }
