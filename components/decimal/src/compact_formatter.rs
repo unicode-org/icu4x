@@ -2,24 +2,25 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-use core::fmt::Display;
+use core::fmt::{Display, Write};
 
 use crate::input::Decimal;
 use crate::{
     DecimalFormatter,
     error::CompactExponentError,
     options::CompactDecimalFormatterOptions,
+    parts,
     preferences::{CompactDecimalFormatterPreferences, DecimalFormatterPreferences},
     provider::*,
 };
 #[cfg(feature = "alloc")]
 use alloc::string::String;
 use fixed_decimal::UnsignedDecimal;
-use icu_pattern::{Pattern, SinglePlaceholder};
+use icu_pattern::{Pattern, PatternItem, SinglePlaceholder};
 use icu_plurals::{PluralOperands, PluralRules};
 use icu_provider::DataError;
 use icu_provider::{marker::ErasedMarker, prelude::*};
-use writeable::Writeable;
+use writeable::{LengthHint, PartsWrite, Writeable};
 
 /// A formatter that renders locale-sensitive compact numbers.
 ///
@@ -562,9 +563,12 @@ impl CompactDecimalFormatter {
 
         Ok(self.decimal_formatter.format_sign(
             significand.sign,
-            pattern.interpolate([self
-                .decimal_formatter
-                .format_unsigned(&significand.absolute)]),
+            FormattedCompactPattern {
+                pattern,
+                value: self
+                    .decimal_formatter
+                    .format_unsigned(&significand.absolute),
+            },
         ))
     }
 
@@ -614,20 +618,102 @@ pub struct FormattedUnsignedCompactDecimal<'l> {
 }
 
 impl Writeable for FormattedUnsignedCompactDecimal<'_> {
-    fn write_to_parts<S: writeable::PartsWrite + ?Sized>(&self, sink: &mut S) -> core::fmt::Result {
-        self.pattern
-            .unwrap_or(Pattern::<SinglePlaceholder>::PASS_THROUGH)
-            .interpolate([self.decimal_formatter.format_unsigned(&self.significand)])
-            .write_to_parts(sink)
+    fn write_to_parts<S: PartsWrite + ?Sized>(&self, sink: &mut S) -> core::fmt::Result {
+        FormattedCompactPattern {
+            pattern: self
+                .pattern
+                .unwrap_or(Pattern::<SinglePlaceholder>::PASS_THROUGH),
+            value: self.decimal_formatter.format_unsigned(&self.significand),
+        }
+        .write_to_parts(sink)
     }
 
-    fn writeable_length_hint(&self) -> writeable::LengthHint {
-        self.pattern
-            .unwrap_or(Pattern::<SinglePlaceholder>::PASS_THROUGH)
-            .interpolate([self.decimal_formatter.format_unsigned(&self.significand)])
-            .writeable_length_hint()
+    fn writeable_length_hint(&self) -> LengthHint {
+        FormattedCompactPattern {
+            pattern: self
+                .pattern
+                .unwrap_or(Pattern::<SinglePlaceholder>::PASS_THROUGH),
+            value: self.decimal_formatter.format_unsigned(&self.significand),
+        }
+        .writeable_length_hint()
     }
 }
+
+/// Characters excluded from the edges of `parts::COMPACT` spans and emitted as untagged literals
+/// instead (whitespace and Unicode `Bidi_Control` characters), matching ICU4C's field trimming on
+/// `UNUM_COMPACT_FIELD`:
+/// - [`FormattedValueStringBuilderImpl::trimFront`/`trimBack`](https://github.com/unicode-org/icu/blob/ea0e582a10b74554900fff20216e25cb5cdb3821/icu4c/source/i18n/formattedval_sbimpl.cpp#L328-L345)
+/// - [`DEFAULT_IGNORABLES`](https://github.com/unicode-org/icu/blob/ea0e582a10b74554900fff20216e25cb5cdb3821/icu4c/source/common/static_unicode_sets.cpp#L157-L158)
+fn is_compact_ignorable(c: char) -> bool {
+    c.is_whitespace()
+        || matches!(
+            c,
+            '\u{061C}' | '\u{200E}' | '\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}'
+        )
+}
+
+struct CompactAffix<'a>(&'a str);
+
+impl Writeable for CompactAffix<'_> {
+    fn write_to_parts<S: PartsWrite + ?Sized>(&self, sink: &mut S) -> core::fmt::Result {
+        let trimmed_start = self.0.trim_start_matches(is_compact_ignorable);
+        let leading = self
+            .0
+            .get(..self.0.len() - trimmed_start.len())
+            .unwrap_or_default();
+        let compact = trimmed_start.trim_end_matches(is_compact_ignorable);
+        let trailing = trimmed_start.get(compact.len()..).unwrap_or_default();
+
+        if !leading.is_empty() {
+            sink.write_str(leading)?;
+        }
+        if !compact.is_empty() {
+            sink.with_part(parts::COMPACT, |sink| sink.write_str(compact))?;
+        }
+        if !trailing.is_empty() {
+            sink.write_str(trailing)?;
+        }
+        Ok(())
+    }
+
+    fn writeable_length_hint(&self) -> LengthHint {
+        LengthHint::exact(self.0.len())
+    }
+}
+
+struct FormattedCompactPattern<'l, W> {
+    pattern: &'l Pattern<SinglePlaceholder>,
+    value: W,
+}
+
+impl<W: Writeable> Writeable for FormattedCompactPattern<'_, W> {
+    fn write_to_parts<S: PartsWrite + ?Sized>(&self, sink: &mut S) -> core::fmt::Result {
+        for item in self.pattern.iter() {
+            match item {
+                PatternItem::Literal(s) => CompactAffix(s).write_to_parts(sink)?,
+                PatternItem::Placeholder(_) => self.value.write_to_parts(sink)?,
+            }
+        }
+        Ok(())
+    }
+
+    fn writeable_length_hint(&self) -> LengthHint {
+        let mut hint = LengthHint::exact(0);
+        for item in self.pattern.iter() {
+            match item {
+                PatternItem::Literal(s) => hint += CompactAffix(s).writeable_length_hint(),
+                PatternItem::Placeholder(_) => hint += self.value.writeable_length_hint(),
+            }
+        }
+        hint
+    }
+}
+
+writeable::impl_display_with_writeable!(
+    FormattedCompactPattern<'_, W>,
+    #[cfg(feature = "alloc")],
+    where W: Writeable
+);
 
 impl FormattedUnsignedCompactDecimal<'_> {
     pub(crate) fn plural_operands(&self) -> PluralOperands {
