@@ -290,26 +290,26 @@ impl FieldSymbol {
         match self {
             Self::Era => 0,
             Self::Year(Year::Calendar) => 1,
-            // Self::Year(Year::WeekOf) => 2,
-            Self::Year(Year::Extended) => 2,
-            Self::Year(Year::Cyclic) => 3,
-            Self::Year(Year::RelatedIso) => 4,
-            Self::Month(Month::Format) => 5,
-            Self::Month(Month::StandAlone) => 6,
+            Self::Year(Year::WeekOf) => 2,
+            Self::Year(Year::Extended) => 3,
+            Self::Year(Year::Cyclic) => 4,
+            Self::Year(Year::RelatedIso) => 5,
+            Self::Month(Month::Format) => 6,
+            Self::Month(Month::StandAlone) => 7,
             // TODO(#5643): Add week fields back
-            // Self::Week(Week::WeekOfYear) => 7,
-            // Self::Week(Week::WeekOfMonth) => 8,
+            // Self::Week(Week::WeekOfYear) => 8,
+            // Self::Week(Week::WeekOfMonth) => 9,
             Self::Week(_) => unreachable!(), // ZST references aren't uninhabited
-            Self::Day(Day::DayOfMonth) => 9,
-            Self::Day(Day::DayOfYear) => 10,
-            Self::Day(Day::DayOfWeekInMonth) => 11,
-            Self::Day(Day::ModifiedJulianDay) => 12,
-            Self::Weekday(Weekday::Format) => 13,
-            Self::Weekday(Weekday::Local) => 14,
-            Self::Weekday(Weekday::StandAlone) => 15,
-            Self::DayPeriod(DayPeriod::AmPm) => 16,
-            Self::DayPeriod(DayPeriod::NoonMidnight) => 17,
-            Self::DayPeriod(DayPeriod::Flexible) => 18,
+            Self::Day(Day::DayOfMonth) => 10,
+            Self::Day(Day::DayOfYear) => 11,
+            Self::Day(Day::DayOfWeekInMonth) => 12,
+            Self::Day(Day::ModifiedJulianDay) => 13,
+            Self::Weekday(Weekday::Format) => 14,
+            Self::Weekday(Weekday::Local) => 15,
+            Self::Weekday(Weekday::StandAlone) => 16,
+            Self::DayPeriod(DayPeriod::AmPm) => 17,
+            Self::DayPeriod(DayPeriod::NoonMidnight) => 18,
+            Self::DayPeriod(DayPeriod::Flexible) => 19,
             Self::Hour(Hour::H11) => 20,
             Self::Hour(Hour::H12) => 21,
             Self::Hour(Hour::H23) => 22,
@@ -517,7 +517,7 @@ field_type! (
     Year; {
         /// Field symbol for calendar year (numeric).
         ///
-        /// In most cases the length of this field specifies the minimum number of digits to display, zero-padded as necessary. For most use cases, [`Year::Calendar`] or `Year::WeekOf` should be adequate.
+        /// In most cases the length of this field specifies the minimum number of digits to display, zero-padded as necessary. For most use cases, [`Year::Calendar`] or [`Year::WeekOf`] should be adequate.
         'y' => Calendar = 0,
         /// Field symbol for cyclic year; used in calendars where years are tracked in cycles, such as the Chinese or Dangi calendars.
         'U' => Cyclic = 1,
@@ -525,10 +525,12 @@ field_type! (
         'r' => RelatedIso = 2,
         /// Field symbol for extended year
         'u' => Extended = 3,
-        // /// Field symbol for year in "week of year".
-        // ///
-        // /// This works for “week of year” based calendars in which the year transition occurs on a week boundary; may differ from calendar year [`Year::Calendar`] near a year transition. This numeric year designation is used in conjunction with [`Week::WeekOfYear`], but can be used in non-Gregorian based calendar systems where week date processing is desired. The field length is interpreted in the same way as for [`Year::Calendar`].
-        // 'Y' => WeekOf = 4,
+        /// Field symbol for year in "week of year".
+        ///
+        /// This works for “week of year” based calendars in which the year transition occurs on a week boundary; may differ from calendar year [`Year::Calendar`] near a year transition. This numeric year designation is used in conjunction with `Week::WeekOfYear`, but can be used in non-Gregorian based calendar systems where week date processing is desired. The field length is interpreted in the same way as for [`Year::Calendar`].
+        ///
+        /// Note: Formatting `Year::WeekOf` is not yet implemented (TODO(#5643)).
+        'Y' => WeekOf = 4,
     };
     YearULE
 );
