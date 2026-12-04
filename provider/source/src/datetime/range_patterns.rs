@@ -18,7 +18,7 @@ use icu::datetime::provider::pattern::runtime::Pattern;
 use icu::datetime::provider::range_patterns::*;
 use icu::datetime::provider::semantic_skeletons::GluePattern;
 use icu::datetime::provider::skeleton::{
-    find_best_skeleton, is_bad_match_for_single_field, reference::Skeleton,
+    find_best_skeleton, has_non_width_difference, reference::Skeleton,
 };
 use icu_locale_core::preferences::extensions::unicode::keywords::HourCycle;
 use icu_pattern::{DoublePlaceholderPattern, PatternItem as ParserPatternItem};
@@ -334,18 +334,27 @@ fn parse_interval_patterns(
 }
 
 /// Finds the best matching range skeleton for a given list of fields.
+///
+/// Follows the [UTS 35 interval format algorithm](https://unicode.org/reports/tr35/tr35-dates.html#interval-format-algorithm)
+/// and [skeleton matching rules](https://unicode.org/reports/tr35/tr35-dates.html#Matching_Skeletons)
+/// (matching ICU4C's `DateIntervalFormat`).
 fn match_range_skeleton<'a, 'data>(
     skeletons: &'a BTreeMap<Skeleton, PatternsByGreatestDifference<'data>>,
     fields: &[Field],
 ) -> Option<(&'a Skeleton, &'a PatternsByGreatestDifference<'data>)> {
+    if fields.is_empty() {
+        return None;
+    }
     let matched = find_best_skeleton(skeletons, fields)?;
 
-    // A single field was requested and the best pattern either includes extra fields
-    // or can't be adjusted to match (e.g. text vs numeric). We reject the match
-    // so that we fall back to the glue pattern.
-    if is_bad_match_for_single_field(fields, matched.distance) {
-        // TODO(#8070): Implement the rest of the skeleton matching resolution algorithm
-        // for range patterns.
+    // Reject matches with missing or extra fields (UTS 35 Matching Skeletons Rule 4, e.g.
+    // `hms` -> `hm`, `DE`/`ej` -> `MEd`, `chinese` `Gy*` -> `y*`), substantial symbol differences
+    // (e.g. `h` vs `H`), or text-vs-numeric mismatches (e.g. `yMMM` -> `yM`) so runtime falls
+    // back to the glue pattern (`{0} – {1}`). Text-vs-numeric rejection is stricter than UTS 35
+    // Rule 2.3, because Adjustment Rule 1 forbids converting numeric <-> text and runtime
+    // `RawDateTimeNames` stores one width/type per field category (#4337).
+    // Width-only differences remain accepted.
+    if has_non_width_difference(matched.distance) {
         return None;
     }
 

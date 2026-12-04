@@ -124,3 +124,45 @@ fn test_ej_overlap_coverage_all_locales() {
     let provider = SourceDataProvider::new();
     check_all_calendars!(&provider);
 }
+
+#[test]
+fn test_match_range_skeleton_rejects_non_width_differences() {
+    let empty_pgd = || PatternsByGreatestDifference {
+        header: GreatestDifferenceHeader::new(0),
+        patterns: zerovec::VarZeroVec::new(),
+    };
+    let make_map = |keys: &[&str]| -> BTreeMap<Skeleton, PatternsByGreatestDifference<'static>> {
+        keys.iter()
+            .map(|k| (Skeleton::try_from(*k).unwrap(), empty_pgd()))
+            .collect()
+    };
+    let fields = |s: &str| -> Vec<Field> { Skeleton::try_from(s).unwrap().as_slice().to_vec() };
+
+    let date_map = make_map(&["MMM", "MEd", "yM", "yMd", "yMMMd"]);
+    // Width-only differences are still accepted (adjusted in #8533 / #8824).
+    assert_eq!(
+        match_range_skeleton(&date_map, &fields("yMMMMd")).map(|(s, _)| s.to_string()),
+        Some("yMMMd".to_string())
+    );
+    assert_eq!(
+        match_range_skeleton(&date_map, &fields("yyMd")).map(|(s, _)| s.to_string()),
+        Some("yMd".to_string())
+    );
+    assert_eq!(
+        match_range_skeleton(&date_map, &fields("MMMM")).map(|(s, _)| s.to_string()),
+        Some("MMM".to_string())
+    );
+
+    // Empty, missing fields, extra fields, and text-vs-numeric mismatches are rejected.
+    assert!(match_range_skeleton(&date_map, &[]).is_none());
+    assert!(match_range_skeleton(&date_map, &fields("E")).is_none()); // extra M, d
+    assert!(match_range_skeleton(&date_map, &fields("Ed")).is_none()); // extra M (`DE`)
+    assert!(match_range_skeleton(&date_map, &fields("Eh")).is_none()); // missing h, extra M, d (`ej`)
+    assert!(match_range_skeleton(&date_map, &fields("GyMd")).is_none()); // missing G (`chinese`)
+    assert!(match_range_skeleton(&date_map, &fields("yMMM")).is_none()); // text vs numeric vs `yM`
+
+    let time_map = make_map(&["h", "hm"]);
+    assert!(match_range_skeleton(&time_map, &fields("hm")).is_some());
+    assert!(match_range_skeleton(&time_map, &fields("hms")).is_none()); // missing s
+    assert!(match_range_skeleton(&time_map, &fields("H")).is_none()); // substantial symbol diff (`h` vs `H`)
+}

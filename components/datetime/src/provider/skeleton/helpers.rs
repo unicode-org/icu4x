@@ -541,13 +541,35 @@ pub fn find_best_skeleton<'a, T>(
     closest_match
 }
 
+/// Returns whether a skeleton match distance reflects any difference beyond same-type field widths.
+///
+/// This is `true` for text-vs-numeric mismatches (e.g., `M` vs `MMM`), substantial symbol
+/// differences (e.g., `h` vs `H`), extra skeleton fields (e.g., `DE` matching `MEd`), and
+/// missing requested fields (e.g., `hms` matching `hm`). Width mismatches add `1` per matched
+/// skeleton field (at most `MAX_SKELETON_FIELDS` = 10), so width-only matches stay strictly
+/// below `TEXT_VS_NUMERIC_DISTANCE` (100).
+///
+/// Under the [UTS 35 skeleton matching algorithm](https://unicode.org/reports/tr35/tr35-dates.html#Matching_Skeletons),
+/// missing or extra fields cause interval matching to fail (Rule 4), while text-vs-numeric
+/// mismatches (Rule 2.3) are penalized rather than rejected outright; Adjustment Rule 1 still
+/// forbids converting numeric fields to alphabetic ones or vice versa.
+///
+/// <div class="stab unstable">
+/// 🚧 This code is considered unstable; it may change at any time, in breaking or non-breaking ways,
+/// including in SemVer minor releases. While the serde representation of data structs is guaranteed
+/// to be stable, their Rust representation might not be. Use with caution.
+/// </div>
+pub fn has_non_width_difference(distance: u32) -> bool {
+    distance >= TEXT_VS_NUMERIC_DISTANCE
+}
+
 /// Returns whether the match is considered a bad fit for a single-field request.
 ///
 /// This occurs when a single field was requested (e.g., only weekday `E`) but the best
 /// available match either includes extra fields (e.g., `MEd` which adds month and day)
 /// or has a substantial mismatch (e.g., text vs numeric).
 pub fn is_bad_match_for_single_field(fields: &[Field], distance: u32) -> bool {
-    fields.len() == 1 && distance >= TEXT_VS_NUMERIC_DISTANCE
+    fields.len() == 1 && has_non_width_difference(distance)
 }
 
 /// A partial implementation of the [UTS 35 skeleton matching algorithm](https://unicode.org/reports/tr35/tr35-dates.html#Matching_Skeletons).
