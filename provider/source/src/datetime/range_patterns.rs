@@ -14,7 +14,6 @@ use icu::datetime::provider::packed_pattern::{
     GenericPackedPatterns, GenericPackedPatternsBuilder,
 };
 use icu::datetime::provider::pattern::PatternItem;
-use icu::datetime::provider::pattern::reference;
 use icu::datetime::provider::pattern::runtime::{GenericPattern, Pattern};
 use icu::datetime::provider::range_patterns::*;
 use icu::datetime::provider::semantic_skeletons::GluePattern;
@@ -178,20 +177,18 @@ fn extract_glue_from_double_pat(double_pat: &DoublePlaceholderPattern) -> Option
 /// are identical), it returns `RangePatternInfo::Symmetric`. Otherwise, it returns
 /// `RangePatternInfo::FullRange` containing the entire pattern.
 fn decompose_pattern(
-    pattern_str: &str,
+    pattern_str: &cldr_serde::ca::CldrPatternString,
     fallback_pattern: Option<&DoublePlaceholderPattern>,
 ) -> RangePatternInfo<'static> {
-    let ref_pat = match reference::Pattern::from_str(pattern_str) {
+    let runtime_pat = match pattern_str.parse_pattern() {
         Ok(p) => p,
         Err(_) => {
             return RangePatternInfo::FullRange(Pattern::default());
         }
     };
 
-    let runtime_pat = Pattern::from(&ref_pat);
-
     if let Some(glue) = fallback_pattern.and_then(extract_glue_from_double_pat) {
-        let items = ref_pat.into_items();
+        let items = runtime_pat.items.to_vec();
         if let Some(idx) = find_glue_in_items(&items, glue) {
             let left: Pattern = items[..idx].iter().copied().collect();
             let right: Pattern = items[idx + glue.chars().count()..]
@@ -227,7 +224,7 @@ fn find_glue_in_items(items: &[PatternItem], glue: &str) -> Option<usize> {
 /// Takes a mapping closure to convert field strings to their u8 representation,
 /// and a description for logging.
 fn parse_pgd_generic(
-    field_patterns: &HashMap<String, String>,
+    field_patterns: &HashMap<String, cldr_serde::ca::CldrPatternString>,
     fallback_pattern: Option<&DoublePlaceholderPattern>,
     map_fn: impl Fn(&str) -> Option<u8>,
     log_desc: &str,
@@ -259,7 +256,7 @@ fn parse_pgd_generic(
 /// Filters out time fields and constructs a `PatternsByGreatestDifference` structure.
 /// Returns `None` if no date fields are found or parsed successfully.
 fn parse_date_pgd(
-    field_patterns: &HashMap<String, String>,
+    field_patterns: &HashMap<String, cldr_serde::ca::CldrPatternString>,
     fallback_pattern: Option<&DoublePlaceholderPattern>,
 ) -> Option<PatternsByGreatestDifference<'static>> {
     parse_pgd_generic(
@@ -275,7 +272,7 @@ fn parse_date_pgd(
 /// Filters out date fields and constructs a `PatternsByGreatestDifference` structure.
 /// Returns `None` if no time fields are found or parsed successfully.
 fn parse_time_pgd(
-    field_patterns: &HashMap<String, String>,
+    field_patterns: &HashMap<String, cldr_serde::ca::CldrPatternString>,
     fallback_pattern: Option<&DoublePlaceholderPattern>,
 ) -> Option<PatternsByGreatestDifference<'static>> {
     parse_pgd_generic(

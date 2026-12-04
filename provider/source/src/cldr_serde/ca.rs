@@ -130,21 +130,54 @@ pub(crate) struct DayPeriodSymbols {
     pub(crate) flexible: BTreeMap<String, Cow<'static, str>>,
 }
 
+/// A raw CLDR date/time pattern string (e.g. from `dateFormats`, `timeFormats`,
+/// `dateSkeletons`, `timeSkeletons`, `availableFormats`, or `intervalFormats`).
+///
+/// The inner string is private so callers parse CLDR patterns through a single
+/// centralized entry point ([`Self::parse_pattern`]) rather than calling
+/// `.parse::<runtime::Pattern>()` ad-hoc.
+#[derive(PartialEq, Eq, Debug, Deserialize, Clone)]
+#[serde(transparent)]
+pub(crate) struct CldrPatternString(String);
+
+impl CldrPatternString {
+    /// Parses this CLDR pattern string into a `runtime::Pattern`.
+    pub(crate) fn parse_pattern(
+        &self,
+    ) -> Result<
+        icu::datetime::provider::pattern::runtime::Pattern<'static>,
+        icu::datetime::provider::pattern::PatternError,
+    > {
+        self.0.parse()
+    }
+
+    /// Returns whether the raw pattern string contains `ch`.
+    pub(crate) fn contains_char(&self, ch: char) -> bool {
+        self.0.contains(ch)
+    }
+}
+
+impl core::fmt::Display for CldrPatternString {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
 #[derive(PartialEq, Debug, Deserialize, Clone)]
 #[serde(untagged)]
-pub(crate) enum LengthPattern {
-    Plain(String),
+pub(crate) enum LengthPattern<P = CldrPatternString> {
+    Plain(P),
     WithNumberingSystems {
         #[serde(rename = "_value")]
-        pattern: String,
+        pattern: P,
         #[serde(rename = "_numbers")]
         numbering_systems: String,
     },
 }
 
-impl LengthPattern {
+impl<P> LengthPattern<P> {
     /// Get the pattern, dropping the numbering system if present.
-    pub(crate) fn get_pattern(&self) -> &String {
+    pub(crate) fn get_pattern(&self) -> &P {
         match self {
             Self::Plain(pattern) => pattern,
             Self::WithNumberingSystems { pattern, .. } => pattern,
@@ -179,27 +212,27 @@ impl Eras {
 }
 
 #[derive(PartialEq, Debug, Deserialize, Clone)]
-pub(crate) struct LengthPatterns {
-    pub(crate) full: LengthPattern,
+pub(crate) struct LengthPatterns<P = CldrPatternString> {
+    pub(crate) full: LengthPattern<P>,
     #[serde(rename = "full-alt-ascii")]
-    pub(crate) full_alt_ascii: Option<LengthPattern>,
-    pub(crate) long: LengthPattern,
+    pub(crate) full_alt_ascii: Option<LengthPattern<P>>,
+    pub(crate) long: LengthPattern<P>,
     #[serde(rename = "long-alt-ascii")]
-    pub(crate) long_alt_ascii: Option<LengthPattern>,
-    pub(crate) medium: LengthPattern,
+    pub(crate) long_alt_ascii: Option<LengthPattern<P>>,
+    pub(crate) medium: LengthPattern<P>,
     #[serde(rename = "medium-alt-ascii")]
-    pub(crate) medium_alt_ascii: Option<LengthPattern>,
-    pub(crate) short: LengthPattern,
+    pub(crate) medium_alt_ascii: Option<LengthPattern<P>>,
+    pub(crate) short: LengthPattern<P>,
     #[serde(rename = "short-alt-ascii")]
-    pub(crate) short_alt_ascii: Option<LengthPattern>,
+    pub(crate) short_alt_ascii: Option<LengthPattern<P>>,
 }
 
 #[derive(PartialEq, Debug, Deserialize, Clone)]
 pub(crate) struct DateTimeFormats {
-    pub(crate) full: LengthPattern,
-    pub(crate) long: LengthPattern,
-    pub(crate) medium: LengthPattern,
-    pub(crate) short: LengthPattern,
+    pub(crate) full: LengthPattern<String>,
+    pub(crate) long: LengthPattern<String>,
+    pub(crate) medium: LengthPattern<String>,
+    pub(crate) short: LengthPattern<String>,
     #[serde(rename = "availableFormats")]
     pub(crate) available_formats: AvailableFormats,
     #[serde(rename = "appendItems")]
@@ -238,11 +271,11 @@ pub struct AppendItems {
 /// dateTimeFormats-atTime, dateTimeFormats-relative
 #[derive(PartialEq, Debug, Deserialize, Clone)]
 pub(crate) struct DateTimeFormatsVariant {
-    pub(crate) standard: LengthPatterns,
+    pub(crate) standard: LengthPatterns<String>,
 }
 
 impl DateTimeFormatsVariant {
-    pub(crate) fn get_pattern(&self, length: PatternLength) -> &LengthPattern {
+    pub(crate) fn get_pattern(&self, length: PatternLength) -> &LengthPattern<String> {
         match length {
             PatternLength::Long => &self.standard.long,
             PatternLength::Medium => &self.standard.medium,
@@ -252,7 +285,7 @@ impl DateTimeFormatsVariant {
 }
 
 #[derive(PartialEq, Clone, Debug, Deserialize)]
-pub(crate) struct AvailableFormats(pub(crate) BTreeMap<String, String>);
+pub(crate) struct AvailableFormats(pub(crate) BTreeMap<String, CldrPatternString>);
 
 #[derive(PartialEq, Clone, Debug, Deserialize)]
 pub(crate) struct IntervalFormats {
@@ -262,7 +295,7 @@ pub(crate) struct IntervalFormats {
     #[serde(rename = "intervalFormatRanges")]
     pub(crate) interval_format_ranges: HashMap<String, String>,
     #[serde(flatten)]
-    pub(crate) patterns: HashMap<String, HashMap<String, String>>,
+    pub(crate) patterns: HashMap<String, HashMap<String, CldrPatternString>>,
 }
 
 #[derive(PartialEq, Clone, Debug, Deserialize)]

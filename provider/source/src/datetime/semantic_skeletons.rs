@@ -450,11 +450,12 @@ pub(crate) fn preferred_hour_cycle(
         &other.time_skeletons.medium,
         &other.time_skeletons.short,
     ] {
-        let Some(hour_cycle) = CoarseHourCycle::determine(
-            &s.get_pattern()
-                .parse()
-                .expect("Failed to crate pattern from bytes"),
-        ) else {
+        let pattern = s
+            .get_pattern()
+            .parse_pattern()
+            .expect("Failed to create pattern from bytes");
+        let Some(hour_cycle) = CoarseHourCycle::determine(&reference::Pattern::from(&pattern))
+        else {
             continue;
         };
 
@@ -478,8 +479,8 @@ pub(crate) fn convert_length_patterns<'data>(
     datetime_ascii_preference: DatetimeAsciiPreference,
 ) -> GenericLengthPatterns<'data> {
     let choose_pattern =
-        |std: &'data cldr_serde::ca::LengthPattern,
-         alt: &'data Option<cldr_serde::ca::LengthPattern>| {
+        |std: &'data cldr_serde::ca::LengthPattern<String>,
+         alt: &'data Option<cldr_serde::ca::LengthPattern<String>>| {
             if datetime_ascii_preference == DatetimeAsciiPreference::PreferAscii {
                 alt.as_ref().unwrap_or(std)
             } else {
@@ -541,10 +542,25 @@ pub(crate) fn gen_date_components(
 ) -> components::Bag {
     // Pull the field lengths from the date length patterns, and then use
     // those lengths for classical skeleton datetime pattern generation.
-    let date_pattern: runtime::Pattern = match length {
-        Length::Long => data.date_skeletons.long.get_pattern().parse().unwrap(),
-        Length::Medium => data.date_skeletons.medium.get_pattern().parse().unwrap(),
-        Length::Short => data.date_skeletons.short.get_pattern().parse().unwrap(),
+    let date_pattern = match length {
+        Length::Long => data
+            .date_skeletons
+            .long
+            .get_pattern()
+            .parse_pattern()
+            .unwrap(),
+        Length::Medium => data
+            .date_skeletons
+            .medium
+            .get_pattern()
+            .parse_pattern()
+            .unwrap(),
+        Length::Short => data
+            .date_skeletons
+            .short
+            .get_pattern()
+            .parse_pattern()
+            .unwrap(),
         _ => unreachable!(),
     };
     let date_pattern_ref: reference::Pattern = (&date_pattern).into();
