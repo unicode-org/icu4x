@@ -283,12 +283,13 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
         // (listed at https://doc.rust-lang.org/reference/type-coercions.html)
         // do not apply, other than subtyping coercions and transitive coercions (which do
         // not add anything beyond subtyping coercions). In particular, there's nothing
-        // like a `DerefRaw` on `*const T`, and `&T` does not implement `Unsize`, so
-        // there cannot be an unsizing coercion from `*const &'a Self` to
-        // `*const &'a Self::Output`. Therefore, `transform` compiles if and only if
-        // a subtyping coercion is possible; this requires that `Self` must be a subtype
-        // of `Self::Output`, just as `&'static T` is a subtype of `&'a T` (for `T: 'static`).
-        // This ensures covariance.
+        // like a `DerefRaw` on `*const T`, and `&'a Self` does not implement
+        // `Unsize<&'a Self::Output>` (`Unsize` only targets slices, trait objects,
+        // or structs, never references), so there cannot be an unsizing coercion from
+        // `*const &'a Self` to `*const &'a Self::Output`. Therefore, `transform` compiles
+        // if and only if a subtyping coercion is possible; this requires that `Self` must
+        // be a subtype of `Self::Output`, just as `&'static T` is a subtype of `&'a T`
+        // (for `T: 'static`). This ensures covariance.
         //
         // This will not work for structs involving ZeroMap since
         // the compiler does not know that ZeroMap is covariant.
@@ -421,19 +422,22 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
                 }
             }
             if uses_lt {
-                // `#field_binding` and `#output_binding` are matched directly from
-                // `&'yoke mut Self` and `&'yoke mut Self::Output`, giving invariant references
-                // `&'yoke mut FieldStatic` and `&'yoke mut FieldOutput`.
+                // `#field_binding` and `#output_binding` are `ref mut` bindings matched from
+                // `*#self_ident` (`Self`) and `*#output_ident` (`Self::Output`), giving invariant
+                // references `&'yoke mut FieldStatic` and `&'yoke mut FieldOutput`.
                 //
-                // `&raw const` is not a coercion site, and passing `*const &'yoke mut _` to
-                // `*const &'yoke mut T` allows no deref or unsizing coercion (`&'yoke mut _` never
-                // implements `Unsize`). Because `&mut` is invariant over its pointee type, this
-                // pins `T == FieldStatic` and `U == FieldOutput`.
+                // The operand of `&raw const` is not a coercion site, and passing
+                // `*const &'yoke mut Field` to `*const &'yoke mut T` allows no deref or unsizing
+                // coercion (`Unsize` targets only slices, trait objects, or structs, never a
+                // reference type `&'yoke mut T`). Because `&mut` is invariant over its pointee
+                // type, this pins `T` to `FieldStatic` and `U` to `FieldOutput` up to mutual
+                // subtyping.
                 //
-                // `T: yoke::Yokeable<'yoke>` and `|x| x` (`fn(*const &'yoke T::Output) ->
-                // *const &'yoke U`) prove `<FieldStatic as Yokeable<'yoke>>::Output <: FieldOutput`,
-                // allowing covariant nested lifetimes while rejecting invariant or contravariant
-                // wrappers.
+                // By the same coercion rules (`*const &'yoke T::Output` cannot deref- or
+                // unsize-coerce to `*const &'yoke U`), `T: yoke::Yokeable<'yoke>` and `|x| x`
+                // (`fn(*const &'yoke T::Output) -> *const &'yoke U`) prove
+                // `<FieldStatic as Yokeable<'yoke>>::Output <: FieldOutput`, allowing covariant
+                // nested lifetimes while rejecting invariant or contravariant wrappers.
                 variant_check_body.extend(quote! {
                     __yoke_derive_require_yokeable::<#yoke_lt, _, _>(
                         &raw const #field_binding,
@@ -445,8 +449,8 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
                 // No visible nested lifetimes, so in normal cases `FieldStatic == FieldOutput` and
                 // the field is `'static`. Passing both `*const &'yoke mut` pointers for the same
                 // `T: 'static` requires `FieldStatic == FieldOutput` and `FieldOutput: 'static`
-                // (catching macro types referencing `#yoke_lt` and rejecting contravariant
-                // subtypes of `'static` types such as `fn(&'yoke str)`).
+                // (catching macro types referencing the input lifetime parameter and rejecting
+                // contravariant subtypes of `'static` types such as `fn(&'yoke str)`).
                 variant_check_body.extend(quote! {
                     __yoke_derive_require_static::<#yoke_lt, _>(
                         &raw const #field_binding,
