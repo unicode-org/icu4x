@@ -548,3 +548,85 @@ fn test_minute_optional_hour_cycle() {
     assert_writeable_eq!(fmt_fr_c12.format(&time_zero), "7\u{202f}AM");
     assert_writeable_eq!(fmt_fr_c12.format(&time_nonzero), "7:12\u{202f}AM");
 }
+
+/// Regression test for <https://github.com/unicode-org/icu4x/issues/8816>
+/// and <https://unicode-org.atlassian.net/browse/CLDR-19873>:
+/// CLDR 49 contains week-based year `Y` instead of calendar year `y` in several
+/// non-week date patterns; datagen normalizes `Y` to `y` rather than emitting literal `'Y'`.
+#[test]
+fn test_week_year_cldr_19873_regression() {
+    use icu_calendar::cal::Gregorian;
+    use icu_datetime::options::YearStyle;
+
+    let date = Date::try_new_gregorian(2025, 6, 8).unwrap();
+
+    // de: GyMMMMdE (`d MMMM Y G, E` -> `d MMMM y G, E`)
+    let fmt_de = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+        locale!("de").into(),
+        fieldsets::YMDE::long().with_year_style(YearStyle::WithEra),
+    )
+    .unwrap();
+    assert_writeable_eq!(fmt_de.format(&date), "8 Juni 2025 n. Chr., Sonntag");
+
+    // de-CH: GyMdE (`E, MM.dd.Y G` -> `E, MM.dd.y G`)
+    let fmt_de_ch = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+        locale!("de-CH").into(),
+        fieldsets::YMDE::short().with_year_style(YearStyle::WithEra),
+    )
+    .unwrap();
+    assert_writeable_eq!(fmt_de_ch.format(&date), "So., 06.08.2025 n. Chr.");
+
+    // pt: GyMMMM (`MMMM 'de' Y G` -> `MMMM 'de' y G`)
+    let fmt_pt = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+        locale!("pt").into(),
+        fieldsets::YM::long().with_year_style(YearStyle::WithEra),
+    )
+    .unwrap();
+    assert_writeable_eq!(fmt_pt.format(&date), "junho de 2025 d.C.");
+
+    // gd: yMMM (`LLL Y` -> `LLL y`)
+    let fmt_gd = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+        locale!("gd").into(),
+        fieldsets::YM::medium(),
+    )
+    .unwrap();
+    assert_writeable_eq!(fmt_gd.format(&date), "Ògmh 2025");
+
+    // sc: yM (`MM/Y` -> `MM/y`)
+    let fmt_sc = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+        locale!("sc").into(),
+        fieldsets::YM::short(),
+    )
+    .unwrap();
+    assert_writeable_eq!(fmt_sc.format(&date), "06/2025");
+
+    // ksh: yM (`Y-MM` -> `y-MM`)
+    let fmt_ksh = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+        locale!("ksh").into(),
+        fieldsets::YM::short(),
+    )
+    .unwrap();
+    assert_writeable_eq!(fmt_ksh.format(&date), "2025-06");
+
+    // ki: yMMMd / yMMMMd (`dd-MM-YYYY` -> `dd-MM-yyyy`), yMMMMdE (`dd-MM-YYYY\u{2009}E` -> `dd-MM-yyyy\u{2009}E`)
+    let fmt_ki_med = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+        locale!("ki").into(),
+        fieldsets::YMD::medium(),
+    )
+    .unwrap();
+    assert_writeable_eq!(fmt_ki_med.format(&date), "08-06-2025");
+
+    let fmt_ki_long = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+        locale!("ki").into(),
+        fieldsets::YMD::long(),
+    )
+    .unwrap();
+    assert_writeable_eq!(fmt_ki_long.format(&date), "08-06-2025");
+
+    let fmt_ki_ymde = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+        locale!("ki").into(),
+        fieldsets::YMDE::long(),
+    )
+    .unwrap();
+    assert_writeable_eq!(fmt_ki_ymde.format(&date), "8-06-2025\u{2009}Kiumia");
+}
