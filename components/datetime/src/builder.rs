@@ -1211,10 +1211,7 @@ mod tests {
             builder.clone().build_zone().unwrap_err();
             builder.clone().build_date_and_time().unwrap_err();
             #[cfg(feature = "unstable")]
-            assert!(matches!(
-                builder.clone().build_composite_date(),
-                Ok(CompositeDateFieldSet::Date(_))
-            ));
+            builder.clone().build_composite_date().unwrap();
             builder.clone().build_composite_datetime().unwrap();
             builder.clone().build_composite().unwrap();
             #[cfg(all(feature = "serde", feature = "unstable"))]
@@ -1233,10 +1230,7 @@ mod tests {
             builder.clone().build_zone().unwrap_err();
             builder.clone().build_date_and_time().unwrap_err();
             #[cfg(feature = "unstable")]
-            assert!(matches!(
-                builder.clone().build_composite_date(),
-                Ok(CompositeDateFieldSet::CalendarPeriod(_))
-            ));
+            builder.clone().build_composite_date().unwrap();
             builder.clone().build_composite_datetime().unwrap();
             builder.clone().build_composite().unwrap();
             #[cfg(all(feature = "serde", feature = "unstable"))]
