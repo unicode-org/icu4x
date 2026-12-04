@@ -81,19 +81,32 @@ fn test_date_range_gregorian() {
         );
     }
 
-    // 3. Date and Time range (YMDT medium)
+    // 3. Date and Time range (YMD + HM and YMDT medium)
     {
-        let fmt = FixedCalendarDateRangeFormatter::try_new(
+        let fmt_hm = FixedCalendarDateRangeFormatter::try_new(
             locale!("en").into(),
-            fieldsets::YMDT::medium(),
+            fieldsets::YMD::medium().with_time_hm(),
         )
         .unwrap();
 
         // Same day, different time: only time differs.
         // Case 3: Mixed range, only time differs. Date formatted once, glued to time range.
         assert_writeable_eq!(
-            fmt.format(&start, &end_same_day),
+            fmt_hm.format(&start, &end_same_day),
             "Dec 22, 2023, 9:00\u{202f}AM\u{2009}–\u{2009}5:00\u{202f}PM"
+        );
+
+        let fmt = FixedCalendarDateRangeFormatter::try_new(
+            locale!("en").into(),
+            fieldsets::YMDT::medium(),
+        )
+        .unwrap();
+
+        // Same day, different time with seconds precision: CLDR has no `hms` interval
+        // pattern, so fallback preserves seconds rather than dropping them.
+        assert_writeable_eq!(
+            fmt.format(&start, &end_same_day),
+            "Dec 22, 2023, 9:00:00\u{202f}AM\u{2009}–\u{2009}Dec 22, 2023, 5:00:00\u{202f}PM"
         );
 
         // Different day, different time: date differs.
@@ -638,6 +651,51 @@ fn test_time_range_hour_cycle_adjustment() {
     assert_writeable_eq!(fmt.format(&t0, &t1), "午前12時00分～12時30分");
 }
 
+/// Regression tests verifying that range skeleton matching rejects matches with
+/// missing or extra fields (#8070) rather than injecting unrequested fields (`de` -> `MEd`)
+/// or dropping requested fields (`hms` -> `hm`).
+#[test]
+fn test_range_reject_missing_or_extra_fields() {
+    use icu_datetime::range::NoCalendarRangeFormatter;
+
+    let start_date = Date::try_new_gregorian(2023, 12, 22).unwrap(); // Friday
+    let end_date = Date::try_new_gregorian(2023, 12, 23).unwrap(); // Saturday
+
+    // `DE` (day + weekday): CLDR has no `Ed` interval pattern; must fall back to glue
+    // rather than matching `MEd` and injecting a month field.
+    let fmt_de_short =
+        FixedCalendarDateRangeFormatter::try_new(locale!("en").into(), fieldsets::DE::short())
+            .unwrap();
+    assert_writeable_eq!(
+        fmt_de_short.format(&start_date, &end_date),
+        "22 Fri\u{2009}–\u{2009}23 Sat"
+    );
+
+    let fmt_de_long =
+        FixedCalendarDateRangeFormatter::try_new(locale!("en").into(), fieldsets::DE::long())
+            .unwrap();
+    assert_writeable_eq!(
+        fmt_de_long.format(&start_date, &end_date),
+        "22 Friday\u{2009}–\u{2009}23 Saturday"
+    );
+
+    // `T::hms()`: CLDR has no `hms` interval pattern; must fall back to glue and preserve
+    // seconds even when hours or minutes differ.
+    let fmt_hms =
+        NoCalendarRangeFormatter::try_new(locale!("en").into(), fieldsets::T::hms()).unwrap();
+    let t1 = Time::try_new(9, 30, 10, 0).unwrap();
+    let t2_min = Time::try_new(9, 45, 40, 0).unwrap();
+    let t2_hour = Time::try_new(10, 30, 40, 0).unwrap();
+    assert_writeable_eq!(
+        fmt_hms.format(&t1, &t2_min),
+        "9:30:10\u{202f}AM\u{2009}–\u{2009}9:45:40\u{202f}AM"
+    );
+    assert_writeable_eq!(
+        fmt_hms.format(&t1, &t2_hour),
+        "9:30:10\u{202f}AM\u{2009}–\u{2009}10:30:40\u{202f}AM"
+    );
+}
+
 #[test]
 fn test_root_fallback_issues_field_order() {
     use icu_calendar::Date;
@@ -740,16 +798,16 @@ fn test_date_range_parts() {
     }
 
     {
-        let fmt = FixedCalendarDateRangeFormatter::try_new(
+        let fmt_hm = FixedCalendarDateRangeFormatter::try_new(
             locale!("en").into(),
-            fieldsets::YMDT::medium(),
+            fieldsets::YMD::medium().with_time_hm(),
         )
         .unwrap();
 
         // Same day, different time: only time differs.
         // Date part is shared, time part is not shared.
         assert_writeable_parts_eq!(
-            fmt.format(&start, &end_same_day),
+            fmt_hm.format(&start, &end_same_day),
             "Dec 22, 2023, 9:00\u{202f}AM\u{2009}–\u{2009}5:00\u{202f}PM",
             [
                 (0, 3, datetime_parts::MONTH),
@@ -771,6 +829,12 @@ fn test_date_range_parts() {
                 (39, 41, datetime_parts::DAY_PERIOD)
             ]
         );
+
+        let fmt = FixedCalendarDateRangeFormatter::try_new(
+            locale!("en").into(),
+            fieldsets::YMDT::medium(),
+        )
+        .unwrap();
 
         // Different day, different time: date differs.
         // Only the range separator is shared.

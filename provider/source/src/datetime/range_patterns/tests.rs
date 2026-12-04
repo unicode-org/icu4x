@@ -207,3 +207,49 @@ fn test_range_skeleton_width_and_hour_cycle_adjustments() {
     assert!(ja_h_json.contains("\"ah時mm分～h時mm分\""));
     assert!(!ja_h_json.contains('K'));
 }
+
+#[test]
+fn test_range_skeleton_rejects_missing_or_extra_fields() {
+    use icu::locale::data_locale;
+
+    let provider = SourceDataProvider::new_testing();
+
+    // `de` and `ej` have no matching interval skeleton without extra/missing fields;
+    // both should resolve to empty PGD (fallback to glue).
+    for attr in ["de", "ej"] {
+        let payload: DataPayload<DatetimePatternsRangeDateGregorianV1> = provider
+            .load(DataRequest {
+                id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
+                    DataMarkerAttributes::from_str_or_panic(attr),
+                    &data_locale!("en"),
+                ),
+                metadata: Default::default(),
+            })
+            .unwrap()
+            .payload;
+        let json = serde_json::to_string_pretty(payload.get()).unwrap();
+        assert!(
+            json.contains("\"header\": 0") && json.contains("\"patterns\": []"),
+            "Expected empty PGD for {attr}, got:\n{json}"
+        );
+        assert!(
+            !json.contains("M/d"),
+            "Unexpected MEd fallback for {attr}:\n{json}"
+        );
+    }
+
+    // Time `Variant1` (`hms`) has no matching CLDR interval skeleton and must resolve
+    // to an empty PGD rather than matching `hm` and dropping seconds.
+    let en_h: DataPayload<DatetimePatternsRangeTimeV1> = provider
+        .load(DataRequest {
+            id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
+                DataMarkerAttributes::from_str_or_panic("h"),
+                &data_locale!("en"),
+            ),
+            metadata: Default::default(),
+        })
+        .unwrap()
+        .payload;
+    let en_h_json = serde_json::to_string_pretty(en_h.get()).unwrap();
+    assert!(en_h_json.contains("\"header\": 0") && en_h_json.contains("\"patterns\": []"));
+}
