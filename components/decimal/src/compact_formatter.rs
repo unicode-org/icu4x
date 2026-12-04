@@ -614,11 +614,18 @@ pub struct FormattedUnsignedCompactDecimal<'l> {
 }
 
 impl Writeable for FormattedUnsignedCompactDecimal<'_> {
-    fn write_to<W: core::fmt::Write + ?Sized>(&self, sink: &mut W) -> core::fmt::Result {
+    fn write_to_parts<S: writeable::PartsWrite + ?Sized>(&self, sink: &mut S) -> core::fmt::Result {
         self.pattern
             .unwrap_or(Pattern::<SinglePlaceholder>::PASS_THROUGH)
             .interpolate([self.decimal_formatter.format_unsigned(&self.significand)])
-            .write_to(sink)
+            .write_to_parts(sink)
+    }
+
+    fn writeable_length_hint(&self) -> writeable::LengthHint {
+        self.pattern
+            .unwrap_or(Pattern::<SinglePlaceholder>::PASS_THROUGH)
+            .interpolate([self.decimal_formatter.format_unsigned(&self.significand)])
+            .writeable_length_hint()
     }
 }
 
