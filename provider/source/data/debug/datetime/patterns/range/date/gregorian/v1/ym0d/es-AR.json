@@ -4,10 +4,10 @@
   "variant_pattern_indices": [
     0,
     0,
-    0,
     4,
-    4,
-    5
+    5,
+    6,
+    7
   ],
   "elements": [
     {
@@ -29,23 +29,38 @@
     {
       "header": 32,
       "patterns": [
+        "d/M/yy – d/M/yy"
+      ]
+    },
+    {
+      "header": 32,
+      "patterns": [
         "dd/MM/y – dd/MM/y"
       ]
     },
     {
       "header": 170,
       "patterns": [
-        "d–d MMM 'de' y G",
-        "d MMM – d MMM 'de' y G",
-        "d MMM 'de' y – d MMM 'de' y G",
-        "d MMM 'de' y G – d MMM 'de' y G"
+        "d–d MMMM 'de' y GGG",
+        "d MMMM – d MMMM 'de' y GGG",
+        "d MMMM 'de' y – d MMMM 'de' y GGG",
+        "d MMMM 'de' y GGG – d MMMM 'de' y GGG"
+      ]
+    },
+    {
+      "header": 170,
+      "patterns": [
+        "d–d MMM 'de' y GGG",
+        "d MMM – d MMM 'de' y GGG",
+        "d MMM 'de' y – d MMM 'de' y GGG",
+        "d MMM 'de' y GGG – d MMM 'de' y GGG"
       ]
     },
     {
       "header": 160,
       "patterns": [
-        "dd/MM/y – dd/MM/y GGGGG",
-        "dd/MM/y GGGGG – dd/MM/y GGGGG"
+        "d/M/y – d/M/y GGG",
+        "d/M/y GGG – d/M/y GGG"
       ]
     }
   ]
