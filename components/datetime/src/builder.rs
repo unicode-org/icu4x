@@ -1099,12 +1099,9 @@ impl FieldSetBuilder {
             self.zone_style.is_some(),
         ) {
             (true, false, false) => {
-                let field_set = match self.build_composite_date_without_checking_options()? {
-                    CompositeDateFieldSet::Date(fs) => CompositeFieldSet::Date(fs),
-                    CompositeDateFieldSet::CalendarPeriod(fs) => {
-                        CompositeFieldSet::CalendarPeriod(fs)
-                    }
-                };
+                let field_set = self
+                    .build_composite_date_without_checking_options()?
+                    .to_composite_field_set();
                 self.check_options_consumed()?;
                 Ok(field_set)
             }

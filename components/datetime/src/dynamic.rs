@@ -281,10 +281,10 @@ pub use composite_date::CompositeDateFieldSet;
 #[cfg(not(feature = "unstable"))]
 pub(crate) use composite_date::CompositeDateFieldSet;
 
-#[cfg(feature = "unstable")]
 impl CompositeDateFieldSet {
     /// If the [`CompositeFieldSet`] contains only a date or calendar period,
     /// returns the corresponding [`CompositeDateFieldSet`].
+    #[cfg(feature = "unstable")]
     pub fn try_from_composite_field_set(field_set: CompositeFieldSet) -> Option<Self> {
         match field_set {
             CompositeFieldSet::Date(v) => Some(Self::Date(v)),
