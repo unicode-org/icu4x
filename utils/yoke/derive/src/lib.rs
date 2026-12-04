@@ -173,7 +173,11 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
 
     let structure = {
         let mut structure = Structure::new(input);
-        structure.bind_with(|_| synstructure::BindStyle::Move);
+        structure
+            .bind_with(|_| synstructure::BindStyle::RefMut)
+            .binding_name(|_, i| {
+                Ident::new(&format!("__yoke_derive_binding_{i}"), Span::mixed_site())
+            });
         structure
     };
 
@@ -332,8 +336,10 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
     let output_structure = {
         let mut structure = Structure::new(input);
         structure
-            .bind_with(|_| synstructure::BindStyle::Move)
-            .binding_name(|_, i| Ident::new(&format!("__output_{i}"), Span::mixed_site()));
+            .bind_with(|_| synstructure::BindStyle::RefMut)
+            .binding_name(|_, i| {
+                Ident::new(&format!("__yoke_derive_output_{i}"), Span::mixed_site())
+            });
         structure
     };
     let is_multi_variant = structure.variants().len() > 1;
@@ -456,7 +462,7 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
             quote! {}
         };
         field_checks.extend(quote! {
-            #pat => match y {
+            #pat => match *y {
                 #output_pat => { #variant_check_body }
                 #fallback
             }
@@ -516,7 +522,7 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
                         _output: *const &#yoke_lt mut T,
                     ) {}
 
-                    match self {
+                    match *self {
                         #field_checks
                     }
                 } else {
@@ -650,5 +656,19 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
 /// #[derive(Yokeable)]
 /// #[yoke(prove_covariance_manually)]
 /// struct S<'a>(id!(fn(&'a str)));
+/// ```
+///
+/// Call-site constants named `__binding_0` or `__output_0` do not shadow generated bindings:
+/// ```rust
+/// use yoke::Yokeable;
+///
+/// #[allow(non_upper_case_globals)]
+/// const __binding_0: u32 = 0;
+/// #[allow(non_upper_case_globals)]
+/// const __output_0: u32 = 0;
+///
+/// #[derive(Yokeable)]
+/// #[yoke(prove_covariance_manually)]
+/// struct S<'a>(&'a str);
 /// ```
 const _: () = ();
