@@ -5,8 +5,8 @@
     0,
     0,
     3,
-    0,
-    0
+    3,
+    3
   ],
   "elements": [
     {
@@ -23,11 +23,8 @@
       ]
     },
     {
-      "header": 24,
-      "patterns": [
-        "U MMM d, E – MMM d, E",
-        "U MMM d, E"
-      ]
+      "header": 0,
+      "patterns": []
     }
   ]
 }
