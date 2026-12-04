@@ -476,7 +476,11 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
     }
 
     quote! {
-        // SAFETY: we assert covariance in `transform_mut()`
+        // SAFETY: `#static_bounds` ensures `Self: 'static`, and `Output` replaces only
+        // `#name`'s lifetime parameter with `#yoke_lt`. The exhaustive match in
+        // `transform_mut()` verifies that every variant and field is either invariant-equal
+        // and `'static` or implements `Yokeable<#yoke_lt>` with `Output <: FieldOutput`,
+        // proving `#name` is covariant in its lifetime parameter.
         unsafe impl<#yoke_lt, #(#tybounds),*> yoke::Yokeable<#yoke_lt>
         for #name<'static, #(#typarams),*>
         where
@@ -491,14 +495,27 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
             type Output = #name<#yoke_lt, #(#typarams),*>;
             #[inline]
             fn transform(&#yoke_lt self) -> &#yoke_lt Self::Output {
+                // SAFETY: `Self` and `Self::Output` are the same nominal type differing only in
+                // lifetime, so `&Self` and `&Self::Output` have identical layout. The field
+                // checks in `transform_mut()` prove covariance, so `*self` is a valid
+                // `Self::Output`.
                 unsafe { ::core::mem::transmute::<&#yoke_lt Self, &#yoke_lt Self::Output>(self) }
             }
             #[inline]
             fn transform_owned(self) -> Self::Output {
+                // SAFETY: `Self` and `Self::Output` are the same nominal type differing only in
+                // lifetime, so they share identical layout, size, alignment, and niches. The
+                // field checks in `transform_mut()` prove covariance, and `transmute` moves
+                // ownership once without running `Self`'s destructor.
                 unsafe { ::core::mem::transmute::<Self, Self::Output>(self) }
             }
             #[inline]
             unsafe fn make(from: Self::Output) -> Self {
+                // SAFETY: `Self::Output` and `Self` are the same nominal type differing only in
+                // lifetime, so they share identical layout, size, alignment, and niches.
+                // `transmute` moves ownership once without double-dropping `from`, and the
+                // caller's `Yokeable::make` safety contract guarantees the returned `Self` is
+                // destroyed before any data borrowed by `from` is destroyed.
                 unsafe { ::core::mem::transmute::<Self::Output, Self>(from) }
             }
             #[inline]
@@ -533,6 +550,12 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
                         }
                     };
                 }
+                // SAFETY: `self` is a valid, aligned, exclusive reference to an initialized
+                // `Self`, which shares identical layout with `Self::Output` and is covariant by
+                // the checks above. `self` is not accessed again after reborrowing `y`, and
+                // `F: 'static + for<'b> FnOnce(&'b mut Self::Output)` prevents `f` from storing
+                // references shorter than `#yoke_lt`, so `*self` remains a valid `Self` on return
+                // or unwind.
                 let y = unsafe { &mut *(self as *mut Self as *mut Self::Output) };
                 f(y)
             }
