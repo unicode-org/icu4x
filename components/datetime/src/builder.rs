@@ -502,7 +502,7 @@ impl FieldSetBuilder {
         Self::default()
     }
 
-    fn build_date_or_calendar_period_without_checking_options(
+    fn build_composite_date_without_checking_options(
         &mut self,
     ) -> Result<CompositeDateFieldSet, BuilderError> {
         use CompositeDateFieldSet::*;
@@ -568,7 +568,7 @@ impl FieldSetBuilder {
     /// ));
     /// ```
     pub fn build_date(mut self) -> Result<DateFieldSet, BuilderError> {
-        let date_field_set = match self.build_date_or_calendar_period_without_checking_options()? {
+        let date_field_set = match self.build_composite_date_without_checking_options()? {
             CompositeDateFieldSet::Date(fs) => fs,
             CompositeDateFieldSet::CalendarPeriod(_) => {
                 return Err(BuilderError::InvalidDateFields);
@@ -613,7 +613,7 @@ impl FieldSetBuilder {
     /// ```
     pub fn build_calendar_period(mut self) -> Result<CalendarPeriodFieldSet, BuilderError> {
         let calendar_period_field_set =
-            match self.build_date_or_calendar_period_without_checking_options()? {
+            match self.build_composite_date_without_checking_options()? {
                 CompositeDateFieldSet::Date(_) => return Err(BuilderError::InvalidDateFields),
                 CompositeDateFieldSet::CalendarPeriod(fs) => fs,
             };
@@ -828,7 +828,7 @@ impl FieldSetBuilder {
     /// ```
     #[cfg(feature = "unstable")]
     pub fn build_composite_date(mut self) -> Result<CompositeDateFieldSet, BuilderError> {
-        let field_set = self.build_date_or_calendar_period_without_checking_options()?;
+        let field_set = self.build_composite_date_without_checking_options()?;
         self.check_options_consumed()?;
         Ok(field_set)
     }
@@ -879,13 +879,12 @@ impl FieldSetBuilder {
         // Check for the presence of date and time, then delegate to the correct impl.
         match (self.date_fields.is_some(), self.time_precision.is_some()) {
             (true, false) => {
-                let field_set =
-                    match self.build_date_or_calendar_period_without_checking_options()? {
-                        CompositeDateFieldSet::Date(fs) => CompositeDateTimeFieldSet::Date(fs),
-                        CompositeDateFieldSet::CalendarPeriod(fs) => {
-                            CompositeDateTimeFieldSet::CalendarPeriod(fs)
-                        }
-                    };
+                let field_set = match self.build_composite_date_without_checking_options()? {
+                    CompositeDateFieldSet::Date(fs) => CompositeDateTimeFieldSet::Date(fs),
+                    CompositeDateFieldSet::CalendarPeriod(fs) => {
+                        CompositeDateTimeFieldSet::CalendarPeriod(fs)
+                    }
+                };
                 self.check_options_consumed()?;
                 Ok(field_set)
             }
@@ -1100,13 +1099,12 @@ impl FieldSetBuilder {
             self.zone_style.is_some(),
         ) {
             (true, false, false) => {
-                let field_set =
-                    match self.build_date_or_calendar_period_without_checking_options()? {
-                        CompositeDateFieldSet::Date(fs) => CompositeFieldSet::Date(fs),
-                        CompositeDateFieldSet::CalendarPeriod(fs) => {
-                            CompositeFieldSet::CalendarPeriod(fs)
-                        }
-                    };
+                let field_set = match self.build_composite_date_without_checking_options()? {
+                    CompositeDateFieldSet::Date(fs) => CompositeFieldSet::Date(fs),
+                    CompositeDateFieldSet::CalendarPeriod(fs) => {
+                        CompositeFieldSet::CalendarPeriod(fs)
+                    }
+                };
                 self.check_options_consumed()?;
                 Ok(field_set)
             }
