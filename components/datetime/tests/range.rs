@@ -418,17 +418,16 @@ fn test_root_fallback_names_not_loaded_zh() {
 }
 
 /// Spanish with Hebrew calendar (es-u-ca-hebrew) and `YMD::long()`:
-/// Single `DateTimeFormatter` for `YMD::long()` loads full month names ("MMMM"), but range pattern
-/// falls back to `root` (`und`), which uses abbreviated month names ("MMM").
-#[cfg(debug_assertions)]
+/// Single `DateTimeFormatter` for `YMD::long()` loads full month names ("MMMM"), and the
+/// matched `GyMMMd` range pattern is adjusted from "MMM" to "MMMM" during datagen (#8070, #8533).
 #[test]
-#[should_panic(expected = "unexpected error in FormattedSingleSide: NamesNotLoaded")]
 fn test_root_fallback_names_not_loaded_es_hebrew() {
     use icu_calendar::Date;
     use icu_datetime::fieldsets;
     use icu_datetime::input::{DateTime, Time};
     use icu_datetime::range::DateRangeFormatter;
     use icu_locale_core::locale;
+    use writeable::assert_writeable_eq;
 
     let start = DateTime {
         date: Date::try_new_gregorian(2023, 12, 22).unwrap(),
@@ -442,21 +441,24 @@ fn test_root_fallback_names_not_loaded_es_hebrew() {
     let fmt_es_hebrew =
         DateRangeFormatter::try_new(locale!("es-u-ca-hebrew").into(), fieldsets::YMD::long())
             .unwrap();
-    let _ = fmt_es_hebrew.format(&start, &end_day).to_string();
+    assert_writeable_eq!(
+        fmt_es_hebrew.format(&start, &end_day),
+        "10–11 de tevet de 5784 AM"
+    );
 }
 
 /// German with Buddhist calendar (de-u-ca-buddhist) and `YMD::long()`:
-/// Single `DateTimeFormatter` for `YMD::long()` loads full month names ("MMMM"), but range pattern
-/// falls back to `root` (`und`), which uses abbreviated month names ("MMM").
-#[cfg(debug_assertions)]
+/// Single `DateTimeFormatter` for `YMD::long()` loads full month names ("MMMM"), and the
+/// matched `GyMMMd` range pattern is adjusted from "MMM" to "MMMM" during datagen (#8070, #8533).
+/// Note: the field order still comes from CLDR root fallback (#8359).
 #[test]
-#[should_panic(expected = "unexpected error in FormattedSingleSide: NamesNotLoaded")]
 fn test_root_fallback_names_not_loaded_de_buddhist() {
     use icu_calendar::Date;
     use icu_datetime::fieldsets;
     use icu_datetime::input::{DateTime, Time};
     use icu_datetime::range::DateRangeFormatter;
     use icu_locale_core::locale;
+    use writeable::assert_writeable_eq;
 
     let start = DateTime {
         date: Date::try_new_gregorian(2023, 12, 22).unwrap(),
@@ -470,7 +472,170 @@ fn test_root_fallback_names_not_loaded_de_buddhist() {
     let fmt_de_buddhist =
         DateRangeFormatter::try_new(locale!("de-u-ca-buddhist").into(), fieldsets::YMD::long())
             .unwrap();
-    let _ = fmt_de_buddhist.format(&start, &end_day).to_string();
+    assert_writeable_eq!(
+        fmt_de_buddhist.format(&start, &end_day),
+        "BE 2566 Dezember 22–23"
+    );
+}
+
+/// Regression tests for range skeleton width adjustment (#8070) and the cases of #8533 fixed by it.
+#[test]
+fn test_date_range_skeleton_width_adjustments() {
+    use icu_datetime::options::YearStyle;
+
+    let start = Date::try_new_gregorian(2023, 12, 22).unwrap();
+    let end_next_day = Date::try_new_gregorian(2023, 12, 23).unwrap();
+    let end_prev_month = Date::try_new_gregorian(2023, 11, 22).unwrap();
+    let end_next_year = Date::try_new_gregorian(2024, 1, 5).unwrap();
+
+    // English YMD::long() (both DateRangeFormatter and FixedCalendarDateRangeFormatter)
+    let fmt_en_ymd =
+        DateRangeFormatter::try_new(locale!("en").into(), fieldsets::YMD::long()).unwrap();
+    assert_writeable_eq!(
+        fmt_en_ymd.format(&start, &end_next_day),
+        "December 22\u{2009}–\u{2009}23, 2023"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymd.format(&end_prev_month, &start),
+        "November 22\u{2009}–\u{2009}December 22, 2023"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymd.format(&start, &end_next_year),
+        "December 22, 2023\u{2009}–\u{2009}January 5, 2024"
+    );
+
+    let fmt_en_ymd_fixed =
+        FixedCalendarDateRangeFormatter::try_new(locale!("en").into(), fieldsets::YMD::long())
+            .unwrap();
+    assert_writeable_eq!(
+        fmt_en_ymd_fixed.format(&start, &end_next_day),
+        "December 22\u{2009}–\u{2009}23, 2023"
+    );
+
+    // English YMD::long() with era
+    let fmt_en_ymd_era = FixedCalendarDateRangeFormatter::try_new(
+        locale!("en").into(),
+        fieldsets::YMD::long().with_year_style(YearStyle::WithEra),
+    )
+    .unwrap();
+    assert_writeable_eq!(
+        fmt_en_ymd_era.format(&start, &end_next_day),
+        "December 22\u{2009}–\u{2009}23, 2023 AD"
+    );
+
+    // German and French YMD::long()
+    let fmt_de_ymd =
+        DateRangeFormatter::try_new(locale!("de").into(), fieldsets::YMD::long()).unwrap();
+    assert_writeable_eq!(
+        fmt_de_ymd.format(&start, &end_next_day),
+        "22.–23. Dezember 2023"
+    );
+    assert_writeable_eq!(
+        fmt_de_ymd.format(&end_prev_month, &start),
+        "22. November\u{2009}–\u{2009}22. Dezember 2023"
+    );
+    assert_writeable_eq!(
+        fmt_de_ymd.format(&start, &end_next_year),
+        "22. Dezember 2023\u{2009}–\u{2009}5. Januar 2024"
+    );
+
+    let fmt_fr_ymd =
+        DateRangeFormatter::try_new(locale!("fr").into(), fieldsets::YMD::long()).unwrap();
+    assert_writeable_eq!(
+        fmt_fr_ymd.format(&start, &end_next_day),
+        "22–23 décembre 2023"
+    );
+    assert_writeable_eq!(
+        fmt_fr_ymd.format(&end_prev_month, &start),
+        "22 novembre\u{2009}–\u{2009}22 décembre 2023"
+    );
+    assert_writeable_eq!(
+        fmt_fr_ymd.format(&start, &end_next_year),
+        "22 décembre 2023\u{2009}–\u{2009}5 janvier 2024"
+    );
+
+    // Other long date fieldsets (MD, YM, YM+era, MDE, YMDE)
+    let fmt_en_md =
+        DateRangeFormatter::try_new(locale!("en").into(), fieldsets::MD::long()).unwrap();
+    assert_writeable_eq!(
+        fmt_en_md.format(&start, &end_next_day),
+        "December 22\u{2009}–\u{2009}23"
+    );
+
+    let fmt_en_ym =
+        FixedCalendarDateRangeFormatter::try_new(locale!("en").into(), fieldsets::YM::long())
+            .unwrap();
+    assert_writeable_eq!(
+        fmt_en_ym.format(&end_prev_month, &start),
+        "November\u{2009}–\u{2009}December 2023"
+    );
+
+    let fmt_en_ym_era = FixedCalendarDateRangeFormatter::try_new(
+        locale!("en").into(),
+        fieldsets::YM::long().with_year_style(YearStyle::WithEra),
+    )
+    .unwrap();
+    assert_writeable_eq!(
+        fmt_en_ym_era.format(&end_prev_month, &start),
+        "November\u{2009}–\u{2009}December 2023 AD"
+    );
+
+    let fmt_en_mde =
+        FixedCalendarDateRangeFormatter::try_new(locale!("en").into(), fieldsets::MDE::long())
+            .unwrap();
+    assert_writeable_eq!(
+        fmt_en_mde.format(&start, &end_next_day),
+        "Friday, December 22\u{2009}–\u{2009}Saturday, December 23"
+    );
+
+    let fmt_en_ymde =
+        FixedCalendarDateRangeFormatter::try_new(locale!("en").into(), fieldsets::YMDE::long())
+            .unwrap();
+    assert_writeable_eq!(
+        fmt_en_ymde.format(&start, &end_next_day),
+        "Friday, December 22\u{2009}–\u{2009}Saturday, December 23, 2023"
+    );
+
+    // Short year width adjustment (`yy` for Auto vs `y` for Full)
+    let fmt_en_ymd_short =
+        FixedCalendarDateRangeFormatter::try_new(locale!("en").into(), fieldsets::YMD::short())
+            .unwrap();
+    assert_writeable_eq!(
+        fmt_en_ymd_short.format(&start, &end_next_day),
+        "12/22/23\u{2009}–\u{2009}12/23/23"
+    );
+    let fmt_en_ymd_short_full = FixedCalendarDateRangeFormatter::try_new(
+        locale!("en").into(),
+        fieldsets::YMD::short().with_year_style(YearStyle::Full),
+    )
+    .unwrap();
+    assert_writeable_eq!(
+        fmt_en_ymd_short_full.format(&start, &end_next_day),
+        "12/22/2023\u{2009}–\u{2009}12/23/2023"
+    );
+
+    // Narrow era width adjustment (`GGGGG`) for Japanese calendar short date
+    let fmt_en_jp_short =
+        DateRangeFormatter::try_new(locale!("en-u-ca-japanese").into(), fieldsets::YMD::short())
+            .unwrap();
+    assert_writeable_eq!(
+        fmt_en_jp_short.format(&start, &end_next_day),
+        "12/22/5\u{2009}–\u{2009}12/23/5 R"
+    );
+}
+
+#[test]
+fn test_time_range_hour_cycle_adjustment() {
+    use icu_datetime::range::NoCalendarRangeFormatter;
+
+    let t0 = Time::try_new(0, 0, 0, 0).unwrap();
+    let t1 = Time::try_new(0, 30, 0, 0).unwrap();
+
+    // `ja-u-hc-h12` must use 1-based `h` (12:00–12:30) rather than 0-based `K` (0:00–0:30)
+    // on both sides of the range pattern.
+    let fmt = NoCalendarRangeFormatter::try_new(locale!("ja-u-hc-h12").into(), fieldsets::T::hm())
+        .unwrap();
+    assert_writeable_eq!(fmt.format(&t0, &t1), "午前12時00分～12時30分");
 }
 
 #[test]
