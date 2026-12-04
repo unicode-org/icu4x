@@ -18,7 +18,9 @@
 use icu_provider::prelude::*;
 
 mod serde_dfa;
+mod ule;
 pub use serde_dfa::SerdeDFA;
+pub use ule::ListFormatterPatternsULE;
 use zerovec::VarZeroCow;
 
 #[cfg(feature = "compiled_data")]
@@ -68,10 +70,8 @@ data_marker!(
     ListFormatterPatterns<'static>,
 );
 
-icu_provider::data_struct!(
-    ListFormatterPatterns<'_>,
-    #[cfg(feature = "datagen")]
-);
+// `MaybeAsVarULE` and `MaybeEncodeAsVarULE` are implemented in `ule.rs` so baked data uses
+// `DataForVarULEs` with `ListFormatterPatternsULE`.
 
 /// Symbols and metadata required for [`ListFormatter`](crate::ListFormatter).
 ///
