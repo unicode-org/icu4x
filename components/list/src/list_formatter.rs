@@ -380,6 +380,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(target_endian = "little")] // Baked VarULE stores little-endian SerdeDFA bytes
     fn test_spanish() {
         test!(
             "es",
@@ -413,6 +414,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(target_endian = "little")] // Baked VarULE stores little-endian SerdeDFA bytes
     fn test_hebrew() {
         test!(
             "he",

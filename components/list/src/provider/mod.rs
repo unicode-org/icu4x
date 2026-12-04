@@ -18,8 +18,13 @@
 use icu_provider::prelude::*;
 
 mod serde_dfa;
-pub use serde_dfa::SerdeDFA;
+pub use serde_dfa::{SerdeDFA, SerdeDFAULE};
 use zerovec::VarZeroCow;
+use zerovec::ule::OptionVarULE;
+use zerovec::ule::tuplevar::{Tuple2VarULE, Tuple4VarULE};
+#[cfg(feature = "datagen")]
+use zerovec::ule::vartuple::VarTuple;
+use zerovec::ule::vartuple::VarTupleULE;
 
 #[cfg(feature = "compiled_data")]
 #[derive(Debug)]
@@ -68,10 +73,93 @@ data_marker!(
     ListFormatterPatterns<'static>,
 );
 
-icu_provider::data_struct!(
-    ListFormatterPatterns<'_>,
-    #[cfg(feature = "datagen")]
+type ListJoinerPatternULE = VarTupleULE<(u8, u8), str>;
+type SpecialCasePatternULE = Tuple2VarULE<SerdeDFAULE, ListJoinerPatternULE>;
+type ConditionalListJoinerPatternULE =
+    Tuple2VarULE<ListJoinerPatternULE, OptionVarULE<SpecialCasePatternULE>>;
+type ListFormatterPatternsULE = Tuple4VarULE<
+    ListJoinerPatternULE,
+    str,
+    ConditionalListJoinerPatternULE,
+    OptionVarULE<ConditionalListJoinerPatternULE>,
+>;
+
+#[cfg(feature = "datagen")]
+type ListJoinerEncodeable<'a> = VarTuple<(u8, u8), &'a str>;
+#[cfg(feature = "datagen")]
+type ConditionalEncodeable<'a> = (
+    ListJoinerEncodeable<'a>,
+    Option<(&'a SerdeDFA<'a>, ListJoinerEncodeable<'a>)>,
 );
+#[cfg(feature = "datagen")]
+type ListFormatterPatternsEncodeable<'a> = (
+    ListJoinerEncodeable<'a>,
+    &'a str,
+    ConditionalEncodeable<'a>,
+    Option<ConditionalEncodeable<'a>>,
+);
+
+impl icu_provider::ule::MaybeAsVarULE for ListFormatterPatterns<'_> {
+    type EncodedStruct = ListFormatterPatternsULE;
+}
+
+#[cfg(feature = "datagen")]
+impl icu_provider::ule::MaybeEncodeAsVarULE for ListFormatterPatterns<'_> {
+    type EncodeableStruct<'b>
+        = ListFormatterPatternsEncodeable<'b>
+    where
+        Self: 'b;
+
+    fn maybe_as_encodeable<'b>(&'b self) -> Option<Self::EncodeableStruct<'b>> {
+        let joiner = |j: &'b ListJoinerPattern<'_>| VarTuple {
+            sized: (j.index_0, j.index_1),
+            variable: &*j.string,
+        };
+        let cond = |c: &'b ConditionalListJoinerPattern<'_>| {
+            (
+                joiner(&c.default),
+                c.special_case
+                    .as_ref()
+                    .map(|sc| (&sc.condition, joiner(&sc.pattern))),
+            )
+        };
+        Some((
+            joiner(&self.start),
+            &*self.middle,
+            cond(&self.end),
+            self.pair.as_ref().map(cond),
+        ))
+    }
+}
+
+impl<'a> zerofrom::ZeroFrom<'a, ListFormatterPatternsULE> for ListFormatterPatterns<'a> {
+    fn zero_from(other: &'a ListFormatterPatternsULE) -> Self {
+        let joiner = |j: &'a ListJoinerPatternULE| ListJoinerPattern {
+            string: VarZeroCow::new_borrowed(&j.variable),
+            index_0: j.sized.0,
+            index_1: j.sized.1,
+        };
+        let cond = |c: &'a ConditionalListJoinerPatternULE| {
+            #[cfg(target_endian = "little")]
+            let special_case = c.b().as_ref().map(|sc| SpecialCasePattern {
+                condition: zerofrom::ZeroFrom::zero_from(sc.a()),
+                pattern: joiner(sc.b()),
+            });
+            #[cfg(target_endian = "big")]
+            let special_case = None;
+            ConditionalListJoinerPattern {
+                default: joiner(c.a()),
+                special_case,
+            }
+        };
+        ListFormatterPatterns {
+            start: joiner(other.a()),
+            middle: VarZeroCow::new_borrowed(other.b()),
+            end: cond(other.c()),
+            pair: other.d().as_ref().map(cond),
+        }
+    }
+}
 
 /// Symbols and metadata required for [`ListFormatter`](crate::ListFormatter).
 ///
@@ -281,4 +369,36 @@ fn databake() {
         ),
         icu_list
     );
+}
+
+#[cfg(all(test, feature = "datagen"))]
+#[test]
+fn varule_roundtrip() {
+    use icu_provider::ule::MaybeEncodeAsVarULE;
+    use zerofrom::ZeroFrom;
+    use zerovec::ule::{VarULE, encode_varule_to_box};
+
+    for patterns in [
+        ListFormatterPatterns::try_new("{0}, {1}", "{0}, {1}", "{0} und {1}", "{0} und {1}")
+            .unwrap(),
+        crate::patterns::test::test_patterns_general(),
+    ] {
+        let encoded = patterns.maybe_as_encodeable().unwrap();
+        let boxed: Box<ListFormatterPatternsULE> = encode_varule_to_box(&encoded);
+        let parsed = ListFormatterPatternsULE::parse_bytes(boxed.as_bytes()).unwrap();
+        assert_eq!(ListFormatterPatterns::zero_from(parsed), patterns);
+    }
+
+    let conditional = crate::patterns::test::test_patterns_conditional();
+    let encoded = conditional.maybe_as_encodeable().unwrap();
+    let boxed: Box<ListFormatterPatternsULE> = encode_varule_to_box(&encoded);
+    let parsed = ListFormatterPatternsULE::parse_bytes(boxed.as_bytes()).unwrap();
+    let decoded = ListFormatterPatterns::zero_from(parsed);
+    #[cfg(target_endian = "little")]
+    assert_eq!(decoded, conditional);
+    #[cfg(target_endian = "big")]
+    assert!(decoded.end.special_case.is_none());
+
+    #[cfg(target_endian = "little")]
+    assert!(SerdeDFAULE::validate_bytes(&[0xFF]).is_err());
 }
