@@ -5,6 +5,7 @@
 use icu_provider::prelude::*;
 use regex_automata::dfa::sparse::DFA;
 use zerovec::VarZeroCow;
+use zerovec::ule::{EncodeAsVarULE, UleError, VarULE};
 
 /// A serde-compatible version of [`regex_automata::dfa::sparse::DFA`].
 ///
@@ -180,6 +181,77 @@ impl<'data> SerdeDFA<'data> {
     pub fn deref(&'data self) -> DFA<&'data [u8]> {
         // Safe due to struct invariant.
         unsafe { DFA::from_bytes_unchecked(&self.dfa_bytes).unwrap().0 }
+    }
+}
+
+/// [`VarULE`] type for [`SerdeDFA`] storing little-endian sparse DFA bytes.
+///
+/// On big-endian targets, `validate_bytes` does not parse the DFA bytes and
+/// [`OptionSpecialCasePatternULE`](super::OptionSpecialCasePatternULE) drops the special case to
+/// `None`, matching [`SerdeDFA`]'s binary deserialization behavior.
+///
+/// <div class="stab unstable">
+/// 🚧 This code is considered unstable; it may change at any time, in breaking or non-breaking ways,
+/// including in SemVer minor releases. While the serde representation of data structs is guaranteed
+/// to be stable, their Rust representation might not be. Use with caution.
+/// </div>
+#[derive(Debug, PartialEq, Eq)]
+#[repr(transparent)]
+pub struct SerdeDFAULE {
+    // Safety invariant: On little-endian targets, `dfa_bytes` is a valid sparse DFA
+    // (`DFA::from_bytes(&self.dfa_bytes).is_ok()`).
+    dfa_bytes: [u8],
+}
+
+// SAFETY: `SerdeDFAULE` is `#[repr(transparent)]` over `[u8]` (1-byte aligned, no padding).
+// `validate_bytes` checks `DFA::from_bytes` on little-endian targets, and `from_bytes_unchecked`
+// casts the exact same slice.
+unsafe impl VarULE for SerdeDFAULE {
+    fn validate_bytes(bytes: &[u8]) -> Result<(), UleError> {
+        #[cfg(target_endian = "little")]
+        DFA::from_bytes(bytes).map_err(|_| UleError::parse::<Self>())?;
+        let _ = bytes;
+        Ok(())
+    }
+
+    unsafe fn from_bytes_unchecked(bytes: &[u8]) -> &Self {
+        // SAFETY: `SerdeDFAULE` is `#[repr(transparent)]` over `[u8]` and the caller validated `bytes`.
+        unsafe { &*(bytes as *const [u8] as *const Self) }
+    }
+}
+
+// SAFETY: On little-endian targets `self.dfa_bytes` holds valid little-endian sparse DFA bytes;
+// on big-endian targets `write_to_little_endian` writes the exact `write_to_len` bytes.
+unsafe impl EncodeAsVarULE<SerdeDFAULE> for &SerdeDFA<'_> {
+    fn encode_var_ule_as_slices<R>(&self, _: impl FnOnce(&[&[u8]]) -> R) -> R {
+        unreachable!("other two methods implemented")
+    }
+
+    fn encode_var_ule_len(&self) -> usize {
+        #[cfg(target_endian = "little")]
+        {
+            self.dfa_bytes.len()
+        }
+        #[cfg(target_endian = "big")]
+        {
+            self.deref().write_to_len()
+        }
+    }
+
+    fn encode_var_ule_write(&self, dst: &mut [u8]) {
+        #[cfg(target_endian = "little")]
+        dst.copy_from_slice(&self.dfa_bytes);
+        #[cfg(target_endian = "big")]
+        let _ = self.deref().write_to_little_endian(dst);
+    }
+}
+
+#[cfg(target_endian = "little")]
+impl<'a> zerofrom::ZeroFrom<'a, SerdeDFAULE> for SerdeDFA<'a> {
+    fn zero_from(other: &'a SerdeDFAULE) -> Self {
+        // SAFETY: `SerdeDFAULE`'s invariant guarantees `other.dfa_bytes` passed `DFA::from_bytes`
+        // on little-endian targets.
+        unsafe { SerdeDFA::from_dfa_bytes_unchecked(&other.dfa_bytes) }
     }
 }
 
