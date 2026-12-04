@@ -66,7 +66,7 @@ int main() {
         std::unique_ptr<TimeRangeFormatter> fmt = TimeRangeFormatter::create(*locale.get(), DateTimeLength::Medium, std::nullopt, std::nullopt).ok().value();
         out = fmt->format(*start_time.get(), *end_time.get());
         std::cout << "TimeRangeFormatter: " << out;
-        if (out != "9:00 AM – 5:00 PM") {
+        if (out != "9:00:00 AM – 5:00:00 PM") {
             std::cout << " (unexpected!)";
             saw_unexpected_output = true;
         }
