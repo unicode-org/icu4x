@@ -2233,6 +2233,7 @@ dependencies = [
  "rkyv",
  "serde_core",
  "serde_json",
+ "smallvec",
  "yoke",
 ]
 

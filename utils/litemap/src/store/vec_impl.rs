@@ -5,17 +5,17 @@
 use super::*;
 use alloc::vec::Vec;
 
-type MapF<K, V> = fn(&(K, V)) -> (&K, &V);
+pub(super) type MapF<K, V> = fn(&(K, V)) -> (&K, &V);
 
 #[inline]
-fn map_f<K, V>(input: &(K, V)) -> (&K, &V) {
+pub(super) fn map_f<K, V>(input: &(K, V)) -> (&K, &V) {
     (&input.0, &input.1)
 }
 
-type MapFMut<K, V> = fn(&mut (K, V)) -> (&K, &mut V);
+pub(super) type MapFMut<K, V> = fn(&mut (K, V)) -> (&K, &mut V);
 
 #[inline]
-fn map_f_mut<K, V>(input: &mut (K, V)) -> (&K, &mut V) {
+pub(super) fn map_f_mut<K, V>(input: &mut (K, V)) -> (&K, &mut V) {
     (&input.0, &mut input.1)
 }
 
@@ -122,39 +122,48 @@ impl<K: Ord, V> StoreBulkMut<K, V> for Vec<(K, V)> {
         K: Ord,
     {
         // First N elements in self that are already sorted and not duplicated.
-        let mut sorted_len = self.len();
+        let sorted_len = self.len();
         // Use Vec::extend as it has a specialized code for slice and trusted-len iterators.
         self.extend(iter);
-        // `sorted_len` is the length of the sorted run before extension
-        // window slice `w` is guaranteed to have a length of 2.
-        #[expect(clippy::indexing_slicing)]
-        {
-            // Count new elements that are sorted and non-duplicated.
-            // Starting from the end of the existing sorted run, if any.
-            // Thus, start the slice at sorted_len.saturating_sub(1).
-            sorted_len += self[sorted_len.saturating_sub(1)..]
-                .windows(2)
-                .take_while(|w| w[0].0 < w[1].0)
-                .count();
-        }
-        // `windows(2)` only yields `slice len - 1` times, or none if the slice is empty.
-        // In other words, the first extended element of the slice won't be counted as sorted
-        // if self was initially empty (sorted_len == 0). We adjust this by adding 1 if the
-        // original slice was empty but became not empty after extend.
-        sorted_len += (sorted_len == 0 && !self.is_empty()) as usize;
-
-        // If everything was in order, we're done
-        if sorted_len >= self.len() {
-            return;
-        }
-
-        // Use stable sort to keep relative order of duplicates.
-        self.sort_by(|a, b| a.0.cmp(&b.0));
-        // Deduplicate by keeping the last element of the run in the first slice.
-        let (dedup, _merged_dup) = partition_dedup_by(self);
-        sorted_len = dedup.len();
-        self.truncate(sorted_len);
+        let new_len = sort_and_dedup(self, sorted_len);
+        self.truncate(new_len);
     }
+}
+
+/// Given a slice whose first `sorted_len` elements are already sorted and deduplicated,
+/// ensures the entire slice is sorted and deduplicated (retaining the last element of any
+/// duplicate run), returning the new deduplicated length.
+#[inline]
+pub(super) fn sort_and_dedup<K: Ord, V>(slice: &mut [(K, V)], mut sorted_len: usize) -> usize {
+    debug_assert!(sorted_len <= slice.len());
+    // `sorted_len` is the length of the sorted run before extension
+    // window slice `w` is guaranteed to have a length of 2.
+    #[expect(clippy::indexing_slicing)]
+    {
+        // Count new elements that are sorted and non-duplicated.
+        // Starting from the end of the existing sorted run, if any.
+        // Thus, start the slice at sorted_len.saturating_sub(1).
+        sorted_len += slice[sorted_len.saturating_sub(1)..]
+            .windows(2)
+            .take_while(|w| w[0].0 < w[1].0)
+            .count();
+    }
+    // `windows(2)` only yields `slice len - 1` times, or none if the slice is empty.
+    // In other words, the first extended element of the slice won't be counted as sorted
+    // if self was initially empty (sorted_len == 0). We adjust this by adding 1 if the
+    // original slice was empty but became not empty after extend.
+    sorted_len += (sorted_len == 0 && !slice.is_empty()) as usize;
+
+    // If everything was in order, we're done
+    if sorted_len >= slice.len() {
+        return slice.len();
+    }
+
+    // Use stable sort to keep relative order of duplicates.
+    slice.sort_by(|a, b| a.0.cmp(&b.0));
+    // Deduplicate by keeping the last element of the run in the first slice.
+    let (dedup, _merged_dup) = partition_dedup_by(slice);
+    dedup.len()
 }
 
 /// Moves all but the _last_ of consecutive elements to the end of the slice satisfying
