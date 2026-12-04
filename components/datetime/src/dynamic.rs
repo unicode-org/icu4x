@@ -221,57 +221,65 @@ pub enum DateAndTimeFieldSet {
     ET(fieldsets::ET),
 }
 
-/// An enum supporting date and calendar period field sets and options.
-///
-/// Time and time zones are not supported with this enum.
-///
-/// This enum is useful when formatting a date type that does not contain a
-/// time or time zone and may be either a [`DateFieldSet`] or a
-/// [`CalendarPeriodFieldSet`], without linking time or glue pattern data.
-///
-/// This is a dynamic field set. For more information, see [`enums`](crate::fieldsets::enums).
-///
-/// ✨ *Enabled with the `unstable` Cargo feature.*
-///
-/// # Examples
-///
-/// ```
-/// use icu::calendar::Date;
-/// use icu::datetime::DateTimeFormatter;
-/// use icu::datetime::fieldsets;
-/// use icu::datetime::fieldsets::enums::{
-///     CalendarPeriodFieldSet, CompositeDateFieldSet, DateFieldSet,
-/// };
-/// use icu::locale::locale;
-/// use writeable::assert_writeable_eq;
-///
-/// let date = Date::try_new_iso(2025, 1, 15).unwrap();
-///
-/// let ymd = DateTimeFormatter::try_new(
-///     locale!("en-US").into(),
-///     CompositeDateFieldSet::Date(DateFieldSet::YMD(fieldsets::YMD::medium())),
-/// )
-/// .unwrap();
-/// assert_writeable_eq!(ymd.format(&date), "Jan 15, 2025");
-///
-/// let ym = DateTimeFormatter::try_new(
-///     locale!("en-US").into(),
-///     CompositeDateFieldSet::CalendarPeriod(CalendarPeriodFieldSet::YM(
-///         fieldsets::YM::medium(),
-///     )),
-/// )
-/// .unwrap();
-/// assert_writeable_eq!(ym.format(&date), "Jan 2025");
-/// ```
-#[cfg(feature = "unstable")]
-#[derive(Debug, Copy, Clone, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum CompositeDateFieldSet {
-    /// Field set for a date.
-    Date(DateFieldSet),
-    /// Field set for a calendar period.
-    CalendarPeriod(CalendarPeriodFieldSet),
+mod composite_date {
+    use super::*;
+
+    /// An enum supporting date and calendar period field sets and options.
+    ///
+    /// Time and time zones are not supported with this enum.
+    ///
+    /// This enum is useful when formatting a date type that does not contain a
+    /// time or time zone and may be either a [`DateFieldSet`] or a
+    /// [`CalendarPeriodFieldSet`], without linking time or glue pattern data.
+    ///
+    /// This is a dynamic field set. For more information, see [`enums`](crate::fieldsets::enums).
+    ///
+    /// ✨ *Enabled with the `unstable` Cargo feature.*
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::calendar::Date;
+    /// use icu::datetime::DateTimeFormatter;
+    /// use icu::datetime::fieldsets;
+    /// use icu::datetime::fieldsets::enums::{
+    ///     CalendarPeriodFieldSet, CompositeDateFieldSet, DateFieldSet,
+    /// };
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// let date = Date::try_new_iso(2025, 1, 15).unwrap();
+    ///
+    /// let ymd = DateTimeFormatter::try_new(
+    ///     locale!("en-US").into(),
+    ///     CompositeDateFieldSet::Date(DateFieldSet::YMD(fieldsets::YMD::medium())),
+    /// )
+    /// .unwrap();
+    /// assert_writeable_eq!(ymd.format(&date), "Jan 15, 2025");
+    ///
+    /// let ym = DateTimeFormatter::try_new(
+    ///     locale!("en-US").into(),
+    ///     CompositeDateFieldSet::CalendarPeriod(CalendarPeriodFieldSet::YM(
+    ///         fieldsets::YM::medium(),
+    ///     )),
+    /// )
+    /// .unwrap();
+    /// assert_writeable_eq!(ym.format(&date), "Jan 2025");
+    /// ```
+    #[derive(Debug, Copy, Clone, PartialEq, Eq)]
+    #[non_exhaustive]
+    pub enum CompositeDateFieldSet {
+        /// Field set for a date.
+        Date(DateFieldSet),
+        /// Field set for a calendar period.
+        CalendarPeriod(CalendarPeriodFieldSet),
+    }
 }
+
+#[cfg(feature = "unstable")]
+pub use composite_date::CompositeDateFieldSet;
+#[cfg(not(feature = "unstable"))]
+pub(crate) use composite_date::CompositeDateFieldSet;
 
 #[cfg(feature = "unstable")]
 impl CompositeDateFieldSet {

@@ -496,11 +496,6 @@ pub struct FieldSetBuilder {
     pub year_style: Option<YearStyle>,
 }
 
-enum DateOrCalendarPeriodFieldSet {
-    Date(DateFieldSet),
-    CalendarPeriod(CalendarPeriodFieldSet),
-}
-
 impl FieldSetBuilder {
     /// Creates a new, empty [`FieldSetBuilder`].
     pub fn new() -> Self {
@@ -509,8 +504,8 @@ impl FieldSetBuilder {
 
     fn build_date_or_calendar_period_without_checking_options(
         &mut self,
-    ) -> Result<DateOrCalendarPeriodFieldSet, BuilderError> {
-        use DateOrCalendarPeriodFieldSet::*;
+    ) -> Result<CompositeDateFieldSet, BuilderError> {
+        use CompositeDateFieldSet::*;
         let field_set = match self.date_fields.take() {
             Some(DateFields::D) => Date(DateFieldSet::D(fieldsets::D::take_from_builder(self))),
             Some(DateFields::MD) => Date(DateFieldSet::MD(fieldsets::MD::take_from_builder(self))),
@@ -574,8 +569,8 @@ impl FieldSetBuilder {
     /// ```
     pub fn build_date(mut self) -> Result<DateFieldSet, BuilderError> {
         let date_field_set = match self.build_date_or_calendar_period_without_checking_options()? {
-            DateOrCalendarPeriodFieldSet::Date(fs) => fs,
-            DateOrCalendarPeriodFieldSet::CalendarPeriod(_) => {
+            CompositeDateFieldSet::Date(fs) => fs,
+            CompositeDateFieldSet::CalendarPeriod(_) => {
                 return Err(BuilderError::InvalidDateFields);
             }
         };
@@ -617,12 +612,11 @@ impl FieldSetBuilder {
     /// ));
     /// ```
     pub fn build_calendar_period(mut self) -> Result<CalendarPeriodFieldSet, BuilderError> {
-        let calendar_period_field_set = match self
-            .build_date_or_calendar_period_without_checking_options()?
-        {
-            DateOrCalendarPeriodFieldSet::Date(_) => return Err(BuilderError::InvalidDateFields),
-            DateOrCalendarPeriodFieldSet::CalendarPeriod(fs) => fs,
-        };
+        let calendar_period_field_set =
+            match self.build_date_or_calendar_period_without_checking_options()? {
+                CompositeDateFieldSet::Date(_) => return Err(BuilderError::InvalidDateFields),
+                CompositeDateFieldSet::CalendarPeriod(fs) => fs,
+            };
         self.check_options_consumed()?;
         Ok(calendar_period_field_set)
     }
@@ -834,12 +828,7 @@ impl FieldSetBuilder {
     /// ```
     #[cfg(feature = "unstable")]
     pub fn build_composite_date(mut self) -> Result<CompositeDateFieldSet, BuilderError> {
-        let field_set = match self.build_date_or_calendar_period_without_checking_options()? {
-            DateOrCalendarPeriodFieldSet::Date(fs) => CompositeDateFieldSet::Date(fs),
-            DateOrCalendarPeriodFieldSet::CalendarPeriod(fs) => {
-                CompositeDateFieldSet::CalendarPeriod(fs)
-            }
-        };
+        let field_set = self.build_date_or_calendar_period_without_checking_options()?;
         self.check_options_consumed()?;
         Ok(field_set)
     }
@@ -890,14 +879,13 @@ impl FieldSetBuilder {
         // Check for the presence of date and time, then delegate to the correct impl.
         match (self.date_fields.is_some(), self.time_precision.is_some()) {
             (true, false) => {
-                let field_set = match self
-                    .build_date_or_calendar_period_without_checking_options()?
-                {
-                    DateOrCalendarPeriodFieldSet::Date(fs) => CompositeDateTimeFieldSet::Date(fs),
-                    DateOrCalendarPeriodFieldSet::CalendarPeriod(fs) => {
-                        CompositeDateTimeFieldSet::CalendarPeriod(fs)
-                    }
-                };
+                let field_set =
+                    match self.build_date_or_calendar_period_without_checking_options()? {
+                        CompositeDateFieldSet::Date(fs) => CompositeDateTimeFieldSet::Date(fs),
+                        CompositeDateFieldSet::CalendarPeriod(fs) => {
+                            CompositeDateTimeFieldSet::CalendarPeriod(fs)
+                        }
+                    };
                 self.check_options_consumed()?;
                 Ok(field_set)
             }
@@ -1114,8 +1102,8 @@ impl FieldSetBuilder {
             (true, false, false) => {
                 let field_set =
                     match self.build_date_or_calendar_period_without_checking_options()? {
-                        DateOrCalendarPeriodFieldSet::Date(fs) => CompositeFieldSet::Date(fs),
-                        DateOrCalendarPeriodFieldSet::CalendarPeriod(fs) => {
+                        CompositeDateFieldSet::Date(fs) => CompositeFieldSet::Date(fs),
+                        CompositeDateFieldSet::CalendarPeriod(fs) => {
                             CompositeFieldSet::CalendarPeriod(fs)
                         }
                     };
