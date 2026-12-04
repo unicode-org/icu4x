@@ -173,7 +173,11 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
 
     let structure = {
         let mut structure = Structure::new(input);
-        structure.bind_with(|_| synstructure::BindStyle::Move);
+        structure
+            .bind_with(|_| synstructure::BindStyle::RefMut)
+            .binding_name(|_, i| {
+                Ident::new(&format!("__yoke_derive_binding_{i}"), Span::mixed_site())
+            });
         structure
     };
 
@@ -279,12 +283,13 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
         // (listed at https://doc.rust-lang.org/reference/type-coercions.html)
         // do not apply, other than subtyping coercions and transitive coercions (which do
         // not add anything beyond subtyping coercions). In particular, there's nothing
-        // like a `DerefRaw` on `*const T`, and `&T` does not implement `Unsize`, so
-        // there cannot be an unsizing coercion from `*const &'a Self` to
-        // `*const &'a Self::Output`. Therefore, `transform` compiles if and only if
-        // a subtyping coercion is possible; this requires that `Self` must be a subtype
-        // of `Self::Output`, just as `&'static T` is a subtype of `&'a T` (for `T: 'static`).
-        // This ensures covariance.
+        // like a `DerefRaw` on `*const T`, and `&'a Self` does not implement
+        // `Unsize<&'a Self::Output>` (`Unsize` only targets slices, trait objects,
+        // or structs, never references), so there cannot be an unsizing coercion from
+        // `*const &'a Self` to `*const &'a Self::Output`. Therefore, `transform` compiles
+        // if and only if a subtyping coercion is possible; this requires that `Self` must
+        // be a subtype of `Self::Output`, just as `&'static T` is a subtype of `&'a T`
+        // (for `T: 'static`). This ensures covariance.
         //
         // This will not work for structs involving ZeroMap since
         // the compiler does not know that ZeroMap is covariant.
@@ -332,11 +337,15 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
     let output_structure = {
         let mut structure = Structure::new(input);
         structure
-            .bind_with(|_| synstructure::BindStyle::Move)
-            .binding_name(|_, i| Ident::new(&format!("__output_{i}"), Span::mixed_site()));
+            .bind_with(|_| synstructure::BindStyle::RefMut)
+            .binding_name(|_, i| {
+                Ident::new(&format!("__yoke_derive_output_{i}"), Span::mixed_site())
+            });
         structure
     };
     let is_multi_variant = structure.variants().len() > 1;
+    let self_ident = Ident::new("__self", Span::mixed_site());
+    let output_ident = Ident::new("__output", Span::mixed_site());
 
     // `prove_covariance_manually` requires additional bounds
     let mut manual_proof_bounds: Vec<WherePredicate> = Vec::new();
@@ -413,19 +422,22 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
                 }
             }
             if uses_lt {
-                // `#field_binding` and `#output_binding` are matched directly from
-                // `&'yoke mut Self` and `&'yoke mut Self::Output`, giving invariant references
-                // `&'yoke mut FieldStatic` and `&'yoke mut FieldOutput`.
+                // `#field_binding` and `#output_binding` are `ref mut` bindings matched from
+                // `*#self_ident` (`Self`) and `*#output_ident` (`Self::Output`), giving invariant
+                // references `&'yoke mut FieldStatic` and `&'yoke mut FieldOutput`.
                 //
-                // `&raw const` is not a coercion site, and passing `*const &'yoke mut _` to
-                // `*const &'yoke mut T` allows no deref or unsizing coercion (`&'yoke mut _` never
-                // implements `Unsize`). Because `&mut` is invariant over its pointee type, this
-                // pins `T == FieldStatic` and `U == FieldOutput`.
+                // The operand of `&raw const` is not a coercion site, and passing
+                // `*const &'yoke mut Field` to `*const &'yoke mut T` allows no deref or unsizing
+                // coercion (`Unsize` targets only slices, trait objects, or structs, never a
+                // reference type `&'yoke mut T`). Because `&mut` is invariant over its pointee
+                // type, this pins `T` to `FieldStatic` and `U` to `FieldOutput` up to mutual
+                // subtyping.
                 //
-                // `T: yoke::Yokeable<'yoke>` and `|x| x` (`fn(*const &'yoke T::Output) ->
-                // *const &'yoke U`) prove `<FieldStatic as Yokeable<'yoke>>::Output <: FieldOutput`,
-                // allowing covariant nested lifetimes while rejecting invariant or contravariant
-                // wrappers.
+                // By the same coercion rules (`*const &'yoke T::Output` cannot deref- or
+                // unsize-coerce to `*const &'yoke U`), `T: yoke::Yokeable<'yoke>` and `|x| x`
+                // (`fn(*const &'yoke T::Output) -> *const &'yoke U`) prove
+                // `<FieldStatic as Yokeable<'yoke>>::Output <: FieldOutput`, allowing covariant
+                // nested lifetimes while rejecting invariant or contravariant wrappers.
                 variant_check_body.extend(quote! {
                     __yoke_derive_require_yokeable::<#yoke_lt, _, _>(
                         &raw const #field_binding,
@@ -437,8 +449,8 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
                 // No visible nested lifetimes, so in normal cases `FieldStatic == FieldOutput` and
                 // the field is `'static`. Passing both `*const &'yoke mut` pointers for the same
                 // `T: 'static` requires `FieldStatic == FieldOutput` and `FieldOutput: 'static`
-                // (catching macro types referencing `#yoke_lt` and rejecting contravariant
-                // subtypes of `'static` types such as `fn(&'yoke str)`).
+                // (catching macro types referencing the input lifetime parameter and rejecting
+                // contravariant subtypes of `'static` types such as `fn(&'yoke str)`).
                 variant_check_body.extend(quote! {
                     __yoke_derive_require_static::<#yoke_lt, _>(
                         &raw const #field_binding,
@@ -456,7 +468,7 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
             quote! {}
         };
         field_checks.extend(quote! {
-            #pat => match y {
+            #pat => match *#output_ident {
                 #output_pat => { #variant_check_body }
                 #fallback
             }
@@ -464,7 +476,11 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
     }
 
     quote! {
-        // SAFETY: we assert covariance in `transform_mut()`
+        // SAFETY: `#static_bounds` ensures `Self: 'static`, and `Output` replaces only
+        // `#name`'s lifetime parameter with `#yoke_lt`. The exhaustive match in
+        // `transform_mut()` verifies that every variant and field is either invariant-equal
+        // and `'static` or implements `Yokeable<#yoke_lt>` with `Output <: FieldOutput`,
+        // proving `#name` is covariant in its lifetime parameter.
         unsafe impl<#yoke_lt, #(#tybounds),*> yoke::Yokeable<#yoke_lt>
         for #name<'static, #(#typarams),*>
         where
@@ -479,22 +495,33 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
             type Output = #name<#yoke_lt, #(#typarams),*>;
             #[inline]
             fn transform(&#yoke_lt self) -> &#yoke_lt Self::Output {
+                // SAFETY: `Self` and `Self::Output` are the same nominal type differing only in
+                // lifetime, so `&Self` and `&Self::Output` have identical layout. The field
+                // checks in `transform_mut()` prove covariance, so `*self` is a valid
+                // `Self::Output`.
                 unsafe { ::core::mem::transmute::<&#yoke_lt Self, &#yoke_lt Self::Output>(self) }
             }
             #[inline]
             fn transform_owned(self) -> Self::Output {
+                // SAFETY: `Self` and `Self::Output` are the same nominal type differing only in
+                // lifetime, so they share identical layout, size, alignment, and niches. The
+                // field checks in `transform_mut()` prove covariance, and `transmute` moves
+                // ownership once without running `Self`'s destructor.
                 unsafe { ::core::mem::transmute::<Self, Self::Output>(self) }
             }
             #[inline]
             unsafe fn make(from: Self::Output) -> Self {
+                // SAFETY: `Self::Output` and `Self` are the same nominal type differing only in
+                // lifetime, so they share identical layout, size, alignment, and niches.
+                // `transmute` moves ownership once without double-dropping `from`, and the
+                // caller's `Yokeable::make` safety contract guarantees the returned `Self` is
+                // destroyed before any data borrowed by `from` is destroyed.
                 unsafe { ::core::mem::transmute::<Self::Output, Self>(from) }
             }
             #[inline]
             fn transform_mut<F>(&#yoke_lt mut self, f: F)
             where
                 F: 'static + for<#bound_lt> FnOnce(&#bound_lt mut Self::Output) {
-                let y: &#yoke_lt mut Self::Output =
-                    unsafe { &mut *(self as *mut Self as *mut Self::Output) };
                 // These are just type asserts, we don't need to run them
                 if false {
                     #[allow(dead_code)]
@@ -516,12 +543,21 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
                         _output: *const &#yoke_lt mut T,
                     ) {}
 
-                    match self {
-                        #field_checks
-                    }
-                } else {
-                    f(y)
+                    let _ = |#self_ident: &#yoke_lt mut Self,
+                             #output_ident: &#yoke_lt mut Self::Output| {
+                        match *#self_ident {
+                            #field_checks
+                        }
+                    };
                 }
+                // SAFETY: `self` is a valid, aligned, exclusive reference to an initialized
+                // `Self`, which shares identical layout with `Self::Output` and is covariant by
+                // the checks above. `self` is not accessed again after reborrowing `y`, and
+                // `F: 'static + for<'b> FnOnce(&'b mut Self::Output)` prevents `f` from storing
+                // references shorter than `#yoke_lt`, so `*self` remains a valid `Self` on return
+                // or unwind.
+                let y = unsafe { &mut *(self as *mut Self as *mut Self::Output) };
+                f(y)
             }
         }
     }
@@ -650,5 +686,19 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
 /// #[derive(Yokeable)]
 /// #[yoke(prove_covariance_manually)]
 /// struct S<'a>(id!(fn(&'a str)));
+/// ```
+///
+/// Call-site constants named `__binding_0` or `__output_0` do not shadow generated bindings:
+/// ```rust
+/// use yoke::Yokeable;
+///
+/// #[allow(non_upper_case_globals)]
+/// const __binding_0: u32 = 0;
+/// #[allow(non_upper_case_globals)]
+/// const __output_0: u32 = 0;
+///
+/// #[derive(Yokeable)]
+/// #[yoke(prove_covariance_manually)]
+/// struct S<'a>(&'a str);
 /// ```
 const _: () = ();
