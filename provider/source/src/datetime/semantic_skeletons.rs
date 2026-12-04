@@ -478,8 +478,10 @@ pub(crate) fn convert_length_patterns<'data>(
     datetime_ascii_preference: DatetimeAsciiPreference,
 ) -> GenericLengthPatterns<'data> {
     let choose_pattern =
-        |std: &'data cldr_serde::ca::LengthPattern<String>,
-         alt: &'data Option<cldr_serde::ca::LengthPattern<String>>| {
+        |std: &'data cldr_serde::ca::LengthPattern<cldr_serde::ca::CldrGenericPatternString>,
+         alt: &'data Option<
+            cldr_serde::ca::LengthPattern<cldr_serde::ca::CldrGenericPatternString>,
+        >| {
             if datetime_ascii_preference == DatetimeAsciiPreference::PreferAscii {
                 alt.as_ref().unwrap_or(std)
             } else {
@@ -490,19 +492,19 @@ pub(crate) fn convert_length_patterns<'data>(
     GenericLengthPatterns {
         full: choose_pattern(&other.standard.full, &other.standard.full_alt_ascii)
             .get_pattern()
-            .parse()
+            .parse_generic_pattern()
             .expect("Failed to parse pattern"),
         long: choose_pattern(&other.standard.long, &other.standard.long_alt_ascii)
             .get_pattern()
-            .parse()
+            .parse_generic_pattern()
             .expect("Failed to parse pattern"),
         medium: choose_pattern(&other.standard.medium, &other.standard.medium_alt_ascii)
             .get_pattern()
-            .parse()
+            .parse_generic_pattern()
             .expect("Failed to parse pattern"),
         short: choose_pattern(&other.standard.short, &other.standard.short_alt_ascii)
             .get_pattern()
-            .parse()
+            .parse_generic_pattern()
             .expect("Failed to parse pattern"),
     }
 }

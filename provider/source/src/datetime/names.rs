@@ -621,12 +621,13 @@ fn datetimepattern_convert(
         .get_pattern();
 
     let pattern = match glue_type {
-        GlueType::DateTime => at_time.parse(),
+        GlueType::DateTime => at_time.parse_generic_pattern(),
         GlueType::DateZone => append_tz.interpolate_to_string(["{1}", "{2}"]).parse(),
         GlueType::TimeZone => append_tz.interpolate_to_string(["{0}", "{2}"]).parse(),
-        GlueType::DateTimeZone => at_time
-            .replace("{0}", &append_tz.interpolate_to_string(["{0}", "{2}"]))
-            .parse(),
+        GlueType::DateTimeZone => at_time.replace_and_parse_generic_pattern(
+            "{0}",
+            &append_tz.interpolate_to_string(["{0}", "{2}"]),
+        ),
     }
     .expect("failed to parse pattern");
     Ok(GluePattern { pattern })
