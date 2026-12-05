@@ -1,5 +1,6 @@
 {
   "has_explicit_medium": true,
+  "has_explicit_short": true,
   "variant_pattern_indices": [
     0,
     0,
@@ -12,16 +13,23 @@
     {
       "header": 104,
       "patterns": [
-        "G y MMM–MMM",
-        "G y MMM – y MMM",
-        "G y MMM"
+        "GGG y MMMM–MMMM",
+        "GGG y MMMM – y MMMM",
+        "GGG y MMMM"
       ]
     },
     {
       "header": 96,
       "patterns": [
-        "G y-MM – y-MM",
-        "G y-MM"
+        "GGG y-MM – y-MM",
+        "GGG y-MM"
+      ]
+    },
+    {
+      "header": 96,
+      "patterns": [
+        "GGGGG y-MM – y-MM",
+        "GGGGG y-MM"
       ]
     }
   ]

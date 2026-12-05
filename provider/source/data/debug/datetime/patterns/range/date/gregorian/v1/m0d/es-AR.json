@@ -18,11 +18,8 @@
       ]
     },
     {
-      "header": 10,
-      "patterns": [
-        "dd – dd 'de' MM",
-        "d 'de' MMM 'al' d 'de' MMM"
-      ]
+      "header": 0,
+      "patterns": []
     },
     {
       "header": 8,

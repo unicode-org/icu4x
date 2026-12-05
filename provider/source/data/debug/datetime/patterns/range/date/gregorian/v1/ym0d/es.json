@@ -4,10 +4,10 @@
   "variant_pattern_indices": [
     0,
     0,
-    0,
     4,
-    4,
-    5
+    5,
+    6,
+    7
   ],
   "elements": [
     {
@@ -29,23 +29,38 @@
     {
       "header": 16,
       "patterns": [
+        "d/M/yy"
+      ]
+    },
+    {
+      "header": 16,
+      "patterns": [
         "d/M/y"
       ]
     },
     {
       "header": 106,
       "patterns": [
-        "d–d MMM y G",
-        "d MMM – d MMM y G",
-        "d MMM y – d MMM y G",
-        "d MMM y G"
+        "d–d MMMM y GGG",
+        "d MMMM – d MMMM y GGG",
+        "d MMMM y – d MMMM y GGG",
+        "d MMMM y GGG"
+      ]
+    },
+    {
+      "header": 106,
+      "patterns": [
+        "d–d MMM y GGG",
+        "d MMM – d MMM y GGG",
+        "d MMM y – d MMM y GGG",
+        "d MMM y GGG"
       ]
     },
     {
       "header": 96,
       "patterns": [
-        "d/M/y – d/M/y G",
-        "d/M/y G"
+        "d/M/y – d/M/y GGG",
+        "d/M/y GGG"
       ]
     }
   ]

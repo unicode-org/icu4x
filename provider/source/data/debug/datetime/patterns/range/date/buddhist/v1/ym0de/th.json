@@ -4,18 +4,18 @@
   "variant_pattern_indices": [
     0,
     0,
-    0,
     4,
-    4,
-    5
+    5,
+    6,
+    7
   ],
   "elements": [
     {
       "header": 42,
       "patterns": [
-        "EEEEที่ d – EEEEที่ d MMM y",
-        "EEEEที่ d MMM – EEEEที่ d MMM y",
-        "EEEEที่ d MMM y – EEEEที่ d MMM y"
+        "EEEEที่ d – EEEEที่ d MMMM y",
+        "EEEEที่ d MMMM – EEEEที่ d MMMM y",
+        "EEEEที่ d MMMM y – EEEEที่ d MMMM y"
       ]
     },
     {
@@ -29,6 +29,13 @@
     {
       "header": 34,
       "patterns": [
+        "E d – E d/M/yy",
+        "E d/M/yy – E d/M/yy"
+      ]
+    },
+    {
+      "header": 34,
+      "patterns": [
         "E d – E d/M/y",
         "E d/M/y – E d/M/y"
       ]
@@ -36,16 +43,24 @@
     {
       "header": 168,
       "patterns": [
-        "E d MMM – E d MMM G y",
-        "E d MMM G y – E d MMM y",
-        "E d MMM G y – E d MMM G y"
+        "EEEE d MMMM – EEEE d MMMM GGG y",
+        "EEEE d MMMM GGG y – EEEE d MMMM y",
+        "EEEE d MMMM GGG y – EEEE d MMMM GGG y"
+      ]
+    },
+    {
+      "header": 168,
+      "patterns": [
+        "E d MMM – E d MMM GGG y",
+        "E d MMM GGG y – E d MMM y",
+        "E d MMM GGG y – E d MMM GGG y"
       ]
     },
     {
       "header": 160,
       "patterns": [
-        "E d/M/y – E d/M/y G",
-        "E d/MM/GGGGG y – E d/MM/GGGGG y"
+        "E d/M/y – E d/M/y GGG",
+        "E d/MM/GGG y – E d/MM/GGG y"
       ]
     }
   ]
