@@ -6,6 +6,7 @@ use core::fmt::Write;
 
 use fixed_decimal::Decimal;
 use writeable::Writeable;
+use writeable::adapters::WithPart;
 
 use crate::relativetime::{
     options::{Numeric, RelativeTimeFormatterOptions},
@@ -16,11 +17,24 @@ use crate::relativetime::{
 pub mod parts {
     use writeable::Part;
 
-    /// The [`Part`] used by [`FormattedRelativeTime`](crate::relativetime::FormattedRelativeTime) to mark the
-    /// part of the string that is without a placeholder.
+    /// The [`Part`] used by [`FormattedRelativeTime`](crate::relativetime::FormattedRelativeTime) to mark
+    /// a non-numeric relative string (such as `"yesterday"` or `"today"`).
+    ///
+    /// * `category`: `"datetimeRelative"`
+    /// * `value`: `"literal"`
     pub const LITERAL: Part = Part {
         category: "datetimeRelative",
         value: "literal",
+    };
+
+    /// The [`Part`] used by [`FormattedRelativeTime`](crate::relativetime::FormattedRelativeTime) to mark the
+    /// formatted number in a relative time string.
+    ///
+    /// * `category`: `"datetimeRelative"`
+    /// * `value`: `"number"`
+    pub const NUMBER: Part = Part {
+        category: "datetimeRelative",
+        value: "number",
     };
 }
 
@@ -57,10 +71,13 @@ impl Writeable for FormattedRelativeTime<'_> {
             &self.formatter.rt.get().future
         }
         .get(self.value.into(), &self.formatter.plural_rules)
-        .interpolate((self
-            .formatter
-            .decimal_formatter
-            .format_unsigned(&self.value.absolute),))
+        .interpolate((WithPart {
+            part: parts::NUMBER,
+            writeable: self
+                .formatter
+                .decimal_formatter
+                .format_unsigned(&self.value.absolute),
+        },))
         .write_to_parts(sink)
     }
 }
