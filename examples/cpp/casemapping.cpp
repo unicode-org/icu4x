@@ -72,6 +72,28 @@ int main() {
         return 1;
     }
 
+    // UTF-16 case mapping (including locale-specific rules, supplementary chars, and unpaired surrogates)
+    if (cm->lowercase16(u"\u0130I", *turkish.get()) != u"i\u0131") {
+        std::cout << "UTF-16 Turkish lowercase16 did not match expected output" << std::endl;
+        return 1;
+    }
+    if (cm->uppercase16(u"i\u0131", *turkish.get()) != u"\u0130I") {
+        std::cout << "UTF-16 Turkish uppercase16 did not match expected output" << std::endl;
+        return 1;
+    }
+    if (CaseMapper::lowercase_with_compiled_data16(u"ΙΙΙΣ", *greek.get()) != u"ιιις") {
+        std::cout << "UTF-16 Greek lowercase_with_compiled_data16 did not match expected output" << std::endl;
+        return 1;
+    }
+    std::u16string supp_and_unpaired = {0xD801, 0xDC00, 0xD800, 0x00DF, 0xDC00};
+    std::u16string expected_lower = {0xD801, 0xDC28, 0xD800, 0x00DF, 0xDC00};
+    std::u16string expected_upper = {0xD801, 0xDC00, 0xD800, u'S', u'S', 0xDC00};
+    if (cm->lowercase16(supp_and_unpaired, *und.get()) != expected_lower ||
+        CaseMapper::uppercase_with_compiled_data16(expected_lower, *und.get()) != expected_upper) {
+        std::cout << "UTF-16 supplementary/surrogate output did not match expected output" << std::endl;
+        return 1;
+    }
+
 
     out = cm->fold("ISTANBUL").ok().value();
     std::cout << "Folded value is " << out << std::endl;
