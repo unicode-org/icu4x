@@ -70466,18 +70466,18 @@ datetime/relative/year/short/v1, zh-Hant, 122B, 46B, 40196907bd9bd8ee
 datetime/relative/year/short/v1, zh-MO, -> zh-HK
 datetime/relative/year/short/v1, zu, 184B, 108B, aa51a5794d7a5ce8
 decimal/percent/v1, <lookup>, 310B, 68 identifiers
-decimal/percent/v1, <total>, 3204B, 444B, 24 unique payloads
-decimal/percent/v1, ady, 130B, 15B, d462e9d702d2400a
-decimal/percent/v1, ar, 146B, 31B, edc3be8e2018c220
-decimal/percent/v1, ar-SA, 136B, 21B, beaef11f50f18d14
+decimal/percent/v1, <total>, 3947B, 635B, 24 unique payloads
+decimal/percent/v1, ady, 161B, 23B, 682cba9e5243c3c
+decimal/percent/v1, ar, 177B, 39B, 7668e6c02af84097
+decimal/percent/v1, ar-SA, 166B, 28B, 3fa275afacd1599c
 decimal/percent/v1, ar-SO, -> ar-SA
-decimal/percent/v1, be, 134B, 19B, 270549dbb73b8d1b
-decimal/percent/v1, blo, 132B, 17B, c76e9fad67137e99
-decimal/percent/v1, br, 132B, 17B, 6f5a7b80e9a1355e
+decimal/percent/v1, be, 165B, 27B, 19239d3b6d1319cf
+decimal/percent/v1, blo, 163B, 25B, 9b86e04d9e71afcf
+decimal/percent/v1, br, 163B, 25B, 629c2d0f541a19df
 decimal/percent/v1, bs, -> ady
 decimal/percent/v1, bua, -> br
 decimal/percent/v1, ca, -> br
-decimal/percent/v1, ckb, 131B, 16B, aff823611023cb74
+decimal/percent/v1, ckb, 162B, 24B, 939b629089afe385
 decimal/percent/v1, cs, -> br
 decimal/percent/v1, cv, -> br
 decimal/percent/v1, da, -> br
@@ -70493,31 +70493,31 @@ decimal/percent/v1, en-NO, -> br
 decimal/percent/v1, en-SE, -> br
 decimal/percent/v1, eo, -> ady
 decimal/percent/v1, es, -> br
-decimal/percent/v1, es-419, 128B, 13B, 489fbe892a946316
-decimal/percent/v1, et, 132B, 17B, 847b6d1f74bfaca6
-decimal/percent/v1, eu, 134B, 19B, e83b63d8295277af
-decimal/percent/v1, fa, 136B, 21B, 37c9a88a44182abb
-decimal/percent/v1, fi, 134B, 19B, c222e3d560ec5bf3
+decimal/percent/v1, es-419, 159B, 21B, a0fae15abdc7a607
+decimal/percent/v1, et, 163B, 25B, d19cee5a9b76a391
+decimal/percent/v1, eu, 165B, 27B, 3e4e93b650076c0f
+decimal/percent/v1, fa, 167B, 29B, f385f3b71798a33c
+decimal/percent/v1, fi, 165B, 27B, 1b5454853ccbecf2
 decimal/percent/v1, fo, -> fi
-decimal/percent/v1, fr, 134B, 19B, 3a1b6cdd5712814c
+decimal/percent/v1, fr, 165B, 27B, 7e1559c25c1cdab0
 decimal/percent/v1, fr-CA, -> be
-decimal/percent/v1, fr-CH, 130B, 15B, 74d2a508f94ce38d
+decimal/percent/v1, fr-CH, 161B, 23B, 5e34784eff8db42a
 decimal/percent/v1, gl, -> br
-decimal/percent/v1, he, 134B, 19B, 922d1c049b2b8a0b
+decimal/percent/v1, he, 165B, 27B, 5a4c3d1c7d822ac7
 decimal/percent/v1, hr, -> fi
 decimal/percent/v1, hsb, -> be
-decimal/percent/v1, ja, 130B, 15B, 21b9afaa9a8d39d
+decimal/percent/v1, ja, 161B, 23B, 593a5bea76d543b2
 decimal/percent/v1, ka, -> ady
 decimal/percent/v1, kbd, -> ady
 decimal/percent/v1, ksh, -> fi
-decimal/percent/v1, ku, 128B, 13B, d2eec7fa00e8b201
+decimal/percent/v1, ku, 159B, 21B, 2262ecbfcf419794
 decimal/percent/v1, lb, -> br
-decimal/percent/v1, lt, 136B, 21B, 42a22e9a836a777f
+decimal/percent/v1, lt, 167B, 29B, 4e7923875b1215c7
 decimal/percent/v1, mk, -> be
 decimal/percent/v1, nds, -> br
-decimal/percent/v1, nn, 136B, 21B, ede3aabd9b4d2262
-decimal/percent/v1, no, 136B, 21B, 9f71e46a67f4fc26
-decimal/percent/v1, oc, 134B, 19B, c8d341ba634aa3de
+decimal/percent/v1, nn, 167B, 29B, c4639f959bdf58ae
+decimal/percent/v1, no, 167B, 29B, 6dbd14a0b2e615ec
+decimal/percent/v1, oc, 165B, 27B, 5d896bf8a792ed2
 decimal/percent/v1, ps, -> fa
 decimal/percent/v1, qu, -> br
 decimal/percent/v1, rm, -> ady
@@ -70532,9 +70532,9 @@ decimal/percent/v1, tr, -> ku
 decimal/percent/v1, tt, -> br
 decimal/percent/v1, und, -> es-419
 decimal/percent/v1, ur, -> ar-SA
-decimal/percent/v1, wo, 128B, 13B, 920eade75e5c41c4
-decimal/percent/v1, yo, 137B, 22B, 32944bd377e74c43
-decimal/percent/v1, yo-BJ, 136B, 21B, c0cc5111253e1ab7
+decimal/percent/v1, wo, 159B, 21B, 71d6b90330d8ae5a
+decimal/percent/v1, yo, 168B, 30B, ee0e6595fb212335
+decimal/percent/v1, yo-BJ, 167B, 29B, df38cae1b8403ef0
 locale/names/language/v0, <lookup>, 1186B, 236 identifiers
 locale/names/language/v0, <total>, 1676308B, 1636049B, 221 unique payloads
 locale/names/language/v0, ady, 305B, 121B, ab1bd4dc34a233e4
