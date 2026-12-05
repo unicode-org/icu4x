@@ -162,3 +162,34 @@ pub(crate) fn naively_apply_hour_cycle(pattern: &mut Pattern, hour_cycle: Option
         });
     }
 }
+
+#[cfg(all(test, feature = "datagen"))]
+mod tests {
+    use super::*;
+    use crate::provider::pattern::TimeGranularity;
+
+    #[test]
+    fn test_naively_apply_hour_cycle() {
+        // Replaces all hour fields in two-sided range patterns
+        let owned: Pattern = "aK時～K時".parse().unwrap();
+        let mut pat = owned.as_ref();
+        naively_apply_hour_cycle(&mut pat, Some(HourCycle::H12));
+        assert_eq!(pat.to_string(), "ah時～h時");
+        assert_eq!(pat.metadata.time_granularity(), TimeGranularity::Hours);
+
+        // Switching h -> H updates TimeGranularity from Hours to None
+        let owned: Pattern = "h – h".parse().unwrap();
+        let mut pat = owned.as_ref();
+        assert_eq!(pat.metadata.time_granularity(), TimeGranularity::Hours);
+        naively_apply_hour_cycle(&mut pat, Some(HourCycle::H23));
+        assert_eq!(pat.to_string(), "H – H");
+        assert_eq!(pat.metadata.time_granularity(), TimeGranularity::None);
+
+        // No-op when hour cycle already matches: stays borrowed
+        let owned: Pattern = "h – h".parse().unwrap();
+        let mut pat = owned.as_ref();
+        naively_apply_hour_cycle(&mut pat, Some(HourCycle::H12));
+        assert!(!pat.items.is_owned());
+        assert_eq!(pat.to_string(), "h – h");
+    }
+}

@@ -634,3 +634,64 @@ pub fn get_best_available_format_pattern<'data>(
 
     BestSkeleton::AllFieldsMatch(closest_format_pattern, SkeletonQuality(closest_distance))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::provider::pattern::TimeGranularity;
+
+    #[test]
+    fn test_naively_apply_time_zone_name() {
+        // Replaces all time zone fields in multi-occurrence patterns
+        let owned: runtime::Pattern = "H:mm v – H:mm v".parse().unwrap();
+        let mut pat = owned.as_ref();
+        naively_apply_time_zone_name(&mut pat, Some(components::TimeZoneName::LongSpecific));
+        assert_eq!(pat.to_string(), "H:mm zzzz – H:mm zzzz");
+
+        // No-op when time zone field already matches: stays borrowed
+        let owned: runtime::Pattern = "H:mm v".parse().unwrap();
+        let mut pat = owned.as_ref();
+        naively_apply_time_zone_name(&mut pat, Some(components::TimeZoneName::ShortGeneric));
+        assert!(!pat.items.is_owned());
+        assert_eq!(pat.to_string(), "H:mm v");
+    }
+
+    #[test]
+    fn test_apply_subseconds() {
+        // Replaces all Second::Second occurrences and updates TimeGranularity to Nanoseconds
+        let owned: runtime::Pattern = "H:mm:ss – H:mm:ss".parse().unwrap();
+        let mut pat = owned.as_ref();
+        assert_eq!(pat.metadata.time_granularity(), TimeGranularity::Seconds);
+        apply_subseconds(&mut pat, Some(SubsecondDigits::S2));
+        assert_eq!(pat.to_string(), "H:mm:ss.SS – H:mm:ss.SS");
+        assert_eq!(
+            pat.metadata.time_granularity(),
+            TimeGranularity::Nanoseconds
+        );
+
+        // No-op when subsecond precision already matches: stays borrowed
+        let owned: runtime::Pattern = "H:mm:ss.SS".parse().unwrap();
+        let mut pat = owned.as_ref();
+        apply_subseconds(&mut pat, Some(SubsecondDigits::S2));
+        assert!(!pat.items.is_owned());
+        assert_eq!(pat.to_string(), "H:mm:ss.SS");
+
+        // Pattern without Second field: stays borrowed and preserves TimeGranularity::Minutes
+        let owned: runtime::Pattern = "H:mm".parse().unwrap();
+        let mut pat = owned.as_ref();
+        assert_eq!(pat.metadata.time_granularity(), TimeGranularity::Minutes);
+        apply_subseconds(&mut pat, Some(SubsecondDigits::S2));
+        assert!(!pat.items.is_owned());
+        assert_eq!(pat.to_string(), "H:mm");
+        assert_eq!(pat.metadata.time_granularity(), TimeGranularity::Minutes);
+
+        // Second::MillisInDay (`A`): left untouched and stays borrowed
+        let owned: runtime::Pattern = "A".parse().unwrap();
+        let mut pat = owned.as_ref();
+        assert_eq!(pat.metadata.time_granularity(), TimeGranularity::Seconds);
+        apply_subseconds(&mut pat, Some(SubsecondDigits::S2));
+        assert!(!pat.items.is_owned());
+        assert_eq!(pat.to_string(), "A");
+        assert_eq!(pat.metadata.time_granularity(), TimeGranularity::Seconds);
+    }
+}
