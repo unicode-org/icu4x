@@ -46,16 +46,6 @@ pub mod ffi {
         FnInStruct,
         hidden
     )]
-    #[diplomat::rust_link(
-        icu::experimental::relativetime::options::RelativeTimeFormatterOptions::with_numeric,
-        FnInStruct,
-        hidden
-    )]
-    #[diplomat::rust_link(
-        icu::experimental::relativetime::options::RelativeTimeFormatterOptions::with_grouping_strategy,
-        FnInStruct,
-        hidden
-    )]
     #[diplomat::attr(supports = non_exhaustive_structs, rename = "RelativeTimeFormatterOptions")]
     pub struct RelativeTimeFormatterOptionsV1 {
         pub numeric: DiplomatOption<RelativeTimeNumeric>,

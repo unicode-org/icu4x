@@ -17,9 +17,9 @@ pub use icu_decimal::options::GroupingStrategy;
 ///     GroupingStrategy, Numeric, RelativeTimeFormatterOptions,
 /// };
 ///
-/// let options = RelativeTimeFormatterOptions::default()
-///     .with_numeric(Numeric::Auto)
-///     .with_grouping_strategy(GroupingStrategy::Min2);
+/// let mut options = RelativeTimeFormatterOptions::default();
+/// options.numeric = Some(Numeric::Auto);
+/// options.grouping_strategy = Some(GroupingStrategy::Min2);
 /// ```
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Hash)]
 #[non_exhaustive]
@@ -48,18 +48,6 @@ impl RelativeTimeFormatterOptions {
             numeric: None,
             grouping_strategy: None,
         }
-    }
-
-    /// Sets the [`Numeric`] formatting mode.
-    pub const fn with_numeric(mut self, numeric: Numeric) -> Self {
-        self.numeric = Some(numeric);
-        self
-    }
-
-    /// Sets the [`GroupingStrategy`] for formatting numbers.
-    pub const fn with_grouping_strategy(mut self, grouping_strategy: GroupingStrategy) -> Self {
-        self.grouping_strategy = Some(grouping_strategy);
-        self
     }
 }
 

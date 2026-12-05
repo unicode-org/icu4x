@@ -83,9 +83,11 @@ pub mod preferences {
 /// use icu::locale::locale;
 /// use writeable::assert_writeable_eq;
 ///
+/// let mut options = RelativeTimeFormatterOptions::default();
+/// options.numeric = Some(Numeric::Auto);
 /// let relative_time_formatter = RelativeTimeFormatter::try_new_short_day(
 ///     locale!("es").into(),
-///     RelativeTimeFormatterOptions::default().with_numeric(Numeric::Auto),
+///     options,
 /// )
 /// .expect("locale should be present");
 ///
