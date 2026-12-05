@@ -110,44 +110,21 @@ macro_rules! check_all_calendars {
 
 #[test]
 fn test_interval_week_year_normalization() {
-    use cldr_serde::ca::{CldrGenericPatternString, CldrPatternString};
+    let kok_intervals: cldr_serde::ca::IntervalFormats = serde_json::from_str(
+        r#"{
+            "intervalFormatFallback": "{0} – {1}",
+            "intervalFormatRanges": {},
+            "GyMd": { "G": "d-M-y GGGGG – d-M-Y GGGGG" },
+            "GyMEd": { "d": "E, d-M-Y GGGGG – E-d-M-y" },
+            "yMMM": {
+                "M": "MMM\u2009–\u2009MMM Y G",
+                "y": "MMM y–\u2009MMM Y G"
+            }
+        }"#,
+    )
+    .unwrap();
 
-    let kok_intervals = cldr_serde::ca::IntervalFormats {
-        fallback: CldrGenericPatternString::from_raw_str("{0} – {1}"),
-        interval_format_ranges: HashMap::new(),
-        patterns: HashMap::from([
-            (
-                "GyMd".to_string(),
-                HashMap::from([(
-                    "G".to_string(),
-                    CldrPatternString::from_raw_str("d-M-y GGGGG – d-M-Y GGGGG"),
-                )]),
-            ),
-            (
-                "GyMEd".to_string(),
-                HashMap::from([(
-                    "d".to_string(),
-                    CldrPatternString::from_raw_str("E, d-M-Y GGGGG – E-d-M-y"),
-                )]),
-            ),
-            (
-                "yMMM".to_string(),
-                HashMap::from([
-                    (
-                        "M".to_string(),
-                        CldrPatternString::from_raw_str("MMM\u{2009}–\u{2009}MMM Y G"),
-                    ),
-                    (
-                        "y".to_string(),
-                        CldrPatternString::from_raw_str("MMM y–\u{2009}MMM Y G"),
-                    ),
-                ]),
-            ),
-        ]),
-    };
-
-    let (date_map, _, issues) = parse_interval_patterns(Some(&kok_intervals));
-    assert_eq!(issues.len(), 4);
+    let (date_map, _) = parse_interval_patterns(Some(&kok_intervals));
 
     // GyMd[G] normalizes `Y` -> `y`, making both halves identical ("d-M-y GGGGG") so it compresses to Symmetric
     let gymd = date_map.get(&Skeleton::try_from("GyMd").unwrap()).unwrap();

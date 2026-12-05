@@ -234,13 +234,15 @@ impl SourceDataProvider {
             Length,
             &DataMarkerAttributes,
             &cldr_serde::ca::Dates,
-        ) -> (components::Bag, Option<super::YearFieldIssue>),
+        ) -> components::Bag,
     ) -> Result<DataResponse<M>, DataError>
     where
         M: DataMarker<DataStruct = PackedPatterns<'static>>,
         Self: IterableDataProviderCached<M>,
     {
         self.check_req::<M>(req)?;
+        // let neo_components = from_id_str(req.id.marker_attributes)
+        //     .expect("Skeleton data provider called with unknown skeleton");
         let ascii_pref = self.datetime_ascii_preference();
         let cal_name = calendar
             .map(DatagenCalendar::cldr_name)
@@ -252,14 +254,10 @@ impl SourceDataProvider {
             ),
             || {
                 let data = self.get_dates_resource(req.id.locale, calendar)?;
-                let (patterns, issues) = data
+                Ok(data
                     .datetime_formats
                     .available_formats
-                    .parse_skeletons(ascii_pref);
-                for issue in issues {
-                    source_issue!(*req.id.locale, "{cal_name}/{issue}");
-                }
-                Ok(patterns)
+                    .parse_skeletons(ascii_pref))
             },
         )?;
         let packed_skeleton_data = self.make_packed_skeleton_data::<PatternsWithDistance<
@@ -295,23 +293,17 @@ impl SourceDataProvider {
             Length,
             &DataMarkerAttributes,
             &cldr_serde::ca::Dates,
-        ) -> (components::Bag, Option<super::YearFieldIssue>),
+        ) -> components::Bag,
     ) -> Result<GenericPackedPatterns<'static, T::Ule>, DataError>
     where
         T: PackedPatternItem,
     {
         let data = self.get_dates_resource(locale, calendar)?;
         let context = create_context(data);
-        let cal_name = calendar
-            .map(DatagenCalendar::cldr_name)
-            .unwrap_or("generic");
 
         let [long, medium, short] = [Length::Long, Length::Medium, Length::Short]
             .map(|length| {
-                let (components, year_issue) = to_components_bag(length, attributes, data);
-                if let Some(issue) = year_issue {
-                    source_issue!(*locale, "{cal_name}/{issue}");
-                }
+                let components = to_components_bag(length, attributes, data);
                 let preferred_hour_cycle = preferred_hour_cycle(data, locale);
                 // TODO: Use a Skeleton here in order to retain 'E' vs 'c'
                 let standard = select_pattern::<T>(&context, components, preferred_hour_cycle);
@@ -469,19 +461,11 @@ pub(crate) fn preferred_hour_cycle(
         &other.time_skeletons.medium,
         &other.time_skeletons.short,
     ] {
-        let (pattern, norm) = s
-            .get_pattern()
-            .parse_reference_pattern()
-            .expect("Failed to crate pattern from bytes");
-        if let Err(mismatch) = norm {
-            let issue = super::YearFieldIssue {
-                context: "timeSkeletons".to_string(),
-                raw_pattern: s.get_pattern().clone(),
-                mismatch,
-            };
-            source_issue!(locale, "{issue}");
-        }
-        let Some(hour_cycle) = CoarseHourCycle::determine(&pattern) else {
+        let Some(hour_cycle) = CoarseHourCycle::determine(
+            &s.get_pattern()
+                .parse_reference_pattern()
+                .expect("Failed to crate pattern from bytes"),
+        ) else {
             continue;
         };
 
@@ -541,7 +525,7 @@ pub(crate) fn gen_time_components(
     _: Length,
     attributes: &DataMarkerAttributes,
     _: &cldr_serde::ca::Dates,
-) -> (components::Bag, Option<super::YearFieldIssue>) {
+) -> components::Bag {
     // TODO: Should this use timeSkeletons?
     // "full": "ahmmsszzzz",
     // "long": "ahmmssz",
@@ -559,7 +543,7 @@ pub(crate) fn gen_time_components(
     if check_for_field(attributes, "h0") {
         filtered_components.hour_cycle = Some(HourCycle::H23);
     }
-    (filtered_components, None)
+    filtered_components
 }
 
 /// Convert from a semantic date field set to classical component options for calculating the pattern.
@@ -567,22 +551,18 @@ pub(crate) fn gen_date_components(
     length: Length,
     attributes: &DataMarkerAttributes,
     data: &cldr_serde::ca::Dates,
-) -> (components::Bag, Option<super::YearFieldIssue>) {
+) -> components::Bag {
     // Pull the field lengths from the date length patterns, and then use
     // those lengths for classical skeleton datetime pattern generation.
-    let raw_pattern = match length {
+    let date_pattern_ref = match length {
         Length::Long => &data.date_skeletons.long,
         Length::Medium => &data.date_skeletons.medium,
         Length::Short => &data.date_skeletons.short,
         _ => unreachable!(),
     }
-    .get_pattern();
-    let (date_pattern_ref, norm) = raw_pattern.parse_reference_pattern().unwrap();
-    let year_issue = norm.err().map(|mismatch| super::YearFieldIssue {
-        context: format!("dateSkeletons/{length:?}"),
-        raw_pattern: raw_pattern.clone(),
-        mismatch,
-    });
+    .get_pattern()
+    .parse_reference_pattern()
+    .unwrap();
     let date_bag = components::Bag::from(&date_pattern_ref);
     let mut filtered_components = components::Bag::empty();
     if check_for_field(attributes, "y") {
@@ -634,7 +614,7 @@ pub(crate) fn gen_date_components(
     if check_for_field(attributes, "j") {
         filtered_components.hour = Some(components::Numeric::Numeric);
     }
-    (filtered_components, year_issue)
+    filtered_components
 }
 
 impl DataProvider<DatetimePatternsTimeV1> for SourceDataProvider {

@@ -144,40 +144,23 @@ pub(crate) struct DayPeriodSymbols {
 pub(crate) struct CldrPatternString(String);
 
 impl CldrPatternString {
-    #[cfg(test)]
-    pub(crate) fn from_raw_str(s: &str) -> Self {
-        Self(s.to_string())
-    }
-
-    /// Parses this CLDR pattern string into a `reference::Pattern`, normalizing
-    /// mismatched `Y`/`y` year fields per CLDR-19873.
-    pub(crate) fn parse_reference_pattern(
-        &self,
-    ) -> Result<
-        (
-            reference::Pattern,
-            Result<(), crate::datetime::YearFieldMismatch>,
-        ),
-        PatternError,
-    > {
+    /// Parses this CLDR pattern string into a `reference::Pattern`.
+    pub(crate) fn parse_reference_pattern(&self) -> Result<reference::Pattern, PatternError> {
         let mut pattern: reference::Pattern = self.0.parse()?;
-        let norm = crate::datetime::normalize_year_field(&mut pattern);
-        Ok((pattern, norm))
+        if crate::datetime::normalize_year_field(&mut pattern) {
+            crate::source::source_issue!(
+                Default::default(),
+                "pattern `{}` uses week-based year `Y` instead of `y`; mapping to `y` (https://unicode-org.atlassian.net/browse/CLDR-19873)",
+                self.0
+            );
+        }
+        Ok(pattern)
     }
 
-    /// Parses this CLDR pattern string into a `runtime::Pattern`, normalizing
-    /// mismatched `Y`/`y` year fields per CLDR-19873.
-    pub(crate) fn parse_runtime_pattern(
-        &self,
-    ) -> Result<
-        (
-            runtime::Pattern<'static>,
-            Result<(), crate::datetime::YearFieldMismatch>,
-        ),
-        PatternError,
-    > {
+    /// Parses this CLDR pattern string into a `runtime::Pattern`.
+    pub(crate) fn parse_runtime_pattern(&self) -> Result<runtime::Pattern<'static>, PatternError> {
         self.parse_reference_pattern()
-            .map(|(p, norm)| (runtime::Pattern::from(&p), norm))
+            .map(|p| runtime::Pattern::from(&p))
     }
 
     /// Returns whether the raw unparsed pattern string (including quoted literals)
@@ -185,11 +168,6 @@ impl CldrPatternString {
     /// detection.
     pub(crate) fn contains_char(&self, ch: char) -> bool {
         self.0.contains(ch)
-    }
-
-    /// Writes the raw unparsed pattern string for diagnostic logging.
-    pub(crate) fn write_raw_for_log(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        f.write_str(&self.0)
     }
 }
 
@@ -204,11 +182,6 @@ impl CldrPatternString {
 pub(crate) struct CldrGenericPatternString(String);
 
 impl CldrGenericPatternString {
-    #[cfg(test)]
-    pub(crate) fn from_raw_str(s: &str) -> Self {
-        Self(s.to_string())
-    }
-
     /// Parses this CLDR glue pattern string into a `runtime::GenericPattern`.
     pub(crate) fn parse_generic_pattern(
         &self,

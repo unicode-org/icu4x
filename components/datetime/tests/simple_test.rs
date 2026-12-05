@@ -560,7 +560,7 @@ fn test_week_year_cldr_19873_regression() {
 
     let date = Date::try_new_gregorian(2025, 6, 8).unwrap();
 
-    // de: GyMMMMdE (`d MMMM Y G, E` -> `d MMMM y G, E`)
+    // de: GyMMMMEd (`d MMMM Y G, E` -> `d MMMM y G, E`)
     let fmt_de = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
         locale!("de").into(),
         fieldsets::YMDE::long().with_year_style(YearStyle::WithEra),
@@ -568,7 +568,7 @@ fn test_week_year_cldr_19873_regression() {
     .unwrap();
     assert_writeable_eq!(fmt_de.format(&date), "8 Juni 2025 n. Chr., Sonntag");
 
-    // de-CH: GyMdE (`E, MM.dd.Y G` -> `E, MM.dd.y G`)
+    // de-CH: GyMEd (`E, MM.dd.Y G` -> `E, MM.dd.y G`)
     let fmt_de_ch = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
         locale!("de-CH").into(),
         fieldsets::YMDE::short().with_year_style(YearStyle::WithEra),
@@ -608,7 +608,7 @@ fn test_week_year_cldr_19873_regression() {
     .unwrap();
     assert_writeable_eq!(fmt_ksh.format(&date), "2025-06");
 
-    // ki: yMMMd / yMMMMd (`dd-MM-YYYY` -> `dd-MM-yyyy`), yMMMMdE (`dd-MM-YYYY\u{2009}E` -> `dd-MM-yyyy\u{2009}E`)
+    // ki: yMMMd / yMMMMd (`dd-MM-YYYY` -> `dd-MM-yyyy`), yMMMMEd (`dd-MM-YYYY\u{2009}E` -> `dd-MM-yyyy\u{2009}E`)
     let fmt_ki_med = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
         locale!("ki").into(),
         fieldsets::YMD::medium(),

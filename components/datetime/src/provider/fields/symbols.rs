@@ -529,7 +529,7 @@ field_type! (
         ///
         /// This works for “week of year” based calendars in which the year transition occurs on a week boundary; may differ from calendar year [`Year::Calendar`] near a year transition. This numeric year designation is used in conjunction with `Week::WeekOfYear`, but can be used in non-Gregorian based calendar systems where week date processing is desired. The field length is interpreted in the same way as for [`Year::Calendar`].
         ///
-        /// Note: Formatting `Year::WeekOf` is not yet implemented (TODO(#5643)).
+        /// Note: Formatting `Year::WeekOf` is not yet implemented; see <https://github.com/unicode-org/icu4x/issues/5643>.
         'Y' => WeekOf = 4,
     };
     YearULE

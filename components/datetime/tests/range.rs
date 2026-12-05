@@ -763,7 +763,7 @@ fn test_step_5_single_date_fallback() {
 
 /// Regression test for <https://github.com/unicode-org/icu4x/issues/8816>
 /// and <https://unicode-org.atlassian.net/browse/CLDR-19873>:
-/// Konkani (`kok`) non-Gregorian interval patterns (`GyMd[G]` and `GyMdE[d]`)
+/// Konkani (`kok`) non-Gregorian interval patterns (`GyMd[G]` and `GyMEd[d]`)
 /// use week-based year `Y` in CLDR 49; datagen normalizes `Y` to `y`.
 #[test]
 fn test_week_year_cldr_19873_range_regression() {
@@ -780,7 +780,7 @@ fn test_week_year_cldr_19873_range_regression() {
     let era_range = fmt_ymd.format(&heisei_end, &reiwa_start);
     assert_writeable_eq!(era_range, "30-4-31 H\u{2009}–\u{2009}1-5-1 R");
 
-    // GyMdE[d]: `E, d-M-Y GGGGG – E-d-M-y` -> `E, d-M-y GGGGG – E-d-M-y`
+    // GyMEd[d]: `E, d-M-Y GGGGG – E-d-M-y` -> `E, d-M-y GGGGG – E-d-M-y`
     let day_start = Date::try_new_gregorian(2025, 6, 8).unwrap();
     let day_end = Date::try_new_gregorian(2025, 6, 9).unwrap();
     let fmt_ymde = DateRangeFormatter::try_new(

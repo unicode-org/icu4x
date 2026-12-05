@@ -31,10 +31,7 @@ impl cldr_serde::ca::AvailableFormats {
     pub fn parse_skeletons(
         &self,
         datetime_ascii_preference: DatetimeAsciiPreference,
-    ) -> (
-        BTreeMap<Skeleton, PluralElements<Pattern<'static>>>,
-        Vec<super::YearFieldIssue>,
-    ) {
+    ) -> BTreeMap<Skeleton, PluralElements<Pattern<'static>>> {
         let mut patterns: BTreeMap<
             String,
             BTreeMap<PluralCategory, &cldr_serde::ca::CldrPatternString>,
@@ -63,8 +60,7 @@ impl cldr_serde::ca::AvailableFormats {
         }
 
         // TODO(#308): Support numbering system variations. We currently throw them away.
-        let mut issues = Vec::new();
-        let skeletons = super::parse_cldr_skeletons(&patterns, |skeleton, patterns| {
+        super::parse_cldr_skeletons(&patterns, |_skeleton, patterns| {
             let patterns = PluralElements::new(patterns[&PluralCategory::Other])
                 .with_zero_value(patterns.get(&PluralCategory::Zero).copied())
                 .with_one_value(patterns.get(&PluralCategory::One).copied())
@@ -72,21 +68,11 @@ impl cldr_serde::ca::AvailableFormats {
                 .with_few_value(patterns.get(&PluralCategory::Few).copied())
                 .with_many_value(patterns.get(&PluralCategory::Many).copied())
                 .map(|s| {
-                    let (pattern, norm) = s
-                        .parse_runtime_pattern()
-                        .unwrap_or_else(|e| panic!("Failed to parse {s:?}: {e}"));
-                    if let Err(mismatch) = norm {
-                        issues.push(super::YearFieldIssue {
-                            context: format!("availableFormats/{skeleton}"),
-                            raw_pattern: s.clone(),
-                            mismatch,
-                        });
-                    }
-                    pattern
+                    s.parse_runtime_pattern()
+                        .unwrap_or_else(|e| panic!("Failed to parse {s:?}: {e}"))
                 });
             Some(patterns)
-        });
-        (skeletons, issues)
+        })
     }
 }
 
@@ -119,11 +105,9 @@ mod test {
         let data = provider
             .get_dates_resource(&locale, Some(DatagenCalendar::Gregorian))
             .unwrap();
-        let (skeletons, _) = data
-            .datetime_formats
+        data.datetime_formats
             .available_formats
-            .parse_skeletons(DatetimeAsciiPreference::Default);
-        skeletons
+            .parse_skeletons(DatetimeAsciiPreference::Default)
     }
 
     /// This is an initial smoke test to verify the skeleton machinery is working. For more in-depth
@@ -245,7 +229,7 @@ mod test {
         // TODO(#501) - Quarters
         "yQ", "yQQQ", "yQQQQ",
         // TODO(#5643) - Weeks
-        "MMMMW", "yw",
+        "MMMMW", "Y", "yw",
     ];
 
     #[test]
@@ -456,11 +440,11 @@ mod test {
             .get_dates_resource(&locale, Some(DatagenCalendar::Gregorian))
             .unwrap();
 
-        let (skeletons_no_alt, _) = data
+        let skeletons_no_alt = data
             .datetime_formats
             .available_formats
             .parse_skeletons(DatetimeAsciiPreference::Default);
-        let (skeletons_alt, _) = data
+        let skeletons_alt = data
             .datetime_formats
             .available_formats
             .parse_skeletons(DatetimeAsciiPreference::PreferAscii);
@@ -494,27 +478,18 @@ mod test {
 
     #[test]
     fn test_week_year_normalization() {
-        use cldr_serde::ca::CldrPatternString;
+        let raw: cldr_serde::ca::AvailableFormats = serde_json::from_str(
+            r#"{
+                "GyMMMMEd": "d MMMM Y G, E",
+                "GyMMMM": "MMMM 'de' Y G",
+                "yMMM": "LLL Y",
+                "yM": "MM/Y",
+                "yMMMd": "dd-MM-YYYY"
+            }"#,
+        )
+        .unwrap();
 
-        let raw = cldr_serde::ca::AvailableFormats(BTreeMap::from([
-            (
-                "GyMMMMEd".to_string(),
-                CldrPatternString::from_raw_str("d MMMM Y G, E"),
-            ),
-            (
-                "GyMMMM".to_string(),
-                CldrPatternString::from_raw_str("MMMM 'de' Y G"),
-            ),
-            ("yMMM".to_string(), CldrPatternString::from_raw_str("LLL Y")),
-            ("yM".to_string(), CldrPatternString::from_raw_str("MM/Y")),
-            (
-                "yMMMd".to_string(),
-                CldrPatternString::from_raw_str("dd-MM-YYYY"),
-            ),
-        ]));
-
-        let (parsed, issues) = raw.parse_skeletons(DatetimeAsciiPreference::Default);
-        assert_eq!(issues.len(), 5);
+        let parsed = raw.parse_skeletons(DatetimeAsciiPreference::Default);
 
         for (skel, expected) in [
             ("GyMMMMEd", "d MMMM y G, E"),

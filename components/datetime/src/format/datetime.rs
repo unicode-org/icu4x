@@ -179,7 +179,7 @@ where
                 _ => {
                     let mut year = Decimal::from(year.era_year_or_related_iso());
                     if matches!(l, FieldLength::Two) {
-                        // 'yy' and 'YY' truncate
+                        // 'yy' truncates
                         year.set_max_position(2);
                     }
                     try_write_number(PART, w, decimal_formatter, year, l)?

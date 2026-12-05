@@ -708,6 +708,62 @@ mod tests {
                 (0, 4, parts::YEAR),
             ]
         );
+
+        let pattern_two: DateTimePattern = "YY".parse().unwrap();
+        let expected_field_two = ErrorField(Field {
+            symbol: FieldSymbol::Year(Year::WeekOf),
+            length: FieldLength::Two,
+        });
+        assert_eq!(
+            names
+                .load_for_pattern(&EmptyDataProvider::new(), &pattern_two)
+                .err(),
+            Some(PatternLoadError::UnsupportedLength(expected_field_two)),
+        );
+        assert_try_writeable_parts_eq!(
+            names.with_pattern_unchecked(&pattern_two).format(&date),
+            "25",
+            Err(FormattedDateTimePatternError::UnsupportedField(
+                expected_field_two
+            )),
+            [
+                (0, 2, icu_decimal::parts::INTEGER),
+                (0, 2, Part::ERROR),
+                (0, 2, parts::YEAR),
+            ]
+        );
+
+        let field_override = Field {
+            symbol: FieldSymbol::Year(Year::WeekOf),
+            length: FieldLength::NumericOverride(
+                crate::provider::fields::FieldNumericOverrides::Hebr,
+            ),
+        };
+        let pattern_override =
+            DateTimePattern::from(crate::provider::pattern::runtime::Pattern::from(vec![
+                crate::provider::pattern::PatternItem::Field(field_override),
+            ]));
+        let expected_field_override = ErrorField(field_override);
+        assert_eq!(
+            names
+                .load_for_pattern(&EmptyDataProvider::new(), &pattern_override)
+                .err(),
+            Some(PatternLoadError::UnsupportedLength(expected_field_override)),
+        );
+        assert_try_writeable_parts_eq!(
+            names
+                .with_pattern_unchecked(&pattern_override)
+                .format(&date),
+            "2025",
+            Err(FormattedDateTimePatternError::UnsupportedField(
+                expected_field_override
+            )),
+            [
+                (0, 4, icu_decimal::parts::INTEGER),
+                (0, 4, Part::ERROR),
+                (0, 4, parts::YEAR),
+            ]
+        );
     }
 
     #[test]
