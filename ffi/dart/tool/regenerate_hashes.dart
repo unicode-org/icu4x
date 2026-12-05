@@ -22,6 +22,7 @@ Future<void> main(List<String> args) async {
     // 'aarch64-unknown-fuchsia',
     // 'x86_64-unknown-fuchsia',
     'aarch64-apple-ios',
+    'aarch64-apple-ios-sim',
     'x86_64-apple-ios',
     'armv7-unknown-linux-gnueabihf',
     'aarch64-unknown-linux-gnu',
