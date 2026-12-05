@@ -1211,6 +1211,8 @@ fn test_write_to_parts() {
 
     assert_eq!(parts::LITERAL.category, "datetimeRelative");
     assert_eq!(parts::LITERAL.value, "literal");
+    assert_eq!(parts::NUMBER.category, "datetimeRelative");
+    assert_eq!(parts::NUMBER.value, "number");
 
     let mut options = RelativeTimeFormatterOptions::default();
     options.numeric = Some(Numeric::Auto);
@@ -1226,12 +1228,17 @@ fn test_write_to_parts() {
         [(0, 9, parts::LITERAL)]
     );
 
-    // Numeric interpolated pattern ("in 5 days")
+    // Numeric interpolated pattern with prefix and suffix ("in 5 days")
     let five = 5.into();
     assert_writeable_parts_eq!(
         formatter_en.format(&five),
         "in 5 days",
-        [(3, 4, icu_decimal::parts::INTEGER)]
+        [
+            (0, 3, parts::LITERAL),
+            (3, 4, icu_decimal::parts::INTEGER),
+            (3, 4, parts::NUMBER),
+            (4, 9, parts::LITERAL),
+        ]
     );
 
     // Numeric interpolated pattern with group and fraction ("1,234.5 days ago")
@@ -1240,10 +1247,47 @@ fn test_write_to_parts() {
         formatter_en.format(&dec),
         "1,234.5 days ago",
         [
+            (0, 7, parts::NUMBER),
             (0, 5, icu_decimal::parts::INTEGER),
             (1, 2, icu_decimal::parts::GROUP),
             (5, 6, icu_decimal::parts::DECIMAL),
             (6, 7, icu_decimal::parts::FRACTION),
+            (7, 16, parts::LITERAL),
+        ]
+    );
+
+    // Numeric::Always for 0 ("in 0 days")
+    let formatter_en_always = RelativeTimeFormatter::try_new_long_day(
+        locale!("en").into(),
+        RelativeTimeFormatterOptions::default(),
+    )
+    .unwrap();
+    let zero = 0.into();
+    assert_writeable_parts_eq!(
+        formatter_en_always.format(&zero),
+        "in 0 days",
+        [
+            (0, 3, parts::LITERAL),
+            (3, 4, icu_decimal::parts::INTEGER),
+            (3, 4, parts::NUMBER),
+            (4, 9, parts::LITERAL),
+        ]
+    );
+
+    // GroupingStrategy::Min2 omits group separator for 4 digits ("in 1500 days")
+    let mut options_min2 = RelativeTimeFormatterOptions::default();
+    options_min2.grouping_strategy = Some(GroupingStrategy::Min2);
+    let formatter_en_min2 =
+        RelativeTimeFormatter::try_new_long_day(locale!("en").into(), options_min2).unwrap();
+    let d1500 = 1500.into();
+    assert_writeable_parts_eq!(
+        formatter_en_min2.format(&d1500),
+        "in 1500 days",
+        [
+            (0, 3, parts::LITERAL),
+            (3, 7, icu_decimal::parts::INTEGER),
+            (3, 7, parts::NUMBER),
+            (7, 12, parts::LITERAL),
         ]
     );
 
@@ -1253,7 +1297,31 @@ fn test_write_to_parts() {
         RelativeTimeFormatterOptions::default(),
     )
     .unwrap();
-    assert_writeable_parts_eq!(formatter_ar.format(&minus_one), "قبل سنة واحدة", []);
+    let ar_expected = "قبل سنة واحدة";
+    assert_writeable_parts_eq!(
+        formatter_ar.format(&minus_one),
+        ar_expected,
+        [(0, ar_expected.len(), parts::LITERAL)]
+    );
+
+    // Non-Latin digits and UTF-8 literal suffix (Bengali: "৫৫ দিনের মধ্যে")
+    let formatter_bn = RelativeTimeFormatter::try_new_long_day(
+        locale!("bn").into(),
+        RelativeTimeFormatterOptions::default(),
+    )
+    .unwrap();
+    let fifty_five = 55.into();
+    let bn_expected = "৫৫ দিনের মধ্যে";
+    let bn_num_len = "৫৫".len();
+    assert_writeable_parts_eq!(
+        formatter_bn.format(&fifty_five),
+        bn_expected,
+        [
+            (0, bn_num_len, icu_decimal::parts::INTEGER),
+            (0, bn_num_len, parts::NUMBER),
+            (bn_num_len, bn_expected.len(), parts::LITERAL),
+        ]
+    );
 }
 
 #[test]
