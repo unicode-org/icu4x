@@ -146,7 +146,15 @@ pub(crate) struct CldrPatternString(String);
 impl CldrPatternString {
     /// Parses this CLDR pattern string into a `reference::Pattern`.
     pub(crate) fn parse_reference_pattern(&self) -> Result<reference::Pattern, PatternError> {
-        self.0.parse()
+        let mut pattern: reference::Pattern = self.0.parse()?;
+        if crate::datetime::normalize_year_field(&mut pattern) {
+            crate::source::source_issue!(
+                Default::default(),
+                "pattern `{}` uses week-based year `Y` instead of `y`; mapping to `y` (https://unicode-org.atlassian.net/browse/CLDR-19873)",
+                self.0
+            );
+        }
+        Ok(pattern)
     }
 
     /// Parses this CLDR pattern string into a `runtime::Pattern`.

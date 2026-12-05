@@ -36,7 +36,7 @@ pub(crate) enum ComponentsType {
 }
 
 impl<'a> PackedPatternItem for PatternsByGreatestDifference<'a> {
-    type MatchFieldsContext = BTreeMap<Skeleton, PatternsByGreatestDifference<'a>>;
+    type MatchFieldsContext = &'a BTreeMap<Skeleton, PatternsByGreatestDifference<'static>>;
     type FinalItem = PatternsByGreatestDifference<'a>;
     type BuilderItem<'b>
         = PatternsByGreatestDifference<'b>
@@ -105,20 +105,36 @@ impl<'a> PackedPatternItem for PatternsByGreatestDifference<'a> {
         for pattern in self.patterns.iter() {
             let runtime_pattern = Pattern::zero_from(pattern);
             let dt_pattern = DateTimePattern::from(runtime_pattern);
-            if let Err(e) = names.load_for_pattern(&DebugProvider, &dt_pattern)
-                && let PatternLoadError::ConflictingField {
+            match names.load_for_pattern(&DebugProvider, &dt_pattern) {
+                Ok(_) => {}
+                Err(PatternLoadError::ConflictingField {
                     field: requested_field,
                     previous_field,
-                } = e
-            {
-                let requested_field = Field::from(requested_field);
-                let previous_field = Field::from(previous_field);
-                let attributes = attributes.as_str();
-                let calendar = calendar.map(|c| c.cldr_name()).unwrap_or("generic");
-                source_issue!(
-                    *locale,
-                    "{calendar}/{attributes}: conflicting field in range pattern: {previous_field} <=> {requested_field}"
-                );
+                }) => {
+                    let requested_field = Field::from(requested_field);
+                    let previous_field = Field::from(previous_field);
+                    let attributes = attributes.as_str();
+                    let calendar = calendar.map(|c| c.cldr_name()).unwrap_or("generic");
+                    source_issue!(
+                        *locale,
+                        "{calendar}/{attributes}: conflicting field in range pattern: {previous_field} <=> {requested_field}"
+                    );
+                }
+                Err(PatternLoadError::UnsupportedLength(error_field))
+                    if matches!(
+                        Field::from(error_field).symbol,
+                        fields::FieldSymbol::Year(fields::Year::WeekOf)
+                    ) =>
+                {
+                    let runtime_pattern = Pattern::zero_from(pattern);
+                    panic!(
+                        "Unnormalized Year::WeekOf in range pattern `{runtime_pattern}` for {locale}"
+                    );
+                }
+                Err(_) => {
+                    // Other pre-existing CLDR range pattern issues (e.g. `kek` using `e`
+                    // with length 1) are not currently fixed here.
+                }
             }
         }
     }
@@ -364,22 +380,29 @@ impl SourceDataProvider {
         attributes: &DataMarkerAttributes,
         components_type: ComponentsType,
     ) -> Result<PackedRangePatterns<'static>, DataError> {
-        let data = self.get_dates_resource(locale, calendar)?;
-        let (date_range_patterns, time_range_patterns) =
-            parse_interval_patterns(data.datetime_formats.interval_formats.as_ref());
+        let cal_name = calendar
+            .map(DatagenCalendar::cldr_name)
+            .unwrap_or("generic");
+        let (date_range_patterns, time_range_patterns) = self.cldr()?.serde_cache.get_or_compute(
+            &format!("datetime/interval_patterns/{cal_name}/{locale}"),
+            || {
+                let data = self.get_dates_resource(locale, calendar)?;
+                Ok(parse_interval_patterns(
+                    data.datetime_formats.interval_formats.as_ref(),
+                ))
+            },
+        )?;
         let skeletons = if components_type == ComponentsType::Time {
             time_range_patterns
         } else {
             date_range_patterns
         };
 
-        let skeletons_coerced: BTreeMap<Skeleton, PatternsByGreatestDifference<'data>> = skeletons;
-
         let packed_data = self.make_packed_skeleton_data::<PatternsByGreatestDifference<'data>>(
             locale,
             calendar,
             attributes,
-            |_data| skeletons_coerced,
+            |_data| skeletons,
             |length, attributes, data| match components_type {
                 ComponentsType::Time => gen_time_components(length, attributes, data),
                 ComponentsType::Date => gen_date_components(length, attributes, data),

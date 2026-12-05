@@ -158,6 +158,10 @@ impl TryFrom<&str> for Skeleton {
                     }
                     _ => FieldSymbol::try_from(ch)?,
                 }
+            } else if ch == 'Y' {
+                // TODO(#5643) - Week-based year is parsed as `Year::WeekOf` in patterns,
+                // but is not yet supported in skeletons.
+                return Err(SkeletonError::SymbolUnimplemented(ch));
             } else {
                 FieldSymbol::try_from(ch)?
             };
