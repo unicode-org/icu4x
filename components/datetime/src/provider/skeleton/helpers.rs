@@ -12,7 +12,7 @@ use crate::{
     options::SubsecondDigits,
     provider::{
         fields::{self, Field, FieldLength, FieldSymbol, components},
-        pattern::{PatternItem, TimeGranularity, naively_apply_hour_cycle, runtime},
+        pattern::{PatternItem, naively_apply_hour_cycle, runtime},
         skeleton::{FullLongMediumShort, GenericLengthPatterns, reference},
     },
 };
@@ -142,9 +142,9 @@ fn naively_apply_time_zone_name(
     pattern: &mut runtime::Pattern,
     time_zone_name: Option<components::TimeZoneName>,
 ) {
-    // If there is a preference overriding the hour cycle, apply it now.
+    // If there is a preference overriding the time zone name, apply it now.
     if let Some(time_zone_name) = time_zone_name {
-        runtime::helpers::maybe_replace_first(pattern, |item| {
+        runtime::helpers::maybe_replace(pattern, |item| {
             if let PatternItem::Field(Field {
                 symbol: FieldSymbol::TimeZone(_),
                 length: _,
@@ -398,8 +398,7 @@ fn adjust_pattern_field_lengths(fields: &[Field], pattern: &mut runtime::Pattern
 /// (see <https://unicode.org/reports/tr35/tr35-dates.html#Matching_Skeletons>)
 fn apply_subseconds(pattern: &mut runtime::Pattern, subseconds: Option<SubsecondDigits>) {
     if let Some(subseconds) = subseconds {
-        let mut items = pattern.items.to_vec();
-        for item in items.iter_mut() {
+        runtime::helpers::maybe_replace(pattern, |item| {
             if let PatternItem::Field(
                 field @ Field {
                     symbol:
@@ -408,13 +407,14 @@ fn apply_subseconds(pattern: &mut runtime::Pattern, subseconds: Option<Subsecond
                 },
             ) = item
             {
-                field.symbol = FieldSymbol::from_subsecond_digits(subseconds);
-            };
-        }
-        *pattern = runtime::Pattern::from(items);
-        pattern
-            .metadata
-            .set_time_granularity(TimeGranularity::Nanoseconds);
+                Some(PatternItem::Field(Field {
+                    symbol: FieldSymbol::from_subsecond_digits(subseconds),
+                    ..*field
+                }))
+            } else {
+                None
+            }
+        });
     }
 }
 
