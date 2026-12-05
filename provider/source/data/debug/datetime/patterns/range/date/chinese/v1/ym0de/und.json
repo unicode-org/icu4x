@@ -1,14 +1,22 @@
 {
+  "has_explicit_medium": true,
   "has_explicit_short": true,
   "variant_pattern_indices": [
     0,
     0,
     0,
-    0,
-    0,
-    0
+    4,
+    4,
+    4
   ],
   "elements": [
+    {
+      "header": 24,
+      "patterns": [
+        "U MMMM d, EEEE – MMMM d, EEEE",
+        "U MMMM d, EEEE"
+      ]
+    },
     {
       "header": 24,
       "patterns": [
@@ -21,6 +29,10 @@
       "patterns": [
         "y-MM-dd, E"
       ]
+    },
+    {
+      "header": 0,
+      "patterns": []
     }
   ]
 }

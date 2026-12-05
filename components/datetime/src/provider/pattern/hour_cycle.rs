@@ -136,7 +136,7 @@ impl CoarseHourCycle {
 pub(crate) fn naively_apply_hour_cycle(pattern: &mut Pattern, hour_cycle: Option<HourCycle>) {
     // If there is a preference overriding the hour cycle, apply it now.
     if let Some(hour_cycle) = hour_cycle {
-        runtime::helpers::maybe_replace_first(pattern, |item| {
+        runtime::helpers::maybe_replace(pattern, |item| {
             if let PatternItem::Field(fields::Field {
                 symbol: fields::FieldSymbol::Hour(current_hour),
                 length,

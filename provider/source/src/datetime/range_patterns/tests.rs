@@ -124,3 +124,132 @@ fn test_ej_overlap_coverage_all_locales() {
     let provider = SourceDataProvider::new();
     check_all_calendars!(&provider);
 }
+
+#[test]
+fn test_range_skeleton_width_and_hour_cycle_adjustments() {
+    use icu::locale::data_locale;
+
+    let provider = SourceDataProvider::new_testing();
+
+    // `en` `ym0d`: Long widens MMM->MMMM, Short adjusts y->yy (Variant0 keeps y),
+    // Variant1 widens G->GGG.
+    let en_ym0d: DataPayload<DatetimePatternsRangeDateGregorianV1> = provider
+        .load(DataRequest {
+            id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
+                DataMarkerAttributes::from_str_or_panic("ym0d"),
+                &data_locale!("en"),
+            ),
+            metadata: Default::default(),
+        })
+        .unwrap()
+        .payload;
+    let en_ym0d_json = serde_json::to_string_pretty(en_ym0d.get()).unwrap();
+    assert!(en_ym0d_json.contains("\"MMMM d\u{2009}–\u{2009}d, y\""));
+    assert!(en_ym0d_json.contains("\"M/d/yy\""));
+    assert!(en_ym0d_json.contains("\"M/d/y\""));
+    assert!(en_ym0d_json.contains("\"MMMM d\u{2009}–\u{2009}d, y GGG\""));
+
+    // `en` `ym0de`: Long widens both E->EEEE and MMM->MMMM.
+    let en_ym0de: DataPayload<DatetimePatternsRangeDateGregorianV1> = provider
+        .load(DataRequest {
+            id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
+                DataMarkerAttributes::from_str_or_panic("ym0de"),
+                &data_locale!("en"),
+            ),
+            metadata: Default::default(),
+        })
+        .unwrap()
+        .payload;
+    let en_ym0de_json = serde_json::to_string_pretty(en_ym0de.get()).unwrap();
+    assert!(en_ym0de_json.contains("\"EEEE, MMMM d\u{2009}–\u{2009}EEEE, MMMM d, y\""));
+
+    // `en` `m0`: Long widens MMM->MMMM.
+    let en_m0: DataPayload<DatetimePatternsRangeDateGregorianV1> = provider
+        .load(DataRequest {
+            id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
+                DataMarkerAttributes::from_str_or_panic("m0"),
+                &data_locale!("en"),
+            ),
+            metadata: Default::default(),
+        })
+        .unwrap()
+        .payload;
+    let en_m0_json = serde_json::to_string_pretty(en_m0.get()).unwrap();
+    assert!(en_m0_json.contains("\"MMMM\""));
+
+    // `en` Japanese `ym0d`: Short adjusts era G->GGGGG.
+    let en_jp_ym0d: DataPayload<DatetimePatternsRangeDateJapaneseV1> = provider
+        .load(DataRequest {
+            id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
+                DataMarkerAttributes::from_str_or_panic("ym0d"),
+                &data_locale!("en"),
+            ),
+            metadata: Default::default(),
+        })
+        .unwrap()
+        .payload;
+    let en_jp_ym0d_json = serde_json::to_string_pretty(en_jp_ym0d.get()).unwrap();
+    assert!(en_jp_ym0d_json.contains("\"M/d/y\u{2009}–\u{2009}M/d/y GGGGG\""));
+
+    // `ja` time `h`: HourCycle::H12 replaces both `K` occurrences with `h`.
+    let ja_h: DataPayload<DatetimePatternsRangeTimeV1> = provider
+        .load(DataRequest {
+            id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
+                DataMarkerAttributes::from_str_or_panic("h"),
+                &data_locale!("ja"),
+            ),
+            metadata: Default::default(),
+        })
+        .unwrap()
+        .payload;
+    let ja_h_json = serde_json::to_string_pretty(ja_h.get()).unwrap();
+    assert!(ja_h_json.contains("\"ah時～h時\""));
+    assert!(ja_h_json.contains("\"ah時mm分～h時mm分\""));
+    assert!(!ja_h_json.contains('K'));
+}
+
+#[test]
+fn test_range_skeleton_rejects_missing_or_extra_fields() {
+    use icu::locale::data_locale;
+
+    let provider = SourceDataProvider::new_testing();
+
+    // `de` and `ej` have no matching interval skeleton without extra/missing fields;
+    // both should resolve to empty PGD (fallback to glue).
+    for attr in ["de", "ej"] {
+        let payload: DataPayload<DatetimePatternsRangeDateGregorianV1> = provider
+            .load(DataRequest {
+                id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
+                    DataMarkerAttributes::from_str_or_panic(attr),
+                    &data_locale!("en"),
+                ),
+                metadata: Default::default(),
+            })
+            .unwrap()
+            .payload;
+        let json = serde_json::to_string_pretty(payload.get()).unwrap();
+        assert!(
+            json.contains("\"header\": 0") && json.contains("\"patterns\": []"),
+            "Expected empty PGD for {attr}, got:\n{json}"
+        );
+        assert!(
+            !json.contains("M/d"),
+            "Unexpected MEd fallback for {attr}:\n{json}"
+        );
+    }
+
+    // Time `Variant1` (`hms`) has no matching CLDR interval skeleton and must resolve
+    // to an empty PGD rather than matching `hm` and dropping seconds.
+    let en_h: DataPayload<DatetimePatternsRangeTimeV1> = provider
+        .load(DataRequest {
+            id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
+                DataMarkerAttributes::from_str_or_panic("h"),
+                &data_locale!("en"),
+            ),
+            metadata: Default::default(),
+        })
+        .unwrap()
+        .payload;
+    let en_h_json = serde_json::to_string_pretty(en_h.get()).unwrap();
+    assert!(en_h_json.contains("\"header\": 0") && en_h_json.contains("\"patterns\": []"));
+}

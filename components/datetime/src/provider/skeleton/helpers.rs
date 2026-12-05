@@ -13,6 +13,7 @@ use crate::{
     provider::{
         fields::{self, Field, FieldLength, FieldSymbol, components},
         pattern::{PatternItem, TimeGranularity, naively_apply_hour_cycle, runtime},
+        range_patterns::PatternsByGreatestDifference,
         skeleton::{FullLongMediumShort, GenericLengthPatterns, reference},
     },
 };
@@ -142,9 +143,9 @@ fn naively_apply_time_zone_name(
     pattern: &mut runtime::Pattern,
     time_zone_name: Option<components::TimeZoneName>,
 ) {
-    // If there is a preference overriding the hour cycle, apply it now.
+    // If there is a preference overriding the time zone name, apply it now.
     if let Some(time_zone_name) = time_zone_name {
-        runtime::helpers::maybe_replace_first(pattern, |item| {
+        runtime::helpers::maybe_replace(pattern, |item| {
             if let PatternItem::Field(Field {
                 symbol: FieldSymbol::TimeZone(_),
                 length: _,
@@ -156,6 +157,12 @@ fn naively_apply_time_zone_name(
             }
         });
     }
+}
+
+fn apply_components_to_pattern(pattern: &mut runtime::Pattern, components: &components::Bag) {
+    naively_apply_hour_cycle(pattern, components.hour_cycle);
+    naively_apply_time_zone_name(pattern, components.time_zone_name);
+    apply_subseconds(pattern, components.subsecond);
 }
 
 // Note: This could return a Cow<'a, Pattern>, but it affects every other part of the API to
@@ -192,9 +199,7 @@ pub fn create_best_pattern_for_fields<'data>(
     // Try to match a skeleton to all of the fields.
     if let BestSkeleton::AllFieldsMatch(mut pattern, d) = first_pattern_match {
         pattern.for_each_mut(|pattern| {
-            naively_apply_hour_cycle(pattern, components.hour_cycle);
-            naively_apply_time_zone_name(pattern, components.time_zone_name);
-            apply_subseconds(pattern, components.subsecond);
+            apply_components_to_pattern(pattern, components);
         });
         return BestSkeleton::AllFieldsMatch(pattern, d);
     }
@@ -209,9 +214,7 @@ pub fn create_best_pattern_for_fields<'data>(
             BestSkeleton::MissingOrExtraFields(mut pattern, d) => {
                 if date.is_empty() {
                     pattern.for_each_mut(|pattern| {
-                        naively_apply_hour_cycle(pattern, components.hour_cycle);
-                        naively_apply_time_zone_name(pattern, components.time_zone_name);
-                        apply_subseconds(pattern, components.subsecond);
+                        apply_components_to_pattern(pattern, components);
                     });
                 }
                 BestSkeleton::MissingOrExtraFields(pattern, d)
@@ -238,9 +241,7 @@ pub fn create_best_pattern_for_fields<'data>(
     let time_pattern: Option<runtime::Pattern<'data>> = time_patterns.map(|pattern| {
         #[allow(clippy::unwrap_used)] // only date patterns can contain plural variants
         let mut pattern = pattern.try_into_other().unwrap();
-        naively_apply_hour_cycle(&mut pattern, components.hour_cycle);
-        naively_apply_time_zone_name(&mut pattern, components.time_zone_name);
-        apply_subseconds(&mut pattern, components.subsecond);
+        apply_components_to_pattern(&mut pattern, components);
         pattern
     });
 
@@ -633,4 +634,50 @@ pub fn get_best_available_format_pattern<'data>(
     }
 
     BestSkeleton::AllFieldsMatch(closest_format_pattern, SkeletonQuality(closest_distance))
+}
+
+/// Given a set of fields (which represents a skeleton), try to create a best localized range
+/// pattern for those fields.
+///
+/// This is the range-pattern counterpart to [`create_best_pattern_for_fields`], sharing the
+/// skeleton matching, field-length adjustment, and component override logic. Unlike single
+/// patterns, range patterns have a high-quality runtime fallback (the range glue pattern), so
+/// matches with missing or extra fields, substantial symbol differences, or text-vs-numeric
+/// mismatches return [`BestSkeleton::NoMatch`].
+///
+/// <div class="stab unstable">
+/// 🚧 This code is considered unstable; it may change at any time, in breaking or non-breaking ways,
+/// including in SemVer minor releases. While the serde representation of data structs is guaranteed
+/// to be stable, their Rust representation might not be. Use with caution.
+/// </div>
+pub fn create_best_range_pattern_for_fields<'data>(
+    skeletons: &BTreeMap<reference::Skeleton, PatternsByGreatestDifference<'data>>,
+    fields: &[Field],
+    components: &components::Bag,
+) -> BestSkeleton<PatternsByGreatestDifference<'data>> {
+    let Some(matched) = find_best_skeleton(skeletons, fields) else {
+        return BestSkeleton::NoMatch;
+    };
+
+    if matched.missing_fields == fields.len() || matched.distance >= TEXT_VS_NUMERIC_DISTANCE {
+        return BestSkeleton::NoMatch;
+    }
+
+    let needs_length_adjust = matched.distance > NO_DISTANCE;
+    let needs_component_adjust = components.hour_cycle.is_some()
+        || components.time_zone_name.is_some()
+        || components.subsecond.is_some();
+
+    let patterns = if !needs_length_adjust && !needs_component_adjust {
+        matched.value.clone()
+    } else {
+        matched.value.map_patterns(|pattern| {
+            if needs_length_adjust {
+                adjust_pattern_field_lengths(fields, pattern);
+            }
+            apply_components_to_pattern(pattern, components);
+        })
+    };
+
+    BestSkeleton::AllFieldsMatch(patterns, SkeletonQuality(matched.distance))
 }

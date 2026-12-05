@@ -18,7 +18,7 @@ use icu::datetime::provider::pattern::runtime::Pattern;
 use icu::datetime::provider::range_patterns::*;
 use icu::datetime::provider::semantic_skeletons::GluePattern;
 use icu::datetime::provider::skeleton::{
-    find_best_skeleton, is_bad_match_for_single_field, reference::Skeleton,
+    BestSkeleton, create_best_range_pattern_for_fields, reference::Skeleton,
 };
 use icu_locale_core::preferences::extensions::unicode::keywords::HourCycle;
 use icu_pattern::{DoublePlaceholderPattern, PatternItem as ParserPatternItem};
@@ -51,18 +51,17 @@ impl<'a> PackedPatternItem for PatternsByGreatestDifference<'a> {
 
     fn match_fields(
         context: &Self::MatchFieldsContext,
-        _components_bag: &components::Bag,
+        components_bag: &components::Bag,
         _hour_cycle: HourCycle,
         fields: &[Field],
     ) -> Self {
-        let matched = match_range_skeleton(context, fields);
-        // Fall back to placeholder PGD that triggers fallback to glue pattern in runtime
-        matched
-            .map(|(_, pgd)| pgd.clone())
-            .unwrap_or(PatternsByGreatestDifference {
-                header: GreatestDifferenceHeader::new(0),
-                patterns: zerovec::VarZeroVec::new(),
-            })
+        match create_best_range_pattern_for_fields(context, fields, components_bag) {
+            BestSkeleton::AllFieldsMatch(pgd, _) => pgd,
+            BestSkeleton::MissingOrExtraFields(_, _) | BestSkeleton::NoMatch => {
+                // Fall back to empty PGD that triggers fallback to glue pattern in runtime
+                PatternsByGreatestDifference::default()
+            }
+        }
     }
 
     fn finalize_item(self) -> Self::FinalItem {
@@ -331,25 +330,6 @@ fn parse_interval_patterns(
     }
 
     (date_map, time_map)
-}
-
-/// Finds the best matching range skeleton for a given list of fields.
-fn match_range_skeleton<'a, 'data>(
-    skeletons: &'a BTreeMap<Skeleton, PatternsByGreatestDifference<'data>>,
-    fields: &[Field],
-) -> Option<(&'a Skeleton, &'a PatternsByGreatestDifference<'data>)> {
-    let matched = find_best_skeleton(skeletons, fields)?;
-
-    // A single field was requested and the best pattern either includes extra fields
-    // or can't be adjusted to match (e.g. text vs numeric). We reject the match
-    // so that we fall back to the glue pattern.
-    if is_bad_match_for_single_field(fields, matched.distance) {
-        // TODO(#8070): Implement the rest of the skeleton matching resolution algorithm
-        // for range patterns.
-        return None;
-    }
-
-    Some((matched.skeleton, matched.value))
 }
 
 impl SourceDataProvider {

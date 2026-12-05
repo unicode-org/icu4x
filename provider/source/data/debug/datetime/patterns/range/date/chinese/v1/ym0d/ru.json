@@ -4,17 +4,17 @@
     0,
     0,
     0,
-    0,
-    0,
-    0
+    3,
+    3,
+    3
   ],
   "elements": [
     {
       "header": 26,
       "patterns": [
-        "U MMM d–d",
-        "U MMM d – MMM d",
-        "U MMM d"
+        "U MMMM d–d",
+        "U MMMM d – MMMM d",
+        "U MMMM d"
       ]
     },
     {
@@ -22,6 +22,10 @@
       "patterns": [
         "y-MM-dd"
       ]
+    },
+    {
+      "header": 0,
+      "patterns": []
     }
   ]
 }
