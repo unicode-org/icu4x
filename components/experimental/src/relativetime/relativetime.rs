@@ -51,10 +51,9 @@ pub mod preferences {
 /// # Example
 ///
 /// ```
+/// use icu::experimental::relativetime::RelativeTimeFormatter;
 /// use icu::experimental::relativetime::input::Decimal;
-/// use icu::experimental::relativetime::{
-///     RelativeTimeFormatter, RelativeTimeFormatterOptions,
-/// };
+/// use icu::experimental::relativetime::options::RelativeTimeFormatterOptions;
 /// use icu::locale::locale;
 /// use writeable::assert_writeable_eq;
 ///
@@ -76,17 +75,19 @@ pub mod preferences {
 /// # Example
 ///
 /// ```
+/// use icu::experimental::relativetime::RelativeTimeFormatter;
 /// use icu::experimental::relativetime::input::Decimal;
-/// use icu::experimental::relativetime::options::Numeric;
-/// use icu::experimental::relativetime::{
-///     RelativeTimeFormatter, RelativeTimeFormatterOptions,
+/// use icu::experimental::relativetime::options::{
+///     Numeric, RelativeTimeFormatterOptions,
 /// };
 /// use icu::locale::locale;
 /// use writeable::assert_writeable_eq;
 ///
+/// let mut options = RelativeTimeFormatterOptions::default();
+/// options.numeric = Some(Numeric::Auto);
 /// let relative_time_formatter = RelativeTimeFormatter::try_new_short_day(
 ///     locale!("es").into(),
-///     RelativeTimeFormatterOptions::default().with_numeric(Numeric::Auto),
+///     options,
 /// )
 /// .expect("locale should be present");
 ///
@@ -108,10 +109,9 @@ pub mod preferences {
 ///
 /// # Example
 /// ```
+/// use icu::experimental::relativetime::RelativeTimeFormatter;
 /// use icu::experimental::relativetime::input::Decimal;
-/// use icu::experimental::relativetime::{
-///     RelativeTimeFormatter, RelativeTimeFormatterOptions,
-/// };
+/// use icu::experimental::relativetime::options::RelativeTimeFormatterOptions;
 /// use icu::locale::locale;
 /// use writeable::assert_writeable_eq;
 ///

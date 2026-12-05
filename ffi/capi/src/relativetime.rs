@@ -37,19 +37,12 @@ pub mod ffi {
     }
 
     /// A bag of options for defining how to format time using [`RelativeTimeFormatter`].
-    #[diplomat::rust_link(icu::experimental::relativetime::RelativeTimeFormatterOptions, Struct)]
     #[diplomat::rust_link(
-        icu::experimental::relativetime::RelativeTimeFormatterOptions::default,
-        FnInStruct,
-        hidden
+        icu::experimental::relativetime::options::RelativeTimeFormatterOptions,
+        Struct
     )]
     #[diplomat::rust_link(
-        icu::experimental::relativetime::RelativeTimeFormatterOptions::with_numeric,
-        FnInStruct,
-        hidden
-    )]
-    #[diplomat::rust_link(
-        icu::experimental::relativetime::RelativeTimeFormatterOptions::with_grouping_strategy,
+        icu::experimental::relativetime::options::RelativeTimeFormatterOptions::default,
         FnInStruct,
         hidden
     )]
@@ -1336,6 +1329,7 @@ pub mod ffi {
         )]
         #[diplomat::rust_link(icu::experimental::relativetime::parts, Mod, hidden)]
         #[diplomat::rust_link(icu::experimental::relativetime::parts::LITERAL, Constant, hidden)]
+        #[diplomat::rust_link(icu::experimental::relativetime::parts::NUMBER, Constant, hidden)]
         #[diplomat::attr(demo_gen, disable)]
         pub fn format(&self, value: &Decimal, write: &mut DiplomatWrite) {
             let _infallible = self.0.format(&value.0).write_to(write);
@@ -1344,7 +1338,7 @@ pub mod ffi {
 }
 
 impl From<ffi::RelativeTimeFormatterOptionsV1>
-    for icu_experimental::relativetime::RelativeTimeFormatterOptions
+    for icu_experimental::relativetime::options::RelativeTimeFormatterOptions
 {
     fn from(other: ffi::RelativeTimeFormatterOptionsV1) -> Self {
         let mut options = Self::default();
