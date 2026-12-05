@@ -10,7 +10,8 @@
 //! <https://github.com/unicode-org/cldr-json/blob/main/cldr-json/cldr-dates-full/main/en/ca-gregorian.json>
 
 use crate::cldr_serde::alt::WithAlt;
-use icu::datetime::provider::pattern::{PatternError, reference, runtime};
+use icu::datetime::provider::fields::{DayPeriod, Field, FieldSymbol};
+use icu::datetime::provider::pattern::{PatternError, PatternItem, reference, runtime};
 use icu::datetime::provider::semantic_skeletons::marker_attrs::{Context, Length, PatternLength};
 use icu_pattern::DoublePlaceholder;
 use icu_pattern::DoublePlaceholderPattern;
@@ -155,11 +156,24 @@ impl CldrPatternString {
             .map(|p| runtime::Pattern::from(&p))
     }
 
-    /// Returns whether the raw unparsed pattern string (including quoted literals)
-    /// contains `ch`. Used for fast pre-parse scans such as flexible day-period (`'B'`)
-    /// detection.
-    pub(crate) fn contains_char(&self, ch: char) -> bool {
-        self.0.contains(ch)
+    /// Returns whether the pattern contains a flexible day-period field.
+    pub(crate) fn has_flexible_day_period(&self) -> bool {
+        if !self.0.contains('B') {
+            return false;
+        }
+        self.parse_reference_pattern()
+            .expect("failed to parse pattern")
+            .into_items()
+            .into_iter()
+            .any(|item| {
+                matches!(
+                    item,
+                    PatternItem::Field(Field {
+                        symbol: FieldSymbol::DayPeriod(DayPeriod::Flexible),
+                        ..
+                    })
+                )
+            })
     }
 }
 
@@ -383,3 +397,31 @@ pub(crate) struct LangDates {
 }
 
 pub(crate) type Resource = super::LocaleResource<LangDates>;
+
+#[cfg(test)]
+mod tests {
+    use super::CldrPatternString;
+
+    #[test]
+    fn test_has_flexible_day_period() {
+        for (pattern, expected) in [
+            ("HH:mm", false),
+            ("h:mm a", false),
+            ("h:mm b", false),
+            ("'B' HH:mm", false),
+            ("'BBBB' HH:mm", false),
+            ("'o''clock B' HH:mm", false),
+            ("B h:mm", true),
+            ("BBBB h:mm", true),
+            ("BBBBB h:mm", true),
+            ("'B' h:mm B", true),
+            ("''B h:mm", true),
+        ] {
+            assert_eq!(
+                CldrPatternString(pattern.into()).has_flexible_day_period(),
+                expected,
+                "{pattern}"
+            );
+        }
+    }
+}
