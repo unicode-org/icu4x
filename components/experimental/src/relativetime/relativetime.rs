@@ -51,10 +51,9 @@ pub mod preferences {
 /// # Example
 ///
 /// ```
+/// use icu::experimental::relativetime::RelativeTimeFormatter;
 /// use icu::experimental::relativetime::input::Decimal;
-/// use icu::experimental::relativetime::{
-///     RelativeTimeFormatter, RelativeTimeFormatterOptions,
-/// };
+/// use icu::experimental::relativetime::options::RelativeTimeFormatterOptions;
 /// use icu::locale::locale;
 /// use writeable::assert_writeable_eq;
 ///
@@ -76,10 +75,10 @@ pub mod preferences {
 /// # Example
 ///
 /// ```
+/// use icu::experimental::relativetime::RelativeTimeFormatter;
 /// use icu::experimental::relativetime::input::Decimal;
-/// use icu::experimental::relativetime::options::Numeric;
-/// use icu::experimental::relativetime::{
-///     RelativeTimeFormatter, RelativeTimeFormatterOptions,
+/// use icu::experimental::relativetime::options::{
+///     Numeric, RelativeTimeFormatterOptions,
 /// };
 /// use icu::locale::locale;
 /// use writeable::assert_writeable_eq;
@@ -108,10 +107,9 @@ pub mod preferences {
 ///
 /// # Example
 /// ```
+/// use icu::experimental::relativetime::RelativeTimeFormatter;
 /// use icu::experimental::relativetime::input::Decimal;
-/// use icu::experimental::relativetime::{
-///     RelativeTimeFormatter, RelativeTimeFormatterOptions,
-/// };
+/// use icu::experimental::relativetime::options::RelativeTimeFormatterOptions;
 /// use icu::locale::locale;
 /// use writeable::assert_writeable_eq;
 ///

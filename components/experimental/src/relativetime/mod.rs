@@ -11,7 +11,6 @@ mod relativetime;
 
 pub use format::FormattedRelativeTime;
 pub use format::parts;
-pub use options::RelativeTimeFormatterOptions;
 pub use relativetime::RelativeTimeFormatter;
 pub use relativetime::RelativeTimeFormatterPreferences;
 pub use relativetime::preferences;

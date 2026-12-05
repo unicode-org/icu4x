@@ -37,19 +37,22 @@ pub mod ffi {
     }
 
     /// A bag of options for defining how to format time using [`RelativeTimeFormatter`].
-    #[diplomat::rust_link(icu::experimental::relativetime::RelativeTimeFormatterOptions, Struct)]
     #[diplomat::rust_link(
-        icu::experimental::relativetime::RelativeTimeFormatterOptions::default,
+        icu::experimental::relativetime::options::RelativeTimeFormatterOptions,
+        Struct
+    )]
+    #[diplomat::rust_link(
+        icu::experimental::relativetime::options::RelativeTimeFormatterOptions::default,
         FnInStruct,
         hidden
     )]
     #[diplomat::rust_link(
-        icu::experimental::relativetime::RelativeTimeFormatterOptions::with_numeric,
+        icu::experimental::relativetime::options::RelativeTimeFormatterOptions::with_numeric,
         FnInStruct,
         hidden
     )]
     #[diplomat::rust_link(
-        icu::experimental::relativetime::RelativeTimeFormatterOptions::with_grouping_strategy,
+        icu::experimental::relativetime::options::RelativeTimeFormatterOptions::with_grouping_strategy,
         FnInStruct,
         hidden
     )]
@@ -1344,7 +1347,7 @@ pub mod ffi {
 }
 
 impl From<ffi::RelativeTimeFormatterOptionsV1>
-    for icu_experimental::relativetime::RelativeTimeFormatterOptions
+    for icu_experimental::relativetime::options::RelativeTimeFormatterOptions
 {
     fn from(other: ffi::RelativeTimeFormatterOptionsV1) -> Self {
         let mut options = Self::default();
