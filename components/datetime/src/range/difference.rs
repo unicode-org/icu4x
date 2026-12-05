@@ -11,19 +11,28 @@
 )]
 
 use crate::format::DateTimeInputUnchecked;
+use crate::options::SubsecondDigits;
 use crate::provider::names::DayPeriodNames;
+use core::cmp::Ordering;
 use icu_calendar::types::YearInfo;
 use icu_time::Hour;
 
 /// The greatest difference between two datetimes.
 ///
 /// Ordered from smallest to largest difference.
-#[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Copy, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Difference {
     /// No difference (inputs are identical).
     None,
-    /// Difference in second or subsecond (leads to fallback).
+    /// Difference in fractional seconds at the most significant differing digit
+    /// (leads to fallback when displayed).
+    ///
+    /// Ordered from finest ([`SubsecondDigits::S9`], nanoseconds) to coarsest
+    /// ([`SubsecondDigits::S1`], tenths of a second), matching truncation-based
+    /// subsecond formatting.
+    Subsecond(SubsecondDigits),
+    /// Difference in second (leads to fallback).
     Second,
     /// Difference in minute.
     Minute,
@@ -46,6 +55,25 @@ pub enum Difference {
 }
 
 impl Difference {
+    /// Returns a numeric rank ordered from smallest difference (`None`) to largest (`Incomparable`).
+    const fn rank(self) -> u8 {
+        match self {
+            Self::None => 0,
+            // Smaller SubsecondDigits (e.g. S1 = tenths) is a coarser difference than S9 (nanoseconds).
+            Self::Subsecond(digits) => 10 - digits as u8,
+            Self::Second => 10,
+            Self::Minute => 11,
+            Self::Hour => 12,
+            Self::DayPeriodB => 13,
+            Self::DayPeriodA => 14,
+            Self::Day => 15,
+            Self::Month => 16,
+            Self::Year => 17,
+            Self::Era => 18,
+            Self::Incomparable => 19,
+        }
+    }
+
     /// Returns whether the difference is in a time field (minute, hour, or day period).
     pub(crate) fn is_time_diff(self) -> bool {
         matches!(
@@ -56,6 +84,18 @@ impl Difference {
     /// Returns whether the difference is in a date field (day, month, year, era).
     pub(crate) fn is_date_diff(self) -> bool {
         matches!(self, Self::Day | Self::Month | Self::Year | Self::Era)
+    }
+}
+
+impl PartialOrd for Difference {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Difference {
+    fn cmp(&self, other: &Self) -> Ordering {
+        self.rank().cmp(&other.rank())
     }
 }
 /// Resolves the greatest difference between two datetimes.
@@ -141,11 +181,54 @@ pub(crate) fn resolve_difference(
         return Difference::Minute;
     }
 
-    if input1.second != input2.second || input1.subsecond != input2.subsecond {
+    if input1.second != input2.second {
         return Difference::Second;
     }
 
+    match (input1.subsecond, input2.subsecond) {
+        (Some(ns1), Some(ns2)) => {
+            if let Some(digits) = resolve_subsecond_difference(ns1.number(), ns2.number()) {
+                return Difference::Subsecond(digits);
+            }
+        }
+        (None, None) => {}
+        _ => {
+            // One input has subseconds and the other does not (Some/None mismatch).
+            // Treat as the coarsest subsecond difference so any subsecond precision
+            // formats as a range while second-or-coarser precision still collapses.
+            return Difference::Subsecond(SubsecondDigits::S1);
+        }
+    }
+
     Difference::None
+}
+
+/// Returns the most significant fractional digit position where `ns1` and `ns2` differ,
+/// or `None` if they are equal.
+///
+/// Since subsecond formatting truncates lower-precision digits, two nanosecond values
+/// produce the same displayed output at precision `d` if and only if their most significant
+/// differing digit is finer than `d`.
+fn resolve_subsecond_difference(ns1: u32, ns2: u32) -> Option<SubsecondDigits> {
+    if ns1 == ns2 {
+        return None;
+    }
+    const DIVISORS: [(u32, SubsecondDigits); 8] = [
+        (100_000_000, SubsecondDigits::S1),
+        (10_000_000, SubsecondDigits::S2),
+        (1_000_000, SubsecondDigits::S3),
+        (100_000, SubsecondDigits::S4),
+        (10_000, SubsecondDigits::S5),
+        (1_000, SubsecondDigits::S6),
+        (100, SubsecondDigits::S7),
+        (10, SubsecondDigits::S8),
+    ];
+    for (divisor, digits) in DIVISORS {
+        if ns1 / divisor != ns2 / divisor {
+            return Some(digits);
+        }
+    }
+    Some(SubsecondDigits::S9)
 }
 
 fn has_flexible_day_period_difference(
@@ -240,6 +323,83 @@ mod tests {
             resolve_difference(&input1, &input2, None),
             Difference::Second
         );
+    }
+
+    #[test]
+    fn test_subsecond_diff() {
+        let with_ns = |ns: u32| {
+            let mut input = DateTimeInputUnchecked::default();
+            let date = Date::try_new_iso(2024, 1, 15).unwrap();
+            input.set_date_fields_unchecked(date);
+            let time = Time::try_new(10, 30, 3, ns).unwrap();
+            input.set_time_fields(time);
+            input
+        };
+
+        // Identical subseconds
+        assert_eq!(
+            resolve_difference(&with_ns(234_000_000), &with_ns(234_000_000), None),
+            Difference::None
+        );
+
+        // Differ at each fractional digit S1..=S9
+        let cases = [
+            (100_000_000, 200_000_000, SubsecondDigits::S1),
+            (199_999_999, 200_000_000, SubsecondDigits::S1),
+            (230_000_000, 240_000_000, SubsecondDigits::S2),
+            (234_000_000, 235_000_000, SubsecondDigits::S3),
+            (234_500_000, 234_600_000, SubsecondDigits::S4),
+            (234_560_000, 234_570_000, SubsecondDigits::S5),
+            (234_567_000, 234_568_000, SubsecondDigits::S6),
+            (234_567_800, 234_567_900, SubsecondDigits::S7),
+            (234_567_890, 234_567_880, SubsecondDigits::S8),
+            (234_567_890, 234_567_891, SubsecondDigits::S9),
+            (0, 1, SubsecondDigits::S9),
+        ];
+        for (ns1, ns2, expected) in cases {
+            assert_eq!(
+                resolve_difference(&with_ns(ns1), &with_ns(ns2), None),
+                Difference::Subsecond(expected),
+                "ns1={ns1}, ns2={ns2}"
+            );
+        }
+
+        // Some/None mismatch
+        let mut without_ns = with_ns(0);
+        without_ns.subsecond = None;
+        assert_eq!(
+            resolve_difference(&with_ns(0), &without_ns, None),
+            Difference::Subsecond(SubsecondDigits::S1)
+        );
+    }
+
+    #[test]
+    fn test_difference_ordering() {
+        let ordered = [
+            Difference::None,
+            Difference::Subsecond(SubsecondDigits::S9),
+            Difference::Subsecond(SubsecondDigits::S8),
+            Difference::Subsecond(SubsecondDigits::S7),
+            Difference::Subsecond(SubsecondDigits::S6),
+            Difference::Subsecond(SubsecondDigits::S5),
+            Difference::Subsecond(SubsecondDigits::S4),
+            Difference::Subsecond(SubsecondDigits::S3),
+            Difference::Subsecond(SubsecondDigits::S2),
+            Difference::Subsecond(SubsecondDigits::S1),
+            Difference::Second,
+            Difference::Minute,
+            Difference::Hour,
+            Difference::DayPeriodB,
+            Difference::DayPeriodA,
+            Difference::Day,
+            Difference::Month,
+            Difference::Year,
+            Difference::Era,
+            Difference::Incomparable,
+        ];
+        for pair in ordered.windows(2) {
+            assert!(pair[0] < pair[1], "{:?} should be < {:?}", pair[0], pair[1]);
+        }
     }
 
     #[test]
