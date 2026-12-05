@@ -3,9 +3,9 @@
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
 use icu_experimental::relativetime::{
-    RelativeTimeFormatter, RelativeTimeFormatterOptions, RelativeTimeFormatterPreferences,
+    RelativeTimeFormatter, RelativeTimeFormatterPreferences,
     input::Decimal,
-    options::{GroupingStrategy, Numeric},
+    options::{GroupingStrategy, Numeric, RelativeTimeFormatterOptions},
 };
 use icu_locale_core::{extensions::unicode::value, locale};
 use writeable::assert_writeable_eq;
