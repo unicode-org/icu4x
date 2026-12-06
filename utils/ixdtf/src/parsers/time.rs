@@ -36,10 +36,12 @@ pub(crate) fn parse_annotated_time_record<'a, T: EncodingType>(
 
     let offset = timezone::parse_date_time_utc_offset(cursor)?;
 
+    let ambiguity_end = cursor.pos();
+
     let annotations = annotations::parse_annotation_set(cursor, handler)?;
 
     cursor.close()?;
-    check_time_ambiguity(&mut start)?;
+    check_time_ambiguity(&mut start, ambiguity_end)?;
 
     Ok(IxdtfParseRecord {
         date: None,
@@ -51,18 +53,21 @@ pub(crate) fn parse_annotated_time_record<'a, T: EncodingType>(
 }
 
 /// Checks that an unprefixed time record is not ambiguous with a `MonthDay` or `YearMonth` date spec.
+///
+/// `end` is the position just past `Time DateTimeUTCOffset[~Z]`.
+/// A date spec needs to match the entire text (not just a prefix) to be ambiguous.
 #[inline]
-fn check_time_ambiguity<T: EncodingType>(cursor: &mut Cursor<T>) -> ParserResult<()> {
+fn check_time_ambiguity<T: EncodingType>(cursor: &mut Cursor<T>, end: usize) -> ParserResult<()> {
     // It is a Syntax Error if ParseText(Time DateTimeUTCOffset[~Z], DateSpecMonthDay) is a Parse Node.
     if cursor
-        .speculative_parse(|c| Ok(parse_month_day(c).ok()))?
+        .speculative_parse(|c| Ok(parse_month_day(c).ok().filter(|_| c.pos() == end)))?
         .is_some()
     {
         return Err(ParseError::AmbiguousTimeMonthDay);
     }
     // It is a Syntax Error if ParseText(Time DateTimeUTCOffset[~Z], DateSpecYearMonth) is a Parse Node.
     if cursor
-        .speculative_parse(|c| Ok(parse_year_month(c).ok()))?
+        .speculative_parse(|c| Ok(parse_year_month(c).ok().filter(|_| c.pos() == end)))?
         .is_some()
     {
         return Err(ParseError::AmbiguousTimeYearMonth);
