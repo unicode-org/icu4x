@@ -16,6 +16,7 @@ mod validated_options;
 
 pub use duration::{Duration, DurationSign};
 pub use format::FormattedDuration;
+pub use format::parts;
 pub use formatter::DurationFormatter;
 pub use formatter::DurationFormatterPreferences;
 pub use validated_options::{DurationFormatterOptionsError, ValidatedDurationFormatterOptions};

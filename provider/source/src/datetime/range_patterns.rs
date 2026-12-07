@@ -14,8 +14,7 @@ use icu::datetime::provider::packed_pattern::{
     GenericPackedPatterns, GenericPackedPatternsBuilder,
 };
 use icu::datetime::provider::pattern::PatternItem;
-use icu::datetime::provider::pattern::reference;
-use icu::datetime::provider::pattern::runtime::{GenericPattern, Pattern};
+use icu::datetime::provider::pattern::runtime::Pattern;
 use icu::datetime::provider::range_patterns::*;
 use icu::datetime::provider::semantic_skeletons::GluePattern;
 use icu::datetime::provider::skeleton::{
@@ -25,7 +24,6 @@ use icu_locale_core::preferences::extensions::unicode::keywords::HourCycle;
 use icu_pattern::{DoublePlaceholderPattern, PatternItem as ParserPatternItem};
 use icu_provider::prelude::*;
 use std::collections::{BTreeMap, HashMap, HashSet};
-use std::str::FromStr;
 use zerofrom::ZeroFrom;
 
 #[cfg(test)]
@@ -178,10 +176,10 @@ fn extract_glue_from_double_pat(double_pat: &DoublePlaceholderPattern) -> Option
 /// are identical), it returns `RangePatternInfo::Symmetric`. Otherwise, it returns
 /// `RangePatternInfo::FullRange` containing the entire pattern.
 fn decompose_pattern(
-    pattern_str: &str,
+    pattern_str: &cldr_serde::ca::CldrPatternString,
     fallback_pattern: Option<&DoublePlaceholderPattern>,
 ) -> RangePatternInfo<'static> {
-    let ref_pat = match reference::Pattern::from_str(pattern_str) {
+    let ref_pat = match pattern_str.parse_reference_pattern() {
         Ok(p) => p,
         Err(_) => {
             return RangePatternInfo::FullRange(Pattern::default());
@@ -227,7 +225,7 @@ fn find_glue_in_items(items: &[PatternItem], glue: &str) -> Option<usize> {
 /// Takes a mapping closure to convert field strings to their u8 representation,
 /// and a description for logging.
 fn parse_pgd_generic(
-    field_patterns: &HashMap<String, String>,
+    field_patterns: &HashMap<String, cldr_serde::ca::CldrPatternString>,
     fallback_pattern: Option<&DoublePlaceholderPattern>,
     map_fn: impl Fn(&str) -> Option<u8>,
     log_desc: &str,
@@ -259,7 +257,7 @@ fn parse_pgd_generic(
 /// Filters out time fields and constructs a `PatternsByGreatestDifference` structure.
 /// Returns `None` if no date fields are found or parsed successfully.
 fn parse_date_pgd(
-    field_patterns: &HashMap<String, String>,
+    field_patterns: &HashMap<String, cldr_serde::ca::CldrPatternString>,
     fallback_pattern: Option<&DoublePlaceholderPattern>,
 ) -> Option<PatternsByGreatestDifference<'static>> {
     parse_pgd_generic(
@@ -275,7 +273,7 @@ fn parse_date_pgd(
 /// Filters out date fields and constructs a `PatternsByGreatestDifference` structure.
 /// Returns `None` if no time fields are found or parsed successfully.
 fn parse_time_pgd(
-    field_patterns: &HashMap<String, String>,
+    field_patterns: &HashMap<String, cldr_serde::ca::CldrPatternString>,
     fallback_pattern: Option<&DoublePlaceholderPattern>,
 ) -> Option<PatternsByGreatestDifference<'static>> {
     parse_pgd_generic(
@@ -303,9 +301,10 @@ fn parse_interval_patterns(
         return (BTreeMap::new(), BTreeMap::new());
     };
 
-    let fallback_str = interval_formats.fallback.as_str();
-    let fallback_pattern =
-        DoublePlaceholderPattern::try_from_str(fallback_str, Default::default()).ok();
+    let fallback_pattern = interval_formats
+        .fallback
+        .parse_double_placeholder_pattern()
+        .ok();
     let fallback_pattern_ref = fallback_pattern.as_deref();
 
     let parsed =
@@ -426,14 +425,14 @@ impl DataProvider<DatetimePatternsRangeGlueV1> for SourceDataProvider {
         self.check_req::<DatetimePatternsRangeGlueV1>(req)?;
         let data = self.get_dates_resource(req.id.locale, Some(DatagenCalendar::Gregorian))?;
 
-        let fallback_str = data
+        let fallback = data
             .datetime_formats
             .interval_formats
             .as_ref()
-            .map(|c| c.fallback.as_str())
+            .map(|c| &c.fallback)
             .ok_or_else(|| DataError::custom("Missing intervalFormats in Gregorian"))?;
 
-        let pattern = GenericPattern::from_str(fallback_str).map_err(|e| {
+        let pattern = fallback.parse_generic_pattern().map_err(|e| {
             DataError::custom("Failed to parse fallback glue pattern").with_display_context(&e)
         })?;
 
