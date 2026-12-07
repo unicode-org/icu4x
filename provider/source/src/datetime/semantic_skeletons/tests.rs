@@ -453,8 +453,8 @@ mod date_skeleton_consistency_tests {
     }
 
     struct TestCaseInfo<'a> {
-        pattern: &'a str,
-        skeleton: &'a str,
+        pattern: &'a cldr_serde::ca::CldrPatternString,
+        skeleton: &'a cldr_serde::ca::CldrPatternString,
         length: &'a str,
     }
 
@@ -532,7 +532,7 @@ mod date_skeleton_consistency_tests {
     /// Returns whether the check was successful.
     fn check_single_pattern(data: TestCaseFixedArgs, info: TestCaseInfo) -> bool {
         // TODO: Use a Skeleton here in order to retain 'E' vs 'c'
-        let parsed_skeleton: reference::Pattern = info.skeleton.parse().unwrap();
+        let parsed_skeleton = info.skeleton.parse_reference_pattern().unwrap();
         let components = components::Bag::from(&parsed_skeleton);
         let context = SemanticSkeletonsContext {
             skeleton_patterns: data.skeleton_patterns.clone(),
@@ -554,7 +554,7 @@ mod date_skeleton_consistency_tests {
             data.pattern_canonicalization_strategy,
         );
         let selected_pattern = runtime::Pattern::from(&selected_pattern).to_string();
-        let mut expected_pattern: reference::Pattern = info.pattern.parse().unwrap();
+        let mut expected_pattern = info.pattern.parse_reference_pattern().unwrap();
         let mut pattern_for_lookup = expected_pattern.clone();
         canonicalize_pattern(
             &mut expected_pattern,
@@ -610,7 +610,7 @@ mod date_skeleton_consistency_tests {
             .0
             .values()
             .map(|pattern_str| {
-                let mut pattern: reference::Pattern = pattern_str.parse().unwrap();
+                let mut pattern = pattern_str.parse_reference_pattern().unwrap();
                 // always use FlattenNumerics mode for availableFormats lookup
                 canonicalize_pattern(
                     &mut pattern,

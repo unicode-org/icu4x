@@ -1320,6 +1320,11 @@ pub mod ffi {
             FnInStruct
         )]
         #[diplomat::rust_link(
+            icu::experimental::relativetime::RelativeTimeFormatter::format_to_string,
+            FnInStruct,
+            hidden
+        )]
+        #[diplomat::rust_link(
             icu::experimental::relativetime::FormattedRelativeTime,
             Struct,
             hidden
@@ -1333,7 +1338,7 @@ pub mod ffi {
         #[diplomat::rust_link(icu::experimental::relativetime::parts::LITERAL, Constant, hidden)]
         #[diplomat::attr(demo_gen, disable)]
         pub fn format(&self, value: &Decimal, write: &mut DiplomatWrite) {
-            let _infallible = self.0.format(value.0.clone()).write_to(write);
+            let _infallible = self.0.format(&value.0).write_to(write);
         }
     }
 }
