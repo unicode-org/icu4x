@@ -6,8 +6,10 @@
 // To change this file, edit provider/source/data/units/units_tracker.yaml and run `cargo make codegen`.
 
 use crate::dimension::provider::units::categorized_display_names::*;
+use crate::measure::category::MeasureUnitCategory;
+#[cfg(feature = "compiled_data")]
 use crate::measure::{
-    category::{CategorizedMeasureUnit, MeasureUnitCategory},
+    category::CategorizedMeasureUnit,
     measureunit::MeasureUnit,
     provider::{
         si_prefix::{Base, SiPrefix},
@@ -27,6 +29,7 @@ impl MeasureUnitCategory for Duration {
     type DataMarkerHeavy = UnitsNamesDurationHeavyV1;
 }
 
+#[cfg(feature = "compiled_data")]
 impl Duration {
     /// Returns the unit `day`.
     pub fn day() -> CategorizedMeasureUnit<Duration> {
@@ -40,7 +43,7 @@ impl Duration {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: 30,
+                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_DAY,
                 }),
                 constant_denominator: 0,
             },
@@ -59,7 +62,7 @@ impl Duration {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: 65,
+                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_HOUR,
                 }),
                 constant_denominator: 0,
             },
@@ -78,7 +81,7 @@ impl Duration {
                         power: -6,
                         base: Base::Decimal,
                     },
-                    unit_id: 127,
+                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_SECOND,
                 }),
                 constant_denominator: 0,
             },
@@ -97,7 +100,7 @@ impl Duration {
                         power: -3,
                         base: Base::Decimal,
                     },
-                    unit_id: 127,
+                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_SECOND,
                 }),
                 constant_denominator: 0,
             },
@@ -116,7 +119,7 @@ impl Duration {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: 88,
+                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_MINUTE,
                 }),
                 constant_denominator: 0,
             },
@@ -135,7 +138,7 @@ impl Duration {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: 90,
+                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_MONTH,
                 }),
                 constant_denominator: 0,
             },
@@ -154,7 +157,7 @@ impl Duration {
                         power: -9,
                         base: Base::Decimal,
                     },
-                    unit_id: 127,
+                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_SECOND,
                 }),
                 constant_denominator: 0,
             },
@@ -173,7 +176,7 @@ impl Duration {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: 127,
+                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_SECOND,
                 }),
                 constant_denominator: 0,
             },
@@ -192,7 +195,7 @@ impl Duration {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: 150,
+                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_WEEK,
                 }),
                 constant_denominator: 0,
             },
@@ -211,7 +214,7 @@ impl Duration {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: 153,
+                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_YEAR,
                 }),
                 constant_denominator: 0,
             },
@@ -219,7 +222,7 @@ impl Duration {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "compiled_data"))]
 mod tests {
     use super::*;
 

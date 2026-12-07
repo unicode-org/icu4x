@@ -6,8 +6,10 @@
 // To change this file, edit {{ crate::units::TRACKER_PATH }} and run `cargo make codegen`.
 
 use crate::dimension::provider::units::categorized_display_names::*;
+use crate::measure::category::MeasureUnitCategory;
+#[cfg(feature = "compiled_data")]
 use crate::measure::{
-    category::{CategorizedMeasureUnit, MeasureUnitCategory},
+    category::CategorizedMeasureUnit,
     measureunit::MeasureUnit,
     {%- if category.has_single_units() %}
     provider::{
@@ -29,6 +31,7 @@ impl MeasureUnitCategory for {{ category.type_name() }} {
     {%- endfor %}
 }
 
+#[cfg(feature = "compiled_data")]
 impl {{ category.type_name() }} {
     {%- for unit in category.units %}
     {%- if !loop.first %}
@@ -50,7 +53,7 @@ impl {{ category.type_name() }} {
                         power: {{ su.si_prefix.power }},
                         base: Base::{{ su.si_prefix.base.rust_variant() }},
                     },
-                    unit_id: {{ su.unit_id }},
+                    unit_id: *crate::provider::Baked::{{ su.baked_unit_id() }},
                 }),
                 {%- else if unit.single_units.len() == 2 %}
                 single_units: SingleUnitVec::Two([
@@ -61,7 +64,7 @@ impl {{ category.type_name() }} {
                             power: {{ su.si_prefix.power }},
                             base: Base::{{ su.si_prefix.base.rust_variant() }},
                         },
-                        unit_id: {{ su.unit_id }},
+                        unit_id: *crate::provider::Baked::{{ su.baked_unit_id() }},
                     },
                     {%- endfor %}
                 ]),
@@ -74,7 +77,7 @@ impl {{ category.type_name() }} {
                             power: {{ su.si_prefix.power }},
                             base: Base::{{ su.si_prefix.base.rust_variant() }},
                         },
-                        unit_id: {{ su.unit_id }},
+                        unit_id: *crate::provider::Baked::{{ su.baked_unit_id() }},
                     },
                     {%- endfor %}
                 ]),
@@ -86,7 +89,7 @@ impl {{ category.type_name() }} {
     {%- endfor %}
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "compiled_data"))]
 mod tests {
     use super::*;
 

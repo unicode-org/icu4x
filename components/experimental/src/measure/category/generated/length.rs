@@ -6,8 +6,10 @@
 // To change this file, edit provider/source/data/units/units_tracker.yaml and run `cargo make codegen`.
 
 use crate::dimension::provider::units::categorized_display_names::*;
+use crate::measure::category::MeasureUnitCategory;
+#[cfg(feature = "compiled_data")]
 use crate::measure::{
-    category::{CategorizedMeasureUnit, MeasureUnitCategory},
+    category::CategorizedMeasureUnit,
     measureunit::MeasureUnit,
     provider::{
         si_prefix::{Base, SiPrefix},
@@ -27,6 +29,7 @@ impl MeasureUnitCategory for Length {
     type DataMarkerHeavy = UnitsNamesLengthHeavyV1;
 }
 
+#[cfg(feature = "compiled_data")]
 impl Length {
     /// Returns the unit `meter`.
     pub fn meter() -> CategorizedMeasureUnit<Length> {
@@ -40,7 +43,7 @@ impl Length {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: 85,
+                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_METER,
                 }),
                 constant_denominator: 0,
             },
@@ -48,7 +51,7 @@ impl Length {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "compiled_data"))]
 mod tests {
     use super::*;
 

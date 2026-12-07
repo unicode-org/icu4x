@@ -6,8 +6,10 @@
 // To change this file, edit provider/source/data/units/units_tracker.yaml and run `cargo make codegen`.
 
 use crate::dimension::provider::units::categorized_display_names::*;
+use crate::measure::category::MeasureUnitCategory;
+#[cfg(feature = "compiled_data")]
 use crate::measure::{
-    category::{CategorizedMeasureUnit, MeasureUnitCategory},
+    category::CategorizedMeasureUnit,
     measureunit::MeasureUnit,
     provider::{
         si_prefix::{Base, SiPrefix},
@@ -27,6 +29,7 @@ impl MeasureUnitCategory for Mass {
     type DataMarkerHeavy = UnitsNamesMassHeavyV1;
 }
 
+#[cfg(feature = "compiled_data")]
 impl Mass {
     /// Returns the unit `gram`.
     pub fn gram() -> CategorizedMeasureUnit<Mass> {
@@ -40,7 +43,7 @@ impl Mass {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: 59,
+                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_GRAM,
                 }),
                 constant_denominator: 0,
             },
@@ -59,7 +62,7 @@ impl Mass {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: 75,
+                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_KILOGRAM,
                 }),
                 constant_denominator: 0,
             },
@@ -67,7 +70,7 @@ impl Mass {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "compiled_data"))]
 mod tests {
     use super::*;
 

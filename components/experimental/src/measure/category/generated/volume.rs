@@ -6,8 +6,10 @@
 // To change this file, edit provider/source/data/units/units_tracker.yaml and run `cargo make codegen`.
 
 use crate::dimension::provider::units::categorized_display_names::*;
+use crate::measure::category::MeasureUnitCategory;
+#[cfg(feature = "compiled_data")]
 use crate::measure::{
-    category::{CategorizedMeasureUnit, MeasureUnitCategory},
+    category::CategorizedMeasureUnit,
     measureunit::MeasureUnit,
     provider::{
         si_prefix::{Base, SiPrefix},
@@ -27,6 +29,7 @@ impl MeasureUnitCategory for Volume {
     type DataMarkerHeavy = UnitsNamesVolumeHeavyV1;
 }
 
+#[cfg(feature = "compiled_data")]
 impl Volume {
     /// Returns the unit `cubic-meter`.
     pub fn cubic_meter() -> CategorizedMeasureUnit<Volume> {
@@ -40,7 +43,7 @@ impl Volume {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: 85,
+                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_METER,
                 }),
                 constant_denominator: 0,
             },
@@ -59,7 +62,7 @@ impl Volume {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: 82,
+                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_LITER,
                 }),
                 constant_denominator: 0,
             },
@@ -67,7 +70,7 @@ impl Volume {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "compiled_data"))]
 mod tests {
     use super::*;
 
