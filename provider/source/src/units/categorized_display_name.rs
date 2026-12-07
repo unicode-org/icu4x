@@ -5,12 +5,6 @@
 use crate::SourceDataProvider;
 use crate::cldr_serde;
 use cldr_serde::units::preferences::UnitType;
-use icu::experimental::dimension::provider::units::categorized_display_names::{
-    UnitsNamesAreaHeavyV1, UnitsNamesAreaLightV1, UnitsNamesAreaTinyV1, UnitsNamesDurationHeavyV1,
-    UnitsNamesDurationLightV1, UnitsNamesDurationTinyV1, UnitsNamesLengthHeavyV1,
-    UnitsNamesLengthLightV1, UnitsNamesLengthTinyV1, UnitsNamesMassHeavyV1, UnitsNamesMassLightV1,
-    UnitsNamesMassTinyV1, UnitsNamesVolumeHeavyV1, UnitsNamesVolumeLightV1, UnitsNamesVolumeTinyV1,
-};
 use icu::experimental::dimension::provider::units::display_names::UnitsDisplayNames;
 use icu_provider::DataMarkerAttributes;
 use icu_provider::prelude::*;
@@ -146,33 +140,14 @@ macro_rules! impl_units_display_names_provider {
     };
 }
 
-// Area
-impl_units_display_names_provider!(UnitsNamesAreaTinyV1, UnitType::Tiny, "area");
-impl_units_display_names_provider!(UnitsNamesAreaLightV1, UnitType::Light, "area");
-impl_units_display_names_provider!(UnitsNamesAreaHeavyV1, UnitType::Heavy, "area");
-
-// Duration
-impl_units_display_names_provider!(UnitsNamesDurationTinyV1, UnitType::Tiny, "duration");
-impl_units_display_names_provider!(UnitsNamesDurationLightV1, UnitType::Light, "duration");
-impl_units_display_names_provider!(UnitsNamesDurationHeavyV1, UnitType::Heavy, "duration");
-
-// Length
-impl_units_display_names_provider!(UnitsNamesLengthTinyV1, UnitType::Tiny, "length");
-impl_units_display_names_provider!(UnitsNamesLengthLightV1, UnitType::Light, "length");
-impl_units_display_names_provider!(UnitsNamesLengthHeavyV1, UnitType::Heavy, "length");
-
-// Mass
-impl_units_display_names_provider!(UnitsNamesMassTinyV1, UnitType::Tiny, "mass");
-impl_units_display_names_provider!(UnitsNamesMassLightV1, UnitType::Light, "mass");
-impl_units_display_names_provider!(UnitsNamesMassHeavyV1, UnitType::Heavy, "mass");
-
-// Volume
-impl_units_display_names_provider!(UnitsNamesVolumeTinyV1, UnitType::Tiny, "volume");
-impl_units_display_names_provider!(UnitsNamesVolumeLightV1, UnitType::Light, "volume");
-impl_units_display_names_provider!(UnitsNamesVolumeHeavyV1, UnitType::Heavy, "volume");
+// The providers of every category are generated from the units tracker,
+// `provider/source/data/units/units_tracker.yaml`.
+#[rustfmt::skip]
+mod generated;
 
 #[test]
 fn test_basic() {
+    use icu::experimental::dimension::provider::units::categorized_display_names::UnitsNamesLengthTinyV1;
     use icu::locale::{data_locale, locale};
     use icu::plurals::PluralRules;
     use icu_provider::prelude::*;
