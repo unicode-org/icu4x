@@ -189,12 +189,8 @@ pub mod fallback;
 pub use log;
 
 #[doc(hidden)] // internal
-#[cfg(all(
-    not(feature = "logging"),
-    all(debug_assertions, feature = "alloc", not(target_os = "none"))
-))]
+#[cfg(all(not(feature = "logging"), debug_assertions, feature = "std"))]
 pub mod log {
-    extern crate std;
     pub use std::eprintln as error;
     pub use std::eprintln as warn;
     pub use std::eprintln as info;
@@ -202,10 +198,7 @@ pub mod log {
     pub use std::eprintln as trace;
 }
 
-#[cfg(all(
-    not(feature = "logging"),
-    not(all(debug_assertions, feature = "alloc", not(target_os = "none"),))
-))]
+#[cfg(all(not(feature = "logging"), not(all(debug_assertions, feature = "std"))))]
 #[doc(hidden)] // internal
 pub mod log {
     #[macro_export]

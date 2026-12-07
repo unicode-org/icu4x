@@ -63,6 +63,8 @@ extern crate alloc;
 
 type Trie<'trie> = FastCodePointTrie<'trie, u32>;
 
+type CombiningBuffer = SmallVec<[CharacterAndClass; 2]>;
+
 type CompositionTrie<'trie> = FastCodePointTrie<'trie, u16>;
 
 #[cfg(feature = "harfbuzz_traits")]
@@ -89,9 +91,9 @@ use icu_collections::codepointtrie::AbstractCodePointTrie;
 use icu_collections::codepointtrie::CodePointTrie;
 use icu_collections::codepointtrie::FastCodePointTrie;
 use icu_collections::codepointtrie::iter::CharIterWithTrie;
-use icu_collections::codepointtrie::iter::CharsWithTrieEx;
+use icu_collections::codepointtrie::iter::CharsWithTrieDefaultForAsciiEx;
 #[cfg(feature = "utf8_iter")]
-use icu_collections::codepointtrie::iter::Utf8CharsWithTrieEx;
+use icu_collections::codepointtrie::iter::Utf8CharsWithTrieDefaultForAsciiEx;
 #[cfg(feature = "utf16_iter")]
 use icu_collections::codepointtrie::iter::Utf16CharsWithTrieEx;
 use icu_collections::codepointtrie::iter::WithTrie;
@@ -105,6 +107,7 @@ use provider::NormalizerNfcV2;
 use provider::NormalizerNfdTablesV1;
 use provider::NormalizerNfkdTablesV1;
 use smallvec::SmallVec;
+use utf_types::utf8::LeadForMultiByte;
 #[cfg(feature = "utf8_iter")]
 use utf8_iter::Utf8CharsEx;
 use zerovec::{ZeroSlice, zeroslice};
@@ -117,18 +120,26 @@ use zerovec::{ZeroSlice, zeroslice};
 // See https://github.com/rust-lang/hashbrown/commit/64bd7db1d1b148594edfde112cdb6d6260e2cfc3#commitcomment-164768806
 // for permission to relicense under Unicode-3.0.
 
-#[cfg(feature = "utf16_iter")]
 #[inline(always)]
 #[cold]
 fn cold_path() {}
 
-#[cfg(feature = "utf16_iter")]
 #[inline(always)]
 pub(crate) fn likely(b: bool) -> bool {
     if b {
         true
     } else {
         cold_path();
+        false
+    }
+}
+
+#[inline(always)]
+pub(crate) fn unlikely(b: bool) -> bool {
+    if b {
+        cold_path();
+        true
+    } else {
         false
     }
 }
@@ -149,6 +160,15 @@ impl CanonicalCombiningClass {
     const Above: Self = Self(230);
     const KanaVoicing: Self = Self(8);
 }
+
+const LEAD_FOR_NFC_PASSTHROUGH_BOUND: LeadForMultiByte = const {
+    // 0x300 is 0xCC 0x80 in UTF-8, i.e. the lowest character with 0xCC lead.
+    if let Ok(lead) = LeadForMultiByte::try_new(0xCC) {
+        lead
+    } else {
+        panic!()
+    }
+};
 
 /// Treatment of the ignorable marker (0xFFFFFFFF) in data.
 #[derive(Debug, PartialEq, Eq)]
@@ -187,6 +207,13 @@ fn trie_value_has_ccc(trie_value: u32) -> bool {
 /// See trie-value-format.md
 fn trie_value_indicates_special_non_starter_decomposition(trie_value: u32) -> bool {
     (trie_value & 0x3FFFFF00) == DecompositionData::SPECIAL_NON_STARTER_MARKER
+}
+
+/// Checks if the trie signifies a non-decomposing non-starter.
+///
+/// See trie-value-format.md
+fn trie_value_indicates_non_decomposing_non_starter(trie_value: u32) -> bool {
+    (trie_value & 0x3FFFFF00) == DecompositionData::NON_STARTER_MARKER
 }
 
 /// Checks if a trie value signifies a character whose decomposition
@@ -694,9 +721,91 @@ fn starter_and_decomposes_to_self_impl(trie_val: u32) -> bool {
         == 0
 }
 
+#[cold]
+#[inline(never)]
+fn push_special_decomposition(buffer: &mut CombiningBuffer, c: char) {
+    // The Tibetan special cases are starters that decompose into non-starters.
+    let mapped = match c {
+        '\u{0340}' => {
+            // COMBINING GRAVE TONE MARK
+            CharacterAndClass::new('\u{0300}', CanonicalCombiningClass::Above)
+        }
+        '\u{0341}' => {
+            // COMBINING ACUTE TONE MARK
+            CharacterAndClass::new('\u{0301}', CanonicalCombiningClass::Above)
+        }
+        '\u{0343}' => {
+            // COMBINING GREEK KORONIS
+            CharacterAndClass::new('\u{0313}', CanonicalCombiningClass::Above)
+        }
+        '\u{0344}' => {
+            // COMBINING GREEK DIALYTIKA TONOS
+            buffer.push(CharacterAndClass::new(
+                '\u{0308}',
+                CanonicalCombiningClass::Above,
+            ));
+            CharacterAndClass::new('\u{0301}', CanonicalCombiningClass::Above)
+        }
+        '\u{0F73}' => {
+            // TIBETAN VOWEL SIGN II
+            buffer.push(CharacterAndClass::new(
+                '\u{0F71}',
+                CanonicalCombiningClass(129),
+            ));
+            CharacterAndClass::new('\u{0F72}', CanonicalCombiningClass(130))
+        }
+        '\u{0F75}' => {
+            // TIBETAN VOWEL SIGN UU
+            buffer.push(CharacterAndClass::new(
+                '\u{0F71}',
+                CanonicalCombiningClass(129),
+            ));
+            CharacterAndClass::new('\u{0F74}', CanonicalCombiningClass(132))
+        }
+        '\u{0F81}' => {
+            // TIBETAN VOWEL SIGN REVERSED II
+            buffer.push(CharacterAndClass::new(
+                '\u{0F71}',
+                CanonicalCombiningClass(129),
+            ));
+            CharacterAndClass::new('\u{0F80}', CanonicalCombiningClass(130))
+        }
+        DecompositionData::HALF_WIDTH_VOICED_SOUND_MARK => {
+            // HALFWIDTH KATAKANA VOICED SOUND MARK
+            CharacterAndClass::new('\u{3099}', CanonicalCombiningClass::KanaVoicing)
+        }
+        DecompositionData::HALF_WIDTH_SEMI_VOICED_SOUND_MARK => {
+            // HALFWIDTH KATAKANA SEMI-VOICED SOUND MARK
+            CharacterAndClass::new('\u{309A}', CanonicalCombiningClass::KanaVoicing)
+        }
+        _ => {
+            // GIGO case
+            debug_assert!(false);
+            CharacterAndClass::new_with_placeholder(char::REPLACEMENT_CHARACTER)
+        }
+    };
+    buffer.push(mapped);
+}
+
 /// See trie-value-format.md
 #[inline(always)]
-fn potential_passthrough_and_cannot_combine_backwards_impl(trie_val: u32) -> bool {
+#[cfg(feature = "utf8_iter")]
+fn starter_and_decomposes_to_self_except_replacement(c: char, trie_val: u32) -> bool {
+    // This intentionally leaves `DecompositionData::NON_ROUND_TRIP_MARKER` in the value
+    // to be compared with zero. U+FFFD has that flag set despite really
+    // being round-tripping in order to make UTF-8 errors
+    // ineligible for passthrough.
+    //
+    // Lead jamo have `DecompositionData::NON_ROUND_TRIP_MARKER` set
+    // for the benefit of the composing normalizer, but they are
+    // starters that decompose to self.
+    ((trie_val & !DecompositionData::BACKWARD_COMBINING_MARKER) == 0)
+        || (u32::from(c).wrapping_sub(HANGUL_L_BASE) < HANGUL_L_COUNT)
+}
+
+/// See trie-value-format.md
+#[inline(always)]
+fn potential_passthrough_and_cannot_combine_backwards(trie_val: u32) -> bool {
     (trie_val
         & (DecompositionData::NON_ROUND_TRIP_MARKER | DecompositionData::BACKWARD_COMBINING_MARKER))
         == 0
@@ -729,22 +838,6 @@ impl CharacterAndTrieValue {
 
     /// See trie-value-format.md
     #[inline(always)]
-    #[cfg(feature = "utf8_iter")]
-    pub fn starter_and_decomposes_to_self_except_replacement(&self) -> bool {
-        // This intentionally leaves `DecompositionData::NON_ROUND_TRIP_MARKER` in the value
-        // to be compared with zero. U+FFFD has that flag set despite really
-        // being round-tripping in order to make UTF-8 errors
-        // ineligible for passthrough.
-        //
-        // Lead jamo have `DecompositionData::NON_ROUND_TRIP_MARKER` set
-        // for the benefit of the composing normalizer, but they are
-        // starters that decompose to self.
-        ((self.trie_val & !DecompositionData::BACKWARD_COMBINING_MARKER) == 0)
-            || (u32::from(self.character).wrapping_sub(HANGUL_L_BASE) < HANGUL_L_COUNT)
-    }
-
-    /// See trie-value-format.md
-    #[inline(always)]
     pub fn can_combine_backwards(&self) -> bool {
         (self.trie_val & DecompositionData::BACKWARD_COMBINING_MARKER) != 0
     }
@@ -752,11 +845,6 @@ impl CharacterAndTrieValue {
     #[inline(always)]
     pub fn potential_passthrough(&self) -> bool {
         (self.trie_val & DecompositionData::NON_ROUND_TRIP_MARKER) == 0
-    }
-    /// See trie-value-format.md
-    #[inline(always)]
-    pub fn potential_passthrough_and_cannot_combine_backwards(&self) -> bool {
-        potential_passthrough_and_cannot_combine_backwards_impl(self.trie_val)
     }
 }
 
@@ -801,7 +889,7 @@ impl<'data> CharacterAndClass {
     /// This method must exist for Pernosco to apply its special rendering.
     /// Also, this must not be dead code!
     pub fn character(&self) -> char {
-        // Safe, because the low 24 bits came from a `char`
+        // SAFETY: Safe, because the low 24 bits came from a `char`
         // originally.
         unsafe { char::from_u32_unchecked(self.0 & 0xFFFFFF) }
     }
@@ -865,7 +953,7 @@ where
         decompositions: &'data DecompositionData,
         tables: &'data DecompositionTables,
     ) -> Self {
-        Self {
+        let mut ret = Self {
             inner: DecompositionInner::new_with_supplements(
                 CharIterWithTrie::new(
                     delegate,
@@ -875,7 +963,9 @@ where
                 tables,
                 None,
             ),
-        }
+        };
+        ret.inner.init(); // Discard the U+0000; see `DecompositionInner::new_with_supplements`.
+        ret
     }
 }
 
@@ -896,6 +986,10 @@ where
 ///
 /// The trie carried by `delegate` must be the NFD trie that goes
 /// with `tables`.
+///
+/// The iterator first yields an extra U+0000 and then
+/// the sequence actually corresponding to the input;
+/// see `DecompositionInner::new_with_supplements`.
 #[doc(hidden)] // used in collator
 #[inline(always)]
 pub fn new_decomposition<'data, I, T>(
@@ -918,7 +1012,7 @@ where
 {
     // See trie-value-format.md for the trie wrapped in `delegate`
     delegate: I,
-    buffer: SmallVec<[CharacterAndClass; 17]>, // Enough to hold NFKD for U+FDFA
+    buffer: CombiningBuffer,
     /// The index of the next item to be read from `buffer`.
     /// The purpose if this index is to avoid having to move
     /// the rest upon every read.
@@ -945,18 +1039,26 @@ where
     /// Constructs a decomposing iterator adapter from a delegate
     /// iterator and references to the necessary data, including
     /// supplementary data.
+    ///
+    /// The iterator first yields a U+0000 and only then the sequence
+    /// corresponding to the input. Unfortunately, due to the way
+    /// stack placement of structs works in Rust, to avoid a concrete
+    /// move of the struct instance, the caller is responsible
+    /// for dealing with the initial U+0000. Callers within this crate
+    /// can (and should) do so by calling `init()`.
+    #[inline(always)]
     fn new_with_supplements(
         delegate: I,
         tables: &'data DecompositionTables,
         supplementary_tables: Option<&'data DecompositionTables>,
     ) -> Self {
-        let mut ret = DecompositionInner::<I, T, P> {
+        DecompositionInner::<I, T, P> {
             delegate,
             buffer: SmallVec::new(), // Normalized
             buffer_pos: 0,
             // Initialize with a placeholder starter in case
             // the real stream starts with a non-starter.
-            pending: Some(CharacterAndTrieValue::new('\u{FFFF}', 0)),
+            pending: Some(CharacterAndTrieValue::new('\u{0}', 0)),
             scalars16: &tables.scalars16,
             scalars24: &tables.scalars24,
             supplementary_scalars16: if let Some(supplementary) = supplementary_tables {
@@ -971,9 +1073,13 @@ where
             },
             _phantom_p: PhantomData,
             _phantom_t: PhantomData,
-        };
-        let _ = ret.next(); // Remove the U+FFFF placeholder
-        ret
+        }
+    }
+
+    /// Simplified alternative to calling `next()` and discarding the value after constructing this struct.
+    fn init(&mut self) {
+        self.pending = None;
+        self.gather_and_sort_combining(0);
     }
 
     fn push_decomposition16(
@@ -1060,11 +1166,6 @@ where
             }
             (starter, combining_start)
         }
-    }
-
-    #[inline(always)]
-    fn attach_trie_value(&self, c: char) -> CharacterAndTrieValue {
-        CharacterAndTrieValue::new(c, self.delegate.trie().scalar(c))
     }
 
     fn delegate_next_no_pending(&mut self) -> Option<CharacterAndTrieValue> {
@@ -1253,86 +1354,6 @@ where
         starter
     }
 
-    fn gather_and_sort_combining(&mut self, combining_start: usize) {
-        // Not a `for` loop to avoid holding a mutable reference to `self` across
-        // the loop body.
-        while let Some(ch_and_trie_val) = self.delegate_next() {
-            if !trie_value_has_ccc(ch_and_trie_val.trie_val) {
-                self.pending = Some(ch_and_trie_val);
-                break;
-            } else if !trie_value_indicates_special_non_starter_decomposition(
-                ch_and_trie_val.trie_val,
-            ) {
-                self.buffer
-                    .push(CharacterAndClass::new_with_trie_value(ch_and_trie_val));
-            } else {
-                // The Tibetan special cases are starters that decompose into non-starters.
-                let mapped = match ch_and_trie_val.character {
-                    '\u{0340}' => {
-                        // COMBINING GRAVE TONE MARK
-                        CharacterAndClass::new('\u{0300}', CanonicalCombiningClass::Above)
-                    }
-                    '\u{0341}' => {
-                        // COMBINING ACUTE TONE MARK
-                        CharacterAndClass::new('\u{0301}', CanonicalCombiningClass::Above)
-                    }
-                    '\u{0343}' => {
-                        // COMBINING GREEK KORONIS
-                        CharacterAndClass::new('\u{0313}', CanonicalCombiningClass::Above)
-                    }
-                    '\u{0344}' => {
-                        // COMBINING GREEK DIALYTIKA TONOS
-                        self.buffer.push(CharacterAndClass::new(
-                            '\u{0308}',
-                            CanonicalCombiningClass::Above,
-                        ));
-                        CharacterAndClass::new('\u{0301}', CanonicalCombiningClass::Above)
-                    }
-                    '\u{0F73}' => {
-                        // TIBETAN VOWEL SIGN II
-                        self.buffer.push(CharacterAndClass::new(
-                            '\u{0F71}',
-                            CanonicalCombiningClass(129),
-                        ));
-                        CharacterAndClass::new('\u{0F72}', CanonicalCombiningClass(130))
-                    }
-                    '\u{0F75}' => {
-                        // TIBETAN VOWEL SIGN UU
-                        self.buffer.push(CharacterAndClass::new(
-                            '\u{0F71}',
-                            CanonicalCombiningClass(129),
-                        ));
-                        CharacterAndClass::new('\u{0F74}', CanonicalCombiningClass(132))
-                    }
-                    '\u{0F81}' => {
-                        // TIBETAN VOWEL SIGN REVERSED II
-                        self.buffer.push(CharacterAndClass::new(
-                            '\u{0F71}',
-                            CanonicalCombiningClass(129),
-                        ));
-                        CharacterAndClass::new('\u{0F80}', CanonicalCombiningClass(130))
-                    }
-                    DecompositionData::HALF_WIDTH_VOICED_SOUND_MARK => {
-                        CharacterAndClass::new('\u{3099}', CanonicalCombiningClass::KanaVoicing)
-                    }
-                    DecompositionData::HALF_WIDTH_SEMI_VOICED_SOUND_MARK => {
-                        CharacterAndClass::new('\u{309A}', CanonicalCombiningClass::KanaVoicing)
-                    }
-                    _ => {
-                        // GIGO case
-                        debug_assert!(false);
-                        CharacterAndClass::new_with_placeholder(char::REPLACEMENT_CHARACTER)
-                    }
-                };
-                self.buffer.push(mapped);
-            }
-        }
-        // Slicing succeeds by construction; we've always ensured that `combining_start`
-        // is in permissible range.
-        #[expect(clippy::indexing_slicing)]
-        Self::sort_slice_by_ccc(&mut self.buffer[combining_start..], self.delegate.trie());
-    }
-
     // This function exists as a borrow check helper.
     #[inline(always)]
     fn sort_slice_by_ccc(slice: &mut [CharacterAndClass], trie: &'data T) {
@@ -1349,6 +1370,28 @@ where
             .for_each(|cc| cc.set_ccc_from_trie_if_not_already_set(trie));
         slice.sort_by_key(|cc| cc.ccc());
     }
+
+    fn gather_and_sort_combining(&mut self, combining_start: usize) {
+        // Not a `for` loop to avoid holding a mutable reference to `self` across
+        // the loop body.
+        while let Some(ch_and_trie_val) = self.delegate_next() {
+            if !trie_value_has_ccc(ch_and_trie_val.trie_val) {
+                self.pending = Some(ch_and_trie_val);
+                break;
+            } else if !trie_value_indicates_special_non_starter_decomposition(
+                ch_and_trie_val.trie_val,
+            ) {
+                self.buffer
+                    .push(CharacterAndClass::new_with_trie_value(ch_and_trie_val));
+            } else {
+                push_special_decomposition(&mut self.buffer, ch_and_trie_val.character);
+            }
+        }
+        // Slicing succeeds by construction; we've always ensured that `combining_start`
+        // is in permissible range.
+        #[expect(clippy::indexing_slicing)]
+        Self::sort_slice_by_ccc(&mut self.buffer[combining_start..], self.delegate.trie());
+    }
 }
 
 impl<'data, I, T, P> Iterator for DecompositionInner<'data, I, T, P>
@@ -1359,6 +1402,7 @@ where
 {
     type Item = char;
 
+    #[inline]
     fn next(&mut self) -> Option<char> {
         if let Some(ret) = self.buffer.get(self.buffer_pos).map(|c| c.character()) {
             self.buffer_pos += 1;
@@ -1440,12 +1484,6 @@ where
     /// wait for the next `next()` call (or a jump forward within the
     /// `next()` call).
     unprocessed_starter: Option<char>,
-    /// The lowest character for which any one of the following does
-    /// not hold:
-    /// 1. Roundtrips via decomposition and recomposition.
-    /// 2. Decomposition starts with a non-starter
-    /// 3. Is not a backward-combining starter
-    composition_passthrough_bound: u32,
 }
 
 impl<'data, I, T, P> CompositionInner<'data, I, T, P>
@@ -1454,16 +1492,15 @@ where
     T: AbstractCodePointTrie<'data, u32>,
     P: IteratorPolicy,
 {
+    #[inline(always)]
     fn new(
         decomposition: DecompositionInner<'data, I, T, P>,
         canonical_compositions: CanonicalCompositionsRef<'data>,
-        composition_passthrough_bound: u16,
     ) -> Self {
         Self {
             decomposition,
             canonical_compositions,
             unprocessed_starter: None,
-            composition_passthrough_bound: u32::from(composition_passthrough_bound),
         }
     }
 
@@ -1547,17 +1584,13 @@ where
                 }
                 debug_assert_eq!(self.decomposition.buffer_pos, 0);
                 undecomposed_starter = self.decomposition.pending.take()?;
-                if u32::from(undecomposed_starter.character) < self.composition_passthrough_bound
-                    || undecomposed_starter.potential_passthrough()
-                {
+                if undecomposed_starter.potential_passthrough() {
                     // TODO(#2385): In the NFC case (moot for NFKC and UTS46), if the upcoming
                     // character is not below `decomposition_passthrough_bound` but is
                     // below `composition_passthrough_bound`, we read from the trie
                     // unnecessarily.
                     if let Some(upcoming) = self.decomposition.delegate_next_no_pending() {
-                        let cannot_combine_backwards = u32::from(upcoming.character)
-                            < self.composition_passthrough_bound
-                            || !upcoming.can_combine_backwards();
+                        let cannot_combine_backwards = !upcoming.can_combine_backwards();
                         self.decomposition.pending = Some(upcoming);
                         if cannot_combine_backwards {
                             // Fast-track succeeded!
@@ -1572,6 +1605,10 @@ where
             }
         }
         let mut starter = '\u{0}'; // The compiler can't figure out this gets overwritten before use.
+        // It would be fancier to bundle `starter` and `starter_is_lv` into an encapsulating
+        // struct, but that would result in lots of useless assignments to `starter_is_lv`.
+        // Using `debug_assert!(!starter_is_lv);` a lot instead.
+        let mut starter_is_lv = false;
 
         // The point of having this boolean is to have only one call site to
         // `self.decomposition.decomposing_next`, which is hopefully beneficial for
@@ -1581,15 +1618,19 @@ where
             if let Some(unprocessed) = self.unprocessed_starter.take() {
                 debug_assert_eq!(undecomposed_starter, CharacterAndTrieValue::new('\u{0}', 0));
                 debug_assert_eq!(starter, '\u{0}');
+                debug_assert!(!starter_is_lv);
                 starter = unprocessed;
             } else {
                 debug_assert_eq!(self.decomposition.buffer_pos, 0);
                 let next_starter = self.decomposition.decomposing_next(undecomposed_starter);
                 if !attempt_composition {
+                    debug_assert!(!starter_is_lv);
                     starter = next_starter;
-                } else if let Some((composed, _)) =
-                    self.compose_starter(starter, next_starter, false)
+                } else if let Some((composed, is_lv)) =
+                    self.compose_starter(starter, next_starter, starter_is_lv)
                 {
+                    // Normal non-enclosed Hangul is composed here.
+                    starter_is_lv = is_lv;
                     starter = composed;
                 } else {
                     // This is our yield point. We'll pick this up above in the
@@ -1613,7 +1654,10 @@ where
                     self.decomposition.buffer_pos = 0;
                     break;
                 };
+                starter_is_lv = false;
+                // In NFKC, enclosed Hangul is recomposed here.
                 if let Some(composed) = self.compose(starter, character) {
+                    debug_assert!(!starter_is_lv);
                     starter = composed;
                     self.decomposition.buffer_pos += 1;
                     continue;
@@ -1631,6 +1675,8 @@ where
                     // We leave the starter in `buffer` for `next()` to find.
                     return Some(starter);
                 }
+                // TODO: Make use of `compose` having figured out that no other matches are
+                // possible, either.
                 let mut i = 1; // We have skipped one non-starter.
                 while let Some((character, ccc)) = self
                     .decomposition
@@ -1646,8 +1692,11 @@ where
                     if ccc != most_recent_skipped_ccc {
                         // `character` is a non-starter, so we could use a variant of
                         // `compose` that omits all the Hangul cases.
+                        // TODO: Make use of above `compose` having already done the trie lookup,
+                        // so the linear slice could be reused here.
                         if let Some(composed) = self.compose(starter, character) {
                             self.decomposition.buffer.remove(i);
+                            debug_assert!(!starter_is_lv);
                             starter = composed;
                             continue;
                         }
@@ -1672,9 +1721,7 @@ where
                 // Note that this check has to happen _after_ checking that `pending`
                 // holds a character, because this flag isn't defined to be meaningful
                 // when `pending` isn't holding a character.
-                if u32::from(pending.character) < self.composition_passthrough_bound
-                    || !pending.can_combine_backwards()
-                {
+                if !pending.can_combine_backwards() {
                     // Won't combine backwards anyway.
                     self.decomposition.pending = Some(pending);
                     return Some(starter);
@@ -1706,26 +1753,26 @@ macro_rules! composing_normalize_to {
      $text:ident,
      $sink:ident,
      $composition:ident,
-     $composition_passthrough_bound:ident,
      $undecomposed_starter:ident,
      $pending_slice:ident,
      $len_utf:ident,
+     $self:ident,
      $chars_with_trie:ident,
     ) => {
         $(#[$meta])*
         pub fn $normalize_to<W: $write + ?Sized>(
-            &self,
+            &$self,
             $text: $slice,
             $sink: &mut W,
         ) -> core::fmt::Result {
             $prolog
-            let mut $composition = self.normalize_iter_private::<_, Trie, Uax15Policy>($text.$chars_with_trie(self.trie()));
+            let mut $composition = $self.normalize_iter_private::<_, Trie, Uax15Policy>($text.$chars_with_trie($self.trie()));
+            $composition.decomposition.init(); // Discard the U+0000; see `DecompositionInner::new_with_supplements`.
+
             for cc in $composition.decomposition.buffer.drain(..) {
                 $sink.write_char(cc.character())?;
             }
 
-            // Try to get the compiler to hoist the bound to a register.
-            let $composition_passthrough_bound = $composition.composition_passthrough_bound;
             'outer: loop {
                 debug_assert_eq!($composition.decomposition.buffer_pos, 0);
                 let mut $undecomposed_starter =
@@ -1734,8 +1781,7 @@ macro_rules! composing_normalize_to {
                     } else {
                         return Ok(());
                     };
-                if u32::from($undecomposed_starter.character) < $composition_passthrough_bound ||
-                    $undecomposed_starter.potential_passthrough()
+                if $undecomposed_starter.potential_passthrough()
                 {
                     // We don't know if a `REPLACEMENT_CHARACTER` occurred in the slice or
                     // was returned in response to an error by the iterator. Assume the
@@ -1770,6 +1816,9 @@ macro_rules! composing_normalize_to {
                             $composition.decomposition.buffer_pos = 0;
                             break;
                         };
+                        // In NFKC, enclosed Hangul get recomposed here.
+                        // Furthermore, in NFC if input has lv followed by t, lv gets
+                        // decomposed above and recomposed here.
                         if let Some(composed) = $composition.compose(starter, character) {
                             starter = composed;
                             $composition.decomposition.buffer_pos += 1;
@@ -1842,32 +1891,49 @@ macro_rules! composing_normalize_to {
                         // We had non-empty buffer, so can't compose with upcoming.
                         continue 'outer;
                     }
-                    // Now we need to check if composition with an upcoming starter is possible.
-                    if $composition.decomposition.pending.is_some() {
-                        // We know that `pending_starter` decomposes to start with a starter.
-                        // Otherwise, it would have been moved to `composition.decomposition.buffer`
-                        // by `composition.decomposing_next()`. We do this set lookup here in order
-                        // to get an opportunity to go back to the fast track.
-                        // Note that this check has to happen _after_ checking that `pending`
-                        // holds a character, because this flag isn't defined to be meaningful
-                        // when `pending` isn't holding a character.
-                        let pending = $composition.decomposition.pending.as_ref().unwrap();
-                        if u32::from(pending.character) < $composition.composition_passthrough_bound
-                            || !pending.can_combine_backwards()
-                        {
-                            // Won't combine backwards anyway.
-                            $sink.write_char(starter)?;
-                            continue 'outer;
+                    // We can loop back in case we compose a Hangul LV. Looping back
+                    // makes this code much simpler than trying to have a special
+                    // case that advances the underlying iterator in the branch that
+                    // now says `continue;` below.
+                    let mut starter_is_lv = false;
+                    loop {
+                        // Now we need to check if composition with an upcoming starter is possible.
+                        if $composition.decomposition.pending.is_some() {
+                            // We know that `pending_starter` decomposes to start with a starter.
+                            // Otherwise, it would have been moved to `composition.decomposition.buffer`
+                            // by `composition.decomposing_next()`. We do this set lookup here in order
+                            // to get an opportunity to go back to the fast track.
+                            // Note that this check has to happen _after_ checking that `pending`
+                            // holds a character, because this flag isn't defined to be meaningful
+                            // when `pending` isn't holding a character.
+                            let pending = $composition.decomposition.pending.as_ref().unwrap();
+                            if !pending.can_combine_backwards()
+                            {
+                                // Won't combine backwards anyway.
+                                $sink.write_char(starter)?;
+                                continue 'outer;
+                            }
+                            let pending_starter = $composition.decomposition.pending.take().unwrap();
+                            let decomposed = $composition.decomposition.decomposing_next(pending_starter);
+                            // Normal non-enclosed Hangul is composed here. The case where we have LV and T,
+                            // but LV was not composed here previously is possible.
+                            if let Some((composed, is_lv)) = $composition.compose_starter(starter, decomposed, starter_is_lv) {
+                                starter = composed;
+                                if is_lv && $composition.decomposition.buffer.is_empty() {
+                                    starter_is_lv = true;
+                                    // TODO: Put a Hangul fast-path that deals with conjoining jamo and ASCII
+                                    // in a manner specialized for the UTF (i.e. not doing surrogate checks,
+                                    // since surrogates are neither conjoining jamo nor ASCII) here.
+                                    // https://github.com/unicode-org/icu4x/issues/7516
+                                    continue;
+                                }
+                            } else {
+                                $sink.write_char(starter)?;
+                                starter = decomposed;
+                            }
+                            continue 'bufferloop;
                         }
-                        let pending_starter = $composition.decomposition.pending.take().unwrap();
-                        let decomposed = $composition.decomposition.decomposing_next(pending_starter);
-                        if let Some((composed, _)) = $composition.compose_starter(starter, decomposed, false) {
-                            starter = composed;
-                        } else {
-                            $sink.write_char(starter)?;
-                            starter = decomposed;
-                        }
-                        continue 'bufferloop;
+                        break;
                     }
                     // End of input
                     $sink.write_char(starter)?;
@@ -1889,24 +1955,23 @@ macro_rules! decomposing_normalize_to {
      $text:ident,
      $sink:ident,
      $decomposition:ident,
-     $decomposition_passthrough_bound:ident,
      $undecomposed_starter:ident,
      $pending_slice:ident,
      $outer:lifetime, // loop labels use lifetime tokens
+     $self:ident,
      $chars_with_trie:ident,
     ) => {
         $(#[$meta])*
         pub fn $normalize_to<W: $write + ?Sized>(
-            &self,
+            &$self,
             $text: $slice,
             $sink: &mut W,
         ) -> core::fmt::Result {
             $prolog
 
-            let mut $decomposition = self.normalize_iter_private::<_, Trie, Uax15Policy>($text.$chars_with_trie(self.trie()));
+            let mut $decomposition = $self.normalize_iter_private::<_, Trie, Uax15Policy>($text.$chars_with_trie($self.trie()));
+            $decomposition.init(); // Discard the U+0000; see `DecompositionInner::new_with_supplements`.
 
-            // Try to get the compiler to hoist the bound to a register.
-            let $decomposition_passthrough_bound = u32::from(self.decomposition_passthrough_bound);
             $outer: loop {
                 for cc in $decomposition.buffer.drain(..) {
                     $sink.write_char(cc.character())?;
@@ -1917,13 +1982,175 @@ macro_rules! decomposing_normalize_to {
                 } else {
                     return Ok(());
                 };
-                if $undecomposed_starter.starter_and_decomposes_to_self() {
-                    // Don't bother including `undecomposed_starter` in a contiguous buffer
-                    // write: Just write it right away:
-                    $sink.write_char($undecomposed_starter.character)?;
+                loop {
+                    if $undecomposed_starter.starter_and_decomposes_to_self() {
+                        // Don't bother including `undecomposed_starter` in a contiguous buffer
+                        // write: Just write it right away:
+                        $sink.write_char($undecomposed_starter.character)?;
 
-                    let $pending_slice = $decomposition.delegate.$as_slice();
-                    $fast
+                        let $pending_slice = $decomposition.delegate.$as_slice();
+                        $fast
+                    }
+                    debug_assert!($decomposition.pending.is_none());
+                    let c_and_trie_val_unless_at_end = if let Some((upcoming, trie_val)) = $decomposition.delegate.next() {
+                        if likely(!decomposition_starts_with_non_starter(trie_val)) {
+                            Some(CharacterAndTrieValue::new(upcoming, trie_val))
+                        } else {
+                            $decomposition.pending = Some(CharacterAndTrieValue::new(upcoming, trie_val));
+                            break;
+                        }
+                    } else {
+                        None
+                    };
+                    // The upcoming character cannot sort into the tail of this decomposition,
+                    // so, for performance, let's write decomposition directly here without
+                    // going via `$decomposition.buffer`. This wall of (edited) copypaste is
+                    // crucial for performance competitiveness with ICU4C.
+
+                    // Start edited copypaste from `decomposing_next`
+
+                    let c = $undecomposed_starter.character;
+                    // See trie-value-format.md
+                    let decomposition = $undecomposed_starter.trie_val;
+                    // The REPLACEMENT CHARACTER has `NON_ROUND_TRIP_MARKER` set,
+                    // and that flag needs to be ignored here.
+                    if unlikely((decomposition & !(DecompositionData::BACKWARD_COMBINING_MARKER | DecompositionData::NON_ROUND_TRIP_MARKER)) == 0) {
+                        // The character is its own decomposition
+                        $sink.write_char(c)?;
+                    } else {
+                        let high_zeros = (decomposition & DecompositionData::HIGH_ZEROS_MASK) == 0;
+                        let low_zeros = (decomposition & DecompositionData::LOW_ZEROS_MASK) == 0;
+                        if !high_zeros && !low_zeros {
+                            // Decomposition into two BMP characters: starter and non-starter
+                            let starter = char_from_u32(decomposition & DecompositionData::PAIR_CHAR_MASK);
+                            let combining = char_from_u32(
+                                (decomposition >> DecompositionData::PAIR_TRAIL_SHIFT)
+                                    & DecompositionData::PAIR_CHAR_MASK,
+                            );
+                            $sink.write_char(starter)?;
+                            $sink.write_char(combining)?;
+                        } else if high_zeros {
+                            // Do the check by looking at `c` instead of looking at a marker
+                            // in `singleton` below, because if we looked at the trie value,
+                            // we'd still have to check that `c` is in the Hangul syllable
+                            // range in order for the subsequent interpretations as `char`
+                            // to be safe.
+                            // Alternatively, `FDFA_MARKER` and the Hangul marker could
+                            // be unified. That would add a branch for Hangul and remove
+                            // a branch from singleton decompositions. It seems more
+                            // important to favor Hangul syllables than singleton
+                            // decompositions.
+                            // Note that it would be valid to hoist this Hangul check
+                            // one or even two steps earlier in this check hierarchy.
+                            // Right now, it's assumed the kind of decompositions into
+                            // BMP starter and non-starter, which occur in many languages,
+                            // should be checked before Hangul syllables, which are about
+                            // one language specifically. Hopefully, we get some
+                            // instruction-level parallelism out of the disjointness of
+                            // operations on `c` and `decomposition`.
+                            let hangul_offset = u32::from(c).wrapping_sub(HANGUL_S_BASE); // SIndex in the spec
+                            if hangul_offset < HANGUL_S_COUNT {
+                                debug_assert_eq!(decomposition, DecompositionData::HANGUL_SYLLABLE_MARKER);
+                                // Hangul syllable
+                                // The math here comes from page 144 of Unicode 14.0
+                                let l = hangul_offset / HANGUL_N_COUNT;
+                                let v = (hangul_offset % HANGUL_N_COUNT) / HANGUL_T_COUNT;
+                                let t = hangul_offset % HANGUL_T_COUNT;
+
+                                // The unsafe blocks here are OK, because the values stay
+                                // within the Hangul jamo block and, therefore, the scalar
+                                // value range by construction.
+                                $sink.write_char(unsafe { char::from_u32_unchecked(HANGUL_L_BASE + l) })?;
+                                $sink.write_char(unsafe {
+                                    char::from_u32_unchecked(HANGUL_V_BASE + v)
+                                })?;
+                                if t != 0 {
+                                    $sink.write_char(unsafe {
+                                        char::from_u32_unchecked(HANGUL_T_BASE + t)
+                                    })?;
+                                }
+                            } else {
+                                let singleton = decomposition as u16;
+                                if singleton != DecompositionData::FDFA_MARKER {
+                                    // Decomposition into one BMP character
+                                    let starter = char_from_u16(singleton);
+                                    $sink.write_char(starter)?;
+                                } else {
+                                    // Special case for the NFKD form of U+FDFA.
+                                    $sink.write_char('\u{0635}')?;
+                                    for u in DecompositionData::FDFA_NFKD {
+                                        // SAFETY: `FDFA_NFKD` is known not to contain
+                                        // surrogates.
+                                        $sink.write_char(unsafe { char::from_u32_unchecked(u32::from(u)) })?;
+                                    }
+                                }
+                            }
+                        } else {
+                            debug_assert!(low_zeros);
+                            // Only 12 of 14 bits used as of Unicode 16.
+                            let offset = (((decomposition
+                                & !(DecompositionData::NON_ROUND_TRIP_MARKER
+                                    | DecompositionData::BACKWARD_COMBINING_MARKER))
+                                >> DecompositionData::COMPLEX_OFFSET_SHIFT)
+                                as usize)
+                                - 1;
+                            // Only 3 of 4 bits used as of Unicode 16.
+                            let len_bits = (decomposition & DecompositionData::COMPLEX_LENGTH_MASK) as usize;
+                            // Choose the table by range comparisons like `decomposing_next` does
+                            // so that GIGO data cannot cause subtraction underflow.
+                            let scalars16_len = $decomposition.scalars16.len();
+                            let scalars24_end = scalars16_len + $decomposition.scalars24.len();
+                            let supplementary_scalars16_end = scalars24_end + $decomposition.supplementary_scalars16.len();
+                            if offset < scalars16_len {
+                                if let Some(subslice) = $decomposition.scalars16.get_subslice(offset..offset + len_bits + 2) {
+                                    for u in subslice.iter() {
+                                        $sink.write_char(char_from_u16(u))?;
+                                    }
+                                } else {
+                                    // GIGO case
+                                    debug_assert!(false);
+                                }
+                            } else if offset < scalars24_end {
+                                let offset = offset - scalars16_len;
+                                if let Some(subslice) = $decomposition.scalars24.get_subslice(offset..offset + len_bits + 1) {
+                                    for c in subslice.iter() {
+                                        $sink.write_char(c)?;
+                                    }
+                                } else {
+                                    // GIGO case
+                                    debug_assert!(false);
+                                }
+                            } else if offset < supplementary_scalars16_end {
+                                let offset = offset - scalars24_end;
+                                if let Some(subslice) = $decomposition.supplementary_scalars16.get_subslice(offset..offset + len_bits + 2) {
+                                    for u in subslice.iter() {
+                                        $sink.write_char(char_from_u16(u))?;
+                                    }
+                                } else {
+                                    // GIGO case
+                                    debug_assert!(false);
+                                }
+                            } else {
+                                let offset = offset - supplementary_scalars16_end;
+                                if let Some(subslice) = $decomposition.supplementary_scalars24.get_subslice(offset..offset + len_bits + 1) {
+                                    for c in subslice.iter() {
+                                        $sink.write_char(c)?;
+                                    }
+                                } else {
+                                    // GIGO case
+                                    debug_assert!(false);
+                                }
+                            }
+                        }
+                    }
+
+                    // End edited copypaste from `decomposing_next`
+
+                    if let Some(c_and_trie_val) = c_and_trie_val_unless_at_end {
+                        $undecomposed_starter = c_and_trie_val;
+                        continue;
+                    }
+                    return Ok(());
                 }
                 let starter = $decomposition.decomposing_next($undecomposed_starter);
                 $sink.write_char(starter)?;
@@ -2165,8 +2392,15 @@ impl DecomposingNormalizerBorrowed<'static> {
             "future extension"
         );
 
+        // TODO: Perhaps hard-code these?
+
         const _: () = assert!(
             provider::Baked::SINGLETON_NORMALIZER_NFKD_DATA_V1.passthrough_cap <= 0x0300,
+            "invalid"
+        );
+
+        const _: () = assert!(
+            provider::Baked::SINGLETON_NORMALIZER_NFKD_DATA_V1.passthrough_cap >= 0x80,
             "invalid"
         );
 
@@ -2216,6 +2450,8 @@ impl DecomposingNormalizerBorrowed<'static> {
             "invalid"
         );
 
+        // Is less than 0x80!
+
         let decomposition_capped =
             if provider::Baked::SINGLETON_NORMALIZER_UTS46_DATA_V1.passthrough_cap < 0xC0 {
                 provider::Baked::SINGLETON_NORMALIZER_UTS46_DATA_V1.passthrough_cap
@@ -2261,12 +2497,18 @@ impl<'data> DecomposingNormalizerBorrowed<'data> {
 
     /// Wraps a delegate iterator into a decomposing iterator
     /// adapter by using the data already held by this normalizer.
+    #[inline]
     pub fn normalize_iter<I: Iterator<Item = char>>(&self, iter: I) -> Decomposition<'data, I> {
-        Decomposition {
+        let mut ret = Decomposition {
             inner: self.normalize_iter_private(CharIterWithTrie::new(iter, self.trie())),
-        }
+        };
+        ret.inner.init(); // Discard the U+0000; see `DecompositionInner::new_with_supplements`.
+        ret
     }
 
+    /// There's an extra U+0000 at the start. The caller must deal with it;
+    /// see `DecompositionInner::new_with_supplements`.
+    #[inline(always)]
     fn normalize_iter_private<
         I: Iterator<Item = (char, u32)> + WithTrie<'data, T, u32>,
         T: AbstractCodePointTrie<'data, u32> + 'data,
@@ -2298,67 +2540,92 @@ impl<'data> DecomposingNormalizerBorrowed<'data> {
         },
         as_str,
         {
-            let decomposition_passthrough_byte_bound = if decomposition_passthrough_bound == 0xC0 {
-                0xC3u8
-            } else {
-                decomposition_passthrough_bound.min(0x80) as u8
-            };
-            // The attribute belongs on an inner statement, but Rust doesn't allow it there.
-            #[expect(clippy::unwrap_used)]
             'fast: loop {
-                let mut code_unit_iter = decomposition.delegate.as_str().as_bytes().iter();
-                'fastest: loop {
-                    if let Some(&upcoming_byte) = code_unit_iter.next() {
-                        if upcoming_byte < decomposition_passthrough_byte_bound {
-                            // Fast-track succeeded!
-                            continue 'fastest;
-                        }
-                        // This deliberately isn't panic-free, since the code pattern
-                        // that was OK for the composing counterpart regressed
-                        // English and French performance if done here, too.
-                        decomposition.delegate = pending_slice[pending_slice.len() - code_unit_iter.as_slice().len() - 1..].chars_with_trie(decomposition.delegate.trie());
-                        break 'fastest;
+                if let Some((mut upcoming, mut trie_val)) = decomposition.delegate.next() {
+                    if starter_and_decomposes_to_self_impl(trie_val) {
+                        continue 'fast;
                     }
-                    // End of stream
-                    sink.write_str(pending_slice)?;
-                    return Ok(());
-                }
 
-                // `unwrap()` OK, because the slice is valid UTF-8 and we know there
-                // is an upcoming byte.
-                let (upcoming, trie_val) = decomposition.delegate.next().unwrap();
-                let upcoming_with_trie_value = CharacterAndTrieValue::new(upcoming, trie_val);
-                if upcoming_with_trie_value.starter_and_decomposes_to_self() {
-                    continue 'fast;
-                }
-                let consumed_so_far_slice = &pending_slice[..pending_slice.len()
-                    - decomposition.delegate.as_str().len()
-                    - upcoming.len_utf8()];
-                sink.write_str(consumed_so_far_slice)?;
+                    // Try to handle a single combining mark followed by a starter in a way
+                    // that avoids `decomposition.buffer`.
 
-                // Now let's figure out if we got a starter or a non-starter.
-                if decomposition_starts_with_non_starter(
-                    upcoming_with_trie_value.trie_val,
-                ) {
-                    // Let this trie value to be reprocessed in case it is
-                    // one of the rare decomposing ones.
-                    decomposition.pending = Some(upcoming_with_trie_value);
-                    decomposition.gather_and_sort_combining(0);
-                    continue 'outer;
+                    if likely(trie_value_indicates_non_decomposing_non_starter(trie_val)) {
+                        // This loop is only broken out of as goto forward.
+                        #[expect(clippy::never_loop)]
+                        loop {
+                            if let Some((after_mark, after_mark_trie_value)) = decomposition.delegate.next() {
+                                if likely(starter_and_decomposes_to_self_impl(after_mark_trie_value)) {
+                                    continue 'fast;
+                                }
+                                if likely(!decomposition_starts_with_non_starter(after_mark_trie_value)) {
+                                    // We have a decomposing starter.
+                                    upcoming = after_mark;
+                                    trie_val = after_mark_trie_value;
+                                    break;
+                                }
+                                // We have another combining mark.
+                                // We put the first combining mark, which we know doesn't decompose,
+                                // directly into the buffer. We put the second one, which might decompose,
+                                // into `decomposition.pending` for `gather_and_sort_combining` to deal
+                                // with.
+
+                                let consumed_so_far_slice = &pending_slice[..pending_slice.len()
+                                    - decomposition.delegate.as_str().len()
+                                    - upcoming.len_utf8()
+                                    - after_mark.len_utf8()];
+                                sink.write_str(consumed_so_far_slice)?;
+
+                                debug_assert!(decomposition.buffer.is_empty());
+
+                                // Narrowing `trie_value` to `u8` is OK, because we already checked
+                                // `decomposition_starts_with_non_starter`.
+                                debug_assert!(trie_value_has_ccc(trie_val));
+                                decomposition.buffer.push(CharacterAndClass::new(upcoming, CanonicalCombiningClass(trie_val as u8)));
+
+                                decomposition.pending = Some(CharacterAndTrieValue::new(after_mark, after_mark_trie_value));
+                                decomposition.gather_and_sort_combining(0);
+                                continue 'outer;
+                            }
+                            // End of stream
+                            sink.write_str(pending_slice)?;
+                            return Ok(());
+                        }
+                    }
+                    // End skipping over single combining mark
+
+                    let upcoming_with_trie_value = CharacterAndTrieValue::new(upcoming, trie_val);
+                    let consumed_so_far_slice = &pending_slice[..pending_slice.len()
+                        - decomposition.delegate.as_str().len()
+                        - upcoming.len_utf8()];
+                    sink.write_str(consumed_so_far_slice)?;
+
+                    // Now let's figure out if we got a starter or a non-starter.
+                    if decomposition_starts_with_non_starter(
+                        trie_val,
+                    ) {
+                        // Let this trie value to be reprocessed in case it is
+                        // one of the rare decomposing ones.
+                        decomposition.pending = Some(upcoming_with_trie_value);
+                        decomposition.gather_and_sort_combining(0);
+                        continue 'outer;
+                    }
+                    undecomposed_starter = upcoming_with_trie_value;
+                    debug_assert!(decomposition.pending.is_none());
+                    break 'fast;
                 }
-                undecomposed_starter = upcoming_with_trie_value;
-                debug_assert!(decomposition.pending.is_none());
-                break 'fast;
+                // End of stream
+                sink.write_str(pending_slice)?;
+                return Ok(());
             }
         },
         text,
         sink,
         decomposition,
-        decomposition_passthrough_bound,
         undecomposed_starter,
         pending_slice,
         'outer,
-        chars_with_trie,
+        self,
+        chars_with_trie_default_for_ascii,
     );
 
     decomposing_normalize_to!(
@@ -2377,89 +2644,124 @@ impl<'data> DecomposingNormalizerBorrowed<'data> {
         },
         as_slice,
         {
-            let decomposition_passthrough_byte_bound = decomposition_passthrough_bound.min(0x80) as u8;
             'fast: loop {
-                let mut code_unit_iter = decomposition.delegate.as_slice().iter();
-                'fastest: loop {
-                    if let Some(&upcoming_byte) = code_unit_iter.next() {
-                        if upcoming_byte < decomposition_passthrough_byte_bound {
-                            // Fast-track succeeded!
-                            continue 'fastest;
-                        }
-                        break 'fastest;
+                if let Some((mut upcoming, mut trie_val)) = decomposition.delegate.next() {
+                    if starter_and_decomposes_to_self_except_replacement(upcoming, trie_val) {
+                        // Note: The trie value of the REPLACEMENT CHARACTER is
+                        // intentionally formatted to fail the
+                        // `starter_and_decomposes_to_self` test even though it
+                        // really is a starter that decomposes to self. This
+                        // Allows moving the branch on REPLACEMENT CHARACTER
+                        // below this `continue`.
+                        continue 'fast;
                     }
-                    // End of stream
-                    sink.write_str(unsafe { str::from_utf8_unchecked(pending_slice) })?;
-                    return Ok(());
-                }
-                #[expect(clippy::indexing_slicing)]
-                {decomposition.delegate = pending_slice[pending_slice.len() - code_unit_iter.as_slice().len() - 1..].chars_with_trie(decomposition.delegate.trie());}
 
-                // `unwrap()` OK, because the slice is valid UTF-8 and we know there
-                // is an upcoming byte.
-                #[expect(clippy::unwrap_used)]
-                let (upcoming, trie_val) = decomposition.delegate.next().unwrap();
-                let upcoming_with_trie_value = CharacterAndTrieValue::new(upcoming, trie_val);
-                if upcoming_with_trie_value.starter_and_decomposes_to_self_except_replacement() {
-                    // Note: The trie value of the REPLACEMENT CHARACTER is
-                    // intentionally formatted to fail the
-                    // `starter_and_decomposes_to_self` test even though it
-                    // really is a starter that decomposes to self. This
-                    // Allows moving the branch on REPLACEMENT CHARACTER
-                    // below this `continue`.
-                    continue 'fast;
-                }
+                    // Try to handle a single combining mark followed by a starter in a way
+                    // that avoids `decomposition.buffer`.
 
-                // TODO: Annotate as unlikely.
-                if upcoming == char::REPLACEMENT_CHARACTER {
-                    // We might have an error, so fall out of the fast path.
+                    if likely(trie_value_indicates_non_decomposing_non_starter(trie_val)) {
+                        // This loop is only broken out of as goto forward.
+                        #[expect(clippy::never_loop)]
+                        loop {
+                            if let Some((after_mark, after_mark_trie_value)) = decomposition.delegate.next() {
+                                if likely(starter_and_decomposes_to_self_except_replacement(after_mark, after_mark_trie_value)) {
+                                    continue 'fast;
+                                }
+                                if likely(!decomposition_starts_with_non_starter(after_mark_trie_value)) {
+                                    // We have a decomposing starter.
+                                    upcoming = after_mark;
+                                    trie_val = after_mark_trie_value;
+                                    break;
+                                }
+                                // We have another combining mark.
+                                // We put the first combining mark, which we know doesn't decompose,
+                                // directly into the buffer. We put the second one, which might decompose,
+                                // into `decomposition.pending` for `gather_and_sort_combining` to deal
+                                // with.
 
-                    // Since the U+FFFD might signify an error, we can't
-                    // assume `upcoming.len_utf8()` for the backoff length.
+                                // `len_utf8` is OK, since knowing that we have two combining marks
+                                // means that neither is U+FFFD, so we didn't have a UTF-8 error.
+                                debug_assert_ne!(upcoming, '\u{FFFD}');
+                                debug_assert_ne!(after_mark, '\u{FFFD}');
+                                #[expect(clippy::indexing_slicing)]
+                                let consumed_so_far_slice = &pending_slice[..pending_slice.len()
+                                    - decomposition.delegate.as_slice().len()
+                                    - upcoming.len_utf8()
+                                    - after_mark.len_utf8()];
+                                sink.write_str(unsafe { str::from_utf8_unchecked(consumed_so_far_slice) } )?;
+
+                                debug_assert!(decomposition.buffer.is_empty());
+
+                                // Narrowing `trie_value` to `u8` is OK, because we already checked
+                                // `decomposition_starts_with_non_starter`.
+                                debug_assert!(trie_value_has_ccc(trie_val));
+                                decomposition.buffer.push(CharacterAndClass::new(upcoming, CanonicalCombiningClass(trie_val as u8)));
+
+                                decomposition.pending = Some(CharacterAndTrieValue::new(after_mark, after_mark_trie_value));
+                                decomposition.gather_and_sort_combining(0);
+                                continue 'outer;
+                            }
+                            // End of stream
+                            sink.write_str(unsafe { str::from_utf8_unchecked(pending_slice) } )?;
+                            return Ok(());
+                        }
+                    }
+                    // End skipping over single combining mark
+
+                    let upcoming_with_trie_value = CharacterAndTrieValue::new(upcoming, trie_val);
+                    if unlikely(upcoming == char::REPLACEMENT_CHARACTER) {
+                        // We might have an error, so fall out of the fast path.
+
+                        // Since the U+FFFD might signify an error, we can't
+                        // assume `upcoming.len_utf8()` for the backoff length.
+                        #[expect(clippy::indexing_slicing)]
+                        let mut consumed_so_far = pending_slice[..pending_slice.len() - decomposition.delegate.as_slice().len()].chars();
+                        let back = consumed_so_far.next_back();
+                        debug_assert_eq!(back, Some(char::REPLACEMENT_CHARACTER));
+                        let consumed_so_far_slice = consumed_so_far.as_slice();
+                        sink.write_str(unsafe { str::from_utf8_unchecked(consumed_so_far_slice) } )?;
+
+                        // We could call `gather_and_sort_combining` here and
+                        // `continue 'outer`, but this should be better for code
+                        // size.
+                        undecomposed_starter = upcoming_with_trie_value;
+                        debug_assert!(decomposition.pending.is_none());
+                        break 'fast;
+                    }
+
                     #[expect(clippy::indexing_slicing)]
-                    let mut consumed_so_far = pending_slice[..pending_slice.len() - decomposition.delegate.as_slice().len()].chars();
-                    let back = consumed_so_far.next_back();
-                    debug_assert_eq!(back, Some(char::REPLACEMENT_CHARACTER));
-                    let consumed_so_far_slice = consumed_so_far.as_slice();
+                    let consumed_so_far_slice = &pending_slice[..pending_slice.len()
+                        - decomposition.delegate.as_slice().len()
+                        - upcoming.len_utf8()];
                     sink.write_str(unsafe { str::from_utf8_unchecked(consumed_so_far_slice) } )?;
 
-                    // We could call `gather_and_sort_combining` here and
-                    // `continue 'outer`, but this should be better for code
-                    // size.
+                    // Now let's figure out if we got a starter or a non-starter.
+                    if decomposition_starts_with_non_starter(
+                        upcoming_with_trie_value.trie_val,
+                    ) {
+                        // Let this trie value to be reprocessed in case it is
+                        // one of the rare decomposing ones.
+                        decomposition.pending = Some(upcoming_with_trie_value);
+                        decomposition.gather_and_sort_combining(0);
+                        continue 'outer;
+                    }
                     undecomposed_starter = upcoming_with_trie_value;
                     debug_assert!(decomposition.pending.is_none());
                     break 'fast;
                 }
-
-                #[expect(clippy::indexing_slicing)]
-                let consumed_so_far_slice = &pending_slice[..pending_slice.len()
-                    - decomposition.delegate.as_slice().len()
-                    - upcoming.len_utf8()];
-                sink.write_str(unsafe { str::from_utf8_unchecked(consumed_so_far_slice) } )?;
-
-                // Now let's figure out if we got a starter or a non-starter.
-                if decomposition_starts_with_non_starter(
-                    upcoming_with_trie_value.trie_val,
-                ) {
-                    // Let this trie value to be reprocessed in case it is
-                    // one of the rare decomposing ones.
-                    decomposition.pending = Some(upcoming_with_trie_value);
-                    decomposition.gather_and_sort_combining(0);
-                    continue 'outer;
-                }
-                undecomposed_starter = upcoming_with_trie_value;
-                debug_assert!(decomposition.pending.is_none());
-                break 'fast;
+                // End of stream
+                sink.write_str(unsafe { str::from_utf8_unchecked(pending_slice) } )?;
+                return Ok(());
             }
         },
         text,
         sink,
         decomposition,
-        decomposition_passthrough_bound,
         undecomposed_starter,
         pending_slice,
         'outer,
-        chars_with_trie,
+        self,
+        chars_with_trie_default_for_ascii,
     );
 
     decomposing_normalize_to!(
@@ -2492,9 +2794,10 @@ impl<'data> DecomposingNormalizerBorrowed<'data> {
                 // SAFETY: materializing a pointer immediately past the end of an
                 // allocation is OK.
                 let end: *const u16 = unsafe { ptr.add(delegate_as_slice.len()) };
+                let decomposition_passthrough_bound = u16::from(self.decomposition_passthrough_bound);
                 'fast: loop {
                     // if let Some(&upcoming_code_unit) = code_unit_iter.next() {
-                    if ptr != end {
+                    if likely(ptr != end) {
                         // SAFETY: We just checked that `ptr` has not reached `end`.
                         // `ptr` always advances by one, and we always have a check
                         // per advancement.
@@ -2504,7 +2807,6 @@ impl<'data> DecomposingNormalizerBorrowed<'data> {
                         // after, which is OK.
                         ptr = unsafe { ptr.add(1) };
 
-                        let mut upcoming32 = u32::from(upcoming_code_unit);
                         // The performance of what logically is supposed to be this
                         // branch is _incredibly_ brittle and what LLVM ends up doing
                         // that affects the performance of what's logically about this
@@ -2520,19 +2822,107 @@ impl<'data> DecomposingNormalizerBorrowed<'data> {
                         // this code is monomorphized over.
                         //
                         // What a terrible sink of developer time!
-                        if upcoming32 < decomposition_passthrough_bound {
+                        if upcoming_code_unit < decomposition_passthrough_bound {
                             continue 'fast;
                         }
                         // We might be doing a trie lookup by surrogate. Surrogates get
                         // a decomposition to U+FFFD.
                         let mut trie_value = decomposition.delegate.trie().bmp(upcoming_code_unit);
-                        if starter_and_decomposes_to_self_impl(trie_value) {
+                        if likely(starter_and_decomposes_to_self_impl(trie_value)) {
                             continue 'fast;
                         }
+
+                        let mut upcoming32 = u32::from(upcoming_code_unit);
+
                         // We might now be looking at a surrogate.
                         // The loop is only broken out of as goto forward
                         #[expect(clippy::never_loop)]
                         'surrogateloop: loop {
+
+                            // Try to handle a single BMP combining mark followed by a starter in a way
+                            // that avoids `decomposition.buffer`. Crucial for perf competitiveness with ICU4C.
+
+                            if likely(trie_value_indicates_non_decomposing_non_starter(trie_value)) {
+                                if likely(ptr != end) {
+                                    // SAFETY: We just checked that `ptr` has not reached `end`.
+                                    // `ptr` always advances by one, and we always have a check
+                                    // per advancement.
+                                    let after_mark_code_unit = unsafe { *ptr };
+                                    // SAFETY: Since `ptr` hadn't reached `end`, yet, advancing
+                                    // by one points to the same allocation or to immediately
+                                    // after, which is OK.
+                                    ptr = unsafe { ptr.add(1) };
+                                    let after_mark_trie_value = decomposition.delegate.trie().bmp(after_mark_code_unit);
+                                    if likely(starter_and_decomposes_to_self_impl(after_mark_trie_value)) {
+                                        continue 'fast;
+                                    }
+                                    if unlikely(in_inclusive_range16(after_mark_code_unit, 0xD800, 0xDFFF)) {
+                                        // We have a surrogate. Too complicated to deal with, because
+                                        // it might be the first half of a combining mark.
+                                        // Pretend we didn't see it.
+
+                                        // SAFETY: We just incremented `ptr`, so decrementing it
+                                        // has to stay within the allocation.
+                                        ptr = unsafe { ptr.sub(1) };
+                                        break 'surrogateloop;
+                                    }
+                                    if likely(!decomposition_starts_with_non_starter(after_mark_trie_value)) {
+                                        // We have a decomposing starter.
+
+                                        // No need to sync `upcoming_code_unit`, since nothing reads it below.
+                                        upcoming32 = u32::from(after_mark_code_unit);
+                                        trie_value = after_mark_trie_value;
+                                        break 'surrogateloop;
+                                    }
+                                    // We have another combining mark.
+                                    // We put the first combining mark, which we know doesn't decompose,
+                                    // directly into the buffer. We put the second one, which might decompose,
+                                    // into `decomposition.pending` for `gather_and_sort_combining` to deal
+                                    // with.
+
+                                    let Some(consumed_so_far_slice) = pending_slice.get(..pending_slice.len() -
+                                        // code_unit_iter.as_slice().len()
+                                        // SAFETY: `ptr` and `end` have been derived from the same allocation
+                                        // and `ptr` is never greater than `end`.
+                                        unsafe { end.offset_from(ptr) as usize }
+                                        - 2) else {
+                                        // If we ever come here, it's a bug, but let's avoid panic code paths in release builds.
+                                        debug_assert!(false);
+                                        // Throw away the results of the fast path.
+                                        break 'fastwrap;
+                                    };
+                                    sink.write_slice(consumed_so_far_slice)?;
+
+                                    // Our belief that `upcoming32` is not a surrogate is based on trie data,
+                                    // which might be GIGO.
+                                    let upcoming = char_from_u32(upcoming32);
+
+                                    debug_assert!(decomposition.buffer.is_empty());
+
+                                    // Narrowing `trie_value` to `u8` is OK, because we already checked
+                                    // `decomposition_starts_with_non_starter`.
+                                    debug_assert!(trie_value_has_ccc(trie_value));
+                                    decomposition.buffer.push(CharacterAndClass::new(upcoming, CanonicalCombiningClass(trie_value as u8)));
+
+                                    // Sync with main iterator
+                                    // SAFETY: `ptr` and `end` have been derived from the same allocation
+                                    // and `ptr` is never greater than `end`.
+                                    decomposition.delegate = unsafe { core::slice::from_raw_parts(ptr, end.offset_from(ptr) as usize) }.chars_with_trie(decomposition.delegate.trie());
+                                    // Let this trie value to be reprocessed in case it is
+                                    // one of the rare decomposing ones.
+                                    // SAFETY: We checked above that we don't have surrogate.
+                                    let after_mark_char = unsafe { char::from_u32_unchecked(u32::from(after_mark_code_unit))};
+                                    decomposition.pending = Some(CharacterAndTrieValue::new(after_mark_char, after_mark_trie_value));
+                                    decomposition.gather_and_sort_combining(0);
+                                    continue 'outer;
+                                }
+                                // End of stream
+                                sink.write_slice(pending_slice)?;
+                                return Ok(());
+                            }
+
+                            // End skipping over single combining mark
+
                             // LLVM's optimizations are incredibly brittle for the code _above_,
                             // and using `likely` _below_ without using it _above_ helps!
                             // What a massive sink of developer time!
@@ -2548,7 +2938,7 @@ impl<'data> DecomposingNormalizerBorrowed<'data> {
                             if likely(surrogate_base <= (0xDBFF - 0xD800)) {
                                 // let iter_backup = code_unit_iter.clone();
                                 // if let Some(&low) = code_unit_iter.next() {
-                                if ptr != end {
+                                if likely(ptr != end) {
                                     // SAFETY: We just checked that `ptr` has not reached `end`.
                                     // `ptr` always advances by one, and we always have a check
                                     // per advancement.
@@ -2599,7 +2989,7 @@ impl<'data> DecomposingNormalizerBorrowed<'data> {
                             upcoming_with_trie_value.trie_val,
                         ) {
                             // Sync with main iterator
-                            // decomposition.delegate = code_unit_iter.as_slice().chars_with_trie(decomposition.delegate.trie());
+                            // decomposition.delegate = code_unit_iter.as_slice().chars();
                             // SAFETY: `ptr` and `end` have been derived from the same allocation
                             // and `ptr` is never greater than `end`.
                             decomposition.delegate = unsafe { core::slice::from_raw_parts(ptr, end.offset_from(ptr) as usize) }.chars_with_trie(decomposition.delegate.trie());
@@ -2618,7 +3008,7 @@ impl<'data> DecomposingNormalizerBorrowed<'data> {
                     return Ok(());
                 }
                 // Sync the main iterator
-                // decomposition.delegate = code_unit_iter.as_slice().chars_with_trie(decomposition.delegate.trie());
+                // decomposition.delegate = code_unit_iter.as_slice().chars();
                 // SAFETY: `ptr` and `end` have been derived from the same allocation
                 // and `ptr` is never greater than `end`.
                 decomposition.delegate = unsafe { core::slice::from_raw_parts(ptr, end.offset_from(ptr) as usize) }.chars_with_trie(decomposition.delegate.trie());
@@ -2628,10 +3018,10 @@ impl<'data> DecomposingNormalizerBorrowed<'data> {
         text,
         sink,
         decomposition,
-        decomposition_passthrough_bound,
         undecomposed_starter,
         pending_slice,
         'outer,
+        self,
         chars_with_trie,
     );
 }
@@ -2709,7 +3099,6 @@ impl DecomposingNormalizer {
                 DataError::custom("incorrect trie type").with_marker(NormalizerNfdDataV1::INFO)
             );
         }
-
         let cap = decompositions.get().passthrough_cap;
         if cap > 0x0300 {
             return Err(DataError::custom("invalid").with_marker(NormalizerNfdDataV1::INFO));
@@ -2721,6 +3110,9 @@ impl DecomposingNormalizer {
             & DecompositionData::NON_ROUND_TRIP_MARKER)
             == 0
         {
+            return Err(DataError::custom("invalid").with_marker(NormalizerNfdDataV1::INFO));
+        }
+        if cap < 0x80 {
             return Err(DataError::custom("invalid").with_marker(NormalizerNfdDataV1::INFO));
         }
         let decomposition_capped = cap.min(0xC0);
@@ -2794,7 +3186,6 @@ impl DecomposingNormalizer {
                 DataError::custom("incorrect trie type").with_marker(NormalizerNfkdDataV1::INFO)
             );
         }
-
         let cap = decompositions.get().passthrough_cap;
         if cap > 0x0300 {
             return Err(DataError::custom("invalid").with_marker(NormalizerNfkdDataV1::INFO));
@@ -2806,6 +3197,9 @@ impl DecomposingNormalizer {
             & DecompositionData::NON_ROUND_TRIP_MARKER)
             == 0
         {
+            return Err(DataError::custom("invalid").with_marker(NormalizerNfkdDataV1::INFO));
+        }
+        if cap < 0x80 {
             return Err(DataError::custom("invalid").with_marker(NormalizerNfkdDataV1::INFO));
         }
         let decomposition_capped = cap.min(0xC0);
@@ -2881,6 +3275,7 @@ impl DecomposingNormalizer {
         {
             return Err(DataError::custom("invalid").with_marker(NormalizerUts46DataV1::INFO));
         }
+        // Can be below 0x80!
         let decomposition_capped = cap.min(0xC0);
         let composition_capped = cap.min(0x0300);
 
@@ -2966,12 +3361,18 @@ impl ComposingNormalizerBorrowed<'static> {
 impl<'data> ComposingNormalizerBorrowed<'data> {
     /// Wraps a delegate iterator into a composing iterator
     /// adapter by using the data already held by this normalizer.
+    #[inline]
     pub fn normalize_iter<I: Iterator<Item = char>>(&self, iter: I) -> Composition<'data, I> {
-        Composition {
+        let mut ret = Composition {
             inner: self.normalize_iter_private(CharIterWithTrie::new(iter, self.trie())),
-        }
+        };
+        ret.inner.decomposition.init(); // Discard the U+0000; see `DecompositionInner::new_with_supplements`.
+        ret
     }
 
+    /// There's an extra U+0000 at the start. The caller must deal with it;
+    /// see `DecompositionInner::new_with_supplements`.
+    #[inline(always)]
     fn normalize_iter_private<
         I: Iterator<Item = (char, u32)> + WithTrie<'data, T, u32>,
         T: AbstractCodePointTrie<'data, u32> + 'data,
@@ -2987,7 +3388,6 @@ impl<'data> ComposingNormalizerBorrowed<'data> {
                 self.decomposing_normalizer.supplementary_tables,
             ),
             self.canonical_compositions.as_ref(),
-            self.decomposing_normalizer.composition_passthrough_bound,
         )
     }
 
@@ -3010,68 +3410,47 @@ impl<'data> ComposingNormalizerBorrowed<'data> {
         true,
         as_str,
         {
-            // Let's hope LICM hoists this outside `'outer`.
-            let composition_passthrough_byte_bound = if composition_passthrough_bound == 0x300 {
-                0xCCu8
+            let composition_passthrough_byte_bound = if self.decomposing_normalizer.composition_passthrough_bound == 0x300 {
+                LEAD_FOR_NFC_PASSTHROUGH_BOUND
             } else {
                 // We can make this fancy if a normalization other than NFC where looking at
                 // non-ASCII lead bytes is worthwhile is ever introduced.
-                composition_passthrough_bound.min(0x80) as u8
+                LeadForMultiByte::MIN
             };
-            // Attributes have to be on blocks, so hoisting all the way here.
-            #[expect(clippy::unwrap_used)]
             'fast: loop {
-                let mut code_unit_iter = composition.decomposition.delegate.as_str().as_bytes().iter();
-                'fastest: loop {
-                    if let Some(&upcoming_byte) = code_unit_iter.next() {
-                        if upcoming_byte < composition_passthrough_byte_bound {
-                            // Fast-track succeeded!
-                            continue 'fastest;
-                        }
-                        let Some(remaining_slice) = pending_slice.get(pending_slice.len() - code_unit_iter.as_slice().len() - 1..) else {
-                            // If we ever come here, it's an internal bug. Let's avoid panic code paths in release builds.
-                            debug_assert!(false);
-                            // Throw away the fastest-path result in case of an internal bug.
-                            break 'fastest;
-                        };
-                        composition.decomposition.delegate = remaining_slice.chars_with_trie(composition.decomposition.delegate.trie());
-                        break 'fastest;
+                if let Some((upcoming, trie_val)) = composition.decomposition.delegate.next_with_minimum_lead(composition_passthrough_byte_bound) {
+                    if potential_passthrough_and_cannot_combine_backwards(trie_val) {
+                        continue 'fast;
                     }
-                    // End of stream
-                    sink.write_str(pending_slice)?;
-                    return Ok(());
-                }
-                // `unwrap()` OK, because the slice is valid UTF-8 and we know there
-                // is an upcoming byte.
-                let (upcoming, trie_val) = composition.decomposition.delegate.next().unwrap();
-                let upcoming_with_trie_value = CharacterAndTrieValue::new(upcoming, trie_val);
-                if upcoming_with_trie_value.potential_passthrough_and_cannot_combine_backwards() {
-                    // Can't combine backwards, hence a plain (non-backwards-combining)
-                    // starter albeit past `composition_passthrough_bound`
+                    let upcoming_with_trie_value = CharacterAndTrieValue::new(upcoming, trie_val);
+                    // We need to fall off the fast path.
+                    composition.decomposition.pending = Some(upcoming_with_trie_value);
 
-                    // Fast-track succeeded!
-                    continue 'fast;
+                    // slicing and unwrap OK, because we've just evidently read enough previously.
+                    let mut consumed_so_far = pending_slice[..pending_slice.len() - composition.decomposition.delegate.as_str().len() - upcoming.len_utf8()].chars_with_trie_default_for_ascii(composition.decomposition.delegate.trie());
+                    // Whether we could do something better than `next_back()` below is
+                    // https://github.com/unicode-org/icu4x/issues/7525
+                    // `unwrap` OK, because we've previously manage to read the previous character
+                    #[expect(clippy::unwrap_used)]
+                    let (undecomposed, undecomposed_trie_val) = consumed_so_far.next_back().unwrap();
+                    undecomposed_starter = CharacterAndTrieValue::new(undecomposed, undecomposed_trie_val);
+                    let consumed_so_far_slice = consumed_so_far.as_str();
+                    sink.write_str(consumed_so_far_slice)?;
+                    break 'fast;
                 }
-                // We need to fall off the fast path.
-                composition.decomposition.pending = Some(upcoming_with_trie_value);
-
-                // slicing and unwrap OK, because we've just evidently read enough previously.
-                let mut consumed_so_far = pending_slice[..pending_slice.len() - composition.decomposition.delegate.as_str().len() - upcoming.len_utf8()].chars();
-                // `unwrap` OK, because we've previously manage to read the previous character
-                undecomposed_starter = composition.decomposition.attach_trie_value(consumed_so_far.next_back().unwrap());
-                let consumed_so_far_slice = consumed_so_far.as_str();
-                sink.write_str(consumed_so_far_slice)?;
-                break 'fast;
+                // End of stream
+                sink.write_str(pending_slice)?;
+                return Ok(());
             }
         },
         text,
         sink,
         composition,
-        composition_passthrough_bound,
         undecomposed_starter,
         pending_slice,
         len_utf8,
-        chars_with_trie,
+        self,
+        chars_with_trie_default_for_ascii,
     );
 
     composing_normalize_to!(
@@ -3092,12 +3471,7 @@ impl<'data> ComposingNormalizerBorrowed<'data> {
         {
             'fast: loop {
                 if let Some((upcoming, trie_val)) = composition.decomposition.delegate.next() {
-                    if u32::from(upcoming) < composition_passthrough_bound {
-                        // Fast-track succeeded!
-                        continue 'fast;
-                    }
-                    let upcoming_with_trie_value = CharacterAndTrieValue::new(upcoming, trie_val);
-                    if upcoming_with_trie_value.potential_passthrough_and_cannot_combine_backwards() {
+                    if potential_passthrough_and_cannot_combine_backwards(trie_val) {
                         // Note: The trie value of the REPLACEMENT CHARACTER is
                         // intentionally formatted to fail the
                         // `potential_passthrough_and_cannot_combine_backwards`
@@ -3109,8 +3483,8 @@ impl<'data> ComposingNormalizerBorrowed<'data> {
                     }
                     // We need to fall off the fast path.
 
-                    // TODO(#2006): Annotate as unlikely
-                    if upcoming == char::REPLACEMENT_CHARACTER {
+                    let upcoming_with_trie_value = CharacterAndTrieValue::new(upcoming, trie_val);
+                    if unlikely(upcoming == char::REPLACEMENT_CHARACTER) {
                         // Can't tell if this is an error or a literal U+FFFD in
                         // the input. Assuming the former to be sure.
 
@@ -3131,15 +3505,13 @@ impl<'data> ComposingNormalizerBorrowed<'data> {
                     // slicing and unwrap OK, because we've just evidently read enough previously.
                     // `unwrap` OK, because we've previously manage to read the previous character
                     #[expect(clippy::indexing_slicing)]
-                    let mut consumed_so_far = pending_slice[..pending_slice.len() - composition.decomposition.delegate.as_slice().len() - upcoming.len_utf8()].chars();
+                    let mut consumed_so_far = pending_slice[..pending_slice.len() - composition.decomposition.delegate.as_slice().len() - upcoming.len_utf8()].chars_with_trie_default_for_ascii(composition.decomposition.delegate.trie());
                     #[expect(clippy::unwrap_used)]
                     {
-                        // TODO: If the previous character was below the passthrough bound,
-                        // we really need to read from the trie. Otherwise, we could maintain
-                        // the most-recent trie value. Need to measure what's more expensive:
-                        // Remembering the trie value on each iteration or re-reading the
-                        // last one after the fast-track run.
-                        undecomposed_starter = composition.decomposition.attach_trie_value(consumed_so_far.next_back().unwrap());
+                        // Whether we could do something better than `next_back()` below is
+                        // https://github.com/unicode-org/icu4x/issues/7525
+                        let (undecomposed, undecomposed_trie_val) = consumed_so_far.next_back().unwrap();
+                        undecomposed_starter = CharacterAndTrieValue::new(undecomposed, undecomposed_trie_val);
                     }
                     let consumed_so_far_slice = consumed_so_far.as_slice();
                     sink.write_str(unsafe { str::from_utf8_unchecked(consumed_so_far_slice)})?;
@@ -3153,11 +3525,11 @@ impl<'data> ComposingNormalizerBorrowed<'data> {
         text,
         sink,
         composition,
-        composition_passthrough_bound,
         undecomposed_starter,
         pending_slice,
         len_utf8,
-        chars_with_trie,
+        self,
+        chars_with_trie_default_for_ascii,
     );
 
     composing_normalize_to!(
@@ -3191,137 +3563,157 @@ impl<'data> ComposingNormalizerBorrowed<'data> {
                 // SAFETY: materializing a pointer immediately past the end of an
                 // allocation is OK.
                 let end: *const u16 = unsafe { ptr.add(delegate_as_slice.len()) };
-
+                let composition_passthrough_bound = self.decomposing_normalizer.composition_passthrough_bound;
                 'fast: loop {
-                    // if let Some(&upcoming_code_unit) = code_unit_iter.next() {
-                    if ptr != end {
-                        // SAFETY: We just checked that `ptr` has not reached `end`.
-                        // `ptr` always advances by one, and we always have a check
-                        // per advancement.
-                        let upcoming_code_unit = unsafe { *ptr };
-                        // SAFETY: Since `ptr` hadn't reached `end`, yet, advancing
-                        // by one points to the same allocation or to immediately
-                        // after, which is OK.
-                        ptr = unsafe { ptr.add(1) };
+                    // Only broken out of as goto forward
+                    'end: loop {
+                        // if let Some(&upcoming_code_unit) = code_unit_iter.next() {
+                        if likely(ptr != end) {
+                            // SAFETY: We just checked that `ptr` has not reached `end`.
+                            // `ptr` always advances by one, and we always have a check
+                            // per advancement.
+                            let mut upcoming_code_unit = unsafe { *ptr };
+                            // SAFETY: Since `ptr` hadn't reached `end`, yet, advancing
+                            // by one points to the same allocation or to immediately
+                            // after, which is OK.
+                            ptr = unsafe { ptr.add(1) };
 
-                        let mut upcoming32 = u32::from(upcoming_code_unit); // may be surrogate
-                        // The performance of what logically is supposed to be this
-                        // branch is somewhat brittle and what LLVM ends up doing
-                        // that affects the performance of what's logically about this
-                        // decision can swing to double/halve the throughput for Basic
-                        // Latin in ways that are completely unintuitive. Basically _any_
-                        // change to _any_ code that participates in how LLVM sees the
-                        // code around here can make the perf fall over. In seems that
-                        // manually annotating this branch as likely has worse effects
-                        // on non-Basic-Latin input that the case where LLVM just happens to
-                        // do the right thing.
-                        //
-                        // What happens with this branch may depend on what sink type
-                        // this code is monomorphized over.
-                        //
-                        // What a terrible sink of developer time!
-                        if upcoming32 < composition_passthrough_bound {
-                            // No need for surrogate or U+FFFD check, because
-                            // `composition_passthrough_bound` cannot be higher than
-                            // U+0300.
-                            // Fast-track succeeded!
-                            continue 'fast;
-                        }
-                        // We might be doing a trie lookup by surrogate. Surrogates get
-                        // a decomposition to U+FFFD.
-                        let mut trie_value = composition.decomposition.delegate.trie().bmp(upcoming_code_unit);
-                        if potential_passthrough_and_cannot_combine_backwards_impl(trie_value) {
-                            // Can't combine backwards, hence a plain (non-backwards-combining)
-                            // starter albeit past `composition_passthrough_bound`
-
-                            // Fast-track succeeded!
-                            continue 'fast;
-                        }
-
-                        // We might now be looking at a surrogate.
-                        // The loop is only broken out of as goto forward
-                        #[expect(clippy::never_loop)]
-                        'surrogateloop: loop {
-                            // The `likely` annotations _below_ exist to make the code _above_
-                            // go faster!
-                            let surrogate_base = upcoming32.wrapping_sub(0xD800);
-                            if likely(surrogate_base > (0xDFFF - 0xD800)) {
-                                // Not surrogate
-                                break 'surrogateloop;
+                            if likely(upcoming_code_unit < composition_passthrough_bound) {
+                                // No need for surrogate or U+FFFD check, because
+                                // `composition_passthrough_bound` cannot be higher than
+                                // U+0300.
+                                // Fast-track succeeded!
+                                continue 'fast;
                             }
-                            if likely(surrogate_base <= (0xDBFF - 0xD800)) {
-                                // let iter_backup = code_unit_iter.clone();
-                                // if let Some(&low) = code_unit_iter.next() {
-                                if ptr != end {
-                                    // SAFETY: We just checked that `ptr` has not reached `end`.
-                                    // `ptr` always advances by one, and we always have a check
-                                    // per advancement.
-                                    let low = unsafe { *ptr };
-                                    if likely(in_inclusive_range16(low, 0xDC00, 0xDFFF)) {
+                            if unlikely(in_inclusive_range16(upcoming_code_unit, 0x2013, 0x2022)) && upcoming_code_unit != 0x2017 {
+                                // Don't allow dashes and smart quotes to fall off the trie-bypass
+                                // path.
+                                // Fast-track succeeded!
+                                continue 'fast;
+                            }
+                            // This is intentionally bimodal so that if we exit the above trie-bypass path,
+                            // we stay on the trie-reading path until we've processed a non-BMP character
+                            // (likely emoji) or to the end of this passthrough run. This makes NFC faster
+                            // than ICU4C for most real-world content. The result is not optimal for NFKC
+                            // Latin, but let's take the NFC non-Latin win.
+                            let mut trie_value;
+                            let mut upcoming32; // May be surrogate
+                            loop {
+                                // We might be doing a trie lookup by surrogate. Surrogates get
+                                // a decomposition to U+FFFD.
+                                trie_value = composition.decomposition.delegate.trie().bmp(upcoming_code_unit);
+                                if likely(potential_passthrough_and_cannot_combine_backwards(trie_value)) {
+                                    // Can't combine backwards, hence a plain (non-backwards-combining)
+                                    // starter albeit past `composition_passthrough_bound`
+
+                                    // Fast-track succeeded!
+                                    // Instead of going back to `'fast`, we stay here to skip the branch
+                                    // for `composition_passthrough_bound`.
+                                    if likely(ptr != end) {
+                                        // SAFETY: We just checked that `ptr` has not reached `end`.
+                                        // `ptr` always advances by one, and we always have a check
+                                        // per advancement.
+                                        upcoming_code_unit = unsafe { *ptr };
                                         // SAFETY: Since `ptr` hadn't reached `end`, yet, advancing
                                         // by one points to the same allocation or to immediately
                                         // after, which is OK.
                                         ptr = unsafe { ptr.add(1) };
+                                        continue;
+                                    }
+                                    break 'end;
+                                }
+                                upcoming32 = u32::from(upcoming_code_unit);
+                                break;
+                            }
 
-                                        upcoming32 = (upcoming32 << 10) + u32::from(low)
-                                            - (((0xD800u32 << 10) - 0x10000u32) + 0xDC00u32);
-                                        // Successfully-paired surrogate. Read from the trie again.
-                                        trie_value = composition.decomposition.delegate.trie().supplementary(upcoming32);
-                                        if likely(potential_passthrough_and_cannot_combine_backwards_impl(trie_value)) {
-                                            // Fast-track succeeded!
-                                            continue 'fast;
+                            // We might now be looking at a surrogate.
+                            // The loop is only broken out of as goto forward
+                            #[expect(clippy::never_loop)]
+                            'surrogateloop: loop {
+                                // The `likely` annotations _below_ exist to make the code _above_
+                                // go faster!
+                                let surrogate_base = upcoming32.wrapping_sub(0xD800);
+                                if likely(surrogate_base > (0xDFFF - 0xD800)) {
+                                    // Not surrogate
+                                    break 'surrogateloop;
+                                }
+                                if likely(surrogate_base <= (0xDBFF - 0xD800)) {
+                                    // let iter_backup = code_unit_iter.clone();
+                                    // if let Some(&low) = code_unit_iter.next() {
+                                    if likely(ptr != end) {
+                                        // SAFETY: We just checked that `ptr` has not reached `end`.
+                                        // `ptr` always advances by one, and we always have a check
+                                        // per advancement.
+                                        let low = unsafe { *ptr };
+                                        if likely(in_inclusive_range16(low, 0xDC00, 0xDFFF)) {
+                                            // SAFETY: Since `ptr` hadn't reached `end`, yet, advancing
+                                            // by one points to the same allocation or to immediately
+                                            // after, which is OK.
+                                            ptr = unsafe { ptr.add(1) };
+
+                                            upcoming32 = (upcoming32 << 10) + u32::from(low)
+                                                - (((0xD800u32 << 10) - 0x10000u32) + 0xDC00u32);
+                                            // Successfully-paired surrogate. Read from the trie again.
+                                            trie_value = composition.decomposition.delegate.trie().supplementary(upcoming32);
+                                            if likely(potential_passthrough_and_cannot_combine_backwards(trie_value)) {
+                                                // Fast-track succeeded!
+                                                continue 'fast;
+                                            }
+                                            break 'surrogateloop;
+                                        // } else {
+                                        //     code_unit_iter = iter_backup;
                                         }
-                                        break 'surrogateloop;
-                                    // } else {
-                                    //     code_unit_iter = iter_backup;
                                     }
                                 }
+                                // unpaired surrogate
+                                upcoming32 = 0xFFFD; // Safe value for `char::from_u32_unchecked` and matches later potential error check.
+                                // trie_value already holds a decomposition to U+FFFD.
+                                debug_assert_eq!(trie_value, DecompositionData::NON_ROUND_TRIP_MARKER | DecompositionData::BACKWARD_COMBINING_MARKER | 0xFFFD);
+                                break 'surrogateloop;
                             }
-                            // unpaired surrogate
-                            upcoming32 = 0xFFFD; // Safe value for `char::from_u32_unchecked` and matches later potential error check.
-                            // trie_value already holds a decomposition to U+FFFD.
-                            debug_assert_eq!(trie_value, DecompositionData::NON_ROUND_TRIP_MARKER | DecompositionData::BACKWARD_COMBINING_MARKER | 0xFFFD);
-                            break 'surrogateloop;
-                        }
 
-                        // SAFETY: upcoming32 can no longer be a surrogate.
-                        let upcoming = unsafe { char::from_u32_unchecked(upcoming32) };
-                        let upcoming_with_trie_value = CharacterAndTrieValue::new(upcoming, trie_value);
-                        // We need to fall off the fast path.
-                        composition.decomposition.pending = Some(upcoming_with_trie_value);
-                        let Some(consumed_so_far_slice) = pending_slice.get(..pending_slice.len() -
-                            // code_unit_iter.as_slice().len()
-                            // SAFETY: `ptr` and `end` have been derived from the same allocation
-                            // and `ptr` is never greater than `end`.
-                            unsafe { end.offset_from(ptr) as usize }
-                            - upcoming.len_utf16()) else {
-                            // If we ever come here, it's a bug, but let's avoid panic code paths in release builds.
-                            debug_assert!(false);
-                            // Throw away the results of the fast path.
-                            break 'fastwrap;
-                        };
-                        let mut consumed_so_far = consumed_so_far_slice.chars_with_trie(composition.decomposition.delegate.trie());
-                        let Some((c_from_back, trie_val_from_back)) = consumed_so_far.next_back() else {
-                            // If we ever come here, it's a bug, but let's avoid panic code paths in release builds.
-                            debug_assert!(false);
-                            // Throw away the results of the fast path.
-                            break 'fastwrap;
-                        };
-                        // TODO: If the previous character was below the passthrough bound,
-                        // we really need to read from the trie. Otherwise, we could maintain
-                        // the most-recent trie value. Need to measure what's more expensive:
-                        // Remembering the trie value on each iteration or re-reading the
-                        // last one after the fast-track run.
-                        undecomposed_starter = CharacterAndTrieValue::new(c_from_back, trie_val_from_back);
-                        sink.write_slice(consumed_so_far.as_slice())?;
-                        break 'fast;
+                            // SAFETY: upcoming32 can no longer be a surrogate.
+                            let upcoming = unsafe { char::from_u32_unchecked(upcoming32) };
+                            let upcoming_with_trie_value = CharacterAndTrieValue::new(upcoming, trie_value);
+                            // We need to fall off the fast path.
+                            composition.decomposition.pending = Some(upcoming_with_trie_value);
+                            let Some(consumed_so_far_slice) = pending_slice.get(..pending_slice.len() -
+                                // code_unit_iter.as_slice().len()
+                                // SAFETY: `ptr` and `end` have been derived from the same allocation
+                                // and `ptr` is never greater than `end`.
+                                unsafe { end.offset_from(ptr) as usize }
+                                - upcoming.len_utf16()) else {
+                                // If we ever come here, it's a bug, but let's avoid panic code paths in release builds.
+                                debug_assert!(false);
+                                // Throw away the results of the fast path.
+                                break 'fastwrap;
+                            };
+                            let mut consumed_so_far = consumed_so_far_slice.chars_with_trie(composition.decomposition.delegate.trie());
+                            // Whether we could do something better than `next_back()` below is
+                            // https://github.com/unicode-org/icu4x/issues/7525
+                            let Some((c_from_back, trie_val_from_back)) = consumed_so_far.next_back() else {
+                                // If we ever come here, it's a bug, but let's avoid panic code paths in release builds.
+                                debug_assert!(false);
+                                // Throw away the results of the fast path.
+                                break 'fastwrap;
+                            };
+                            // TODO: If the previous character was below the passthrough bound,
+                            // we really need to read from the trie. Otherwise, we could maintain
+                            // the most-recent trie value. Need to measure what's more expensive:
+                            // Remembering the trie value on each iteration or re-reading the
+                            // last one after the fast-track run.
+                            undecomposed_starter = CharacterAndTrieValue::new(c_from_back, trie_val_from_back);
+                            sink.write_slice(consumed_so_far.as_slice())?;
+                            break 'fast;
+                        }
+                        break;
                     }
                     // End of stream
                     sink.write_slice(pending_slice)?;
                     return Ok(());
                 }
                 // Sync the main iterator
-                // composition.decomposition.delegate = code_unit_iter.as_slice().chars_with_trie(composition.decomposition.delegate.trie());
+                // composition.decomposition.delegate = code_unit_iter.as_slice().chars();
                 // SAFETY: `ptr` and `end` have been derive from the same allocation
                 // and `ptr` is never greater than `end`.
                 composition.decomposition.delegate = unsafe { core::slice::from_raw_parts(ptr, end.offset_from(ptr) as usize) }.chars_with_trie(composition.decomposition.delegate.trie());
@@ -3331,10 +3723,10 @@ impl<'data> ComposingNormalizerBorrowed<'data> {
         text,
         sink,
         composition,
-        composition_passthrough_bound,
         undecomposed_starter,
         pending_slice,
         len_utf16,
+        self,
         chars_with_trie,
     );
 }

@@ -28,6 +28,8 @@ use zerovec::ule::AsULE;
 use zerovec::ule::RawBytesULE;
 use zerovec::{ZeroSlice, zeroslice};
 
+use crate::spans::{CharWithTrieStream, NoSpans, SpanMode, Spanned};
+
 use crate::provider::CollationData;
 
 // Start `SmallVec` size constants.
@@ -152,13 +154,13 @@ fn ccc_from_trie_value(trie_value: u32) -> CanonicalCombiningClass {
 }
 
 // These constants originate from page 143 of Unicode 14.0
-const HANGUL_S_BASE: u32 = 0xAC00;
-const HANGUL_L_BASE: u32 = 0x1100;
-const HANGUL_V_BASE: u32 = 0x1161;
-const HANGUL_T_BASE: u32 = 0x11A7;
-const HANGUL_T_COUNT: u32 = 28;
-const HANGUL_N_COUNT: u32 = 588;
-const HANGUL_S_COUNT: u32 = 11172;
+pub(crate) const HANGUL_S_BASE: u32 = 0xAC00;
+pub(crate) const HANGUL_L_BASE: u32 = 0x1100;
+pub(crate) const HANGUL_V_BASE: u32 = 0x1161;
+pub(crate) const HANGUL_T_BASE: u32 = 0x11A7;
+pub(crate) const HANGUL_T_COUNT: u32 = 28;
+pub(crate) const HANGUL_N_COUNT: u32 = 588;
+pub(crate) const HANGUL_S_COUNT: u32 = 11172;
 
 pub(crate) const JAMO_COUNT: usize = 256; // 0x1200 - 0x1100
 
@@ -171,16 +173,31 @@ pub(crate) const CASE_MASK: u16 = 0xC000;
 pub(crate) const TERTIARY_MASK: u16 = 0x3F3F; // ONLY_TERTIARY_MASK in ICU4C
 pub(crate) const QUATERNARY_MASK: u16 = 0xC0;
 
-// A CE32 is special if its low byte is this or greater.
-// Impossible case bits 11 mark special CE32s.
-// This value itself is used to indicate a fallback to the root collation.
-const SPECIAL_CE32_LOW_BYTE: u8 = 0xC0;
+/// A CE32 is special if its low byte is this or greater.
+/// Impossible case bits 11 mark special CE32s.
+pub const SPECIAL_CE32_LOW_BYTE: u8 = 0xC0;
+/// This value itself is used to indicate a fallback to the root collation.
 pub(crate) const FALLBACK_CE32: CollationElement32 =
     CollationElement32(SPECIAL_CE32_LOW_BYTE as u32);
 const LONG_PRIMARY_CE32_LOW_BYTE: u8 = 0xC1; // SPECIAL_CE32_LOW_BYTE | LONG_PRIMARY_TAG
+/// Like `LONG_PRIMARY_CE32_LOW_BYTE` but for reorderables.
+pub const LONG_PRIMARY_FOR_REORDERABLE_CE32_LOW_BYTE: u8 = 0xCB; // SPECIAL_CE32_LOW_BYTE | LONG_PRIMARY_FOR_REORDERABLE_TAG
+/// Used only as a placeholder on the identical prefix path.
+/// The requirement is that this CE32 fails the quick mapping to a primary,
+/// which it does, because the tag byte is higher than
+/// `LONG_PRIMARY_CE32_LOW_BYTE`.
+pub(crate) const IDENTICAL_PREFIX_HANGUL_MARKER_CE32: CollationElement32 = CollationElement32(0xC2);
 const COMMON_SECONDARY_CE: u64 = 0x05000000;
 const COMMON_TERTIARY_CE: u64 = 0x0500;
 const COMMON_SEC_AND_TER_CE: u64 = COMMON_SECONDARY_CE | COMMON_TERTIARY_CE;
+
+/// The ce32 packing of `COMMON_SEC_AND_TER_CE`.
+#[cfg(feature = "serde")]
+pub const COMMON_SEC_AND_TER_CE32: u16 = 0x0505;
+
+/// Largest index that can be represented in expansion(32)s.
+#[cfg(feature = "serde")]
+pub const MAX_INDEX: usize = 0x7FFFF;
 
 const UNASSIGNED_IMPLICIT_BYTE: u8 = 0xFE;
 
@@ -210,7 +227,7 @@ const NO_CE_VALUE: u64 =
     ((NO_CE_PRIMARY as u64) << 32) | ((NO_CE_SECONDARY as u64) << 16) | (NO_CE_TERTIARY as u64); // 0x101000100
 
 // See ICU4C collation.h and https://www.unicode.org/reports/tr10/#Trailing_Weights
-const FFFD_PRIMARY: u32 = 0xFFFD0000; // U+FFFD
+pub(crate) const FFFD_PRIMARY: u32 = 0xFFFD0000; // U+FFFD
 pub(crate) const FFFD_CE_VALUE: u64 = ((FFFD_PRIMARY as u64) << 32) | COMMON_SEC_AND_TER_CE;
 pub(crate) const FFFD_CE: CollationElement = CollationElement(FFFD_CE_VALUE);
 pub(crate) const FFFD_CE32_VALUE: u32 = 0xFFFD0505;
@@ -263,12 +280,19 @@ fn in_inclusive_range(c: char, start: char, end: char) -> bool {
 #[derive(Eq, PartialEq, Debug)]
 #[allow(dead_code)]
 #[repr(u8)] // This repr is necessary for transmute safety
-pub(crate) enum Tag {
+#[allow(clippy::exhaustive_enums)] // All 16 values of the 4-bit tag are assigned
+pub enum Tag {
     /// Fall back to the base collator.
     /// This is the tag value in [`SPECIAL_CE32_LOW_BYTE`] and [`FALLBACK_CE32`].
     /// Bits 31..8: Unused, 0.
     Fallback = 0,
     /// Long-primary CE with [`COMMON_SEC_AND_TER_CE`].
+    ///
+    /// When this occurs directly in the trie (not behind a further lookup like
+    /// `Expansion32`) and we know we haven't loaded old-format data, this further
+    /// signals that the canonical combining class of the character is zero.
+    /// See also [`LongPrimaryForReorderable`].
+    ///
     /// Bits 31..8: Three-byte primary.
     LongPrimary = 1,
     /// Long-secondary CE with zero primary.
@@ -291,6 +315,12 @@ pub(crate) enum Tag {
     /// Bits 12.. 8: Length=1..31.
     Expansion32 = 5,
     /// Points to one or more 64-bit CEs.
+    ///
+    /// When this occurs directly in the trie (not behind an further lookup like
+    /// `Expansion32`) and we know we haven't loaded old-format data, this further
+    /// signals that the canonical combining class of the character is zero.
+    /// See also [`ExpansionForReorderable`].
+    ///
     /// Bits 31..13: Index into CE table.
     /// Bits 12.. 8: Length=1..31.
     Expansion = 6,
@@ -321,24 +351,27 @@ pub(crate) enum Tag {
     /// Bit      12: Unused, 0.
     /// Bits 11.. 8: Digit value 0..9.
     Digit = 10,
+    /// The same as `LongPrimary` but if ccc!=0.
+    ///
+    /// In ICU4C, this is `U0000_TAG`, which is not used by ICU4X:
     /// Tag for U+0000, for moving the NUL-termination handling
     /// from the regular fastpath into specials-handling code.
     /// Bits 31..8: Unused, 0.
-    /// Not used by ICU4X.
-    U0000 = 11,
+    LongPrimaryForReorderable = 11,
     /// Tag for a Hangul syllable.
     /// Bits 31..9: Unused, 0.
     /// Bit      8: `HANGUL_NO_SPECIAL_JAMO` flag.
     /// Not used by ICU4X, may get reused for compressing Hanja expansions.
     Hangul = 12,
-    /// Tag for a lead surrogate code unit.
+    /// The same as `Expansion` but if ccc!=0.
+    ///
+    /// In ICU4C, this is `LEAD_SURROGATE_TAG`, which is not used by ICU4X:
     /// Optional optimization for UTF-16 string processing.
     /// Bits 31..10: Unused, 0.
     ///       9.. 8: =0: All associated supplementary code points are unassigned-implicit.
     ///              =1: All associated supplementary code points fall back to the base data.
     ///              else: (Normally 2) Look up the data for the supplementary code point.
-    /// Not used by ICU4X.
-    LeadSurrogate = 13,
+    ExpansionForReorderable = 13,
     /// Tag for CEs with primary weights in code point order.
     /// Bits 31..13: Index into CE table, for one data "CE".
     /// Bits 12.. 8: Unused, 0.
@@ -382,14 +415,22 @@ pub(crate) enum Tag {
 pub(crate) struct CollationElement32(u32);
 
 impl CollationElement32 {
+    /// Wrap a `u32` in the newtype.
     #[inline(always)]
-    pub fn new(bits: u32) -> Self {
+    pub(crate) fn new(bits: u32) -> Self {
         CollationElement32(bits)
     }
 
     #[inline(always)]
-    pub fn new_from_ule(ule: RawBytesULE<4>) -> Self {
+    pub(crate) fn new_from_ule(ule: RawBytesULE<4>) -> Self {
         CollationElement32(u32::from_unaligned(ule))
+    }
+
+    /// Extract the wrapped `u32`.
+    #[cfg(feature = "serde")]
+    #[inline(always)]
+    pub(crate) fn bits(self) -> u32 {
+        self.0
     }
 
     #[inline(always)]
@@ -397,6 +438,7 @@ impl CollationElement32 {
         self.0 as u8
     }
 
+    /// Return the tag in `Some` if special or `None` if not special.
     #[inline(always)]
     pub(crate) fn tag_checked(self) -> Option<Tag> {
         let t = self.low_byte();
@@ -422,10 +464,166 @@ impl CollationElement32 {
         unsafe { core::mem::transmute::<u8, Tag>(self.low_byte() & 0xF) }
     }
 
+    /// Simplest possible check for the Latin1 fast path.
+    ///
+    /// A return value of zero means no primary.
+    #[cfg(feature = "latin1")]
+    #[inline(always)]
+    pub(crate) fn to_primary_simple(self) -> u32 {
+        let t = self.low_byte();
+        if t < SPECIAL_CE32_LOW_BYTE {
+            // Not special
+            self.0 & 0xFFFF0000
+        } else {
+            0
+        }
+    }
+
+    /// Extract only the first primary in the quick check without identical
+    /// prefix.
+    ///
+    /// A return value of zero means no primary.
+    #[inline(always)]
+    pub(crate) fn to_primary_in_quick_check(self, data: &CollationData) -> u32 {
+        let t = self.low_byte();
+        if t < SPECIAL_CE32_LOW_BYTE {
+            // Not special
+            self.0 & 0xFFFF0000
+        } else if t == LONG_PRIMARY_CE32_LOW_BYTE {
+            self.0 - u32::from(t)
+        } else {
+            let tag = self.tag();
+            if tag == Tag::Expansion {
+                // Hiragana in `ja` tailoring
+                data.get_primary_from_ces(self.index())
+            } else {
+                0
+            }
+            // Do not add support for additional tag types here
+            // without ensuring in datagen that reorderable characters
+            // don't end up with CE32s with tags that are handled here.
+        }
+    }
+
+    /// Extract only the first primary in the quick check after the identical
+    /// prefix. Unlike `to_primary_in_quick_check`, this is called after
+    /// excluding reorderables, so this one does not need to be careful about
+    /// those.
+    ///
+    /// A return value of zero means no primary (including when giving up).
+    #[inline(always)]
+    pub(crate) fn to_primary_after_identical_prefix(
+        self,
+        data: &CollationData,
+        numeric: bool,
+        c: char,
+        jamo: &[<u32 as AsULE>::ULE; JAMO_COUNT],
+    ) -> u32 {
+        let mut ce32 = self;
+        loop {
+            let t = ce32.low_byte();
+            if t < SPECIAL_CE32_LOW_BYTE {
+                // Not special
+                return ce32.0 & 0xFFFF0000;
+            }
+            if t == LONG_PRIMARY_CE32_LOW_BYTE {
+                return ce32.0 - u32::from(t);
+            }
+            return match ce32.tag() {
+                Tag::Expansion => data.get_primary_from_ces(ce32.index()),
+                // A LongPrimary decoding to zero is possible but counts as GIGO.
+                Tag::Digit => {
+                    if !numeric {
+                        // Digit case for JetStream 3; see https://github.com/WebKit/JetStream/issues/294
+                        ce32 = data.get_ce32(ce32.index());
+                        continue;
+                    }
+                    0 // Not necessarily bad boundary, but we can't produce a concrete primary here.
+                }
+                Tag::LongSecondary | Tag::Contraction | Tag::Prefix => 0,
+                Tag::Implicit => {
+                    let hangul_offset = u32::from(c).wrapping_sub(HANGUL_S_BASE); // SIndex in the spec
+                    #[allow(clippy::indexing_slicing)] // In range by construction
+                    if hangul_offset < HANGUL_S_COUNT {
+                        // Hangul syllable
+                        // The math here comes from page 144 of Unicode 14.0
+                        let l = hangul_offset / HANGUL_N_COUNT;
+                        ce32 = CollationElement32::new_from_ule(jamo[l as usize]);
+                        continue;
+                    }
+                    let jamo_index = (c as usize).wrapping_sub(HANGUL_L_BASE as usize);
+                    if let Some(ule) = jamo.get(jamo_index) {
+                        ce32 = CollationElement32::new_from_ule(*ule);
+                        continue;
+                    }
+                    implicit_primary_from_char(c)
+                }
+                Tag::Offset => data.primary_from_offset_ce32(c, ce32),
+                Tag::Expansion32 => {
+                    ce32 = data.get_ce32(ce32.index());
+                    continue;
+                }
+                _ => {
+                    // The rest is one of 1) GIGO, 2) already excluded, or 3) not supposed to occur in ICU4X data.
+                    debug_assert!(false);
+                    0
+                }
+            };
+        }
+    }
+
+    /// Returns `false` if the first collation element that this CE32 maps to
+    /// is known to have a non-zero primary weight and `true` otherwise.
+    #[inline(always)]
+    pub(crate) fn may_start_with_primary_ignorable(self, data: &CollationData) -> bool {
+        if self == IDENTICAL_PREFIX_HANGUL_MARKER_CE32 {
+            // If `IDENTICAL_PREFIX_HANGUL_MARKER_CE32` was read from data,
+            // this is a GIGO case and we don't guarentee anything.
+            return false;
+        }
+        let mut ce32 = self;
+        loop {
+            let t = ce32.low_byte();
+            if t < SPECIAL_CE32_LOW_BYTE {
+                // Not special
+                return (ce32.0 & 0xFFFF0000) == 0;
+            }
+            return match ce32.tag() {
+                Tag::Expansion => data.get_primary_from_ces(ce32.index()) == 0,
+                // A LongPrimary decoding to zero is possible but counts as GIGO.
+                Tag::LongPrimary => false,
+                Tag::Digit => {
+                    // In the numeric case, digits get a non-zero numeric
+                    // primary, which is checked in the deseriazation.
+                    // Bogus data can map digits to primary-ignorables in
+                    // the non-numeric case, but that's GIGO for practical
+                    // purposes, and we don't guarantee coherent behavior.
+                    false
+                }
+                Tag::LongSecondary => true,
+                // Assume that contractions and prefixes may
+                // result in a primary-ignorable.
+                Tag::Contraction | Tag::Prefix => true,
+                // Offset and Implicit are non-zero by construction even
+                // with bogus data.
+                Tag::Offset | Tag::Implicit => false,
+                Tag::Expansion32 => {
+                    ce32 = data.get_ce32(ce32.index());
+                    continue;
+                }
+                _ => {
+                    // The rest is one of 1) GIGO, 2) already excluded, or 3) not supposed to occur in ICU4X data.
+                    debug_assert!(false);
+                    true
+                }
+            };
+        }
+    }
+
     /// Expands to 64 bits if the expansion is to a single 64-bit collation
     /// element and is not a long-secondary expansion.
     #[inline(always)]
-    pub fn to_ce_simple_or_long_primary(self) -> Option<CollationElement> {
+    pub(crate) fn to_ce_simple_or_long_primary(self) -> Option<CollationElement> {
         let t = self.low_byte();
         if t < SPECIAL_CE32_LOW_BYTE {
             // Not special
@@ -433,7 +631,8 @@ impl CollationElement32 {
             Some(CollationElement::new(
                 ((as64 & 0xFFFF0000) << 32) | ((as64 & 0xFF00) << 16) | (u64::from(t) << 8),
             ))
-        } else if t == LONG_PRIMARY_CE32_LOW_BYTE {
+        } else if t == LONG_PRIMARY_CE32_LOW_BYTE || t == LONG_PRIMARY_FOR_REORDERABLE_CE32_LOW_BYTE
+        {
             let as64 = u64::from(self.0);
             Some(CollationElement::new(
                 ((as64 - u64::from(t)) << 32) | COMMON_SEC_AND_TER_CE,
@@ -448,7 +647,7 @@ impl CollationElement32 {
     /// Expands to 64 bits if the expansion is to a single 64-bit collation
     /// element.
     #[inline(always)]
-    pub fn to_ce_self_contained(self) -> Option<CollationElement> {
+    pub(crate) fn to_ce_self_contained(self) -> Option<CollationElement> {
         if let Some(ce) = self.to_ce_simple_or_long_primary() {
             return Some(ce);
         }
@@ -462,7 +661,7 @@ impl CollationElement32 {
     /// Expands to 64 bits if the expansion is to a single 64-bit collation
     /// element or otherwise returns the collation element for U+FFFD.
     #[inline(always)]
-    pub fn to_ce_self_contained_or_gigo(self) -> CollationElement {
+    pub(crate) fn to_ce_self_contained_or_gigo(self) -> CollationElement {
         unwrap_or_gigo(self.to_ce_self_contained(), FFFD_CE)
     }
 
@@ -472,8 +671,12 @@ impl CollationElement32 {
     ///
     /// In debug builds if this element doesn't have a length.
     #[inline(always)]
-    pub fn len(self) -> usize {
-        debug_assert!(self.tag() == Tag::Expansion32 || self.tag() == Tag::Expansion);
+    pub(crate) fn len(self) -> usize {
+        debug_assert!(
+            self.tag() == Tag::Expansion32
+                || self.tag() == Tag::Expansion
+                || self.tag() == Tag::ExpansionForReorderable
+        );
         ((self.0 >> 8) & 31) as usize
     }
 
@@ -483,10 +686,11 @@ impl CollationElement32 {
     ///
     /// In debug builds if this element doesn't have an index.
     #[inline(always)]
-    pub fn index(self) -> usize {
+    pub(crate) fn index(self) -> usize {
         debug_assert!(
             self.tag() == Tag::Expansion32
                 || self.tag() == Tag::Expansion
+                || self.tag() == Tag::ExpansionForReorderable
                 || self.tag() == Tag::Contraction
                 || self.tag() == Tag::Digit
                 || self.tag() == Tag::Prefix
@@ -496,23 +700,23 @@ impl CollationElement32 {
     }
 
     #[inline(always)]
-    pub fn digit(self) -> u8 {
+    pub(crate) fn digit(self) -> u8 {
         debug_assert!(self.tag() == Tag::Digit);
         ((self.0 >> 8) & 0xF) as u8
     }
 
     #[inline(always)]
-    pub fn every_suffix_starts_with_combining(self) -> bool {
+    pub(crate) fn every_suffix_starts_with_combining(self) -> bool {
         debug_assert!(self.tag() == Tag::Contraction);
         (self.0 & CONTRACT_NEXT_CCC) != 0
     }
     #[inline(always)]
-    pub fn at_least_one_suffix_contains_starter(self) -> bool {
+    pub(crate) fn at_least_one_suffix_contains_starter(self) -> bool {
         debug_assert!(self.tag() == Tag::Contraction);
         (self.0 & CONTRACT_HAS_STARTER) != 0
     }
     #[inline(always)]
-    pub fn at_least_one_suffix_ends_with_non_starter(self) -> bool {
+    pub(crate) fn at_least_one_suffix_ends_with_non_starter(self) -> bool {
         debug_assert!(self.tag() == Tag::Contraction);
         (self.0 & CONTRACT_TRAILING_CCC) != 0
     }
@@ -522,6 +726,31 @@ impl Default for CollationElement32 {
     fn default() -> Self {
         CollationElement32(1) // NO_CE32
     }
+}
+
+/// Compute implicit primary, never inlined.
+#[inline(never)]
+fn implicit_primary_from_char(c: char) -> u32 {
+    implicit_primary_from_char_inline(c)
+}
+
+/// Compute implicit primary, always inlined.
+#[inline(always)]
+fn implicit_primary_from_char_inline(c: char) -> u32 {
+    // Collation::unassignedPrimaryFromCodePoint
+    // Create a gap before U+0000. Use c-1 for [first unassigned].
+    let mut c_with_offset = u32::from(c) + 1;
+    // Fourth byte: 18 values, every 14th byte value (gap of 13).
+    let mut primary: u32 = 2 + (c_with_offset % 18) * 14;
+    c_with_offset /= 18;
+    // Third byte: 254 values
+    primary |= (2 + (c_with_offset % 254)) << 8;
+    c_with_offset /= 254;
+    // Second byte: 251 values 04..FE excluding the primary compression bytes.
+    primary |= (4 + (c_with_offset % 251)) << 16;
+    // One lead byte covers all code points (c < 0x1182B4 = 1*251*254*18).
+    primary |= u32::from(UNASSIGNED_IMPLICIT_BYTE) << 24;
+    primary
 }
 
 /// A collation element is a 64-bit value.
@@ -552,20 +781,7 @@ impl CollationElement {
 
     #[inline(always)]
     pub fn new_implicit_from_char(c: char) -> Self {
-        // Collation::unassignedPrimaryFromCodePoint
-        // Create a gap before U+0000. Use c-1 for [first unassigned].
-        let mut c_with_offset = u32::from(c) + 1;
-        // Fourth byte: 18 values, every 14th byte value (gap of 13).
-        let mut primary: u32 = 2 + (c_with_offset % 18) * 14;
-        c_with_offset /= 18;
-        // Third byte: 254 values
-        primary |= (2 + (c_with_offset % 254)) << 8;
-        c_with_offset /= 254;
-        // Second byte: 251 values 04..FE excluding the primary compression bytes.
-        primary |= (4 + (c_with_offset % 251)) << 16;
-        // One lead byte covers all code points (c < 0x1182B4 = 1*251*254*18).
-        primary |= u32::from(UNASSIGNED_IMPLICIT_BYTE) << 24;
-        CollationElement::new_from_primary(primary)
+        CollationElement::new_from_primary(implicit_primary_from_char_inline(c))
     }
 
     #[inline(always)]
@@ -767,6 +983,62 @@ impl CharacterAndClassAndTrieValue {
     }
 }
 
+pub(crate) trait HasCcc {
+    fn ccc(&self) -> CanonicalCombiningClass;
+}
+
+impl HasCcc for CharacterAndClassAndTrieValue {
+    #[inline(always)]
+    fn ccc(&self) -> CanonicalCombiningClass {
+        Self::ccc(self)
+    }
+}
+
+/// Out-of-line `O(n log n)` fallback for unusually long combining-mark runs.
+///
+/// Using the shared `HasCcc::ccc` function item here instead of distinct
+/// closures at each call site keeps `slice::sort_by_key` to a single
+/// monomorphization per element type `T`, and `#[inline(never)]` keeps its
+/// driftsort code and scratch-buffer allocation out of the hot small-slice
+/// callers.
+#[cold]
+#[inline(never)]
+fn sort_by_ccc_large<T: HasCcc>(slice: &mut [T]) {
+    slice.sort_by_key(HasCcc::ccc);
+}
+
+/// Stable insertion sort for small combining-character buffers.
+///
+/// Preserves the relative order of items with equal combining class per
+/// Unicode D109. Real combining runs are almost always tiny, typically 2
+/// items, so sorting small runs (`<= 32` items) in place avoids calling into
+/// `slice::sort_by_key` and needing scratch space, while sharing a single
+/// `HasCcc`-based fallback avoids duplicating driftsort code across call sites
+/// and `SpanMode` instantiations.
+#[inline]
+fn sort_by_ccc<T: HasCcc>(slice: &mut [T]) {
+    // Fall back to `O(n log n)` `sort_by_key` on long runs to avoid quadratic
+    // denial of service on adversarial inputs with many combining marks.
+    if slice.len() > 32 {
+        sort_by_ccc_large(slice);
+        return;
+    }
+    for i in 1..slice.len() {
+        if let Some(mut rest) = slice.get_mut(..=i)
+            && let Some(curr) = rest.last()
+        {
+            let curr_ccc = curr.ccc();
+            while let Some((curr_slot, head)) = rest.split_last_mut()
+                && let Some(prev_slot) = head.last_mut()
+                && prev_slot.ccc() > curr_ccc
+            {
+                core::mem::swap(prev_slot, curr_slot);
+                rest = head;
+            }
+        }
+    }
+}
+
 /// Pack a `char` and a `CanonicalCombiningClass` in
 /// 32 bits (the former in the lower 24 bits and the
 /// latter in the high 8 bits). The latter can be
@@ -833,6 +1105,20 @@ impl CharacterAndClass {
     }
 }
 
+impl HasCcc for CharacterAndClass {
+    #[inline(always)]
+    fn ccc(&self) -> CanonicalCombiningClass {
+        Self::ccc(self)
+    }
+}
+
+impl<T: HasCcc, Span> HasCcc for Spanned<T, Span> {
+    #[inline(always)]
+    fn ccc(&self) -> CanonicalCombiningClass {
+        self.value.ccc()
+    }
+}
+
 /// Iterator that transforms an iterator over `char` into an iterator
 /// over `CollationElement` with a tailoring.
 /// Not a real Rust iterator: Instead of `None` uses `NO_CE` to indicate
@@ -848,15 +1134,16 @@ impl CharacterAndClass {
 ///    `prepend_upcoming_before_init`.
 /// 3. `init`.
 /// 4. Some number of calls to `next`.
-pub(crate) struct CollationElements<'data, I, T>
+pub(crate) struct CollationElements<'data, I, T, Mode = NoSpans>
 where
-    I: Iterator<Item = (char, u32)> + WithTrie<'data, T, u32>,
+    I: CharWithTrieStream<'data, T, Mode>,
     T: AbstractCodePointTrie<'data, u32>,
+    Mode: SpanMode,
 {
     /// See components/normalizer/trie-value-format.md for the trie wrapped in `iter`.
     iter: I,
     /// Already computed but not yet returned `CollationElement`s.
-    pending: SmallVec<[CollationElement; PENDING_CE_BUFFER_SIZE]>, // TODO(#2005): Figure out good length
+    pending: SmallVec<[Spanned<CollationElement, Mode::Span>; PENDING_CE_BUFFER_SIZE]>, // TODO(#2005): Figure out good length
     /// The index of the next item to be returned from `pending`. The purpose
     /// of this index is to avoid moving the rest of the items.
     pending_pos: usize,
@@ -886,7 +1173,9 @@ where
     ///
     /// TODO: Reverse the order, since now `insert(0, x)` and `remove(0)`
     /// are used more often than `push()` and `pop()`.
-    upcoming: SmallVec<[CharacterAndClassAndTrieValue; UPCOMING_CHARACTER_BUFFER_SIZE]>,
+    upcoming: SmallVec<
+        [Spanned<CharacterAndClassAndTrieValue, Mode::Span>; UPCOMING_CHARACTER_BUFFER_SIZE],
+    >,
     /// The root collation data.
     root: &'data CollationData<'data>,
     /// Tailoring if applicable.
@@ -914,14 +1203,15 @@ where
     #[cfg(debug_assertions)]
     /// Whether `init` has been called
     initialized: bool,
-    _phantom: PhantomData<T>,
+    _phantom: PhantomData<(T, Mode)>,
 }
 
-impl<'data, I, T> CollationElements<'data, I, T>
+impl<'data, I, T> CollationElements<'data, I, T, NoSpans>
 where
-    I: Iterator<Item = (char, u32)> + WithTrie<'data, T, u32> + 'data,
+    I: Iterator<Item = (char, u32)> + WithTrie<'data, T, u32>,
     T: AbstractCodePointTrie<'data, u32> + 'data,
 {
+    #[inline(always)]
     #[expect(clippy::too_many_arguments)]
     pub fn new(
         delegate: I,
@@ -933,7 +1223,52 @@ where
         numeric_primary: Option<u8>,
         lithuanian_dot_above: bool,
     ) -> Self {
-        CollationElements::<I, T> {
+        Self::new_with_spans(
+            delegate,
+            root,
+            tailoring,
+            jamo,
+            diacritics,
+            tables,
+            numeric_primary,
+            lithuanian_dot_above,
+        )
+    }
+
+    #[inline(always)]
+    pub fn iter_next_before_init(&mut self) -> Option<CharacterAndClassAndTrieValue> {
+        #[cfg(debug_assertions)]
+        debug_assert!(!self.initialized);
+        self.iter_next().map(|spanned| spanned.value)
+    }
+
+    #[inline(always)]
+    pub fn prepend_upcoming_before_init(&mut self, c: CharacterAndClassAndTrieValue) {
+        #[cfg(debug_assertions)]
+        debug_assert!(!self.initialized);
+        self.upcoming.insert(0, Spanned::new(c, ()));
+    }
+}
+
+impl<'data, I, T, Mode> CollationElements<'data, I, T, Mode>
+where
+    I: CharWithTrieStream<'data, T, Mode>,
+    T: AbstractCodePointTrie<'data, u32> + 'data,
+    Mode: SpanMode,
+{
+    #[inline(always)]
+    #[expect(clippy::too_many_arguments)]
+    pub fn new_with_spans(
+        delegate: I,
+        root: &'data CollationData,
+        tailoring: &'data CollationData,
+        jamo: &'data [<u32 as AsULE>::ULE; JAMO_COUNT],
+        diacritics: &'data ZeroSlice<u16>,
+        tables: &'data DecompositionTables,
+        numeric_primary: Option<u8>,
+        lithuanian_dot_above: bool,
+    ) -> Self {
+        CollationElements::<I, T, Mode> {
             iter: delegate,
             pending: SmallVec::new(),
             pending_pos: 0,
@@ -955,18 +1290,6 @@ where
             initialized: false,
             _phantom: PhantomData,
         }
-    }
-
-    pub fn iter_next_before_init(&mut self) -> Option<CharacterAndClassAndTrieValue> {
-        #[cfg(debug_assertions)]
-        debug_assert!(!self.initialized);
-        self.iter_next()
-    }
-
-    pub fn prepend_upcoming_before_init(&mut self, c: CharacterAndClassAndTrieValue) {
-        #[cfg(debug_assertions)]
-        debug_assert!(!self.initialized);
-        self.upcoming.insert(0, c);
     }
 
     pub fn init(&mut self) {
@@ -1032,21 +1355,31 @@ where
         // The case where upcoming does not start with a starter.
         // Ideally, we'd have something more specialized here that would extract
         // the code path that `self.next()` runs after dealing with the U+0000.
+        let placeholder_span = self
+            .upcoming
+            .first()
+            .map(|first| Mode::before_span(first.span))
+            .unwrap_or_default();
         self.upcoming.insert(
             0,
-            CharacterAndClassAndTrieValue::new_with_non_decomposing_starter('\u{0}'),
+            Spanned::new(
+                CharacterAndClassAndTrieValue::new_with_non_decomposing_starter('\u{0}'),
+                placeholder_span,
+            ),
         ); // Make sure the process always begins with a starter
         let _ = self.next(); // Remove the placeholder starter
     }
 
-    fn iter_next(&mut self) -> Option<CharacterAndClassAndTrieValue> {
-        let (c, trie_val) = self.iter.next()?;
-        Some(CharacterAndClassAndTrieValue::new_with_trie_val(
-            c, trie_val,
+    #[inline(always)]
+    fn iter_next(&mut self) -> Option<Spanned<CharacterAndClassAndTrieValue, Mode::Span>> {
+        let (c, trie_val, span) = self.iter.next_char_with_trie()?;
+        Some(Spanned::new(
+            CharacterAndClassAndTrieValue::new_with_trie_val(c, trie_val),
+            span,
         ))
     }
 
-    fn next_internal(&mut self) -> Option<CharacterAndClassAndTrieValue> {
+    fn next_internal(&mut self) -> Option<Spanned<CharacterAndClassAndTrieValue, Mode::Span>> {
         if self.upcoming.is_empty() {
             return None;
         }
@@ -1162,13 +1495,13 @@ where
             } else if i == last_index {
                 // Indices are in range by construction, so indexing is OK.
                 #[expect(clippy::indexing_slicing)]
-                self.upcoming[start_combining..].sort_by_key(|c| c.ccc());
+                sort_by_ccc(&mut self.upcoming[start_combining..]);
                 self.upcoming.push(c);
                 return;
             } else {
                 // Indices are in range by construction, so indexing is OK.
                 #[expect(clippy::indexing_slicing)]
-                self.upcoming[start_combining..].sort_by_key(|c| c.ccc());
+                sort_by_ccc(&mut self.upcoming[start_combining..]);
                 start_combining = self.push_decomposed_starter(c);
             }
         }
@@ -1182,93 +1515,117 @@ where
         debug_assert!(self.iter_exhausted);
         // Indices are in range by construction, so indexing is OK.
         #[expect(clippy::indexing_slicing)]
-        self.upcoming[start_combining..].sort_by_key(|c| c.ccc());
+        sort_by_ccc(&mut self.upcoming[start_combining..]);
     }
 
-    fn push_decomposed_combining(&mut self, c: CharacterAndClassAndTrieValue) {
+    fn push_decomposed_combining(&mut self, c: Spanned<CharacterAndClassAndTrieValue, Mode::Span>) {
         if !trie_value_indicates_special_non_starter_decomposition(c.trie_val) {
             debug_assert!(trie_value_has_ccc(c.trie_val));
             self.upcoming.push(c);
             return;
         }
 
+        let span = c.span;
+        let cont_span = Mode::continuation_span(span);
         // The Tibetan special cases are starters that decompose into non-starters.
         match c.character() {
             '\u{0340}' => {
                 // COMBINING GRAVE TONE MARK
-                self.upcoming
-                    .push(CharacterAndClassAndTrieValue::new_with_non_zero_ccc(
+                self.upcoming.push(Spanned::new(
+                    CharacterAndClassAndTrieValue::new_with_non_zero_ccc(
                         '\u{0300}',
                         CanonicalCombiningClass::Above,
-                    ));
+                    ),
+                    span,
+                ));
             }
             '\u{0341}' => {
                 // COMBINING ACUTE TONE MARK
-                self.upcoming
-                    .push(CharacterAndClassAndTrieValue::new_with_non_zero_ccc(
+                self.upcoming.push(Spanned::new(
+                    CharacterAndClassAndTrieValue::new_with_non_zero_ccc(
                         '\u{0301}',
                         CanonicalCombiningClass::Above,
-                    ));
+                    ),
+                    span,
+                ));
             }
             '\u{0343}' => {
                 // COMBINING GREEK KORONIS
-                self.upcoming
-                    .push(CharacterAndClassAndTrieValue::new_with_non_zero_ccc(
+                self.upcoming.push(Spanned::new(
+                    CharacterAndClassAndTrieValue::new_with_non_zero_ccc(
                         '\u{0313}',
                         CanonicalCombiningClass::Above,
-                    ));
+                    ),
+                    span,
+                ));
             }
             '\u{0344}' => {
                 // COMBINING GREEK DIALYTIKA TONOS
-                self.upcoming
-                    .push(CharacterAndClassAndTrieValue::new_with_non_zero_ccc(
+                self.upcoming.push(Spanned::new(
+                    CharacterAndClassAndTrieValue::new_with_non_zero_ccc(
                         '\u{0308}',
                         CanonicalCombiningClass::Above,
-                    ));
-                self.upcoming
-                    .push(CharacterAndClassAndTrieValue::new_with_non_zero_ccc(
+                    ),
+                    span,
+                ));
+                self.upcoming.push(Spanned::new(
+                    CharacterAndClassAndTrieValue::new_with_non_zero_ccc(
                         '\u{0301}',
                         CanonicalCombiningClass::Above,
-                    ));
+                    ),
+                    cont_span,
+                ));
             }
             '\u{0F73}' => {
                 // TIBETAN VOWEL SIGN II
-                self.upcoming
-                    .push(CharacterAndClassAndTrieValue::new_with_non_zero_ccc(
+                self.upcoming.push(Spanned::new(
+                    CharacterAndClassAndTrieValue::new_with_non_zero_ccc(
                         '\u{0F71}',
                         CanonicalCombiningClass::CCC129,
-                    ));
-                self.upcoming
-                    .push(CharacterAndClassAndTrieValue::new_with_non_zero_ccc(
+                    ),
+                    span,
+                ));
+                self.upcoming.push(Spanned::new(
+                    CharacterAndClassAndTrieValue::new_with_non_zero_ccc(
                         '\u{0F72}',
                         CanonicalCombiningClass::CCC130,
-                    ));
+                    ),
+                    cont_span,
+                ));
             }
             '\u{0F75}' => {
                 // TIBETAN VOWEL SIGN UU
-                self.upcoming
-                    .push(CharacterAndClassAndTrieValue::new_with_non_zero_ccc(
+                self.upcoming.push(Spanned::new(
+                    CharacterAndClassAndTrieValue::new_with_non_zero_ccc(
                         '\u{0F71}',
                         CanonicalCombiningClass::CCC129,
-                    ));
-                self.upcoming
-                    .push(CharacterAndClassAndTrieValue::new_with_non_zero_ccc(
+                    ),
+                    span,
+                ));
+                self.upcoming.push(Spanned::new(
+                    CharacterAndClassAndTrieValue::new_with_non_zero_ccc(
                         '\u{0F74}',
                         CanonicalCombiningClass::CCC132,
-                    ));
+                    ),
+                    cont_span,
+                ));
             }
             '\u{0F81}' => {
                 // TIBETAN VOWEL SIGN REVERSED II
-                self.upcoming
-                    .push(CharacterAndClassAndTrieValue::new_with_non_zero_ccc(
+                self.upcoming.push(Spanned::new(
+                    CharacterAndClassAndTrieValue::new_with_non_zero_ccc(
                         '\u{0F71}',
                         CanonicalCombiningClass::CCC129,
-                    ));
-                self.upcoming
-                    .push(CharacterAndClassAndTrieValue::new_with_non_zero_ccc(
+                    ),
+                    span,
+                ));
+                self.upcoming.push(Spanned::new(
+                    CharacterAndClassAndTrieValue::new_with_non_zero_ccc(
                         '\u{0F80}',
                         CanonicalCombiningClass::CCC130,
-                    ));
+                    ),
+                    cont_span,
+                ));
             }
             _ => {
                 // GIGO case
@@ -1277,9 +1634,14 @@ where
         }
     }
 
-    fn push_decomposed_starter(&mut self, c: CharacterAndClassAndTrieValue) -> usize {
+    fn push_decomposed_starter(
+        &mut self,
+        c: Spanned<CharacterAndClassAndTrieValue, Mode::Span>,
+    ) -> usize {
         let mut search_start_combining = false;
         let old_len = self.upcoming.len();
+        let span = c.span;
+        let cont_span = Mode::continuation_span(span);
         // Not inserting early returns below to keep the same structure
         // as in the ce32 mapping code.
 
@@ -1307,14 +1669,17 @@ where
                 // Decomposition into two BMP characters: starter and non-starter
                 let starter = char_from_u32(decomposition & 0x7FFF);
                 let low_c = char_from_u32((decomposition >> 15) & 0x7FFF);
-                self.upcoming
-                    .push(CharacterAndClassAndTrieValue::new_with_non_decomposing_starter(starter));
+                self.upcoming.push(Spanned::new(
+                    CharacterAndClassAndTrieValue::new_with_non_decomposing_starter(starter),
+                    span,
+                ));
                 let trie_value = self.iter.trie().bmp(low_c as u16);
-                self.upcoming.push(
+                self.upcoming.push(Spanned::new(
                     CharacterAndClassAndTrieValue::new_with_non_special_decomposition_trie_val(
                         low_c, trie_value,
                     ),
-                );
+                    cont_span,
+                ));
             } else if high_zeros {
                 let singleton = decomposition as u16;
                 debug_assert_ne!(
@@ -1331,11 +1696,12 @@ where
                     debug_assert!(self.iter_exhausted);
                 } else {
                     // Decomposition into one BMP character
-                    self.upcoming.push(
+                    self.upcoming.push(Spanned::new(
                         CharacterAndClassAndTrieValue::new_with_non_decomposing_starter(
                             char_from_u16(singleton),
                         ),
-                    );
+                        span,
+                    ));
                 }
             } else {
                 debug_assert!(low_zeros);
@@ -1346,29 +1712,41 @@ where
                 let only_non_starters_in_trail = (decomposition & 0b10000) != 0;
                 if offset < self.scalars16.len() {
                     let len = (len_bits + 2) as usize;
-                    for u in unwrap_or_gigo(
+                    for (idx, u) in unwrap_or_gigo(
                         self.scalars16.get_subslice(offset..offset + len),
                         SINGLE_REPLACEMENT_CHARACTER_U16, // single instead of empty for consistency with the other code path
                     )
                     .iter()
+                    .enumerate()
                     {
                         let ch = char_from_u16(u);
                         let trie_value = self.iter.trie().bmp(u);
-                        self.upcoming
-                            .push(CharacterAndClassAndTrieValue::new_with_non_special_decomposition_trie_val(ch, trie_value));
+                        let item_span = if idx == 0 { span } else { cont_span };
+                        self.upcoming.push(Spanned::new(
+                            CharacterAndClassAndTrieValue::new_with_non_special_decomposition_trie_val(
+                                ch, trie_value,
+                            ),
+                            item_span,
+                        ));
                     }
                 } else {
                     let len = (len_bits + 1) as usize;
                     let offset32 = offset - self.scalars16.len();
-                    for ch in unwrap_or_gigo(
+                    for (idx, ch) in unwrap_or_gigo(
                         self.scalars32.get_subslice(offset32..offset32 + len),
                         SINGLE_REPLACEMENT_CHARACTER_CHAR, // single instead of empty for consistency with the other code path
                     )
                     .iter()
+                    .enumerate()
                     {
                         let trie_value = self.iter.trie().scalar(ch);
-                        self.upcoming
-                            .push(CharacterAndClassAndTrieValue::new_with_non_special_decomposition_trie_val(ch, trie_value));
+                        let item_span = if idx == 0 { span } else { cont_span };
+                        self.upcoming.push(Spanned::new(
+                            CharacterAndClassAndTrieValue::new_with_non_special_decomposition_trie_val(
+                                ch, trie_value,
+                            ),
+                            item_span,
+                        ));
                     }
                 }
                 search_start_combining = !only_non_starters_in_trail;
@@ -1408,7 +1786,10 @@ where
     // Sorts the combining characters and leaves the starter at the end
     // unnormalized. The trailing unnormalized starter doesn't get appended if
     // `self.iter` is exhausted.
-    fn push_decomposed_and_gather_combining(&mut self, c: CharacterAndClassAndTrieValue) {
+    fn push_decomposed_and_gather_combining(
+        &mut self,
+        c: Spanned<CharacterAndClassAndTrieValue, Mode::Span>,
+    ) {
         let start_combining = self.push_decomposed_starter(c);
         // Not using `while let` to be able to set `iter_exhausted`
         loop {
@@ -1419,7 +1800,7 @@ where
                     // Got a new starter
                     // Indices are in range by construction, so indexing is OK.
                     #[expect(clippy::indexing_slicing)]
-                    self.upcoming[start_combining..].sort_by_key(|c| c.ccc());
+                    sort_by_ccc(&mut self.upcoming[start_combining..]);
                     self.upcoming.push(ch);
                     return;
                 }
@@ -1430,7 +1811,7 @@ where
                 }
                 // Indices are in range by construction, so indexing is OK.
                 #[expect(clippy::indexing_slicing)]
-                self.upcoming[start_combining..].sort_by_key(|c| c.ccc());
+                sort_by_ccc(&mut self.upcoming[start_combining..]);
                 return;
             }
         }
@@ -1439,13 +1820,17 @@ where
     // Assumption: `pos` starts from zero and increases one by one.
     // Indexing is OK, because we check against `len()` and the `pos`
     // increases one by one by construction.
+    #[inline]
     #[expect(clippy::indexing_slicing)]
-    fn look_ahead(&mut self, pos: usize) -> Option<CharacterAndClassAndTrieValue> {
+    fn look_ahead(
+        &mut self,
+        pos: usize,
+    ) -> Option<&Spanned<CharacterAndClassAndTrieValue, Mode::Span>> {
         debug_assert!(self.upcoming_normalized);
         if pos + 1 == self.upcoming.len() {
             let c = self.upcoming.remove(pos);
             self.push_decomposed_and_gather_combining(c);
-            Some(self.upcoming[pos].clone())
+            Some(&self.upcoming[pos])
         } else if pos == self.upcoming.len() {
             if let Some(c) = self.iter_next() {
                 debug_assert!(
@@ -1453,7 +1838,7 @@ where
                     "The `upcoming` queue should be empty when iteration `pos` at the end"
                 );
                 self.push_decomposed_and_gather_combining(c);
-                Some(self.upcoming[pos].clone())
+                Some(&self.upcoming[pos])
             } else {
                 #[cfg(debug_assertions)]
                 {
@@ -1462,7 +1847,7 @@ where
                 None
             }
         } else {
-            Some(self.upcoming[pos].clone())
+            Some(&self.upcoming[pos])
         }
     }
 
@@ -1474,7 +1859,10 @@ where
         }
     }
 
-    fn prepend_and_sort_non_starter_prefix_of_suffix(&mut self, c: CharacterAndClassAndTrieValue) {
+    fn prepend_and_sort_non_starter_prefix_of_suffix(
+        &mut self,
+        c: Spanned<CharacterAndClassAndTrieValue, Mode::Span>,
+    ) {
         // Add one for the insertion afterwards.
         let end = 1 + {
             let mut iter = self.upcoming.iter().enumerate();
@@ -1496,10 +1884,7 @@ where
         self.upcoming.insert(0, c);
         // Indices in range by construction
         #[expect(clippy::indexing_slicing)]
-        {
-            let slice: &mut [CharacterAndClassAndTrieValue] = &mut self.upcoming[start..end];
-            slice.sort_by_key(|cc| cc.ccc());
-        };
+        sort_by_ccc(&mut self.upcoming[start..end]);
     }
 
     fn prefix_push(&mut self, c: char) {
@@ -1514,7 +1899,7 @@ where
         self.prefix[0] = '\u{FFFF}';
     }
 
-    pub fn next(&mut self) -> CollationElement {
+    pub fn next(&mut self) -> Mode::Output {
         #[cfg(debug_assertions)]
         debug_assert!(self.initialized);
         debug_assert!(self.is_next_decomposition_starts_with_starter());
@@ -1524,17 +1909,18 @@ where
                 self.pending.clear();
                 self.pending_pos = 0;
             }
-            return ret;
+            return Mode::make_output(ret.value, ret.span);
         }
         debug_assert_eq!(self.pending_pos, 0);
         if let Some(c_c_tv) = self.next_internal() {
+            let mut current_span = c_c_tv.span;
             let mut c = c_c_tv.character();
             let mut ce32;
             let mut data: &CollationData = self.tailoring;
             // TODO: Should this be a reusable buffer on the struct instead of
             // getting re-created on the stack every time?
             let mut combining_characters: SmallVec<
-                [CharacterAndClass; COMBINING_CHARACTER_BUFFER_SIZE],
+                [Spanned<CharacterAndClass, Mode::Span>; COMBINING_CHARACTER_BUFFER_SIZE],
             > = SmallVec::new(); // TODO(#2005): Figure out good length
 
             // Betting that fusing the NFD algorithm into this one at the
@@ -1571,8 +1957,6 @@ where
                     // We need to set data to root, because archaic jamo refer to
                     // the root.
                     data = self.root;
-                    // Index in range by construction above. Not using `get` with
-                    // `if let` in order to put the likely branch first.
                     ce32 = CollationElement32::new_from_ule(jamo);
                 } else {
                     // Note: It might seem like a good idea to reuse the CE32s
@@ -1587,7 +1971,7 @@ where
                 if self.is_next_decomposition_starts_with_starter() {
                     if let Some(ce) = ce32.to_ce_simple_or_long_primary() {
                         self.prefix_push(c);
-                        return ce;
+                        return Mode::make_output(ce, current_span);
                     } else if ce32.tag() == Tag::Contraction
                         && ce32.every_suffix_starts_with_combining()
                     {
@@ -1597,7 +1981,7 @@ where
                         let default = data.get_default(ce32.index());
                         if let Some(ce) = default.to_ce_simple_or_long_primary() {
                             self.prefix_push(c);
-                            return ce;
+                            return Mode::make_output(ce, current_span);
                         }
                     }
                     // TODO(2003): Figure out if it would be an optimization to
@@ -1615,6 +1999,7 @@ where
                         ce32 = data.ce32_for_char(c);
                     }
                     let combining = char_from_u32((decomposition >> 15) & 0x7FFF);
+                    let cont_span = Mode::continuation_span(current_span);
                     if self.is_next_decomposition_starts_with_starter() {
                         let diacritic_index =
                             (combining as usize).wrapping_sub(COMBINING_DIACRITICS_BASE);
@@ -1626,9 +2011,9 @@ where
                             if let Some(ce) = ce32.to_ce_simple_or_long_primary() {
                                 let ce_for_combining =
                                     CollationElement::new_from_secondary(secondary);
-                                self.pending.push(ce_for_combining);
+                                self.push_pending(ce_for_combining, cont_span);
                                 self.mark_prefix_unmatchable();
-                                return ce;
+                                return Mode::make_output(ce, current_span);
                             }
                             if ce32.tag() == Tag::Contraction
                                 && ce32.every_suffix_starts_with_combining()
@@ -1642,19 +2027,22 @@ where
                                             .to_ce_simple_or_long_primary()
                                     {
                                         self.mark_prefix_unmatchable();
-                                        return ce;
+                                        return Mode::make_output(ce, current_span);
                                     }
                                 } else if let Some(ce) = default.to_ce_simple_or_long_primary() {
                                     let ce_for_combining =
                                         CollationElement::new_from_secondary(secondary);
-                                    self.pending.push(ce_for_combining);
+                                    self.push_pending(ce_for_combining, cont_span);
                                     self.mark_prefix_unmatchable();
-                                    return ce;
+                                    return Mode::make_output(ce, current_span);
                                 }
                             }
                         }
                     }
-                    combining_characters.push(CharacterAndClass::new_with_placeholder(combining));
+                    combining_characters.push(Spanned::new(
+                        CharacterAndClass::new_with_placeholder(combining),
+                        cont_span,
+                    ));
                 } else if high_zeros {
                     // Do the Hangul check on the character instead of trusting
                     // the trie value in order not to let GIGO cause unsafety.
@@ -1665,6 +2053,7 @@ where
                         let l = hangul_offset / HANGUL_N_COUNT;
                         let v = (hangul_offset % HANGUL_N_COUNT) / HANGUL_T_COUNT;
                         let t = hangul_offset % HANGUL_T_COUNT;
+                        let cont_span = Mode::continuation_span(current_span);
 
                         // No prefix matches on Hangul
                         self.mark_prefix_unmatchable();
@@ -1674,22 +2063,27 @@ where
                             // TODO(#1941): Assuming self-contained CE32s is OK for the root,
                             // but not currently OK for search collation, which at this time
                             // do not support tailored Hangul.
-                            self.pending.push(
+                            self.push_pending(
                                 CollationElement32::new_from_ule(
                                     self.jamo[(HANGUL_V_BASE - HANGUL_L_BASE + v) as usize],
                                 )
                                 .to_ce_self_contained_or_gigo(),
+                                cont_span,
                             );
                             if t != 0 {
-                                self.pending.push(
+                                self.push_pending(
                                     CollationElement32::new_from_ule(
                                         self.jamo[(HANGUL_T_BASE - HANGUL_L_BASE + t) as usize],
                                     )
                                     .to_ce_self_contained_or_gigo(),
+                                    cont_span,
                                 );
                             }
-                            return CollationElement32::new_from_ule(self.jamo[l as usize])
-                                .to_ce_self_contained_or_gigo();
+                            return Mode::make_output(
+                                CollationElement32::new_from_ule(self.jamo[l as usize])
+                                    .to_ce_self_contained_or_gigo(),
+                                current_span,
+                            );
                         }
 
                         // Uphold the invariant that the upcoming character is a starter (or end of stream)
@@ -1700,35 +2094,45 @@ where
                         // Indexing OK, because indices in range by construction
                         #[expect(clippy::indexing_slicing)]
                         if t != 0 {
-                            self.pending.push(
+                            self.push_pending(
                                 CollationElement32::new_from_ule(
                                     self.jamo[(HANGUL_V_BASE - HANGUL_L_BASE + v) as usize],
                                 )
                                 .to_ce_self_contained_or_gigo(),
+                                cont_span,
                             );
                             self.upcoming.insert(
                                 0,
-                                // Safety: HANGUL_T_BASE is 0x11A7, t is < HANGUL_T_COUNT = 28, so this is definitely
-                                // in range for a char (≤ 0xD800)
-                                CharacterAndClassAndTrieValue::new_with_non_decomposing_starter(
-                                    unsafe { char::from_u32_unchecked(HANGUL_T_BASE + t) },
+                                Spanned::new(
+                                    // Safety: HANGUL_T_BASE is 0x11A7, t is < HANGUL_T_COUNT = 28, so this is definitely
+                                    // in range for a char (≤ 0xD800)
+                                    CharacterAndClassAndTrieValue::new_with_non_decomposing_starter(
+                                        unsafe { char::from_u32_unchecked(HANGUL_T_BASE + t) },
+                                    ),
+                                    cont_span,
                                 ),
                             );
                         } else {
                             self.upcoming.insert(
                                 0,
-                                // Safety: HANGUL_V_BASE is 0x1161, v is < HANGUL_N_COUNT = 588, so this is definitely
-                                // in range for a char (≤ 0xD800)
-                                CharacterAndClassAndTrieValue::new_with_non_decomposing_starter(
-                                    unsafe { char::from_u32_unchecked(HANGUL_V_BASE + v) },
+                                Spanned::new(
+                                    // Safety: HANGUL_V_BASE is 0x1161, v is < HANGUL_N_COUNT = 588, so this is definitely
+                                    // in range for a char (≤ 0xD800)
+                                    CharacterAndClassAndTrieValue::new_with_non_decomposing_starter(
+                                        unsafe { char::from_u32_unchecked(HANGUL_V_BASE + v) },
+                                    ),
+                                    cont_span,
                                 ),
                             );
                         }
 
                         // Indexing OK, because indices in range by construction
                         #[expect(clippy::indexing_slicing)]
-                        return CollationElement32::new_from_ule(self.jamo[l as usize])
-                            .to_ce_self_contained_or_gigo();
+                        return Mode::make_output(
+                            CollationElement32::new_from_ule(self.jamo[l as usize])
+                                .to_ce_self_contained_or_gigo(),
+                            current_span,
+                        );
                     }
 
                     let singleton = decomposition as u16;
@@ -1747,7 +2151,7 @@ where
                         && let Some(ce) = ce32.to_ce_simple_or_long_primary()
                     {
                         self.prefix_push(c);
-                        return ce;
+                        return Mode::make_output(ce, current_span);
                     }
                 } else {
                     debug_assert!(low_zeros);
@@ -1756,6 +2160,7 @@ where
                     // Only 3 of 4 bits used as of Unicode 16.
                     let len_bits = decomposition & 0b1111;
                     let only_non_starters_in_trail = (decomposition & 0b10000) != 0;
+                    let cont_span = Mode::continuation_span(current_span);
                     if offset < self.scalars16.len() {
                         let len = (len_bits + 2) as usize;
                         let (starter, tail) = self
@@ -1776,7 +2181,12 @@ where
                                 let char_from_u = char_from_u16(u);
                                 let trie_value = self.iter.trie().bmp(u);
                                 let ccc = ccc_from_trie_value(trie_value);
-                                combining_characters.push(CharacterAndClass::new(char_from_u, ccc));
+                                Self::push_combining(
+                                    &mut combining_characters,
+                                    char_from_u,
+                                    ccc,
+                                    cont_span,
+                                );
                             }
                         } else {
                             let mut it = tail.iter();
@@ -1786,7 +2196,12 @@ where
                                 if ccc != CanonicalCombiningClass::NotReordered {
                                     // As of Unicode 14, this branch is never taken.
                                     // It exist for forward compatibility.
-                                    combining_characters.push(CharacterAndClass::new(ch, ccc));
+                                    Self::push_combining(
+                                        &mut combining_characters,
+                                        ch,
+                                        ccc,
+                                        cont_span,
+                                    );
                                     continue;
                                 }
 
@@ -1800,13 +2215,22 @@ where
                                 while let Some(u) = it.next_back() {
                                     let tail_char = char_from_u16(u);
                                     let trie_value = self.iter.trie().bmp(u);
-                                    self.prepend_and_sort_non_starter_prefix_of_suffix(CharacterAndClassAndTrieValue::new_with_non_special_decomposition_trie_val(tail_char, trie_value));
+                                    self.prepend_and_sort_non_starter_prefix_of_suffix(
+                                        Spanned::new(
+                                            CharacterAndClassAndTrieValue::new_with_non_special_decomposition_trie_val(
+                                                tail_char,
+                                                trie_value,
+                                            ),
+                                            cont_span,
+                                        ),
+                                    );
                                 }
-                                self.prepend_and_sort_non_starter_prefix_of_suffix(
+                                self.prepend_and_sort_non_starter_prefix_of_suffix(Spanned::new(
                                     CharacterAndClassAndTrieValue::new_with_non_decomposing_starter(
                                         ch,
                                     ),
-                                );
+                                    cont_span,
+                                ));
                                 break;
                             }
                         }
@@ -1828,7 +2252,7 @@ where
                             for ch in tail.iter() {
                                 let trie_value = self.iter.trie().scalar(ch);
                                 let ccc = ccc_from_trie_value(trie_value);
-                                combining_characters.push(CharacterAndClass::new(ch, ccc));
+                                Self::push_combining(&mut combining_characters, ch, ccc, cont_span);
                             }
                         } else {
                             let mut it = tail.iter();
@@ -1837,7 +2261,12 @@ where
                                 if ccc != CanonicalCombiningClass::NotReordered {
                                     // As of Unicode 14, this branch is never taken.
                                     // It exist for forward compatibility.
-                                    combining_characters.push(CharacterAndClass::new(ch, ccc));
+                                    Self::push_combining(
+                                        &mut combining_characters,
+                                        ch,
+                                        ccc,
+                                        cont_span,
+                                    );
                                     continue;
                                 }
                                 // At this point, we might have a single newly-read
@@ -1849,13 +2278,22 @@ where
 
                                 while let Some(tail_char) = it.next_back() {
                                     let trie_value = self.iter.trie().scalar(tail_char);
-                                    self.prepend_and_sort_non_starter_prefix_of_suffix(CharacterAndClassAndTrieValue::new_with_non_special_decomposition_trie_val(tail_char, trie_value));
+                                    self.prepend_and_sort_non_starter_prefix_of_suffix(
+                                        Spanned::new(
+                                            CharacterAndClassAndTrieValue::new_with_non_special_decomposition_trie_val(
+                                                tail_char,
+                                                trie_value,
+                                            ),
+                                            cont_span,
+                                        ),
+                                    );
                                 }
-                                self.prepend_and_sort_non_starter_prefix_of_suffix(
+                                self.prepend_and_sort_non_starter_prefix_of_suffix(Spanned::new(
                                     CharacterAndClassAndTrieValue::new_with_non_decomposing_starter(
                                         ch,
                                     ),
-                                );
+                                    cont_span,
+                                ));
                                 break;
                             }
                         }
@@ -1877,28 +2315,34 @@ where
             // the next starter sorted by combining class.
             let mut looked_ahead = 0;
             let mut drain_from_upcoming = 0;
+            let mut cluster_span = current_span;
             'outer: loop {
                 'ce32loop: loop {
                     // TODO(#2002): Ensure that the CE32 flavors in this loop are checked in the optimal
                     // order given their frequency in real workloads.
                     if let Some(ce) = ce32.to_ce_self_contained() {
-                        self.pending.push(ce);
+                        self.push_pending(ce, current_span);
                         break 'ce32loop;
                     } else {
                         match ce32.tag() {
                             Tag::Expansion32 => {
                                 let ce32s = data.get_ce32s(ce32.index(), ce32.len());
-                                for u in ce32s.iter() {
-                                    self.pending.push(
+                                let cont_span = Mode::continuation_span(current_span);
+                                for (idx, u) in ce32s.iter().enumerate() {
+                                    let span = if idx == 0 { current_span } else { cont_span };
+                                    self.push_pending(
                                         CollationElement32::new(u).to_ce_self_contained_or_gigo(),
+                                        span,
                                     );
                                 }
                                 break 'ce32loop;
                             }
-                            Tag::Expansion => {
+                            Tag::Expansion | Tag::ExpansionForReorderable => {
                                 let ces = data.get_ces(ce32.index(), ce32.len());
-                                for u in ces.iter() {
-                                    self.pending.push(CollationElement::new(u));
+                                let cont_span = Mode::continuation_span(current_span);
+                                for (idx, u) in ces.iter().enumerate() {
+                                    let span = if idx == 0 { current_span } else { cont_span };
+                                    self.push_pending(CollationElement::new(u), span);
                                 }
                                 break 'ce32loop;
                             }
@@ -1950,9 +2394,23 @@ where
                                         trie.is_empty(),
                                     ) {
                                         (true, Some(ce32_i), is_empty) => {
-                                            let _ = combining_characters.remove(i);
+                                            let removed = combining_characters.remove(i);
+                                            current_span = Mode::combine_spans(
+                                                current_span,
+                                                Mode::after_starter_span(
+                                                    cluster_span,
+                                                    removed.span,
+                                                ),
+                                            );
                                             while let Some(idx) = pending_removals.pop() {
-                                                combining_characters.remove(idx);
+                                                let removed = combining_characters.remove(idx);
+                                                current_span = Mode::combine_spans(
+                                                    current_span,
+                                                    Mode::after_starter_span(
+                                                        cluster_span,
+                                                        removed.span,
+                                                    ),
+                                                );
                                                 i -= 1; // Adjust for the shortening
                                             }
                                             ce32 = CollationElement32::new(ce32_i as u32);
@@ -1988,12 +2446,18 @@ where
                                 may_have_contracted_starter = true;
                                 debug_assert!(pending_removals.is_empty());
                                 self.ensure_upcoming_normalized();
+                                let mut candidate_span = current_span;
                                 loop {
                                     let ahead = self.look_ahead(looked_ahead);
                                     looked_ahead += 1;
                                     if let Some(ch) = ahead {
-                                        trie.step(ch.character());
+                                        let ch_char = ch.character();
+                                        let ch_span = ch.span;
+                                        trie.step(ch_char);
+                                        candidate_span =
+                                            Mode::combine_spans(candidate_span, ch_span);
                                         if let Some(ce32_i) = trie.value() {
+                                            current_span = candidate_span;
                                             drain_from_upcoming = looked_ahead;
                                             ce32 = CollationElement32::new(ce32_i as u32);
                                             if trie.is_empty() {
@@ -2023,6 +2487,7 @@ where
                                             loop {
                                                 let ahead = self.look_ahead(looked_ahead + i);
                                                 if let Some(ch) = ahead {
+                                                    let ch_char = ch.character();
                                                     let ccc = ch.ccc();
                                                     if ccc == CanonicalCombiningClass::NotReordered
                                                     {
@@ -2031,21 +2496,36 @@ where
                                                         // starter anymore.
                                                         continue 'ce32loop;
                                                     }
-                                                    trie.step(ch.character());
+                                                    trie.step(ch_char);
                                                     match (
                                                         most_recent_skipped_ccc < ccc,
                                                         trie.value(),
                                                         trie.is_empty(),
                                                     ) {
                                                         (true, Some(ce32_i), is_empty) => {
-                                                            let _ = self
+                                                            let removed = self
                                                                 .upcoming
                                                                 .remove(looked_ahead + i);
+                                                            current_span = Mode::combine_spans(
+                                                                current_span,
+                                                                Mode::after_starter_span(
+                                                                    cluster_span,
+                                                                    removed.span,
+                                                                ),
+                                                            );
                                                             while let Some(idx) =
                                                                 pending_removals.pop()
                                                             {
-                                                                self.upcoming
+                                                                let removed = self
+                                                                    .upcoming
                                                                     .remove(looked_ahead + idx);
+                                                                current_span = Mode::combine_spans(
+                                                                    current_span,
+                                                                    Mode::after_starter_span(
+                                                                        cluster_span,
+                                                                        removed.span,
+                                                                    ),
+                                                                );
                                                                 i -= 1; // Adjust for the shortening
                                                             }
                                                             ce32 = CollationElement32::new(
@@ -2098,20 +2578,27 @@ where
                                         may_have_contracted_starter = true;
                                         self.ensure_upcoming_normalized();
                                         while let Some(upcoming) = self.look_ahead(looked_ahead) {
+                                            let upcoming_char = upcoming.character();
+                                            let upcoming_span = upcoming.span;
                                             looked_ahead += 1;
-                                            ce32 =
-                                                self.tailoring.ce32_for_char(upcoming.character());
+                                            ce32 = self.tailoring.ce32_for_char(upcoming_char);
                                             if ce32 == FALLBACK_CE32 {
-                                                ce32 =
-                                                    self.root.ce32_for_char(upcoming.character());
+                                                ce32 = self.root.ce32_for_char(upcoming_char);
                                             }
                                             if ce32.tag_checked() != Some(Tag::Digit) {
                                                 break;
                                             }
+                                            current_span =
+                                                Mode::combine_spans(current_span, upcoming_span);
                                             drain_from_upcoming = looked_ahead;
                                             digits.push(ce32.digit());
                                         }
                                     }
+                                    let mut next_digit_span = current_span;
+                                    let digit_cont_span = Mode::continuation_span(current_span);
+                                    let mut take_digit_span = || {
+                                        core::mem::replace(&mut next_digit_span, digit_cont_span)
+                                    };
                                     let mut remaining = digits.as_slice();
                                     while !remaining.is_empty() {
                                         // Skip leading zeros
@@ -2165,11 +2652,12 @@ where
                                             let mut first_byte = 2u32;
                                             let mut num_bytes = 74u32;
                                             if value < num_bytes {
-                                                self.pending.push(
+                                                self.push_pending(
                                                     CollationElement::new_from_primary(
                                                         numeric_primary
                                                             | ((first_byte + value) << 16),
                                                     ),
+                                                    take_digit_span(),
                                                 );
                                                 continue;
                                             }
@@ -2178,12 +2666,13 @@ where
                                             num_bytes = 40;
                                             if value < num_bytes * 254 {
                                                 // Three-byte primary for 74..10233=74+40*254-1, good for year numbers and more.
-                                                self.pending.push(
+                                                self.push_pending(
                                                     CollationElement::new_from_primary(
                                                         numeric_primary
                                                             | ((first_byte + value / 254) << 16)
                                                             | ((2 + value % 254) << 8),
                                                     ),
+                                                    take_digit_span(),
                                                 );
                                                 continue;
                                             }
@@ -2198,8 +2687,9 @@ where
                                                 primary |= (2 + value % 254) << 8;
                                                 value /= 254;
                                                 primary |= (first_byte + value % 254) << 16;
-                                                self.pending.push(
+                                                self.push_pending(
                                                     CollationElement::new_from_primary(primary),
+                                                    take_digit_span(),
                                                 );
                                                 continue;
                                             }
@@ -2251,8 +2741,9 @@ where
                                         {
                                             if shift == 0 {
                                                 primary |= pair;
-                                                self.pending.push(
+                                                self.push_pending(
                                                     CollationElement::new_from_primary(primary),
+                                                    take_digit_span(),
                                                 );
                                                 primary = numeric_primary;
                                                 shift = 16;
@@ -2264,8 +2755,10 @@ where
                                                 11 + 2 * (u32::from(left) * 10 + u32::from(right));
                                         }
                                         primary |= (pair - 1) << shift;
-                                        self.pending
-                                            .push(CollationElement::new_from_primary(primary));
+                                        self.push_pending(
+                                            CollationElement::new_from_primary(primary),
+                                            take_digit_span(),
+                                        );
                                     }
                                     break 'ce32loop;
                                 }
@@ -2273,37 +2766,40 @@ where
                                 continue 'ce32loop;
                             }
                             Tag::Offset => {
-                                self.pending.push(data.ce_from_offset_ce32(c, ce32));
+                                self.push_pending(data.ce_from_offset_ce32(c, ce32), current_span);
                                 break 'ce32loop;
                             }
                             Tag::Implicit => {
-                                self.pending
-                                    .push(CollationElement::new_implicit_from_char(c));
+                                self.push_pending(
+                                    CollationElement::new_implicit_from_char(c),
+                                    current_span,
+                                );
                                 break 'ce32loop;
                             }
                             Tag::Fallback
                             | Tag::Reserved3
                             | Tag::LongPrimary
+                            | Tag::LongPrimaryForReorderable
                             | Tag::LongSecondary
                             | Tag::BuilderData
-                            | Tag::LeadSurrogate
                             | Tag::LatinExpansion
-                            | Tag::U0000
                             | Tag::Hangul => {
                                 debug_assert!(false);
                                 // GIGO case
-                                self.pending.push(FFFD_CE);
+                                self.push_pending(FFFD_CE, current_span);
                                 break 'ce32loop;
                             }
                         }
                     }
                 }
                 self.prefix_push(c);
+                cluster_span = Mode::combine_spans(cluster_span, current_span);
                 'combining_outer: loop {
                     debug_assert!(drain_from_upcoming == 0 || combining_characters.is_empty());
                     let mut i = 0;
-                    'combining: while let Some(ch) =
-                        combining_characters.get(i).map(|c| c.character())
+                    'combining: while let Some((ch, mark_span)) = combining_characters
+                        .get(i)
+                        .map(|spanned| (spanned.character(), spanned.span))
                     {
                         c = ch;
                         let diacritic_index = (c as usize).wrapping_sub(COMBINING_DIACRITICS_BASE);
@@ -2321,11 +2817,18 @@ where
                                 // same combining class such that the COMBINING DOT ABOVE is ignored for
                                 // collation. Since the combining class is the same, it's valid to simply
                                 // look at the next character in `combining_characters`.
+                                //
+                                // No CE is pushed for `\u{0307}`, so leave `cluster_span` unchanged
+                                // and let the following accent absorb `\u{0307}`'s span.
                                 i += 1;
                                 continue 'combining;
                             }
-                            self.pending
-                                .push(CollationElement::new_from_secondary(secondary));
+                            let ce_span = Mode::after_starter_span(cluster_span, mark_span);
+                            cluster_span = Mode::combine_spans(cluster_span, ce_span);
+                            self.push_pending(
+                                CollationElement::new_from_secondary(secondary),
+                                ce_span,
+                            );
                             self.mark_prefix_unmatchable();
                             i += 1;
                             continue 'combining;
@@ -2334,6 +2837,7 @@ where
                         // Not bothering to micro optimize away the move of the remaining
                         // part of `combining_characters`.
                         let _ = combining_characters.drain(..=i);
+                        current_span = Mode::after_starter_span(cluster_span, mark_span);
                         data = self.tailoring;
                         ce32 = data.ce32_for_char(c);
                         if ce32 == FALLBACK_CE32 {
@@ -2395,24 +2899,31 @@ where
                     } else {
                         self.pending_pos = 1;
                     }
-                    return ret;
+                    return Mode::make_output(ret.value, ret.span);
                 }
             }
         } else {
-            NO_CE
+            Mode::make_output(NO_CE, Mode::Span::default())
         }
     }
 
     #[inline(always)]
     fn collect_combining(
         &mut self,
-        combining_characters: &mut SmallVec<[CharacterAndClass; COMBINING_CHARACTER_BUFFER_SIZE]>,
+        combining_characters: &mut SmallVec<
+            [Spanned<CharacterAndClass, Mode::Span>; COMBINING_CHARACTER_BUFFER_SIZE],
+        >,
     ) {
         while !self.is_next_decomposition_starts_with_starter() {
             // `unwrap` is OK, because `!self.is_next_decomposition_starts_with_starter()`
             // means the `unwrap()` must succeed.
             #[expect(clippy::unwrap_used)]
-            let combining = self.next_internal().unwrap().c_and_c;
+            let Spanned {
+                value,
+                span: combining_span,
+            } = self.next_internal().unwrap();
+            let combining = Spanned::new(value.c_and_c, combining_span);
+            let cont_span = Mode::continuation_span(combining_span);
             let combining_c = combining.character();
             if !in_inclusive_range(combining_c, '\u{0340}', '\u{0F81}') {
                 combining_characters.push(combining);
@@ -2421,68 +2932,90 @@ where
                 match combining_c {
                     '\u{0340}' => {
                         // COMBINING GRAVE TONE MARK
-                        combining_characters.push(CharacterAndClass::new(
+                        Self::push_combining(
+                            combining_characters,
                             '\u{0300}',
                             CanonicalCombiningClass::Above,
-                        ));
+                            combining_span,
+                        );
                     }
                     '\u{0341}' => {
                         // COMBINING ACUTE TONE MARK
-                        combining_characters.push(CharacterAndClass::new(
+                        Self::push_combining(
+                            combining_characters,
                             '\u{0301}',
                             CanonicalCombiningClass::Above,
-                        ));
+                            combining_span,
+                        );
                     }
                     '\u{0343}' => {
                         // COMBINING GREEK KORONIS
-                        combining_characters.push(CharacterAndClass::new(
+                        Self::push_combining(
+                            combining_characters,
                             '\u{0313}',
                             CanonicalCombiningClass::Above,
-                        ));
+                            combining_span,
+                        );
                     }
                     '\u{0344}' => {
                         // COMBINING GREEK DIALYTIKA TONOS
-                        combining_characters.push(CharacterAndClass::new(
+                        Self::push_combining(
+                            combining_characters,
                             '\u{0308}',
                             CanonicalCombiningClass::Above,
-                        ));
-                        combining_characters.push(CharacterAndClass::new(
+                            combining_span,
+                        );
+                        Self::push_combining(
+                            combining_characters,
                             '\u{0301}',
                             CanonicalCombiningClass::Above,
-                        ));
+                            cont_span,
+                        );
                     }
                     '\u{0F73}' => {
                         // TIBETAN VOWEL SIGN II
-                        combining_characters.push(CharacterAndClass::new(
+                        Self::push_combining(
+                            combining_characters,
                             '\u{0F71}',
                             CanonicalCombiningClass::CCC129,
-                        ));
-                        combining_characters.push(CharacterAndClass::new(
+                            combining_span,
+                        );
+                        Self::push_combining(
+                            combining_characters,
                             '\u{0F72}',
                             CanonicalCombiningClass::CCC130,
-                        ));
+                            cont_span,
+                        );
                     }
                     '\u{0F75}' => {
                         // TIBETAN VOWEL SIGN UU
-                        combining_characters.push(CharacterAndClass::new(
+                        Self::push_combining(
+                            combining_characters,
                             '\u{0F71}',
                             CanonicalCombiningClass::CCC129,
-                        ));
-                        combining_characters.push(CharacterAndClass::new(
+                            combining_span,
+                        );
+                        Self::push_combining(
+                            combining_characters,
                             '\u{0F74}',
                             CanonicalCombiningClass::CCC132,
-                        ));
+                            cont_span,
+                        );
                     }
                     '\u{0F81}' => {
                         // TIBETAN VOWEL SIGN REVERSED II
-                        combining_characters.push(CharacterAndClass::new(
+                        Self::push_combining(
+                            combining_characters,
                             '\u{0F71}',
                             CanonicalCombiningClass::CCC129,
-                        ));
-                        combining_characters.push(CharacterAndClass::new(
+                            combining_span,
+                        );
+                        Self::push_combining(
+                            combining_characters,
                             '\u{0F80}',
                             CanonicalCombiningClass::CCC130,
-                        ));
+                            cont_span,
+                        );
                     }
                     _ => {
                         combining_characters.push(combining);
@@ -2501,7 +3034,464 @@ where
             combining_characters
                 .iter_mut()
                 .for_each(|cc| cc.set_ccc_from_trie_if_not_already_set(self.iter.trie()));
-            combining_characters.sort_by_key(|cc| cc.ccc());
+            sort_by_ccc(combining_characters);
+        }
+    }
+
+    #[inline(always)]
+    fn push_pending(&mut self, ce: CollationElement, span: Mode::Span) {
+        self.pending.push(Spanned::new(ce, span));
+    }
+
+    #[inline(always)]
+    fn push_combining(
+        combining_characters: &mut SmallVec<
+            [Spanned<CharacterAndClass, Mode::Span>; COMBINING_CHARACTER_BUFFER_SIZE],
+        >,
+        c: char,
+        ccc: CanonicalCombiningClass,
+        span: Mode::Span,
+    ) {
+        combining_characters.push(Spanned::new(CharacterAndClass::new(c, ccc), span));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[derive(Debug, PartialEq, Eq)]
+    struct TestItem(u8, usize);
+
+    impl HasCcc for TestItem {
+        fn ccc(&self) -> CanonicalCombiningClass {
+            CanonicalCombiningClass(self.0)
+        }
+    }
+
+    #[test]
+    fn test_sort_by_ccc_is_stable() {
+        let mut empty: [TestItem; 0] = [];
+        sort_by_ccc(&mut empty);
+        assert_eq!(empty, []);
+
+        let mut single = [TestItem(230, 0)];
+        sort_by_ccc(&mut single);
+        assert_eq!(single, [TestItem(230, 0)]);
+
+        let mut items = [
+            TestItem(230, 0),
+            TestItem(220, 1),
+            TestItem(230, 2),
+            TestItem(1, 3),
+            TestItem(220, 4),
+            TestItem(0, 5),
+        ];
+        sort_by_ccc(&mut items);
+        assert_eq!(
+            items,
+            [
+                TestItem(0, 5),
+                TestItem(1, 3),
+                TestItem(220, 1),
+                TestItem(220, 4),
+                TestItem(230, 0),
+                TestItem(230, 2),
+            ]
+        );
+
+        let mut large: Vec<TestItem> = (0..64).map(|i| TestItem((63 - i) as u8 / 4, i)).collect();
+        sort_by_ccc(&mut large);
+        let mut expected: Vec<TestItem> =
+            (0..64).map(|i| TestItem((63 - i) as u8 / 4, i)).collect();
+        expected.sort_by_key(|item| item.0);
+        assert_eq!(large, expected);
+    }
+
+    #[cfg(feature = "compiled_data")]
+    mod span_tests {
+        use super::*;
+        use crate::comparison::NormTrie;
+        use crate::options::CollatorOptions;
+        use crate::preferences::CollationNumericOrdering;
+        use crate::spans::{SourceSpan, SpanStream, TrackSpans};
+        use crate::{Collator, CollatorBorrowed, CollatorPreferences};
+        #[cfg(feature = "latin1")]
+        use icu_collections::codepointtrie::iter::Latin1CharsWithTrie;
+        use icu_collections::codepointtrie::iter::{
+            CharsWithTrieDefaultForAscii, Utf8CharsWithTrieDefaultForAscii, Utf16CharsWithTrie,
+        };
+        use icu_locale_core::locale;
+
+        fn make_collator(
+            locale: icu_locale_core::Locale,
+            numeric: bool,
+        ) -> CollatorBorrowed<'static> {
+            let mut prefs: CollatorPreferences = locale.into();
+            if numeric {
+                prefs.numeric_ordering = Some(CollationNumericOrdering::True);
+            }
+            Collator::try_new(prefs, CollatorOptions::default()).unwrap()
+        }
+
+        fn collect_and_verify<I1, I2>(
+            collator: &CollatorBorrowed<'static>,
+            no_spans_stream: I1,
+            track_spans_stream: I2,
+            input_len: usize,
+        ) -> Vec<(CollationElement, SourceSpan)>
+        where
+            I1: CharWithTrieStream<'static, NormTrie<'static>, NoSpans>,
+            I2: CharWithTrieStream<'static, NormTrie<'static>, TrackSpans>,
+        {
+            let mut ce_plain =
+                collator.collation_elements_with_spans::<I1, NoSpans>(no_spans_stream);
+            let mut ce_spanned =
+                collator.collation_elements_with_spans::<I2, TrackSpans>(track_spans_stream);
+            ce_plain.init();
+            ce_spanned.init();
+
+            let mut out = Vec::new();
+            let mut prev_end = 0;
+            loop {
+                let plain = ce_plain.next();
+                let (ce, span) = ce_spanned.next();
+                assert_eq!(plain, ce);
+                if ce == NO_CE {
+                    assert_eq!(span, SourceSpan::default());
+                    assert_eq!(
+                        prev_end, input_len,
+                        "emitted spans stopped at {prev_end} instead of {input_len}"
+                    );
+                    break;
+                }
+                assert!(
+                    span.start <= span.end && span.end <= input_len,
+                    "out-of-bounds span {span:?} for len {input_len}"
+                );
+                assert_eq!(
+                    span.start, prev_end,
+                    "span {span:?} is non-contiguous or non-monotonic after {prev_end}"
+                );
+                prev_end = span.end;
+                out.push((ce, span));
+            }
+            out
+        }
+
+        fn collect_str_spans(
+            locale: icu_locale_core::Locale,
+            numeric: bool,
+            s: &str,
+        ) -> Vec<SourceSpan> {
+            let collator = make_collator(locale, numeric);
+            let trie = collator.norm_trie();
+            collect_and_verify(
+                &collator,
+                CharsWithTrieDefaultForAscii::new(s, trie),
+                SpanStream::new(CharsWithTrieDefaultForAscii::new(s, trie)),
+                s.len(),
+            )
+            .into_iter()
+            .map(|(_, span)| span)
+            .collect()
+        }
+
+        #[test]
+        fn test_empty_and_ascii() {
+            assert_eq!(collect_str_spans(locale!("en"), false, ""), vec![]);
+            assert_eq!(
+                collect_str_spans(locale!("en"), false, "abc"),
+                vec![
+                    SourceSpan::new(0, 1),
+                    SourceSpan::new(1, 2),
+                    SourceSpan::new(2, 3),
+                ]
+            );
+        }
+
+        #[test]
+        fn test_leading_combining_and_reordered_marks() {
+            assert_eq!(
+                collect_str_spans(locale!("en"), false, "\u{0301}a"),
+                vec![SourceSpan::new(0, 2), SourceSpan::new(2, 3)]
+            );
+            // Reordered leading marks (ccc=230 before ccc=220) still cover 0..4 without a gap.
+            assert_eq!(
+                collect_str_spans(locale!("en"), false, "\u{0301}\u{0323}"),
+                vec![SourceSpan::new(0, 4), SourceSpan::new(4, 4)]
+            );
+            assert_eq!(
+                collect_str_spans(locale!("en"), false, "e\u{0301}\u{0323}"),
+                vec![
+                    SourceSpan::new(0, 1),
+                    SourceSpan::new(1, 5),
+                    SourceSpan::new(5, 5),
+                ]
+            );
+            assert_eq!(
+                collect_str_spans(locale!("en"), false, "e\u{0301}"),
+                vec![SourceSpan::new(0, 1), SourceSpan::new(1, 3)]
+            );
+            assert_eq!(
+                collect_str_spans(locale!("en"), false, "é"),
+                vec![SourceSpan::new(0, 2), SourceSpan::new(2, 2)]
+            );
+            assert_eq!(
+                collect_str_spans(locale!("en"), false, "ế"),
+                vec![
+                    SourceSpan::new(0, 3),
+                    SourceSpan::new(3, 3),
+                    SourceSpan::new(3, 3),
+                ]
+            );
+            assert_eq!(
+                collect_str_spans(locale!("en"), false, "é\u{0323}"),
+                vec![
+                    SourceSpan::new(0, 2),
+                    SourceSpan::new(2, 4),
+                    SourceSpan::new(4, 4),
+                ]
+            );
+            assert_eq!(
+                collect_str_spans(locale!("ja"), false, "が"),
+                vec![SourceSpan::new(0, 3), SourceSpan::new(3, 3)]
+            );
+        }
+
+        #[test]
+        fn test_lithuanian_dot_above_and_tibetan_contractions() {
+            // Lithuanian ignores U+0307 before U+0301; the accent span absorbs U+0307's bytes.
+            assert_eq!(
+                collect_str_spans(locale!("lt"), false, "i\u{0307}\u{0301}"),
+                vec![SourceSpan::new(0, 1), SourceSpan::new(1, 5)]
+            );
+            assert_eq!(
+                collect_str_spans(locale!("lt"), false, "\u{0307}\u{0301}"),
+                vec![SourceSpan::new(0, 4)]
+            );
+            // Non-table contraction U+0F71 + U+0F72 following a lower-CCC mark U+0334 must stay monotonic.
+            assert_eq!(
+                collect_str_spans(locale!("en"), false, "\u{0F40}\u{0F71}\u{0F72}\u{0334}"),
+                vec![
+                    SourceSpan::new(0, 3),
+                    SourceSpan::new(3, 11),
+                    SourceSpan::new(11, 11),
+                ]
+            );
+            assert_eq!(
+                collect_str_spans(locale!("en"), false, "\u{0F40}\u{0F73}\u{0334}"),
+                vec![
+                    SourceSpan::new(0, 3),
+                    SourceSpan::new(3, 8),
+                    SourceSpan::new(8, 8),
+                ]
+            );
+            // Regression sequence from #8759.
+            let _ = collect_str_spans(
+                locale!("en"),
+                false,
+                "\u{F57}\u{F4D}\u{F73}\u{F39}\u{F9F}\u{F75}\u{F4B}",
+            );
+        }
+
+        #[test]
+        fn test_multi_piece_marks_and_expansions() {
+            assert_eq!(
+                collect_str_spans(locale!("en"), false, "\u{0F40}\u{0F73}"),
+                vec![SourceSpan::new(0, 3), SourceSpan::new(3, 6)]
+            );
+            assert_eq!(
+                collect_str_spans(locale!("en"), false, "\u{0391}\u{0344}"),
+                vec![
+                    SourceSpan::new(0, 2),
+                    SourceSpan::new(2, 4),
+                    SourceSpan::new(4, 4),
+                ]
+            );
+            assert_eq!(
+                collect_str_spans(locale!("de"), false, "Straße"),
+                vec![
+                    SourceSpan::new(0, 1),
+                    SourceSpan::new(1, 2),
+                    SourceSpan::new(2, 3),
+                    SourceSpan::new(3, 4),
+                    SourceSpan::new(4, 6),
+                    SourceSpan::new(6, 6),
+                    SourceSpan::new(6, 7),
+                ]
+            );
+        }
+
+        #[test]
+        fn test_hangul_and_contractions() {
+            assert_eq!(
+                collect_str_spans(locale!("en"), false, "가"),
+                vec![SourceSpan::new(0, 3), SourceSpan::new(3, 3)]
+            );
+            assert_eq!(
+                collect_str_spans(locale!("en"), false, "각"),
+                vec![
+                    SourceSpan::new(0, 3),
+                    SourceSpan::new(3, 3),
+                    SourceSpan::new(3, 3),
+                ]
+            );
+            assert_eq!(
+                collect_str_spans(locale!("en"), false, "가\u{0301}"),
+                vec![
+                    SourceSpan::new(0, 3),
+                    SourceSpan::new(3, 3),
+                    SourceSpan::new(3, 5),
+                ]
+            );
+            assert_eq!(
+                collect_str_spans(locale!("cs"), false, "cha"),
+                vec![SourceSpan::new(0, 2), SourceSpan::new(2, 3)]
+            );
+            assert_eq!(
+                collect_str_spans(locale!("sv"), false, "ọ\u{0308}x"),
+                vec![
+                    SourceSpan::new(0, 5),
+                    SourceSpan::new(5, 5),
+                    SourceSpan::new(5, 6),
+                ]
+            );
+            assert_eq!(
+                collect_str_spans(locale!("sv"), false, "o\u{0323}\u{0308}x"),
+                vec![
+                    SourceSpan::new(0, 5),
+                    SourceSpan::new(5, 5),
+                    SourceSpan::new(5, 6),
+                ]
+            );
+            assert_eq!(
+                collect_str_spans(locale!("sv"), false, "o\u{093C}\u{0308}x"),
+                vec![
+                    SourceSpan::new(0, 6),
+                    SourceSpan::new(6, 6),
+                    SourceSpan::new(6, 7),
+                ]
+            );
+        }
+
+        #[test]
+        fn test_numeric_runs() {
+            assert_eq!(
+                collect_str_spans(locale!("en"), true, "12"),
+                vec![SourceSpan::new(0, 2)]
+            );
+            assert_eq!(
+                collect_str_spans(locale!("en"), true, "a42b"),
+                vec![
+                    SourceSpan::new(0, 1),
+                    SourceSpan::new(1, 3),
+                    SourceSpan::new(3, 4),
+                ]
+            );
+            assert_eq!(
+                collect_str_spans(locale!("en"), true, "1234567890123456"),
+                vec![
+                    SourceSpan::new(0, 16),
+                    SourceSpan::new(16, 16),
+                    SourceSpan::new(16, 16),
+                ]
+            );
+            let long_digits = "1".repeat(300);
+            let spans = collect_str_spans(locale!("en"), true, &long_digits);
+            assert!(spans.len() > 2);
+            assert_eq!(spans.first().copied(), Some(SourceSpan::new(0, 300)));
+            for &span in spans.iter().skip(1) {
+                assert_eq!(span, SourceSpan::new(300, 300));
+            }
+        }
+
+        #[test]
+        fn test_utf8_utf16_and_latin1_streams() {
+            let collator = make_collator(locale!("en"), false);
+            let trie = collator.norm_trie();
+
+            let utf8_truncated = b"a\xF0\x9Fb";
+            let spans: Vec<SourceSpan> = collect_and_verify(
+                &collator,
+                Utf8CharsWithTrieDefaultForAscii::new(utf8_truncated, trie),
+                SpanStream::new(Utf8CharsWithTrieDefaultForAscii::new(utf8_truncated, trie)),
+                utf8_truncated.len(),
+            )
+            .into_iter()
+            .map(|(_, span)| span)
+            .collect();
+            assert_eq!(
+                spans,
+                vec![
+                    SourceSpan::new(0, 1),
+                    SourceSpan::new(1, 3),
+                    SourceSpan::new(3, 4),
+                ]
+            );
+
+            let utf8_cont = b"a\x80\x80b";
+            let spans: Vec<SourceSpan> = collect_and_verify(
+                &collator,
+                Utf8CharsWithTrieDefaultForAscii::new(utf8_cont, trie),
+                SpanStream::new(Utf8CharsWithTrieDefaultForAscii::new(utf8_cont, trie)),
+                utf8_cont.len(),
+            )
+            .into_iter()
+            .map(|(_, span)| span)
+            .collect();
+            assert_eq!(
+                spans,
+                vec![
+                    SourceSpan::new(0, 1),
+                    SourceSpan::new(1, 2),
+                    SourceSpan::new(2, 3),
+                    SourceSpan::new(3, 4),
+                ]
+            );
+
+            let utf16: &[u16] = &[u16::from(b'a'), 0xD83D, 0xDE00, 0xD800, u16::from(b'b')];
+            let spans: Vec<SourceSpan> = collect_and_verify(
+                &collator,
+                Utf16CharsWithTrie::new(utf16, trie),
+                SpanStream::new(Utf16CharsWithTrie::new(utf16, trie)),
+                utf16.len(),
+            )
+            .into_iter()
+            .map(|(_, span)| span)
+            .collect();
+            assert_eq!(
+                spans,
+                vec![
+                    SourceSpan::new(0, 1),
+                    SourceSpan::new(1, 3),
+                    SourceSpan::new(3, 4),
+                    SourceSpan::new(4, 5),
+                ]
+            );
+
+            #[cfg(feature = "latin1")]
+            {
+                let latin1: &[u8] = &[b'a', 0xE9, b'b'];
+                let spans: Vec<SourceSpan> = collect_and_verify(
+                    &collator,
+                    Latin1CharsWithTrie::new(latin1, trie),
+                    SpanStream::new(Latin1CharsWithTrie::new(latin1, trie)),
+                    latin1.len(),
+                )
+                .into_iter()
+                .map(|(_, span)| span)
+                .collect();
+                assert_eq!(
+                    spans,
+                    vec![
+                        SourceSpan::new(0, 1),
+                        SourceSpan::new(1, 2),
+                        SourceSpan::new(2, 2),
+                        SourceSpan::new(2, 3),
+                    ]
+                );
+            }
         }
     }
 }
