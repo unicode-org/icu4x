@@ -11,7 +11,6 @@ use crate::dimension::provider::units::categorized_display_names::{
 use crate::dimension::units::categorized_formatter::{
     CategorizedFormatter, CategorizedUnitsFormatterPreferences,
 };
-use crate::dimension::units::options::Width;
 use crate::duration::options::FieldStyle;
 use crate::measure::category::CategorizedMeasureUnit;
 use crate::measure::measureunit::MeasureUnit;
@@ -104,6 +103,13 @@ impl core::ops::Index<Unit> for DurationUnitFormatter {
             Unit::Nanosecond => &self.nanosecond,
         }
     }
+}
+
+/// The width of the name of a unit of a duration.
+enum Width {
+    Long,
+    Short,
+    Narrow,
 }
 
 impl DurationUnitFormatter {

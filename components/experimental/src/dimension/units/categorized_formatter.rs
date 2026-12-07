@@ -43,9 +43,54 @@ prefs_convert!(
 );
 prefs_convert!(CategorizedUnitsFormatterPreferences, PluralRulesPreferences);
 
+/// The rows of the table in the docs of [`CategorizedFormatter`]: what each constructor
+/// returns for 2 of `meter` and of `gram` in English.
+///
+/// A test checks the rows against the constructors.
+macro_rules! table_row {
+    (try_new_long_essential) => {
+        "| [`try_new_long_essential`](Self::try_new_long_essential) | \"2 meters\" | ❌ |"
+    };
+    (try_new_long_imperial) => {
+        "| [`try_new_long_imperial`](Self::try_new_long_imperial) | \"2 meters\" | ❌ |"
+    };
+    (try_new_long_metric) => {
+        "| [`try_new_long_metric`](Self::try_new_long_metric) | \"2 meters\" | \"2 grams\" |"
+    };
+    (try_new_long_outlier) => {
+        "| [`try_new_long_outlier`](Self::try_new_long_outlier) | \"2 meters\" | \"2 grams\" |"
+    };
+    (try_new_short_essential) => {
+        "| [`try_new_short_essential`](Self::try_new_short_essential) | \"2 m\" | ❌ |"
+    };
+    (try_new_short_imperial) => {
+        "| [`try_new_short_imperial`](Self::try_new_short_imperial) | \"2 m\" | ❌ |"
+    };
+    (try_new_short_metric) => {
+        "| [`try_new_short_metric`](Self::try_new_short_metric) | \"2 m\" | \"2 g\" |"
+    };
+    (try_new_short_outlier) => {
+        "| [`try_new_short_outlier`](Self::try_new_short_outlier) | \"2 m\" | \"2 g\" |"
+    };
+    (try_new_narrow_essential) => {
+        "| [`try_new_narrow_essential`](Self::try_new_narrow_essential) | \"2m\" | ❌ |"
+    };
+    (try_new_narrow_imperial) => {
+        "| [`try_new_narrow_imperial`](Self::try_new_narrow_imperial) | \"2m\" | ❌ |"
+    };
+    (try_new_narrow_metric) => {
+        "| [`try_new_narrow_metric`](Self::try_new_narrow_metric) | \"2m\" | \"2g\" |"
+    };
+    (try_new_narrow_outlier) => {
+        "| [`try_new_narrow_outlier`](Self::try_new_narrow_outlier) | \"2m\" | \"2g\" |"
+    };
+}
+
 /// A [`CategorizedFormatter`] is used to format specific units.
 ///
 /// This is useful for type inference and for ensuring that the correct units are used.
+///
+/// # Constructor Behavior
 ///
 /// The names of the units are in four tiers, and a unit is in the same tier in every locale:
 ///
@@ -62,9 +107,47 @@ prefs_convert!(CategorizedUnitsFormatterPreferences, PluralRulesPreferences);
 /// long names of the essential and the imperial units. A constructor returns an error for
 /// a unit of a tier that it does not load.
 ///
+/// The table shows what each constructor returns for 2 of a unit in English, where
+/// `meter` is an essential unit and `gram` is a metric unit.
+///
+/// | Constructor | `meter` | `gram` |
+/// | :--- | :--- | :--- |
+#[doc = concat!(table_row!(try_new_long_essential), "\n")]
+#[doc = concat!(table_row!(try_new_long_imperial), "\n")]
+#[doc = concat!(table_row!(try_new_long_metric), "\n")]
+#[doc = concat!(table_row!(try_new_long_outlier), "\n")]
+#[doc = concat!(table_row!(try_new_short_essential), "\n")]
+#[doc = concat!(table_row!(try_new_short_imperial), "\n")]
+#[doc = concat!(table_row!(try_new_short_metric), "\n")]
+#[doc = concat!(table_row!(try_new_short_outlier), "\n")]
+#[doc = concat!(table_row!(try_new_narrow_essential), "\n")]
+#[doc = concat!(table_row!(try_new_narrow_imperial), "\n")]
+#[doc = concat!(table_row!(try_new_narrow_metric), "\n")]
+#[doc = concat!(table_row!(try_new_narrow_outlier), "\n")]
+///
+/// > Note: ❌ means that the constructor returns an error.
+///
 /// As in CLDR, a unit has a long or a narrow name only where it differs from the short
 /// name, in the locale or in one of its parents. So the constructors of the long and the
 /// narrow widths need the data of their width and of the short width.
+///
+/// # Examples
+///
+/// ```
+/// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+/// use icu::experimental::measure::category::Length;
+/// use icu::locale::locale;
+/// use writeable::assert_writeable_eq;
+///
+/// let formatter = CategorizedFormatter::<Length>::try_new_long_essential(
+///     locale!("en").into(),
+///     Length::meter(),
+/// )
+/// .unwrap();
+///
+/// let value = "2".parse().unwrap();
+/// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 meters");
+/// ```
 #[derive(Debug)]
 pub struct CategorizedFormatter<C: MeasureUnitCategory> {
     _category: PhantomData<C>,
@@ -74,13 +157,21 @@ pub struct CategorizedFormatter<C: MeasureUnitCategory> {
 }
 
 impl<C: MeasureUnitCategory> CategorizedFormatter<C> {
+    /// The unit as the attributes of the requests for its display name.
+    fn unit_attributes(
+        categorized_unit: &CategorizedMeasureUnit<C>,
+    ) -> Result<&DataMarkerAttributes, DataError> {
+        DataMarkerAttributes::try_from_str(categorized_unit.cldr_id())
+            .map_err(|_| DataError::custom("Failed to create a data marker"))
+    }
+
     /// Loads the display name of the unit from the marker `M`.
     ///
     /// A silent request does not log a name that the marker does not have.
     fn load_display_name<M, D>(
         provider: &D,
         prefs: CategorizedUnitsFormatterPreferences,
-        categorized_unit: &CategorizedMeasureUnit<C>,
+        unit: &DataMarkerAttributes,
         silent: bool,
     ) -> Result<DisplayName, DataError>
     where
@@ -88,8 +179,6 @@ impl<C: MeasureUnitCategory> CategorizedFormatter<C> {
         D: ?Sized + DataProvider<M>,
     {
         let locale = M::make_locale(prefs.locale_preferences);
-        let unit = DataMarkerAttributes::try_from_str(categorized_unit.cldr_id())
-            .map_err(|_| DataError::custom("Failed to create a data marker"))?;
         let mut metadata = DataRequestMetadata::default();
         metadata.silent = silent;
 
@@ -102,25 +191,6 @@ impl<C: MeasureUnitCategory> CategorizedFormatter<C> {
         )?;
 
         Ok(response.payload.cast())
-    }
-
-    /// Loads the display name of the unit from the first loader that has it.
-    ///
-    /// Each loader loads the name from one marker, with a silent request or not. A name
-    /// that a marker does not have is expected, so only that error leads to the next
-    /// loader, and the requests are silent except for the last one.
-    fn load_first_display_name(
-        first: &dyn Fn(bool) -> Result<DisplayName, DataError>,
-        rest: &[&dyn Fn(bool) -> Result<DisplayName, DataError>],
-    ) -> Result<DisplayName, DataError> {
-        let mut load = first;
-        for next in rest {
-            if let Some(display_name) = load(true).allow_identifier_not_found()? {
-                return Ok(display_name);
-            }
-            load = next;
-        }
-        load(false)
     }
 
     /// Creates the formatter from the display name of the unit, with compiled data for the rest.
@@ -189,10 +259,24 @@ impl<C: MeasureUnitCategory> CategorizedFormatter<C> {
 /// marker, and the requests are silent except for the last marker.
 ///
 /// A unit is in the same tier in every locale, so only the markers of that tier have it.
+///
+/// The doc comment of a call is the doc comment of its constructor with compiled data.
 macro_rules! impl_constructors {
+    // Loads the display name of the unit from the last marker, with a request that is not silent.
+    (@load ($provider:expr, $prefs:expr, $unit:expr) [$last:ident]) => {
+        Self::load_display_name::<C::$last, _>($provider, $prefs, $unit, false)
+    };
+    // Loads the display name of the unit from the first marker that has it.
+    (@load ($provider:expr, $prefs:expr, $unit:expr) [$first:ident, $($rest:ident),+]) => {
+        match Self::load_display_name::<C::$first, _>($provider, $prefs, $unit, true)
+            .allow_identifier_not_found()?
+        {
+            Some(display_name) => Ok(display_name),
+            None => impl_constructors!(@load ($provider, $prefs, $unit) [$($rest),+]),
+        }
+    };
     (
-        $width:literal,
-        $tiers:literal,
+        $(#[$doc:meta])*
         functions: [$new:ident, $new_unstable:ident $(, $new_buffer:ident)?],
         markers: [$first:ident $(, $rest:ident)* $(,)?] $(,)?
     ) => {
@@ -212,16 +296,7 @@ macro_rules! impl_constructors {
                 );
             )?
 
-            #[doc = concat!(
-                "Creates a new [`CategorizedFormatter`] with the ", $width,
-                " width from compiled locale data with the ", $tiers, " markers.",
-            )]
-            ///
-            /// It returns an error for a unit of another tier.
-            ///
-            /// ✨ *Enabled with the `compiled_data` Cargo feature.*
-            ///
-            /// [📚 Help choosing a constructor](icu_provider::constructors)
+            $(#[$doc])*
             #[cfg(feature = "compiled_data")]
             pub fn $new(
                 prefs: CategorizedUnitsFormatterPreferences,
@@ -232,24 +307,10 @@ macro_rules! impl_constructors {
                 $(crate::provider::Baked: DataProvider<C::$rest>,)*
             {
                 let provider = &crate::provider::Baked;
+                let unit = Self::unit_attributes(&categorized_unit)?;
 
-                let display_name = Self::load_first_display_name(
-                    &|silent| {
-                        Self::load_display_name::<C::$first, _>(
-                            provider,
-                            prefs,
-                            &categorized_unit,
-                            silent,
-                        )
-                    },
-                    &[$(&|silent| {
-                        Self::load_display_name::<C::$rest, _>(
-                            provider,
-                            prefs,
-                            &categorized_unit,
-                            silent,
-                        )
-                    }),*],
+                let display_name = impl_constructors!(
+                    @load (provider, prefs, unit) [$first $(, $rest)*]
                 )?;
 
                 Self::try_new_with_display_name(prefs, display_name)
@@ -269,23 +330,10 @@ macro_rules! impl_constructors {
                     + DataProvider<icu_decimal::provider::DecimalDigitsV1>
                     + DataProvider<icu_plurals::provider::PluralsCardinalV1>,
             {
-                let display_name = Self::load_first_display_name(
-                    &|silent| {
-                        Self::load_display_name::<C::$first, _>(
-                            provider,
-                            prefs,
-                            &categorized_unit,
-                            silent,
-                        )
-                    },
-                    &[$(&|silent| {
-                        Self::load_display_name::<C::$rest, _>(
-                            provider,
-                            prefs,
-                            &categorized_unit,
-                            silent,
-                        )
-                    }),*],
+                let unit = Self::unit_attributes(&categorized_unit)?;
+
+                let display_name = impl_constructors!(
+                    @load (provider, prefs, unit) [$first $(, $rest)*]
                 )?;
 
                 Self::try_new_with_display_name_unstable(provider, prefs, display_name)
@@ -295,8 +343,40 @@ macro_rules! impl_constructors {
 }
 
 impl_constructors!(
-    "long",
-    "essential",
+    /// Creates a new [`CategorizedFormatter`] with the long names of the essential units,
+    /// from compiled data.
+    ///
+    /// The essential units are the units of the duration formatter, and `meter`. It returns
+    /// an error for a unit of another tier. Where the data has no long name for a unit, its
+    /// short name is the long name. See the [type docs](Self) for what each constructor
+    /// returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::{Length, Mass};
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `meter` is an essential unit.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_long_essential(
+    ///     locale!("en").into(),
+    ///     Length::meter(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 meters");
+    ///
+    /// // `gram` is a metric unit.
+    /// CategorizedFormatter::<Mass>::try_new_long_essential(locale!("en").into(), Mass::gram())
+    ///     .unwrap_err();
+    /// ```
     functions: [
         try_new_long_essential,
         try_new_long_essential_unstable,
@@ -308,8 +388,40 @@ impl_constructors!(
     ],
 );
 impl_constructors!(
-    "long",
-    "essential and imperial",
+    /// Creates a new [`CategorizedFormatter`] with the long names of the essential and the
+    /// imperial units, from compiled data.
+    ///
+    /// The imperial units are the units of the US and the UK systems that the unit
+    /// preferences of some region use. It returns an error for a unit of another tier.
+    /// Where the data has no long name for a unit, its short name is the long name. See the
+    /// [type docs](Self) for what each constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::{Length, Mass};
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `meter` is an essential unit.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_long_imperial(
+    ///     locale!("en").into(),
+    ///     Length::meter(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 meters");
+    ///
+    /// // `gram` is a metric unit.
+    /// CategorizedFormatter::<Mass>::try_new_long_imperial(locale!("en").into(), Mass::gram())
+    ///     .unwrap_err();
+    /// ```
     functions: [
         try_new_long_imperial,
         try_new_long_imperial_unstable,
@@ -323,8 +435,36 @@ impl_constructors!(
     ],
 );
 impl_constructors!(
-    "long",
-    "essential and metric",
+    /// Creates a new [`CategorizedFormatter`] with the long names of the essential and the
+    /// metric units, from compiled data.
+    ///
+    /// The metric units are the other units that the unit preferences of some region use.
+    /// It returns an error for a unit of another tier. Where the data has no long name for
+    /// a unit, its short name is the long name. See the [type docs](Self) for what each
+    /// constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::Mass;
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `gram` is a metric unit.
+    /// let formatter = CategorizedFormatter::<Mass>::try_new_long_metric(
+    ///     locale!("en").into(),
+    ///     Mass::gram(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 grams");
+    /// ```
     functions: [
         try_new_long_metric,
         try_new_long_metric_unstable,
@@ -338,8 +478,35 @@ impl_constructors!(
     ],
 );
 impl_constructors!(
-    "long",
-    "essential, imperial, metric and outlier",
+    /// Creates a new [`CategorizedFormatter`] with the long names of all the units, from
+    /// compiled data.
+    ///
+    /// The outlier units are the units that the unit preferences of no region use. Where
+    /// the data has no long name for a unit, its short name is the long name. See the [type
+    /// docs](Self) for what each constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::Mass;
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `gram` is a metric unit.
+    /// let formatter = CategorizedFormatter::<Mass>::try_new_long_outlier(
+    ///     locale!("en").into(),
+    ///     Mass::gram(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 grams");
+    /// ```
     functions: [try_new_long_outlier, try_new_long_outlier_unstable],
     markers: [
         DataMarkerLongEssential,
@@ -354,8 +521,39 @@ impl_constructors!(
 );
 
 impl_constructors!(
-    "short",
-    "essential",
+    /// Creates a new [`CategorizedFormatter`] with the short names of the essential units,
+    /// from compiled data.
+    ///
+    /// The essential units are the units of the duration formatter, and `meter`. It returns
+    /// an error for a unit of another tier. See the [type docs](Self) for what each
+    /// constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::{Length, Mass};
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `meter` is an essential unit.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_short_essential(
+    ///     locale!("en").into(),
+    ///     Length::meter(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 m");
+    ///
+    /// // `gram` is a metric unit.
+    /// CategorizedFormatter::<Mass>::try_new_short_essential(locale!("en").into(), Mass::gram())
+    ///     .unwrap_err();
+    /// ```
     functions: [
         try_new_short_essential,
         try_new_short_essential_unstable,
@@ -366,8 +564,39 @@ impl_constructors!(
     ],
 );
 impl_constructors!(
-    "short",
-    "essential and imperial",
+    /// Creates a new [`CategorizedFormatter`] with the short names of the essential and the
+    /// imperial units, from compiled data.
+    ///
+    /// The imperial units are the units of the US and the UK systems that the unit
+    /// preferences of some region use. It returns an error for a unit of another tier. See
+    /// the [type docs](Self) for what each constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::{Length, Mass};
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `meter` is an essential unit.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_short_imperial(
+    ///     locale!("en").into(),
+    ///     Length::meter(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 m");
+    ///
+    /// // `gram` is a metric unit.
+    /// CategorizedFormatter::<Mass>::try_new_short_imperial(locale!("en").into(), Mass::gram())
+    ///     .unwrap_err();
+    /// ```
     functions: [
         try_new_short_imperial,
         try_new_short_imperial_unstable,
@@ -379,8 +608,35 @@ impl_constructors!(
     ],
 );
 impl_constructors!(
-    "short",
-    "essential and metric",
+    /// Creates a new [`CategorizedFormatter`] with the short names of the essential and the
+    /// metric units, from compiled data.
+    ///
+    /// The metric units are the other units that the unit preferences of some region use.
+    /// It returns an error for a unit of another tier. See the [type docs](Self) for what
+    /// each constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::Mass;
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `gram` is a metric unit.
+    /// let formatter = CategorizedFormatter::<Mass>::try_new_short_metric(
+    ///     locale!("en").into(),
+    ///     Mass::gram(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 g");
+    /// ```
     functions: [
         try_new_short_metric,
         try_new_short_metric_unstable,
@@ -392,8 +648,34 @@ impl_constructors!(
     ],
 );
 impl_constructors!(
-    "short",
-    "essential, imperial, metric and outlier",
+    /// Creates a new [`CategorizedFormatter`] with the short names of all the units, from
+    /// compiled data.
+    ///
+    /// The outlier units are the units that the unit preferences of no region use. See the
+    /// [type docs](Self) for what each constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::Mass;
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `gram` is a metric unit.
+    /// let formatter = CategorizedFormatter::<Mass>::try_new_short_outlier(
+    ///     locale!("en").into(),
+    ///     Mass::gram(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 g");
+    /// ```
     functions: [try_new_short_outlier, try_new_short_outlier_unstable],
     markers: [
         DataMarkerShortEssential,
@@ -404,8 +686,40 @@ impl_constructors!(
 );
 
 impl_constructors!(
-    "narrow",
-    "essential",
+    /// Creates a new [`CategorizedFormatter`] with the narrow names of the essential units,
+    /// from compiled data.
+    ///
+    /// The essential units are the units of the duration formatter, and `meter`. It returns
+    /// an error for a unit of another tier. Where the data has no narrow name for a unit,
+    /// its short name is the narrow name. See the [type docs](Self) for what each
+    /// constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::{Length, Mass};
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `meter` is an essential unit.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_narrow_essential(
+    ///     locale!("en").into(),
+    ///     Length::meter(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2m");
+    ///
+    /// // `gram` is a metric unit.
+    /// CategorizedFormatter::<Mass>::try_new_narrow_essential(locale!("en").into(), Mass::gram())
+    ///     .unwrap_err();
+    /// ```
     functions: [
         try_new_narrow_essential,
         try_new_narrow_essential_unstable,
@@ -417,8 +731,40 @@ impl_constructors!(
     ],
 );
 impl_constructors!(
-    "narrow",
-    "essential and imperial",
+    /// Creates a new [`CategorizedFormatter`] with the narrow names of the essential and
+    /// the imperial units, from compiled data.
+    ///
+    /// The imperial units are the units of the US and the UK systems that the unit
+    /// preferences of some region use. It returns an error for a unit of another tier.
+    /// Where the data has no narrow name for a unit, its short name is the narrow name. See
+    /// the [type docs](Self) for what each constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::{Length, Mass};
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `meter` is an essential unit.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_narrow_imperial(
+    ///     locale!("en").into(),
+    ///     Length::meter(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2m");
+    ///
+    /// // `gram` is a metric unit.
+    /// CategorizedFormatter::<Mass>::try_new_narrow_imperial(locale!("en").into(), Mass::gram())
+    ///     .unwrap_err();
+    /// ```
     functions: [
         try_new_narrow_imperial,
         try_new_narrow_imperial_unstable,
@@ -432,8 +778,36 @@ impl_constructors!(
     ],
 );
 impl_constructors!(
-    "narrow",
-    "essential and metric",
+    /// Creates a new [`CategorizedFormatter`] with the narrow names of the essential and
+    /// the metric units, from compiled data.
+    ///
+    /// The metric units are the other units that the unit preferences of some region use.
+    /// It returns an error for a unit of another tier. Where the data has no narrow name
+    /// for a unit, its short name is the narrow name. See the [type docs](Self) for what
+    /// each constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::Mass;
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `gram` is a metric unit.
+    /// let formatter = CategorizedFormatter::<Mass>::try_new_narrow_metric(
+    ///     locale!("en").into(),
+    ///     Mass::gram(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2g");
+    /// ```
     functions: [
         try_new_narrow_metric,
         try_new_narrow_metric_unstable,
@@ -447,8 +821,35 @@ impl_constructors!(
     ],
 );
 impl_constructors!(
-    "narrow",
-    "essential, imperial, metric and outlier",
+    /// Creates a new [`CategorizedFormatter`] with the narrow names of all the units, from
+    /// compiled data.
+    ///
+    /// The outlier units are the units that the unit preferences of no region use. Where
+    /// the data has no narrow name for a unit, its short name is the narrow name. See the
+    /// [type docs](Self) for what each constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::Mass;
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `gram` is a metric unit.
+    /// let formatter = CategorizedFormatter::<Mass>::try_new_narrow_outlier(
+    ///     locale!("en").into(),
+    ///     Mass::gram(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2g");
+    /// ```
     functions: [try_new_narrow_outlier, try_new_narrow_outlier_unstable],
     markers: [
         DataMarkerNarrowEssential,
@@ -476,7 +877,7 @@ mod tests {
         CategorizedFormatter, CategorizedUnitsFormatterPreferences,
     };
     use crate::measure::category::{
-        Area, CategorizedMeasureUnit, Duration, Length, MeasureUnitCategory, Volume,
+        Area, CategorizedMeasureUnit, Duration, Length, Mass, MeasureUnitCategory, Volume,
     };
     use crate::measure::measureunit::MeasureUnit;
 
@@ -850,33 +1251,122 @@ mod tests {
         }
     }
 
+    /// The table in the docs of [`CategorizedFormatter`] has what the constructors return.
+    #[test]
+    fn test_constructor_behavior_table() {
+        /// Formats a row of the table: the constructor, then what it returns for each unit.
+        fn format_table_row(constructor: &str, cells: [Result<String, DataError>; 2]) -> String {
+            let cells = cells
+                .map(|cell| match cell {
+                    Ok(formatted) => format!("\"{formatted}\""),
+                    Err(_) => "❌".to_string(),
+                })
+                .join(" | ");
+            format!("| [`{constructor}`](Self::{constructor}) | {cells} |")
+        }
+
+        let value = Decimal::from(2);
+
+        macro_rules! check_row {
+            ($constructor:ident) => {
+                let meter = CategorizedFormatter::<Length>::$constructor(
+                    locale!("en").into(),
+                    Length::meter(),
+                )
+                .map(|formatter| formatter.format_fixed_decimal(&value).to_string());
+                let gram =
+                    CategorizedFormatter::<Mass>::$constructor(locale!("en").into(), Mass::gram())
+                        .map(|formatter| formatter.format_fixed_decimal(&value).to_string());
+                assert_eq!(
+                    format_table_row(stringify!($constructor), [meter, gram]),
+                    table_row!($constructor)
+                );
+            };
+        }
+
+        check_row!(try_new_long_essential);
+        check_row!(try_new_long_imperial);
+        check_row!(try_new_long_metric);
+        check_row!(try_new_long_outlier);
+        check_row!(try_new_short_essential);
+        check_row!(try_new_short_imperial);
+        check_row!(try_new_short_metric);
+        check_row!(try_new_short_outlier);
+        check_row!(try_new_narrow_essential);
+        check_row!(try_new_narrow_imperial);
+        check_row!(try_new_narrow_metric);
+        check_row!(try_new_narrow_outlier);
+    }
+
     /// Only a name that a marker does not have leads to the next marker. The requests are
     /// silent except for the last one, so a name that is missing as expected is not logged.
     #[test]
     fn test_only_a_missing_name_leads_to_the_next_marker() {
+        use crate::dimension::provider::units::categorized_display_names::{
+            UnitsNamesDurationLongEssentialV1, UnitsNamesDurationLongImperialV1,
+            UnitsNamesDurationLongMetricV1, UnitsNamesDurationLongOutlierV1,
+            UnitsNamesDurationShortEssentialV1, UnitsNamesDurationShortImperialV1,
+            UnitsNamesDurationShortMetricV1, UnitsNamesDurationShortOutlierV1,
+        };
         use core::cell::RefCell;
+        use icu_provider::marker::DataMarkerId;
+        use icu_provider::prelude::*;
+
+        /// A provider that fails every request with one kind of error, and that records
+        /// the marker of each request and whether the request is silent.
+        struct Failing {
+            kind: DataErrorKind,
+            requests: RefCell<Vec<(DataMarkerId, bool)>>,
+        }
+
+        impl<M: DataMarker> DataProvider<M> for Failing {
+            fn load(&self, req: DataRequest) -> Result<DataResponse<M>, DataError> {
+                self.requests
+                    .borrow_mut()
+                    .push((M::INFO.id, req.metadata.silent));
+                Err(self.kind.into_error())
+            }
+        }
 
         // No marker has the name.
-        let requests = RefCell::new(Vec::new());
-        let missing = |silent| {
-            requests.borrow_mut().push(silent);
-            Err(DataErrorKind::IdentifierNotFound.into_error())
+        let provider = Failing {
+            kind: DataErrorKind::IdentifierNotFound,
+            requests: RefCell::default(),
         };
-        let result = CategorizedFormatter::<Duration>::load_first_display_name(
-            &missing,
-            &[&missing, &missing],
+        let result = CategorizedFormatter::<Duration>::try_new_long_outlier_unstable(
+            &provider,
+            locale!("en-US").into(),
+            Duration::day(),
         );
         assert_eq!(result.unwrap_err().kind, DataErrorKind::IdentifierNotFound);
-        assert_eq!(requests.into_inner(), [true, true, false]);
+        assert_eq!(
+            provider.requests.into_inner(),
+            [
+                (UnitsNamesDurationLongEssentialV1::INFO.id, true),
+                (UnitsNamesDurationLongImperialV1::INFO.id, true),
+                (UnitsNamesDurationLongMetricV1::INFO.id, true),
+                (UnitsNamesDurationLongOutlierV1::INFO.id, true),
+                (UnitsNamesDurationShortEssentialV1::INFO.id, true),
+                (UnitsNamesDurationShortImperialV1::INFO.id, true),
+                (UnitsNamesDurationShortMetricV1::INFO.id, true),
+                (UnitsNamesDurationShortOutlierV1::INFO.id, false),
+            ]
+        );
 
         // Another error is returned, and the next marker is not asked.
-        let requests = RefCell::new(0);
-        let fails = |_silent| {
-            *requests.borrow_mut() += 1;
-            Err(DataError::custom("another error"))
+        let provider = Failing {
+            kind: DataErrorKind::Custom,
+            requests: RefCell::default(),
         };
-        let result = CategorizedFormatter::<Duration>::load_first_display_name(&fails, &[&fails]);
+        let result = CategorizedFormatter::<Duration>::try_new_long_outlier_unstable(
+            &provider,
+            locale!("en-US").into(),
+            Duration::day(),
+        );
         assert_eq!(result.unwrap_err().kind, DataErrorKind::Custom);
-        assert_eq!(requests.into_inner(), 1);
+        assert_eq!(
+            provider.requests.into_inner(),
+            [(UnitsNamesDurationLongEssentialV1::INFO.id, true)]
+        );
     }
 }
