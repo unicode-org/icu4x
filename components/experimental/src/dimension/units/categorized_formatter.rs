@@ -62,13 +62,21 @@ pub struct CategorizedFormatter<C: MeasureUnitCategory> {
 }
 
 impl<C: MeasureUnitCategory> CategorizedFormatter<C> {
+    /// The unit as the attributes of the requests for its display name.
+    fn unit_attributes(
+        categorized_unit: &CategorizedMeasureUnit<C>,
+    ) -> Result<&DataMarkerAttributes, DataError> {
+        DataMarkerAttributes::try_from_str(categorized_unit.cldr_id())
+            .map_err(|_| DataError::custom("Failed to create a data marker"))
+    }
+
     /// Loads the display name of the unit from the marker `M`.
     ///
     /// A silent request does not log a name that the marker does not have.
     fn load_display_name<M, D>(
         provider: &D,
         prefs: CategorizedUnitsFormatterPreferences,
-        categorized_unit: &CategorizedMeasureUnit<C>,
+        unit: &DataMarkerAttributes,
         silent: bool,
     ) -> Result<DisplayName, DataError>
     where
@@ -76,8 +84,6 @@ impl<C: MeasureUnitCategory> CategorizedFormatter<C> {
         D: ?Sized + DataProvider<M>,
     {
         let locale = M::make_locale(prefs.locale_preferences);
-        let unit = DataMarkerAttributes::try_from_str(categorized_unit.cldr_id())
-            .map_err(|_| DataError::custom("Failed to create a data marker"))?;
         let mut metadata = DataRequestMetadata::default();
         metadata.silent = silent;
 
@@ -90,25 +96,6 @@ impl<C: MeasureUnitCategory> CategorizedFormatter<C> {
         )?;
 
         Ok(response.payload.cast())
-    }
-
-    /// Loads the display name of the unit from the first loader that has it.
-    ///
-    /// Each loader loads the name from one marker, with a silent request or not. A name
-    /// that a marker does not have is expected, so only that error leads to the next
-    /// loader, and the requests are silent except for the last one.
-    fn load_first_display_name(
-        first: &dyn Fn(bool) -> Result<DisplayName, DataError>,
-        rest: &[&dyn Fn(bool) -> Result<DisplayName, DataError>],
-    ) -> Result<DisplayName, DataError> {
-        let mut load = first;
-        for next in rest {
-            if let Some(display_name) = load(true).allow_identifier_not_found()? {
-                return Ok(display_name);
-            }
-            load = next;
-        }
-        load(false)
     }
 
     /// Creates the formatter from the display name of the unit, with compiled data for the rest.
@@ -176,6 +163,19 @@ impl<C: MeasureUnitCategory> CategorizedFormatter<C> {
 /// A name that a marker does not have is expected. Only that error leads to the next
 /// marker, and the requests are silent except for the last marker.
 macro_rules! impl_constructors {
+    // Loads the display name of the unit from the last marker, with a request that is not silent.
+    (@load ($provider:expr, $prefs:expr, $unit:expr) [$last:ident]) => {
+        Self::load_display_name::<C::$last, _>($provider, $prefs, $unit, false)
+    };
+    // Loads the display name of the unit from the first marker that has it.
+    (@load ($provider:expr, $prefs:expr, $unit:expr) [$first:ident, $($rest:ident),+]) => {
+        match Self::load_display_name::<C::$first, _>($provider, $prefs, $unit, true)
+            .allow_identifier_not_found()?
+        {
+            Some(display_name) => Ok(display_name),
+            None => impl_constructors!(@load ($provider, $prefs, $unit) [$($rest),+]),
+        }
+    };
     (
         $width:literal,
         $tiers:literal,
@@ -216,25 +216,11 @@ macro_rules! impl_constructors {
                 $(crate::provider::Baked: DataProvider<C::$rest>,)*
             {
                 let provider = &crate::provider::Baked;
+                let unit = Self::unit_attributes(&categorized_unit)?;
 
                 // TODO(#8125): a marker might return the display name of a parent locale, even if the locale has its own one in a marker of a later tier.
-                let display_name = Self::load_first_display_name(
-                    &|silent| {
-                        Self::load_display_name::<C::$first, _>(
-                            provider,
-                            prefs,
-                            &categorized_unit,
-                            silent,
-                        )
-                    },
-                    &[$(&|silent| {
-                        Self::load_display_name::<C::$rest, _>(
-                            provider,
-                            prefs,
-                            &categorized_unit,
-                            silent,
-                        )
-                    }),*],
+                let display_name = impl_constructors!(
+                    @load (provider, prefs, unit) [$first $(, $rest)*]
                 )?;
 
                 Self::try_new_with_display_name(prefs, display_name)
@@ -254,24 +240,11 @@ macro_rules! impl_constructors {
                     + DataProvider<icu_decimal::provider::DecimalDigitsV1>
                     + DataProvider<icu_plurals::provider::PluralsCardinalV1>,
             {
+                let unit = Self::unit_attributes(&categorized_unit)?;
+
                 // TODO(#8125): a marker might return the display name of a parent locale, even if the locale has its own one in a marker of a later tier.
-                let display_name = Self::load_first_display_name(
-                    &|silent| {
-                        Self::load_display_name::<C::$first, _>(
-                            provider,
-                            prefs,
-                            &categorized_unit,
-                            silent,
-                        )
-                    },
-                    &[$(&|silent| {
-                        Self::load_display_name::<C::$rest, _>(
-                            provider,
-                            prefs,
-                            &categorized_unit,
-                            silent,
-                        )
-                    }),*],
+                let display_name = impl_constructors!(
+                    @load (provider, prefs, unit) [$first $(, $rest)*]
                 )?;
 
                 Self::try_new_with_display_name_unstable(provider, prefs, display_name)
@@ -719,30 +692,68 @@ mod tests {
     /// silent except for the last one, so a name that is missing as expected is not logged.
     #[test]
     fn test_only_a_missing_name_leads_to_the_next_marker() {
+        use crate::dimension::provider::units::categorized_display_names::{
+            UnitsNamesDurationLongHeavyV1, UnitsNamesDurationLongLightV1,
+            UnitsNamesDurationLongTinyV1, UnitsNamesDurationShortHeavyV1,
+            UnitsNamesDurationShortLightV1, UnitsNamesDurationShortTinyV1,
+        };
         use core::cell::RefCell;
-        use icu_provider::DataErrorKind;
+        use icu_provider::marker::DataMarkerId;
+        use icu_provider::prelude::*;
+
+        /// A provider that fails every request with one kind of error, and that records
+        /// the marker of each request and whether the request is silent.
+        struct Failing {
+            kind: DataErrorKind,
+            requests: RefCell<Vec<(DataMarkerId, bool)>>,
+        }
+
+        impl<M: DataMarker> DataProvider<M> for Failing {
+            fn load(&self, req: DataRequest) -> Result<DataResponse<M>, DataError> {
+                self.requests
+                    .borrow_mut()
+                    .push((M::INFO.id, req.metadata.silent));
+                Err(self.kind.into_error())
+            }
+        }
 
         // No marker has the name.
-        let requests = RefCell::new(Vec::new());
-        let missing = |silent| {
-            requests.borrow_mut().push(silent);
-            Err(DataErrorKind::IdentifierNotFound.into_error())
+        let provider = Failing {
+            kind: DataErrorKind::IdentifierNotFound,
+            requests: RefCell::default(),
         };
-        let result = CategorizedFormatter::<Duration>::load_first_display_name(
-            &missing,
-            &[&missing, &missing],
+        let result = CategorizedFormatter::<Duration>::try_new_long_heavy_unstable(
+            &provider,
+            locale!("en-US").into(),
+            Duration::day(),
         );
         assert_eq!(result.unwrap_err().kind, DataErrorKind::IdentifierNotFound);
-        assert_eq!(requests.into_inner(), [true, true, false]);
+        assert_eq!(
+            provider.requests.into_inner(),
+            [
+                (UnitsNamesDurationLongTinyV1::INFO.id, true),
+                (UnitsNamesDurationLongLightV1::INFO.id, true),
+                (UnitsNamesDurationLongHeavyV1::INFO.id, true),
+                (UnitsNamesDurationShortTinyV1::INFO.id, true),
+                (UnitsNamesDurationShortLightV1::INFO.id, true),
+                (UnitsNamesDurationShortHeavyV1::INFO.id, false),
+            ]
+        );
 
         // Another error is returned, and the next marker is not asked.
-        let requests = RefCell::new(0);
-        let fails = |_silent| {
-            *requests.borrow_mut() += 1;
-            Err(DataError::custom("another error"))
+        let provider = Failing {
+            kind: DataErrorKind::Custom,
+            requests: RefCell::default(),
         };
-        let result = CategorizedFormatter::<Duration>::load_first_display_name(&fails, &[&fails]);
+        let result = CategorizedFormatter::<Duration>::try_new_long_heavy_unstable(
+            &provider,
+            locale!("en-US").into(),
+            Duration::day(),
+        );
         assert_eq!(result.unwrap_err().kind, DataErrorKind::Custom);
-        assert_eq!(requests.into_inner(), 1);
+        assert_eq!(
+            provider.requests.into_inner(),
+            [(UnitsNamesDurationLongTinyV1::INFO.id, true)]
+        );
     }
 }
