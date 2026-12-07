@@ -188,9 +188,12 @@ impl DurationUnitFormatter {
         options: ValidatedDurationFormatterOptions,
     ) -> Result<Self, DataError> {
         let get_unit_formatter = |unit: Unit, style| {
+            let unit_name = unit.as_unit_formatter_name();
+            let mut measure_unit = MeasureUnit::try_from_str(unit_name).unwrap();
+            measure_unit.id = Some(unit_name);
             let categorized_unit = CategorizedMeasureUnit {
                 _category: PhantomData,
-                unit: MeasureUnit::try_from_str(unit.as_unit_formatter_name()).unwrap(),
+                unit: measure_unit,
             };
 
             // The essential tier has all the units of a duration.
