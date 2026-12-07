@@ -84,16 +84,22 @@ impl SourceDataProvider {
                 let data: &cldr_serde::units::data::Resource =
                     units.read_and_parse(locale, "units.json")?;
                 let data = &data.main.value.units;
-                let patterns = |length| {
-                    data.length(length)?
+                let length_data = match length {
+                    "long" => &data.long,
+                    "short" => &data.short,
+                    "narrow" => &data.narrow,
+                    _ => return Ok(false),
+                };
+                let patterns = |length_data: &cldr_serde::units::data::UnitsLengthData| {
+                    length_data
                         .categories
                         .get(category)?
                         .get(unit)?
                         .try_into_plural_elements_packed_cow()
                         .ok()
                 };
-                let length_patterns = patterns(length);
-                if length_patterns.is_some() && length_patterns != patterns("short") {
+                let length_patterns = patterns(length_data);
+                if length_patterns.is_some() && length_patterns != patterns(&data.short) {
                     return Ok(true);
                 }
             }
