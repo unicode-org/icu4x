@@ -27,7 +27,15 @@ pub struct Pattern {
 impl Pattern {
     /// Convert a [`Pattern`] to a vector of pattern items.
     ///
-    /// The [`Pattern`] can be restored via the `From` impl.
+    /// The [`Pattern`] can be restored via `From<Vec<PatternItem>>`.
+    ///
+    /// This is the recommended way to modify a [`Pattern`] (e.g., via
+    /// `let mut items = core::mem::take(pattern).into_items();` followed by
+    /// `*pattern = items.into();` when updating through `&mut Pattern`).
+    /// Moving the inner `Vec` out and back avoids heap reallocation (since
+    /// [`Pattern::default()`] holds an empty `Vec`), while reconstructing via
+    /// `From<Vec<PatternItem>>` ensures derived metadata such as
+    /// [`TimeGranularity`] stays consistent with any mutated items.
     pub fn into_items(self) -> Vec<PatternItem> {
         self.items
     }
