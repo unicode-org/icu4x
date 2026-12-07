@@ -4,11 +4,11 @@
 
 In ECMA-402 (`Intl.DateTimeFormat`), formatting is driven from an options bag. The options fall into roughly three buckets:
 
-1.  **Field-related options** (e.g., `year`, `month`, `day`, `hour`): These capture the developer's choices for field selection and widths.
+1.  **Field-related options** (e.g., `year`, `month`, `day`, `hour`, `hour12`): These capture the developer's choices for field selection and widths.
 2.  **Preference-related options** (e.g., `numberingSystem`, `hourCycle`, `calendar`): These represent user-specific formatting preferences.
 3.  **Locale matching options** (e.g., `localeMatcher`): These are handled during locale negotiation beforehand and do not reach the formatter.
 
-Bucket (2) is handled with `DateTimeFormatterPreferences`, and bucket (3) is handled in the data load layer. However, ICU4X does not currently offer a way to handle bucket (1).
+Bucket (2) is handled with `DateTimeFormatterPreferences`, and bucket (3) is handled in the data load layer. However, ICU4X did not previously offer a way to handle bucket (1).
 
 ### Goals
 
@@ -32,24 +32,26 @@ The architecture is built around 4 data representations that represent different
 
 1.  **`DateTimeFieldBag`** (Raw Request): Captures the fine-grained field presence and width choices from the developer (i.e., "field-related options").
     *   *Example:* A request for "wide month and two-digit year", represented as `{ year: TwoDigit, month: Long }`.
-2.  **UTS 35 Skeleton String** (Interchange Format): The precise, lossless wire format for the raw request (e.g., `"yyMMMM"`).
+2.  **UTS 35 Skeleton String** (Interchange Format): The lossless wire format for the raw request (e.g., `"yyMMMM"`), except that standalone `hour_kind` without `hour` is omitted because UTS 35 encodes clock kind on the hour symbol. Because `Writeable` and `FromStr` already serialize and parse compact skeleton strings, `DateTimeFieldBag` intentionally omits `serde` implementations (#8722).
 3.  **`FieldSetBuilder`** (The Bridge): A helper that takes a detailed `DateTimeFieldBag` (or its skeleton) and maps it to the closest matching ICU4X formatting category, collapsing widths if necessary.
-    *   *Example:* Maps the `"yyMMMM"` request to a `DateFieldSet::YM` fieldset.
-4.  **`CompositeFieldSet`** (Resolved Category): The concrete, optimized runtime enum that wraps the resolved category (e.g., wrapping a `DateFieldSet::YM`). This is a downstream choice, not the core representation of the request.
+    *   *Example:* Maps the `"yyMMMM"` request to a `CalendarPeriodFieldSet::YM` fieldset.
+4.  **`CompositeFieldSet`** (Resolved Category): The concrete, optimized runtime enum that wraps the resolved category (e.g., wrapping a `CalendarPeriodFieldSet::YM`). This is a downstream choice, not the core representation of the request.
 
 `DateTimeFieldBag` is a flat struct of optional fields, where each field represents a requested datetime component and its desired width. It acts as a clean, intermediate representation of a user's formatting request.
 
-### Suggested API Surface
+### Public API Surface
 
-We recommend explicit, named methods for conversion and standard traits for serialization, making the lossy nature of the conversions clear:
+We provide explicit, named methods for conversion and standard traits for serialization, making the lossy nature of the conversions clear (`DateTimeFieldBag` is `Copy` and `<= 16` bytes, so conversion methods take `self` by value, #8719; derives `Hash`, #8723):
 
 *   `impl DateTimeFieldBag`
-    *   `pub fn to_string(&self) -> String` (canonical skeleton serialization)
-    *   `pub fn try_from_skeleton(s: &str) -> Result<Self, DateTimeFieldBagParseError>` (explicit, self-documenting named constructor that delegates to `FromStr`)
-    *   `pub fn to_field_set_builder(&self) -> FieldSetBuilder` (lossy conversion)
+    *   `pub const fn new() -> Self` (creates an all-`None` bag in `const` contexts, #8723)
+    *   `pub fn try_from_skeleton(skeleton: &str) -> Result<Self, DateTimeFieldBagParseError>` (strict skeleton parser)
+    *   `pub fn from_skeleton(skeleton: &str) -> Self` (lenient skeleton parser that recovers from non-canonical symbols/widths, literals, duplicates, and unknown fields, #8720)
+    *   `pub fn to_field_set_builder(self) -> FieldSetBuilder` (lossy conversion)
+    *   `pub fn to_composite_field_set(self) -> CompositeFieldSet` (infallible convenience wrapper over `to_field_set_builder`)
     *   `pub fn from_field_set_builder(builder: &FieldSetBuilder) -> Self` (best-effort reconstruction)
-*   `impl writeable::Writeable for DateTimeFieldBag` (lower-level version of `to_string()`)
-*   `impl std::str::FromStr for DateTimeFieldBag` (convenience wrapper over `try_from_skeleton(&str)`)
+*   `impl writeable::Writeable for DateTimeFieldBag` (and `Display` via `impl_display_with_writeable!`)
+*   `impl core::str::FromStr for DateTimeFieldBag` (convenience wrapper over `try_from_skeleton(&str)`)
 
 ### Module Shape
 
@@ -66,24 +68,24 @@ It may reuse `provider::fields` internally, but it should not be a provider-only
 `DateTimeFieldBag` is a struct of optional fields, not an ordered list.
 Each field captures the field family and its width choice.
 
-The initial bag should cover ECMA-402 `Intl.DateTimeFormat` field options that map naturally to
-UTS 35 skeleton syntax:
+The bag covers ECMA-402 `Intl.DateTimeFormat` field options (plus minor ICU4X/UTS 35 extensions) that map naturally to UTS 35 skeleton syntax:
 
-- era
-- year
-- month
-- day
-- weekday
-- day period
-- hour
-- minute
-- second
-- subsecond
-- time zone name style
+- era (`Era`)
+- year (`Year`)
+- month (`Month`)
+- day (`Day`)
+- weekday (`Weekday`)
+- day period (`DayPeriod`)
+- hour kind (`HourKind`: 12-hour vs. 24-hour clock, corresponding to ECMA-402 `hour12`)
+- hour (`Hour`)
+- minute (`Minute`)
+- second (`Second`)
+- subsecond (`FractionalSecondDigits`)
+- time zone name style (`TimeZoneName`, including ICU4X/UTS 35 `Location` and `ExemplarCity`, #8715)
 
 The bag does not carry:
 
-- hour cycle preference, including the current `components::Bag::hour_cycle` field
+- locale hour cycle subtag preferences (`-u-hc`; plumbing `hour_kind` to/from formatters is tracked in #8714)
 - numbering system preference
 - year style preference
 - other formatter-level knobs that belong to `FieldSetBuilder`
@@ -97,9 +99,9 @@ As discussed above, the string format is parsed and serialized by `DateTimeField
 ### Constraints
 
 *   The string syntax must be canonicalized on output.
-*   Parsing must reject unsupported syntax, returning `DateTimeFieldBagParseError`.
-*   Parsing must reject explicit hour cycle symbols (`h`, `H`, `K`, `k`), since `DateTimeFieldBag` does not represent the hour cycle. Skeletons containing these symbols must fail to parse.
-*   If a UTS 35 string contains information the bag cannot represent, the parse must fail.
+*   Strict parsing (`try_from_skeleton`) rejects unsupported syntax, duplicates, literals, non-canonical symbols/lengths, and unknown fields, returning `DateTimeFieldBagParseError`.
+*   Lenient parsing (`from_skeleton`) normalizes non-canonical symbols (such as `L`→`M`, `c`/`e`→`E`, `K`→`h`, `k`→`H`, `C`/`J`→`j`, `Z`/`x`/`X`→`O`) and clamps invalid lengths while ignoring errors (#8720).
+*   Explicit 12-hour and 24-hour clock choices are represented via `h`/`hh` (`Clock12`) and `H`/`HH` (`Clock24`), while locale-default clock kind uses `j`/`jj`. When `hour` is `None`, standalone `hour_kind` is omitted on output.
 
 ### Representative Mappings
 
@@ -111,32 +113,29 @@ As discussed above, the string format is parsed and serialized by `DateTimeField
 | era short / wide / narrow | `G` / `GGGG` / `GGGGG` |
 | weekday short / wide / narrow | `E` / `EEEE` / `EEEEE` |
 | day numeric / two-digit | `d` / `dd` |
-| day period with hour | `C` family, with width determined by day-period style and hour padding |
-| day period without hour | `a` / `b` / `B` family (depending on style/width) |
-| hour numeric / two-digit | `j` / `jj` unless an explicit day-period field requires the `C` family |
+| flexible day period short / wide / narrow | `B` / `BBBB` / `BBBBB` |
+| hour (locale clock) numeric / two-digit | `j` / `jj` |
+| hour (12-hour / 24-hour) numeric / two-digit | `h` / `hh` / `H` / `HH` |
 | minute numeric / two-digit | `m` / `mm` |
 | second numeric / two-digit | `s` / `ss` |
-| fractional second digits | repeated `S` |
-| time zone name | supported `z`, `O`, and `v` forms |
+| fractional second digits | `S` / `SS` / `SSS` |
+| time zone name | `z` / `zzzz`, `O` / `OOOO`, `v` / `vvvv`, `VVV` / `VVVV` (#8715) |
 
 ### Hour and Day Period Representation
 
-The hour and day period fields are mapped to UTS 35 skeleton symbols to avoid introducing hour-cycle preferences into the bag, while still supporting standalone day periods.
-
-*   **Hour-only requests:** Serialized using `j` (numeric) or `jj` (two-digit).
-*   **Requests with hour and day period:** Serialized using the `C` family, which encodes both the hour padding and the day-period width (e.g., `C`/`CC` for abbreviated, `CCC`/`CCCC` for wide, `CCCCC`/`CCCCCC` for narrow).
-*   **Requests with day period only (no hour):** Serialized using the `a`/`b`/`B` family depending on the requested day-period style (abbreviated/wide/narrow).
+*   **Hour requests:** Serialized using `j`/`jj` when `hour_kind` is `None`, `h`/`hh` for `HourKind::Clock12`, and `H`/`HH` for `HourKind::Clock24`.
+*   **Flexible day period (`DayPeriod`):** Currently serialized using `B` / `BBBB` / `BBBBB` independently of `hour`. Handling of `a`, `b`, and `C` skeleton symbols is tracked in #8716 (and underlying formatter support in #487).
 
 **Standalone Day Period Handling:**
-*   The skeleton parser **accepts** standalone day period symbols (`a`, `b`, `B`) and parses them into a `DateTimeFieldBag` with `day_period` set and `hour` unset. This ensures lossless round-tripping.
-*   During conversion to `FieldSetBuilder` (`to_field_set_builder`), a standalone day period is not supported by the underlying dynamic fieldsets and will imply the presence of an hour field.
+*   The skeleton parser accepts `B` day period symbols and parses them into a `DateTimeFieldBag` with `day_period` set even when `hour` is unset, preserving round-tripping.
+*   During conversion to `FieldSetBuilder` (`to_field_set_builder`), a standalone day period is not supported by the underlying dynamic fieldsets and implies the presence of an hour field.
 
 
 ## Conversion from DateTimeFieldBag to FieldSetBuilder
 
 Conversion from `DateTimeFieldBag` to `FieldSetBuilder` is best-effort and lossy. It should not fail; when there is no exact mapping, it should choose a documented representative builder state.
 
-While this lossy conversion is compliant with the ECMA-402 specification, it may introduce web compatibility issues in cases where different fields request different lengths (e.g., a wide month but an abbreviated weekday). We plan to investigate the scope of these web-compat risks under [CLDR-19550](https://unicode-org.atlassian.net/browse/CLDR-19550). If the risks are too high, our fallback plan is to enhance `FieldSetBuilder` (and the underlying formatting layer) to support more granular, per-field length hints, allowing it to honor mixed-width requests without collapsing them into a single coarse `Length`.
+While this lossy conversion is compliant with the ECMA-402 specification, it may introduce web compatibility issues in cases where different fields request different lengths (e.g., a wide month but an abbreviated weekday). We plan to investigate the scope of these web-compat risks under [CLDR-19550](https://unicode-org.atlassian.net/browse/CLDR-19550) (#8718). If the risks are too high, our fallback plan is to enhance `FieldSetBuilder` (and the underlying formatting layer) to support more granular, per-field length hints, allowing it to honor mixed-width requests without collapsing them into a single coarse `Length`.
 
 ### What gets preserved
 
@@ -148,9 +147,10 @@ The conversion preserves the closest meaningful mapping for:
 
 ### What gets approximated or omitted
 
-*   **Field-Specific Widths:** Narrow month and weekday widths collapse into a broader `Length` choice.
-*   **Alignment/Padding:** Field-specific 2-digit (padded) width choices map to a builder-wide `Alignment::Column` preference. *(Rationale: In the `fieldsets` model, `Alignment::Column` is the primary mechanism to support 2-digit numeric fields, as column/tabular alignment is the main driver for developers opting into 2-digit widths. This mapping correctly captures this developer intent.)*
-*   **Time Precision:** Minute-only or second-only requests are promoted to a normal time fieldset with the closest `TimePrecision`.
+*   **Empty Bags (#8717):** An all-`None` bag (or a bag with only standalone `hour_kind` and no `hour`) is an incomplete intermediate state and defaults to `DateFields::YMD`, matching ECMA-402 `Intl.DateTimeFormat`.
+*   **Field-Specific Widths:** Narrow month and weekday widths collapse into a broader `Length` choice (#8718).
+*   **Alignment/Padding:** Two-digit (padded) width choices on `month`, `day`, or `hour` map to a builder-wide `Alignment::Column` preference. *(Rationale: In the `fieldsets` model, `Alignment::Column` is the primary mechanism to support 2-digit numeric fields, as column/tabular alignment is the main driver for developers opting into 2-digit widths. This mapping correctly captures this developer intent.)*
+*   **Time Precision:** Minute-only or second-only requests are promoted to a normal time fieldset with the closest `TimePrecision`, and calendar periods (`Y`, `M`, `YM`) combined with time or zone promote to `DateFields::YMD` (#8531).
 *   **Day Period:** Day period requests without an hour imply the presence of an hour.
 
 ### `YearStyle` Forward Resolution
@@ -168,16 +168,16 @@ Conversion from `FieldSetBuilder` back to `DateTimeFieldBag` is also best-effort
 ### Compromises in this direction
 
 *   A single builder `Length` value must be expanded into concrete field widths.
-*   `Alignment::Column` in the builder implies that numeric fields in the reconstructed bag should prefer 2-digit (padded) widths (e.g., `yy`, `MM`, `dd`) to preserve the alignment intent.
-*   `TimePrecision::MinuteOptional` must become a static field bag (likely hour+minute), losing the input-dependent optionality.
+*   `Alignment::Column` in the builder implies that numeric fields in the reconstructed bag prefer 2-digit (padded) widths (`MM`, `dd`, `jj`, `mm`, `ss`) to preserve the alignment intent.
+*   `TimePrecision::MinuteOptional` must become a static field bag (hour+minute), losing the input-dependent optionality.
 *   Builder defaults may need to be materialized into explicit bag values.
-*   Zone styles must be mapped only where the bag supports a corresponding representation.
+*   All 8 `ZoneStyle` variants map 1-to-1 with `TimeZoneName` (#8715); note that `Location` and `ExemplarCity` have no ECMA-402 `timeZoneName` equivalent and must be omitted or approximated when converting to an ECMA-402 options bag.
 
 ### `YearStyle` Mapping
 
 `YearStyle` in the builder is mapped back to a combination of `year` and `era` fields in the reconstructed `DateTimeFieldBag`. Since `YearStyle` controls both century display and era visibility, the mapping is defined as:
 
-*   `YearStyle::WithEra` $\rightarrow$ `year: Some(Year::Numeric)`, `era: Some(Text::Short)`
+*   `YearStyle::WithEra` $\rightarrow$ `year: Some(Year::Numeric)`, `era: Some(Era::Short)`
 *   `YearStyle::NoEra` $\rightarrow$ `year: Some(Year::Numeric)`, `era: None`
 *   `YearStyle::Full` $\rightarrow$ `year: Some(Year::Numeric)`, `era: None`
 *   `YearStyle::Auto` $\rightarrow$ `year: Some(Year::TwoDigit)`, `era: None`
@@ -199,9 +199,9 @@ The reverse conversion should pick a canonical representative bag for a builder 
 
 ### Why convert via `FieldSetBuilder` instead of directly to/from `CompositeFieldSet`
 
-We rejected making `CompositeFieldSet` the direct source/target of `DateTimeFieldBag` conversion.
+We rejected making `CompositeFieldSet` the sole source/target of `DateTimeFieldBag` conversion (providing `to_composite_field_set` only as a convenience wrapper over `to_field_set_builder`):
 - `CompositeFieldSet` is a concrete runtime formatter input, not a general field request.
-- Converting to it directly would force the broadest dynamic shape even when a caller needs a narrower one.
+- Converting to it exclusively would force the broadest dynamic shape even when a caller needs a narrower one.
 - Using `FieldSetBuilder` as the intermediate bridge preserves useful state, allows for better optimization before committing to a final `CompositeFieldSet`, and avoids discarding information about the builder-style intermediate state.
 
 ### Why not model stock lengths here
@@ -221,23 +221,21 @@ We considered and rejected the following names for the new module:
 
 ## Future Work
 
-- Add the stock pattern preset layer for `Full` / `Long` / `Medium` / `Short`.
+- Plumb `hour_kind` (`HourCycle`) between `DateTimeFieldBag`, `FieldSetBuilder` / `fieldsets::T`, and `DateTimeFormatterPreferences` (#8714).
+- Handle `a`, `b`, and `C` day-period skeleton symbols and fallback resolution (#8716).
+- Evaluate `Narrow` collapsing and mixed per-field widths under CLDR-19550 (#8718).
+- Expose `from_skeleton` constructors on Diplomat FFI datetime formatters (#8721).
+- Add the stock pattern preset layer for `Full` / `Long` / `Medium` / `Short` (#8740).
 - Decide whether the bag should support more UTS 35 symbols over time, such as week fields, day-of-year, or modified Julian day.
 - Decide whether to support `J`, the UTS 35 input skeleton symbol for locale-preferred hour without a day-period marker. This is not part of the initial ECMA-oriented model.
-- Consider whether a public helper should expose conversion to narrower dynamic fieldset types, not only `FieldSetBuilder`.
-- Add tests that verify the intended exact and best-effort properties:
-  - bag -> string -> bag
-  - bag -> builder produces the expected closest `FieldSetBuilder`
-  - builder -> bag produces the expected representative `DateTimeFieldBag`
-  - formatter -> builder -> formatter
 
 ## Implementation Notes
 
-The implementation should stay close to the existing ICU4X datetime architecture:
+The implementation stays close to the existing ICU4X datetime architecture:
 
 - implement and expose the bag from `icu_datetime::fieldbag`
 - reuse provider field primitives only when they fit the public fieldbag contract
-- use `Writeable` for string output, not `Display`
+- use `Writeable` for string output (deriving `Display` via `impl_display_with_writeable!`)
 - keep parsing logic explicit and conservative
 - reuse existing `FieldSetBuilder` conversion helpers where possible
 - avoid coupling the bag to locale fallback or formatter selection logic

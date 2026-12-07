@@ -14,6 +14,10 @@ const TEST_STRING_EN: &str = "One of the key design principles of ICU4X is to ma
 // Sources can be found in https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0133 or https://www.sacred-texts.com/cla/homer/greek/ili01.htm
 const ILIAD: &str = include_str!("data/Iliad.txt");
 
+// ASCII runs of a few bytes between characters that are not ASCII
+const TEST_STRING_DE_FR: &str = "Größere Änderungen an der Straßenführung sind für März geplant, die Anwohner äußerten Bedenken wegen Lärm und höherer Gebühren. L'été dernier, la ville a présenté un projet très ambitieux à côté de la rivière, déjà critiqué.";
+const TEST_STRING_EL_EN: &str = "Το ICU4X είναι μια βιβλιοθήκη για Unicode, locale data και internationalization, γραμμένη σε Rust και διαθέσιμη μέσω FFI σε C++, JavaScript και Dart.";
+
 fn overview_bench(c: &mut Criterion) {
     let casemapper = CaseMapper::new();
     let root = langid!("und");
@@ -117,5 +121,25 @@ fn greek_uppercasing(_c: &mut Criterion) {
         group.finish();
     }
 }
-criterion_group!(benches, overview_bench, greek_uppercasing);
+fn mixed_bench(c: &mut Criterion) {
+    let casemapper = CaseMapper::new();
+    let root = langid!("und");
+    let alternating = "aé".repeat(100);
+    let mut group = c.benchmark_group("icu_casemap/mixed");
+    for (name, s) in [
+        ("de_fr", TEST_STRING_DE_FR),
+        ("el_en", TEST_STRING_EL_EN),
+        ("alternating", &alternating),
+    ] {
+        group.bench_function(name, |b| {
+            b.iter(|| {
+                black_box(casemapper.lowercase_to_string(black_box(s), &root));
+                black_box(casemapper.uppercase_to_string(black_box(s), &root));
+            });
+        });
+    }
+    group.finish();
+}
+
+criterion_group!(benches, overview_bench, greek_uppercasing, mixed_bench);
 criterion_main!(benches);

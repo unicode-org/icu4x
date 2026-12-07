@@ -10,8 +10,10 @@
 //! <https://github.com/unicode-org/cldr-json/blob/main/cldr-json/cldr-dates-full/main/en/ca-gregorian.json>
 
 use crate::cldr_serde::alt::WithAlt;
+use icu::datetime::provider::pattern::{PatternError, reference, runtime};
 use icu::datetime::provider::semantic_skeletons::marker_attrs::{Context, Length, PatternLength};
 use icu_pattern::DoublePlaceholder;
+use icu_pattern::DoublePlaceholderPattern;
 use icu_pattern::PatternString;
 use icu_pattern::SinglePlaceholder;
 use serde::Deserialize;
@@ -130,21 +132,88 @@ pub(crate) struct DayPeriodSymbols {
     pub(crate) flexible: BTreeMap<String, Cow<'static, str>>,
 }
 
+/// A raw CLDR date/time pattern string (e.g. from `dateFormats`, `timeFormats`,
+/// `dateSkeletons`, `timeSkeletons`, `availableFormats`, or `intervalFormats`).
+///
+/// The inner string is private so callers parse CLDR patterns through a single
+/// centralized entry point ([`Self::parse_reference_pattern`] /
+/// [`Self::parse_runtime_pattern`]) rather than parsing raw strings ad-hoc into
+/// `reference::Pattern` or `runtime::Pattern`.
+#[derive(PartialEq, Eq, Debug, Deserialize, Clone)]
+#[serde(transparent)]
+pub(crate) struct CldrPatternString(String);
+
+impl CldrPatternString {
+    /// Parses this CLDR pattern string into a `reference::Pattern`.
+    pub(crate) fn parse_reference_pattern(&self) -> Result<reference::Pattern, PatternError> {
+        self.0.parse()
+    }
+
+    /// Parses this CLDR pattern string into a `runtime::Pattern`.
+    pub(crate) fn parse_runtime_pattern(&self) -> Result<runtime::Pattern<'static>, PatternError> {
+        self.parse_reference_pattern()
+            .map(|p| runtime::Pattern::from(&p))
+    }
+
+    /// Returns whether the raw unparsed pattern string (including quoted literals)
+    /// contains `ch`. Used for fast pre-parse scans such as flexible day-period (`'B'`)
+    /// detection.
+    pub(crate) fn contains_char(&self, ch: char) -> bool {
+        self.0.contains(ch)
+    }
+}
+
+/// A raw CLDR generic/glue pattern string containing placeholders such as `{0}` and `{1}`
+/// (e.g. from `dateTimeFormats`, `dateTimeFormats-atTime`, or `intervalFormatFallback`).
+///
+/// The inner string is private so callers parse glue patterns into `runtime::GenericPattern`
+/// (or [`DoublePlaceholderPattern`]) rather than confusing them with date/time field patterns
+/// ([`CldrPatternString`]).
+#[derive(PartialEq, Eq, Debug, Deserialize, Clone)]
+#[serde(transparent)]
+pub(crate) struct CldrGenericPatternString(String);
+
+impl CldrGenericPatternString {
+    /// Parses this CLDR glue pattern string into a `runtime::GenericPattern`.
+    pub(crate) fn parse_generic_pattern(
+        &self,
+    ) -> Result<runtime::GenericPattern<'static>, PatternError> {
+        self.0.parse()
+    }
+
+    /// Parses this CLDR glue pattern string into a `runtime::GenericPattern` after
+    /// replacing `from` with `to` (e.g., substituting `{0}` with a time+zone pattern).
+    pub(crate) fn replace_and_parse_generic_pattern(
+        &self,
+        from: &str,
+        to: &str,
+    ) -> Result<runtime::GenericPattern<'static>, PatternError> {
+        self.0.replace(from, to).parse()
+    }
+
+    /// Parses this CLDR glue pattern string as a [`DoublePlaceholderPattern`].
+    pub(crate) fn parse_double_placeholder_pattern(
+        &self,
+    ) -> Result<Box<DoublePlaceholderPattern>, icu_pattern::Error> {
+        DoublePlaceholderPattern::try_from_str(&self.0, Default::default())
+    }
+}
+
 #[derive(PartialEq, Debug, Deserialize, Clone)]
 #[serde(untagged)]
-pub(crate) enum LengthPattern {
-    Plain(String),
+pub(crate) enum LengthPattern<P = CldrPatternString> {
+    Plain(P),
     WithNumberingSystems {
         #[serde(rename = "_value")]
-        pattern: String,
+        pattern: P,
         #[serde(rename = "_numbers")]
         numbering_systems: String,
     },
 }
 
-impl LengthPattern {
+impl<P> LengthPattern<P> {
     /// Get the pattern, dropping the numbering system if present.
-    pub(crate) fn get_pattern(&self) -> &String {
+    pub(crate) fn get_pattern(&self) -> &P {
         match self {
             Self::Plain(pattern) => pattern,
             Self::WithNumberingSystems { pattern, .. } => pattern,
@@ -179,27 +248,27 @@ impl Eras {
 }
 
 #[derive(PartialEq, Debug, Deserialize, Clone)]
-pub(crate) struct LengthPatterns {
-    pub(crate) full: LengthPattern,
+pub(crate) struct LengthPatterns<P = CldrPatternString> {
+    pub(crate) full: LengthPattern<P>,
     #[serde(rename = "full-alt-ascii")]
-    pub(crate) full_alt_ascii: Option<LengthPattern>,
-    pub(crate) long: LengthPattern,
+    pub(crate) full_alt_ascii: Option<LengthPattern<P>>,
+    pub(crate) long: LengthPattern<P>,
     #[serde(rename = "long-alt-ascii")]
-    pub(crate) long_alt_ascii: Option<LengthPattern>,
-    pub(crate) medium: LengthPattern,
+    pub(crate) long_alt_ascii: Option<LengthPattern<P>>,
+    pub(crate) medium: LengthPattern<P>,
     #[serde(rename = "medium-alt-ascii")]
-    pub(crate) medium_alt_ascii: Option<LengthPattern>,
-    pub(crate) short: LengthPattern,
+    pub(crate) medium_alt_ascii: Option<LengthPattern<P>>,
+    pub(crate) short: LengthPattern<P>,
     #[serde(rename = "short-alt-ascii")]
-    pub(crate) short_alt_ascii: Option<LengthPattern>,
+    pub(crate) short_alt_ascii: Option<LengthPattern<P>>,
 }
 
 #[derive(PartialEq, Debug, Deserialize, Clone)]
 pub(crate) struct DateTimeFormats {
-    pub(crate) full: LengthPattern,
-    pub(crate) long: LengthPattern,
-    pub(crate) medium: LengthPattern,
-    pub(crate) short: LengthPattern,
+    pub(crate) full: LengthPattern<CldrGenericPatternString>,
+    pub(crate) long: LengthPattern<CldrGenericPatternString>,
+    pub(crate) medium: LengthPattern<CldrGenericPatternString>,
+    pub(crate) short: LengthPattern<CldrGenericPatternString>,
     #[serde(rename = "availableFormats")]
     pub(crate) available_formats: AvailableFormats,
     #[serde(rename = "appendItems")]
@@ -238,11 +307,14 @@ pub struct AppendItems {
 /// dateTimeFormats-atTime, dateTimeFormats-relative
 #[derive(PartialEq, Debug, Deserialize, Clone)]
 pub(crate) struct DateTimeFormatsVariant {
-    pub(crate) standard: LengthPatterns,
+    pub(crate) standard: LengthPatterns<CldrGenericPatternString>,
 }
 
 impl DateTimeFormatsVariant {
-    pub(crate) fn get_pattern(&self, length: PatternLength) -> &LengthPattern {
+    pub(crate) fn get_pattern(
+        &self,
+        length: PatternLength,
+    ) -> &LengthPattern<CldrGenericPatternString> {
         match length {
             PatternLength::Long => &self.standard.long,
             PatternLength::Medium => &self.standard.medium,
@@ -252,17 +324,17 @@ impl DateTimeFormatsVariant {
 }
 
 #[derive(PartialEq, Clone, Debug, Deserialize)]
-pub(crate) struct AvailableFormats(pub(crate) BTreeMap<String, String>);
+pub(crate) struct AvailableFormats(pub(crate) BTreeMap<String, CldrPatternString>);
 
 #[derive(PartialEq, Clone, Debug, Deserialize)]
 pub(crate) struct IntervalFormats {
     #[serde(rename = "intervalFormatFallback")]
-    pub(crate) fallback: String,
+    pub(crate) fallback: CldrGenericPatternString,
     #[allow(dead_code)]
     #[serde(rename = "intervalFormatRanges")]
     pub(crate) interval_format_ranges: HashMap<String, String>,
     #[serde(flatten)]
-    pub(crate) patterns: HashMap<String, HashMap<String, String>>,
+    pub(crate) patterns: HashMap<String, HashMap<String, CldrPatternString>>,
 }
 
 #[derive(PartialEq, Clone, Debug, Deserialize)]

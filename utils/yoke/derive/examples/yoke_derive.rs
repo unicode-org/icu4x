@@ -198,6 +198,19 @@ struct ManualInvariantStatic<'a> {
 }
 
 #[derive(Yokeable)]
+struct Wrapper<T>(T);
+
+#[derive(Yokeable)]
+#[yoke(prove_covariance_manually)]
+#[allow(clippy::type_complexity)]
+struct ManualCovariantWrappers<'a> {
+    wrapped_ref: Wrapper<&'a str>,
+    vec_ref: Vec<&'a str>,
+    wrapped_fn: Wrapper<fn(fn(&'a ()))>,
+    opt_map: Option<ZeroMap<'a, str, u16>>,
+}
+
+#[derive(Yokeable)]
 struct RawLifetime<'r#mod> {
     field: &'r#mod str,
     other: for<'r#yoke> fn(&'r#yoke ()),
@@ -416,6 +429,7 @@ struct AssertYokeableManual {
     trait_bounds_where: Yoke<ManualWithTraitBoundsInWhere<u32>, Box<[u8]>>,
     bound_fn: Yoke<ManualBoundFn<'static>, Box<[u8]>>,
     invariant_static: Yoke<ManualInvariantStatic<'static>, Box<[u8]>>,
+    covariant_wrappers: Yoke<ManualCovariantWrappers<'static>, Box<[u8]>>,
     raw: Yoke<ManualRawLifetime<'static>, Box<[u8]>>,
     mixed_raw: Yoke<ManualMixedRawLifetime<'static>, Box<[u8]>>,
     yoke_lt: Yoke<ManualYokeLifetime<'static>, Box<[u8]>>,
