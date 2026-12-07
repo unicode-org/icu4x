@@ -1,0 +1,35 @@
+// This file is part of ICU4X. For terms of use, please see the file
+// called LICENSE at the top level of the ICU4X source tree
+// (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
+
+// {{ crate::units::GENERATED_BY }}
+// To change this file, edit {{ crate::units::TRACKER_PATH }} and run `cargo make codegen`.
+
+use crate::dimension::provider::units::display_names::UnitsDisplayNames;
+
+macro_rules! define_units_data_markers {
+    ($($marker:ident, $doc:literal);* $(;)?) => {
+        $(
+            icu_provider::data_marker!(
+                #[doc = $doc]
+                $marker,
+                UnitsDisplayNames<'static>,
+                #[cfg(feature = "datagen")]
+                attributes_domain = "units"
+            );
+        )*
+    };
+}
+
+define_units_data_markers!(
+    {%- for category in categories %}
+    {%- if !loop.first %}
+    {{- "\n" }}
+    {%- endif %}
+    // {{ category.type_name() }}
+    {%- for tier in tiers %}
+    {{ category.marker(tier) }},
+    "Display names for {{ category.words() }} units {{ tier.units }}. Access requires specifying width and unit in DataMarkerAttributes (e.g., short-meter).";
+    {%- endfor %}
+    {%- endfor %}
+);

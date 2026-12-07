@@ -1,0 +1,12 @@
+// This file is part of ICU4X. For terms of use, please see the file
+// called LICENSE at the top level of the ICU4X source tree
+// (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
+
+// {{ crate::units::GENERATED_BY }}
+// To change this file, edit {{ crate::units::TRACKER_PATH }} and run `cargo make codegen`.
+{% for category in categories %}
+pub mod {{ category.module() }};
+{%- endfor %}
+{% for category in categories %}
+pub use {{ category.module() }}::{{ category.type_name() }};
+{%- endfor %}

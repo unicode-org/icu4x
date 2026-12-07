@@ -1,0 +1,47 @@
+# This file is part of ICU4X. For terms of use, please see the file
+# called LICENSE at the top level of the ICU4X source tree
+# (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
+
+# The tracker of the unit categories and of the pre-built units of each category.
+#
+# `cargo make codegen` generates the code of the categories from this file
+# (see tools/make/codegen/src/units.rs).
+#
+# A category and a unit have these fields:
+#   name: The name in ICU4X. Once a name is in this file it never changes,
+#         so a rename in CLDR does not rename anything in ICU4X.
+#   cldr: The name in CLDR. Only needed when it is not the same as `name`.
+#
+# The categories are sorted by name, and so are the units of a category.
+
+categories:
+  - name: area
+    units:
+      - name: square-meter
+
+  - name: duration
+    units:
+      - name: day
+      - name: hour
+      - name: microsecond
+      - name: millisecond
+      - name: minute
+      - name: month
+      - name: nanosecond
+      - name: second
+      - name: week
+      - name: year
+
+  - name: length
+    units:
+      - name: meter
+
+  - name: mass
+    units:
+      - name: gram
+      - name: kilogram
+
+  - name: volume
+    units:
+      - name: cubic-meter
+      - name: liter

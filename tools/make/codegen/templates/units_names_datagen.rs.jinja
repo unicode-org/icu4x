@@ -1,0 +1,16 @@
+// This file is part of ICU4X. For terms of use, please see the file
+// called LICENSE at the top level of the ICU4X source tree
+// (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
+
+// {{ crate::units::GENERATED_BY }}
+// To change this file, edit {{ crate::units::TRACKER_PATH }} and run `cargo make codegen`.
+
+use super::*;
+use icu::experimental::dimension::provider::units::categorized_display_names::*;
+{%- for category in categories %}
+{{- "\n" }}
+// {{ category.type_name() }}
+{%- for tier in tiers %}
+impl_units_display_names_provider!({{ category.marker(tier) }}, UnitType::{{ tier.name }}, "{{ category.cldr() }}");
+{%- endfor %}
+{%- endfor %}

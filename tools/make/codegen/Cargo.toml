@@ -10,8 +10,10 @@ edition.workspace = true
 
 [dependencies]
 askama = { workspace = true }
-icu = { workspace = true }
+icu = { workspace = true, features = ["unstable"] }
 heck = "0.4"
+serde = { workspace = true, features = ["derive"] }
+yaml_serde = "0.10"
 
 [package.metadata.cargo-all-features]
 # Unpublished internal tool; skip

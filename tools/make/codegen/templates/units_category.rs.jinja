@@ -1,0 +1,76 @@
+// This file is part of ICU4X. For terms of use, please see the file
+// called LICENSE at the top level of the ICU4X source tree
+// (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
+
+// {{ crate::units::GENERATED_BY }}
+// To change this file, edit {{ crate::units::TRACKER_PATH }} and run `cargo make codegen`.
+
+use crate::dimension::provider::units::categorized_display_names::*;
+use crate::measure::category::MeasureUnitCategory;
+#[cfg(feature = "compiled_data")]
+use crate::measure::{
+    category::CategorizedMeasureUnit,
+    measureunit::MeasureUnit,
+    provider::{
+        si_prefix::{Base, SiPrefix},
+        single_unit::SingleUnit,
+    },
+    single_unit_vec::SingleUnitVec,
+};
+
+/// The {{ category.words() }} category of units.
+#[derive(Debug)]
+#[non_exhaustive]
+pub struct {{ category.type_name() }};
+
+impl MeasureUnitCategory for {{ category.type_name() }} {
+    {%- for tier in tiers %}
+    type DataMarker{{ tier.name }} = {{ category.marker(tier) }};
+    {%- endfor %}
+}
+
+#[cfg(feature = "compiled_data")]
+impl {{ category.type_name() }} {
+    {%- for unit in category.units %}
+    {%- let single_unit = unit.single_unit() %}
+    {%- if !loop.first %}
+    {{- "\n" }}
+    {%- endif %}
+    /// Returns the unit `{{ unit.name }}`.
+    pub fn {{ unit.constructor() }}() -> CategorizedMeasureUnit<{{ category.type_name() }}> {
+        CategorizedMeasureUnit {
+            _category: core::marker::PhantomData,
+            unit: MeasureUnit {
+                id: Some("{{ unit.cldr() }}"),
+                single_units: SingleUnitVec::One(SingleUnit {
+                    power: {{ single_unit.power }},
+                    si_prefix: SiPrefix {
+                        power: {{ single_unit.si_prefix_power }},
+                        base: Base::{{ single_unit.si_prefix_base }},
+                    },
+                    unit_id: *crate::provider::Baked::{{ single_unit.simple_unit_id() }},
+                }),
+                constant_denominator: 0,
+            },
+        }
+    }
+    {%- endfor %}
+}
+
+#[cfg(all(test, feature = "compiled_data"))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_{{ category.module() }}_category() {
+        let units = [
+            {%- for unit in category.units %}
+            {{ category.type_name() }}::{{ unit.constructor() }}(),
+            {%- endfor %}
+        ];
+        for unit in units {
+            let parsed = MeasureUnit::try_from_str(unit.cldr_id()).unwrap();
+            assert_eq!(unit.unit, parsed, "{}", unit.cldr_id());
+        }
+    }
+}
