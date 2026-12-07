@@ -4,4 +4,3 @@
 
 pub mod categorized_formatter;
 pub mod format;
-pub mod options;
