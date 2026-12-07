@@ -17,8 +17,8 @@
     {
       "header": 160,
       "patterns": [
-        "y–y G",
-        "y G à y G"
+        "y–y GGG",
+        "y GGG à y GGG"
       ]
     }
   ]

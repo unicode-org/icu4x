@@ -408,6 +408,35 @@ impl<'data> PatternsByGreatestDifference<'data> {
     {
         Self::try_from_patterns(iter.into_iter().map(|(f, p)| (f as u8, p)))
     }
+
+    /// Applies `f` to every stored pattern and re-deduplicates adjacent identical entries.
+    #[cfg(feature = "datagen")]
+    pub(crate) fn map_patterns(
+        &self,
+        mut f: impl FnMut(&mut Pattern<'static>),
+    ) -> PatternsByGreatestDifference<'static> {
+        use alloc::vec::Vec;
+        let mut mapped = Vec::new();
+        for bit in 0..=3u8 {
+            let state = self.header.get_state(bit);
+            if matches!(state, RangeStructure::Absent) {
+                continue;
+            }
+            let idx = self.header.get_pattern_index(bit);
+            let Some(pat_ule) = self.patterns.get(idx) else {
+                continue;
+            };
+            let mut pat = Pattern::zero_from(pat_ule).into_owned();
+            f(&mut pat);
+            let info = match state {
+                RangeStructure::Symmetric => RangePatternInfo::Symmetric(pat),
+                RangeStructure::FullRange => RangePatternInfo::FullRange(pat),
+                RangeStructure::Absent => unreachable!(),
+            };
+            mapped.push((bit, info));
+        }
+        PatternsByGreatestDifference::try_from_patterns(mapped).unwrap_or_default()
+    }
 }
 
 impl PackedPatternsBuilderHelper for PatternsByGreatestDifferenceULE {

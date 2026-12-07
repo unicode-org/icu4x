@@ -4,7 +4,7 @@
     0,
     0,
     0,
-    0,
+    3,
     0,
     0
   ],
@@ -12,15 +12,23 @@
     {
       "header": 26,
       "patterns": [
-        "U MMM d–d",
-        "U MMM d – MMM d",
-        "U MMM d"
+        "U MMMM d–d",
+        "U MMMM d – MMMM d",
+        "U MMMM d"
       ]
     },
     {
       "header": 16,
       "patterns": [
         "y-MM-dd"
+      ]
+    },
+    {
+      "header": 26,
+      "patterns": [
+        "U MMM d–d",
+        "U MMM d – MMM d",
+        "U MMM d"
       ]
     }
   ]
