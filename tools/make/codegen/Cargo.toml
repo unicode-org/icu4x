@@ -10,7 +10,7 @@ edition.workspace = true
 
 [dependencies]
 askama = { workspace = true }
-icu = { workspace = true, features = ["unstable"] }
+icu = { workspace = true }
 heck = "0.4"
 serde = { workspace = true, features = ["derive"] }
 yaml_serde = "0.10"

@@ -6,15 +6,15 @@
 // To change this file, edit {{ crate::units::TRACKER_PATH }} and run `cargo make codegen`.
 
 use crate::dimension::provider::units::categorized_display_names::*;
-use crate::measure::category::MeasureUnitCategory;
-#[cfg(feature = "compiled_data")]
 use crate::measure::{
-    category::CategorizedMeasureUnit,
+    category::{CategorizedMeasureUnit, MeasureUnitCategory},
     measureunit::MeasureUnit,
+    {%- if category.has_single_units() %}
     provider::{
         si_prefix::{Base, SiPrefix},
         single_unit::SingleUnit,
     },
+    {%- endif %}
     single_unit_vec::SingleUnitVec,
 };
 
@@ -29,10 +29,8 @@ impl MeasureUnitCategory for {{ category.type_name() }} {
     {%- endfor %}
 }
 
-#[cfg(feature = "compiled_data")]
 impl {{ category.type_name() }} {
     {%- for unit in category.units %}
-    {%- let single_unit = unit.single_unit() %}
     {%- if !loop.first %}
     {{- "\n" }}
     {%- endif %}
@@ -42,22 +40,53 @@ impl {{ category.type_name() }} {
             _category: core::marker::PhantomData,
             unit: MeasureUnit {
                 id: Some("{{ unit.cldr() }}"),
+                {%- if unit.single_units.is_empty() %}
+                single_units: SingleUnitVec::Empty,
+                {%- else if unit.single_units.len() == 1 %}
+                {%- let su = unit.single_units[0] %}
                 single_units: SingleUnitVec::One(SingleUnit {
-                    power: {{ single_unit.power }},
+                    power: {{ su.power }},
                     si_prefix: SiPrefix {
-                        power: {{ single_unit.si_prefix_power }},
-                        base: Base::{{ single_unit.si_prefix_base }},
+                        power: {{ su.si_prefix.power }},
+                        base: Base::{{ su.si_prefix.base.rust_variant() }},
                     },
-                    unit_id: *crate::provider::Baked::{{ single_unit.simple_unit_id() }},
+                    unit_id: {{ su.unit_id }},
                 }),
-                constant_denominator: 0,
+                {%- else if unit.single_units.len() == 2 %}
+                single_units: SingleUnitVec::Two([
+                    {%- for su in unit.single_units %}
+                    SingleUnit {
+                        power: {{ su.power }},
+                        si_prefix: SiPrefix {
+                            power: {{ su.si_prefix.power }},
+                            base: Base::{{ su.si_prefix.base.rust_variant() }},
+                        },
+                        unit_id: {{ su.unit_id }},
+                    },
+                    {%- endfor %}
+                ]),
+                {%- else %}
+                single_units: SingleUnitVec::Multi(alloc::vec![
+                    {%- for su in unit.single_units %}
+                    SingleUnit {
+                        power: {{ su.power }},
+                        si_prefix: SiPrefix {
+                            power: {{ su.si_prefix.power }},
+                            base: Base::{{ su.si_prefix.base.rust_variant() }},
+                        },
+                        unit_id: {{ su.unit_id }},
+                    },
+                    {%- endfor %}
+                ]),
+                {%- endif %}
+                constant_denominator: {{ unit.constant_denominator }},
             },
         }
     }
     {%- endfor %}
 }
 
-#[cfg(all(test, feature = "compiled_data"))]
+#[cfg(test)]
 mod tests {
     use super::*;
 

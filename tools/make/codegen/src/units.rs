@@ -5,10 +5,7 @@
 //! Generates the code of the unit categories from the units tracker.
 
 use askama::Template;
-use heck::{ToShoutySnakeCase, ToSnakeCase, ToUpperCamelCase};
-use icu::experimental::measure::measureunit::MeasureUnit;
-use icu::experimental::measure::parser::ids::unit_id;
-use icu::experimental::measure::provider::si_prefix::Base;
+use heck::{ToSnakeCase, ToUpperCamelCase};
 use serde::Deserialize;
 use std::path::Path;
 
@@ -43,6 +40,55 @@ struct Unit {
     name: String,
     /// The name in CLDR, when it is not the same as `name`.
     cldr: Option<String>,
+    /// The single units that make up this unit.
+    #[serde(default)]
+    single_units: Vec<SingleUnit>,
+    /// The constant denominator of the unit (0 when there is none).
+    #[serde(default)]
+    constant_denominator: u64,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SingleUnit {
+    /// The numeric simple unit ID.
+    unit_id: u16,
+    /// The exponent of the single unit.
+    #[serde(default = "default_power")]
+    power: i8,
+    /// The SI prefix of the single unit.
+    #[serde(default)]
+    si_prefix: SiPrefix,
+}
+
+fn default_power() -> i8 {
+    1
+}
+
+#[derive(Deserialize, Default)]
+#[serde(deny_unknown_fields)]
+struct SiPrefix {
+    #[serde(default)]
+    power: i8,
+    #[serde(default)]
+    base: Base,
+}
+
+#[derive(Deserialize, Default, Copy, Clone)]
+#[serde(rename_all = "lowercase")]
+enum Base {
+    #[default]
+    Decimal,
+    Binary,
+}
+
+impl Base {
+    fn rust_variant(self) -> &'static str {
+        match self {
+            Base::Decimal => "Decimal",
+            Base::Binary => "Binary",
+        }
+    }
 }
 
 /// A tier of the unit names. Every category has one data marker per tier.
@@ -66,15 +112,6 @@ const TIERS: &[Tier] = &[
         units: "not specified by any locale\\'s preferences",
     },
 ];
-
-/// The parts of a unit that has one single unit, such as `square-meter` or `millisecond`.
-struct SingleUnit {
-    power: i8,
-    si_prefix_power: i8,
-    si_prefix_base: &'static str,
-    /// The simple unit, such as `meter` in `square-meter`.
-    simple_unit: String,
-}
 
 impl Tracker {
     /// Panics if the categories, or the units of a category, are not sorted by name.
@@ -122,6 +159,11 @@ impl Category {
     fn marker(&self, tier: &Tier) -> String {
         format!("UnitsNames{}{}V1", self.type_name(), tier.name)
     }
+
+    /// Whether any unit in this category has at least one single unit.
+    fn has_single_units(&self) -> bool {
+        self.units.iter().any(|u| !u.single_units.is_empty())
+    }
 }
 
 impl Unit {
@@ -132,48 +174,6 @@ impl Unit {
     /// The name of the constructor of the unit, such as `square_meter`.
     fn constructor(&self) -> String {
         self.name.to_snake_case()
-    }
-
-    /// Splits the unit the way the ICU4X parser does.
-    ///
-    /// Panics if the unit has more than one single unit: no category has such a unit yet.
-    fn single_unit(&self) -> SingleUnit {
-        let cldr = self.cldr();
-        let unit = MeasureUnit::try_from_str(cldr)
-            .unwrap_or_else(|_| panic!("{TRACKER_PATH}: ICU4X cannot parse the unit `{cldr}`"));
-        let [single_unit] = unit.single_units() else {
-            panic!("{TRACKER_PATH}: `{cldr}` has more than one single unit");
-        };
-        assert_eq!(
-            unit.constant_denominator(),
-            0,
-            "{TRACKER_PATH}: `{cldr}` has a constant denominator"
-        );
-        // The simple unit is what is left of the unit after its power and its SI prefix.
-        let simple_unit = cldr
-            .char_indices()
-            .map(|(start, _)| &cldr[start..])
-            .find(|rest| unit_id(rest) == Some(single_unit.unit_id))
-            .unwrap_or_else(|| panic!("{TRACKER_PATH}: `{cldr}` has no simple unit"));
-        SingleUnit {
-            power: single_unit.power,
-            si_prefix_power: single_unit.si_prefix.power,
-            si_prefix_base: match single_unit.si_prefix.base {
-                Base::Decimal => "Decimal",
-                Base::Binary => "Binary",
-            },
-            simple_unit: simple_unit.into(),
-        }
-    }
-}
-
-impl SingleUnit {
-    /// The constant with the ID of the simple unit in the baked data, such as `UNITS_ID_V1_UND_METER`.
-    fn simple_unit_id(&self) -> String {
-        format!(
-            "UNITS_ID_V1_UND_{}",
-            self.simple_unit.to_shouty_snake_case()
-        )
     }
 }
 
