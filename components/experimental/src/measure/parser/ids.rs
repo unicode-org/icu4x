@@ -4,17 +4,17 @@
 
 use zerotrie::ZeroTrieSimpleAscii;
 
-use crate::measure::provider::single_unit::UnitID;
+use crate::measure::provider::single_unit::UnitId;
 
 /// Maps simple CLDR unit names to their unique identifiers.
-pub fn unit_id(id: &str) -> Option<UnitID> {
-    CLDR_IDS_TRIE.get(id).map(|value| value as UnitID)
+pub fn unit_id(id: &str) -> Option<UnitId> {
+    CLDR_IDS_TRIE.get(id).map(|value| UnitId(value as u16))
 }
 
 #[test]
 fn all_ids_u16() {
     for (_, value) in CLDR_IDS_TRIE.iter() {
-        assert!(value <= UnitID::MAX as usize);
+        assert!(value <= u16::MAX as usize);
     }
 }
 

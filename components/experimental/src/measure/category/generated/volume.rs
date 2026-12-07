@@ -11,7 +11,7 @@ use crate::measure::{
     measureunit::MeasureUnit,
     provider::{
         si_prefix::{Base, SiPrefix},
-        single_unit::SingleUnit,
+        single_unit::{SingleUnit, UnitId},
     },
     single_unit_vec::SingleUnitVec,
 };
@@ -40,7 +40,7 @@ impl Volume {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: 85,
+                    unit_id: UnitId::METER,
                 }),
                 constant_denominator: 0,
             },
@@ -59,7 +59,7 @@ impl Volume {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: 82,
+                    unit_id: UnitId::LITER,
                 }),
                 constant_denominator: 0,
             },

@@ -12,7 +12,7 @@ use crate::measure::{
     {%- if category.has_single_units() %}
     provider::{
         si_prefix::{Base, SiPrefix},
-        single_unit::SingleUnit,
+        single_unit::{SingleUnit, UnitId},
     },
     {%- endif %}
     single_unit_vec::SingleUnitVec,
@@ -50,7 +50,7 @@ impl {{ category.type_name() }} {
                         power: {{ su.si_prefix.power }},
                         base: Base::{{ su.si_prefix.base.rust_variant() }},
                     },
-                    unit_id: {{ su.unit_id }},
+                    unit_id: UnitId::{{ su.unit_id_const() }},
                 }),
                 {%- else if unit.single_units.len() == 2 %}
                 single_units: SingleUnitVec::Two([
@@ -61,7 +61,7 @@ impl {{ category.type_name() }} {
                             power: {{ su.si_prefix.power }},
                             base: Base::{{ su.si_prefix.base.rust_variant() }},
                         },
-                        unit_id: {{ su.unit_id }},
+                        unit_id: UnitId::{{ su.unit_id_const() }},
                     },
                     {%- endfor %}
                 ]),
@@ -74,7 +74,7 @@ impl {{ category.type_name() }} {
                             power: {{ su.si_prefix.power }},
                             base: Base::{{ su.si_prefix.base.rust_variant() }},
                         },
-                        unit_id: {{ su.unit_id }},
+                        unit_id: UnitId::{{ su.unit_id_const() }},
                     },
                     {%- endfor %}
                 ]),

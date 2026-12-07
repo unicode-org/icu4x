@@ -11,7 +11,7 @@ use crate::measure::{
     measureunit::MeasureUnit,
     provider::{
         si_prefix::{Base, SiPrefix},
-        single_unit::SingleUnit,
+        single_unit::{SingleUnit, UnitId},
     },
     single_unit_vec::SingleUnitVec,
 };
@@ -40,7 +40,7 @@ impl Area {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: 85,
+                    unit_id: UnitId::METER,
                 }),
                 constant_denominator: 0,
             },

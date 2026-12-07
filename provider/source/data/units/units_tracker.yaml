@@ -4,8 +4,12 @@
 
 # The tracker of the unit categories and of the pre-built units of each category.
 #
-# `cargo make codegen` generates the code of the categories from this file
-# (see tools/make/codegen/src/units.rs).
+# `cargo make codegen` generates the code of the categories and `UnitId` constants
+# from this file (see tools/make/codegen/src/units.rs).
+#
+# simple_units:
+#   Map from simple unit name (sorted alphabetically) to its permanent numeric ID (u16).
+#   Generates `UnitId::<NAME>` constants.
 #
 # Category fields:
 #   name: The name in ICU4X. Once a name is in this file it never changes,
@@ -18,78 +22,91 @@
 #   cldr: The name in CLDR. Only needed when it is not the same as `name`.
 #   single_units: The single units that make up this unit (default: empty).
 #     Each entry has:
-#       unit_id: The numeric simple unit ID (u16).
+#       unit: The simple unit name (must exist in `simple_units`).
 #       power: The exponent of the single unit (i8, default: 1).
 #       si_prefix: { power: i8, base: decimal | binary } (default: power 0, decimal).
 #   constant_denominator: Constant denominator of the unit (u64, default: 0).
 #
 # The categories are sorted by name, and so are the units of a category.
 
+simple_units:
+  day: 30
+  gram: 59
+  hour: 65
+  kilogram: 75
+  liter: 82
+  meter: 85
+  minute: 88
+  month: 90
+  second: 127
+  week: 150
+  year: 153
+
 categories:
   - name: area
     units:
       - name: square-meter
         single_units:
-          - unit_id: 85 # meter
+          - unit: meter
             power: 2
 
   - name: duration
     units:
       - name: day
         single_units:
-          - unit_id: 30 # day
+          - unit: day
       - name: hour
         single_units:
-          - unit_id: 65 # hour
+          - unit: hour
       - name: microsecond
         single_units:
-          - unit_id: 127 # second
+          - unit: second
             si_prefix: { power: -6, base: decimal }
       - name: millisecond
         single_units:
-          - unit_id: 127 # second
+          - unit: second
             si_prefix: { power: -3, base: decimal }
       - name: minute
         single_units:
-          - unit_id: 88 # minute
+          - unit: minute
       - name: month
         single_units:
-          - unit_id: 90 # month
+          - unit: month
       - name: nanosecond
         single_units:
-          - unit_id: 127 # second
+          - unit: second
             si_prefix: { power: -9, base: decimal }
       - name: second
         single_units:
-          - unit_id: 127 # second
+          - unit: second
       - name: week
         single_units:
-          - unit_id: 150 # week
+          - unit: week
       - name: year
         single_units:
-          - unit_id: 153 # year
+          - unit: year
 
   - name: length
     units:
       - name: meter
         single_units:
-          - unit_id: 85 # meter
+          - unit: meter
 
   - name: mass
     units:
       - name: gram
         single_units:
-          - unit_id: 59 # gram
+          - unit: gram
       - name: kilogram
         single_units:
-          - unit_id: 75 # kilogram
+          - unit: kilogram
 
   - name: volume
     units:
       - name: cubic-meter
         single_units:
-          - unit_id: 85 # meter
+          - unit: meter
             power: 3
       - name: liter
         single_units:
-          - unit_id: 82 # liter
+          - unit: liter
