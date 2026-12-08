@@ -1259,27 +1259,117 @@ fn test_write_to_parts() {
 
 #[test]
 fn test_negative_zero_and_trailing_zeros() {
-    let mut options = RelativeTimeFormatterOptions::default();
-    options.numeric = Some(Numeric::Auto);
-    let formatter_auto =
-        RelativeTimeFormatter::try_new_long_day(locale!("en").into(), options).unwrap();
-    let formatter_always = RelativeTimeFormatter::try_new_long_day(
+    use icu_experimental::relativetime::parts;
+    use writeable::assert_writeable_parts_eq;
+
+    let options_auto = RelativeTimeFormatterOptions::default().with_numeric(Numeric::Auto);
+    let day_auto =
+        RelativeTimeFormatter::try_new_long_day(locale!("en").into(), options_auto).unwrap();
+    let day_always = RelativeTimeFormatter::try_new_long_day(
+        locale!("en").into(),
+        RelativeTimeFormatterOptions::default(),
+    )
+    .unwrap();
+    let second_auto =
+        RelativeTimeFormatter::try_new_long_second(locale!("en").into(), options_auto).unwrap();
+    let second_always = RelativeTimeFormatter::try_new_long_second(
         locale!("en").into(),
         RelativeTimeFormatterOptions::default(),
     )
     .unwrap();
 
-    // +0 with Numeric::Auto uses "today", but -0 falls through to "past" ("0 days ago").
+    // Case 1: +0 and -0 with Numeric::Auto when a <relative type="0"> entry exists.
+    // Per ECMA-402 PartitionRelativeTimePattern, ToString(-0) is "0", so -0 matches type="0".
     let zero = 0.into();
     let neg_zero: Decimal = "-0".parse().unwrap();
-    assert_writeable_eq!(formatter_auto.format(&zero), "today");
-    assert_writeable_eq!(formatter_auto.format(&neg_zero), "0 days ago");
-    assert_writeable_eq!(formatter_always.format(&zero), "in 0 days");
-    assert_writeable_eq!(formatter_always.format(&neg_zero), "0 days ago");
+    assert_writeable_eq!(day_auto.format(&zero), "today");
+    assert_writeable_eq!(day_auto.format(&neg_zero), "today");
+    assert_writeable_parts_eq!(
+        day_auto.format(&neg_zero),
+        "today",
+        [(0, 5, parts::LITERAL)]
+    );
+    assert_writeable_eq!(second_auto.format(&zero), "now");
+    assert_writeable_eq!(second_auto.format(&neg_zero), "now");
+    assert_writeable_parts_eq!(
+        second_auto.format(&neg_zero),
+        "now",
+        [(0, 3, parts::LITERAL)]
+    );
+
+    // Case 3: +0 and -0 with Numeric::Always use future ("in 0 ...") and past ("0 ... ago").
+    assert_writeable_eq!(day_always.format(&zero), "in 0 days");
+    assert_writeable_eq!(day_always.format(&neg_zero), "0 days ago");
+    assert_writeable_eq!(second_always.format(&zero), "in 0 seconds");
+    assert_writeable_eq!(second_always.format(&neg_zero), "0 seconds ago");
 
     // 1.0 with trailing fractional zero does not match integer 1 ("tomorrow").
     let one = 1.into();
     let one_point_zero: Decimal = "1.0".parse().unwrap();
-    assert_writeable_eq!(formatter_auto.format(&one), "tomorrow");
-    assert_writeable_eq!(formatter_auto.format(&one_point_zero), "in 1.0 days");
+    assert_writeable_eq!(day_auto.format(&one), "tomorrow");
+    assert_writeable_eq!(day_auto.format(&one_point_zero), "in 1.0 days");
+}
+
+#[test]
+fn test_negative_zero_auto_without_zero_relative() {
+    use icu_decimal::provider::{DecimalDigitsV1, DecimalSymbolsV1};
+    use icu_experimental::relativetime::provider::DatetimeRelativeDayLongV1;
+    use icu_plurals::provider::PluralsCardinalV1;
+    use icu_provider::prelude::*;
+    use zerovec::VarZeroVec;
+
+    struct NoZeroRelativeProvider;
+
+    impl DataProvider<PluralsCardinalV1> for NoZeroRelativeProvider {
+        fn load(&self, req: DataRequest) -> Result<DataResponse<PluralsCardinalV1>, DataError> {
+            icu_plurals::provider::Baked.load(req)
+        }
+    }
+
+    impl DataProvider<DecimalSymbolsV1> for NoZeroRelativeProvider {
+        fn load(&self, req: DataRequest) -> Result<DataResponse<DecimalSymbolsV1>, DataError> {
+            icu_decimal::provider::Baked.load(req)
+        }
+    }
+
+    impl DataProvider<DecimalDigitsV1> for NoZeroRelativeProvider {
+        fn load(&self, req: DataRequest) -> Result<DataResponse<DecimalDigitsV1>, DataError> {
+            icu_decimal::provider::Baked.load(req)
+        }
+    }
+
+    impl DataProvider<DatetimeRelativeDayLongV1> for NoZeroRelativeProvider {
+        fn load(
+            &self,
+            req: DataRequest,
+        ) -> Result<DataResponse<DatetimeRelativeDayLongV1>, DataError> {
+            let mut resp: DataResponse<DatetimeRelativeDayLongV1> =
+                icu_experimental::provider::Baked.load(req)?;
+            // Keep -1 ("yesterday") and 1 ("tomorrow"), but omit the 0 entry.
+            resp.payload.with_mut(|data| {
+                data.zero_index = 1;
+                data.relatives = VarZeroVec::from(&["yesterday", "", "tomorrow"]);
+            });
+            Ok(resp)
+        }
+    }
+
+    // Case 2: -0 with Numeric::Auto when no <relative type="0"> entry exists
+    // falls through to the past pattern ("0 days ago"), while +0 uses future ("in 0 days").
+    let options = RelativeTimeFormatterOptions::default().with_numeric(Numeric::Auto);
+    let formatter = RelativeTimeFormatter::try_new_long_day_unstable(
+        &NoZeroRelativeProvider,
+        locale!("en").into(),
+        options,
+    )
+    .unwrap();
+
+    let zero = 0.into();
+    let neg_zero: Decimal = "-0".parse().unwrap();
+    let minus_one = (-1).into();
+    let one = 1.into();
+    assert_writeable_eq!(formatter.format(&zero), "in 0 days");
+    assert_writeable_eq!(formatter.format(&neg_zero), "0 days ago");
+    assert_writeable_eq!(formatter.format(&minus_one), "yesterday");
+    assert_writeable_eq!(formatter.format(&one), "tomorrow");
 }

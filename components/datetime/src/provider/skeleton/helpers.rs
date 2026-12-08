@@ -12,7 +12,7 @@ use crate::{
     options::SubsecondDigits,
     provider::{
         fields::{self, Field, FieldLength, FieldSymbol, components},
-        pattern::{PatternItem, TimeGranularity, naively_apply_hour_cycle, runtime},
+        pattern::{PatternItem, naively_apply_hour_cycle, runtime},
         skeleton::{FullLongMediumShort, GenericLengthPatterns, reference},
     },
 };
@@ -142,9 +142,9 @@ fn naively_apply_time_zone_name(
     pattern: &mut runtime::Pattern,
     time_zone_name: Option<components::TimeZoneName>,
 ) {
-    // If there is a preference overriding the hour cycle, apply it now.
+    // If there is a preference overriding the time zone name, apply it now.
     if let Some(time_zone_name) = time_zone_name {
-        runtime::helpers::maybe_replace_first(pattern, |item| {
+        runtime::helpers::maybe_replace(pattern, |item| {
             if let PatternItem::Field(Field {
                 symbol: FieldSymbol::TimeZone(_),
                 length: _,
@@ -398,8 +398,7 @@ fn adjust_pattern_field_lengths(fields: &[Field], pattern: &mut runtime::Pattern
 /// (see <https://unicode.org/reports/tr35/tr35-dates.html#Matching_Skeletons>)
 fn apply_subseconds(pattern: &mut runtime::Pattern, subseconds: Option<SubsecondDigits>) {
     if let Some(subseconds) = subseconds {
-        let mut items = pattern.items.to_vec();
-        for item in items.iter_mut() {
+        runtime::helpers::maybe_replace(pattern, |item| {
             if let PatternItem::Field(
                 field @ Field {
                     symbol:
@@ -408,13 +407,14 @@ fn apply_subseconds(pattern: &mut runtime::Pattern, subseconds: Option<Subsecond
                 },
             ) = item
             {
-                field.symbol = FieldSymbol::from_subsecond_digits(subseconds);
-            };
-        }
-        *pattern = runtime::Pattern::from(items);
-        pattern
-            .metadata
-            .set_time_granularity(TimeGranularity::Nanoseconds);
+                Some(PatternItem::Field(Field {
+                    symbol: FieldSymbol::from_subsecond_digits(subseconds),
+                    ..*field
+                }))
+            } else {
+                None
+            }
+        });
     }
 }
 
@@ -633,4 +633,65 @@ pub fn get_best_available_format_pattern<'data>(
     }
 
     BestSkeleton::AllFieldsMatch(closest_format_pattern, SkeletonQuality(closest_distance))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::provider::pattern::TimeGranularity;
+
+    #[test]
+    fn test_naively_apply_time_zone_name() {
+        // Replaces all time zone fields in multi-occurrence patterns
+        let owned: runtime::Pattern = "H:mm v – H:mm v".parse().unwrap();
+        let mut pat = owned.as_ref();
+        naively_apply_time_zone_name(&mut pat, Some(components::TimeZoneName::LongSpecific));
+        assert_eq!(pat.to_string(), "H:mm zzzz – H:mm zzzz");
+
+        // No-op when time zone field already matches: stays borrowed
+        let owned: runtime::Pattern = "H:mm v".parse().unwrap();
+        let mut pat = owned.as_ref();
+        naively_apply_time_zone_name(&mut pat, Some(components::TimeZoneName::ShortGeneric));
+        assert!(!pat.items.is_owned());
+        assert_eq!(pat.to_string(), "H:mm v");
+    }
+
+    #[test]
+    fn test_apply_subseconds() {
+        // Replaces all Second::Second occurrences and updates TimeGranularity to Nanoseconds
+        let owned: runtime::Pattern = "H:mm:ss – H:mm:ss".parse().unwrap();
+        let mut pat = owned.as_ref();
+        assert_eq!(pat.metadata.time_granularity(), TimeGranularity::Seconds);
+        apply_subseconds(&mut pat, Some(SubsecondDigits::S2));
+        assert_eq!(pat.to_string(), "H:mm:ss.SS – H:mm:ss.SS");
+        assert_eq!(
+            pat.metadata.time_granularity(),
+            TimeGranularity::Nanoseconds
+        );
+
+        // No-op when subsecond precision already matches: stays borrowed
+        let owned: runtime::Pattern = "H:mm:ss.SS".parse().unwrap();
+        let mut pat = owned.as_ref();
+        apply_subseconds(&mut pat, Some(SubsecondDigits::S2));
+        assert!(!pat.items.is_owned());
+        assert_eq!(pat.to_string(), "H:mm:ss.SS");
+
+        // Pattern without Second field: stays borrowed and preserves TimeGranularity::Minutes
+        let owned: runtime::Pattern = "H:mm".parse().unwrap();
+        let mut pat = owned.as_ref();
+        assert_eq!(pat.metadata.time_granularity(), TimeGranularity::Minutes);
+        apply_subseconds(&mut pat, Some(SubsecondDigits::S2));
+        assert!(!pat.items.is_owned());
+        assert_eq!(pat.to_string(), "H:mm");
+        assert_eq!(pat.metadata.time_granularity(), TimeGranularity::Minutes);
+
+        // Second::MillisInDay (`A`): left untouched and stays borrowed
+        let owned: runtime::Pattern = "A".parse().unwrap();
+        let mut pat = owned.as_ref();
+        assert_eq!(pat.metadata.time_granularity(), TimeGranularity::Seconds);
+        apply_subseconds(&mut pat, Some(SubsecondDigits::S2));
+        assert!(!pat.items.is_owned());
+        assert_eq!(pat.to_string(), "A");
+        assert_eq!(pat.metadata.time_granularity(), TimeGranularity::Seconds);
+    }
 }
