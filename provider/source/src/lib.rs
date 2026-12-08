@@ -614,6 +614,85 @@ fn test_check_req() {
     );
 }
 
+impl SourceDataProvider {
+    /// Returns whether the primary and fallback values loaded by `load_pair` differ
+    /// for `locale` or any of its fallback ancestors under `fallbacker`.
+    ///
+    /// Used for CLDR JSON files (such as `dateFields.json` and `units.json`) whose
+    /// width aliases in `root` are resolved into every locale. A locale whose value
+    /// equals its fallback still needs an entry whenever an ancestor differs, so
+    /// runtime lookup does not fall back to the ancestor's distinct entry instead of
+    /// the fallback width/marker.
+    #[cfg(any(feature = "unstable", test))]
+    pub(crate) fn differs_in_fallback_chain<T: PartialEq>(
+        fallbacker: &icu::locale::fallback::LocaleFallbackerWithConfig<'_>,
+        locale: DataLocale,
+        mut load_pair: impl FnMut(&DataLocale) -> Result<(Option<T>, Option<T>), DataError>,
+    ) -> Result<bool, DataError> {
+        let mut iter = fallbacker.fallback_for(locale);
+        loop {
+            let loc = iter.get();
+            let (primary, fallback) = load_pair(loc)?;
+            if primary.is_some() && primary != fallback {
+                return Ok(true);
+            }
+            if loc.is_unknown() {
+                return Ok(false);
+            }
+            iter.step();
+        }
+    }
+}
+
+#[test]
+fn test_differs_in_fallback_chain() {
+    use icu::locale::{LocaleFallbacker, data_locale};
+
+    let provider = SourceDataProvider::new_testing();
+    let fallbacker = LocaleFallbacker::try_new_unstable(&provider).unwrap();
+    let fallbacker = fallbacker.for_config(Default::default());
+
+    let differs = |locale: DataLocale, map: &dyn Fn(&DataLocale) -> (Option<i32>, Option<i32>)| {
+        SourceDataProvider::differs_in_fallback_chain(&fallbacker, locale, |loc| Ok(map(loc)))
+            .unwrap()
+    };
+
+    // `und` where primary == fallback -> false.
+    assert!(!differs(data_locale!("und"), &|_| (Some(1), Some(1))));
+
+    // Leaf locale differing from fallback -> true.
+    assert!(differs(data_locale!("en"), &|loc| {
+        if *loc == data_locale!("en") {
+            (Some(2), Some(1))
+        } else {
+            (Some(1), Some(1))
+        }
+    }));
+
+    // Child (`en-001`) matches fallback while parent (`en`) differs -> true.
+    assert!(differs(data_locale!("en-001"), &|loc| {
+        if *loc == data_locale!("en") {
+            (Some(2), Some(1))
+        } else {
+            (Some(1), Some(1))
+        }
+    }));
+
+    // Child (`en-001`), parent (`en`), and `und` all equal -> false.
+    assert!(!differs(data_locale!("en-001"), &|_| (Some(1), Some(1))));
+
+    // Missing intermediate locale `(None, None)` skips cleanly to parent.
+    assert!(differs(data_locale!("en-001"), &|loc| {
+        if *loc == data_locale!("en-001") {
+            (None, None)
+        } else if *loc == data_locale!("en") {
+            (Some(2), Some(1))
+        } else {
+            (Some(1), Some(1))
+        }
+    }));
+}
+
 trait IterableDataProviderCached<M: DataMarker>: DataProvider<M> {
     fn iter_ids_cached(&self) -> Result<HashSet<DataIdentifierCow<'static>>, DataError>;
 }
