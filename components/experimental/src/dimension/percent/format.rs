@@ -2,27 +2,27 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
+use either::Either;
 use fixed_decimal::{Decimal, Sign};
 use icu_decimal::DecimalFormatter;
 
 use crate::alloc::borrow::ToOwned;
-use alloc::borrow::Cow;
-use writeable::Writeable;
+use writeable::adapters::{Concat, WithPart};
+use writeable::{PartsWrite, Writeable};
 
 use crate::dimension::provider::percent::PercentEssentials;
 
 use super::options::{Display, PercentFormatterOptions};
 
-struct Append<W1, W2>(W1, W2);
-// This allows us to combines two writeables together.
-impl<W1: Writeable, W2: Writeable> Writeable for Append<W1, W2> {
-    fn write_to<W>(&self, sink: &mut W) -> Result<(), core::fmt::Error>
-    where
-        W: core::fmt::Write + ?Sized,
-    {
-        self.0.write_to(sink)?;
-        self.1.write_to(sink)
-    }
+/// [`Part`](writeable::Part)s used by [`FormattedPercent`].
+pub mod parts {
+    use writeable::Part;
+
+    /// A [`Part`] used by [`FormattedPercent`](super::FormattedPercent) to mark the approximately sign.
+    pub const APPROXIMATELY_SIGN: Part = Part {
+        category: "percent",
+        value: "approximatelySign",
+    };
 }
 
 #[derive(Debug)]
@@ -34,9 +34,9 @@ pub struct FormattedPercent<'l> {
 }
 
 impl Writeable for FormattedPercent<'_> {
-    fn write_to<W>(&self, sink: &mut W) -> Result<(), core::fmt::Error>
+    fn write_to_parts<S>(&self, sink: &mut S) -> Result<(), core::fmt::Error>
     where
-        W: core::fmt::Write + ?Sized,
+        S: PartsWrite + ?Sized,
     {
         // Removing the sign from the value
         let abs_value = match self.value.sign() {
@@ -45,6 +45,18 @@ impl Writeable for FormattedPercent<'_> {
         };
 
         let value = self.decimal_formatter.format(&abs_value);
+        let minus_sign = WithPart {
+            part: icu_decimal::parts::MINUS_SIGN,
+            writeable: &*self.essential.minus_sign,
+        };
+        let plus_sign = WithPart {
+            part: icu_decimal::parts::PLUS_SIGN,
+            writeable: &*self.essential.plus_sign,
+        };
+        let approximately_sign = WithPart {
+            part: parts::APPROXIMATELY_SIGN,
+            writeable: &*self.essential.approximately_sign,
+        };
 
         match self.options.display {
             // In the Standard display, we take the unsigned pattern only when the value is positive.
@@ -52,30 +64,27 @@ impl Writeable for FormattedPercent<'_> {
                 if self.value.sign() == Sign::Negative {
                     self.essential
                         .signed_pattern
-                        .interpolate((value, &self.essential.minus_sign))
-                        .write_to(sink)?
+                        .interpolate((value, minus_sign))
+                        .write_to_parts(sink)?
                 } else {
                     self.essential
                         .unsigned_pattern
                         .interpolate([value])
-                        .write_to(sink)?
+                        .write_to_parts(sink)?
                 };
             }
             Display::Approximate => {
                 let sign = if self.value.sign() == Sign::Negative {
                     // The approximate sign gets pre-pended
-                    Append(
-                        &self.essential.approximately_sign,
-                        &self.essential.minus_sign,
-                    )
+                    Either::Left(Concat(approximately_sign, minus_sign))
                 } else {
-                    Append(&self.essential.approximately_sign, &Cow::Borrowed(""))
+                    Either::Right(approximately_sign)
                 };
 
                 self.essential
                     .signed_pattern
                     .interpolate((value, sign))
-                    .write_to(sink)?;
+                    .write_to_parts(sink)?;
             }
             Display::ExplicitSign => self
                 .essential
@@ -83,12 +92,12 @@ impl Writeable for FormattedPercent<'_> {
                 .interpolate((
                     value,
                     if self.value.sign() == Sign::Negative {
-                        &self.essential.minus_sign
+                        minus_sign
                     } else {
-                        &self.essential.plus_sign
+                        plus_sign
                     },
                 ))
-                .write_to(sink)?,
+                .write_to_parts(sink)?,
         };
 
         Ok(())
