@@ -1313,9 +1313,12 @@ fn test_negative_zero_and_trailing_zeros() {
 #[test]
 fn test_negative_zero_auto_without_zero_relative() {
     use icu_decimal::provider::{DecimalDigitsV1, DecimalSymbolsV1};
-    use icu_experimental::relativetime::provider::DatetimeRelativeDayLongV1;
+    use icu_experimental::relativetime::provider::{
+        DatetimeRelativeDayLongV1, RelativeTimePatternDataBuilder,
+    };
     use icu_plurals::provider::PluralsCardinalV1;
     use icu_provider::prelude::*;
+    use zerofrom::ZeroFrom;
     use zerovec::VarZeroVec;
 
     struct NoZeroRelativeProvider;
@@ -1347,8 +1350,10 @@ fn test_negative_zero_auto_without_zero_relative() {
                 icu_experimental::provider::Baked.load(req)?;
             // Keep -1 ("yesterday") and 1 ("tomorrow"), but omit the 0 entry.
             resp.payload.with_mut(|data| {
-                data.zero_index = 1;
-                data.relatives = VarZeroVec::from(&["yesterday", "", "tomorrow"]);
+                let mut builder = RelativeTimePatternDataBuilder::zero_from(&**data);
+                builder.zero_index = 1;
+                builder.relatives = VarZeroVec::from(&["yesterday", "", "tomorrow"]);
+                *data = builder.build();
             });
             Ok(resp)
         }
