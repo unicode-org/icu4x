@@ -1313,7 +1313,7 @@ fn test_negative_zero_and_trailing_zeros() {
 #[test]
 fn test_negative_zero_auto_without_zero_relative() {
     use icu_decimal::provider::{DecimalDigitsV1, DecimalSymbolsV1};
-    use icu_experimental::relativetime::provider::RelativetimeDayLongV1;
+    use icu_experimental::relativetime::provider::{RelativetimeDayLongV1, RelativetimeDayShortV1};
     use icu_plurals::provider::PluralsCardinalV1;
     use icu_provider::prelude::*;
     use zerovec::VarZeroVec;
@@ -1341,6 +1341,22 @@ fn test_negative_zero_auto_without_zero_relative() {
     impl DataProvider<RelativetimeDayLongV1> for NoZeroRelativeProvider {
         fn load(&self, req: DataRequest) -> Result<DataResponse<RelativetimeDayLongV1>, DataError> {
             let mut resp: DataResponse<RelativetimeDayLongV1> =
+                icu_experimental::provider::Baked.load(req)?;
+            // Keep -1 ("yesterday") and 1 ("tomorrow"), but omit the 0 entry.
+            resp.payload.with_mut(|data| {
+                data.zero_index = 1;
+                data.relatives = VarZeroVec::from(&["yesterday", "", "tomorrow"]);
+            });
+            Ok(resp)
+        }
+    }
+
+    impl DataProvider<RelativetimeDayShortV1> for NoZeroRelativeProvider {
+        fn load(
+            &self,
+            req: DataRequest,
+        ) -> Result<DataResponse<RelativetimeDayShortV1>, DataError> {
+            let mut resp: DataResponse<RelativetimeDayShortV1> =
                 icu_experimental::provider::Baked.load(req)?;
             // Keep -1 ("yesterday") and 1 ("tomorrow"), but omit the 0 entry.
             resp.payload.with_mut(|data| {
