@@ -42,7 +42,7 @@ impl {{ category.type_name() }} {
         CategorizedMeasureUnit {
             _category: core::marker::PhantomData,
             unit: MeasureUnit {
-                id: Some("{{ unit.cldr() }}"),
+                id: Some("{{ unit.name }}"),
                 {%- if unit.single_units.is_empty() %}
                 single_units: SingleUnitVec::Empty,
                 {%- else if unit.single_units.len() == 1 %}

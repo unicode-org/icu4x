@@ -11,14 +11,11 @@
 #   Map from simple unit name (sorted alphabetically) to its permanent numeric ID (u16).
 #
 # Category fields:
-#   name: The name in ICU4X. Once a name is in this file it never changes,
-#         so a rename in CLDR does not rename anything in ICU4X.
-#   cldr: The name in CLDR. Only needed when it is not the same as `name`.
+#   name: The name of the category in CLDR.
 #   units: The pre-built units in this category, sorted by `name`.
 #
 # Unit fields:
-#   name: The name in ICU4X (never changes).
-#   cldr: The name in CLDR. Only needed when it is not the same as `name`.
+#   name: The ID of the unit in CLDR.
 #   single_units: The single units that make up this unit (default: empty).
 #     Each entry has:
 #       unit: The simple unit name (must exist in `simple_units`).
