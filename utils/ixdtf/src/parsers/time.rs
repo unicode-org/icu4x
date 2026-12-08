@@ -54,8 +54,9 @@ pub(crate) fn parse_annotated_time_record<'a, T: EncodingType>(
 
 /// Checks that an unprefixed time record is not ambiguous with a `MonthDay` or `YearMonth` date spec.
 ///
-/// `end` is the position just past `Time DateTimeUTCOffset[~Z]`.
-/// A date spec needs to match the entire text (not just a prefix) to be ambiguous.
+/// `end` is the position just past `Time DateTimeUTCOffset[~Z]`, used to check whether a date spec
+/// matched the entire time record or only a prefix of the time record. Date specs that only match prefixes
+/// of `Time DateTimeUTCOffset[~Z]` are not ambiguous.
 #[inline]
 fn check_time_ambiguity<T: EncodingType>(cursor: &mut Cursor<T>, end: usize) -> ParserResult<()> {
     // It is a Syntax Error if ParseText(Time DateTimeUTCOffset[~Z], DateSpecMonthDay) is a Parse Node.
