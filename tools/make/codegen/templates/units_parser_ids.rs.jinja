@@ -1,0 +1,32 @@
+// This file is part of ICU4X. For terms of use, please see the file
+// called LICENSE at the top level of the ICU4X source tree
+// (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
+
+// {{ crate::units::GENERATED_BY }}
+// To change this file, edit {{ crate::units::TRACKER_PATH }} and run `cargo make codegen`.
+
+use zerotrie::ZeroTrieSimpleAscii;
+
+use crate::measure::provider::single_unit::UnitId;
+
+/// Maps simple CLDR unit names to their unique identifiers.
+pub fn unit_id(id: &str) -> Option<UnitId> {
+    CLDR_IDS_TRIE.get(id).map(|value| UnitId(value as u16))
+}
+
+#[test]
+fn all_ids_u16() {
+    for (_, value) in CLDR_IDS_TRIE.iter() {
+        assert!(value <= u16::MAX as usize);
+    }
+}
+
+// The IDs come from `simple_units` in the units tracker, which also has the notes on them.
+// NOTE: These identifiers are tied to the units data generation. After adding a new unit,
+// remember to regenerate the units data to reflect changes.
+pub(crate) const CLDR_IDS_TRIE: ZeroTrieSimpleAscii<[u8; {{ trie_len }}]> =
+    ZeroTrieSimpleAscii::from_sorted_str_tuples(&[
+        {%- for (name, id) in simple_units %}
+        ("{{ name }}", {{ id }}_usize),
+        {%- endfor %}
+    ]);

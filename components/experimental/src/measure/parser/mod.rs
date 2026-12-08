@@ -2,6 +2,9 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
+// The ID trie is generated from the units tracker,
+// `provider/source/data/units/units_tracker.toml`.
+#[rustfmt::skip]
 pub mod ids;
 pub(crate) mod power;
 pub(crate) mod si_prefix;
