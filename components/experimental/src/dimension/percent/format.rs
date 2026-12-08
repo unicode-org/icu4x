@@ -2,7 +2,6 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-use either::Either;
 use fixed_decimal::{Decimal, Sign};
 use icu_decimal::DecimalFormatter;
 
@@ -10,7 +9,7 @@ use crate::alloc::borrow::ToOwned;
 use writeable::adapters::{Concat, WithPart};
 use writeable::{PartsWrite, Writeable};
 
-use crate::dimension::provider::percent::PercentEssentials;
+use crate::dimension::provider::percent::{PercentEssentials, SignPosition};
 
 use super::options::{Display, PercentFormatterOptions};
 
@@ -31,6 +30,27 @@ pub struct FormattedPercent<'l> {
     pub(crate) essential: &'l PercentEssentials<'l>,
     pub(crate) options: &'l PercentFormatterOptions,
     pub(crate) decimal_formatter: &'l DecimalFormatter,
+}
+
+impl FormattedPercent<'_> {
+    fn write_signed<V: Writeable, S: Writeable, W: PartsWrite + ?Sized>(
+        &self,
+        value: V,
+        sign: S,
+        sink: &mut W,
+    ) -> Result<(), core::fmt::Error> {
+        match self.essential.sign_position {
+            SignPosition::BeforePattern => {
+                Concat(sign, self.essential.unsigned_pattern.interpolate([value]))
+                    .write_to_parts(sink)
+            }
+            SignPosition::BeforeNumber => self
+                .essential
+                .unsigned_pattern
+                .interpolate([Concat(sign, value)])
+                .write_to_parts(sink),
+        }
+    }
 }
 
 impl Writeable for FormattedPercent<'_> {
@@ -62,42 +82,31 @@ impl Writeable for FormattedPercent<'_> {
             // In the Standard display, we take the unsigned pattern only when the value is positive.
             Display::Standard => {
                 if self.value.sign() == Sign::Negative {
-                    self.essential
-                        .signed_pattern
-                        .interpolate((value, minus_sign))
-                        .write_to_parts(sink)?
+                    self.write_signed(value, minus_sign, sink)?;
                 } else {
                     self.essential
                         .unsigned_pattern
                         .interpolate([value])
-                        .write_to_parts(sink)?
-                };
+                        .write_to_parts(sink)?;
+                }
             }
             Display::Approximate => {
-                let sign = if self.value.sign() == Sign::Negative {
+                if self.value.sign() == Sign::Negative {
                     // The approximate sign gets pre-pended
-                    Either::Left(Concat(approximately_sign, minus_sign))
+                    self.write_signed(value, Concat(approximately_sign, minus_sign), sink)?;
                 } else {
-                    Either::Right(approximately_sign)
-                };
-
-                self.essential
-                    .signed_pattern
-                    .interpolate((value, sign))
-                    .write_to_parts(sink)?;
+                    self.write_signed(value, approximately_sign, sink)?;
+                }
             }
-            Display::ExplicitSign => self
-                .essential
-                .signed_pattern
-                .interpolate((
-                    value,
-                    if self.value.sign() == Sign::Negative {
-                        minus_sign
-                    } else {
-                        plus_sign
-                    },
-                ))
-                .write_to_parts(sink)?,
+            Display::ExplicitSign => self.write_signed(
+                value,
+                if self.value.sign() == Sign::Negative {
+                    minus_sign
+                } else {
+                    plus_sign
+                },
+                sink,
+            )?,
         };
 
         Ok(())
