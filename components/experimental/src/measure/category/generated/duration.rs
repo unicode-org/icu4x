@@ -35,10 +35,10 @@ impl Duration {
     pub const HOUR: PrebuiltUnit<Self> = PrebuiltUnit::new(65);
 
     /// The unit `microsecond`.
-    pub const MICROSECOND: PrebuiltUnit<Self> = PrebuiltUnit::new(161);
+    pub const MICROSECOND: PrebuiltUnit<Self> = PrebuiltUnit::new(4097);
 
     /// The unit `millisecond`.
-    pub const MILLISECOND: PrebuiltUnit<Self> = PrebuiltUnit::new(162);
+    pub const MILLISECOND: PrebuiltUnit<Self> = PrebuiltUnit::new(4098);
 
     /// The unit `minute`.
     pub const MINUTE: PrebuiltUnit<Self> = PrebuiltUnit::new(88);
@@ -47,7 +47,7 @@ impl Duration {
     pub const MONTH: PrebuiltUnit<Self> = PrebuiltUnit::new(90);
 
     /// The unit `nanosecond`.
-    pub const NANOSECOND: PrebuiltUnit<Self> = PrebuiltUnit::new(163);
+    pub const NANOSECOND: PrebuiltUnit<Self> = PrebuiltUnit::new(4099);
 
     /// The unit `second`.
     pub const SECOND: PrebuiltUnit<Self> = PrebuiltUnit::new(127);

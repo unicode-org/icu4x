@@ -29,7 +29,7 @@ impl MeasureUnitCategory for Area {
 
 impl Area {
     /// The unit `square-meter`.
-    pub const SQUARE_METER: PrebuiltUnit<Self> = PrebuiltUnit::new(160);
+    pub const SQUARE_METER: PrebuiltUnit<Self> = PrebuiltUnit::new(4096);
 }
 
 impl Area {

@@ -8,7 +8,8 @@
 # (see tools/make/codegen/src/units.rs).
 #
 # [simple_units]
-#   Map from simple unit name (sorted alphabetically) to its numeric ID (u16).
+#   Map from simple unit name (sorted alphabetically) to its numeric ID.
+#   The IDs of the simple units are from 0 to 4095 (12 bits).
 #
 # [[categories]]
 #   name: The name of the category in CLDR.
@@ -17,7 +18,7 @@
 #   A pre-built unit of the category above it.
 #   name: The ID of the unit in CLDR.
 #   id: The numeric ID of the pre-built unit (u16). A unit that is also a simple
-#     unit has the ID of that simple unit.
+#     unit has the ID of that simple unit. The other units have IDs from 4096.
 #   single_units: The single units that make up this unit (default: empty).
 #     Each entry has:
 #       unit: The simple unit name (must exist in `simple_units`).
@@ -47,7 +48,7 @@ name = "area"
 
 [[categories.units]]
 name = "square-meter"
-id = 160
+id = 4096
 single_units = [{ unit = "meter", power = 2 }]
 
 [[categories]]
@@ -65,12 +66,12 @@ single_units = [{ unit = "hour" }]
 
 [[categories.units]]
 name = "microsecond"
-id = 161
+id = 4097
 single_units = [{ unit = "second", si_prefix = { power = -6, base = "decimal" } }]
 
 [[categories.units]]
 name = "millisecond"
-id = 162
+id = 4098
 single_units = [{ unit = "second", si_prefix = { power = -3, base = "decimal" } }]
 
 [[categories.units]]
@@ -85,7 +86,7 @@ single_units = [{ unit = "month" }]
 
 [[categories.units]]
 name = "nanosecond"
-id = 163
+id = 4099
 single_units = [{ unit = "second", si_prefix = { power = -9, base = "decimal" } }]
 
 [[categories.units]]
@@ -129,7 +130,7 @@ name = "volume"
 
 [[categories.units]]
 name = "cubic-meter"
-id = 164
+id = 4100
 single_units = [{ unit = "meter", power = 3 }]
 
 [[categories.units]]

@@ -17,6 +17,10 @@ const TRACKER_PATH: &str = "provider/source/data/units/units_tracker.toml";
 
 const TRACKER: &str = include_str!("../../../../provider/source/data/units/units_tracker.toml");
 
+/// The IDs of the simple units are below this number (12 bits), and the IDs of the
+/// pre-built units that are not simple units start from it.
+const FIRST_NON_SIMPLE_UNIT_ID: u16 = 1 << 12;
+
 /// The units tracker: the simple unit IDs, the unit categories, and the pre-built units of each category.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -118,20 +122,31 @@ const TIERS: &[Tier] = &[
 ];
 
 impl Tracker {
-    /// Validates sorting, simple-unit references, and the IDs of the units that are simple units.
+    /// Validates sorting, simple-unit references, and the ranges of the IDs.
     fn validate(&self) {
+        for (name, &id) in &self.simple_units {
+            if id >= FIRST_NON_SIMPLE_UNIT_ID {
+                panic!(
+                    "{TRACKER_PATH}: the simple unit `{name}` has the ID {id}, but the IDs of the simple units are below {FIRST_NON_SIMPLE_UNIT_ID}"
+                );
+            }
+        }
+
         check_sorted(self.categories.iter().map(|c| &c.name), "categories");
         for category in &self.categories {
             check_sorted(category.units.iter().map(|u| &u.name), &category.name);
             for unit in &category.units {
-                // A unit that is also a simple unit has one ID, written in two places.
-                if let Some(&simple_id) = self.simple_units.get(&unit.name)
-                    && unit.id != simple_id
-                {
-                    panic!(
+                match self.simple_units.get(&unit.name) {
+                    // A unit that is also a simple unit has one ID, written in two places.
+                    Some(&simple_id) if unit.id != simple_id => panic!(
                         "{TRACKER_PATH}: unit `{}` has the ID {}, but the simple unit `{}` has the ID {simple_id}",
                         unit.name, unit.id, unit.name
-                    );
+                    ),
+                    None if unit.id < FIRST_NON_SIMPLE_UNIT_ID => panic!(
+                        "{TRACKER_PATH}: unit `{}` is not a simple unit, so its ID must be {FIRST_NON_SIMPLE_UNIT_ID} or more, but it is {}",
+                        unit.name, unit.id
+                    ),
+                    _ => {}
                 }
                 for su in &unit.single_units {
                     if !self.simple_units.contains_key(&su.unit) {

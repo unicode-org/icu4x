@@ -29,7 +29,7 @@ impl MeasureUnitCategory for Volume {
 
 impl Volume {
     /// The unit `cubic-meter`.
-    pub const CUBIC_METER: PrebuiltUnit<Self> = PrebuiltUnit::new(164);
+    pub const CUBIC_METER: PrebuiltUnit<Self> = PrebuiltUnit::new(4100);
 
     /// The unit `liter`.
     pub const LITER: PrebuiltUnit<Self> = PrebuiltUnit::new(82);
