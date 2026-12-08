@@ -52,11 +52,12 @@ impl Writeable for FormattedRelativeTime<'_> {
         }
 
         if self.is_negative {
-            &self.formatter.rt.get().past
+            self.formatter.rt.get().past()
         } else {
-            &self.formatter.rt.get().future
+            self.formatter.rt.get().future()
         }
         .get(self.value.into(), &self.formatter.plural_rules)
+        .1
         .interpolate((self
             .formatter
             .decimal_formatter

@@ -7,10 +7,11 @@ use crate::SourceDataProvider;
 use crate::cldr_serde;
 use icu::experimental::relativetime::provider::*;
 use icu::plurals::PluralElements;
-use icu::plurals::provider::PluralElementsPackedCow;
+use icu::plurals::provider::{FourBitMetadata, PluralElementsPackedULE};
 use icu_pattern::SinglePlaceholderPattern;
 use icu_provider::prelude::*;
 use std::collections::HashSet;
+use zerovec::VarZeroCow;
 
 macro_rules! make_data_provider {
     ($(($marker: ident, $field: literal)),+ $(,)?) => {
@@ -36,12 +37,15 @@ macro_rules! make_data_provider {
 
                     Ok(DataResponse {
                         metadata: Default::default(),
-                        payload: DataPayload::from_owned(RelativeTimePatternData {
-                            zero_index: min_count.unsigned_abs(),
-                            relatives: zerovec::VarZeroVec::from(&relatives_vec),
-                            past: (&data.past).into(),
-                            future: (&data.future).into(),
-                        }),
+                        payload: DataPayload::from_owned(
+                            RelativeTimePatternDataBuilder {
+                                zero_index: min_count.unsigned_abs(),
+                                relatives: zerovec::VarZeroVec::from(&relatives_vec),
+                                past: plural_rules_to_var_cow(&data.past),
+                                future: plural_rules_to_var_cow(&data.future),
+                            }
+                            .build(),
+                        ),
                     })
                 }
             }
@@ -60,11 +64,11 @@ macro_rules! make_data_provider {
     };
 }
 
-impl From<&cldr_serde::date_fields::PluralRulesPattern>
-    for PluralElementsPackedCow<'_, SinglePlaceholderPattern>
-{
-    fn from(field: &cldr_serde::date_fields::PluralRulesPattern) -> Self {
-        PluralElements::new(&*field.other)
+fn plural_rules_to_var_cow(
+    field: &cldr_serde::date_fields::PluralRulesPattern,
+) -> VarZeroCow<'static, PluralElementsPackedULE<SinglePlaceholderPattern>> {
+    VarZeroCow::from_encodeable(
+        &PluralElements::new(&*field.other)
             .with_zero_value(field.zero.as_deref())
             .with_one_value(field.one.as_deref())
             .with_two_value(field.two.as_deref())
@@ -72,8 +76,8 @@ impl From<&cldr_serde::date_fields::PluralRulesPattern>
             .with_many_value(field.many.as_deref())
             .with_explicit_one_value(field.explicit_one.as_deref())
             .with_explicit_zero_value(field.explicit_zero.as_deref())
-            .into()
-    }
+            .map(|s| (FourBitMetadata::zero(), s)),
+    )
 }
 
 make_data_provider!(
@@ -124,15 +128,15 @@ mod tests {
             PluralRules::try_new_cardinal_unstable(&provider, locale!("en").into()).unwrap();
         assert_eq!(data.get().get_relative(0).unwrap(), "this qtr.");
         assert_writeable_eq!(
-            data.get().past.get(1.into(), &rules).interpolate([1]),
+            data.get().past().get(1.into(), &rules).1.interpolate([1]),
             "1 qtr. ago"
         );
         assert_writeable_eq!(
-            data.get().past.get(2.into(), &rules).interpolate([2]),
+            data.get().past().get(2.into(), &rules).1.interpolate([2]),
             "2 qtrs. ago"
         );
         assert_writeable_eq!(
-            data.get().future.get(1.into(), &rules).interpolate([1]),
+            data.get().future().get(1.into(), &rules).1.interpolate([1]),
             "in 1 qtr."
         );
     }
@@ -153,20 +157,24 @@ mod tests {
 
         // past.one, future.two are without a placeholder.
         assert_writeable_eq!(
-            data.get().past.get(1.into(), &rules).interpolate([1]),
+            data.get().past().get(1.into(), &rules).1.interpolate([1]),
             "قبل سنة واحدة"
         );
         assert_writeable_eq!(
-            data.get().future.get(2.into(), &rules).interpolate([2]),
+            data.get().future().get(2.into(), &rules).1.interpolate([2]),
             "خلال سنتين"
         );
 
         assert_writeable_eq!(
-            data.get().past.get(15.into(), &rules).interpolate([15]),
+            data.get().past().get(15.into(), &rules).1.interpolate([15]),
             "قبل 15 سنة"
         );
         assert_writeable_eq!(
-            data.get().future.get(100.into(), &rules).interpolate([100]),
+            data.get()
+                .future()
+                .get(100.into(), &rules)
+                .1
+                .interpolate([100]),
             "خلال 100 سنة"
         );
     }

@@ -9,12 +9,10 @@
 //!
 //! Read more about data providers: [`icu_provider`]
 
-#[cfg(feature = "datagen")]
-use core::fmt::Debug;
 use icu_pattern::SinglePlaceholderPattern;
-use icu_plurals::provider::PluralElementsPackedCow;
+use icu_plurals::provider::PluralElementsPackedULE;
 use icu_provider::prelude::*;
-use zerovec::VarZeroVec;
+use zerovec::{VarZeroCow, VarZeroVec};
 
 icu_provider::data_marker!(
     /// `DatetimeRelativeSecondLongV1`
@@ -137,13 +135,19 @@ icu_provider::data_marker!(
     RelativeTimePatternData<'static>,
 );
 
-/// Relative time format  data struct.
+/// Type alias for [`PluralElementsPackedULE`] with [`SinglePlaceholderPattern`].
+pub type SinglePlaceholderPluralElementsULE = PluralElementsPackedULE<SinglePlaceholderPattern>;
+
+/// Unpacked builder and serde representation for [`RelativeTimePatternData`].
 #[derive(Debug, Clone, PartialEq, yoke::Yokeable, zerofrom::ZeroFrom)]
 #[cfg_attr(feature = "serde", derive(serde::Deserialize))]
-#[cfg_attr(feature = "datagen", derive(serde::Serialize, databake::Bake))]
-#[cfg_attr(feature = "datagen", databake(path = icu_experimental::relativetime::provider))]
-#[yoke(prove_covariance_manually)]
-pub struct RelativeTimePatternData<'data> {
+#[cfg_attr(feature = "datagen", derive(serde::Serialize))]
+#[zerovec::make_varule(RelativeTimePatternDataULE)]
+#[zerovec::derive(Debug)]
+#[zerovec::skip_derive(Ord, ZeroMapKV)]
+#[cfg_attr(feature = "serde", zerovec::derive(Deserialize))]
+#[cfg_attr(feature = "datagen", zerovec::derive(Serialize))]
+pub struct RelativeTimePatternDataBuilder<'data> {
     /// Index of offset 0 within `relatives` (so offset `i` is stored at `i + zero_index`).
     pub zero_index: u8,
     /// Mapping for relative times with unique names (e.g. `["yesterday", "today", "tomorrow"]`).
@@ -152,18 +156,109 @@ pub struct RelativeTimePatternData<'data> {
     pub relatives: VarZeroVec<'data, str>,
     /// How to display times in the past.
     #[cfg_attr(feature = "serde", serde(borrow))]
-    pub past: PluralElementsPackedCow<'data, SinglePlaceholderPattern>,
+    #[zerovec::varule(SinglePlaceholderPluralElementsULE)]
+    pub past: VarZeroCow<'data, SinglePlaceholderPluralElementsULE>,
     /// How to display times in the future.
     #[cfg_attr(feature = "serde", serde(borrow))]
-    pub future: PluralElementsPackedCow<'data, SinglePlaceholderPattern>,
+    #[zerovec::varule(SinglePlaceholderPluralElementsULE)]
+    pub future: VarZeroCow<'data, SinglePlaceholderPluralElementsULE>,
 }
 
-impl<'data> RelativeTimePatternData<'data> {
-    /// Returns the relative time string for `offset` (e.g. `-1` for `"yesterday"`), if present.
-    pub fn get_relative(&self, offset: i8) -> Option<&str> {
-        let idx = usize::from(self.zero_index).wrapping_add_signed(isize::from(offset));
-        self.relatives.as_slice().get(idx).filter(|s| !s.is_empty())
+impl RelativeTimePatternDataBuilder<'_> {
+    /// Encodes this builder into a packed [`RelativeTimePatternData`].
+    pub fn build(&self) -> RelativeTimePatternData<'static> {
+        RelativeTimePatternData(VarZeroCow::from_encodeable(self))
     }
 }
 
-icu_provider::data_struct!(RelativeTimePatternData<'_>, #[cfg(feature = "datagen")]);
+impl RelativeTimePatternDataULE {
+    /// Returns the relative time string for `offset` (e.g. `-1` for `"yesterday"`), if present.
+    pub fn get_relative(&self, offset: i8) -> Option<&str> {
+        let idx = usize::from(self.zero_index).wrapping_add_signed(isize::from(offset));
+        self.relatives().get(idx).filter(|s| !s.is_empty())
+    }
+}
+
+/// Relative time format data struct.
+#[derive(Debug, Clone, PartialEq, yoke::Yokeable, zerofrom::ZeroFrom)]
+#[cfg_attr(feature = "serde", derive(serde::Deserialize))]
+#[cfg_attr(feature = "datagen", derive(serde::Serialize, databake::Bake))]
+#[cfg_attr(feature = "datagen", databake(path = icu_experimental::relativetime::provider))]
+#[cfg_attr(feature = "serde", serde(transparent))]
+pub struct RelativeTimePatternData<'data>(
+    #[cfg_attr(feature = "serde", serde(borrow))] pub VarZeroCow<'data, RelativeTimePatternDataULE>,
+);
+
+impl<'data> core::ops::Deref for RelativeTimePatternData<'data> {
+    type Target = RelativeTimePatternDataULE;
+
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+
+impl<'a> zerofrom::ZeroFrom<'a, RelativeTimePatternDataULE> for RelativeTimePatternData<'a> {
+    fn zero_from(other: &'a RelativeTimePatternDataULE) -> Self {
+        Self(VarZeroCow::zero_from(other))
+    }
+}
+
+icu_provider::data_struct!(
+    RelativeTimePatternData<'_>,
+    varule: RelativeTimePatternDataULE,
+    #[cfg(feature = "datagen")]
+    encode_as_varule: |v: &RelativeTimePatternData<'_>| &v.0
+);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use icu_plurals::PluralElements;
+    use icu_plurals::provider::FourBitMetadata;
+    use zerofrom::ZeroFrom;
+    use zerovec::ule::{VarULE, encode_varule_to_box};
+
+    #[test]
+    fn varule_roundtrip() {
+        let past_one =
+            SinglePlaceholderPattern::try_from_str("{0} day ago", Default::default()).unwrap();
+        let past_other =
+            SinglePlaceholderPattern::try_from_str("{0} days ago", Default::default()).unwrap();
+        let future_one =
+            SinglePlaceholderPattern::try_from_str("in {0} day", Default::default()).unwrap();
+        let future_other =
+            SinglePlaceholderPattern::try_from_str("in {0} days", Default::default()).unwrap();
+
+        let past = PluralElements::new((FourBitMetadata::zero(), &*past_other))
+            .with_one_value(Some((FourBitMetadata::zero(), &*past_one)));
+        let future = PluralElements::new((FourBitMetadata::zero(), &*future_other))
+            .with_one_value(Some((FourBitMetadata::zero(), &*future_one)));
+
+        let builder = RelativeTimePatternDataBuilder {
+            zero_index: 1,
+            relatives: VarZeroVec::from(&["yesterday", "today", "tomorrow"]),
+            past: VarZeroCow::from_encodeable(&past),
+            future: VarZeroCow::from_encodeable(&future),
+        };
+
+        let boxed = encode_varule_to_box(&builder);
+        let parsed = RelativeTimePatternDataULE::parse_bytes(boxed.as_bytes()).unwrap();
+        assert_eq!(RelativeTimePatternDataBuilder::zero_from(parsed), builder);
+
+        let packed = builder.build();
+        assert_eq!(packed.get_relative(-1), Some("yesterday"));
+        assert_eq!(packed.get_relative(0), Some("today"));
+        assert_eq!(packed.get_relative(1), Some("tomorrow"));
+        assert_eq!(packed.get_relative(2), None);
+        assert_eq!(RelativeTimePatternData::zero_from(parsed), packed);
+
+        assert!(RelativeTimePatternDataULE::validate_bytes(&[]).is_err());
+    }
+
+    #[cfg(target_pointer_width = "64")]
+    #[test]
+    fn stack_size() {
+        assert_eq!(size_of::<RelativeTimePatternData<'static>>(), 24);
+        assert_eq!(size_of::<DataPayload<DatetimeRelativeDayLongV1>>(), 32);
+    }
+}
