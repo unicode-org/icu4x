@@ -15,6 +15,7 @@ pub mod ffi {
     #[non_exhaustive]
     #[derive(PartialEq, Eq, Debug)]
     pub enum PartCategory {
+        /// An unknown part category.
         #[diplomat::attr(auto, default)]
         Unknown = 0x0,
         /// The `"writeable"` category (used for [`PartKind::WriteableError`]).
@@ -47,71 +48,136 @@ pub mod ffi {
         Duration = 0x8,
     }
 
+    impl PartCategory {
+        /// Returns the string name of this [`PartCategory`], corresponding to
+        /// [`writeable::Part::category`] (for example `"list"`, `"decimalDigits"`, `"datetime"`).
+        ///
+        /// Returns `None` for [`PartCategory::Unknown`] or if the corresponding component feature
+        /// is not enabled in this build.
+        #[diplomat::rust_link(writeable::Part::category, StructField)]
+        pub fn as_str(self) -> Option<&'static str> {
+            match self {
+                PartCategory::Unknown => None,
+                PartCategory::Writeable => Some(writeable::Part::ERROR.category),
+                #[cfg(feature = "list")]
+                PartCategory::List => Some(icu_list::parts::ELEMENT.category),
+                // In ICU4X 2.x, `icu_decimal::parts` emits category `"decimal"`; FFI adopts the
+                // planned 3.0 split into `"decimalDigits"` / `"decimalSymbols"` early
+                // (https://github.com/unicode-org/icu4x/issues/8811). In 3.0, reference
+                // `icu_decimal::parts::INTEGER.category` and `PLUS_SIGN.category` here.
+                #[cfg(feature = "decimal")]
+                PartCategory::DecimalDigits => Some("decimalDigits"),
+                #[cfg(feature = "decimal")]
+                PartCategory::DecimalSymbols => Some("decimalSymbols"),
+                #[cfg(feature = "datetime")]
+                PartCategory::Datetime => Some(icu_datetime::parts::ERA.category),
+                #[cfg(feature = "datetime")]
+                PartCategory::DatetimeRange => Some(icu_datetime::parts::RANGE_START.category),
+                #[cfg(feature = "experimental")]
+                PartCategory::DatetimeRelative => {
+                    Some(icu_experimental::relativetime::parts::LITERAL.category)
+                }
+                #[cfg(feature = "experimental")]
+                PartCategory::Duration => Some(icu_experimental::duration::parts::LITERAL.category),
+                #[cfg(not(all(
+                    feature = "list",
+                    feature = "decimal",
+                    feature = "datetime",
+                    feature = "experimental"
+                )))]
+                _ => None,
+            }
+        }
+    }
+
     /// The kind of a [`PartSpan`], corresponding to `writeable::Part`.
     ///
     /// Discriminants are grouped by [`PartCategory`] using `(category << 8) | element`
     /// (a 256-slot block per category, leaving gaps for future additions within each category).
     #[diplomat::rust_link(writeable::Part, Struct)]
-    #[diplomat::rust_link(writeable::Part::value, StructField, hidden)]
     #[non_exhaustive]
     #[derive(PartialEq, Eq, Debug)]
     pub enum PartKind {
+        /// An unknown part.
         #[diplomat::attr(auto, default)]
         Unknown = 0x0_00,
 
         // Category: "writeable" (`writeable::Part::ERROR`)
+        /// The `"error"` part in category `"writeable"`.
         #[diplomat::rust_link(writeable::Part::ERROR, AssociatedConstantInStruct)]
         WriteableError = 0x1_00,
 
         // Category: "list" (`icu_list::parts`)
+        /// The `"element"` part in category `"list"`.
         #[diplomat::rust_link(icu::list::parts::ELEMENT, Constant)]
         ListElement = 0x2_00,
+        /// The `"literal"` part in category `"list"`.
         #[diplomat::rust_link(icu::list::parts::LITERAL, Constant)]
         ListLiteral = 0x2_01,
 
         // Category: "decimalDigits" (`icu_decimal::parts`, see #8811)
+        /// The `"integer"` part in category `"decimalDigits"` (category `"decimal"` in Rust 2.x).
         #[diplomat::rust_link(icu::decimal::parts::INTEGER, Constant)]
         DecimalDigitsInteger = 0x3_00,
+        /// The `"fraction"` part in category `"decimalDigits"` (category `"decimal"` in Rust 2.x).
         #[diplomat::rust_link(icu::decimal::parts::FRACTION, Constant)]
         DecimalDigitsFraction = 0x3_01,
 
         // Category: "decimalSymbols" (`icu_decimal::parts`, see #8811)
+        /// The `"plusSign"` part in category `"decimalSymbols"` (category `"decimal"` in Rust 2.x).
         #[diplomat::rust_link(icu::decimal::parts::PLUS_SIGN, Constant)]
         DecimalSymbolsPlusSign = 0x4_00,
+        /// The `"minusSign"` part in category `"decimalSymbols"` (category `"decimal"` in Rust 2.x).
         #[diplomat::rust_link(icu::decimal::parts::MINUS_SIGN, Constant)]
         DecimalSymbolsMinusSign = 0x4_01,
+        /// The `"group"` part in category `"decimalSymbols"` (category `"decimal"` in Rust 2.x).
         #[diplomat::rust_link(icu::decimal::parts::GROUP, Constant)]
         DecimalSymbolsGroup = 0x4_02,
+        /// The `"decimal"` part in category `"decimalSymbols"` (category `"decimal"` in Rust 2.x).
         #[diplomat::rust_link(icu::decimal::parts::DECIMAL, Constant)]
         DecimalSymbolsDecimal = 0x4_03,
 
         // Category: "datetime" (`icu_datetime::parts`)
+        /// The `"era"` part in category `"datetime"`.
         #[diplomat::rust_link(icu::datetime::parts::ERA, Constant)]
         DatetimeEra = 0x5_00,
+        /// The `"year"` part in category `"datetime"`.
         #[diplomat::rust_link(icu::datetime::parts::YEAR, Constant)]
         DatetimeYear = 0x5_01,
+        /// The `"relatedYear"` part in category `"datetime"`.
         #[diplomat::rust_link(icu::datetime::parts::RELATED_YEAR, Constant)]
         DatetimeRelatedYear = 0x5_02,
+        /// The `"yearName"` part in category `"datetime"`.
         #[diplomat::rust_link(icu::datetime::parts::YEAR_NAME, Constant)]
         DatetimeYearName = 0x5_03,
+        /// The `"month"` part in category `"datetime"`.
         #[diplomat::rust_link(icu::datetime::parts::MONTH, Constant)]
         DatetimeMonth = 0x5_04,
+        /// The `"day"` part in category `"datetime"`.
         #[diplomat::rust_link(icu::datetime::parts::DAY, Constant)]
         DatetimeDay = 0x5_05,
+        /// The `"extendedYear"` part in category `"datetime"`.
         #[diplomat::rust_link(icu::datetime::parts::EXTENDED_YEAR, Constant)]
         DatetimeExtendedYear = 0x5_06,
+        /// The `"julianDay"` part in category `"datetime"`.
         #[diplomat::rust_link(icu::datetime::parts::JULIAN_DAY, Constant)]
         DatetimeJulianDay = 0x5_07,
+        /// The `"weekday"` part in category `"datetime"`.
         #[diplomat::rust_link(icu::datetime::parts::WEEKDAY, Constant)]
         DatetimeWeekday = 0x5_08,
+        /// The `"dayPeriod"` part in category `"datetime"`.
         #[diplomat::rust_link(icu::datetime::parts::DAY_PERIOD, Constant)]
         DatetimeDayPeriod = 0x5_09,
+        /// The `"hour"` part in category `"datetime"`.
         #[diplomat::rust_link(icu::datetime::parts::HOUR, Constant)]
         DatetimeHour = 0x5_0A,
+        /// The `"minute"` part in category `"datetime"`.
         #[diplomat::rust_link(icu::datetime::parts::MINUTE, Constant)]
         DatetimeMinute = 0x5_0B,
+        /// The `"second"` part in category `"datetime"`.
         #[diplomat::rust_link(icu::datetime::parts::SECOND, Constant)]
         DatetimeSecond = 0x5_0C,
+        /// The `"timeZoneName"` part in category `"datetime"`.
         #[diplomat::rust_link(icu::datetime::parts::TIME_ZONE_NAME, Constant)]
         DatetimeTimeZoneName = 0x5_0D,
 
@@ -120,36 +186,50 @@ pub mod ffi {
         // or stabilizing their corresponding FFI APIs too.
 
         // Category: "datetimeRange" (`icu_datetime::parts`, unstable)
+        /// The `"start"` part in category `"datetimeRange"`.
         #[diplomat::rust_link(icu::datetime::parts::RANGE_START, Constant)]
         DatetimeRangeStart = 0x6_00,
+        /// The `"end"` part in category `"datetimeRange"`.
         #[diplomat::rust_link(icu::datetime::parts::RANGE_END, Constant)]
         DatetimeRangeEnd = 0x6_01,
 
         // Category: "datetimeRelative" (`icu_experimental::relativetime::parts`)
+        /// The `"literal"` part in category `"datetimeRelative"`.
         #[diplomat::rust_link(icu::experimental::relativetime::parts::LITERAL, Constant)]
         DatetimeRelativeLiteral = 0x7_00,
 
         // Category: "duration" (`icu_experimental::duration::parts`)
+        /// The `"literal"` part in category `"duration"`.
         #[diplomat::rust_link(icu::experimental::duration::parts::LITERAL, Constant)]
         DurationLiteral = 0x8_00,
+        /// The `"year"` part in category `"duration"`.
         #[diplomat::rust_link(icu::experimental::duration::parts::YEAR, Constant)]
         DurationYear = 0x8_01,
+        /// The `"month"` part in category `"duration"`.
         #[diplomat::rust_link(icu::experimental::duration::parts::MONTH, Constant)]
         DurationMonth = 0x8_02,
+        /// The `"week"` part in category `"duration"`.
         #[diplomat::rust_link(icu::experimental::duration::parts::WEEK, Constant)]
         DurationWeek = 0x8_03,
+        /// The `"day"` part in category `"duration"`.
         #[diplomat::rust_link(icu::experimental::duration::parts::DAY, Constant)]
         DurationDay = 0x8_04,
+        /// The `"hour"` part in category `"duration"`.
         #[diplomat::rust_link(icu::experimental::duration::parts::HOUR, Constant)]
         DurationHour = 0x8_05,
+        /// The `"minute"` part in category `"duration"`.
         #[diplomat::rust_link(icu::experimental::duration::parts::MINUTE, Constant)]
         DurationMinute = 0x8_06,
+        /// The `"second"` part in category `"duration"`.
         #[diplomat::rust_link(icu::experimental::duration::parts::SECOND, Constant)]
         DurationSecond = 0x8_07,
+        /// The `"millisecond"` part in category `"duration"`.
         #[diplomat::rust_link(icu::experimental::duration::parts::MILLISECOND, Constant)]
         DurationMillisecond = 0x8_08,
+        /// The `"microsecond"` part in category `"duration"`.
         #[diplomat::rust_link(icu::experimental::duration::parts::MICROSECOND, Constant)]
         DurationMicrosecond = 0x8_09,
+        /// The `"nanosecond"` part in category `"duration"`.
         #[diplomat::rust_link(icu::experimental::duration::parts::NANOSECOND, Constant)]
         DurationNanosecond = 0x8_0A,
     }
@@ -199,6 +279,113 @@ pub mod ffi {
                 | PartKind::DurationMillisecond
                 | PartKind::DurationMicrosecond
                 | PartKind::DurationNanosecond => PartCategory::Duration,
+            }
+        }
+
+        /// Returns the string value of this [`PartKind`], corresponding to
+        /// [`writeable::Part::value`] (for example `"element"`, `"literal"`, `"integer"`).
+        ///
+        /// Returns `None` for [`PartKind::Unknown`] or if the corresponding component feature
+        /// is not enabled in this build.
+        #[diplomat::rust_link(writeable::Part::value, StructField)]
+        pub fn as_str(self) -> Option<&'static str> {
+            match self {
+                PartKind::Unknown => None,
+                PartKind::WriteableError => Some(writeable::Part::ERROR.value),
+
+                #[cfg(feature = "list")]
+                PartKind::ListElement => Some(icu_list::parts::ELEMENT.value),
+                #[cfg(feature = "list")]
+                PartKind::ListLiteral => Some(icu_list::parts::LITERAL.value),
+
+                #[cfg(feature = "decimal")]
+                PartKind::DecimalDigitsInteger => Some(icu_decimal::parts::INTEGER.value),
+                #[cfg(feature = "decimal")]
+                PartKind::DecimalDigitsFraction => Some(icu_decimal::parts::FRACTION.value),
+                #[cfg(feature = "decimal")]
+                PartKind::DecimalSymbolsPlusSign => Some(icu_decimal::parts::PLUS_SIGN.value),
+                #[cfg(feature = "decimal")]
+                PartKind::DecimalSymbolsMinusSign => Some(icu_decimal::parts::MINUS_SIGN.value),
+                #[cfg(feature = "decimal")]
+                PartKind::DecimalSymbolsGroup => Some(icu_decimal::parts::GROUP.value),
+                #[cfg(feature = "decimal")]
+                PartKind::DecimalSymbolsDecimal => Some(icu_decimal::parts::DECIMAL.value),
+
+                #[cfg(feature = "datetime")]
+                PartKind::DatetimeEra => Some(icu_datetime::parts::ERA.value),
+                #[cfg(feature = "datetime")]
+                PartKind::DatetimeYear => Some(icu_datetime::parts::YEAR.value),
+                #[cfg(feature = "datetime")]
+                PartKind::DatetimeRelatedYear => Some(icu_datetime::parts::RELATED_YEAR.value),
+                #[cfg(feature = "datetime")]
+                PartKind::DatetimeYearName => Some(icu_datetime::parts::YEAR_NAME.value),
+                #[cfg(feature = "datetime")]
+                PartKind::DatetimeMonth => Some(icu_datetime::parts::MONTH.value),
+                #[cfg(feature = "datetime")]
+                PartKind::DatetimeDay => Some(icu_datetime::parts::DAY.value),
+                #[cfg(feature = "datetime")]
+                PartKind::DatetimeExtendedYear => Some(icu_datetime::parts::EXTENDED_YEAR.value),
+                #[cfg(feature = "datetime")]
+                PartKind::DatetimeJulianDay => Some(icu_datetime::parts::JULIAN_DAY.value),
+                #[cfg(feature = "datetime")]
+                PartKind::DatetimeWeekday => Some(icu_datetime::parts::WEEKDAY.value),
+                #[cfg(feature = "datetime")]
+                PartKind::DatetimeDayPeriod => Some(icu_datetime::parts::DAY_PERIOD.value),
+                #[cfg(feature = "datetime")]
+                PartKind::DatetimeHour => Some(icu_datetime::parts::HOUR.value),
+                #[cfg(feature = "datetime")]
+                PartKind::DatetimeMinute => Some(icu_datetime::parts::MINUTE.value),
+                #[cfg(feature = "datetime")]
+                PartKind::DatetimeSecond => Some(icu_datetime::parts::SECOND.value),
+                #[cfg(feature = "datetime")]
+                PartKind::DatetimeTimeZoneName => Some(icu_datetime::parts::TIME_ZONE_NAME.value),
+
+                #[cfg(feature = "datetime")]
+                PartKind::DatetimeRangeStart => Some(icu_datetime::parts::RANGE_START.value),
+                #[cfg(feature = "datetime")]
+                PartKind::DatetimeRangeEnd => Some(icu_datetime::parts::RANGE_END.value),
+
+                #[cfg(feature = "experimental")]
+                PartKind::DatetimeRelativeLiteral => {
+                    Some(icu_experimental::relativetime::parts::LITERAL.value)
+                }
+
+                #[cfg(feature = "experimental")]
+                PartKind::DurationLiteral => Some(icu_experimental::duration::parts::LITERAL.value),
+                #[cfg(feature = "experimental")]
+                PartKind::DurationYear => Some(icu_experimental::duration::parts::YEAR.value),
+                #[cfg(feature = "experimental")]
+                PartKind::DurationMonth => Some(icu_experimental::duration::parts::MONTH.value),
+                #[cfg(feature = "experimental")]
+                PartKind::DurationWeek => Some(icu_experimental::duration::parts::WEEK.value),
+                #[cfg(feature = "experimental")]
+                PartKind::DurationDay => Some(icu_experimental::duration::parts::DAY.value),
+                #[cfg(feature = "experimental")]
+                PartKind::DurationHour => Some(icu_experimental::duration::parts::HOUR.value),
+                #[cfg(feature = "experimental")]
+                PartKind::DurationMinute => Some(icu_experimental::duration::parts::MINUTE.value),
+                #[cfg(feature = "experimental")]
+                PartKind::DurationSecond => Some(icu_experimental::duration::parts::SECOND.value),
+                #[cfg(feature = "experimental")]
+                PartKind::DurationMillisecond => {
+                    Some(icu_experimental::duration::parts::MILLISECOND.value)
+                }
+                #[cfg(feature = "experimental")]
+                PartKind::DurationMicrosecond => {
+                    Some(icu_experimental::duration::parts::MICROSECOND.value)
+                }
+                #[cfg(feature = "experimental")]
+                PartKind::DurationNanosecond => {
+                    Some(icu_experimental::duration::parts::NANOSECOND.value)
+                }
+
+                #[cfg(not(all(
+                    feature = "list",
+                    feature = "decimal",
+                    feature = "datetime",
+                    feature = "experimental"
+                )))]
+                _ => None,
             }
         }
     }
@@ -273,55 +460,129 @@ impl ffi::PartSpan {
     }
 
     pub(crate) fn from_part(start: usize, end: usize, part: writeable::Part) -> Self {
-        let kind = match (part.category, part.value) {
-            ("writeable", "error") => ffi::PartKind::WriteableError,
+        let kind = match part {
+            p if p == writeable::Part::ERROR => ffi::PartKind::WriteableError,
 
-            ("list", "element") => ffi::PartKind::ListElement,
-            ("list", "literal") => ffi::PartKind::ListLiteral,
+            #[cfg(feature = "list")]
+            p if p == icu_list::parts::ELEMENT => ffi::PartKind::ListElement,
+            #[cfg(feature = "list")]
+            p if p == icu_list::parts::LITERAL => ffi::PartKind::ListLiteral,
 
             // In ICU4X 2.x, `icu_decimal::parts` emits category `"decimal"` for all decimal parts
             // (so `GROUP` nests inside `INTEGER` under the same category). Because FFI parts are
             // unstable, we adopt the planned 3.0 split into `decimalDigits` / `decimalSymbols`
             // early (and accept both 2.x and 3.0 strings):
             // https://github.com/unicode-org/icu4x/issues/8811
-            ("decimal" | "decimalDigits", "integer") => ffi::PartKind::DecimalDigitsInteger,
-            ("decimal" | "decimalDigits", "fraction") => ffi::PartKind::DecimalDigitsFraction,
-            ("decimal" | "decimalSymbols", "plusSign") => ffi::PartKind::DecimalSymbolsPlusSign,
-            ("decimal" | "decimalSymbols", "minusSign") => ffi::PartKind::DecimalSymbolsMinusSign,
-            ("decimal" | "decimalSymbols", "group") => ffi::PartKind::DecimalSymbolsGroup,
-            ("decimal" | "decimalSymbols", "decimal") => ffi::PartKind::DecimalSymbolsDecimal,
+            #[cfg(feature = "decimal")]
+            p if p == icu_decimal::parts::INTEGER
+                || (p.category == "decimalDigits"
+                    && p.value == icu_decimal::parts::INTEGER.value) =>
+            {
+                ffi::PartKind::DecimalDigitsInteger
+            }
+            #[cfg(feature = "decimal")]
+            p if p == icu_decimal::parts::FRACTION
+                || (p.category == "decimalDigits"
+                    && p.value == icu_decimal::parts::FRACTION.value) =>
+            {
+                ffi::PartKind::DecimalDigitsFraction
+            }
+            #[cfg(feature = "decimal")]
+            p if p == icu_decimal::parts::PLUS_SIGN
+                || (p.category == "decimalSymbols"
+                    && p.value == icu_decimal::parts::PLUS_SIGN.value) =>
+            {
+                ffi::PartKind::DecimalSymbolsPlusSign
+            }
+            #[cfg(feature = "decimal")]
+            p if p == icu_decimal::parts::MINUS_SIGN
+                || (p.category == "decimalSymbols"
+                    && p.value == icu_decimal::parts::MINUS_SIGN.value) =>
+            {
+                ffi::PartKind::DecimalSymbolsMinusSign
+            }
+            #[cfg(feature = "decimal")]
+            p if p == icu_decimal::parts::GROUP
+                || (p.category == "decimalSymbols"
+                    && p.value == icu_decimal::parts::GROUP.value) =>
+            {
+                ffi::PartKind::DecimalSymbolsGroup
+            }
+            #[cfg(feature = "decimal")]
+            p if p == icu_decimal::parts::DECIMAL
+                || (p.category == "decimalSymbols"
+                    && p.value == icu_decimal::parts::DECIMAL.value) =>
+            {
+                ffi::PartKind::DecimalSymbolsDecimal
+            }
 
-            ("datetime", "era") => ffi::PartKind::DatetimeEra,
-            ("datetime", "year") => ffi::PartKind::DatetimeYear,
-            ("datetime", "relatedYear") => ffi::PartKind::DatetimeRelatedYear,
-            ("datetime", "yearName") => ffi::PartKind::DatetimeYearName,
-            ("datetime", "month") => ffi::PartKind::DatetimeMonth,
-            ("datetime", "day") => ffi::PartKind::DatetimeDay,
-            ("datetime", "extendedYear") => ffi::PartKind::DatetimeExtendedYear,
-            ("datetime", "julianDay") => ffi::PartKind::DatetimeJulianDay,
-            ("datetime", "weekday") => ffi::PartKind::DatetimeWeekday,
-            ("datetime", "dayPeriod") => ffi::PartKind::DatetimeDayPeriod,
-            ("datetime", "hour") => ffi::PartKind::DatetimeHour,
-            ("datetime", "minute") => ffi::PartKind::DatetimeMinute,
-            ("datetime", "second") => ffi::PartKind::DatetimeSecond,
-            ("datetime", "timeZoneName") => ffi::PartKind::DatetimeTimeZoneName,
+            #[cfg(feature = "datetime")]
+            p if p == icu_datetime::parts::ERA => ffi::PartKind::DatetimeEra,
+            #[cfg(feature = "datetime")]
+            p if p == icu_datetime::parts::YEAR => ffi::PartKind::DatetimeYear,
+            #[cfg(feature = "datetime")]
+            p if p == icu_datetime::parts::RELATED_YEAR => ffi::PartKind::DatetimeRelatedYear,
+            #[cfg(feature = "datetime")]
+            p if p == icu_datetime::parts::YEAR_NAME => ffi::PartKind::DatetimeYearName,
+            #[cfg(feature = "datetime")]
+            p if p == icu_datetime::parts::MONTH => ffi::PartKind::DatetimeMonth,
+            #[cfg(feature = "datetime")]
+            p if p == icu_datetime::parts::DAY => ffi::PartKind::DatetimeDay,
+            #[cfg(feature = "datetime")]
+            p if p == icu_datetime::parts::EXTENDED_YEAR => ffi::PartKind::DatetimeExtendedYear,
+            #[cfg(feature = "datetime")]
+            p if p == icu_datetime::parts::JULIAN_DAY => ffi::PartKind::DatetimeJulianDay,
+            #[cfg(feature = "datetime")]
+            p if p == icu_datetime::parts::WEEKDAY => ffi::PartKind::DatetimeWeekday,
+            #[cfg(feature = "datetime")]
+            p if p == icu_datetime::parts::DAY_PERIOD => ffi::PartKind::DatetimeDayPeriod,
+            #[cfg(feature = "datetime")]
+            p if p == icu_datetime::parts::HOUR => ffi::PartKind::DatetimeHour,
+            #[cfg(feature = "datetime")]
+            p if p == icu_datetime::parts::MINUTE => ffi::PartKind::DatetimeMinute,
+            #[cfg(feature = "datetime")]
+            p if p == icu_datetime::parts::SECOND => ffi::PartKind::DatetimeSecond,
+            #[cfg(feature = "datetime")]
+            p if p == icu_datetime::parts::TIME_ZONE_NAME => ffi::PartKind::DatetimeTimeZoneName,
 
-            ("datetimeRange", "start") => ffi::PartKind::DatetimeRangeStart,
-            ("datetimeRange", "end") => ffi::PartKind::DatetimeRangeEnd,
+            #[cfg(feature = "datetime")]
+            p if p == icu_datetime::parts::RANGE_START => ffi::PartKind::DatetimeRangeStart,
+            #[cfg(feature = "datetime")]
+            p if p == icu_datetime::parts::RANGE_END => ffi::PartKind::DatetimeRangeEnd,
 
-            ("datetimeRelative", "literal") => ffi::PartKind::DatetimeRelativeLiteral,
+            #[cfg(feature = "experimental")]
+            p if p == icu_experimental::relativetime::parts::LITERAL => {
+                ffi::PartKind::DatetimeRelativeLiteral
+            }
 
-            ("duration", "literal") => ffi::PartKind::DurationLiteral,
-            ("duration", "year") => ffi::PartKind::DurationYear,
-            ("duration", "month") => ffi::PartKind::DurationMonth,
-            ("duration", "week") => ffi::PartKind::DurationWeek,
-            ("duration", "day") => ffi::PartKind::DurationDay,
-            ("duration", "hour") => ffi::PartKind::DurationHour,
-            ("duration", "minute") => ffi::PartKind::DurationMinute,
-            ("duration", "second") => ffi::PartKind::DurationSecond,
-            ("duration", "millisecond") => ffi::PartKind::DurationMillisecond,
-            ("duration", "microsecond") => ffi::PartKind::DurationMicrosecond,
-            ("duration", "nanosecond") => ffi::PartKind::DurationNanosecond,
+            #[cfg(feature = "experimental")]
+            p if p == icu_experimental::duration::parts::LITERAL => ffi::PartKind::DurationLiteral,
+            #[cfg(feature = "experimental")]
+            p if p == icu_experimental::duration::parts::YEAR => ffi::PartKind::DurationYear,
+            #[cfg(feature = "experimental")]
+            p if p == icu_experimental::duration::parts::MONTH => ffi::PartKind::DurationMonth,
+            #[cfg(feature = "experimental")]
+            p if p == icu_experimental::duration::parts::WEEK => ffi::PartKind::DurationWeek,
+            #[cfg(feature = "experimental")]
+            p if p == icu_experimental::duration::parts::DAY => ffi::PartKind::DurationDay,
+            #[cfg(feature = "experimental")]
+            p if p == icu_experimental::duration::parts::HOUR => ffi::PartKind::DurationHour,
+            #[cfg(feature = "experimental")]
+            p if p == icu_experimental::duration::parts::MINUTE => ffi::PartKind::DurationMinute,
+            #[cfg(feature = "experimental")]
+            p if p == icu_experimental::duration::parts::SECOND => ffi::PartKind::DurationSecond,
+            #[cfg(feature = "experimental")]
+            p if p == icu_experimental::duration::parts::MILLISECOND => {
+                ffi::PartKind::DurationMillisecond
+            }
+            #[cfg(feature = "experimental")]
+            p if p == icu_experimental::duration::parts::MICROSECOND => {
+                ffi::PartKind::DurationMicrosecond
+            }
+            #[cfg(feature = "experimental")]
+            p if p == icu_experimental::duration::parts::NANOSECOND => {
+                ffi::PartKind::DurationNanosecond
+            }
 
             _ => ffi::PartKind::Unknown,
         };
@@ -457,65 +718,71 @@ pub(crate) fn write_to_parts_utf16<T: writeable::Writeable + ?Sized>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use alloc::string::String;
-    use core::fmt::{self, Write};
-    use writeable::{Part, PartsWrite, Writeable};
 
-    struct NestedTestWriteable;
-
-    impl Writeable for NestedTestWriteable {
-        fn write_to<W: fmt::Write + ?Sized>(&self, sink: &mut W) -> fmt::Result {
-            sink.write_str("1,234 years")
-        }
-
-        fn write_to_parts<S: PartsWrite + ?Sized>(&self, sink: &mut S) -> fmt::Result {
-            sink.with_part(
-                Part {
-                    category: "list",
-                    value: "element",
-                },
-                |w| {
-                    w.with_part(
-                        Part {
-                            category: "duration",
-                            value: "year",
-                        },
-                        |w| {
-                            // Empty part should be elided without disturbing pre-order
-                            w.with_part(
-                                Part {
-                                    category: "decimal",
-                                    value: "plusSign",
-                                },
-                                |_w| Ok(()),
-                            )?;
-                            w.with_part(
-                                Part {
-                                    category: "decimal",
-                                    value: "integer",
-                                },
-                                |w| {
-                                    w.write_str("1")?;
-                                    w.with_part(
-                                        Part {
-                                            category: "decimal",
-                                            value: "group",
-                                        },
-                                        |w| w.write_str(","),
-                                    )?;
-                                    w.write_str("234")
-                                },
-                            )?;
-                            w.write_str(" years")
-                        },
-                    )
-                },
-            )
-        }
-    }
-
+    #[cfg(all(
+        feature = "list",
+        feature = "decimal",
+        feature = "datetime",
+        feature = "experimental"
+    ))]
     #[test]
     fn test_preorder_nested_parts_and_empty_elision() {
+        use alloc::string::String;
+        use core::fmt::{self, Write};
+        use writeable::{Part, PartsWrite, Writeable};
+
+        struct NestedTestWriteable;
+
+        impl Writeable for NestedTestWriteable {
+            fn write_to<W: fmt::Write + ?Sized>(&self, sink: &mut W) -> fmt::Result {
+                sink.write_str("1,234 years")
+            }
+
+            fn write_to_parts<S: PartsWrite + ?Sized>(&self, sink: &mut S) -> fmt::Result {
+                sink.with_part(
+                    Part {
+                        category: "list",
+                        value: "element",
+                    },
+                    |w| {
+                        w.with_part(
+                            Part {
+                                category: "duration",
+                                value: "year",
+                            },
+                            |w| {
+                                // Empty part should be elided without disturbing pre-order
+                                w.with_part(
+                                    Part {
+                                        category: "decimal",
+                                        value: "plusSign",
+                                    },
+                                    |_w| Ok(()),
+                                )?;
+                                w.with_part(
+                                    Part {
+                                        category: "decimal",
+                                        value: "integer",
+                                    },
+                                    |w| {
+                                        w.write_str("1")?;
+                                        w.with_part(
+                                            Part {
+                                                category: "decimal",
+                                                value: "group",
+                                            },
+                                            |w| w.write_str(","),
+                                        )?;
+                                        w.write_str("234")
+                                    },
+                                )?;
+                                w.write_str(" years")
+                            },
+                        )
+                    },
+                )
+            }
+        }
         let mut parts = ffi::Parts::create();
         assert!(parts.is_empty());
         assert_eq!(parts.len(), 0);
