@@ -9,9 +9,9 @@ use crate::SourceDataProvider;
 use crate::cldr_serde;
 
 use icu::experimental::dimension::provider::percent::*;
+use icu_pattern::DoublePlaceholder;
+use icu_pattern::DoublePlaceholderPattern;
 use icu_pattern::Pattern;
-use icu_pattern::SinglePlaceholder;
-use icu_pattern::SinglePlaceholderPattern;
 use icu_provider::DataProvider;
 use icu_provider::prelude::*;
 use zerovec::VarZeroCow;
@@ -79,13 +79,32 @@ fn extract_percent_essentials<'data>(
     let unsigned_pattern = split.next().unwrap();
     let explicit_negative = split.next();
 
+    let (percent_bidi_prefix, core_percent_sign, percent_bidi_suffix) =
+        split_bidi_marks(&localized_percent_sign);
+
     Ok(PercentEssentials {
-        unsigned_pattern: create_unsigned_pattern(unsigned_pattern, &localized_percent_sign)?,
+        unsigned_pattern: create_unsigned_pattern(
+            unsigned_pattern,
+            percent_bidi_prefix,
+            percent_bidi_suffix,
+        )?,
         sign_position: extract_sign_position(unsigned_pattern, explicit_negative)?,
+        percent_sign: core_percent_sign.to_owned().into(),
         approximately_sign: localized_approximately_sign.into(),
         minus_sign: localized_minus_sign.into(),
         plus_sign: localized_plus_sign.into(),
     })
+}
+
+/// Splits leading and trailing bidi control marks (LRM, RLM, ALM) from a symbol
+/// so they become pattern literals while the symbol itself can be tagged as its own part.
+fn split_bidi_marks(s: &str) -> (&str, &str, &str) {
+    let is_bidi_mark = |c: char| matches!(c, '\u{200E}' | '\u{200F}' | '\u{061C}');
+    let trimmed_start = s.trim_start_matches(is_bidi_mark);
+    let prefix = &s[..s.len() - trimmed_start.len()];
+    let core = trimmed_start.trim_end_matches(is_bidi_mark);
+    let suffix = &trimmed_start[core.len()..];
+    (prefix, core, suffix)
 }
 
 /// Determines where the sign is placed relative to `unsigned_pattern`, validating that any
@@ -129,8 +148,9 @@ fn extract_sign_position(
 /// If you need an approximate, explicit plus, or negative percent, use the negative pattern.
 fn create_unsigned_pattern<'a>(
     pattern: &str,
-    localized_percent_sign: &str,
-) -> Result<VarZeroCow<'a, Pattern<SinglePlaceholder>>, DataError> {
+    bidi_prefix: &str,
+    bidi_suffix: &str,
+) -> Result<VarZeroCow<'a, Pattern<DoublePlaceholder>>, DataError> {
     // While all locales use the `%`, some include non-breaking spaces.
     // Hence using the literal `%` char here.
     let percent_sign_index = pattern.find('%').unwrap();
@@ -157,10 +177,10 @@ fn create_unsigned_pattern<'a>(
         &pattern[percent_sign_index + 1..]
     };
 
-    let percent_symbol = String::new() + percent_prefix + localized_percent_sign + percent_suffix;
+    let percent_symbol = format!("{percent_prefix}{bidi_prefix}{{1}}{bidi_suffix}{percent_suffix}");
 
     // Example: "#,##0%", "#,##0 %", "%#,##0", "% #,##0"
-    let pattern = SinglePlaceholderPattern::try_from_str(
+    let pattern = DoublePlaceholderPattern::try_from_str(
         &if percent_sign_index > first_num_index {
             "{0}".to_owned() + &percent_symbol
         } else {
@@ -190,7 +210,13 @@ fn test_basic() {
 
     // en Should resemble "#,##0%"
     let en_pattern = en.payload.get().to_owned();
-    assert_writeable_eq!(en_pattern.unsigned_pattern.interpolate(["123"]), "123%");
+    assert_eq!(en_pattern.percent_sign, "%");
+    assert_writeable_eq!(
+        en_pattern
+            .unsigned_pattern
+            .interpolate(["123", &en_pattern.percent_sign]),
+        "123%"
+    );
     assert_eq!(en_pattern.sign_position, SignPosition::BeforePattern);
 
     let tr: DataResponse<DecimalPercentV1> = provider
@@ -202,7 +228,13 @@ fn test_basic() {
 
     // tr Should resemble "%#,##0"
     let tr_pattern = tr.payload.get().to_owned();
-    assert_writeable_eq!(tr_pattern.unsigned_pattern.interpolate(["345"]), "%345");
+    assert_eq!(tr_pattern.percent_sign, "%");
+    assert_writeable_eq!(
+        tr_pattern
+            .unsigned_pattern
+            .interpolate(["345", &tr_pattern.percent_sign]),
+        "%345"
+    );
     assert_eq!(tr_pattern.sign_position, SignPosition::BeforePattern);
 
     let ar_eg: DataResponse<DecimalPercentV1> = provider
@@ -214,8 +246,11 @@ fn test_basic() {
 
     // ar_eg Should resemble "#,##0‎%‎"
     let ar_eg_pattern = ar_eg.payload.get().to_owned();
+    assert_eq!(ar_eg_pattern.percent_sign, "%");
     assert_writeable_eq!(
-        ar_eg_pattern.unsigned_pattern.interpolate(["456"]),
+        ar_eg_pattern
+            .unsigned_pattern
+            .interpolate(["456", &ar_eg_pattern.percent_sign]),
         "456\u{200e}%\u{200e}"
     );
     assert_eq!(ar_eg_pattern.sign_position, SignPosition::BeforePattern);
@@ -226,8 +261,8 @@ fn blo_test() {
     use icu::experimental::dimension::provider::percent::SignPosition;
     use writeable::assert_writeable_eq;
 
-    let blo_positive_pattern = create_unsigned_pattern("% #,#0", "%").unwrap();
-    assert_writeable_eq!(blo_positive_pattern.interpolate(["123"]), "% 123");
+    let blo_positive_pattern = create_unsigned_pattern("% #,#0", "", "").unwrap();
+    assert_writeable_eq!(blo_positive_pattern.interpolate(["123", "%"]), "% 123");
 
     assert_eq!(
         extract_sign_position("% #,#0", Some("% -#,#0")).unwrap(),

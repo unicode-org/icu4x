@@ -17,6 +17,12 @@ use super::options::{Display, PercentFormatterOptions};
 pub mod parts {
     use writeable::Part;
 
+    /// A [`Part`] used by [`FormattedPercent`](super::FormattedPercent) to mark the percent sign.
+    pub const PERCENT_SIGN: Part = Part {
+        category: "percent",
+        value: "percentSign",
+    };
+
     /// A [`Part`] used by [`FormattedPercent`](super::FormattedPercent) to mark the approximately sign.
     pub const APPROXIMATELY_SIGN: Part = Part {
         category: "percent",
@@ -33,21 +39,25 @@ pub struct FormattedPercent<'l> {
 }
 
 impl FormattedPercent<'_> {
-    fn write_signed<V: Writeable, S: Writeable, W: PartsWrite + ?Sized>(
+    fn write_signed<V: Writeable, S: Writeable, P: Writeable, W: PartsWrite + ?Sized>(
         &self,
         value: V,
         sign: S,
+        percent: P,
         sink: &mut W,
     ) -> Result<(), core::fmt::Error> {
         match self.essential.sign_position {
-            SignPosition::BeforePattern => {
-                Concat(sign, self.essential.unsigned_pattern.interpolate([value]))
-                    .write_to_parts(sink)
-            }
+            SignPosition::BeforePattern => Concat(
+                sign,
+                self.essential
+                    .unsigned_pattern
+                    .interpolate((value, percent)),
+            )
+            .write_to_parts(sink),
             SignPosition::BeforeNumber => self
                 .essential
                 .unsigned_pattern
-                .interpolate([Concat(sign, value)])
+                .interpolate((Concat(sign, value), percent))
                 .write_to_parts(sink),
         }
     }
@@ -65,6 +75,10 @@ impl Writeable for FormattedPercent<'_> {
         };
 
         let value = self.decimal_formatter.format(&abs_value);
+        let percent = WithPart {
+            part: parts::PERCENT_SIGN,
+            writeable: &*self.essential.percent_sign,
+        };
         let minus_sign = WithPart {
             part: icu_decimal::parts::MINUS_SIGN,
             writeable: &*self.essential.minus_sign,
@@ -82,20 +96,25 @@ impl Writeable for FormattedPercent<'_> {
             // In the Standard display, we take the unsigned pattern only when the value is positive.
             Display::Standard => {
                 if self.value.sign() == Sign::Negative {
-                    self.write_signed(value, minus_sign, sink)?;
+                    self.write_signed(value, minus_sign, percent, sink)?;
                 } else {
                     self.essential
                         .unsigned_pattern
-                        .interpolate([value])
+                        .interpolate((value, percent))
                         .write_to_parts(sink)?;
                 }
             }
             Display::Approximate => {
                 if self.value.sign() == Sign::Negative {
                     // The approximate sign gets pre-pended
-                    self.write_signed(value, Concat(approximately_sign, minus_sign), sink)?;
+                    self.write_signed(
+                        value,
+                        Concat(approximately_sign, minus_sign),
+                        percent,
+                        sink,
+                    )?;
                 } else {
-                    self.write_signed(value, approximately_sign, sink)?;
+                    self.write_signed(value, approximately_sign, percent, sink)?;
                 }
             }
             Display::ExplicitSign => self.write_signed(
@@ -105,6 +124,7 @@ impl Writeable for FormattedPercent<'_> {
                 } else {
                     plus_sign
                 },
+                percent,
                 sink,
             )?,
         };
