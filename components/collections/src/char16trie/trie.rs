@@ -111,8 +111,9 @@ impl<'data> Char16Trie<'data> {
     ///
     /// This API is unstable and may change in a minor release.
     #[cfg(feature = "alloc")]
+    #[cfg(feature = "unstable")]
     #[doc(hidden)]
-    pub fn iter16_unstable(&self) -> impl Iterator<Item = (alloc::vec::Vec<u16>, i32)> + '_ {
+    pub fn iter16(&self) -> impl Iterator<Item = (alloc::vec::Vec<u16>, i32)> + '_ {
         let cursor = self.cursor();
         let mut root_value = cursor.value();
         let mut stack = alloc::vec![(cursor, 0)];

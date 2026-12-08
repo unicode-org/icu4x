@@ -53,6 +53,7 @@ criterion = { workspace = true }
 serde = ["dep:serde", "zerovec/serde", "potential_utf/serde", "alloc"]
 databake = ["dep:databake", "zerovec/databake"]
 alloc = ["serde?/alloc", "zerovec/alloc"]
+unstable = []
 
 [lib]
 bench = false  # This option is required for Benchmark CI

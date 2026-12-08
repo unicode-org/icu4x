@@ -33,7 +33,7 @@ fn data(
     for &(c, value) in mappings {
         trie.set_value(c as u32, value);
     }
-    CollationData::new_unstable(
+    CollationData::new(
         SmallCodePointTrie::try_from(trie.build()).unwrap(),
         ZeroVec::alloc_from_slice(ces),
         ZeroVec::alloc_from_slice(ce32s),
@@ -192,7 +192,7 @@ fn independently_indexed_arrays_and_chained_deltas() {
         &[C],
         &delta_contexts,
     );
-    let overlay = base.try_overlay_unstable(&delta).unwrap();
+    let overlay = base.try_overlay(&delta).unwrap();
     let mut expected_contexts = base_contexts.clone();
     let prefix_index = expected_contexts.len() as u32;
     // In the independently assembled expected data, the delta CE is at index 3.
@@ -242,7 +242,7 @@ fn independently_indexed_arrays_and_chained_deltas() {
     );
 
     let next = data(&[('b', C)], &[], &[], &[]);
-    let chained = overlay.try_overlay_unstable(&next).unwrap();
+    let chained = overlay.try_overlay(&next).unwrap();
     let mut expected = expected;
     let mut trie = CodePointTrieBuilder::new(FALLBACK, FALLBACK, TrieType::Small);
     for range in expected.trie.as_untyped_ref().iter_ranges() {
@@ -281,7 +281,7 @@ fn delta_replaces_the_whole_contraction_mapping() {
         &context(C, &[(&[b'k' as u16], A)]),
     );
     assert_equivalent(
-        &base.try_overlay_unstable(&delta).unwrap(),
+        &base.try_overlay(&delta).unwrap(),
         &expected,
         &["a", "x", "xh", "xk", "xha", "xka"],
         locale!("sv"),
@@ -299,8 +299,8 @@ fn real_tailoring_layers_preserve_collation_and_typed_parts() {
             })
             .unwrap();
         let original = response.payload.get();
-        let (header, index, values) = original.trie.as_untyped_ref().as_parts_unstable();
-        let reconstructed = CollationData::new_unstable(
+        let (header, index, values) = original.trie.as_untyped_ref().as_parts();
+        let reconstructed = CollationData::new(
             SmallCodePointTrie::try_from(
                 CodePointTrie::try_new(
                     header,
@@ -316,7 +316,7 @@ fn real_tailoring_layers_preserve_collation_and_typed_parts() {
         );
         assert_eq!(&reconstructed, original);
         let materialized = reconstructed
-            .try_overlay_unstable(&data(&[], &[], &[], &[]))
+            .try_overlay(&data(&[], &[], &[], &[]))
             .unwrap();
         let inputs = [
             "",
@@ -362,7 +362,7 @@ fn real_tailoring_layers_preserve_collation_and_typed_parts() {
         base.trie = SmallCodePointTrie::try_from(base_trie.build()).unwrap();
         let mut delta = reconstructed.clone();
         delta.trie = SmallCodePointTrie::try_from(delta_trie.build()).unwrap();
-        let materialized = base.try_overlay_unstable(&delta).unwrap();
+        let materialized = base.try_overlay(&delta).unwrap();
         assert_equivalent(&materialized, &reconstructed, &inputs, locale);
     }
 }
@@ -377,6 +377,6 @@ fn rejects_invalid_array_references_and_context_cycles() {
         data(&[('a', 0xC8)], &[], &[], &[0, 0xC8]),
         data(&[('a', 0xCC)], &[], &[], &[]),
     ] {
-        assert!(empty.try_overlay_unstable(&invalid).is_err());
+        assert!(empty.try_overlay(&invalid).is_err());
     }
 }

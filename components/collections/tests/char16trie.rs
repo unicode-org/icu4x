@@ -6,6 +6,7 @@ use icu_collections::char16trie::Char16Trie;
 use zerovec::ZeroVec;
 
 #[test]
+#[cfg(feature = "unstable")]
 fn raw_iteration_preserves_surrogates_and_signed_values() {
     use icu_collections::char16trie::Char16TrieBuilder;
     let entries = [
@@ -20,11 +21,8 @@ fn raw_iteration_preserves_surrogates_and_signed_values() {
         builder.insert(key, *value);
     }
     let trie = builder.build();
-    assert_eq!(trie.iter16_unstable().collect::<Vec<_>>(), entries);
-    assert_eq!(
-        Char16TrieBuilder::new().build().iter16_unstable().next(),
-        None
-    );
+    assert_eq!(trie.iter16().collect::<Vec<_>>(), entries);
+    assert_eq!(Char16TrieBuilder::new().build().iter16().next(), None);
 }
 
 #[test]

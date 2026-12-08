@@ -294,7 +294,7 @@ impl<'data> CollationData<'data> {
     ///
     /// This API is unstable and may change in a minor release.
     #[cfg(feature = "unstable")]
-    pub fn new_unstable(
+    pub fn new(
         trie: SmallCodePointTrie<'data, u32>,
         ces: ZeroVec<'data, u64>,
         ce32s: ZeroVec<'data, u32>,

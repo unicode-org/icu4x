@@ -38,7 +38,7 @@ impl CollationData<'_> {
     /// serialized context tries; this is not a validator for untrusted data.
     ///
     /// This API is unstable and may change in a minor release.
-    pub fn try_overlay_unstable(&self, delta: &Self) -> Result<CollationData<'static>, DataError> {
+    pub fn try_overlay(&self, delta: &Self) -> Result<CollationData<'static>, DataError> {
         let mut arrays = Arrays::default();
         let mut base_import = Importer::new(self);
         let mut delta_import = Importer::new(delta);
@@ -70,7 +70,7 @@ impl CollationData<'_> {
                 }
             }
         }
-        Ok(CollationData::new_unstable(
+        Ok(CollationData::new(
             SmallCodePointTrie::try_from(trie.build())
                 .map_err(|_| DataError::custom("Built trie is not a small trie"))?,
             ZeroVec::alloc_from_slice(&arrays.ces),
@@ -176,7 +176,7 @@ impl<'a> Importer<'a> {
                     .ok_or(INVALID_OVERLAY)?;
                 let context = Char16Trie::new(data.as_zerovec());
                 let mut builder = Char16TrieBuilder::new();
-                for (key, value) in context.iter16_unstable() {
+                for (key, value) in context.iter16() {
                     let value = self.import(value as u32, out, depth + 1)?;
                     builder.insert(&key, value as i32);
                 }
@@ -208,7 +208,7 @@ mod tests {
     #[test]
     fn rejects_relocated_index_overflow() {
         let trie = CodePointTrieBuilder::new(0xC0, 0xC0, TrieType::Small).build();
-        let source = CollationData::new_unstable(
+        let source = CollationData::new(
             SmallCodePointTrie::try_from(trie).unwrap(),
             ZeroVec::alloc_from_slice(&[0x2000000005000500]),
             ZeroVec::new(),

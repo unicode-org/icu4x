@@ -415,8 +415,9 @@ impl<'trie, T: TrieValue> CodePointTrie<'trie, T> {
     ///
     /// This unstable API exposes the compact trie representation for applications
     /// that reconstruct compiled data. It may change in a minor release.
+    #[cfg(feature = "unstable")]
     #[doc(hidden)]
-    pub fn as_parts_unstable(
+    pub fn as_parts(
         &self,
     ) -> (
         CodePointTrieHeader,
