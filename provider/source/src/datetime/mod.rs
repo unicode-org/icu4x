@@ -298,24 +298,24 @@ where
 ///
 /// Returns `true` if any year field was rewritten.
 pub(crate) fn normalize_year_field(pattern: &mut reference::Pattern) -> bool {
-    use icu::datetime::provider::fields::{FieldSymbol, Year};
+    use icu::datetime::provider::fields::{Field, FieldSymbol, Year};
     use icu::datetime::provider::pattern::PatternItem;
 
-    // TODO(#5643): Once `Week::WeekOfYear` (`w`) is supported, skip normalization
-    // when the pattern contains a `w` field.
-    let mut items = core::mem::take(pattern).into_items();
-    let mut rewritten = false;
-    for item in &mut items {
-        if let PatternItem::Field(field) = item
-            && field.symbol == FieldSymbol::Year(Year::WeekOf)
-        {
-            field.symbol = FieldSymbol::Year(Year::Calendar);
-            rewritten = true;
-        }
-    }
-    *pattern = items.into();
-
-    rewritten
+    // TODO(#5643): Once `Week::WeekOfYear` (`w`) is supported, check whether the pattern
+    // contains a `w` field and normalize in the other direction (`Year::Calendar` `y` ->
+    // `Year::WeekOf` `Y`) when present, keeping `Y` -> `y` when absent.
+    pattern.maybe_replace(|item| match item {
+        PatternItem::Field(
+            field @ Field {
+                symbol: FieldSymbol::Year(Year::WeekOf),
+                ..
+            },
+        ) => Some(PatternItem::Field(Field {
+            symbol: FieldSymbol::Year(Year::Calendar),
+            ..*field
+        })),
+        _ => None,
+    })
 }
 
 /// Transposes a length-major structure of pattern trios into a variant-major builder structure,

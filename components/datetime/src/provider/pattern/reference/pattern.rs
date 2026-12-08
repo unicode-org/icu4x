@@ -29,15 +29,39 @@ impl Pattern {
     ///
     /// The [`Pattern`] can be restored via `From<Vec<PatternItem>>`.
     ///
-    /// This is the recommended way to modify a [`Pattern`] (e.g., via
+    /// For in-place 1-to-1 item replacement, prefer `Pattern::maybe_replace` (available
+    /// with the `datagen` feature). For modifications that add or remove items, moving
+    /// the inner `Vec` out and back (e.g., via
     /// `let mut items = core::mem::take(pattern).into_items();` followed by
-    /// `*pattern = items.into();` when updating through `&mut Pattern`).
-    /// Moving the inner `Vec` out and back avoids heap reallocation (since
-    /// [`Pattern::default()`] holds an empty `Vec`), while reconstructing via
-    /// `From<Vec<PatternItem>>` ensures derived metadata such as
-    /// [`TimeGranularity`] stays consistent with any mutated items.
+    /// `*pattern = items.into();` when updating through `&mut Pattern`) avoids heap
+    /// reallocation (since [`Pattern::default()`] holds an empty `Vec`) while ensuring
+    /// derived metadata such as [`TimeGranularity`] stays consistent.
     pub fn into_items(self) -> Vec<PatternItem> {
         self.items
+    }
+
+    /// Calls `f` on each item in this [`Pattern`]. Whenever `f` returns `Some(new_item)`
+    /// with `new_item != item`, replaces the item in place and recomputes [`TimeGranularity`].
+    ///
+    /// Returns `true` if any item was replaced.
+    #[cfg(feature = "datagen")]
+    pub fn maybe_replace(
+        &mut self,
+        mut f: impl FnMut(&PatternItem) -> Option<PatternItem>,
+    ) -> bool {
+        let mut modified = false;
+        for item in &mut self.items {
+            if let Some(new_item) = f(item)
+                && new_item != *item
+            {
+                *item = new_item;
+                modified = true;
+            }
+        }
+        if modified {
+            self.time_granularity = TimeGranularity::from_iter_items(self.items.iter().copied());
+        }
+        modified
     }
 
     #[cfg(feature = "datagen")]
@@ -59,12 +83,7 @@ impl Pattern {
 impl From<Vec<PatternItem>> for Pattern {
     fn from(items: Vec<PatternItem>) -> Self {
         Self {
-            time_granularity: items
-                .iter()
-                .copied()
-                .map(Into::into)
-                .max()
-                .unwrap_or_default(),
+            time_granularity: TimeGranularity::from_iter_items(items.iter().copied()),
             items,
         }
     }
@@ -84,5 +103,53 @@ impl FromStr for Pattern {
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         Parser::new(s).parse().map(Self::from)
+    }
+}
+
+#[cfg(all(test, feature = "datagen"))]
+mod tests {
+    use super::*;
+    use crate::provider::fields::{Field, FieldSymbol, Hour, Year};
+
+    #[test]
+    fn test_maybe_replace() {
+        // Replaces all matching items and returns true
+        let mut pat: Pattern = "Y – Y".parse().unwrap();
+        assert!(pat.maybe_replace(|item| match item {
+            PatternItem::Field(
+                field @ Field {
+                    symbol: FieldSymbol::Year(Year::WeekOf),
+                    ..
+                },
+            ) => Some(PatternItem::Field(Field {
+                symbol: FieldSymbol::Year(Year::Calendar),
+                ..*field
+            })),
+            _ => None,
+        }));
+        assert_eq!(pat.to_runtime_pattern().to_string(), "y – y");
+        assert_eq!(pat.time_granularity, TimeGranularity::None);
+
+        // No-op when callback returns None or an identical item: returns false
+        assert!(!pat.maybe_replace(|_| None));
+        assert!(!pat.maybe_replace(|item| Some(*item)));
+
+        // Recomputes time_granularity when time fields change
+        let mut time_pat: Pattern = "h – h".parse().unwrap();
+        assert_eq!(time_pat.time_granularity, TimeGranularity::Hours);
+        assert!(time_pat.maybe_replace(|item| match item {
+            PatternItem::Field(
+                field @ Field {
+                    symbol: FieldSymbol::Hour(Hour::H12),
+                    ..
+                },
+            ) => Some(PatternItem::Field(Field {
+                symbol: FieldSymbol::Hour(Hour::H23),
+                ..*field
+            })),
+            _ => None,
+        }));
+        assert_eq!(time_pat.to_runtime_pattern().to_string(), "H – H");
+        assert_eq!(time_pat.time_granularity, TimeGranularity::None);
     }
 }
