@@ -8,7 +8,7 @@
 # (see tools/make/codegen/src/units.rs).
 #
 # simple_units:
-#   Map from simple unit name (sorted alphabetically) to its permanent numeric ID (u16).
+#   Map from simple unit name (sorted alphabetically) to its numeric ID (u16).
 #
 # Category fields:
 #   name: The name of the category in CLDR.
@@ -25,6 +25,8 @@
 #
 # The categories are sorted by name, and so are the units of a category.
 
+# TODO(#8863): These IDs are not final. They will be updated regularly until
+# the first stable release of the units.
 simple_units:
   day: 30
   gram: 59
