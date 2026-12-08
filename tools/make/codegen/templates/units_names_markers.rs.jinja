@@ -29,7 +29,7 @@ define_units_data_markers!(
     // {{ category.type_name() }}
     {%- for tier in tiers %}
     {{ category.marker(tier) }},
-    "Display names for {{ category.words() }} units {{ tier.units }}. Access requires specifying width and unit in DataMarkerAttributes (e.g., short-meter).";
+    "Display names for {{ category.words() }} units {{ tier.description }}. Access requires specifying width and unit in DataMarkerAttributes (e.g., short-meter).";
     {%- endfor %}
     {%- endfor %}
 );

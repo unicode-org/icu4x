@@ -94,21 +94,21 @@ impl Base {
 struct Tier {
     name: &'static str,
     /// Which units the tier has, for the docs of its markers.
-    units: &'static str,
+    description: &'static str,
 }
 
 const TIERS: &[Tier] = &[
     Tier {
         name: "Tiny",
-        units: "defined by locale-specific preferences",
+        description: "defined by locale-specific preferences",
     },
     Tier {
         name: "Light",
-        units: "covering units from other locales\\' preferences",
+        description: "covering units from other locales\\' preferences",
     },
     Tier {
         name: "Heavy",
-        units: "not specified by any locale\\'s preferences",
+        description: "not specified by any locale\\'s preferences",
     },
 ];
 
