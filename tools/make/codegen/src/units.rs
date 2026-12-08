@@ -2,10 +2,10 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-//! Generates the code of the unit categories and `UnitId` constants from the units tracker.
+//! Generates the code of the unit categories from the units tracker.
 
 use askama::Template;
-use heck::{ToShoutySnakeCase, ToSnakeCase, ToUpperCamelCase};
+use heck::{ToSnakeCase, ToUpperCamelCase};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -24,12 +24,6 @@ struct Tracker {
     /// Simple unit name to numeric `u16` ID.
     simple_units: BTreeMap<String, u16>,
     categories: Vec<Category>,
-}
-
-struct SimpleUnit<'a> {
-    name: &'a str,
-    const_name: String,
-    id: u16,
 }
 
 #[derive(Deserialize)]
@@ -58,6 +52,9 @@ struct Unit {
 struct SingleUnit {
     /// The simple unit name (must exist in `simple_units`).
     unit: String,
+    /// The ID of the simple unit, from `simple_units`.
+    #[serde(skip)]
+    unit_id: u16,
     /// The exponent of the single unit.
     #[serde(default = "default_power")]
     power: i8,
@@ -136,6 +133,17 @@ impl Tracker {
             }
         }
     }
+
+    /// Gives every single unit the ID of its simple unit.
+    fn resolve_unit_ids(&mut self) {
+        for category in &mut self.categories {
+            for unit in &mut category.units {
+                for su in &mut unit.single_units {
+                    su.unit_id = self.simple_units[&su.unit];
+                }
+            }
+        }
+    }
 }
 
 fn check_sorted<'a>(names: impl Iterator<Item = &'a String>, list: &str) {
@@ -182,20 +190,6 @@ impl Unit {
     }
 }
 
-impl SingleUnit {
-    /// The `UnitId` constant name for this simple unit, such as `METER`.
-    fn unit_id_const(&self) -> String {
-        self.unit.to_shouty_snake_case()
-    }
-}
-
-/// The `UnitId` constants for every simple unit in the tracker.
-#[derive(Template)]
-#[template(path = "units_ids.rs.jinja", escape = "none")]
-struct UnitIdsTemplate<'a> {
-    simple_units: &'a [SimpleUnit<'a>],
-}
-
 /// The index of the category modules.
 #[derive(Template)]
 #[template(path = "units_categories.rs.jinja", escape = "none")]
@@ -237,29 +231,14 @@ fn write(path: &Path, template: impl Template) {
 }
 
 pub fn main() {
-    let tracker: Tracker =
+    let mut tracker: Tracker =
         toml::from_str(TRACKER).unwrap_or_else(|e| panic!("{TRACKER_PATH}: {e}"));
     tracker.validate();
-    let simple_units: Vec<SimpleUnit<'_>> = tracker
-        .simple_units
-        .iter()
-        .map(|(name, &id)| SimpleUnit {
-            name: name.as_str(),
-            const_name: name.to_shouty_snake_case(),
-            id,
-        })
-        .collect();
+    tracker.resolve_unit_ids();
     let categories = tracker.categories.as_slice();
     let tiers = TIERS;
 
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
-
-    write(
-        &root.join("components/experimental/src/measure/provider/unit_ids.rs"),
-        UnitIdsTemplate {
-            simple_units: &simple_units,
-        },
-    );
 
     // The directory starts empty, so that a category that left the tracker leaves no file behind.
     let categories_dir = root.join("components/experimental/src/measure/category/generated");

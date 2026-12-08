@@ -40,7 +40,7 @@ impl Length {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: UnitId::METER,
+                    unit_id: UnitId::from_u16(85), // meter
                 }),
                 constant_denominator: 0,
             },

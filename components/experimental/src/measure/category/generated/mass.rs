@@ -40,7 +40,7 @@ impl Mass {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: UnitId::GRAM,
+                    unit_id: UnitId::from_u16(59), // gram
                 }),
                 constant_denominator: 0,
             },
@@ -59,7 +59,7 @@ impl Mass {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: UnitId::KILOGRAM,
+                    unit_id: UnitId::from_u16(75), // kilogram
                 }),
                 constant_denominator: 0,
             },

@@ -40,7 +40,7 @@ impl Duration {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: UnitId::DAY,
+                    unit_id: UnitId::from_u16(30), // day
                 }),
                 constant_denominator: 0,
             },
@@ -59,7 +59,7 @@ impl Duration {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: UnitId::HOUR,
+                    unit_id: UnitId::from_u16(65), // hour
                 }),
                 constant_denominator: 0,
             },
@@ -78,7 +78,7 @@ impl Duration {
                         power: -6,
                         base: Base::Decimal,
                     },
-                    unit_id: UnitId::SECOND,
+                    unit_id: UnitId::from_u16(127), // second
                 }),
                 constant_denominator: 0,
             },
@@ -97,7 +97,7 @@ impl Duration {
                         power: -3,
                         base: Base::Decimal,
                     },
-                    unit_id: UnitId::SECOND,
+                    unit_id: UnitId::from_u16(127), // second
                 }),
                 constant_denominator: 0,
             },
@@ -116,7 +116,7 @@ impl Duration {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: UnitId::MINUTE,
+                    unit_id: UnitId::from_u16(88), // minute
                 }),
                 constant_denominator: 0,
             },
@@ -135,7 +135,7 @@ impl Duration {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: UnitId::MONTH,
+                    unit_id: UnitId::from_u16(90), // month
                 }),
                 constant_denominator: 0,
             },
@@ -154,7 +154,7 @@ impl Duration {
                         power: -9,
                         base: Base::Decimal,
                     },
-                    unit_id: UnitId::SECOND,
+                    unit_id: UnitId::from_u16(127), // second
                 }),
                 constant_denominator: 0,
             },
@@ -173,7 +173,7 @@ impl Duration {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: UnitId::SECOND,
+                    unit_id: UnitId::from_u16(127), // second
                 }),
                 constant_denominator: 0,
             },
@@ -192,7 +192,7 @@ impl Duration {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: UnitId::WEEK,
+                    unit_id: UnitId::from_u16(150), // week
                 }),
                 constant_denominator: 0,
             },
@@ -211,7 +211,7 @@ impl Duration {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: UnitId::YEAR,
+                    unit_id: UnitId::from_u16(153), // year
                 }),
                 constant_denominator: 0,
             },

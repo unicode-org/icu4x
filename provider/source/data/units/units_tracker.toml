@@ -4,12 +4,11 @@
 
 # The tracker of the unit categories and of the pre-built units of each category.
 #
-# `cargo make codegen` generates the code of the categories and `UnitId` constants
-# from this file (see tools/make/codegen/src/units.rs).
+# `cargo make codegen` generates the code of the categories from this file
+# (see tools/make/codegen/src/units.rs).
 #
 # [simple_units]
 #   Map from simple unit name (sorted alphabetically) to its numeric ID (u16).
-#   Generates `UnitId::<NAME>` constants.
 #
 # [[categories]]
 #   name: The name of the category in CLDR.

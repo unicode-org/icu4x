@@ -40,7 +40,7 @@ impl Volume {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: UnitId::METER,
+                    unit_id: UnitId::from_u16(85), // meter
                 }),
                 constant_denominator: 0,
             },
@@ -59,7 +59,7 @@ impl Volume {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: UnitId::LITER,
+                    unit_id: UnitId::from_u16(82), // liter
                 }),
                 constant_denominator: 0,
             },

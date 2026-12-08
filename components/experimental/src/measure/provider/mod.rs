@@ -12,11 +12,6 @@
 pub mod si_prefix;
 pub mod single_unit;
 
-// Unit ID constants are generated from the units tracker,
-// `provider/source/data/units/units_tracker.toml`.
-#[rustfmt::skip]
-mod unit_ids;
-
 icu_provider::data_marker!(
     // UnitsIdV1
     UnitsIdV1,

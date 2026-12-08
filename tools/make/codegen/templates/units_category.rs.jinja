@@ -50,7 +50,7 @@ impl {{ category.type_name() }} {
                         power: {{ su.si_prefix.power }},
                         base: Base::{{ su.si_prefix.base.rust_variant() }},
                     },
-                    unit_id: UnitId::{{ su.unit_id_const() }},
+                    unit_id: UnitId::from_u16({{ su.unit_id }}), // {{ su.unit }}
                 }),
                 {%- else if unit.single_units.len() == 2 %}
                 single_units: SingleUnitVec::Two([
@@ -61,7 +61,7 @@ impl {{ category.type_name() }} {
                             power: {{ su.si_prefix.power }},
                             base: Base::{{ su.si_prefix.base.rust_variant() }},
                         },
-                        unit_id: UnitId::{{ su.unit_id_const() }},
+                        unit_id: UnitId::from_u16({{ su.unit_id }}), // {{ su.unit }}
                     },
                     {%- endfor %}
                 ]),
@@ -74,7 +74,7 @@ impl {{ category.type_name() }} {
                             power: {{ su.si_prefix.power }},
                             base: Base::{{ su.si_prefix.base.rust_variant() }},
                         },
-                        unit_id: UnitId::{{ su.unit_id_const() }},
+                        unit_id: UnitId::from_u16({{ su.unit_id }}), // {{ su.unit }}
                     },
                     {%- endfor %}
                 ]),
