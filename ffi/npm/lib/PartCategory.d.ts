@@ -22,6 +22,11 @@ export class PartCategory {
     /** @internal */
     get ffiValue(): number;
 
+    /**
+     * An unknown part category.
+     *
+     * @experimental
+     */
     static Unknown : PartCategory;
     /**
      * The `"writeable"` category (used for {@link PartKind::WriteableError}).
@@ -88,6 +93,19 @@ export class PartCategory {
      */
     static Duration : PartCategory;
 
+
+    /**
+     * Returns the string name of this {@link PartCategory}, corresponding to
+     * {@link writeable::Part::category} (for example `"list"`, `"decimalDigits"`, `"datetime"`).
+     *
+     * Returns `None` for {@link PartCategory::Unknown} or if the corresponding component feature
+     * is not enabled in this build.
+     *
+     * See the [Rust documentation for `category`](https://docs.rs/writeable/0.6.4/writeable/struct.Part.html#structfield.category) for more information.
+     *
+     * @experimental
+     */
+    asStr(): string | null;
 
     constructor(value: PartCategory | string );
 }

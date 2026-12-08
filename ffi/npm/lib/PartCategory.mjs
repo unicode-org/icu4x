@@ -82,6 +82,11 @@ export class PartCategory {
         new PartCategory(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 8),
     ];
 
+    /**
+     * An unknown part category.
+     *
+     * @experimental
+     */
     static Unknown = PartCategory.#objectValues[0];
     /**
      * The `"writeable"` category (used for {@link PartKind::WriteableError}).
@@ -148,6 +153,36 @@ export class PartCategory {
      */
     static Duration = PartCategory.#objectValues[8];
 
+
+    /**
+     * Returns the string name of this {@link PartCategory}, corresponding to
+     * {@link writeable::Part::category} (for example `"list"`, `"decimalDigits"`, `"datetime"`).
+     *
+     * Returns `None` for {@link PartCategory::Unknown} or if the corresponding component feature
+     * is not enabled in this build.
+     *
+     * See the [Rust documentation for `category`](https://docs.rs/writeable/0.6.4/writeable/struct.Part.html#structfield.category) for more information.
+     *
+     * @experimental
+     */
+    asStr() {
+        const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 9, 4, true);
+
+
+        const result = wasm.icu4x_PartCategory_as_str_mv1(diplomatReceive.buffer, this.ffiValue);
+
+        try {
+            if (!diplomatReceive.resultFlag) {
+                return null;
+            }
+            return new diplomatRuntime.DiplomatSliceStr(wasm, diplomatReceive.buffer,  "string8", []).getValue();
+        }
+
+        finally {
+            diplomatRuntime.FUNCTION_PARAM_ALLOC.clean();
+            diplomatReceive.free();
+        }
+    }
 
     constructor(value) {
         return this.#internalConstructor(...arguments)

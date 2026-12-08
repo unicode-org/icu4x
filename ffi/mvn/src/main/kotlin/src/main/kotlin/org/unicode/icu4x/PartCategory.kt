@@ -7,6 +7,7 @@ import com.sun.jna.Pointer
 import com.sun.jna.Structure
 
 internal interface PartCategoryLib: Library {
+    fun icu4x_PartCategory_as_str_mv1(inner: Int): OptionSlice
 }
 /**
  * The category of a [PartKind], corresponding to [writeable::Part::category].
@@ -43,5 +44,25 @@ enum class PartCategory {
         fun default(): PartCategory {
             return Unknown
         }
+    }
+    
+    /**
+     * Returns the string name of this [PartCategory], corresponding to
+     * [writeable::Part::category] (for example `"list"`, `"decimalDigits"`, `"datetime"`).
+     *
+     * Returns `None` for [PartCategory::Unknown] or if the corresponding component feature
+     * is not enabled in this build.
+     *
+     * See the [Rust documentation for `category`](https://docs.rs/writeable/0.6.4/writeable/struct.Part.html#structfield.category) for more information.
+     *
+     * 🚧 This API is unstable and may experience breaking changes outside major releases.
+     */
+    fun asStr(): String? {
+        
+        val returnVal = lib.icu4x_PartCategory_as_str_mv1(this.toNative());
+        
+        val intermediateOption = returnVal.option() ?: return null
+            return PrimitiveArrayTools.getUtf8(intermediateOption)
+                                
     }
 }

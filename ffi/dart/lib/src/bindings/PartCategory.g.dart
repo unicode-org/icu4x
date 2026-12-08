@@ -10,7 +10,7 @@ part of 'lib.g.dart';
 /// See the [Rust documentation for `category`](https://docs.rs/writeable/0.6.4/writeable/struct.Part.html#structfield.category) for more information.
 @meta.experimental
 enum PartCategory {
-  // ignore: public_member_api_docs
+  /// An unknown part category.
   unknown,
   /// The `"writeable"` category (used for [PartKind::WriteableError]).
   ///
@@ -45,6 +45,28 @@ enum PartCategory {
   /// See the [Rust documentation for `parts`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/index.html) for more information.
   duration;
 
+  /// Returns the string name of this [PartCategory], corresponding to
+  /// [writeable::Part::category] (for example `"list"`, `"decimalDigits"`, `"datetime"`).
+  ///
+  /// Returns `None` for [PartCategory::Unknown] or if the corresponding component feature
+  /// is not enabled in this build.
+  ///
+  /// See the [Rust documentation for `category`](https://docs.rs/writeable/0.6.4/writeable/struct.Part.html#structfield.category) for more information.
+  @meta.experimental
+  String? asStr() {
+    final result = _icu4x_PartCategory_as_str_mv1(index);
+    if (!result.isOk) {
+      return null;
+    }
+    return result.union.ok._toDart([], isStatic: true);
+  }
+
 }
+
+// ignore: experimental_member_use
+@meta.RecordUse()
+@ffi.Native<_ResultSliceUtf8Void Function(ffi.Int32)>(isLeaf: true, symbol: 'icu4x_PartCategory_as_str_mv1')
+// ignore: non_constant_identifier_names
+external _ResultSliceUtf8Void _icu4x_PartCategory_as_str_mv1(int self);
 
 // dart format on

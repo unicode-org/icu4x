@@ -11,80 +11,154 @@ part of 'lib.g.dart';
 /// See the [Rust documentation for `Part`](https://docs.rs/writeable/0.6.4/writeable/struct.Part.html) for more information.
 @meta.experimental
 enum PartKind {
-  // ignore: public_member_api_docs
+  /// An unknown part.
   unknown,
+  /// The `"error"` part in category `"writeable"`.
+  ///
   /// See the [Rust documentation for `ERROR`](https://docs.rs/writeable/0.6.4/writeable/struct.Part.html#associatedconstant.ERROR) for more information.
   writeableError,
+  /// The `"element"` part in category `"list"`.
+  ///
   /// See the [Rust documentation for `ELEMENT`](https://docs.rs/icu/2.4.0/icu/list/parts/constant.ELEMENT.html) for more information.
   listElement,
+  /// The `"literal"` part in category `"list"`.
+  ///
   /// See the [Rust documentation for `LITERAL`](https://docs.rs/icu/2.4.0/icu/list/parts/constant.LITERAL.html) for more information.
   listLiteral,
+  /// The `"integer"` part in category `"decimalDigits"` (category `"decimal"` in Rust 2.x).
+  ///
   /// See the [Rust documentation for `INTEGER`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.INTEGER.html) for more information.
   decimalDigitsInteger,
+  /// The `"fraction"` part in category `"decimalDigits"` (category `"decimal"` in Rust 2.x).
+  ///
   /// See the [Rust documentation for `FRACTION`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.FRACTION.html) for more information.
   decimalDigitsFraction,
+  /// The `"plusSign"` part in category `"decimalSymbols"` (category `"decimal"` in Rust 2.x).
+  ///
   /// See the [Rust documentation for `PLUS_SIGN`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.PLUS_SIGN.html) for more information.
   decimalSymbolsPlusSign,
+  /// The `"minusSign"` part in category `"decimalSymbols"` (category `"decimal"` in Rust 2.x).
+  ///
   /// See the [Rust documentation for `MINUS_SIGN`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.MINUS_SIGN.html) for more information.
   decimalSymbolsMinusSign,
+  /// The `"group"` part in category `"decimalSymbols"` (category `"decimal"` in Rust 2.x).
+  ///
   /// See the [Rust documentation for `GROUP`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.GROUP.html) for more information.
   decimalSymbolsGroup,
+  /// The `"decimal"` part in category `"decimalSymbols"` (category `"decimal"` in Rust 2.x).
+  ///
   /// See the [Rust documentation for `DECIMAL`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.DECIMAL.html) for more information.
   decimalSymbolsDecimal,
+  /// The `"era"` part in category `"datetime"`.
+  ///
   /// See the [Rust documentation for `ERA`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.ERA.html) for more information.
   datetimeEra,
+  /// The `"year"` part in category `"datetime"`.
+  ///
   /// See the [Rust documentation for `YEAR`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.YEAR.html) for more information.
   datetimeYear,
+  /// The `"relatedYear"` part in category `"datetime"`.
+  ///
   /// See the [Rust documentation for `RELATED_YEAR`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.RELATED_YEAR.html) for more information.
   datetimeRelatedYear,
+  /// The `"yearName"` part in category `"datetime"`.
+  ///
   /// See the [Rust documentation for `YEAR_NAME`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.YEAR_NAME.html) for more information.
   datetimeYearName,
+  /// The `"month"` part in category `"datetime"`.
+  ///
   /// See the [Rust documentation for `MONTH`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.MONTH.html) for more information.
   datetimeMonth,
+  /// The `"day"` part in category `"datetime"`.
+  ///
   /// See the [Rust documentation for `DAY`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.DAY.html) for more information.
   datetimeDay,
+  /// The `"extendedYear"` part in category `"datetime"`.
+  ///
   /// See the [Rust documentation for `EXTENDED_YEAR`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.EXTENDED_YEAR.html) for more information.
   datetimeExtendedYear,
+  /// The `"julianDay"` part in category `"datetime"`.
+  ///
   /// See the [Rust documentation for `JULIAN_DAY`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.JULIAN_DAY.html) for more information.
   datetimeJulianDay,
+  /// The `"weekday"` part in category `"datetime"`.
+  ///
   /// See the [Rust documentation for `WEEKDAY`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.WEEKDAY.html) for more information.
   datetimeWeekday,
+  /// The `"dayPeriod"` part in category `"datetime"`.
+  ///
   /// See the [Rust documentation for `DAY_PERIOD`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.DAY_PERIOD.html) for more information.
   datetimeDayPeriod,
+  /// The `"hour"` part in category `"datetime"`.
+  ///
   /// See the [Rust documentation for `HOUR`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.HOUR.html) for more information.
   datetimeHour,
+  /// The `"minute"` part in category `"datetime"`.
+  ///
   /// See the [Rust documentation for `MINUTE`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.MINUTE.html) for more information.
   datetimeMinute,
+  /// The `"second"` part in category `"datetime"`.
+  ///
   /// See the [Rust documentation for `SECOND`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.SECOND.html) for more information.
   datetimeSecond,
+  /// The `"timeZoneName"` part in category `"datetime"`.
+  ///
   /// See the [Rust documentation for `TIME_ZONE_NAME`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.TIME_ZONE_NAME.html) for more information.
   datetimeTimeZoneName,
+  /// The `"start"` part in category `"datetimeRange"`.
+  ///
   /// See the [Rust documentation for `RANGE_START`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.RANGE_START.html) for more information.
   datetimeRangeStart,
+  /// The `"end"` part in category `"datetimeRange"`.
+  ///
   /// See the [Rust documentation for `RANGE_END`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.RANGE_END.html) for more information.
   datetimeRangeEnd,
+  /// The `"literal"` part in category `"datetimeRelative"`.
+  ///
   /// See the [Rust documentation for `LITERAL`](https://docs.rs/icu/2.4.0/icu/experimental/relativetime/parts/constant.LITERAL.html) for more information.
   datetimeRelativeLiteral,
+  /// The `"literal"` part in category `"duration"`.
+  ///
   /// See the [Rust documentation for `LITERAL`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.LITERAL.html) for more information.
   durationLiteral,
+  /// The `"year"` part in category `"duration"`.
+  ///
   /// See the [Rust documentation for `YEAR`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.YEAR.html) for more information.
   durationYear,
+  /// The `"month"` part in category `"duration"`.
+  ///
   /// See the [Rust documentation for `MONTH`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.MONTH.html) for more information.
   durationMonth,
+  /// The `"week"` part in category `"duration"`.
+  ///
   /// See the [Rust documentation for `WEEK`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.WEEK.html) for more information.
   durationWeek,
+  /// The `"day"` part in category `"duration"`.
+  ///
   /// See the [Rust documentation for `DAY`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.DAY.html) for more information.
   durationDay,
+  /// The `"hour"` part in category `"duration"`.
+  ///
   /// See the [Rust documentation for `HOUR`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.HOUR.html) for more information.
   durationHour,
+  /// The `"minute"` part in category `"duration"`.
+  ///
   /// See the [Rust documentation for `MINUTE`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.MINUTE.html) for more information.
   durationMinute,
+  /// The `"second"` part in category `"duration"`.
+  ///
   /// See the [Rust documentation for `SECOND`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.SECOND.html) for more information.
   durationSecond,
+  /// The `"millisecond"` part in category `"duration"`.
+  ///
   /// See the [Rust documentation for `MILLISECOND`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.MILLISECOND.html) for more information.
   durationMillisecond,
+  /// The `"microsecond"` part in category `"duration"`.
+  ///
   /// See the [Rust documentation for `MICROSECOND`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.MICROSECOND.html) for more information.
   durationMicrosecond,
+  /// The `"nanosecond"` part in category `"duration"`.
+  ///
   /// See the [Rust documentation for `NANOSECOND`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.NANOSECOND.html) for more information.
   durationNanosecond;
 
@@ -178,6 +252,22 @@ enum PartKind {
     return PartCategory.values[result];
   }
 
+  /// Returns the string value of this [PartKind], corresponding to
+  /// [writeable::Part::value] (for example `"element"`, `"literal"`, `"integer"`).
+  ///
+  /// Returns `None` for [PartKind::Unknown] or if the corresponding component feature
+  /// is not enabled in this build.
+  ///
+  /// See the [Rust documentation for `value`](https://docs.rs/writeable/0.6.4/writeable/struct.Part.html#structfield.value) for more information.
+  @meta.experimental
+  String? asStr() {
+    final result = _icu4x_PartKind_as_str_mv1(_ffi);
+    if (!result.isOk) {
+      return null;
+    }
+    return result.union.ok._toDart([], isStatic: true);
+  }
+
 }
 
 // ignore: experimental_member_use
@@ -185,5 +275,11 @@ enum PartKind {
 @ffi.Native<ffi.Int32 Function(ffi.Int32)>(isLeaf: true, symbol: 'icu4x_PartKind_category_mv1')
 // ignore: non_constant_identifier_names
 external int _icu4x_PartKind_category_mv1(int self);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
+@ffi.Native<_ResultSliceUtf8Void Function(ffi.Int32)>(isLeaf: true, symbol: 'icu4x_PartKind_as_str_mv1')
+// ignore: non_constant_identifier_names
+external _ResultSliceUtf8Void _icu4x_PartKind_as_str_mv1(int self);
 
 // dart format on

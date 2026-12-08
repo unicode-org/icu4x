@@ -13,7 +13,10 @@
 
 
 
-// No Content
+
+
+typedef struct icu4x_PartCategory_as_str_mv1_result {union {DiplomatStringView ok; }; bool is_ok;} icu4x_PartCategory_as_str_mv1_result;
+icu4x_PartCategory_as_str_mv1_result icu4x_PartCategory_as_str_mv1(PartCategory self);
 
 
 

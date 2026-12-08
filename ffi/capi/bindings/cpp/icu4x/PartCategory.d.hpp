@@ -43,6 +43,11 @@ namespace icu4x {
 class PartCategory {
 public:
     enum Value {
+        /**
+         * An unknown part category.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
         Unknown = 0,
         /**
          * The `"writeable"` category (used for {@link PartKind::WriteableError}).
@@ -117,6 +122,19 @@ public:
     constexpr operator Value() const { return value; }
     // Prevent usage as boolean value
     explicit operator bool() const = delete;
+
+  /**
+   * Returns the string name of this {@link PartCategory}, corresponding to
+   * {@link writeable::Part::category} (for example `"list"`, `"decimalDigits"`, `"datetime"`).
+   *
+   * Returns `None` for {@link PartCategory::Unknown} or if the corresponding component feature
+   * is not enabled in this build.
+   *
+   * See the [Rust documentation for `category`](https://docs.rs/writeable/0.6.4/writeable/struct.Part.html#structfield.category) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline std::optional<std::string_view> as_str() const;
 
     inline icu4x::capi::PartCategory AsFFI() const;
     inline static icu4x::PartCategory FromFFI(icu4x::capi::PartCategory c_enum);

@@ -21,6 +21,9 @@ namespace capi {
 
     icu4x::capi::PartCategory icu4x_PartKind_category_mv1(icu4x::capi::PartKind self);
 
+    typedef struct icu4x_PartKind_as_str_mv1_result {union {icu4x::diplomat::capi::DiplomatStringView ok; }; bool is_ok;} icu4x_PartKind_as_str_mv1_result;
+    icu4x_PartKind_as_str_mv1_result icu4x_PartKind_as_str_mv1(icu4x::capi::PartKind self);
+
     } // extern "C"
 } // namespace capi
 } // namespace
@@ -78,5 +81,10 @@ inline icu4x::PartKind icu4x::PartKind::FromFFI(icu4x::capi::PartKind c_enum) {
 inline icu4x::PartCategory icu4x::PartKind::category() const {
     auto result = icu4x::capi::icu4x_PartKind_category_mv1(this->AsFFI());
     return icu4x::PartCategory::FromFFI(result);
+}
+
+inline std::optional<std::string_view> icu4x::PartKind::as_str() const {
+    auto result = icu4x::capi::icu4x_PartKind_as_str_mv1(this->AsFFI());
+    return result.is_ok ? std::optional<std::string_view>(std::string_view(result.ok.data, result.ok.len)) : std::nullopt;
 }
 #endif // ICU4X_PartKind_HPP

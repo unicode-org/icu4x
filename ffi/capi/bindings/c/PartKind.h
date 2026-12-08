@@ -18,6 +18,9 @@
 
 PartCategory icu4x_PartKind_category_mv1(PartKind self);
 
+typedef struct icu4x_PartKind_as_str_mv1_result {union {DiplomatStringView ok; }; bool is_ok;} icu4x_PartKind_as_str_mv1_result;
+icu4x_PartKind_as_str_mv1_result icu4x_PartKind_as_str_mv1(PartKind self);
+
 
 
 

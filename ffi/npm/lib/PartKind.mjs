@@ -146,224 +146,303 @@ export class PartKind {
         [2058]: new PartKind(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 2058),
     };
 
+    /**
+     * An unknown part.
+     *
+     * @experimental
+     */
     static Unknown = PartKind.#objectValues[0];
     /**
+     * The `"error"` part in category `"writeable"`.
+     *
      * See the [Rust documentation for `ERROR`](https://docs.rs/writeable/0.6.4/writeable/struct.Part.html#associatedconstant.ERROR) for more information.
      *
      * @experimental
      */
     static WriteableError = PartKind.#objectValues[256];
     /**
+     * The `"element"` part in category `"list"`.
+     *
      * See the [Rust documentation for `ELEMENT`](https://docs.rs/icu/2.4.0/icu/list/parts/constant.ELEMENT.html) for more information.
      *
      * @experimental
      */
     static ListElement = PartKind.#objectValues[512];
     /**
+     * The `"literal"` part in category `"list"`.
+     *
      * See the [Rust documentation for `LITERAL`](https://docs.rs/icu/2.4.0/icu/list/parts/constant.LITERAL.html) for more information.
      *
      * @experimental
      */
     static ListLiteral = PartKind.#objectValues[513];
     /**
+     * The `"integer"` part in category `"decimalDigits"` (category `"decimal"` in Rust 2.x).
+     *
      * See the [Rust documentation for `INTEGER`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.INTEGER.html) for more information.
      *
      * @experimental
      */
     static DecimalDigitsInteger = PartKind.#objectValues[768];
     /**
+     * The `"fraction"` part in category `"decimalDigits"` (category `"decimal"` in Rust 2.x).
+     *
      * See the [Rust documentation for `FRACTION`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.FRACTION.html) for more information.
      *
      * @experimental
      */
     static DecimalDigitsFraction = PartKind.#objectValues[769];
     /**
+     * The `"plusSign"` part in category `"decimalSymbols"` (category `"decimal"` in Rust 2.x).
+     *
      * See the [Rust documentation for `PLUS_SIGN`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.PLUS_SIGN.html) for more information.
      *
      * @experimental
      */
     static DecimalSymbolsPlusSign = PartKind.#objectValues[1024];
     /**
+     * The `"minusSign"` part in category `"decimalSymbols"` (category `"decimal"` in Rust 2.x).
+     *
      * See the [Rust documentation for `MINUS_SIGN`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.MINUS_SIGN.html) for more information.
      *
      * @experimental
      */
     static DecimalSymbolsMinusSign = PartKind.#objectValues[1025];
     /**
+     * The `"group"` part in category `"decimalSymbols"` (category `"decimal"` in Rust 2.x).
+     *
      * See the [Rust documentation for `GROUP`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.GROUP.html) for more information.
      *
      * @experimental
      */
     static DecimalSymbolsGroup = PartKind.#objectValues[1026];
     /**
+     * The `"decimal"` part in category `"decimalSymbols"` (category `"decimal"` in Rust 2.x).
+     *
      * See the [Rust documentation for `DECIMAL`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.DECIMAL.html) for more information.
      *
      * @experimental
      */
     static DecimalSymbolsDecimal = PartKind.#objectValues[1027];
     /**
+     * The `"era"` part in category `"datetime"`.
+     *
      * See the [Rust documentation for `ERA`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.ERA.html) for more information.
      *
      * @experimental
      */
     static DatetimeEra = PartKind.#objectValues[1280];
     /**
+     * The `"year"` part in category `"datetime"`.
+     *
      * See the [Rust documentation for `YEAR`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.YEAR.html) for more information.
      *
      * @experimental
      */
     static DatetimeYear = PartKind.#objectValues[1281];
     /**
+     * The `"relatedYear"` part in category `"datetime"`.
+     *
      * See the [Rust documentation for `RELATED_YEAR`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.RELATED_YEAR.html) for more information.
      *
      * @experimental
      */
     static DatetimeRelatedYear = PartKind.#objectValues[1282];
     /**
+     * The `"yearName"` part in category `"datetime"`.
+     *
      * See the [Rust documentation for `YEAR_NAME`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.YEAR_NAME.html) for more information.
      *
      * @experimental
      */
     static DatetimeYearName = PartKind.#objectValues[1283];
     /**
+     * The `"month"` part in category `"datetime"`.
+     *
      * See the [Rust documentation for `MONTH`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.MONTH.html) for more information.
      *
      * @experimental
      */
     static DatetimeMonth = PartKind.#objectValues[1284];
     /**
+     * The `"day"` part in category `"datetime"`.
+     *
      * See the [Rust documentation for `DAY`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.DAY.html) for more information.
      *
      * @experimental
      */
     static DatetimeDay = PartKind.#objectValues[1285];
     /**
+     * The `"extendedYear"` part in category `"datetime"`.
+     *
      * See the [Rust documentation for `EXTENDED_YEAR`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.EXTENDED_YEAR.html) for more information.
      *
      * @experimental
      */
     static DatetimeExtendedYear = PartKind.#objectValues[1286];
     /**
+     * The `"julianDay"` part in category `"datetime"`.
+     *
      * See the [Rust documentation for `JULIAN_DAY`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.JULIAN_DAY.html) for more information.
      *
      * @experimental
      */
     static DatetimeJulianDay = PartKind.#objectValues[1287];
     /**
+     * The `"weekday"` part in category `"datetime"`.
+     *
      * See the [Rust documentation for `WEEKDAY`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.WEEKDAY.html) for more information.
      *
      * @experimental
      */
     static DatetimeWeekday = PartKind.#objectValues[1288];
     /**
+     * The `"dayPeriod"` part in category `"datetime"`.
+     *
      * See the [Rust documentation for `DAY_PERIOD`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.DAY_PERIOD.html) for more information.
      *
      * @experimental
      */
     static DatetimeDayPeriod = PartKind.#objectValues[1289];
     /**
+     * The `"hour"` part in category `"datetime"`.
+     *
      * See the [Rust documentation for `HOUR`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.HOUR.html) for more information.
      *
      * @experimental
      */
     static DatetimeHour = PartKind.#objectValues[1290];
     /**
+     * The `"minute"` part in category `"datetime"`.
+     *
      * See the [Rust documentation for `MINUTE`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.MINUTE.html) for more information.
      *
      * @experimental
      */
     static DatetimeMinute = PartKind.#objectValues[1291];
     /**
+     * The `"second"` part in category `"datetime"`.
+     *
      * See the [Rust documentation for `SECOND`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.SECOND.html) for more information.
      *
      * @experimental
      */
     static DatetimeSecond = PartKind.#objectValues[1292];
     /**
+     * The `"timeZoneName"` part in category `"datetime"`.
+     *
      * See the [Rust documentation for `TIME_ZONE_NAME`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.TIME_ZONE_NAME.html) for more information.
      *
      * @experimental
      */
     static DatetimeTimeZoneName = PartKind.#objectValues[1293];
     /**
+     * The `"start"` part in category `"datetimeRange"`.
+     *
      * See the [Rust documentation for `RANGE_START`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.RANGE_START.html) for more information.
      *
      * @experimental
      */
     static DatetimeRangeStart = PartKind.#objectValues[1536];
     /**
+     * The `"end"` part in category `"datetimeRange"`.
+     *
      * See the [Rust documentation for `RANGE_END`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.RANGE_END.html) for more information.
      *
      * @experimental
      */
     static DatetimeRangeEnd = PartKind.#objectValues[1537];
     /**
+     * The `"literal"` part in category `"datetimeRelative"`.
+     *
      * See the [Rust documentation for `LITERAL`](https://docs.rs/icu/2.4.0/icu/experimental/relativetime/parts/constant.LITERAL.html) for more information.
      *
      * @experimental
      */
     static DatetimeRelativeLiteral = PartKind.#objectValues[1792];
     /**
+     * The `"literal"` part in category `"duration"`.
+     *
      * See the [Rust documentation for `LITERAL`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.LITERAL.html) for more information.
      *
      * @experimental
      */
     static DurationLiteral = PartKind.#objectValues[2048];
     /**
+     * The `"year"` part in category `"duration"`.
+     *
      * See the [Rust documentation for `YEAR`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.YEAR.html) for more information.
      *
      * @experimental
      */
     static DurationYear = PartKind.#objectValues[2049];
     /**
+     * The `"month"` part in category `"duration"`.
+     *
      * See the [Rust documentation for `MONTH`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.MONTH.html) for more information.
      *
      * @experimental
      */
     static DurationMonth = PartKind.#objectValues[2050];
     /**
+     * The `"week"` part in category `"duration"`.
+     *
      * See the [Rust documentation for `WEEK`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.WEEK.html) for more information.
      *
      * @experimental
      */
     static DurationWeek = PartKind.#objectValues[2051];
     /**
+     * The `"day"` part in category `"duration"`.
+     *
      * See the [Rust documentation for `DAY`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.DAY.html) for more information.
      *
      * @experimental
      */
     static DurationDay = PartKind.#objectValues[2052];
     /**
+     * The `"hour"` part in category `"duration"`.
+     *
      * See the [Rust documentation for `HOUR`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.HOUR.html) for more information.
      *
      * @experimental
      */
     static DurationHour = PartKind.#objectValues[2053];
     /**
+     * The `"minute"` part in category `"duration"`.
+     *
      * See the [Rust documentation for `MINUTE`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.MINUTE.html) for more information.
      *
      * @experimental
      */
     static DurationMinute = PartKind.#objectValues[2054];
     /**
+     * The `"second"` part in category `"duration"`.
+     *
      * See the [Rust documentation for `SECOND`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.SECOND.html) for more information.
      *
      * @experimental
      */
     static DurationSecond = PartKind.#objectValues[2055];
     /**
+     * The `"millisecond"` part in category `"duration"`.
+     *
      * See the [Rust documentation for `MILLISECOND`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.MILLISECOND.html) for more information.
      *
      * @experimental
      */
     static DurationMillisecond = PartKind.#objectValues[2056];
     /**
+     * The `"microsecond"` part in category `"duration"`.
+     *
      * See the [Rust documentation for `MICROSECOND`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.MICROSECOND.html) for more information.
      *
      * @experimental
      */
     static DurationMicrosecond = PartKind.#objectValues[2057];
     /**
+     * The `"nanosecond"` part in category `"duration"`.
+     *
      * See the [Rust documentation for `NANOSECOND`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.NANOSECOND.html) for more information.
      *
      * @experimental
@@ -388,6 +467,36 @@ export class PartKind {
 
         finally {
             diplomatRuntime.FUNCTION_PARAM_ALLOC.clean();
+        }
+    }
+
+    /**
+     * Returns the string value of this {@link PartKind}, corresponding to
+     * {@link writeable::Part::value} (for example `"element"`, `"literal"`, `"integer"`).
+     *
+     * Returns `None` for {@link PartKind::Unknown} or if the corresponding component feature
+     * is not enabled in this build.
+     *
+     * See the [Rust documentation for `value`](https://docs.rs/writeable/0.6.4/writeable/struct.Part.html#structfield.value) for more information.
+     *
+     * @experimental
+     */
+    asStr() {
+        const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 9, 4, true);
+
+
+        const result = wasm.icu4x_PartKind_as_str_mv1(diplomatReceive.buffer, this.ffiValue);
+
+        try {
+            if (!diplomatReceive.resultFlag) {
+                return null;
+            }
+            return new diplomatRuntime.DiplomatSliceStr(wasm, diplomatReceive.buffer,  "string8", []).getValue();
+        }
+
+        finally {
+            diplomatRuntime.FUNCTION_PARAM_ALLOC.clean();
+            diplomatReceive.free();
         }
     }
 

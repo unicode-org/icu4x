@@ -8,6 +8,7 @@ import com.sun.jna.Structure
 
 internal interface PartKindLib: Library {
     fun icu4x_PartKind_category_mv1(inner: Int): Int
+    fun icu4x_PartKind_as_str_mv1(inner: Int): OptionSlice
 }
 /**
  * The kind of a [PartSpan], corresponding to `writeable::Part`.
@@ -127,5 +128,25 @@ enum class PartKind(val inner: Int) {
         
         val returnVal = lib.icu4x_PartKind_category_mv1(this.toNative());
         return (PartCategory.fromNative(returnVal))
+    }
+    
+    /**
+     * Returns the string value of this [PartKind], corresponding to
+     * [writeable::Part::value] (for example `"element"`, `"literal"`, `"integer"`).
+     *
+     * Returns `None` for [PartKind::Unknown] or if the corresponding component feature
+     * is not enabled in this build.
+     *
+     * See the [Rust documentation for `value`](https://docs.rs/writeable/0.6.4/writeable/struct.Part.html#structfield.value) for more information.
+     *
+     * 🚧 This API is unstable and may experience breaking changes outside major releases.
+     */
+    fun asStr(): String? {
+        
+        val returnVal = lib.icu4x_PartKind_as_str_mv1(this.toNative());
+        
+        val intermediateOption = returnVal.option() ?: return null
+            return PrimitiveArrayTools.getUtf8(intermediateOption)
+                                
     }
 }
