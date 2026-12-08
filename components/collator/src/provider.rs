@@ -46,6 +46,9 @@ use crate::preferences::CollationCaseFirst;
 
 use crate::options::MaxVariable;
 
+#[cfg(feature = "unstable")]
+mod overlay;
+
 // For `upgrade_v1_to_v2`, which is used by datagen and the serde
 // constructors. (`datagen` implies `serde`.)
 #[cfg(feature = "serde")]
@@ -279,6 +282,32 @@ icu_provider::data_struct!(
 );
 
 impl<'data> CollationData<'data> {
+    /// Constructs compiled collation data from typed components.
+    ///
+    /// The fields are also public for borrowing or replacing individual arrays.
+    /// CE32 indices must refer to the supplied arrays, and context values must
+    /// follow the ICU collation data format. This does not validate those
+    /// semantic invariants. Data used as [`CollationTailoringV2`] or
+    /// [`CollationRootV2`] must additionally satisfy their combining-class
+    /// invariant; use `upgrade_v1_to_v2` when starting with v1 data
+    /// (requires the `serde` feature).
+    ///
+    /// This API is unstable and may change in a minor release.
+    #[cfg(feature = "unstable")]
+    pub fn new_unstable(
+        trie: SmallCodePointTrie<'data, u32>,
+        ces: ZeroVec<'data, u64>,
+        ce32s: ZeroVec<'data, u32>,
+        contexts: ZeroVec<'data, u16>,
+    ) -> Self {
+        Self {
+            trie,
+            ces,
+            ce32s,
+            contexts,
+        }
+    }
+
     pub(crate) fn ce32_for_char(&self, c: char) -> CollationElement32 {
         CollationElement32::new(self.trie.get(c))
     }

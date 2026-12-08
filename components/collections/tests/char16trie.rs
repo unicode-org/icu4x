@@ -6,6 +6,28 @@ use icu_collections::char16trie::Char16Trie;
 use zerovec::ZeroVec;
 
 #[test]
+fn raw_iteration_preserves_surrogates_and_signed_values() {
+    use icu_collections::char16trie::Char16TrieBuilder;
+    let entries = [
+        (vec![], 0),
+        (vec![0xD83D], 1),
+        (vec![0xD83D, 0xDE00], i32::MIN),
+        (vec![0xDE00, 0xD83D], -1),
+        (vec![0xFFFF], i32::MAX),
+    ];
+    let mut builder = Char16TrieBuilder::new();
+    for (key, value) in &entries {
+        builder.insert(key, *value);
+    }
+    let trie = builder.build();
+    assert_eq!(trie.iter16_unstable().collect::<Vec<_>>(), entries);
+    assert_eq!(
+        Char16TrieBuilder::new().build().iter16_unstable().next(),
+        None
+    );
+}
+
+#[test]
 fn empty() {
     let trie_data = toml::from_str::<TestFile>(include_str!("data/char16trie/empty.toml"))
         .unwrap()

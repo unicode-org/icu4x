@@ -411,6 +411,21 @@ macro_rules! w(
 );
 
 impl<'trie, T: TrieValue> CodePointTrie<'trie, T> {
+    /// Borrows the typed components accepted by [`Self::try_new`].
+    ///
+    /// This unstable API exposes the compact trie representation for applications
+    /// that reconstruct compiled data. It may change in a minor release.
+    #[doc(hidden)]
+    pub fn as_parts_unstable(
+        &self,
+    ) -> (
+        CodePointTrieHeader,
+        &ZeroVec<'trie, u16>,
+        &ZeroVec<'trie, T>,
+    ) {
+        (self.header, &self.index, &self.data)
+    }
+
     #[doc(hidden)] // databake internal
     /// # Safety
     ///

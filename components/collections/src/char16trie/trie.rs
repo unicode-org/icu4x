@@ -104,6 +104,42 @@ impl<'data> Char16Trie<'data> {
         Char16TrieCursor::new(&self.data)
     }
 
+    /// Iterates over keys as raw 16-bit units, without UTF-16 decoding.
+    ///
+    /// Unlike [`Self::iter2`], this preserves unpaired surrogates, including
+    /// reversed UTF-16 prefixes used in collation data.
+    ///
+    /// This API is unstable and may change in a minor release.
+    #[cfg(feature = "alloc")]
+    #[doc(hidden)]
+    pub fn iter16_unstable(&self) -> impl Iterator<Item = (alloc::vec::Vec<u16>, i32)> + '_ {
+        let cursor = self.cursor();
+        let mut root_value = cursor.value();
+        let mut stack = alloc::vec![(cursor, 0)];
+        let mut prefix = alloc::vec::Vec::new();
+        core::iter::from_fn(move || {
+            if let Some(value) = root_value.take() {
+                return Some((prefix.clone(), value));
+            }
+            while let Some((cursor, i)) = stack.last_mut() {
+                let mut next = cursor.clone();
+                if let Some(unit) = next.probe(*i) {
+                    *i += 1;
+                    prefix.push(unit);
+                    let value = next.value();
+                    stack.push((next, 0));
+                    if let Some(value) = value {
+                        return Some((prefix.clone(), value));
+                    }
+                } else {
+                    stack.pop();
+                    prefix.pop();
+                }
+            }
+            None
+        })
+    }
+
     /// Returns a new [`Char16TrieIterator`] backed by borrowed data from the `trie` data
     #[deprecated(since = "2.4.0", note = "use `Char16Trie::cursor`")]
     #[allow(deprecated)]
