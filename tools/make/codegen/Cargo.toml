@@ -14,6 +14,7 @@ icu = { workspace = true }
 heck = "0.4"
 serde = { workspace = true, features = ["derive"] }
 toml = { workspace = true }
+zerotrie = { workspace = true, features = ["alloc"] }
 
 [package.metadata.cargo-all-features]
 # Unpublished internal tool; skip

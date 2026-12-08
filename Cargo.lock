@@ -506,6 +506,7 @@ dependencies = [
  "icu",
  "serde",
  "toml",
+ "zerotrie",
 ]
 
 [[package]]
