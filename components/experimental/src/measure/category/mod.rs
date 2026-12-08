@@ -11,7 +11,7 @@ use crate::{
 };
 
 // The categories and their units are generated from the units tracker,
-// `provider/source/data/units/units_tracker.yaml`.
+// `provider/source/data/units/units_tracker.toml`.
 #[rustfmt::skip]
 mod generated;
 pub use generated::*;

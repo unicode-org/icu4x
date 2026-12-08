@@ -13,7 +13,7 @@ askama = { workspace = true }
 icu = { workspace = true }
 heck = "0.4"
 serde = { workspace = true, features = ["derive"] }
-yaml_serde = "0.10"
+toml = { workspace = true }
 
 [package.metadata.cargo-all-features]
 # Unpublished internal tool; skip

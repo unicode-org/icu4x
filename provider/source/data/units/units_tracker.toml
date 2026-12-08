@@ -1,0 +1,121 @@
+# This file is part of ICU4X. For terms of use, please see the file
+# called LICENSE at the top level of the ICU4X source tree
+# (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
+
+# The tracker of the unit categories and of the pre-built units of each category.
+#
+# `cargo make codegen` generates the code of the categories and `UnitId` constants
+# from this file (see tools/make/codegen/src/units.rs).
+#
+# [simple_units]
+#   Map from simple unit name (sorted alphabetically) to its numeric ID (u16).
+#   Generates `UnitId::<NAME>` constants.
+#
+# [[categories]]
+#   name: The name of the category in CLDR.
+#
+# [[categories.units]]
+#   A pre-built unit of the category above it.
+#   name: The ID of the unit in CLDR.
+#   single_units: The single units that make up this unit (default: empty).
+#     Each entry has:
+#       unit: The simple unit name (must exist in `simple_units`).
+#       power: The exponent of the single unit (i8, default: 1).
+#       si_prefix: { power = i8, base = "decimal" | "binary" } (default: power 0, decimal).
+#   constant_denominator: Constant denominator of the unit (u64, default: 0).
+#
+# The categories are sorted by name, and so are the units of a category.
+
+# TODO(#8863): These IDs are not final. They will be updated regularly until
+# the first stable release of the units.
+[simple_units]
+day = 30
+gram = 59
+hour = 65
+kilogram = 75
+liter = 82
+meter = 85
+minute = 88
+month = 90
+second = 127
+week = 150
+year = 153
+
+[[categories]]
+name = "area"
+
+[[categories.units]]
+name = "square-meter"
+single_units = [{ unit = "meter", power = 2 }]
+
+[[categories]]
+name = "duration"
+
+[[categories.units]]
+name = "day"
+single_units = [{ unit = "day" }]
+
+[[categories.units]]
+name = "hour"
+single_units = [{ unit = "hour" }]
+
+[[categories.units]]
+name = "microsecond"
+single_units = [{ unit = "second", si_prefix = { power = -6, base = "decimal" } }]
+
+[[categories.units]]
+name = "millisecond"
+single_units = [{ unit = "second", si_prefix = { power = -3, base = "decimal" } }]
+
+[[categories.units]]
+name = "minute"
+single_units = [{ unit = "minute" }]
+
+[[categories.units]]
+name = "month"
+single_units = [{ unit = "month" }]
+
+[[categories.units]]
+name = "nanosecond"
+single_units = [{ unit = "second", si_prefix = { power = -9, base = "decimal" } }]
+
+[[categories.units]]
+name = "second"
+single_units = [{ unit = "second" }]
+
+[[categories.units]]
+name = "week"
+single_units = [{ unit = "week" }]
+
+[[categories.units]]
+name = "year"
+single_units = [{ unit = "year" }]
+
+[[categories]]
+name = "length"
+
+[[categories.units]]
+name = "meter"
+single_units = [{ unit = "meter" }]
+
+[[categories]]
+name = "mass"
+
+[[categories.units]]
+name = "gram"
+single_units = [{ unit = "gram" }]
+
+[[categories.units]]
+name = "kilogram"
+single_units = [{ unit = "kilogram" }]
+
+[[categories]]
+name = "volume"
+
+[[categories.units]]
+name = "cubic-meter"
+single_units = [{ unit = "meter", power = 3 }]
+
+[[categories.units]]
+name = "liter"
+single_units = [{ unit = "liter" }]

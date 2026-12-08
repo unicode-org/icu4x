@@ -13,7 +13,7 @@ pub mod si_prefix;
 pub mod single_unit;
 
 // Unit ID constants are generated from the units tracker,
-// `provider/source/data/units/units_tracker.yaml`.
+// `provider/source/data/units/units_tracker.toml`.
 #[rustfmt::skip]
 mod unit_ids;
 
