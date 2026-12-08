@@ -531,7 +531,8 @@ fn invalid_ambiguous_time() {
     // since it is unambiguous, users should use an explicit T marker in the string.
     const TIMES: &[(&str, ParseError)] = &[
         // Our own tests
-        ("1208-10", ParseError::AmbiguousTimeMonthDay),
+        ("1208-10", ParseError::AmbiguousTimeYearMonth),
+        ("1201", ParseError::AmbiguousTimeMonthDay),
         // From plainTimeStringsAmbiguous() in test262
         ("2021-12", ParseError::AmbiguousTimeYearMonth),
         ("2021-12[-12:00]", ParseError::AmbiguousTimeYearMonth),
@@ -559,6 +560,16 @@ fn valid_unambiguous_time() {
     // These times look like MonthDay/YearMonths, but are not actually ambiguous
     // since they are invalid MonthDay/YearMonths.
     const TIMES: &[&str] = &[
+        // Our own tests
+        "1200",
+        "120100",
+        "120000.5",
+        "1200+01",
+        "1201+01",
+        "1201-13",
+        "12-01:00",
+        "202112.5",
+        "202112+01[UTC]",
         // From plainTimeStringsUnambiguous() in test262
         "2021-13",
         "202113",
@@ -719,6 +730,26 @@ fn temporal_invalid_durations() {
             err.is_err(),
             "Invalid ISO8601 Duration target: \"{test}\" should fail duration parsing."
         );
+    }
+}
+
+#[test]
+#[cfg(feature = "duration")]
+fn temporal_duration_repeated_units() {
+    use crate::{parsers::IsoDurationParser, ParseError};
+
+    let invalids = [
+        ("P1Y2Y", ParseError::DateDurationPartOrder),
+        ("P1M2M", ParseError::DateDurationPartOrder),
+        ("P1W2W", ParseError::DateDurationPartOrder),
+        ("P1D2D", ParseError::DateDurationPartOrder),
+        ("PT1H2H", ParseError::TimeDurationPartOrder),
+        ("PT1M2M", ParseError::TimeDurationPartOrder),
+        ("PT1S2S", ParseError::TimeDurationPartOrder),
+    ];
+
+    for (test, expected) in invalids {
+        assert_eq!(IsoDurationParser::from_str(test).parse(), Err(expected));
     }
 }
 
