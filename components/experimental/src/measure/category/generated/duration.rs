@@ -7,7 +7,7 @@
 
 use crate::dimension::provider::units::categorized_display_names::*;
 use crate::measure::{
-    category::{CategorizedMeasureUnit, MeasureUnitCategory},
+    category::{CategorizedMeasureUnit, MeasureUnitCategory, PrebuiltUnit},
     measureunit::MeasureUnit,
     provider::{
         si_prefix::{Base, SiPrefix},
@@ -25,6 +25,38 @@ impl MeasureUnitCategory for Duration {
     type DataMarkerTiny = UnitsNamesDurationTinyV1;
     type DataMarkerLight = UnitsNamesDurationLightV1;
     type DataMarkerHeavy = UnitsNamesDurationHeavyV1;
+}
+
+impl Duration {
+    /// The unit `day`.
+    pub const DAY: PrebuiltUnit<Self> = PrebuiltUnit::new(30);
+
+    /// The unit `hour`.
+    pub const HOUR: PrebuiltUnit<Self> = PrebuiltUnit::new(65);
+
+    /// The unit `microsecond`.
+    pub const MICROSECOND: PrebuiltUnit<Self> = PrebuiltUnit::new(161);
+
+    /// The unit `millisecond`.
+    pub const MILLISECOND: PrebuiltUnit<Self> = PrebuiltUnit::new(162);
+
+    /// The unit `minute`.
+    pub const MINUTE: PrebuiltUnit<Self> = PrebuiltUnit::new(88);
+
+    /// The unit `month`.
+    pub const MONTH: PrebuiltUnit<Self> = PrebuiltUnit::new(90);
+
+    /// The unit `nanosecond`.
+    pub const NANOSECOND: PrebuiltUnit<Self> = PrebuiltUnit::new(163);
+
+    /// The unit `second`.
+    pub const SECOND: PrebuiltUnit<Self> = PrebuiltUnit::new(127);
+
+    /// The unit `week`.
+    pub const WEEK: PrebuiltUnit<Self> = PrebuiltUnit::new(150);
+
+    /// The unit `year`.
+    pub const YEAR: PrebuiltUnit<Self> = PrebuiltUnit::new(153);
 }
 
 impl Duration {

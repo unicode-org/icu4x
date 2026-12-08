@@ -5,7 +5,7 @@
 //! Generates the code of the unit categories from the units tracker.
 
 use askama::Template;
-use heck::{ToSnakeCase, ToUpperCamelCase};
+use heck::{ToShoutySnakeCase, ToSnakeCase, ToUpperCamelCase};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -39,6 +39,8 @@ struct Category {
 struct Unit {
     /// The ID of the unit in CLDR, such as `square-meter`.
     name: String,
+    /// The numeric ID of the pre-built unit.
+    id: u16,
     /// The single units that make up this unit.
     #[serde(default)]
     single_units: Vec<SingleUnit>,
@@ -116,12 +118,21 @@ const TIERS: &[Tier] = &[
 ];
 
 impl Tracker {
-    /// Validates sorting and simple-unit references.
+    /// Validates sorting, simple-unit references, and the IDs of the units that are simple units.
     fn validate(&self) {
         check_sorted(self.categories.iter().map(|c| &c.name), "categories");
         for category in &self.categories {
             check_sorted(category.units.iter().map(|u| &u.name), &category.name);
             for unit in &category.units {
+                // A unit that is also a simple unit has one ID, written in two places.
+                if let Some(&simple_id) = self.simple_units.get(&unit.name)
+                    && unit.id != simple_id
+                {
+                    panic!(
+                        "{TRACKER_PATH}: unit `{}` has the ID {}, but the simple unit `{}` has the ID {simple_id}",
+                        unit.name, unit.id, unit.name
+                    );
+                }
                 for su in &unit.single_units {
                     if !self.simple_units.contains_key(&su.unit) {
                         panic!(
@@ -184,6 +195,11 @@ impl Category {
 }
 
 impl Unit {
+    /// The name of the constant of the unit, such as `SQUARE_METER`.
+    fn constant(&self) -> String {
+        self.name.to_shouty_snake_case()
+    }
+
     /// The name of the constructor of the unit, such as `square_meter`.
     fn constructor(&self) -> String {
         self.name.to_snake_case()

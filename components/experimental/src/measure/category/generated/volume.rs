@@ -7,7 +7,7 @@
 
 use crate::dimension::provider::units::categorized_display_names::*;
 use crate::measure::{
-    category::{CategorizedMeasureUnit, MeasureUnitCategory},
+    category::{CategorizedMeasureUnit, MeasureUnitCategory, PrebuiltUnit},
     measureunit::MeasureUnit,
     provider::{
         si_prefix::{Base, SiPrefix},
@@ -25,6 +25,14 @@ impl MeasureUnitCategory for Volume {
     type DataMarkerTiny = UnitsNamesVolumeTinyV1;
     type DataMarkerLight = UnitsNamesVolumeLightV1;
     type DataMarkerHeavy = UnitsNamesVolumeHeavyV1;
+}
+
+impl Volume {
+    /// The unit `cubic-meter`.
+    pub const CUBIC_METER: PrebuiltUnit<Self> = PrebuiltUnit::new(164);
+
+    /// The unit `liter`.
+    pub const LITER: PrebuiltUnit<Self> = PrebuiltUnit::new(82);
 }
 
 impl Volume {
