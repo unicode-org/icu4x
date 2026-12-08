@@ -35,20 +35,16 @@ struct SimpleUnit<'a> {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Category {
-    /// The name in ICU4X, which never changes.
+    /// The name of the category in CLDR, such as `area`.
     name: String,
-    /// The name in CLDR, when it is not the same as `name`.
-    cldr: Option<String>,
     units: Vec<Unit>,
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Unit {
-    /// The name in ICU4X, which never changes.
+    /// The ID of the unit in CLDR, such as `square-meter`.
     name: String,
-    /// The name in CLDR, when it is not the same as `name`.
-    cldr: Option<String>,
     /// The single units that make up this unit.
     #[serde(default)]
     single_units: Vec<SingleUnit>,
@@ -104,21 +100,21 @@ impl Base {
 struct Tier {
     name: &'static str,
     /// Which units the tier has, for the docs of its markers.
-    units: &'static str,
+    description: &'static str,
 }
 
 const TIERS: &[Tier] = &[
     Tier {
         name: "Tiny",
-        units: "defined by locale-specific preferences",
+        description: "defined by locale-specific preferences",
     },
     Tier {
         name: "Light",
-        units: "covering units from other locales\\' preferences",
+        description: "covering units from other locales\\' preferences",
     },
     Tier {
         name: "Heavy",
-        units: "not specified by any locale\\'s preferences",
+        description: "not specified by any locale\\'s preferences",
     },
 ];
 
@@ -153,10 +149,6 @@ fn check_sorted<'a>(names: impl Iterator<Item = &'a String>, list: &str) {
 }
 
 impl Category {
-    fn cldr(&self) -> &str {
-        self.cldr.as_deref().unwrap_or(&self.name)
-    }
-
     /// The name of the category type, such as `Area`.
     fn type_name(&self) -> String {
         self.name.to_upper_camel_case()
@@ -184,10 +176,6 @@ impl Category {
 }
 
 impl Unit {
-    fn cldr(&self) -> &str {
-        self.cldr.as_deref().unwrap_or(&self.name)
-    }
-
     /// The name of the constructor of the unit, such as `square_meter`.
     fn constructor(&self) -> String {
         self.name.to_snake_case()
