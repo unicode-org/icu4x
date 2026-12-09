@@ -36,7 +36,7 @@ pub(crate) enum ComponentsType {
 }
 
 impl<'a> PackedPatternItem for PatternsByGreatestDifference<'a> {
-    type MatchFieldsContext = BTreeMap<Skeleton, PatternsByGreatestDifference<'a>>;
+    type MatchFieldsContext = &'a BTreeMap<Skeleton, PatternsByGreatestDifference<'static>>;
     type FinalItem = PatternsByGreatestDifference<'a>;
     type BuilderItem<'b>
         = PatternsByGreatestDifference<'b>
@@ -364,22 +364,29 @@ impl SourceDataProvider {
         attributes: &DataMarkerAttributes,
         components_type: ComponentsType,
     ) -> Result<PackedRangePatterns<'static>, DataError> {
-        let data = self.get_dates_resource(locale, calendar)?;
-        let (date_range_patterns, time_range_patterns) =
-            parse_interval_patterns(data.datetime_formats.interval_formats.as_ref());
+        let cal_name = calendar
+            .map(DatagenCalendar::cldr_name)
+            .unwrap_or("generic");
+        let (date_range_patterns, time_range_patterns) = self.cldr()?.serde_cache.get_or_compute(
+            &format!("datetime/interval_patterns/{cal_name}/{locale}"),
+            || {
+                let data = self.get_dates_resource(locale, calendar)?;
+                Ok(parse_interval_patterns(
+                    data.datetime_formats.interval_formats.as_ref(),
+                ))
+            },
+        )?;
         let skeletons = if components_type == ComponentsType::Time {
             time_range_patterns
         } else {
             date_range_patterns
         };
 
-        let skeletons_coerced: BTreeMap<Skeleton, PatternsByGreatestDifference<'data>> = skeletons;
-
         let packed_data = self.make_packed_skeleton_data::<PatternsByGreatestDifference<'data>>(
             locale,
             calendar,
             attributes,
-            |_data| skeletons_coerced,
+            |_data| skeletons,
             |length, attributes, data| match components_type {
                 ComponentsType::Time => gen_time_components(length, attributes, data),
                 ComponentsType::Date => gen_date_components(length, attributes, data),
