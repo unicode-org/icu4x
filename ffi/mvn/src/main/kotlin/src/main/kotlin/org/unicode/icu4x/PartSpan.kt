@@ -67,9 +67,10 @@ internal class OptionPartSpanNative constructor(): Structure(), Structure.ByValu
 /**
  * A span within a formatted string annotated with a [PartKind].
  *
- * `start` and `end` are code-unit offsets into the string written by the corresponding
+ * `start` and `end` are code-unit offsets into the output buffer written by the corresponding
  * `*_to_parts` method (UTF-8 byte offsets for UTF-8 methods, or UTF-16 code-unit offsets
- * for UTF-16 methods).
+ * for UTF-16 methods). If writing into a non-empty buffer via a `*_write` method, offsets
+ * start from the buffer's prior length so they index directly into that buffer.
  * Spans are recorded in pre-order: ordered by `start` ascending, then `end` descending,
  * with outer spans preceding inner nested spans.
  *

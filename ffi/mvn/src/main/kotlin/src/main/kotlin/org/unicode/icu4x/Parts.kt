@@ -16,8 +16,11 @@ internal interface PartsLib: Library {
 /**
  * A mutable collection of [PartSpan]s populated by `*_to_parts` formatting methods.
  *
- * Calling a `*_to_parts` method clears any previously recorded spans in [Parts]
- * and records the new spans in pre-order, reusing the underlying allocation.
+ * [Parts] is designed to be reused across formatting calls to avoid reallocating:
+ * every call to a `*_to_parts` method automatically clears any previously recorded spans
+ * (preserving the underlying allocation) before recording the new spans in pre-order.
+ * When appending to a pre-populated buffer via a `*_write` method, the recorded spans
+ * cover only that formatting call, with offsets starting from the buffer's prior length.
  *
  * See the [Rust documentation for `PartsWrite`](https://docs.rs/writeable/0.6.4/writeable/trait.PartsWrite.html) for more information.
  *

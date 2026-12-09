@@ -392,9 +392,10 @@ pub mod ffi {
 
     /// A span within a formatted string annotated with a [`PartKind`].
     ///
-    /// `start` and `end` are code-unit offsets into the string written by the corresponding
+    /// `start` and `end` are code-unit offsets into the output buffer written by the corresponding
     /// `*_to_parts` method (UTF-8 byte offsets for UTF-8 methods, or UTF-16 code-unit offsets
-    /// for UTF-16 methods).
+    /// for UTF-16 methods). If writing into a non-empty buffer via a `*_write` method, offsets
+    /// start from the buffer's prior length so they index directly into that buffer.
     /// Spans are recorded in pre-order: ordered by `start` ascending, then `end` descending,
     /// with outer spans preceding inner nested spans.
     #[diplomat::rust_link(writeable::Part, Struct)]
@@ -408,8 +409,11 @@ pub mod ffi {
 
     /// A mutable collection of [`PartSpan`]s populated by `*_to_parts` formatting methods.
     ///
-    /// Calling a `*_to_parts` method clears any previously recorded spans in [`Parts`]
-    /// and records the new spans in pre-order, reusing the underlying allocation.
+    /// [`Parts`] is designed to be reused across formatting calls to avoid reallocating:
+    /// every call to a `*_to_parts` method automatically clears any previously recorded spans
+    /// (preserving the underlying allocation) before recording the new spans in pre-order.
+    /// When appending to a pre-populated buffer via a `*_write` method, the recorded spans
+    /// cover only that formatting call, with offsets starting from the buffer's prior length.
     #[diplomat::opaque_mut]
     #[diplomat::rust_link(writeable::PartsWrite, Trait)]
     #[diplomat::rust_link(writeable::PartsWrite::SubPartsWrite, AssociatedTypeInTrait, hidden)]
@@ -450,6 +454,7 @@ pub mod ffi {
     }
 }
 
+#[cfg(feature = "list")]
 impl ffi::PartSpan {
     pub(crate) const fn new(start: usize, end: usize, kind: ffi::PartKind) -> Self {
         Self { start, end, kind }
@@ -460,6 +465,7 @@ impl ffi::PartSpan {
     }
 }
 
+#[cfg(feature = "list")]
 pub(crate) fn writeable_part_to_ffi(part: writeable::Part) -> (ffi::PartCategory, ffi::PartKind) {
     let kind = match part {
         p if p == writeable::Part::ERROR => ffi::PartKind::WriteableError,
@@ -559,13 +565,16 @@ pub(crate) fn writeable_part_to_ffi(part: writeable::Part) -> (ffi::PartCategory
     (kind.category(), kind)
 }
 
+#[cfg(feature = "list")]
 trait OffsetWrite {
     fn write_str_counted(&mut self, s: &str) -> Result<usize, core::fmt::Error>;
     fn write_char_counted(&mut self, c: char) -> Result<usize, core::fmt::Error>;
 }
 
+#[cfg(feature = "list")]
 struct Utf8OffsetWrite<'a, W: core::fmt::Write + ?Sized>(&'a mut W);
 
+#[cfg(feature = "list")]
 impl<W: core::fmt::Write + ?Sized> OffsetWrite for Utf8OffsetWrite<'_, W> {
     #[inline]
     fn write_str_counted(&mut self, s: &str) -> Result<usize, core::fmt::Error> {
@@ -580,8 +589,10 @@ impl<W: core::fmt::Write + ?Sized> OffsetWrite for Utf8OffsetWrite<'_, W> {
     }
 }
 
+#[cfg(feature = "list")]
 struct Utf16OffsetWrite<'a>(&'a mut diplomat_runtime::DiplomatWrite16);
 
+#[cfg(feature = "list")]
 impl OffsetWrite for Utf16OffsetWrite<'_> {
     #[inline]
     fn write_str_counted(&mut self, s: &str) -> Result<usize, core::fmt::Error> {
@@ -601,12 +612,14 @@ impl OffsetWrite for Utf16OffsetWrite<'_> {
     }
 }
 
+#[cfg(feature = "list")]
 struct PartsWriteAdapter<'a, W: OffsetWrite> {
     write: W,
     parts: &'a mut alloc::vec::Vec<ffi::PartSpan>,
     offset: usize,
 }
 
+#[cfg(feature = "list")]
 impl<W: OffsetWrite> core::fmt::Write for PartsWriteAdapter<'_, W> {
     #[inline]
     fn write_str(&mut self, s: &str) -> core::fmt::Result {
@@ -621,6 +634,7 @@ impl<W: OffsetWrite> core::fmt::Write for PartsWriteAdapter<'_, W> {
     }
 }
 
+#[cfg(feature = "list")]
 impl<W: OffsetWrite> writeable::PartsWrite for PartsWriteAdapter<'_, W> {
     type SubPartsWrite = Self;
 
@@ -652,35 +666,39 @@ impl<W: OffsetWrite> writeable::PartsWrite for PartsWriteAdapter<'_, W> {
 }
 
 /// Formats `writeable` into UTF-8 `write` while recording UTF-8 byte-offset [`ffi::PartSpan`]s into `parts` in pre-order.
-// Unused if `unstable` is enabled without any component features that use `write_to_parts`
-#[allow(dead_code)]
-pub(crate) fn write_to_parts<T: writeable::Writeable + ?Sized, W: core::fmt::Write + ?Sized>(
+///
+/// Clears any previously recorded spans in `parts` and starts offsets from `write.as_bytes().len()`.
+#[cfg(feature = "list")]
+pub(crate) fn write_to_parts<T: writeable::Writeable + ?Sized>(
     writeable: &T,
     parts: &mut ffi::Parts,
-    write: &mut W,
+    write: &mut diplomat_runtime::DiplomatWrite,
 ) -> core::fmt::Result {
     parts.0.clear();
+    let offset = write.as_bytes().len();
     let mut adapter = PartsWriteAdapter {
         write: Utf8OffsetWrite(write),
         parts: &mut parts.0,
-        offset: 0,
+        offset,
     };
     writeable.write_to_parts(&mut adapter)
 }
 
 /// Formats `writeable` into UTF-16 `write` while recording UTF-16 code-unit [`ffi::PartSpan`]s into `parts` in pre-order.
-// Unused if `unstable` is enabled without any component features that use `write_to_parts_utf16`
-#[allow(dead_code)]
+///
+/// Clears any previously recorded spans in `parts` and starts offsets from `write.len()`.
+#[cfg(feature = "list")]
 pub(crate) fn write_to_parts_utf16<T: writeable::Writeable + ?Sized>(
     writeable: &T,
     parts: &mut ffi::Parts,
     write: &mut diplomat_runtime::DiplomatWrite16,
 ) -> core::fmt::Result {
     parts.0.clear();
+    let offset = write.len();
     let mut adapter = PartsWriteAdapter {
         write: Utf16OffsetWrite(write),
         parts: &mut parts.0,
-        offset: 0,
+        offset,
     };
     writeable.write_to_parts(&mut adapter)
 }
@@ -697,8 +715,8 @@ mod tests {
     ))]
     #[test]
     fn test_preorder_nested_parts_and_empty_elision() {
-        use alloc::string::String;
         use core::fmt::{self, Write};
+        use diplomat_runtime::rust_interop::RustWriteVec;
         use writeable::{Part, PartsWrite, Writeable};
 
         struct NestedTestWriteable;
@@ -757,10 +775,14 @@ mod tests {
         assert!(parts.is_empty());
         assert_eq!(parts.len(), 0);
 
-        let mut out = String::new();
-        write_to_parts(&NestedTestWriteable, &mut parts, &mut out).unwrap();
+        let mut out = RustWriteVec::with_capacity(0);
+        // SAFETY: The returned `&mut DiplomatWrite` is never swapped with another instance.
+        write_to_parts(&NestedTestWriteable, &mut parts, unsafe {
+            out.borrow_mut()
+        })
+        .unwrap();
 
-        assert_eq!(out, "1,234 years");
+        assert_eq!(out.borrow().as_bytes(), b"1,234 years");
         assert!(!parts.is_empty());
         assert_eq!(parts.len(), 4);
         assert_eq!(
@@ -847,12 +869,36 @@ mod tests {
         assert_eq!(parts.get(4), None);
 
         // Verify reusing `Parts` clears prior spans
-        out.clear();
-        write_to_parts(&"plain", &mut parts, &mut out).unwrap();
-        assert_eq!(out, "plain");
+        let mut plain_out = RustWriteVec::with_capacity(0);
+        // SAFETY: The returned `&mut DiplomatWrite` is never swapped with another instance.
+        write_to_parts(&"plain", &mut parts, unsafe { plain_out.borrow_mut() }).unwrap();
+        assert_eq!(plain_out.borrow().as_bytes(), b"plain");
         assert!(parts.is_empty());
         assert_eq!(parts.len(), 0);
         assert_eq!(parts.get(0), None);
+
+        // Verify starting offsets from a pre-populated buffer length
+        let mut prefixed = RustWriteVec::with_capacity(0);
+        // SAFETY: The returned `&mut DiplomatWrite` is never swapped with another instance.
+        let prefixed_write = unsafe { prefixed.borrow_mut() };
+        prefixed_write.write_str("Prefix: ").unwrap();
+        write_to_parts(&NestedTestWriteable, &mut parts, prefixed_write).unwrap();
+        let prefixed_str = core::str::from_utf8(prefixed.borrow().as_bytes()).unwrap();
+        assert_eq!(prefixed_str, "Prefix: 1,234 years");
+        assert_eq!(
+            parts.get(0),
+            Some(ffi::PartSpan::new(8, 19, ffi::PartKind::ListElement))
+        );
+        assert_eq!(
+            parts.get(3),
+            Some(ffi::PartSpan::new(
+                9,
+                10,
+                ffi::PartKind::DecimalSymbolsGroup
+            ))
+        );
+        assert_eq!(&prefixed_str[8..19], "1,234 years");
+        assert_eq!(&prefixed_str[9..10], ",");
     }
 
     #[test]
