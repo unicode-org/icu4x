@@ -57,47 +57,6 @@
 //! assert_writeable_eq!(auto.format(&five), "in 5 days");
 //! ```
 //!
-//! ## Formatting to parts with [`Writeable`](writeable::Writeable)
-//!
-//! [`FormattedRelativeTime`] implements [`Writeable`](writeable::Writeable), emitting
-//! [`parts::LITERAL`] for non-numeric relative strings and [`parts::NUMBER`] around the inner
-//! [`icu::decimal::parts`](icu_decimal::parts) parts.
-//!
-//! ```
-//! use icu::decimal::parts as decimal_parts;
-//! use icu::experimental::relativetime::input::Decimal;
-//! use icu::experimental::relativetime::options::{
-//!     Numeric, RelativeTimeFormatterOptions,
-//! };
-//! use icu::experimental::relativetime::{RelativeTimeFormatter, parts};
-//! use icu::locale::locale;
-//! use writeable::assert_writeable_parts_eq;
-//!
-//! let mut options = RelativeTimeFormatterOptions::default();
-//! options.numeric = Some(Numeric::Auto);
-//!
-//! let formatter =
-//!     RelativeTimeFormatter::try_new_long_day(locale!("en").into(), options)
-//!         .expect("locale should be present");
-//!
-//! let minus_one = Decimal::from(-1);
-//! assert_writeable_parts_eq!(
-//!     formatter.format(&minus_one),
-//!     "yesterday",
-//!     [(0, 9, parts::LITERAL)]
-//! );
-//!
-//! let five = Decimal::from(5);
-//! assert_writeable_parts_eq!(
-//!     formatter.format(&five),
-//!     "in 5 days",
-//!     [
-//!         (3, 4, decimal_parts::INTEGER),
-//!         (3, 4, parts::NUMBER),
-//!     ]
-//! );
-//! ```
-//!
 //! ## Using numbering system preferences
 //!
 //! Numbering systems specified in the `-u-nu` subtag (or via
