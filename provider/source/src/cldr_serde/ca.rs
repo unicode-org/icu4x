@@ -146,7 +146,38 @@ pub(crate) struct CldrPatternString(String);
 impl CldrPatternString {
     /// Parses this CLDR pattern string into a `reference::Pattern`.
     pub(crate) fn parse_reference_pattern(&self) -> Result<reference::Pattern, PatternError> {
-        self.0.parse()
+        let pattern: reference::Pattern = self.0.parse()?;
+        // TODO(#8816): Temporarily expand `Year::WeekOf` (`Y`) back to literal `'Y'`
+        // to preserve existing baked data until datagen normalizes CLDR-19873 patterns
+        // in a follow-up PR.
+        if !self.0.contains('Y') {
+            return Ok(pattern);
+        }
+        use icu::datetime::provider::fields::{Field, FieldLength, FieldSymbol, Year};
+        use icu::datetime::provider::pattern::PatternItem;
+        let items = pattern
+            .into_items()
+            .into_iter()
+            .flat_map(|item| match item {
+                PatternItem::Field(Field {
+                    symbol: FieldSymbol::Year(Year::WeekOf),
+                    length,
+                }) => {
+                    let count = match length {
+                        FieldLength::One => 1,
+                        FieldLength::Two => 2,
+                        FieldLength::Three => 3,
+                        FieldLength::Four => 4,
+                        FieldLength::Five => 5,
+                        FieldLength::Six => 6,
+                        _ => 1,
+                    };
+                    core::iter::repeat_n(PatternItem::Literal('Y'), count)
+                }
+                other => core::iter::repeat_n(other, 1),
+            })
+            .collect::<Vec<_>>();
+        Ok(items.into())
     }
 
     /// Parses this CLDR pattern string into a `runtime::Pattern`.
