@@ -20,6 +20,10 @@ export { IsoWeekOfYear, IsoWeekOfYear_obj } from "./IsoWeekOfYear"
 
 export { DisplayNamesOptions, DisplayNamesOptions_obj } from "./DisplayNamesOptions"
 
+export { Duration, Duration_obj } from "./Duration"
+
+export { DurationFormatterOptions, DurationFormatterOptions_obj } from "./DurationFormatterOptions"
+
 export { CalendarMismatchedCalendarError } from "./CalendarMismatchedCalendarError"
 
 export { DateTimeMismatchedCalendarError, DateTimeMismatchedCalendarError_obj } from "./DateTimeMismatchedCalendarError"
@@ -33,6 +37,8 @@ export { LocaleFallbackConfig, LocaleFallbackConfig_obj } from "./LocaleFallback
 export { BidiMirroringGlyph, BidiMirroringGlyph_obj } from "./BidiMirroringGlyph"
 
 export { GeneralCategoryGroup, GeneralCategoryGroup_obj } from "./GeneralCategoryGroup"
+
+export { RelativeTimeFormatterOptions, RelativeTimeFormatterOptions_obj } from "./RelativeTimeFormatterOptions"
 
 export { LineBreakOptions, LineBreakOptions_obj } from "./LineBreakOptions"
 
@@ -106,6 +112,8 @@ export { LocaleDisplayNamesFormatter } from "./LocaleDisplayNamesFormatter"
 
 export { RegionDisplayNames } from "./RegionDisplayNames"
 
+export { DurationFormatter } from "./DurationFormatter"
+
 export { ExemplarCharacters } from "./ExemplarCharacters"
 
 export { LocaleFallbackIterator } from "./LocaleFallbackIterator"
@@ -171,6 +179,8 @@ export { CodePointSetData } from "./CodePointSetData"
 export { EmojiSetData } from "./EmojiSetData"
 
 export { DataProvider } from "./DataProvider"
+
+export { RelativeTimeFormatter } from "./RelativeTimeFormatter"
 
 export { ScriptExtensionsSet } from "./ScriptExtensionsSet"
 
@@ -286,6 +296,16 @@ export { DisplayNamesStyle } from "./DisplayNamesStyle"
 
 export { LanguageDisplay } from "./LanguageDisplay"
 
+export { DurationBaseStyle } from "./DurationBaseStyle"
+
+export { DurationFieldDisplay } from "./DurationFieldDisplay"
+
+export { DurationFormatterError } from "./DurationFormatterError"
+
+export { DurationSign } from "./DurationSign"
+
+export { DurationUnitStyle } from "./DurationUnitStyle"
+
 export { CalendarDateAddError } from "./CalendarDateAddError"
 
 export { CalendarDateFromFieldsError } from "./CalendarDateFromFieldsError"
@@ -361,6 +381,8 @@ export { SentenceBreak } from "./SentenceBreak"
 export { VerticalOrientation } from "./VerticalOrientation"
 
 export { WordBreak } from "./WordBreak"
+
+export { RelativeTimeNumeric } from "./RelativeTimeNumeric"
 
 export { LineBreakStrictness } from "./LineBreakStrictness"
 
