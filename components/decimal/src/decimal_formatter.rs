@@ -295,6 +295,8 @@ fn test_numbering_resolution_fallback() {
     test_locale(locale!("en"), "1,234");
     // Loading en with arab numsys not present in symbols data will mix en symbols with arab digits
     test_locale(locale!("en-u-nu-arab"), "١,٢٣٤");
+    // Loading en with ahom numsys (not referenced in any locale's numbers.json) mixes en symbols with ahom digits
+    test_locale(locale!("en-u-nu-ahom"), "𑜱,𑜲𑜳𑜴");
     // Loading ar-EG with default (arab) numsys
     test_locale(locale!("ar-EG"), "١٬٢٣٤");
     // Loading ar-EG with overridden latn numsys, present in symbols data, uses ar-EG-u-nu-latn symbols data
