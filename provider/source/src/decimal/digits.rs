@@ -29,6 +29,48 @@ impl DataProvider<DecimalDigitsV1> for SourceDataProvider {
 
 impl IterableDataProviderCached<DecimalDigitsV1> for SourceDataProvider {
     fn iter_ids_cached(&self) -> Result<HashSet<DataIdentifierCow<'static>>, DataError> {
-        self.iter_ids_for_used_numbers()
+        self.iter_all_number_ids()
+    }
+}
+
+#[test]
+fn test_all_numeric_numbering_systems() {
+    let provider = SourceDataProvider::new_testing();
+    let ids = IterableDataProviderCached::<DecimalDigitsV1>::iter_ids_cached(&provider).unwrap();
+
+    // Verify a numeric numbering system not referenced in any locale's numbers.json is included
+    let ahom_id = DataIdentifierBorrowed::for_marker_attributes(
+        DataMarkerAttributes::from_str_or_panic("ahom"),
+    );
+    assert!(ids.contains(&ahom_id.into_owned()));
+
+    // Verify algorithmic numbering systems are excluded
+    let roman_id = DataIdentifierBorrowed::for_marker_attributes(
+        DataMarkerAttributes::from_str_or_panic("roman"),
+    );
+    assert!(!ids.contains(&roman_id.into_owned()));
+
+    // Verify loading ahom digits works
+    let ahom_digits: DataResponse<DecimalDigitsV1> = provider
+        .load(DataRequest {
+            id: ahom_id,
+            ..Default::default()
+        })
+        .unwrap();
+    assert_eq!(
+        ahom_digits.payload.get(),
+        &['𑜰', '𑜱', '𑜲', '𑜳', '𑜴', '𑜵', '𑜶', '𑜷', '𑜸', '𑜹']
+    );
+
+    // Verify every emitted ID loads cleanly
+    for id in &ids {
+        DataProvider::<DecimalDigitsV1>::load(
+            &provider,
+            DataRequest {
+                id: id.as_borrowed(),
+                ..Default::default()
+            },
+        )
+        .unwrap_or_else(|e| panic!("Failed to load DecimalDigitsV1 for {id:?}: {e}"));
     }
 }
