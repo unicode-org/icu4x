@@ -652,7 +652,8 @@ fn test_differs_in_fallback_chain() {
     let fallbacker = LocaleFallbacker::try_new_unstable(&provider).unwrap();
     let fallbacker = fallbacker.for_config(Default::default());
 
-    let differs = |locale: DataLocale, map: &dyn Fn(&DataLocale) -> (Option<i32>, Option<i32>)| {
+    type Pair = (Option<i32>, Option<i32>);
+    let differs = |locale: DataLocale, map: &dyn Fn(&DataLocale) -> Pair| {
         SourceDataProvider::differs_in_fallback_chain(&fallbacker, locale, |loc| Ok(map(loc)))
             .unwrap()
     };

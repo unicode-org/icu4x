@@ -1351,6 +1351,9 @@ fn test_negative_zero_auto_without_zero_relative() {
         }
     }
 
+    // `en` is omitted from baked `RelativetimeDayLongV1` data so `Long` returns
+    // `IdentifierNotFound` and this `Short` impl is exercised; keeping both guards
+    // against future data changes.
     impl DataProvider<RelativetimeDayShortV1> for NoZeroRelativeProvider {
         fn load(
             &self,

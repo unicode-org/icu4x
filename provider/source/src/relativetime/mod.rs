@@ -30,9 +30,7 @@ impl SourceDataProvider {
             .fields
             .0
             .get(field)
-            .ok_or(DataError::custom(
-                "Field not found in relative time format data.",
-            ))?;
+            .ok_or_else(|| DataError::custom("Field not found in relative time format data."))?;
 
         let min_count = data.relatives.keys().next().copied().unwrap_or(0).min(0);
         let max_count = data.relatives.keys().next_back().copied().unwrap_or(-1);
@@ -260,10 +258,7 @@ mod tests {
 
     #[test]
     fn test_long_and_narrow_differ_from_short() {
-        fn load<M>(
-            provider: &SourceDataProvider,
-            locale: DataLocale,
-        ) -> Result<DataPayload<M>, DataError>
+        fn load<M>(provider: &SourceDataProvider, locale: DataLocale) -> Option<DataPayload<M>>
         where
             M: DataMarker,
             SourceDataProvider: DataProvider<M>,
@@ -273,33 +268,22 @@ mod tests {
                     id: DataIdentifierBorrowed::for_locale(&locale),
                     ..Default::default()
                 })
+                .allow_identifier_not_found()
+                .unwrap()
                 .map(|response| response.payload)
-        }
-
-        fn is_missing<M: DataMarker>(result: Result<DataPayload<M>, DataError>) -> bool {
-            matches!(result, Err(e) if e.kind == DataErrorKind::IdentifierNotFound)
         }
 
         let provider = SourceDataProvider::new_testing();
 
         // Root (`und`): long and narrow patterns equal short across all fields.
-        assert!(load::<RelativetimeDayShortV1>(&provider, data_locale!("und")).is_ok());
-        assert!(is_missing(load::<RelativetimeDayLongV1>(
-            &provider,
-            data_locale!("und")
-        )));
-        assert!(is_missing(load::<RelativetimeDayNarrowV1>(
-            &provider,
-            data_locale!("und")
-        )));
+        assert!(load::<RelativetimeDayShortV1>(&provider, data_locale!("und")).is_some());
+        assert!(load::<RelativetimeDayLongV1>(&provider, data_locale!("und")).is_none());
+        assert!(load::<RelativetimeDayNarrowV1>(&provider, data_locale!("und")).is_none());
 
         // English: `day` long matches short, while `day` narrow differs (`in {0}d`).
-        assert!(load::<RelativetimeDayShortV1>(&provider, data_locale!("en")).is_ok());
-        assert!(is_missing(load::<RelativetimeDayLongV1>(
-            &provider,
-            data_locale!("en")
-        )));
-        assert!(load::<RelativetimeDayNarrowV1>(&provider, data_locale!("en")).is_ok());
+        assert!(load::<RelativetimeDayShortV1>(&provider, data_locale!("en")).is_some());
+        assert!(load::<RelativetimeDayLongV1>(&provider, data_locale!("en")).is_none());
+        assert!(load::<RelativetimeDayNarrowV1>(&provider, data_locale!("en")).is_some());
 
         // `en-001` narrow `day` equals `en-001` short (`in {0} days`), while parent `en`
         // narrow differs (`in {0}d`), so `en-001` retains its narrow entry.
@@ -312,10 +296,7 @@ mod tests {
         assert_ne!(en_001_narrow.get(), en_narrow.get());
 
         // Arabic `year`: long matches short in CLDR and is omitted.
-        assert!(load::<RelativetimeYearShortV1>(&provider, data_locale!("ar")).is_ok());
-        assert!(is_missing(load::<RelativetimeYearLongV1>(
-            &provider,
-            data_locale!("ar")
-        )));
+        assert!(load::<RelativetimeYearShortV1>(&provider, data_locale!("ar")).is_some());
+        assert!(load::<RelativetimeYearLongV1>(&provider, data_locale!("ar")).is_none());
     }
 }
