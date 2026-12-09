@@ -102,15 +102,17 @@ impl CurrencySymbol<'_> {
 
     pub fn new(symbol: &str, starts_with_letter: bool, ends_with_letter: bool) -> Self {
         let sized = (starts_with_letter as u8) << 1 | (ends_with_letter as u8);
-        let variable = VarZeroCow::from(symbol);
-        Self(VarZeroCow::from_encodeable(&VarTuple { sized, variable }))
+        Self(VarZeroCow::from_encodeable(&VarTuple {
+            sized,
+            variable: symbol,
+        }))
     }
 
     /// Creates a [`CurrencySymbol`] that indicates the currency's ISO code should be used as the symbol.
     pub fn use_iso_code() -> Self {
         Self(VarZeroCow::from_encodeable(&VarTuple {
             sized: Self::USE_ISO_CODE,
-            variable: VarZeroCow::from(""),
+            variable: "",
         }))
     }
 
