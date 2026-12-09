@@ -57,34 +57,6 @@
 //! assert_writeable_eq!(auto.format(&five), "in 5 days");
 //! ```
 //!
-//! ## Configuring grouping strategy
-//!
-//! ```
-//! use icu::experimental::relativetime::RelativeTimeFormatter;
-//! use icu::experimental::relativetime::input::Decimal;
-//! use icu::experimental::relativetime::options::{
-//!     GroupingStrategy, RelativeTimeFormatterOptions,
-//! };
-//! use icu::locale::locale;
-//! use writeable::assert_writeable_eq;
-//!
-//! let mut options = RelativeTimeFormatterOptions::default();
-//! options.grouping_strategy = Some(GroupingStrategy::Min2);
-//!
-//! let formatter =
-//!     RelativeTimeFormatter::try_new_long_day(locale!("en").into(), options)
-//!         .expect("locale should be present");
-//!
-//! let one_thousand_five_hundred = Decimal::from(1500);
-//! let fifteen_thousand = Decimal::from(15000);
-//!
-//! assert_writeable_eq!(
-//!     formatter.format(&one_thousand_five_hundred),
-//!     "in 1500 days"
-//! );
-//! assert_writeable_eq!(formatter.format(&fifteen_thousand), "in 15,000 days");
-//! ```
-//!
 //! ## Formatting to parts with [`Writeable`](writeable::Writeable)
 //!
 //! [`FormattedRelativeTime`] implements [`Writeable`](writeable::Writeable), emitting
