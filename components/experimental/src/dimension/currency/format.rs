@@ -10,7 +10,7 @@ mod tests {
     use writeable::assert_writeable_eq;
 
     use crate::dimension::currency::{
-        formatter::CurrencyFormatter,
+        formatter::{CurrencyFormatter, CurrencyFormatterPreferences},
         options::{CurrencyFormatterOptions, CurrencyUsage},
     };
 
