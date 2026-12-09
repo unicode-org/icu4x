@@ -225,9 +225,33 @@ struct NamesDatagenTemplate<'a> {
 #[derive(Template)]
 #[template(path = "units_parser_ids.rs.jinja", escape = "none")]
 struct ParserIdsTemplate<'a> {
-    simple_units: &'a BTreeMap<String, u16>,
+    simple_units: &'a [TrieUnit<'a>],
     /// The length of the trie in bytes, which is part of its type.
     trie_len: usize,
+}
+
+/// A simple unit in the ID trie of the unit parser.
+struct TrieUnit<'a> {
+    name: &'a str,
+    id: u16,
+    /// The first simple unit (in name order) with the same ID, when this unit is an alias of it.
+    alias_of: Option<&'a str>,
+}
+
+/// The simple units in name order, with the alias that each one is, if any.
+fn trie_units(simple_units: &BTreeMap<String, u16>) -> Vec<TrieUnit<'_>> {
+    let mut first_name_of_id = BTreeMap::<u16, &str>::new();
+    simple_units
+        .iter()
+        .map(|(name, &id)| {
+            let first = *first_name_of_id.entry(id).or_insert(name);
+            TrieUnit {
+                name,
+                id,
+                alias_of: (first != name).then_some(first),
+            }
+        })
+        .collect()
 }
 
 /// The length in bytes of the trie of the simple units.
@@ -263,7 +287,7 @@ pub fn main() {
     write(
         &root.join("components/experimental/src/measure/parser/ids.rs"),
         ParserIdsTemplate {
-            simple_units: &tracker.simple_units,
+            simple_units: &trie_units(&tracker.simple_units),
             trie_len: trie_len(&tracker.simple_units),
         },
     );
