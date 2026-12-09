@@ -291,6 +291,69 @@ where
     /// into this pattern string.
     ///
     /// This is defined only on infallible inputs.
+    ///
+    /// # Examples
+    ///
+    /// Direct interpolation using arrays or tuples:
+    ///
+    /// ```
+    /// use icu_pattern::DoublePlaceholderPattern;
+    /// use icu_pattern::SinglePlaceholderPattern;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// let single = SinglePlaceholderPattern::try_from_str(
+    ///     "Hello, {0}!",
+    ///     Default::default(),
+    /// )
+    /// .unwrap();
+    /// assert_writeable_eq!(single.interpolate(["World"]), "Hello, World!");
+    ///
+    /// let double = DoublePlaceholderPattern::try_from_str(
+    ///     "{0} has {1} apples",
+    ///     Default::default(),
+    /// )
+    /// .unwrap();
+    /// assert_writeable_eq!(double.interpolate(("Alice", 3)), "Alice has 3 apples");
+    /// ```
+    ///
+    /// Attaching [`Part`](writeable::Part)s to placeholders with
+    /// [`WithPart`](writeable::adapters::WithPart):
+    ///
+    /// ```
+    /// # use icu_pattern::DoublePlaceholderPattern;
+    /// # use writeable::adapters::WithPart;
+    /// # use writeable::assert_writeable_parts_eq;
+    /// # use writeable::Part;
+    /// #
+    /// # let double = DoublePlaceholderPattern::try_from_str(
+    /// #     "{0} has {1} apples",
+    /// #     Default::default(),
+    /// # )
+    /// # .unwrap();
+    /// const NAME_PART: Part = Part {
+    ///     category: "example",
+    ///     value: "name",
+    /// };
+    /// const COUNT_PART: Part = Part {
+    ///     category: "example",
+    ///     value: "count",
+    /// };
+    ///
+    /// assert_writeable_parts_eq!(
+    ///     double.interpolate((
+    ///         WithPart {
+    ///             part: NAME_PART,
+    ///             writeable: "Alice",
+    ///         },
+    ///         WithPart {
+    ///             part: COUNT_PART,
+    ///             writeable: 3,
+    ///         },
+    ///     )),
+    ///     "Alice has 3 apples",
+    ///     [(0, 5, NAME_PART), (10, 11, COUNT_PART)]
+    /// );
+    /// ```
     pub fn interpolate<'a, P>(&'a self, value_provider: P) -> impl Writeable + fmt::Display + 'a
     where
         P: PlaceholderValueProvider<B::PlaceholderKey<'a>, Error = Infallible> + 'a,
