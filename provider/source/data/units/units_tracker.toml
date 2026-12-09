@@ -11,6 +11,8 @@
 #   Map from simple unit name (sorted alphabetically) to its numeric ID (u16).
 #   It has every simple unit that the unit parser knows. Two names can share an ID
 #   when one is an alias, such as `part` and `portion`.
+#   TODO(#8269): Aliases should have a special treatment. Today an alias is only a
+#   second name with the same ID.
 #
 # [[categories]]
 #   name: The name of the category in CLDR.
