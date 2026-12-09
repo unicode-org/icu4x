@@ -23,13 +23,7 @@ use crate::{
 pub(crate) fn parse_duration<T: EncodingType>(
     cursor: &mut Cursor<T>,
 ) -> ParserResult<DurationParseRecord> {
-    let sign = if cursor.check(is_ascii_sign)?.ok_or(ParseError::AbruptEnd {
-        location: "DurationStart",
-    })? {
-        cursor.next_or(ParseError::ImplAssert)? == b'+'
-    } else {
-        true
-    };
+    let sign = cursor.next_if(is_ascii_sign)?.is_none_or(|ch| ch == b'+');
 
     assert_syntax!(
         is_duration_designator(cursor.next_or(ParseError::AbruptEnd {
@@ -38,17 +32,10 @@ pub(crate) fn parse_duration<T: EncodingType>(
         DurationDisgnator,
     );
 
-    let date = if cursor
-        .check(is_time_designator)?
-        .ok_or(ParseError::AbruptEnd {
-            location: "Duration",
-        })? {
-        None
-    } else {
-        Some(parse_date_duration(cursor)?)
-    };
-
+    let date = parse_date_duration(cursor)?;
     let time = parse_time_duration(cursor)?;
+
+    assert_syntax!(date.is_some() || time.is_some(), DurationDisgnator);
 
     cursor.close()?;
 
@@ -70,25 +57,22 @@ enum DateUnit {
 
 pub(crate) fn parse_date_duration<T: EncodingType>(
     cursor: &mut Cursor<T>,
-) -> ParserResult<DateDurationRecord> {
+) -> ParserResult<Option<DateDurationRecord>> {
     let mut date = DateDurationRecord::default();
     let mut previous_unit = DateUnit::None;
 
-    while cursor.check_or(false, |ch| ch.is_ascii_digit())? {
-        let mut value: u64 = 0;
-        while cursor.check_or(false, |ch| ch.is_ascii_digit())? {
-            let digit = cursor.next_digit()?.ok_or(ParseError::AbruptEnd {
-                location: "DateDuration",
-            })?;
+    while let Some(first_digit) = cursor.next_if(|ch| ch.is_ascii_digit())? {
+        let mut value = u64::from(first_digit - b'0');
+        while let Some(ch) = cursor.next_if(|ch| ch.is_ascii_digit())? {
             value = value
                 .checked_mul(10)
-                .and_then(|v| v.checked_add(u64::from(digit)))
-                .ok_or(ParseError::DurationValueExceededRange)?
+                .and_then(|v| v.checked_add(u64::from(ch - b'0')))
+                .ok_or(ParseError::DurationValueExceededRange)?;
         }
 
         match cursor.next()? {
             Some(ch) if is_year_designator(ch) => {
-                if previous_unit > DateUnit::Year {
+                if previous_unit >= DateUnit::Year {
                     return Err(ParseError::DateDurationPartOrder);
                 }
                 date.years =
@@ -96,7 +80,7 @@ pub(crate) fn parse_date_duration<T: EncodingType>(
                 previous_unit = DateUnit::Year;
             }
             Some(ch) if is_month_designator(ch) => {
-                if previous_unit > DateUnit::Month {
+                if previous_unit >= DateUnit::Month {
                     return Err(ParseError::DateDurationPartOrder);
                 }
                 date.months =
@@ -104,7 +88,7 @@ pub(crate) fn parse_date_duration<T: EncodingType>(
                 previous_unit = DateUnit::Month;
             }
             Some(ch) if is_week_designator(ch) => {
-                if previous_unit > DateUnit::Week {
+                if previous_unit >= DateUnit::Week {
                     return Err(ParseError::DateDurationPartOrder);
                 }
                 date.weeks =
@@ -112,7 +96,7 @@ pub(crate) fn parse_date_duration<T: EncodingType>(
                 previous_unit = DateUnit::Week;
             }
             Some(ch) if is_day_designator(ch) => {
-                if previous_unit > DateUnit::Day {
+                if previous_unit >= DateUnit::Day {
                     return Err(ParseError::DateDurationPartOrder);
                 }
                 date.days = value;
@@ -126,7 +110,7 @@ pub(crate) fn parse_date_duration<T: EncodingType>(
         }
     }
 
-    Ok(date)
+    Ok((previous_unit != DateUnit::None).then_some(date))
 }
 
 #[derive(PartialEq, PartialOrd, Eq, Ord)]
@@ -140,35 +124,26 @@ enum TimeUnit {
 pub(crate) fn parse_time_duration<T: EncodingType>(
     cursor: &mut Cursor<T>,
 ) -> ParserResult<Option<TimeDurationRecord>> {
-    if !cursor.check_or(false, is_time_designator)? {
+    if cursor.next_if(is_time_designator)?.is_none() {
         return Ok(None);
-    };
-
-    cursor.advance();
-    assert_syntax!(
-        cursor.check_or(false, |c| c.is_ascii_digit())?,
-        TimeDurationDesignator,
-    );
+    }
 
     let mut time: (u64, u64, u64, Option<Fraction>) = (0, 0, 0, None);
     let mut previous_unit = TimeUnit::None;
-    while cursor.check_or(false, |c| c.is_ascii_digit())? {
-        let mut value: u64 = 0;
-        while cursor.check_or(false, |c| c.is_ascii_digit())? {
-            let digit = cursor.next_digit()?.ok_or(ParseError::AbruptEnd {
-                location: "TimeDurationDigit",
-            })?;
+    while let Some(first_digit) = cursor.next_if(|c| c.is_ascii_digit())? {
+        let mut value = u64::from(first_digit - b'0');
+        while let Some(ch) = cursor.next_if(|c| c.is_ascii_digit())? {
             value = value
                 .checked_mul(10)
-                .and_then(|v| v.checked_add(u64::from(digit)))
-                .ok_or(ParseError::DurationValueExceededRange)?
+                .and_then(|v| v.checked_add(u64::from(ch - b'0')))
+                .ok_or(ParseError::DurationValueExceededRange)?;
         }
 
         let fraction = parse_fraction(cursor)?;
 
         match cursor.next()? {
             Some(ch) if is_hour_designator(ch) => {
-                if previous_unit > TimeUnit::Hour {
+                if previous_unit >= TimeUnit::Hour {
                     return Err(ParseError::TimeDurationPartOrder);
                 }
                 time.0 = value;
@@ -178,7 +153,7 @@ pub(crate) fn parse_time_duration<T: EncodingType>(
                 previous_unit = TimeUnit::Hour;
             }
             Some(ch) if is_minute_designator(ch) => {
-                if previous_unit > TimeUnit::Minute {
+                if previous_unit >= TimeUnit::Minute {
                     return Err(ParseError::TimeDurationPartOrder);
                 }
                 time.1 = value;
@@ -188,7 +163,7 @@ pub(crate) fn parse_time_duration<T: EncodingType>(
                 previous_unit = TimeUnit::Minute;
             }
             Some(ch) if is_second_designator(ch) => {
-                if previous_unit > TimeUnit::Second {
+                if previous_unit >= TimeUnit::Second {
                     return Err(ParseError::TimeDurationPartOrder);
                 }
                 time.2 = value;
@@ -205,10 +180,6 @@ pub(crate) fn parse_time_duration<T: EncodingType>(
         }
 
         if fraction.is_some() {
-            assert_syntax!(
-                cursor.check_or(true, |ch| !ch.is_ascii_digit())?,
-                InvalidEnd,
-            );
             break;
         }
     }

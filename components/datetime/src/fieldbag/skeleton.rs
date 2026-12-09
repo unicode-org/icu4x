@@ -15,7 +15,7 @@ use crate::provider::pattern::reference::tokenizer::Uts35DateTimePatternTokenize
 /// or widths, or unknown fields. For lenient parsing that recovers from these conditions, use
 /// [`DateTimeFieldBag::from_skeleton`].
 #[non_exhaustive]
-#[derive(Debug, Copy, Clone, PartialEq, Eq, displaydoc::Display)]
+#[derive(Debug, Copy, Clone, PartialEq, Eq, Hash, displaydoc::Display)]
 #[ignore_extra_doc_attributes]
 pub enum DateTimeFieldBagParseError {
     /// A field category was specified more than once in the skeleton.
@@ -119,7 +119,7 @@ pub enum DateTimeFieldBagParseError {
 impl core::error::Error for DateTimeFieldBagParseError {}
 
 pub(crate) fn uts35_to_fieldbag(
-    skeleton: &str,
+    skeleton: &[u8],
 ) -> (DateTimeFieldBag, Option<DateTimeFieldBagParseError>) {
     use super::field::*;
     use DateTimeFieldBagParseError::*;
@@ -168,10 +168,6 @@ pub(crate) fn uts35_to_fieldbag(
                 'Z' | 'x' | 'X' => {
                     error.get_or_insert(NonCanonicalField);
                     'O'
-                }
-                'V' => {
-                    error.get_or_insert(NonCanonicalField);
-                    'v'
                 }
                 other => other,
             };
@@ -406,6 +402,20 @@ pub(crate) fn uts35_to_fieldbag(
                 );
                 error.get_or_insert(InvalidFieldLength);
             }
+            Token::Symbol('V', 3) => {
+                put_field!(
+                    &mut error,
+                    &mut bag.time_zone_name,
+                    TimeZoneName::ExemplarCity
+                );
+            }
+            Token::Symbol('V', 4) => {
+                put_field!(&mut error, &mut bag.time_zone_name, TimeZoneName::Location);
+            }
+            Token::Symbol('V', _) => {
+                put_field!(&mut error, &mut bag.time_zone_name, TimeZoneName::Location);
+                error.get_or_insert(InvalidFieldLength);
+            }
             Token::Symbol(_, _) => {
                 error.get_or_insert(UnknownField);
             }
@@ -508,6 +518,8 @@ pub(crate) fn fieldbag_to_uts35<W: ?Sized + fmt::Write>(
         Some(TimeZoneName::LongOffset) => sink.write_str("OOOO")?,
         Some(TimeZoneName::ShortGeneric) => sink.write_char('v')?,
         Some(TimeZoneName::LongGeneric) => sink.write_str("vvvv")?,
+        Some(TimeZoneName::Location) => sink.write_str("VVVV")?,
+        Some(TimeZoneName::ExemplarCity) => sink.write_str("VVV")?,
         None => (),
     }
     Ok(())
@@ -533,6 +545,13 @@ fn test_skeleton_parse_errors_and_lenient() {
         ("L", DateTimeFieldBagParseError::NonCanonicalField, "M"),
         ("K", DateTimeFieldBagParseError::NonCanonicalField, "h"),
         ("k", DateTimeFieldBagParseError::NonCanonicalField, "H"),
+        ("V", DateTimeFieldBagParseError::InvalidFieldLength, "VVVV"),
+        ("VV", DateTimeFieldBagParseError::InvalidFieldLength, "VVVV"),
+        (
+            "VVVVV",
+            DateTimeFieldBagParseError::InvalidFieldLength,
+            "VVVV",
+        ),
         ("Q", DateTimeFieldBagParseError::UnknownField, ""),
         ("yQw", DateTimeFieldBagParseError::UnknownField, "y"),
     ];
@@ -544,6 +563,42 @@ fn test_skeleton_parse_errors_and_lenient() {
         );
         assert_writeable_eq!(
             DateTimeFieldBag::from_skeleton(input),
+            expected_canonical,
+            "{input:?}"
+        );
+    }
+
+    let utf8_cases: &[(&[u8], DateTimeFieldBagParseError, &str)] = &[
+        (
+            b"y\xffM",
+            DateTimeFieldBagParseError::UnexpectedLiteral,
+            "yM",
+        ),
+        (
+            b"y'foo\xff'M",
+            DateTimeFieldBagParseError::UnexpectedLiteral,
+            "yM",
+        ),
+        (
+            b"y'a''\xff'M",
+            DateTimeFieldBagParseError::UnexpectedLiteral,
+            "yM",
+        ),
+        (b"y'foo\xff", DateTimeFieldBagParseError::SyntaxError, "y"),
+        (
+            "y😀M".as_bytes(),
+            DateTimeFieldBagParseError::UnexpectedLiteral,
+            "yM",
+        ),
+    ];
+    for &(input, expected_err, expected_canonical) in utf8_cases {
+        assert_eq!(
+            DateTimeFieldBag::try_from_skeleton_utf8(input),
+            Err(expected_err),
+            "{input:?}"
+        );
+        assert_writeable_eq!(
+            DateTimeFieldBag::from_skeleton_utf8(input),
             expected_canonical,
             "{input:?}"
         );

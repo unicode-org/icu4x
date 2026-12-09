@@ -2,9 +2,9 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-use fixed_decimal::Decimal;
 use icu_experimental::relativetime::{
     RelativeTimeFormatter, RelativeTimeFormatterOptions, RelativeTimeFormatterPreferences,
+    input::Decimal,
     options::{GroupingStrategy, Numeric},
 };
 use icu_locale_core::{extensions::unicode::value, locale};
@@ -24,8 +24,9 @@ macro_rules! generate_test {
             .expect("locale should be present");
 
             $(
+                let dec = Decimal::from($en_time);
                 assert_writeable_eq!(
-                    relative_time_formatter.format(Decimal::from($en_time)),
+                    relative_time_formatter.format(&dec),
                     $en_expected
                 );
             )+
@@ -37,8 +38,9 @@ macro_rules! generate_test {
             .expect("locale should be present");
 
             $(
+                let dec = Decimal::from($ar_time);
                 assert_writeable_eq!(
-                    relative_time_formatter.format(Decimal::from($ar_time)),
+                    relative_time_formatter.format(&dec),
                     $ar_expected
                 );
             )+
@@ -1157,9 +1159,21 @@ fn test_numbering_system_latn() {
     let formatter_bn = RelativeTimeFormatter::try_new_long_day(prefs, options).unwrap();
     prefs.numbering_system = Some(value!("latn").try_into().unwrap());
     let formatter_bn_latn = RelativeTimeFormatter::try_new_long_day(prefs, options).unwrap();
-    assert_writeable_eq!(formatter_bn.format(55.into()), "৫৫ দিনের মধ্যে");
-    assert_writeable_eq!(formatter_bn_latn.format(55.into()), "55 দিনের মধ্যে");
+    let dec = 55.into();
+    assert_writeable_eq!(formatter_bn.format(&dec), "৫৫ দিনের মধ্যে");
+    assert_writeable_eq!(formatter_bn_latn.format(&dec), "55 দিনের মধ্যে");
 }
+
+#[test]
+fn test_format_to_string() {
+    let options = RelativeTimeFormatterOptions::default().with_numeric(Numeric::Auto);
+    let formatter = RelativeTimeFormatter::try_new_long_day(locale!("en").into(), options).unwrap();
+
+    assert_eq!(formatter.format_to_string(&0.into()), "today");
+    assert_eq!(formatter.format_to_string(&(-1).into()), "yesterday");
+    assert_eq!(formatter.format_to_string(&5.into()), "in 5 days");
+}
+
 #[test]
 fn test_options_and_grouping_strategy() {
     let formatter_default = RelativeTimeFormatter::try_new_long_day(
@@ -1167,15 +1181,18 @@ fn test_options_and_grouping_strategy() {
         RelativeTimeFormatterOptions::default(),
     )
     .unwrap();
-    assert_writeable_eq!(formatter_default.format(1500.into()), "in 1,500 days");
+    let d1500 = 1500.into();
+    let d15000 = 15000.into();
+    let d1 = 1.into();
+    assert_writeable_eq!(formatter_default.format(&d1500), "in 1,500 days");
 
     let formatter_min2 = RelativeTimeFormatter::try_new_long_day(
         locale!("en").into(),
         RelativeTimeFormatterOptions::default().with_grouping_strategy(GroupingStrategy::Min2),
     )
     .unwrap();
-    assert_writeable_eq!(formatter_min2.format(1500.into()), "in 1500 days");
-    assert_writeable_eq!(formatter_min2.format(15000.into()), "in 15,000 days");
+    assert_writeable_eq!(formatter_min2.format(&d1500), "in 1500 days");
+    assert_writeable_eq!(formatter_min2.format(&d15000), "in 15,000 days");
 
     let formatter_never = RelativeTimeFormatter::try_new_long_day(
         locale!("en").into(),
@@ -1184,14 +1201,17 @@ fn test_options_and_grouping_strategy() {
             .with_grouping_strategy(GroupingStrategy::Never),
     )
     .unwrap();
-    assert_writeable_eq!(formatter_never.format(1.into()), "tomorrow");
-    assert_writeable_eq!(formatter_never.format(15000.into()), "in 15000 days");
+    assert_writeable_eq!(formatter_never.format(&d1), "tomorrow");
+    assert_writeable_eq!(formatter_never.format(&d15000), "in 15000 days");
 }
 
 #[test]
 fn test_write_to_parts() {
     use icu_experimental::relativetime::parts;
     use writeable::assert_writeable_parts_eq;
+
+    assert_eq!(parts::LITERAL.category, "datetimeRelative");
+    assert_eq!(parts::LITERAL.value, "literal");
 
     let mut options = RelativeTimeFormatterOptions::default();
     options.numeric = Some(Numeric::Auto);
@@ -1200,15 +1220,17 @@ fn test_write_to_parts() {
         RelativeTimeFormatter::try_new_long_day(locale!("en").into(), options).unwrap();
 
     // Non-numeric relative literal ("yesterday")
+    let minus_one = (-1).into();
     assert_writeable_parts_eq!(
-        formatter_en.format((-1).into()),
+        formatter_en.format(&minus_one),
         "yesterday",
         [(0, 9, parts::LITERAL)]
     );
 
     // Numeric interpolated pattern ("in 5 days")
+    let five = 5.into();
     assert_writeable_parts_eq!(
-        formatter_en.format(5.into()),
+        formatter_en.format(&five),
         "in 5 days",
         [(3, 4, icu_decimal::parts::INTEGER)]
     );
@@ -1216,7 +1238,7 @@ fn test_write_to_parts() {
     // Numeric interpolated pattern with group and fraction ("1,234.5 days ago")
     let dec: Decimal = "-1234.5".parse().unwrap();
     assert_writeable_parts_eq!(
-        formatter_en.format(dec),
+        formatter_en.format(&dec),
         "1,234.5 days ago",
         [
             (0, 5, icu_decimal::parts::INTEGER),
@@ -1232,30 +1254,119 @@ fn test_write_to_parts() {
         RelativeTimeFormatterOptions::default(),
     )
     .unwrap();
-    assert_writeable_parts_eq!(formatter_ar.format((-1).into()), "قبل سنة واحدة", []);
+    assert_writeable_parts_eq!(formatter_ar.format(&minus_one), "قبل سنة واحدة", []);
 }
 
 #[test]
 fn test_negative_zero_and_trailing_zeros() {
-    let mut options = RelativeTimeFormatterOptions::default();
-    options.numeric = Some(Numeric::Auto);
-    let formatter_auto =
-        RelativeTimeFormatter::try_new_long_day(locale!("en").into(), options).unwrap();
-    let formatter_always = RelativeTimeFormatter::try_new_long_day(
+    use icu_experimental::relativetime::parts;
+    use writeable::assert_writeable_parts_eq;
+
+    let options_auto = RelativeTimeFormatterOptions::default().with_numeric(Numeric::Auto);
+    let day_auto =
+        RelativeTimeFormatter::try_new_long_day(locale!("en").into(), options_auto).unwrap();
+    let day_always = RelativeTimeFormatter::try_new_long_day(
+        locale!("en").into(),
+        RelativeTimeFormatterOptions::default(),
+    )
+    .unwrap();
+    let second_auto =
+        RelativeTimeFormatter::try_new_long_second(locale!("en").into(), options_auto).unwrap();
+    let second_always = RelativeTimeFormatter::try_new_long_second(
         locale!("en").into(),
         RelativeTimeFormatterOptions::default(),
     )
     .unwrap();
 
-    // +0 with Numeric::Auto uses "today", but -0 falls through to "past" ("0 days ago").
+    // Case 1: +0 and -0 with Numeric::Auto when a <relative type="0"> entry exists.
+    // Per ECMA-402 PartitionRelativeTimePattern, ToString(-0) is "0", so -0 matches type="0".
+    let zero = 0.into();
     let neg_zero: Decimal = "-0".parse().unwrap();
-    assert_writeable_eq!(formatter_auto.format(0.into()), "today");
-    assert_writeable_eq!(formatter_auto.format(neg_zero), "0 days ago");
-    assert_writeable_eq!(formatter_always.format(0.into()), "in 0 days");
-    assert_writeable_eq!(formatter_always.format("-0".parse().unwrap()), "0 days ago");
+    assert_writeable_eq!(day_auto.format(&zero), "today");
+    assert_writeable_eq!(day_auto.format(&neg_zero), "today");
+    assert_writeable_parts_eq!(
+        day_auto.format(&neg_zero),
+        "today",
+        [(0, 5, parts::LITERAL)]
+    );
+    assert_writeable_eq!(second_auto.format(&zero), "now");
+    assert_writeable_eq!(second_auto.format(&neg_zero), "now");
+    assert_writeable_parts_eq!(
+        second_auto.format(&neg_zero),
+        "now",
+        [(0, 3, parts::LITERAL)]
+    );
+
+    // Case 3: +0 and -0 with Numeric::Always use future ("in 0 ...") and past ("0 ... ago").
+    assert_writeable_eq!(day_always.format(&zero), "in 0 days");
+    assert_writeable_eq!(day_always.format(&neg_zero), "0 days ago");
+    assert_writeable_eq!(second_always.format(&zero), "in 0 seconds");
+    assert_writeable_eq!(second_always.format(&neg_zero), "0 seconds ago");
 
     // 1.0 with trailing fractional zero does not match integer 1 ("tomorrow").
+    let one = 1.into();
     let one_point_zero: Decimal = "1.0".parse().unwrap();
-    assert_writeable_eq!(formatter_auto.format(1.into()), "tomorrow");
-    assert_writeable_eq!(formatter_auto.format(one_point_zero), "in 1.0 days");
+    assert_writeable_eq!(day_auto.format(&one), "tomorrow");
+    assert_writeable_eq!(day_auto.format(&one_point_zero), "in 1.0 days");
+}
+
+#[test]
+fn test_negative_zero_auto_without_zero_relative() {
+    use icu_decimal::provider::{DecimalDigitsV1, DecimalSymbolsV1};
+    use icu_experimental::relativetime::provider::RelativetimeDayLongV1;
+    use icu_plurals::provider::PluralsCardinalV1;
+    use icu_provider::prelude::*;
+    use zerovec::VarZeroVec;
+
+    struct NoZeroRelativeProvider;
+
+    impl DataProvider<PluralsCardinalV1> for NoZeroRelativeProvider {
+        fn load(&self, req: DataRequest) -> Result<DataResponse<PluralsCardinalV1>, DataError> {
+            icu_plurals::provider::Baked.load(req)
+        }
+    }
+
+    impl DataProvider<DecimalSymbolsV1> for NoZeroRelativeProvider {
+        fn load(&self, req: DataRequest) -> Result<DataResponse<DecimalSymbolsV1>, DataError> {
+            icu_decimal::provider::Baked.load(req)
+        }
+    }
+
+    impl DataProvider<DecimalDigitsV1> for NoZeroRelativeProvider {
+        fn load(&self, req: DataRequest) -> Result<DataResponse<DecimalDigitsV1>, DataError> {
+            icu_decimal::provider::Baked.load(req)
+        }
+    }
+
+    impl DataProvider<RelativetimeDayLongV1> for NoZeroRelativeProvider {
+        fn load(&self, req: DataRequest) -> Result<DataResponse<RelativetimeDayLongV1>, DataError> {
+            let mut resp: DataResponse<RelativetimeDayLongV1> =
+                icu_experimental::provider::Baked.load(req)?;
+            // Keep -1 ("yesterday") and 1 ("tomorrow"), but omit the 0 entry.
+            resp.payload.with_mut(|data| {
+                data.zero_index = 1;
+                data.relatives = VarZeroVec::from(&["yesterday", "", "tomorrow"]);
+            });
+            Ok(resp)
+        }
+    }
+
+    // Case 2: -0 with Numeric::Auto when no <relative type="0"> entry exists
+    // falls through to the past pattern ("0 days ago"), while +0 uses future ("in 0 days").
+    let options = RelativeTimeFormatterOptions::default().with_numeric(Numeric::Auto);
+    let formatter = RelativeTimeFormatter::try_new_long_day_unstable(
+        &NoZeroRelativeProvider,
+        locale!("en").into(),
+        options,
+    )
+    .unwrap();
+
+    let zero = 0.into();
+    let neg_zero: Decimal = "-0".parse().unwrap();
+    let minus_one = (-1).into();
+    let one = 1.into();
+    assert_writeable_eq!(formatter.format(&zero), "in 0 days");
+    assert_writeable_eq!(formatter.format(&neg_zero), "0 days ago");
+    assert_writeable_eq!(formatter.format(&minus_one), "yesterday");
+    assert_writeable_eq!(formatter.format(&one), "tomorrow");
 }

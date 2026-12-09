@@ -111,6 +111,8 @@ pub mod unstable {
     pub mod decimal;
     #[cfg(feature = "experimental")]
     pub mod displaynames;
+    #[cfg(feature = "experimental")]
+    pub mod duration;
     #[cfg(feature = "locale")]
     pub mod exemplar_chars;
     #[cfg(feature = "locale_fallback")]
@@ -149,6 +151,8 @@ pub mod unstable {
     pub mod properties_sets;
     #[cfg(feature = "properties")]
     pub mod properties_unisets;
+    #[cfg(feature = "experimental")]
+    pub mod relativetime;
     #[cfg(feature = "properties")]
     pub mod script;
     #[cfg(feature = "segmenter")]

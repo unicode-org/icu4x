@@ -76,7 +76,32 @@ impl<'a, const IS_TITLE_CONTEXT: bool> Writeable for FullCaseWriteable<'a, '_, I
         } else {
             None
         };
-        for (i, c) in &mut iter {
+        // ASCII maps to ASCII regardless of context, except when titlecasing and under the
+        // I/i/J/j rules of Turkic and Lithuanian. Its neighbours still see it as context.
+        let ascii_fast_path = !IS_TITLE_CONTEXT
+            && !matches!(
+                self.locale,
+                CaseMapLocale::Turkish | CaseMapLocale::Lithuanian
+            );
+        // Byte offset of `iter` into `src`, which moves when a run of ASCII is skipped
+        let mut offset = 0;
+        while let Some((i, c)) = iter.next() {
+            let i = offset + i;
+            if ascii_fast_path && c.is_ascii() {
+                let rest = &src[i..];
+                let len = rest
+                    .bytes()
+                    .position(|b| !b.is_ascii())
+                    .unwrap_or(rest.len());
+                write_ascii_run(&rest[..len], mapping, sink)?;
+                // A lone space between words is the common case; `iter` is already past it
+                if len == 1 {
+                    continue;
+                }
+                offset = i + len;
+                iter = src[offset..].char_indices();
+                continue;
+            }
             let context = ContextIterator::new(&src[..i], &src[i..]);
             self.data
                 .full_helper::<IS_TITLE_CONTEXT, W>(c, context, self.locale, mapping, sink)?;
@@ -872,6 +897,45 @@ fn dutch_i_at_beginning(s: &'_ str) -> Option<DutchIData<'_>> {
     }
 }
 
+/// Writes an ASCII-only string uppercased for [`MappingKind::Upper`], lowercased otherwise.
+fn write_ascii_run<W: fmt::Write + ?Sized>(
+    ascii: &str,
+    mapping: MappingKind,
+    sink: &mut W,
+) -> fmt::Result {
+    debug_assert!(ascii.is_ascii());
+    let upper = mapping == MappingKind::Upper;
+    // Not worth a buffer: this is the lone space or punctuation mark in non-ASCII text
+    if ascii.len() < 4 {
+        for c in ascii.chars() {
+            sink.write_char(if upper {
+                c.to_ascii_uppercase()
+            } else {
+                c.to_ascii_lowercase()
+            })?;
+        }
+        return Ok(());
+    }
+    // Converted on the stack, so that the sink gets a few `write_str`s rather than one
+    // `write_char` per character.
+    let mut buf = [0u8; 64];
+    for chunk in ascii.as_bytes().chunks(buf.len()) {
+        let Some(out) = buf.get_mut(..chunk.len()) else {
+            debug_assert!(false, "chunks are at most buf.len() long");
+            return Err(fmt::Error);
+        };
+        out.copy_from_slice(chunk);
+        if upper {
+            out.make_ascii_uppercase();
+        } else {
+            out.make_ascii_lowercase();
+        }
+        // ASCII in, ASCII out: this is always valid UTF-8
+        sink.write_str(core::str::from_utf8(out).map_err(|_| fmt::Error)?)?;
+    }
+    Ok(())
+}
+
 /// This checks for a Dutch-relevant IJ pair at the beginning of a string.
 /// This is an I followed by a J, with any casing, and no accents other than acute.
 /// Acute accents must be on both or neither.
@@ -989,4 +1053,63 @@ fn test_dutch_ij_at_beginning() {
     );
     assert_eq!(dutch_ij_pair_at_beginning_count("íJabcd", data), None);
     assert_eq!(dutch_ij_pair_at_beginning_count("abcdijk", data), None);
+}
+
+/// ASCII skips `full_helper` in `FullCaseWriteable::write_to`. Check that the output is the
+/// same as sending every character through `full_helper`, for ASCII next to the characters
+/// whose mapping depends on their neighbours or that are such neighbours.
+#[test]
+fn test_ascii_matches_full_helper() {
+    let data = crate::CaseMapperBorrowed::new().data;
+    let alphabet = [
+        'a', 'I', 'i', 'J', 'j', ' ', '\'', '.', 'Σ', 'σ', 'ά', 'ΐ', '\u{300}', '\u{301}',
+        '\u{307}', '\u{345}', 'İ', 'ı', 'ß', 'և',
+    ];
+    // Every ASCII character in the middle, between the others
+    let middle: Vec<char> = (0..=0x7Fu8).map(char::from).chain(alphabet).collect();
+    let mut input = String::new();
+    let mut expected = String::new();
+    for a in alphabet {
+        for &b in &middle {
+            for c in alphabet {
+                for (before, after) in [("", ""), ("abcDEFgh", "ijKLM")] {
+                    input.clear();
+                    input.push_str(before);
+                    input.extend([a, b, c]);
+                    input.push_str(after);
+                    for locale in [
+                        CaseMapLocale::Root,
+                        CaseMapLocale::Turkish,
+                        CaseMapLocale::Lithuanian,
+                        CaseMapLocale::Greek,
+                        CaseMapLocale::Dutch,
+                        CaseMapLocale::Armenian,
+                    ] {
+                        for kind in [MappingKind::Lower, MappingKind::Upper, MappingKind::Fold] {
+                            expected.clear();
+                            for (i, ch) in input.char_indices() {
+                                let context = ContextIterator::new(&input[..i], &input[i..]);
+                                data.full_helper::<false, _>(
+                                    ch,
+                                    context,
+                                    locale,
+                                    kind,
+                                    &mut expected,
+                                )
+                                .unwrap();
+                            }
+                            let writeable = data.full_helper_writeable::<false>(
+                                &input,
+                                locale,
+                                kind,
+                                TrailingCase::default(),
+                            );
+                            let actual = writeable.write_to_string();
+                            assert_eq!(actual, expected, "{input:?} {locale:?} {kind:?}");
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

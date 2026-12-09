@@ -548,6 +548,8 @@ pub fn cldr_data() -> AbstractFs {
         "cldr-numbers-full/main/es/numbers.json",
         "cldr-numbers-full/main/fil/currencies.json",
         "cldr-numbers-full/main/fil/numbers.json",
+        "cldr-numbers-full/main/fr-CH/currencies.json",
+        "cldr-numbers-full/main/fr-CH/numbers.json",
         "cldr-numbers-full/main/fr/currencies.json",
         "cldr-numbers-full/main/fr/numbers.json",
         "cldr-numbers-full/main/ja/currencies.json",
@@ -683,13 +685,6 @@ pub fn icuexport_data() -> AbstractFs {
         "collation/implicithan/zh_zhuyin_data.toml",
         "collation/implicithan/zh_zhuyin_meta.toml",
         "collation/implicithan/zh_zhuyin_reord.toml",
-        "norm/fast/nfd.toml",
-        "norm/fast/nfkd.toml",
-        "norm/small/compositions.toml",
-        "norm/small/decompositionex.toml",
-        "norm/small/nfdex.toml",
-        "norm/small/nfkdex.toml",
-        "norm/small/uts46d.toml",
         "segmenter/dictionary/thaidict.txt"
     )
 }
@@ -708,6 +703,7 @@ pub fn rscd_data() -> AbstractFs {
     include_files!(
         "../../tests/data/rscd/";
         "emoji/emoji-sequences.txt",
+        "idna/IdnaMappingTable.txt",
         "security/IdentifierStatus.txt",
         "ucd/BidiBrackets.txt",
         "ucd/BidiMirroring.txt",
