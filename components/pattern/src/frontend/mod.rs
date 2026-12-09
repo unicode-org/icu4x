@@ -294,19 +294,13 @@ where
     ///
     /// # Examples
     ///
-    /// Direct interpolation using arrays or tuples, and attaching [`Part`](writeable::Part)s
-    /// to placeholders with [`WithPart`](writeable::adapters::WithPart) (no custom
-    /// [`PlaceholderValueProvider`] implementation needed):
+    /// Direct interpolation using arrays or tuples:
     ///
     /// ```
     /// use icu_pattern::DoublePlaceholderPattern;
     /// use icu_pattern::SinglePlaceholderPattern;
-    /// use writeable::adapters::WithPart;
     /// use writeable::assert_writeable_eq;
-    /// use writeable::assert_writeable_parts_eq;
-    /// use writeable::Part;
     ///
-    /// // Direct interpolation with an array or tuple of `Writeable`s:
     /// let single = SinglePlaceholderPattern::try_from_str(
     ///     "Hello, {0}!",
     ///     Default::default(),
@@ -320,8 +314,22 @@ where
     /// )
     /// .unwrap();
     /// assert_writeable_eq!(double.interpolate(("Alice", 3)), "Alice has 3 apples");
+    /// ```
     ///
-    /// // Attach `Part`s to placeholders directly using `WithPart`:
+    /// Attaching [`Part`](writeable::Part)s to placeholders with
+    /// [`WithPart`](writeable::adapters::WithPart):
+    ///
+    /// ```
+    /// # use icu_pattern::DoublePlaceholderPattern;
+    /// # use writeable::adapters::WithPart;
+    /// # use writeable::assert_writeable_parts_eq;
+    /// # use writeable::Part;
+    /// #
+    /// # let double = DoublePlaceholderPattern::try_from_str(
+    /// #     "{0} has {1} apples",
+    /// #     Default::default(),
+    /// # )
+    /// # .unwrap();
     /// const NAME_PART: Part = Part {
     ///     category: "example",
     ///     value: "name",
