@@ -452,7 +452,7 @@ pub(crate) fn preferred_hour_cycle(
     ] {
         let Some(hour_cycle) = CoarseHourCycle::determine(
             &s.get_pattern()
-                .parse()
+                .parse_reference_pattern()
                 .expect("Failed to crate pattern from bytes"),
         ) else {
             continue;
@@ -478,8 +478,10 @@ pub(crate) fn convert_length_patterns<'data>(
     datetime_ascii_preference: DatetimeAsciiPreference,
 ) -> GenericLengthPatterns<'data> {
     let choose_pattern =
-        |std: &'data cldr_serde::ca::LengthPattern,
-         alt: &'data Option<cldr_serde::ca::LengthPattern>| {
+        |std: &'data cldr_serde::ca::LengthPattern<cldr_serde::ca::CldrGenericPatternString>,
+         alt: &'data Option<
+            cldr_serde::ca::LengthPattern<cldr_serde::ca::CldrGenericPatternString>,
+        >| {
             if datetime_ascii_preference == DatetimeAsciiPreference::PreferAscii {
                 alt.as_ref().unwrap_or(std)
             } else {
@@ -490,19 +492,19 @@ pub(crate) fn convert_length_patterns<'data>(
     GenericLengthPatterns {
         full: choose_pattern(&other.standard.full, &other.standard.full_alt_ascii)
             .get_pattern()
-            .parse()
+            .parse_generic_pattern()
             .expect("Failed to parse pattern"),
         long: choose_pattern(&other.standard.long, &other.standard.long_alt_ascii)
             .get_pattern()
-            .parse()
+            .parse_generic_pattern()
             .expect("Failed to parse pattern"),
         medium: choose_pattern(&other.standard.medium, &other.standard.medium_alt_ascii)
             .get_pattern()
-            .parse()
+            .parse_generic_pattern()
             .expect("Failed to parse pattern"),
         short: choose_pattern(&other.standard.short, &other.standard.short_alt_ascii)
             .get_pattern()
-            .parse()
+            .parse_generic_pattern()
             .expect("Failed to parse pattern"),
     }
 }
@@ -541,13 +543,15 @@ pub(crate) fn gen_date_components(
 ) -> components::Bag {
     // Pull the field lengths from the date length patterns, and then use
     // those lengths for classical skeleton datetime pattern generation.
-    let date_pattern: runtime::Pattern = match length {
-        Length::Long => data.date_skeletons.long.get_pattern().parse().unwrap(),
-        Length::Medium => data.date_skeletons.medium.get_pattern().parse().unwrap(),
-        Length::Short => data.date_skeletons.short.get_pattern().parse().unwrap(),
+    let date_pattern_ref = match length {
+        Length::Long => &data.date_skeletons.long,
+        Length::Medium => &data.date_skeletons.medium,
+        Length::Short => &data.date_skeletons.short,
         _ => unreachable!(),
-    };
-    let date_pattern_ref: reference::Pattern = (&date_pattern).into();
+    }
+    .get_pattern()
+    .parse_reference_pattern()
+    .unwrap();
     let date_bag = components::Bag::from(&date_pattern_ref);
     let mut filtered_components = components::Bag::empty();
     if check_for_field(attributes, "y") {

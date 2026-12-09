@@ -12,7 +12,9 @@ use zerovec::VarZeroVec;
 use icu_pattern::{DoublePlaceholderKey, DoublePlaceholderPattern, PatternItem};
 
 icu_provider::data_marker!(
-    /// Essential currency data needed for currency formatting. For example, currency patterns.
+    /// Provides standard and accounting currency patterns for currency formatting.
+    ///
+    /// This data is keyed by locale (with an optional numbering system marker attribute), not by currency.
     CurrencyEssentialsV1,
     CurrencyEssentials<'static>
 );
@@ -56,12 +58,39 @@ pub struct CurrencyEssentials<'data> {
 
 icu_provider::data_struct!(CurrencyEssentials<'_>, #[cfg(feature = "datagen")]);
 
+/// Which ends of a currency symbol are letters.
+///
+/// The getters on [`CurrencyEssentials`] use this to choose the `alphaNextToNumber`
+/// patterns, which add a space when a letter of the symbol would touch the number
+/// (`USD 12.00` instead of `USD12.00`).
+///
+/// `First` and `Last` refer to the symbol's own text, not sides of the number:
+/// a pattern can put the symbol before the number (last character next to it) or
+/// after it (first character next to it).
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum SymbolEdgeLetters {
+    /// Neither end is a letter, like `$` or `€`.
+    Neither,
+    /// Only the first character is a letter, like `US$`.
+    First,
+    /// Only the last character is a letter, like `$US` (USD in `fr`).
+    Last,
+    /// Both ends are letters, like an ISO code (`USD`).
+    Both,
+}
+
+impl SymbolEdgeLetters {
+    fn first_is_letter(self) -> bool {
+        matches!(self, Self::First | Self::Both)
+    }
+
+    fn last_is_letter(self) -> bool {
+        matches!(self, Self::Last | Self::Both)
+    }
+}
+
 impl<'a> CurrencyEssentials<'a> {
-    pub fn get_positive(
-        &'a self,
-        symbol_starts_with_letter: bool,
-        symbol_ends_with_letter: bool,
-    ) -> &'a DoublePlaceholderPattern {
+    pub fn get_positive(&'a self, letters: SymbolEdgeLetters) -> &'a DoublePlaceholderPattern {
         let standard = self
             .patterns
             .get(self.indices.standard as usize)
@@ -71,7 +100,7 @@ impl<'a> CurrencyEssentials<'a> {
             });
 
         if self.indices.standard_alpha_next_to_number != self.indices.standard
-            && is_alpha_next_to_number(standard, symbol_starts_with_letter, symbol_ends_with_letter)
+            && is_alpha_next_to_number(standard, letters)
         {
             self.patterns
                 .get(self.indices.standard_alpha_next_to_number as usize)
@@ -91,8 +120,7 @@ impl<'a> CurrencyEssentials<'a> {
     /// itself per UTS #35 (LDML Part 3: Numbers, Section 3.2.1).
     pub fn get_negative(
         &'a self,
-        symbol_starts_with_letter: bool,
-        symbol_ends_with_letter: bool,
+        letters: SymbolEdgeLetters,
     ) -> Option<&'a DoublePlaceholderPattern> {
         let Some(standard) = self.patterns.get(self.indices.standard as usize) else {
             debug_assert!(false, "Standard pattern index is out of bounds");
@@ -101,7 +129,7 @@ impl<'a> CurrencyEssentials<'a> {
 
         let negative_idx = if self.indices.standard_alpha_next_to_number_negative
             != self.indices.standard_negative
-            && is_alpha_next_to_number(standard, symbol_starts_with_letter, symbol_ends_with_letter)
+            && is_alpha_next_to_number(standard, letters)
         {
             self.indices.standard_alpha_next_to_number_negative
         } else {
@@ -117,8 +145,7 @@ impl<'a> CurrencyEssentials<'a> {
 
     pub fn get_positive_accounting(
         &'a self,
-        symbol_starts_with_letter: bool,
-        symbol_ends_with_letter: bool,
+        letters: SymbolEdgeLetters,
     ) -> &'a DoublePlaceholderPattern {
         let standard = self
             .patterns
@@ -129,7 +156,7 @@ impl<'a> CurrencyEssentials<'a> {
             });
 
         if self.indices.accounting_alpha_next_to_number_positive != self.indices.accounting_positive
-            && is_alpha_next_to_number(standard, symbol_starts_with_letter, symbol_ends_with_letter)
+            && is_alpha_next_to_number(standard, letters)
         {
             self.patterns
                 .get(self.indices.accounting_alpha_next_to_number_positive as usize)
@@ -149,8 +176,7 @@ impl<'a> CurrencyEssentials<'a> {
     /// sign itself per UTS #35 (LDML Part 3: Numbers, Section 3.2.1).
     pub fn get_negative_accounting(
         &'a self,
-        symbol_starts_with_letter: bool,
-        symbol_ends_with_letter: bool,
+        letters: SymbolEdgeLetters,
     ) -> Option<&'a DoublePlaceholderPattern> {
         let Some(accounting) = self.patterns.get(self.indices.accounting_positive as usize) else {
             debug_assert!(false, "Accounting pattern index is out of bounds");
@@ -159,11 +185,8 @@ impl<'a> CurrencyEssentials<'a> {
 
         let negative_idx = if self.indices.accounting_alpha_next_to_number_negative
             != self.indices.accounting_negative
-            && is_alpha_next_to_number(
-                accounting,
-                symbol_starts_with_letter,
-                symbol_ends_with_letter,
-            ) {
+            && is_alpha_next_to_number(accounting, letters)
+        {
             self.indices.accounting_alpha_next_to_number_negative
         } else {
             self.indices.accounting_negative
@@ -177,26 +200,45 @@ impl<'a> CurrencyEssentials<'a> {
     }
 }
 
-fn is_alpha_next_to_number(
-    pattern: &DoublePlaceholderPattern,
-    symbol_starts_with_letter: bool,
-    symbol_ends_with_letter: bool,
-) -> bool {
-    let number_placeholder_index = pattern
-        .iter()
-        .position(|x| x == PatternItem::Placeholder(DoublePlaceholderKey::Place0))
-        .unwrap_or(usize::MAX);
+fn is_alpha_next_to_number(pattern: &DoublePlaceholderPattern, letters: SymbolEdgeLetters) -> bool {
+    let position = |key| {
+        pattern
+            .iter()
+            .position(|x| x == PatternItem::Placeholder(key))
+    };
 
-    let currency_placeholder_index = pattern
-        .iter()
-        .position(|x| x == PatternItem::Placeholder(DoublePlaceholderKey::Place1))
-        .unwrap_or(usize::MAX);
-
-    if number_placeholder_index + 1 == currency_placeholder_index {
-        symbol_starts_with_letter
-    } else if currency_placeholder_index + 1 == number_placeholder_index {
-        symbol_ends_with_letter
-    } else {
-        false
+    match (
+        position(DoublePlaceholderKey::Place0),
+        position(DoublePlaceholderKey::Place1),
+    ) {
+        // The symbol comes right after the number: its first character is next to the number.
+        (Some(number), Some(currency)) if number + 1 == currency => letters.first_is_letter(),
+        // The symbol comes right before the number: its last character is next to the number.
+        (Some(number), Some(currency)) if currency + 1 == number => letters.last_is_letter(),
+        // They aren't next to each other, or the pattern lacks one of them.
+        _ => false,
     }
+}
+
+#[test]
+fn test_is_alpha_next_to_number() {
+    #[track_caller]
+    fn check(pattern: &str, letters: SymbolEdgeLetters, expected: bool) {
+        let pattern = DoublePlaceholderPattern::try_from_str(pattern, Default::default()).unwrap();
+        assert_eq!(is_alpha_next_to_number(&pattern, letters), expected);
+    }
+
+    // The symbol comes right after the number: its first character is next to the number.
+    check("{0}{1}", SymbolEdgeLetters::First, true);
+    check("{0}{1}", SymbolEdgeLetters::Last, false);
+    // The symbol comes right before the number: its last character is next to the number.
+    check("{1}{0}", SymbolEdgeLetters::Last, true);
+    check("{1}{0}", SymbolEdgeLetters::First, false);
+    // No letters at either end.
+    check("{1}{0}", SymbolEdgeLetters::Neither, false);
+    // A space separates them.
+    check("{1} {0}", SymbolEdgeLetters::Both, false);
+    // A pattern without one of the placeholders.
+    check("{1}", SymbolEdgeLetters::Both, false);
+    check("{0}", SymbolEdgeLetters::Both, false);
 }

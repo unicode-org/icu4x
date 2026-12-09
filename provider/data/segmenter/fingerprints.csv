@@ -1,16 +1,21 @@
+segmenter/adaboost/v1, <lookup>, 88B, 3 identifiers
+segmenter/adaboost/v1, <total>, 83550B, 81791B, 3 unique payloads
+segmenter/adaboost/v1, und/Chinese_adaboost, 29070B, 28472B, da9ffc864a294cc9
+segmenter/adaboost/v1, und/Japanese_adaboost, 12693B, 12114B, 33b893bea84c0372
+segmenter/adaboost/v1, und/Thai_adaboost, 41787B, 41205B, 667406aab48af102
 segmenter/break/grapheme/cluster/v1, <singleton>, 10452B, 10346B, 648dd52b775f2e5d
 segmenter/break/grapheme/cluster/v2, <singleton>, 12422B, 12282B, 9e4c88aa734afc15
 segmenter/break/line/override/v2, <lookup>, 90B, 7 identifiers
-segmenter/break/line/override/v2, <total>, 798B, 637B, 7 unique payloads
-segmenter/break/line/override/v2, und/breakall, 114B, 91B, 115088aad81583d2
-segmenter/break/line/override/v2, und/ja, 114B, 91B, 87d42d376fba42ef
-segmenter/break/line/override/v2, und/ja-loose, 114B, 91B, d9cfd330f9e124f4
-segmenter/break/line/override/v2, und/ja-normal, 114B, 91B, 6532dea7c56ee5e1
-segmenter/break/line/override/v2, und/keepall, 114B, 91B, eed47d046ddf20df
-segmenter/break/line/override/v2, und/loose, 114B, 91B, 28910c811f2edb21
-segmenter/break/line/override/v2, und/normal, 114B, 91B, ed637901b3ded42
+segmenter/break/line/override/v2, <total>, 686B, 525B, 7 unique payloads
+segmenter/break/line/override/v2, und/breakall, 98B, 75B, bd03f4f9befb41ea
+segmenter/break/line/override/v2, und/ja, 98B, 75B, dfb445677ae76b63
+segmenter/break/line/override/v2, und/ja-loose, 98B, 75B, 34fd949aec729f98
+segmenter/break/line/override/v2, und/ja-normal, 98B, 75B, ff6da2720d9785c9
+segmenter/break/line/override/v2, und/keepall, 98B, 75B, 474d8d6bf52dc781
+segmenter/break/line/override/v2, und/loose, 98B, 75B, a46c43b7117f04ec
+segmenter/break/line/override/v2, und/normal, 98B, 75B, dce8dddc7397def1
 segmenter/break/line/v1, <singleton>, 19860B, 19755B, 1abae346855fbab9
-segmenter/break/line/v2, <singleton>, 30626B, 30488B, 93baed77249d779e
+segmenter/break/line/v2, <singleton>, 30610B, 30472B, f86ee48315b5a6d4
 segmenter/break/line/v3, <singleton>, 26577B, 26472B, 26b643f90a8de4
 segmenter/break/sentence/override/v1, <lookup>, 35B, 1 identifiers
 segmenter/break/sentence/override/v1, <total>, 332B, 273B, 1 unique payloads

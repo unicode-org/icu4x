@@ -38,6 +38,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Debug;
 use std::sync::OnceLock;
 
+#[cfg(feature = "unstable")]
+mod adaboost;
 mod dictionary;
 mod lstm;
 #[cfg(feature = "unstable")]
@@ -1518,6 +1520,12 @@ impl SourceDataProvider {
         // Remove unused pseudo symbols. It's hard to not generate unused pseudo symbols, because when we split
         // a previously created pseudo symbol, we don't know which half the other tailoring actually needs.
         for unused in unused_pseudo_symbols {
+            if symbols.get(&unused).unwrap().is_empty() {
+                // Empty pseudo symbols match no code points, so they can be dropped.
+                pseudo_symbol_map.remove(&unused);
+                symbols.remove(&unused);
+                continue;
+            }
             if pseudo_symbol_map.get(&unused).unwrap().1 != ComplexScript::None {
                 continue;
             }

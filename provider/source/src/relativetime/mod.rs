@@ -77,30 +77,30 @@ impl From<&cldr_serde::date_fields::PluralRulesPattern>
 }
 
 make_data_provider!(
-    (DatetimeRelativeSecondLongV1, "second"),
-    (DatetimeRelativeSecondShortV1, "second-short"),
-    (DatetimeRelativeSecondNarrowV1, "second-narrow"),
-    (DatetimeRelativeMinuteLongV1, "minute"),
-    (DatetimeRelativeMinuteShortV1, "minute-short"),
-    (DatetimeRelativeMinuteNarrowV1, "minute-narrow"),
-    (DatetimeRelativeHourLongV1, "hour"),
-    (DatetimeRelativeHourShortV1, "hour-short"),
-    (DatetimeRelativeHourNarrowV1, "hour-narrow"),
-    (DatetimeRelativeDayLongV1, "day"),
-    (DatetimeRelativeDayShortV1, "day-short"),
-    (DatetimeRelativeDayNarrowV1, "day-narrow"),
-    (DatetimeRelativeWeekLongV1, "week"),
-    (DatetimeRelativeWeekShortV1, "week-short"),
-    (DatetimeRelativeWeekNarrowV1, "week-narrow"),
-    (DatetimeRelativeMonthLongV1, "month"),
-    (DatetimeRelativeMonthShortV1, "month-short"),
-    (DatetimeRelativeMonthNarrowV1, "month-narrow"),
-    (DatetimeRelativeQuarterLongV1, "quarter"),
-    (DatetimeRelativeQuarterShortV1, "quarter-short"),
-    (DatetimeRelativeQuarterNarrowV1, "quarter-narrow"),
-    (DatetimeRelativeYearLongV1, "year"),
-    (DatetimeRelativeYearShortV1, "year-short"),
-    (DatetimeRelativeYearNarrowV1, "year-narrow"),
+    (RelativetimeSecondLongV1, "second"),
+    (RelativetimeSecondShortV1, "second-short"),
+    (RelativetimeSecondNarrowV1, "second-narrow"),
+    (RelativetimeMinuteLongV1, "minute"),
+    (RelativetimeMinuteShortV1, "minute-short"),
+    (RelativetimeMinuteNarrowV1, "minute-narrow"),
+    (RelativetimeHourLongV1, "hour"),
+    (RelativetimeHourShortV1, "hour-short"),
+    (RelativetimeHourNarrowV1, "hour-narrow"),
+    (RelativetimeDayLongV1, "day"),
+    (RelativetimeDayShortV1, "day-short"),
+    (RelativetimeDayNarrowV1, "day-narrow"),
+    (RelativetimeWeekLongV1, "week"),
+    (RelativetimeWeekShortV1, "week-short"),
+    (RelativetimeWeekNarrowV1, "week-narrow"),
+    (RelativetimeMonthLongV1, "month"),
+    (RelativetimeMonthShortV1, "month-short"),
+    (RelativetimeMonthNarrowV1, "month-narrow"),
+    (RelativetimeQuarterLongV1, "quarter"),
+    (RelativetimeQuarterShortV1, "quarter-short"),
+    (RelativetimeQuarterNarrowV1, "quarter-narrow"),
+    (RelativetimeYearLongV1, "year"),
+    (RelativetimeYearShortV1, "year-short"),
+    (RelativetimeYearNarrowV1, "year-narrow"),
 );
 
 #[cfg(test)]
@@ -113,7 +113,7 @@ mod tests {
     #[test]
     fn test_basic() {
         let provider = SourceDataProvider::new_testing();
-        let data: DataPayload<DatetimeRelativeQuarterShortV1> = provider
+        let data: DataPayload<RelativetimeQuarterShortV1> = provider
             .load(DataRequest {
                 id: DataIdentifierBorrowed::for_locale(&data_locale!("en")),
                 ..Default::default()
@@ -140,7 +140,7 @@ mod tests {
     #[test]
     fn test_singular_sub_pattern() {
         let provider = SourceDataProvider::new_testing();
-        let data: DataPayload<DatetimeRelativeYearLongV1> = provider
+        let data: DataPayload<RelativetimeYearLongV1> = provider
             .load(DataRequest {
                 id: DataIdentifierBorrowed::for_locale(&data_locale!("ar")),
                 ..Default::default()

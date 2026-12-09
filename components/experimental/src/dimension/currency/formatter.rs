@@ -5,7 +5,7 @@
 use core::fmt::Display;
 
 use super::super::provider::currency::{
-    essentials::CurrencyEssentialsV1,
+    essentials::{CurrencyEssentialsV1, SymbolEdgeLetters},
     extended::CurrencyExtendedDataV1,
     fractions::{CurrencyFractionsV1, FractionInfo, Rounding},
     no_currency::{CurrencyPatternsNoCurrency, CurrencyPatternsNoCurrencyV1},
@@ -486,11 +486,7 @@ impl CurrencyFormatter<DecimalFormatter> {
     ) -> Result<Self, DataError> {
         Self::try_new_essential(
             DecimalFormatter::try_new_unstable(
-                &WrappingProvider(
-                    &crate::provider::Baked,
-                    &icu_decimal::provider::Baked,
-                    currency_code,
-                ),
+                &WrappingProvider::baked(Some(currency_code)),
                 (&prefs).into(),
                 Default::default(),
             )?,
@@ -515,11 +511,7 @@ impl CurrencyFormatter<DecimalFormatter> {
     ) -> Result<Self, DataError> {
         Self::try_new_essential(
             DecimalFormatter::try_new_unstable(
-                &WrappingProvider(
-                    &crate::provider::Baked,
-                    &icu_decimal::provider::Baked,
-                    currency_code,
-                ),
+                &WrappingProvider::baked(Some(currency_code)),
                 (&prefs).into(),
                 Default::default(),
             )?,
@@ -551,7 +543,7 @@ impl CurrencyFormatter<DecimalFormatter> {
         Self::try_new_essential_unstable(
             provider,
             DecimalFormatter::try_new_unstable(
-                &WrappingProvider(provider, provider, currency_code),
+                &WrappingProvider::new(provider, Some(currency_code)),
                 (&prefs).into(),
                 Default::default(),
             )?,
@@ -583,7 +575,7 @@ impl CurrencyFormatter<DecimalFormatter> {
         Self::try_new_essential_unstable(
             provider,
             DecimalFormatter::try_new_unstable(
-                &WrappingProvider(provider, provider, currency_code),
+                &WrappingProvider::new(provider, Some(currency_code)),
                 (&prefs).into(),
                 Default::default(),
             )?,
@@ -645,11 +637,7 @@ impl CurrencyFormatter<DecimalFormatter> {
     ) -> Result<Self, DataError> {
         Self::try_new_code_internal(
             DecimalFormatter::try_new_unstable(
-                &WrappingProvider(
-                    &crate::provider::Baked,
-                    &icu_decimal::provider::Baked,
-                    currency_code,
-                ),
+                &WrappingProvider::baked(Some(currency_code)),
                 (&prefs).into(),
                 Default::default(),
             )?,
@@ -677,7 +665,7 @@ impl CurrencyFormatter<DecimalFormatter> {
         Self::try_new_code_internal_unstable(
             provider,
             DecimalFormatter::try_new_unstable(
-                &WrappingProvider(provider, provider, currency_code),
+                &WrappingProvider::new(provider, Some(currency_code)),
                 (&prefs).into(),
                 Default::default(),
             )?,
@@ -729,11 +717,7 @@ impl CurrencyFormatter<DecimalFormatter> {
     ) -> Result<Self, DataError> {
         Self::try_new_name_internal(
             DecimalFormatter::try_new_unstable(
-                &WrappingProvider(
-                    &crate::provider::Baked,
-                    &icu_decimal::provider::Baked,
-                    currency_code,
-                ),
+                &WrappingProvider::baked(Some(currency_code)),
                 (&prefs).into(),
                 Default::default(),
             )?,
@@ -761,7 +745,7 @@ impl CurrencyFormatter<DecimalFormatter> {
         Self::try_new_name_internal_unstable(
             provider,
             DecimalFormatter::try_new_unstable(
-                &WrappingProvider(provider, provider, currency_code),
+                &WrappingProvider::new(provider, Some(currency_code)),
                 (&prefs).into(),
                 Default::default(),
             )?,
@@ -815,11 +799,7 @@ impl CurrencyFormatter<DecimalFormatter> {
     ) -> Result<Self, DataError> {
         Self::try_new_no_currency_internal(
             DecimalFormatter::try_new_unstable(
-                &WrappingProvider(
-                    &crate::provider::Baked,
-                    &icu_decimal::provider::Baked,
-                    currency_code,
-                ),
+                &WrappingProvider::baked(Some(currency_code)),
                 (&prefs).into(),
                 Default::default(),
             )?,
@@ -847,7 +827,7 @@ impl CurrencyFormatter<DecimalFormatter> {
         Self::try_new_no_currency_internal_unstable(
             provider,
             DecimalFormatter::try_new_unstable(
-                &WrappingProvider(provider, provider, currency_code),
+                &WrappingProvider::new(provider, Some(currency_code)),
                 (&prefs).into(),
                 Default::default(),
             )?,
@@ -858,54 +838,134 @@ impl CurrencyFormatter<DecimalFormatter> {
     }
 }
 
-struct WrappingProvider<'a, D1: ?Sized, D2: ?Sized>(&'a D1, &'a D2, CurrencyType);
+/// Provides the decimal symbols for formatting amounts of a currency.
+///
+/// These are the first of the following that the locale has:
+/// 1. the symbols of the currency (`PTE` in `pt-PT` has the decimal separator `$`),
+/// 2. the symbols for all currencies (`fr-CH` has the decimal separator `.`),
+/// 3. the standard decimal symbols.
+///
+/// TODO(#8454): Compact currency formatting passes no currency, which skips the first
+/// step, until CLDR-19798 is fixed.
+struct WrappingProvider<'a, D1: ?Sized, D2: ?Sized, D3: ?Sized>(
+    &'a D1,
+    &'a D2,
+    &'a D3,
+    Option<CurrencyType>,
+);
+
+impl<'a, D: ?Sized> WrappingProvider<'a, D, D, D> {
+    fn new(provider: &'a D, currency: Option<CurrencyType>) -> Self {
+        Self(provider, provider, provider, currency)
+    }
+}
+
+#[cfg(feature = "compiled_data")]
+impl
+    WrappingProvider<
+        'static,
+        crate::provider::Baked,
+        icu_decimal::provider::Baked,
+        icu_plurals::provider::Baked,
+    >
+{
+    /// Provides the compiled data.
+    fn baked(currency: Option<CurrencyType>) -> Self {
+        Self(
+            &crate::provider::Baked,
+            &icu_decimal::provider::Baked,
+            &icu_plurals::provider::Baked,
+            currency,
+        )
+    }
+}
 
 impl<
-    'a,
     D1: ?Sized + DataProvider<CurrencyDecimalSymbolsV1>,
     D2: ?Sized + DataProvider<icu_decimal::provider::DecimalSymbolsV1>,
-> DataProvider<icu_decimal::provider::DecimalSymbolsV1> for WrappingProvider<'a, D1, D2>
+    D3: ?Sized,
+> DataProvider<icu_decimal::provider::DecimalSymbolsV1> for WrappingProvider<'_, D1, D2, D3>
 {
     fn load(
         &self,
         req: DataRequest,
     ) -> Result<DataResponse<icu_decimal::provider::DecimalSymbolsV1>, DataError> {
-        if let Some(x) = self
-            .0
-            .load(DataRequest {
-                id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                    CurrencyDecimalSymbolsV1::make_attributes(
-                        icu_decimal::provider::DecimalSymbolsV1::parse_attributes(
-                            req.id.marker_attributes,
+        let nu =
+            icu_decimal::provider::DecimalSymbolsV1::parse_attributes(req.id.marker_attributes);
+
+        // The symbols of the currency, if there is one, then the symbols for all currencies.
+        for currency in self.3.into_iter().map(Some).chain([None]) {
+            if let Some(x) = self
+                .0
+                .load(DataRequest {
+                    id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
+                        CurrencyDecimalSymbolsV1::make_attributes(
+                            nu,
+                            currency,
+                            &mut Default::default(),
                         ),
-                        self.2,
-                        &mut Default::default(),
+                        req.id.locale,
                     ),
-                    req.id.locale,
-                ),
-                metadata: {
-                    let mut m = req.metadata;
-                    m.silent = true;
-                    m
-                },
-            })
-            .allow_identifier_not_found()?
-        {
-            return Ok(x.cast());
+                    metadata: {
+                        let mut m = req.metadata;
+                        m.silent = true;
+                        m
+                    },
+                })
+                .allow_identifier_not_found()?
+            {
+                return Ok(x.cast());
+            }
         }
 
         self.1.load(req)
     }
 }
 
-impl<'a, D1: ?Sized, D2: ?Sized + DataProvider<icu_decimal::provider::DecimalDigitsV1>>
-    DataProvider<icu_decimal::provider::DecimalDigitsV1> for WrappingProvider<'a, D1, D2>
+impl<D1: ?Sized, D2: ?Sized + DataProvider<icu_decimal::provider::DecimalDigitsV1>, D3: ?Sized>
+    DataProvider<icu_decimal::provider::DecimalDigitsV1> for WrappingProvider<'_, D1, D2, D3>
 {
     fn load(
         &self,
         req: DataRequest,
     ) -> Result<DataResponse<icu_decimal::provider::DecimalDigitsV1>, DataError> {
         self.1.load(req)
+    }
+}
+
+impl<
+    D1: ?Sized,
+    D2: ?Sized + DataProvider<icu_decimal::provider::DecimalCompactShortV1>,
+    D3: ?Sized,
+> DataProvider<icu_decimal::provider::DecimalCompactShortV1> for WrappingProvider<'_, D1, D2, D3>
+{
+    fn load(
+        &self,
+        req: DataRequest,
+    ) -> Result<DataResponse<icu_decimal::provider::DecimalCompactShortV1>, DataError> {
+        self.1.load(req)
+    }
+}
+
+impl<D1: ?Sized, D2: ?Sized + DataProvider<icu_decimal::provider::DecimalCompactLongV1>, D3: ?Sized>
+    DataProvider<icu_decimal::provider::DecimalCompactLongV1> for WrappingProvider<'_, D1, D2, D3>
+{
+    fn load(
+        &self,
+        req: DataRequest,
+    ) -> Result<DataResponse<icu_decimal::provider::DecimalCompactLongV1>, DataError> {
+        self.1.load(req)
+    }
+}
+
+impl<D1: ?Sized, D2: ?Sized, D3: ?Sized + DataProvider<icu_plurals::provider::PluralsCardinalV1>>
+    DataProvider<icu_plurals::provider::PluralsCardinalV1> for WrappingProvider<'_, D1, D2, D3>
+{
+    fn load(
+        &self,
+        req: DataRequest,
+    ) -> Result<DataResponse<icu_plurals::provider::PluralsCardinalV1>, DataError> {
+        self.2.load(req)
     }
 }
 
@@ -1026,7 +1086,11 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
         options: CurrencyFormatterOptions,
     ) -> Result<Self, DataError> {
         Self::try_new_essential(
-            CompactDecimalFormatter::try_new_short((&prefs).into(), Default::default())?,
+            CompactDecimalFormatter::try_new_short_unstable(
+                &WrappingProvider::baked(None),
+                (&prefs).into(),
+                Default::default(),
+            )?,
             prefs,
             currency_code,
             CurrencySymbolsV1::SHORT,
@@ -1047,7 +1111,11 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
         options: CurrencyFormatterOptions,
     ) -> Result<Self, DataError> {
         Self::try_new_essential(
-            CompactDecimalFormatter::try_new_short((&prefs).into(), Default::default())?,
+            CompactDecimalFormatter::try_new_short_unstable(
+                &WrappingProvider::baked(None),
+                (&prefs).into(),
+                Default::default(),
+            )?,
             prefs,
             currency_code,
             CurrencySymbolsV1::NARROW,
@@ -1068,7 +1136,11 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
         options: CurrencyFormatterOptions,
     ) -> Result<Self, DataError> {
         Self::try_new_code_internal(
-            CompactDecimalFormatter::try_new_short((&prefs).into(), Default::default())?,
+            CompactDecimalFormatter::try_new_short_unstable(
+                &WrappingProvider::baked(None),
+                (&prefs).into(),
+                Default::default(),
+            )?,
             prefs,
             currency_code,
             options,
@@ -1086,7 +1158,11 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
         currency_code: CurrencyType,
     ) -> Result<Self, DataError> {
         Self::try_new_name_internal(
-            CompactDecimalFormatter::try_new_short((&prefs).into(), Default::default())?,
+            CompactDecimalFormatter::try_new_short_unstable(
+                &WrappingProvider::baked(None),
+                (&prefs).into(),
+                Default::default(),
+            )?,
             prefs,
             currency_code,
         )
@@ -1104,7 +1180,11 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
         options: CurrencyFormatterOptions,
     ) -> Result<Self, DataError> {
         Self::try_new_essential(
-            CompactDecimalFormatter::try_new_long((&prefs).into(), Default::default())?,
+            CompactDecimalFormatter::try_new_long_unstable(
+                &WrappingProvider::baked(None),
+                (&prefs).into(),
+                Default::default(),
+            )?,
             prefs,
             currency_code,
             CurrencySymbolsV1::SHORT,
@@ -1125,7 +1205,11 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
         options: CurrencyFormatterOptions,
     ) -> Result<Self, DataError> {
         Self::try_new_essential(
-            CompactDecimalFormatter::try_new_long((&prefs).into(), Default::default())?,
+            CompactDecimalFormatter::try_new_long_unstable(
+                &WrappingProvider::baked(None),
+                (&prefs).into(),
+                Default::default(),
+            )?,
             prefs,
             currency_code,
             CurrencySymbolsV1::NARROW,
@@ -1146,7 +1230,11 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
         options: CurrencyFormatterOptions,
     ) -> Result<Self, DataError> {
         Self::try_new_code_internal(
-            CompactDecimalFormatter::try_new_long((&prefs).into(), Default::default())?,
+            CompactDecimalFormatter::try_new_long_unstable(
+                &WrappingProvider::baked(None),
+                (&prefs).into(),
+                Default::default(),
+            )?,
             prefs,
             currency_code,
             options,
@@ -1164,7 +1252,11 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
         currency_code: CurrencyType,
     ) -> Result<Self, DataError> {
         Self::try_new_name_internal(
-            CompactDecimalFormatter::try_new_long((&prefs).into(), Default::default())?,
+            CompactDecimalFormatter::try_new_long_unstable(
+                &WrappingProvider::baked(None),
+                (&prefs).into(),
+                Default::default(),
+            )?,
             prefs,
             currency_code,
         )
@@ -1182,6 +1274,7 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
             + DataProvider<CurrencyEssentialsV1>
             + DataProvider<CurrencySymbolsV1>
             + DataProvider<CurrencyPatternsNoCurrencyV1>
+            + DataProvider<CurrencyDecimalSymbolsV1>
             + DataProvider<CurrencyFractionsV1>
             + DataProvider<icu_decimal::provider::DecimalCompactShortV1>
             + DataProvider<icu_decimal::provider::DecimalSymbolsV1>
@@ -1191,7 +1284,7 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
         Self::try_new_essential_unstable(
             provider,
             CompactDecimalFormatter::try_new_short_unstable(
-                provider,
+                &WrappingProvider::new(provider, None),
                 (&prefs).into(),
                 Default::default(),
             )?,
@@ -1215,6 +1308,7 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
             + DataProvider<CurrencyEssentialsV1>
             + DataProvider<CurrencySymbolsV1>
             + DataProvider<CurrencyPatternsNoCurrencyV1>
+            + DataProvider<CurrencyDecimalSymbolsV1>
             + DataProvider<CurrencyFractionsV1>
             + DataProvider<icu_decimal::provider::DecimalCompactShortV1>
             + DataProvider<icu_decimal::provider::DecimalSymbolsV1>
@@ -1224,7 +1318,7 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
         Self::try_new_essential_unstable(
             provider,
             CompactDecimalFormatter::try_new_short_unstable(
-                provider,
+                &WrappingProvider::new(provider, None),
                 (&prefs).into(),
                 Default::default(),
             )?,
@@ -1246,6 +1340,7 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
         D: ?Sized
             + DataProvider<CurrencyExtendedDataV1>
             + DataProvider<CurrencyPatternsDataV1>
+            + DataProvider<CurrencyDecimalSymbolsV1>
             + DataProvider<CurrencyFractionsV1>
             + DataProvider<icu_decimal::provider::DecimalSymbolsV1>
             + DataProvider<icu_decimal::provider::DecimalDigitsV1>
@@ -1255,7 +1350,7 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
         Self::try_new_name_internal_unstable(
             provider,
             CompactDecimalFormatter::try_new_short_unstable(
-                provider,
+                &WrappingProvider::new(provider, None),
                 (&prefs).into(),
                 Default::default(),
             )?,
@@ -1276,6 +1371,7 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
             + DataProvider<CurrencyEssentialsV1>
             + DataProvider<CurrencySymbolsV1>
             + DataProvider<CurrencyPatternsNoCurrencyV1>
+            + DataProvider<CurrencyDecimalSymbolsV1>
             + DataProvider<CurrencyFractionsV1>
             + DataProvider<icu_decimal::provider::DecimalCompactLongV1>
             + DataProvider<icu_decimal::provider::DecimalSymbolsV1>
@@ -1285,7 +1381,7 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
         Self::try_new_essential_unstable(
             provider,
             CompactDecimalFormatter::try_new_long_unstable(
-                provider,
+                &WrappingProvider::new(provider, None),
                 (&prefs).into(),
                 Default::default(),
             )?,
@@ -1309,6 +1405,7 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
             + DataProvider<CurrencyEssentialsV1>
             + DataProvider<CurrencySymbolsV1>
             + DataProvider<CurrencyPatternsNoCurrencyV1>
+            + DataProvider<CurrencyDecimalSymbolsV1>
             + DataProvider<CurrencyFractionsV1>
             + DataProvider<icu_decimal::provider::DecimalCompactLongV1>
             + DataProvider<icu_decimal::provider::DecimalSymbolsV1>
@@ -1318,7 +1415,7 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
         Self::try_new_essential_unstable(
             provider,
             CompactDecimalFormatter::try_new_long_unstable(
-                provider,
+                &WrappingProvider::new(provider, None),
                 (&prefs).into(),
                 Default::default(),
             )?,
@@ -1340,6 +1437,7 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
         D: ?Sized
             + DataProvider<CurrencyExtendedDataV1>
             + DataProvider<CurrencyPatternsDataV1>
+            + DataProvider<CurrencyDecimalSymbolsV1>
             + DataProvider<CurrencyFractionsV1>
             + DataProvider<icu_decimal::provider::DecimalSymbolsV1>
             + DataProvider<icu_decimal::provider::DecimalDigitsV1>
@@ -1349,7 +1447,7 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
         Self::try_new_name_internal_unstable(
             provider,
             CompactDecimalFormatter::try_new_long_unstable(
-                provider,
+                &WrappingProvider::new(provider, None),
                 (&prefs).into(),
                 Default::default(),
             )?,
@@ -1368,6 +1466,7 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
     where
         D: ?Sized
             + DataProvider<CurrencyEssentialsV1>
+            + DataProvider<CurrencyDecimalSymbolsV1>
             + DataProvider<CurrencyFractionsV1>
             + DataProvider<icu_decimal::provider::DecimalCompactShortV1>
             + DataProvider<icu_decimal::provider::DecimalSymbolsV1>
@@ -1377,7 +1476,7 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
         Self::try_new_code_internal_unstable(
             provider,
             CompactDecimalFormatter::try_new_short_unstable(
-                provider,
+                &WrappingProvider::new(provider, None),
                 (&prefs).into(),
                 Default::default(),
             )?,
@@ -1397,6 +1496,7 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
     where
         D: ?Sized
             + DataProvider<CurrencyEssentialsV1>
+            + DataProvider<CurrencyDecimalSymbolsV1>
             + DataProvider<CurrencyFractionsV1>
             + DataProvider<icu_decimal::provider::DecimalCompactLongV1>
             + DataProvider<icu_decimal::provider::DecimalSymbolsV1>
@@ -1406,7 +1506,7 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
         Self::try_new_code_internal_unstable(
             provider,
             CompactDecimalFormatter::try_new_long_unstable(
-                provider,
+                &WrappingProvider::new(provider, None),
                 (&prefs).into(),
                 Default::default(),
             )?,
@@ -1494,7 +1594,6 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
         //   formatter (such as `CompactDecimalFormatter`) to handle magnitude-based trailing zero trimming.
         let rounded_value = apply_precision(value.clone(), self.fraction_info);
         let formatted_value = V::format_unsigned(&self.value_formatter, rounded_value.absolute);
-        let accounting = self.usage == CurrencyUsage::Accounting;
 
         let (pattern, currency_str, sign) = match &self.currency_data {
             CurrencyFormatterData::IsoCodeSymbol {
@@ -1503,10 +1602,9 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
             } => {
                 let (pattern, sign) = select_essentials_pattern(
                     essential.get(),
-                    accounting,
+                    self.usage,
                     rounded_value.sign,
-                    true,
-                    true,
+                    SymbolEdgeLetters::Both,
                 );
                 (pattern, iso_code.as_str(), sign)
             }
@@ -1518,10 +1616,9 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
                 let symbol = symbol.get();
                 let (pattern, sign) = select_essentials_pattern(
                     essential.get(),
-                    accounting,
+                    self.usage,
                     rounded_value.sign,
-                    symbol.starts_with_letter(),
-                    symbol.ends_with_letter(),
+                    symbol.edge_letters(),
                 );
                 (pattern, symbol.as_str(), sign)
             }
@@ -1537,7 +1634,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
             }
             CurrencyFormatterData::NoCurrency { patterns } => {
                 let (pattern, sign) =
-                    select_no_currency_pattern(patterns.get(), accounting, rounded_value.sign);
+                    select_no_currency_pattern(patterns.get(), self.usage, rounded_value.sign);
                 (pattern, "", sign)
             }
         };
@@ -1559,10 +1656,10 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
 /// Returns [`Sign::None`] if an explicit negative pattern is matched (which already encodes the sign).
 fn select_no_currency_pattern<'a>(
     patterns: &'a CurrencyPatternsNoCurrency<'_>,
-    accounting: bool,
+    usage: CurrencyUsage,
     sign: Sign,
 ) -> (&'a icu_pattern::DoublePlaceholderPattern, Sign) {
-    if accounting {
+    if usage == CurrencyUsage::Accounting {
         if sign == Sign::Negative
             && let Some(pattern) = patterns.get_negative_accounting()
         {
@@ -1590,16 +1687,16 @@ fn select_no_currency_pattern<'a>(
 /// rendered by the value formatter.
 fn select_essentials_pattern<'a>(
     essentials: &'a super::super::provider::currency::essentials::CurrencyEssentials<'_>,
-    accounting: bool,
+    usage: CurrencyUsage,
     sign: Sign,
-    symbol_starts_with_letter: bool,
-    symbol_ends_with_letter: bool,
+    letters: SymbolEdgeLetters,
 ) -> (&'a icu_pattern::DoublePlaceholderPattern, Sign) {
+    let accounting = usage == CurrencyUsage::Accounting;
     if sign == Sign::Negative {
         let negative_pattern = if accounting {
-            essentials.get_negative_accounting(symbol_starts_with_letter, symbol_ends_with_letter)
+            essentials.get_negative_accounting(letters)
         } else {
-            essentials.get_negative(symbol_starts_with_letter, symbol_ends_with_letter)
+            essentials.get_negative(letters)
         };
         if let Some(pattern) = negative_pattern {
             return (pattern, Sign::None);
@@ -1607,9 +1704,9 @@ fn select_essentials_pattern<'a>(
     }
 
     let positive_pattern = if accounting {
-        essentials.get_positive_accounting(symbol_starts_with_letter, symbol_ends_with_letter)
+        essentials.get_positive_accounting(letters)
     } else {
-        essentials.get_positive(symbol_starts_with_letter, symbol_ends_with_letter)
+        essentials.get_positive(letters)
     };
     (positive_pattern, sign)
 }
