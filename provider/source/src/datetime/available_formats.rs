@@ -229,7 +229,7 @@ mod test {
         // TODO(#501) - Quarters
         "yQ", "yQQQ", "yQQQQ",
         // TODO(#5643) - Weeks
-        "MMMMW", "yw",
+        "MMMMW", "Y", "yw",
     ];
 
     #[test]
