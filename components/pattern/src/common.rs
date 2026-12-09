@@ -117,14 +117,17 @@ pub trait PatternBackend: crate::private::Sealed + 'static + core::fmt::Debug {
 
 /// Trait implemented on collections that can produce [`TryWriteable`]s for interpolation.
 ///
-/// This trait can add [`Part`]s for individual literals or placeholders. The implementations
-/// of this trait on standard types do not add any [`Part`]s.
+/// Standard implementations are provided for tuples, arrays, and maps (such as `(W,)`, `(W0, W1)`,
+/// `[W; 1]`, `[W; 2]`, `BTreeMap`, and `LiteMap`). To attach [`Part`]s to placeholder values,
+/// wrap the values in [`WithPart`](writeable::adapters::WithPart) inside a tuple or array —
+/// see [`Pattern::interpolate`](crate::Pattern::interpolate) for an example.
 ///
-/// This trait has a blanket implementation and is therefore not implementable by user code.
+/// A custom implementation of this trait is only needed when adding [`Part`]s to pattern
+/// literals or customizing placeholder lookup.
 ///
 /// # Examples
 ///
-/// A custom implementation that adds parts:
+/// A custom implementation that adds parts to both placeholders and literals:
 ///
 /// ```
 /// use core::str::FromStr;

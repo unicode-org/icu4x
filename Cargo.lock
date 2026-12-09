@@ -532,6 +532,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "composition_freq"
+version = "0.0.0"
+dependencies = [
+ "icu_normalizer",
+ "serde_json",
+ "tinystr",
+]
+
+[[package]]
 name = "console"
 version = "0.16.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1446,7 +1455,7 @@ dependencies = [
 
 [[package]]
 name = "icu_collator"
-version = "2.4.0"
+version = "2.4.1"
 dependencies = [
  "atoi",
  "criterion",
@@ -1464,8 +1473,7 @@ dependencies = [
  "serde",
  "serde_json",
  "smallvec",
- "utf16_iter",
- "utf8_iter",
+ "utf_types",
  "zerovec",
 ]
 
@@ -1529,6 +1537,7 @@ dependencies = [
  "time",
  "tinystr",
  "ureq",
+ "utf8_iter",
  "writeable",
  "zerotrie",
  "zerovec",
@@ -1602,6 +1611,7 @@ dependencies = [
  "serde",
  "smallvec",
  "tinystr",
+ "utf8_iter",
  "writeable",
  "zerotrie",
  "zerovec",
@@ -1744,10 +1754,12 @@ dependencies = [
  "icu_normalizer_data",
  "icu_properties",
  "icu_provider",
+ "icu_provider_blob",
  "serde",
  "smallvec",
  "utf16_iter",
  "utf8_iter",
+ "utf_types",
  "write16",
  "zerovec",
 ]
@@ -1981,7 +1993,6 @@ dependencies = [
 name = "icu_segmenter"
 version = "2.4.0"
 dependencies = [
- "core_maths",
  "criterion",
  "databake",
  "icu",
