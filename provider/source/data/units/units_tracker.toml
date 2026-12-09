@@ -12,6 +12,8 @@
 #   The IDs of the simple units are from 0 to 4095 (12 bits).
 #   It has every simple unit that the unit parser knows. Two names can share an ID
 #   when one is an alias, such as `part` and `portion`.
+#   TODO(#8269): Aliases should have a special treatment. Today an alias is only a
+#   second name with the same ID.
 #
 # [[categories]]
 #   name: The name of the category in CLDR.

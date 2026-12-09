@@ -21,7 +21,7 @@ fn all_ids_u16() {
     }
 }
 
-// The IDs come from `simple_units` in the units tracker, which also has the notes on them.
+// The IDs come from `simple_units` in the units tracker
 // NOTE: These identifiers are tied to the units data generation. After adding a new unit,
 // remember to regenerate the units data to reflect changes.
 pub(crate) const CLDR_IDS_TRIE: ZeroTrieSimpleAscii<[u8; 1346]> =
@@ -141,6 +141,7 @@ pub(crate) const CLDR_IDS_TRIE: ZeroTrieSimpleAscii<[u8; 1346]> =
         ("pint-metric", 110_usize),
         ("pixel", 111_usize),
         ("point", 112_usize),
+        // TODO(#8269): `portion` is an alias of `part`. Aliases should have a special way to be handled.
         ("portion", 113_usize),
         ("pound", 114_usize),
         ("pound-force", 115_usize),
