@@ -233,9 +233,48 @@ impl LocaleFallbackIteratorInner<'_> {
         &self,
         locale: &DataLocale,
     ) -> Option<(Language, Option<Script>, Option<Region>)> {
-        self.parents
-            .parents
-            .get_copied_by(|uvstr| locale.strict_cmp(uvstr).reverse())
+        let lookup = |locale: &DataLocale| {
+            self.parents
+                .parents
+                .get_copied_by(|uvstr| locale.strict_cmp(uvstr).reverse())
+        };
+        let (language, mut script, region) = lookup(locale).or_else(|| {
+            // The parent data may spell out a script that `normalize` removed
+            // because it is implied by the language and region, such as
+            // `zh-Hant-MO`. Look the locale up with that script as well.
+            let region = locale.region?;
+            if locale.script.is_some() {
+                return None;
+            }
+            let mut with_script = *locale;
+            with_script.script = Some(self.implied_script(locale.language, region)?);
+            lookup(&with_script)
+        })?;
+        // Keep the parent normalized: drop its script if its region implies it,
+        // so that `zh-Hant-HK` becomes `zh-HK`.
+        if let Some(region) = region
+            && script.is_some()
+            && script == self.implied_script(language, region)
+        {
+            script = None;
+        }
+        Some((language, script, region))
+    }
+
+    /// The script implied by a language and region, as in `normalize`.
+    fn implied_script(&self, language: Language, region: Region) -> Option<Script> {
+        self.likely_subtags
+            .language_region
+            .get_copied(&(
+                language.to_tinystr().to_unvalidated(),
+                region.to_tinystr().to_unvalidated(),
+            ))
+            .or_else(|| {
+                self.likely_subtags
+                    .language
+                    .get_copied(&language.to_tinystr().to_unvalidated())
+                    .map(|(s, _r)| s)
+            })
     }
 }
 
@@ -460,6 +499,20 @@ mod tests {
             expected_language_chain: &["yue-HK", "yue"],
             expected_script_chain: &["yue-HK", "yue", "und-Hant", "und-Hani"],
             expected_region_chain: &["yue-HK", "und-HK"],
+        },
+        TestCase {
+            input: "zh-Hant-MO",
+            requires_data: true,
+            expected_language_chain: &["zh-MO", "zh-HK", "zh-Hant"],
+            expected_script_chain: &["zh-MO", "zh-HK", "zh-Hant", "und-Hant", "und-Hani"],
+            expected_region_chain: &["zh-MO", "und-MO"],
+        },
+        TestCase {
+            input: "zh-MO",
+            requires_data: true,
+            expected_language_chain: &["zh-MO", "zh-HK", "zh-Hant"],
+            expected_script_chain: &["zh-MO", "zh-HK", "zh-Hant", "und-Hant", "und-Hani"],
+            expected_region_chain: &["zh-MO", "und-MO"],
         },
         TestCase {
             input: "yue-CN",

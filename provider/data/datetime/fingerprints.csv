@@ -1,4 +1,4 @@
-datetime/names/dayperiod/v1, <lookup>, 4731B, 1094 identifiers
+datetime/names/dayperiod/v1, <lookup>, 4705B, 1088 identifiers
 datetime/names/dayperiod/v1, <total>, 18343B, 10707B, 332 unique payloads
 datetime/names/dayperiod/v1, af/3, 47B, 24B, dc2d3f22238d96ba
 datetime/names/dayperiod/v1, af/3s, -> af/3
@@ -1081,12 +1081,6 @@ datetime/names/dayperiod/v1, zh-Hant/4, -> zh-Hant/3
 datetime/names/dayperiod/v1, zh-Hant/4s, -> zh-Hant/3
 datetime/names/dayperiod/v1, zh-Hant/5, -> zh-Hant/3
 datetime/names/dayperiod/v1, zh-Hant/5s, -> zh-Hant/3
-datetime/names/dayperiod/v1, zh-MO/3, -> zh-HK/3
-datetime/names/dayperiod/v1, zh-MO/3s, -> zh-HK/3
-datetime/names/dayperiod/v1, zh-MO/4, -> zh-HK/3
-datetime/names/dayperiod/v1, zh-MO/4s, -> zh-HK/3
-datetime/names/dayperiod/v1, zh-MO/5, -> zh-HK/3
-datetime/names/dayperiod/v1, zh-MO/5s, -> zh-HK/3
 datetime/names/dayperiod/v1, zh/3, -> yue-Hant-CN/3
 datetime/names/dayperiod/v1, zh/3s, -> yue-Hant-CN/3
 datetime/names/dayperiod/v1, zh/4, -> yue-Hant-CN/3
@@ -2235,7 +2229,7 @@ datetime/names/month/buddhist/v1, zu/4, 68B, 38B, 67e07a3abf626b67
 datetime/names/month/buddhist/v1, zu/4s, -> af/4
 datetime/names/month/buddhist/v1, zu/5, 135B, 105B, 7e31381c7df0021f
 datetime/names/month/buddhist/v1, zu/5s, -> zu/5
-datetime/names/month/chinese/v1, <lookup>, 949B, 212 identifiers
+datetime/names/month/chinese/v1, <lookup>, 923B, 206 identifiers
 datetime/names/month/chinese/v1, <total>, 11795B, 20608B, 76 unique payloads
 datetime/names/month/chinese/v1, ast/1, 37B, 7B, 53b55b0a88cc2094
 datetime/names/month/chinese/v1, ast/3, 128B, 213B, a7de0813f6c6b729
@@ -2436,12 +2430,6 @@ datetime/names/month/chinese/v1, zh-Hant/4, -> yue/4
 datetime/names/month/chinese/v1, zh-Hant/4s, -> yue/4
 datetime/names/month/chinese/v1, zh-Hant/5, -> yue/3
 datetime/names/month/chinese/v1, zh-Hant/5s, -> yue/3
-datetime/names/month/chinese/v1, zh-MO/3, -> ja/3
-datetime/names/month/chinese/v1, zh-MO/3s, -> ja/3
-datetime/names/month/chinese/v1, zh-MO/4, -> ja/4
-datetime/names/month/chinese/v1, zh-MO/4s, -> ja/4
-datetime/names/month/chinese/v1, zh-MO/5, -> ja/3
-datetime/names/month/chinese/v1, zh-MO/5s, -> ja/3
 datetime/names/month/chinese/v1, zh/1, -> yue-Hans/1
 datetime/names/month/chinese/v1, zh/3, 140B, 237B, 72060241389f9b6e
 datetime/names/month/chinese/v1, zh/3s, -> zh/3
@@ -9294,7 +9282,7 @@ datetime/names/year/ethiopian/v1, sc/5, 54B, 24B, f65fc1118d5eb610
 datetime/names/year/ethiopian/v1, und/3, 40B, 10B, c89ae18d60336cfc
 datetime/names/year/ethiopian/v1, und/4, -> und/3
 datetime/names/year/ethiopian/v1, und/5, -> und/3
-datetime/names/year/gregorian/v1, <lookup>, 2785B, 508 identifiers
+datetime/names/year/gregorian/v1, <lookup>, 2768B, 505 identifiers
 datetime/names/year/gregorian/v1, <total>, 19457B, 10338B, 304 unique payloads
 datetime/names/year/gregorian/v1, af/3, 44B, 14B, 72ce21ac598951ad
 datetime/names/year/gregorian/v1, af/4, -> af/3
@@ -9795,9 +9783,6 @@ datetime/names/year/gregorian/v1, zh-HK/5, -> zh-HK/3
 datetime/names/year/gregorian/v1, zh-Hant/3, -> yue-Hans/3
 datetime/names/year/gregorian/v1, zh-Hant/4, -> yue-Hans/3
 datetime/names/year/gregorian/v1, zh-Hant/5, -> yue-Hans/3
-datetime/names/year/gregorian/v1, zh-MO/3, -> zh-HK/3
-datetime/names/year/gregorian/v1, zh-MO/4, -> zh-HK/3
-datetime/names/year/gregorian/v1, zh-MO/5, -> zh-HK/3
 datetime/names/year/gregorian/v1, zh/3, -> zh-HK/3
 datetime/names/year/gregorian/v1, zh/4, -> zh-HK/3
 datetime/names/year/gregorian/v1, zh/5, -> zh-HK/3
@@ -10136,7 +10121,7 @@ datetime/names/year/indian/v1, zh-Hant/5, -> yue/3
 datetime/names/year/indian/v1, zh/3, -> yue-Hans/3
 datetime/names/year/indian/v1, zh/4, -> yue-Hans/3
 datetime/names/year/indian/v1, zh/5, -> yue-Hans/3
-datetime/names/year/japanese/v1, <lookup>, 2803B, 508 identifiers
+datetime/names/year/japanese/v1, <lookup>, 2786B, 505 identifiers
 datetime/names/year/japanese/v1, <total>, 39172B, 46745B, 416 unique payloads
 datetime/names/year/japanese/v1, af/3, 83B, 101B, a93b7bd1c6a12d9b
 datetime/names/year/japanese/v1, af/4, 59B, 77B, b0a9eebc8d3e7719
@@ -10637,9 +10622,6 @@ datetime/names/year/japanese/v1, zh-HK/5, -> zh-HK/3
 datetime/names/year/japanese/v1, zh-Hant/3, -> yue-Hans/3
 datetime/names/year/japanese/v1, zh-Hant/4, -> yue-Hans/3
 datetime/names/year/japanese/v1, zh-Hant/5, -> yue-Hans/3
-datetime/names/year/japanese/v1, zh-MO/3, -> zh-HK/3
-datetime/names/year/japanese/v1, zh-MO/4, -> zh-HK/3
-datetime/names/year/japanese/v1, zh-MO/5, -> zh-HK/3
 datetime/names/year/japanese/v1, zh/3, -> zh-HK/3
 datetime/names/year/japanese/v1, zh/4, 66B, 84B, 986ff8c5230d8be0
 datetime/names/year/japanese/v1, zh/5, -> zh-HK/3
@@ -10913,7 +10895,7 @@ datetime/names/year/roc/v1, zh-Hant/5, -> yue/3
 datetime/names/year/roc/v1, zh/3, -> ja/3
 datetime/names/year/roc/v1, zh/4, -> ja/3
 datetime/names/year/roc/v1, zh/5, -> ja/3
-datetime/patterns/date/buddhist/v1, <lookup>, 6616B, 1335 identifiers
+datetime/patterns/date/buddhist/v1, <lookup>, 6598B, 1332 identifiers
 datetime/patterns/date/buddhist/v1, <total>, 67368B, 48344B, 639 unique payloads
 datetime/patterns/date/buddhist/v1, af-NA/ej, 176B, 149B, b9c83a6526cb9c09
 datetime/patterns/date/buddhist/v1, af/de, 56B, 26B, faf5f931c7465223
@@ -12225,9 +12207,6 @@ datetime/patterns/date/buddhist/v1, zh-Hant/y, -> yue-Hans/y
 datetime/patterns/date/buddhist/v1, zh-Hant/ym0, 68B, 38B, ca2aa29a653cb8fa
 datetime/patterns/date/buddhist/v1, zh-Hant/ym0d, 77B, 47B, cc7720ac9517e08d
 datetime/patterns/date/buddhist/v1, zh-Hant/ym0de, 116B, 86B, b3e9e61c81a19e91
-datetime/patterns/date/buddhist/v1, zh-MO/ej, -> zh-HK/ej
-datetime/patterns/date/buddhist/v1, zh-MO/m0d, -> zh-HK/m0d
-datetime/patterns/date/buddhist/v1, zh-MO/m0de, -> zh-HK/m0de
 datetime/patterns/date/buddhist/v1, zh-MY/ej, -> zh-Hans-HK/ej
 datetime/patterns/date/buddhist/v1, zh-SG/ej, -> zh-Hans-HK/ej
 datetime/patterns/date/buddhist/v1, zh-SG/y, -> zh-Hans-HK/y
@@ -12250,7 +12229,7 @@ datetime/patterns/date/buddhist/v1, zu/y, -> af/y
 datetime/patterns/date/buddhist/v1, zu/ym0, -> ff-Adlm/ym0
 datetime/patterns/date/buddhist/v1, zu/ym0d, 110B, 80B, 40d3070c7219fa1
 datetime/patterns/date/buddhist/v1, zu/ym0de, -> xh/ym0de
-datetime/patterns/date/chinese/v1, <lookup>, 2614B, 446 identifiers
+datetime/patterns/date/chinese/v1, <lookup>, 2578B, 439 identifiers
 datetime/patterns/date/chinese/v1, <total>, 22202B, 16144B, 211 unique payloads
 datetime/patterns/date/chinese/v1, af-NA/ej, 176B, 149B, 890083ab5102739
 datetime/patterns/date/chinese/v1, ak/ej, -> af-NA/ej
@@ -12672,13 +12651,6 @@ datetime/patterns/date/chinese/v1, zh-Hant/y, -> yue-Hans/y
 datetime/patterns/date/chinese/v1, zh-Hant/ym0, -> yue-Hans/ym0
 datetime/patterns/date/chinese/v1, zh-Hant/ym0d, -> yue-Hans/ym0d
 datetime/patterns/date/chinese/v1, zh-Hant/ym0de, -> yue-Hans/ym0de
-datetime/patterns/date/chinese/v1, zh-MO/d, -> zh-HK/d
-datetime/patterns/date/chinese/v1, zh-MO/de, -> zh-HK/de
-datetime/patterns/date/chinese/v1, zh-MO/ej, -> zh-HK/ej
-datetime/patterns/date/chinese/v1, zh-MO/m0d, -> zh-HK/m0d
-datetime/patterns/date/chinese/v1, zh-MO/m0de, -> zh-HK/m0de
-datetime/patterns/date/chinese/v1, zh-MO/ym0d, -> zh-HK/ym0d
-datetime/patterns/date/chinese/v1, zh-MO/ym0de, -> zh-HK/ym0de
 datetime/patterns/date/chinese/v1, zh-MY/ej, -> zh-Hans-HK/ej
 datetime/patterns/date/chinese/v1, zh-SG/d, -> ja/d
 datetime/patterns/date/chinese/v1, zh-SG/de, -> zh-Hans-HK/de
@@ -12698,7 +12670,7 @@ datetime/patterns/date/chinese/v1, zh/y, -> yue-Hans/y
 datetime/patterns/date/chinese/v1, zh/ym0, -> yue-Hans/ym0
 datetime/patterns/date/chinese/v1, zh/ym0d, -> yue-Hans/ym0d
 datetime/patterns/date/chinese/v1, zh/ym0de, -> yue-Hans/ym0de
-datetime/patterns/date/coptic/v1, <lookup>, 6675B, 1349 identifiers
+datetime/patterns/date/coptic/v1, <lookup>, 6634B, 1341 identifiers
 datetime/patterns/date/coptic/v1, <total>, 67482B, 48349B, 642 unique payloads
 datetime/patterns/date/coptic/v1, af-NA/ej, 176B, 149B, b9c83a6526cb9c09
 datetime/patterns/date/coptic/v1, af/de, 56B, 26B, faf5f931c7465223
@@ -14017,14 +13989,6 @@ datetime/patterns/date/coptic/v1, zh-Hant/y, -> yue-Hans/y
 datetime/patterns/date/coptic/v1, zh-Hant/ym0, 71B, 41B, 2f03cbf27fa79340
 datetime/patterns/date/coptic/v1, zh-Hant/ym0d, 83B, 53B, 2c05ad9c57662819
 datetime/patterns/date/coptic/v1, zh-Hant/ym0de, 128B, 98B, 7eea4062401450d5
-datetime/patterns/date/coptic/v1, zh-MO/de, -> zh-HK/de
-datetime/patterns/date/coptic/v1, zh-MO/ej, -> zh-HK/ej
-datetime/patterns/date/coptic/v1, zh-MO/m0d, -> zh-HK/m0d
-datetime/patterns/date/coptic/v1, zh-MO/m0de, -> zh-HK/m0de
-datetime/patterns/date/coptic/v1, zh-MO/y, -> zh-HK/y
-datetime/patterns/date/coptic/v1, zh-MO/ym0, -> zh-HK/ym0
-datetime/patterns/date/coptic/v1, zh-MO/ym0d, -> zh-HK/ym0d
-datetime/patterns/date/coptic/v1, zh-MO/ym0de, -> zh-HK/ym0de
 datetime/patterns/date/coptic/v1, zh-MY/ej, -> zh-Hans-HK/ej
 datetime/patterns/date/coptic/v1, zh-SG/ej, -> zh-Hans-HK/ej
 datetime/patterns/date/coptic/v1, zh-SG/m0d, 59B, 29B, 1856a88748ecd899
@@ -14049,7 +14013,7 @@ datetime/patterns/date/coptic/v1, zu/y, -> af/y
 datetime/patterns/date/coptic/v1, zu/ym0, -> ff-Adlm/ym0
 datetime/patterns/date/coptic/v1, zu/ym0d, 110B, 80B, 40d3070c7219fa1
 datetime/patterns/date/coptic/v1, zu/ym0de, -> xh/ym0de
-datetime/patterns/date/dangi/v1, <lookup>, 2577B, 439 identifiers
+datetime/patterns/date/dangi/v1, <lookup>, 2569B, 438 identifiers
 datetime/patterns/date/dangi/v1, <total>, 22379B, 16324B, 211 unique payloads
 datetime/patterns/date/dangi/v1, af-NA/ej, 176B, 149B, 890083ab5102739
 datetime/patterns/date/dangi/v1, ak/ej, -> af-NA/ej
@@ -14470,7 +14434,6 @@ datetime/patterns/date/dangi/v1, zh-Hant/y, -> yue-Hans/y
 datetime/patterns/date/dangi/v1, zh-Hant/ym0, -> yue-Hans/ym0
 datetime/patterns/date/dangi/v1, zh-Hant/ym0d, -> yue-Hans/ym0d
 datetime/patterns/date/dangi/v1, zh-Hant/ym0de, -> yue-Hans/ym0de
-datetime/patterns/date/dangi/v1, zh-MO/ej, -> zh-HK/ej
 datetime/patterns/date/dangi/v1, zh-MY/ej, -> zh-Hans-HK/ej
 datetime/patterns/date/dangi/v1, zh-SG/d, -> ja/d
 datetime/patterns/date/dangi/v1, zh-SG/de, -> zh-Hans-HK/de
@@ -14490,7 +14453,7 @@ datetime/patterns/date/dangi/v1, zh/y, -> yue-Hans/y
 datetime/patterns/date/dangi/v1, zh/ym0, -> yue-Hans/ym0
 datetime/patterns/date/dangi/v1, zh/ym0d, 62B, 32B, 291c4bcbc3fc8833
 datetime/patterns/date/dangi/v1, zh/ym0de, 119B, 91B, a44bc711cdf7c1ae
-datetime/patterns/date/ethiopian/v1, <lookup>, 6677B, 1350 identifiers
+datetime/patterns/date/ethiopian/v1, <lookup>, 6636B, 1342 identifiers
 datetime/patterns/date/ethiopian/v1, <total>, 67574B, 48411B, 643 unique payloads
 datetime/patterns/date/ethiopian/v1, af-NA/ej, 176B, 149B, b9c83a6526cb9c09
 datetime/patterns/date/ethiopian/v1, af/de, 56B, 26B, faf5f931c7465223
@@ -15810,14 +15773,6 @@ datetime/patterns/date/ethiopian/v1, zh-Hant/y, -> yue-Hans/y
 datetime/patterns/date/ethiopian/v1, zh-Hant/ym0, 71B, 41B, 2f03cbf27fa79340
 datetime/patterns/date/ethiopian/v1, zh-Hant/ym0d, 83B, 53B, 2c05ad9c57662819
 datetime/patterns/date/ethiopian/v1, zh-Hant/ym0de, 128B, 98B, 7eea4062401450d5
-datetime/patterns/date/ethiopian/v1, zh-MO/de, -> zh-HK/de
-datetime/patterns/date/ethiopian/v1, zh-MO/ej, -> zh-HK/ej
-datetime/patterns/date/ethiopian/v1, zh-MO/m0d, -> zh-HK/m0d
-datetime/patterns/date/ethiopian/v1, zh-MO/m0de, -> zh-HK/m0de
-datetime/patterns/date/ethiopian/v1, zh-MO/y, -> zh-HK/y
-datetime/patterns/date/ethiopian/v1, zh-MO/ym0, -> zh-HK/ym0
-datetime/patterns/date/ethiopian/v1, zh-MO/ym0d, -> zh-HK/ym0d
-datetime/patterns/date/ethiopian/v1, zh-MO/ym0de, -> zh-HK/ym0de
 datetime/patterns/date/ethiopian/v1, zh-MY/ej, -> zh-Hans-HK/ej
 datetime/patterns/date/ethiopian/v1, zh-SG/ej, -> zh-Hans-HK/ej
 datetime/patterns/date/ethiopian/v1, zh-SG/m0d, 59B, 29B, 1856a88748ecd899
@@ -15842,7 +15797,7 @@ datetime/patterns/date/ethiopian/v1, zu/y, -> af/y
 datetime/patterns/date/ethiopian/v1, zu/ym0, -> ff-Adlm/ym0
 datetime/patterns/date/ethiopian/v1, zu/ym0d, 110B, 80B, 40d3070c7219fa1
 datetime/patterns/date/ethiopian/v1, zu/ym0de, -> xh/ym0de
-datetime/patterns/date/gregorian/v1, <lookup>, 7564B, 1540 identifiers
+datetime/patterns/date/gregorian/v1, <lookup>, 7531B, 1534 identifiers
 datetime/patterns/date/gregorian/v1, <total>, 120391B, 97805B, 803 unique payloads
 datetime/patterns/date/gregorian/v1, ady/ym0, 104B, 76B, 78b4de79a95b0e86
 datetime/patterns/date/gregorian/v1, ady/ym0d, 200B, 173B, 759c4cfc6959fce0
@@ -17353,12 +17308,6 @@ datetime/patterns/date/gregorian/v1, zh-Hant/y, -> ja/y
 datetime/patterns/date/gregorian/v1, zh-Hant/ym0, 92B, 64B, ed8eafedc340f9b9
 datetime/patterns/date/gregorian/v1, zh-Hant/ym0d, 119B, 91B, 1050a3ba57b2b5e8
 datetime/patterns/date/gregorian/v1, zh-Hant/ym0de, 197B, 170B, 57f4ee592c3b5c7a
-datetime/patterns/date/gregorian/v1, zh-MO/ej, -> zh-HK/ej
-datetime/patterns/date/gregorian/v1, zh-MO/m0d, -> zh-HK/m0d
-datetime/patterns/date/gregorian/v1, zh-MO/m0de, -> zh-HK/m0de
-datetime/patterns/date/gregorian/v1, zh-MO/ym0, -> zh-HK/ym0
-datetime/patterns/date/gregorian/v1, zh-MO/ym0d, -> zh-HK/ym0d
-datetime/patterns/date/gregorian/v1, zh-MO/ym0de, -> zh-HK/ym0de
 datetime/patterns/date/gregorian/v1, zh-MY/ej, -> zh-Hans-HK/ej
 datetime/patterns/date/gregorian/v1, zh-SG/ej, -> zh-Hans-HK/ej
 datetime/patterns/date/gregorian/v1, zh-SG/m0, -> ja/m0
@@ -17384,7 +17333,7 @@ datetime/patterns/date/gregorian/v1, zu/y, -> ak/y
 datetime/patterns/date/gregorian/v1, zu/ym0, 134B, 106B, 931317f5b502b319
 datetime/patterns/date/gregorian/v1, zu/ym0d, 182B, 155B, bf32d38c14d5eabf
 datetime/patterns/date/gregorian/v1, zu/ym0de, 245B, 218B, 89c520f6502b69d6
-datetime/patterns/date/hebrew/v1, <lookup>, 6400B, 1289 identifiers
+datetime/patterns/date/hebrew/v1, <lookup>, 6359B, 1281 identifiers
 datetime/patterns/date/hebrew/v1, <total>, 66533B, 47578B, 637 unique payloads
 datetime/patterns/date/hebrew/v1, af-NA/ej, 176B, 149B, b9c83a6526cb9c09
 datetime/patterns/date/hebrew/v1, af/de, 56B, 26B, faf5f931c7465223
@@ -18643,14 +18592,6 @@ datetime/patterns/date/hebrew/v1, zh-Hant/y, -> yue-Hans/y
 datetime/patterns/date/hebrew/v1, zh-Hant/ym0, 71B, 41B, 2f03cbf27fa79340
 datetime/patterns/date/hebrew/v1, zh-Hant/ym0d, 83B, 53B, 2c05ad9c57662819
 datetime/patterns/date/hebrew/v1, zh-Hant/ym0de, 128B, 98B, 7eea4062401450d5
-datetime/patterns/date/hebrew/v1, zh-MO/de, -> zh-HK/de
-datetime/patterns/date/hebrew/v1, zh-MO/ej, -> zh-HK/ej
-datetime/patterns/date/hebrew/v1, zh-MO/m0d, -> zh-HK/m0d
-datetime/patterns/date/hebrew/v1, zh-MO/m0de, -> zh-HK/m0de
-datetime/patterns/date/hebrew/v1, zh-MO/y, -> ja/y
-datetime/patterns/date/hebrew/v1, zh-MO/ym0, -> zh-HK/ym0
-datetime/patterns/date/hebrew/v1, zh-MO/ym0d, -> zh-HK/ym0d
-datetime/patterns/date/hebrew/v1, zh-MO/ym0de, -> zh-HK/ym0de
 datetime/patterns/date/hebrew/v1, zh-MY/ej, -> zh-Hans-HK/ej
 datetime/patterns/date/hebrew/v1, zh-SG/ej, -> zh-Hans-HK/ej
 datetime/patterns/date/hebrew/v1, zh-SG/m0d, 59B, 29B, 1856a88748ecd899
@@ -18675,7 +18616,7 @@ datetime/patterns/date/hebrew/v1, zu/y, -> af/y
 datetime/patterns/date/hebrew/v1, zu/ym0, -> ff-Adlm/ym0
 datetime/patterns/date/hebrew/v1, zu/ym0d, 110B, 80B, 40d3070c7219fa1
 datetime/patterns/date/hebrew/v1, zu/ym0de, -> xh/ym0de
-datetime/patterns/date/hijri/v1, <lookup>, 6621B, 1336 identifiers
+datetime/patterns/date/hijri/v1, <lookup>, 6603B, 1333 identifiers
 datetime/patterns/date/hijri/v1, <total>, 66854B, 47971B, 634 unique payloads
 datetime/patterns/date/hijri/v1, af-NA/ej, 176B, 149B, b9c83a6526cb9c09
 datetime/patterns/date/hijri/v1, af/de, 56B, 26B, faf5f931c7465223
@@ -19986,9 +19927,6 @@ datetime/patterns/date/hijri/v1, zh-Hant/y, -> ja/y
 datetime/patterns/date/hijri/v1, zh-Hant/ym0, 65B, 35B, 88c9d40706ed6419
 datetime/patterns/date/hijri/v1, zh-Hant/ym0d, 80B, 50B, 2bbeeb17a87b54b9
 datetime/patterns/date/hijri/v1, zh-Hant/ym0de, 113B, 83B, dd800a2084c59359
-datetime/patterns/date/hijri/v1, zh-MO/ej, -> zh-HK/ej
-datetime/patterns/date/hijri/v1, zh-MO/m0d, -> zh-HK/m0d
-datetime/patterns/date/hijri/v1, zh-MO/m0de, -> zh-HK/m0de
 datetime/patterns/date/hijri/v1, zh-MY/ej, -> zh-Hans-HK/ej
 datetime/patterns/date/hijri/v1, zh-SG/ej, -> zh-Hans-HK/ej
 datetime/patterns/date/hijri/v1, zh-SG/m0d, -> zh-Hans-MO/m0d
@@ -20013,7 +19951,7 @@ datetime/patterns/date/hijri/v1, zu/y, -> af/y
 datetime/patterns/date/hijri/v1, zu/ym0, -> cop/ym0
 datetime/patterns/date/hijri/v1, zu/ym0d, 110B, 80B, 40d3070c7219fa1
 datetime/patterns/date/hijri/v1, zu/ym0de, -> cop/ym0de
-datetime/patterns/date/indian/v1, <lookup>, 6675B, 1349 identifiers
+datetime/patterns/date/indian/v1, <lookup>, 6634B, 1341 identifiers
 datetime/patterns/date/indian/v1, <total>, 67337B, 48264B, 640 unique payloads
 datetime/patterns/date/indian/v1, af-NA/ej, 176B, 149B, b9c83a6526cb9c09
 datetime/patterns/date/indian/v1, af/de, 56B, 26B, faf5f931c7465223
@@ -21332,14 +21270,6 @@ datetime/patterns/date/indian/v1, zh-Hant/y, -> yue-Hans/y
 datetime/patterns/date/indian/v1, zh-Hant/ym0, 71B, 41B, 2f03cbf27fa79340
 datetime/patterns/date/indian/v1, zh-Hant/ym0d, 83B, 53B, 2c05ad9c57662819
 datetime/patterns/date/indian/v1, zh-Hant/ym0de, 128B, 98B, 7eea4062401450d5
-datetime/patterns/date/indian/v1, zh-MO/de, -> zh-HK/de
-datetime/patterns/date/indian/v1, zh-MO/ej, -> zh-HK/ej
-datetime/patterns/date/indian/v1, zh-MO/m0d, -> zh-HK/m0d
-datetime/patterns/date/indian/v1, zh-MO/m0de, -> zh-HK/m0de
-datetime/patterns/date/indian/v1, zh-MO/y, -> zh-HK/y
-datetime/patterns/date/indian/v1, zh-MO/ym0, -> zh-HK/ym0
-datetime/patterns/date/indian/v1, zh-MO/ym0d, -> zh-HK/ym0d
-datetime/patterns/date/indian/v1, zh-MO/ym0de, -> zh-HK/ym0de
 datetime/patterns/date/indian/v1, zh-MY/ej, -> zh-Hans-HK/ej
 datetime/patterns/date/indian/v1, zh-SG/ej, -> zh-Hans-HK/ej
 datetime/patterns/date/indian/v1, zh-SG/m0d, 59B, 29B, 1856a88748ecd899
@@ -21364,7 +21294,7 @@ datetime/patterns/date/indian/v1, zu/y, -> af/y
 datetime/patterns/date/indian/v1, zu/ym0, -> ff-Adlm/ym0
 datetime/patterns/date/indian/v1, zu/ym0d, 110B, 80B, 40d3070c7219fa1
 datetime/patterns/date/indian/v1, zu/ym0de, -> xh/ym0de
-datetime/patterns/date/japanese/v1, <lookup>, 6175B, 1243 identifiers
+datetime/patterns/date/japanese/v1, <lookup>, 6157B, 1240 identifiers
 datetime/patterns/date/japanese/v1, <total>, 63188B, 45198B, 604 unique payloads
 datetime/patterns/date/japanese/v1, af-NA/ej, 176B, 149B, b9c83a6526cb9c09
 datetime/patterns/date/japanese/v1, af/de, 56B, 26B, faf5f931c7465223
@@ -22582,9 +22512,6 @@ datetime/patterns/date/japanese/v1, zh-Hant/y, -> yue-Hans/y
 datetime/patterns/date/japanese/v1, zh-Hant/ym0, 68B, 38B, ca2aa29a653cb8fa
 datetime/patterns/date/japanese/v1, zh-Hant/ym0d, 80B, 50B, 2bbeeb17a87b54b9
 datetime/patterns/date/japanese/v1, zh-Hant/ym0de, 116B, 86B, b3e9e61c81a19e91
-datetime/patterns/date/japanese/v1, zh-MO/ej, -> zh-HK/ej
-datetime/patterns/date/japanese/v1, zh-MO/m0d, -> zh-HK/m0d
-datetime/patterns/date/japanese/v1, zh-MO/m0de, -> zh-HK/m0de
 datetime/patterns/date/japanese/v1, zh-MY/ej, -> zh-Hans-HK/ej
 datetime/patterns/date/japanese/v1, zh-SG/ej, -> zh-Hans-HK/ej
 datetime/patterns/date/japanese/v1, zh-SG/m0d, -> ja/m0d
@@ -22609,7 +22536,7 @@ datetime/patterns/date/japanese/v1, zu/y, -> af/y
 datetime/patterns/date/japanese/v1, zu/ym0, -> ff-Adlm/ym0
 datetime/patterns/date/japanese/v1, zu/ym0d, 110B, 80B, 40d3070c7219fa1
 datetime/patterns/date/japanese/v1, zu/ym0de, -> xh/ym0de
-datetime/patterns/date/persian/v1, <lookup>, 6675B, 1349 identifiers
+datetime/patterns/date/persian/v1, <lookup>, 6634B, 1341 identifiers
 datetime/patterns/date/persian/v1, <total>, 67694B, 48540B, 643 unique payloads
 datetime/patterns/date/persian/v1, af-NA/ej, 176B, 149B, b9c83a6526cb9c09
 datetime/patterns/date/persian/v1, af/de, 56B, 26B, faf5f931c7465223
@@ -23928,14 +23855,6 @@ datetime/patterns/date/persian/v1, zh-Hant/y, -> yue-Hans/y
 datetime/patterns/date/persian/v1, zh-Hant/ym0, 71B, 41B, 2f03cbf27fa79340
 datetime/patterns/date/persian/v1, zh-Hant/ym0d, 83B, 53B, 2c05ad9c57662819
 datetime/patterns/date/persian/v1, zh-Hant/ym0de, 128B, 98B, 7eea4062401450d5
-datetime/patterns/date/persian/v1, zh-MO/de, -> zh-HK/de
-datetime/patterns/date/persian/v1, zh-MO/ej, -> zh-HK/ej
-datetime/patterns/date/persian/v1, zh-MO/m0d, -> zh-HK/m0d
-datetime/patterns/date/persian/v1, zh-MO/m0de, -> zh-HK/m0de
-datetime/patterns/date/persian/v1, zh-MO/y, -> zh-HK/y
-datetime/patterns/date/persian/v1, zh-MO/ym0, -> zh-HK/ym0
-datetime/patterns/date/persian/v1, zh-MO/ym0d, -> zh-HK/ym0d
-datetime/patterns/date/persian/v1, zh-MO/ym0de, -> zh-HK/ym0de
 datetime/patterns/date/persian/v1, zh-MY/ej, -> zh-Hans-HK/ej
 datetime/patterns/date/persian/v1, zh-SG/ej, -> zh-Hans-HK/ej
 datetime/patterns/date/persian/v1, zh-SG/m0d, 59B, 29B, 1856a88748ecd899
@@ -23960,7 +23879,7 @@ datetime/patterns/date/persian/v1, zu/y, -> af/y
 datetime/patterns/date/persian/v1, zu/ym0, -> ff-Adlm/ym0
 datetime/patterns/date/persian/v1, zu/ym0d, 110B, 80B, 40d3070c7219fa1
 datetime/patterns/date/persian/v1, zu/ym0de, -> xh/ym0de
-datetime/patterns/date/roc/v1, <lookup>, 6658B, 1347 identifiers
+datetime/patterns/date/roc/v1, <lookup>, 6633B, 1343 identifiers
 datetime/patterns/date/roc/v1, <total>, 66716B, 47823B, 634 unique payloads
 datetime/patterns/date/roc/v1, af-NA/ej, 176B, 149B, b9c83a6526cb9c09
 datetime/patterns/date/roc/v1, af/de, 56B, 26B, faf5f931c7465223
@@ -25280,10 +25199,6 @@ datetime/patterns/date/roc/v1, zh-Hant/y, -> ja/y
 datetime/patterns/date/roc/v1, zh-Hant/ym0, 50B, 20B, 32a0053b1e75df9e
 datetime/patterns/date/roc/v1, zh-Hant/ym0d, 77B, 47B, cc7720ac9517e08d
 datetime/patterns/date/roc/v1, zh-Hant/ym0de, 119B, 89B, 9ac8ad325c97c24
-datetime/patterns/date/roc/v1, zh-MO/de, -> zh-HK/de
-datetime/patterns/date/roc/v1, zh-MO/ej, -> zh-HK/ej
-datetime/patterns/date/roc/v1, zh-MO/m0d, -> zh-HK/m0d
-datetime/patterns/date/roc/v1, zh-MO/m0de, -> zh-HK/m0de
 datetime/patterns/date/roc/v1, zh-MY/ej, -> zh-Hans-HK/ej
 datetime/patterns/date/roc/v1, zh-SG/ej, -> zh-Hans-HK/ej
 datetime/patterns/date/roc/v1, zh-SG/m0, -> ja/m0
@@ -26103,7 +26018,7 @@ datetime/patterns/glue/v1, zh/mtz, -> my/ltz
 datetime/patterns/glue/v1, zh/sdtz, -> my/ldtz
 datetime/patterns/glue/v1, zh/sdz, -> my/ldz
 datetime/patterns/glue/v1, zh/stz, -> my/ltz
-datetime/patterns/range/date/buddhist/v1, <lookup>, 6396B, 1439 identifiers
+datetime/patterns/range/date/buddhist/v1, <lookup>, 6373B, 1435 identifiers
 datetime/patterns/range/date/buddhist/v1, <total>, 131226B, 110091B, 717 unique payloads
 datetime/patterns/range/date/buddhist/v1, af/d, 41B, 11B, ff99f6d1b3872b6c
 datetime/patterns/range/date/buddhist/v1, af/de, 53B, 23B, dd0e305475d6295f
@@ -27516,10 +27431,6 @@ datetime/patterns/range/date/buddhist/v1, zh-Hant/ej, -> zh-Hant/de
 datetime/patterns/range/date/buddhist/v1, zh-Hant/m0, 83B, 53B, e5367f74dd1b1ac6
 datetime/patterns/range/date/buddhist/v1, zh-Hant/m0d, 173B, 144B, 360644059f0b42f7
 datetime/patterns/range/date/buddhist/v1, zh-Hant/m0de, 140B, 110B, a3f3cfaec90faff0
-datetime/patterns/range/date/buddhist/v1, zh-MO/de, -> zh-HK/de
-datetime/patterns/range/date/buddhist/v1, zh-MO/ej, -> zh-HK/de
-datetime/patterns/range/date/buddhist/v1, zh-MO/m0d, -> zh-HK/m0d
-datetime/patterns/range/date/buddhist/v1, zh-MO/m0de, -> zh-HK/m0de
 datetime/patterns/range/date/buddhist/v1, zh-SG/de, 50B, 20B, 1a8a32f8ffd57464
 datetime/patterns/range/date/buddhist/v1, zh-SG/ej, -> zh-SG/de
 datetime/patterns/range/date/buddhist/v1, zh-SG/m0, -> zh-Hans-HK/m0
@@ -27729,7 +27640,7 @@ datetime/patterns/range/date/chinese/v1, zh/y, 53B, 23B, 9294fd39df982b90
 datetime/patterns/range/date/chinese/v1, zh/ym0, 113B, 83B, 30c8c3038a30340f
 datetime/patterns/range/date/chinese/v1, zh/ym0d, 149B, 119B, 29b200b0fee46a02
 datetime/patterns/range/date/chinese/v1, zh/ym0de, 185B, 156B, a490c62f492e5faa
-datetime/patterns/range/date/coptic/v1, <lookup>, 6391B, 1435 identifiers
+datetime/patterns/range/date/coptic/v1, <lookup>, 6368B, 1431 identifiers
 datetime/patterns/range/date/coptic/v1, <total>, 129434B, 108430B, 712 unique payloads
 datetime/patterns/range/date/coptic/v1, af/d, 41B, 11B, ff99f6d1b3872b6c
 datetime/patterns/range/date/coptic/v1, af/de, 53B, 23B, dd0e305475d6295f
@@ -29141,10 +29052,6 @@ datetime/patterns/range/date/coptic/v1, zh-Hant/ej, -> zh-Hant/de
 datetime/patterns/range/date/coptic/v1, zh-Hant/m0, 83B, 53B, e5367f74dd1b1ac6
 datetime/patterns/range/date/coptic/v1, zh-Hant/m0d, 173B, 144B, 360644059f0b42f7
 datetime/patterns/range/date/coptic/v1, zh-Hant/m0de, 140B, 110B, a3f3cfaec90faff0
-datetime/patterns/range/date/coptic/v1, zh-MO/de, -> zh-HK/de
-datetime/patterns/range/date/coptic/v1, zh-MO/ej, -> zh-HK/de
-datetime/patterns/range/date/coptic/v1, zh-MO/m0d, -> zh-HK/m0d
-datetime/patterns/range/date/coptic/v1, zh-MO/m0de, -> zh-HK/m0de
 datetime/patterns/range/date/coptic/v1, zh-SG/de, 50B, 20B, 1a8a32f8ffd57464
 datetime/patterns/range/date/coptic/v1, zh-SG/ej, -> zh-SG/de
 datetime/patterns/range/date/coptic/v1, zh-SG/m0, 62B, 32B, 9cfe3ed884827b18
@@ -29356,7 +29263,7 @@ datetime/patterns/range/date/dangi/v1, zh/y, 53B, 23B, 9294fd39df982b90
 datetime/patterns/range/date/dangi/v1, zh/ym0, 113B, 83B, 30c8c3038a30340f
 datetime/patterns/range/date/dangi/v1, zh/ym0d, 149B, 119B, 29b200b0fee46a02
 datetime/patterns/range/date/dangi/v1, zh/ym0de, 185B, 156B, a490c62f492e5faa
-datetime/patterns/range/date/ethiopian/v1, <lookup>, 6387B, 1433 identifiers
+datetime/patterns/range/date/ethiopian/v1, <lookup>, 6364B, 1429 identifiers
 datetime/patterns/range/date/ethiopian/v1, <total>, 129505B, 108471B, 713 unique payloads
 datetime/patterns/range/date/ethiopian/v1, af/d, 41B, 11B, ff99f6d1b3872b6c
 datetime/patterns/range/date/ethiopian/v1, af/de, 53B, 23B, dd0e305475d6295f
@@ -30766,10 +30673,6 @@ datetime/patterns/range/date/ethiopian/v1, zh-Hant/ej, -> zh-Hant/de
 datetime/patterns/range/date/ethiopian/v1, zh-Hant/m0, 83B, 53B, e5367f74dd1b1ac6
 datetime/patterns/range/date/ethiopian/v1, zh-Hant/m0d, 173B, 144B, 360644059f0b42f7
 datetime/patterns/range/date/ethiopian/v1, zh-Hant/m0de, 140B, 110B, a3f3cfaec90faff0
-datetime/patterns/range/date/ethiopian/v1, zh-MO/de, -> zh-HK/de
-datetime/patterns/range/date/ethiopian/v1, zh-MO/ej, -> zh-HK/de
-datetime/patterns/range/date/ethiopian/v1, zh-MO/m0d, -> zh-HK/m0d
-datetime/patterns/range/date/ethiopian/v1, zh-MO/m0de, -> zh-HK/m0de
 datetime/patterns/range/date/ethiopian/v1, zh-SG/de, 50B, 20B, 1a8a32f8ffd57464
 datetime/patterns/range/date/ethiopian/v1, zh-SG/ej, -> zh-SG/de
 datetime/patterns/range/date/ethiopian/v1, zh-SG/m0, 62B, 32B, 9cfe3ed884827b18
@@ -30791,7 +30694,7 @@ datetime/patterns/range/date/ethiopian/v1, zh/ym0d, 239B, 210B, 2b7d4228cd07f657
 datetime/patterns/range/date/ethiopian/v1, zh/ym0de, 233B, 204B, 2ba377351dc3b2e3
 datetime/patterns/range/date/ethiopian/v1, zu/m0d, 125B, 95B, 990f88e610bf39
 datetime/patterns/range/date/ethiopian/v1, zu/m0de, 80B, 50B, 3c1ff64723f852bf
-datetime/patterns/range/date/gregorian/v1, <lookup>, 7146B, 1601 identifiers
+datetime/patterns/range/date/gregorian/v1, <lookup>, 7107B, 1594 identifiers
 datetime/patterns/range/date/gregorian/v1, <total>, 250750B, 224056B, 944 unique payloads
 datetime/patterns/range/date/gregorian/v1, af/de, 53B, 23B, dd0e305475d6295f
 datetime/patterns/range/date/gregorian/v1, af/ej, -> af/de
@@ -32363,13 +32266,6 @@ datetime/patterns/range/date/gregorian/v1, zh-Hant/y, 89B, 61B, 2a69a7942e83f65c
 datetime/patterns/range/date/gregorian/v1, zh-Hant/ym0, 281B, 254B, bbf30218c733189f
 datetime/patterns/range/date/gregorian/v1, zh-Hant/ym0d, 440B, 413B, e290bf3a2ea0990a
 datetime/patterns/range/date/gregorian/v1, zh-Hant/ym0de, 491B, 464B, ec4e1695731b7939
-datetime/patterns/range/date/gregorian/v1, zh-MO/de, -> zh-HK/de
-datetime/patterns/range/date/gregorian/v1, zh-MO/ej, -> zh-HK/de
-datetime/patterns/range/date/gregorian/v1, zh-MO/m0d, -> zh-HK/m0d
-datetime/patterns/range/date/gregorian/v1, zh-MO/m0de, -> zh-HK/m0de
-datetime/patterns/range/date/gregorian/v1, zh-MO/ym0, -> zh-HK/ym0
-datetime/patterns/range/date/gregorian/v1, zh-MO/ym0d, -> zh-HK/ym0d
-datetime/patterns/range/date/gregorian/v1, zh-MO/ym0de, -> zh-HK/ym0de
 datetime/patterns/range/date/gregorian/v1, zh-SG/d, -> ja/d
 datetime/patterns/range/date/gregorian/v1, zh-SG/de, 50B, 20B, 1a8a32f8ffd57464
 datetime/patterns/range/date/gregorian/v1, zh-SG/ej, -> zh-SG/de
@@ -32394,7 +32290,7 @@ datetime/patterns/range/date/gregorian/v1, zu/m0de, 80B, 50B, 3c1ff64723f852bf
 datetime/patterns/range/date/gregorian/v1, zu/ym0, 263B, 236B, a7ff69305385c508
 datetime/patterns/range/date/gregorian/v1, zu/ym0d, 362B, 335B, da29a44d6541eea4
 datetime/patterns/range/date/gregorian/v1, zu/ym0de, 443B, 416B, 343622e266425c9a
-datetime/patterns/range/date/hebrew/v1, <lookup>, 6238B, 1408 identifiers
+datetime/patterns/range/date/hebrew/v1, <lookup>, 6215B, 1404 identifiers
 datetime/patterns/range/date/hebrew/v1, <total>, 129433B, 108439B, 713 unique payloads
 datetime/patterns/range/date/hebrew/v1, af/d, 41B, 11B, ff99f6d1b3872b6c
 datetime/patterns/range/date/hebrew/v1, af/de, 53B, 23B, dd0e305475d6295f
@@ -33779,10 +33675,6 @@ datetime/patterns/range/date/hebrew/v1, zh-Hant/ej, -> zh-Hant/de
 datetime/patterns/range/date/hebrew/v1, zh-Hant/m0, 83B, 53B, e5367f74dd1b1ac6
 datetime/patterns/range/date/hebrew/v1, zh-Hant/m0d, 173B, 144B, 360644059f0b42f7
 datetime/patterns/range/date/hebrew/v1, zh-Hant/m0de, 140B, 110B, a3f3cfaec90faff0
-datetime/patterns/range/date/hebrew/v1, zh-MO/de, -> zh-HK/de
-datetime/patterns/range/date/hebrew/v1, zh-MO/ej, -> zh-HK/de
-datetime/patterns/range/date/hebrew/v1, zh-MO/m0d, -> zh-HK/m0d
-datetime/patterns/range/date/hebrew/v1, zh-MO/m0de, -> zh-HK/m0de
 datetime/patterns/range/date/hebrew/v1, zh-SG/de, 50B, 20B, 1a8a32f8ffd57464
 datetime/patterns/range/date/hebrew/v1, zh-SG/ej, -> zh-SG/de
 datetime/patterns/range/date/hebrew/v1, zh-SG/m0, -> zh-Hans-HK/m0
@@ -33804,7 +33696,7 @@ datetime/patterns/range/date/hebrew/v1, zh/ym0d, 239B, 210B, 2b7d4228cd07f657
 datetime/patterns/range/date/hebrew/v1, zh/ym0de, 233B, 204B, 2ba377351dc3b2e3
 datetime/patterns/range/date/hebrew/v1, zu/m0d, 125B, 95B, 990f88e610bf39
 datetime/patterns/range/date/hebrew/v1, zu/m0de, 80B, 50B, 3c1ff64723f852bf
-datetime/patterns/range/date/hijri/v1, <lookup>, 6387B, 1433 identifiers
+datetime/patterns/range/date/hijri/v1, <lookup>, 6364B, 1429 identifiers
 datetime/patterns/range/date/hijri/v1, <total>, 130410B, 109356B, 714 unique payloads
 datetime/patterns/range/date/hijri/v1, af/d, 41B, 11B, ff99f6d1b3872b6c
 datetime/patterns/range/date/hijri/v1, af/de, 53B, 23B, dd0e305475d6295f
@@ -35214,10 +35106,6 @@ datetime/patterns/range/date/hijri/v1, zh-Hant/ej, -> zh-Hant/de
 datetime/patterns/range/date/hijri/v1, zh-Hant/m0, 83B, 53B, e5367f74dd1b1ac6
 datetime/patterns/range/date/hijri/v1, zh-Hant/m0d, 173B, 144B, 360644059f0b42f7
 datetime/patterns/range/date/hijri/v1, zh-Hant/m0de, 140B, 110B, a3f3cfaec90faff0
-datetime/patterns/range/date/hijri/v1, zh-MO/de, -> zh-HK/de
-datetime/patterns/range/date/hijri/v1, zh-MO/ej, -> zh-HK/de
-datetime/patterns/range/date/hijri/v1, zh-MO/m0d, -> zh-HK/m0d
-datetime/patterns/range/date/hijri/v1, zh-MO/m0de, -> zh-HK/m0de
 datetime/patterns/range/date/hijri/v1, zh-SG/de, 50B, 20B, 1a8a32f8ffd57464
 datetime/patterns/range/date/hijri/v1, zh-SG/ej, -> zh-SG/de
 datetime/patterns/range/date/hijri/v1, zh-SG/m0, 62B, 32B, 9cfe3ed884827b18
@@ -35239,7 +35127,7 @@ datetime/patterns/range/date/hijri/v1, zh/ym0d, 239B, 210B, 2b7d4228cd07f657
 datetime/patterns/range/date/hijri/v1, zh/ym0de, 233B, 204B, 2ba377351dc3b2e3
 datetime/patterns/range/date/hijri/v1, zu/m0d, 125B, 95B, 990f88e610bf39
 datetime/patterns/range/date/hijri/v1, zu/m0de, 80B, 50B, 3c1ff64723f852bf
-datetime/patterns/range/date/indian/v1, <lookup>, 6391B, 1435 identifiers
+datetime/patterns/range/date/indian/v1, <lookup>, 6368B, 1431 identifiers
 datetime/patterns/range/date/indian/v1, <total>, 129793B, 108760B, 713 unique payloads
 datetime/patterns/range/date/indian/v1, af/d, 41B, 11B, ff99f6d1b3872b6c
 datetime/patterns/range/date/indian/v1, af/de, 53B, 23B, dd0e305475d6295f
@@ -36651,10 +36539,6 @@ datetime/patterns/range/date/indian/v1, zh-Hant/ej, -> zh-Hant/de
 datetime/patterns/range/date/indian/v1, zh-Hant/m0, 83B, 53B, e5367f74dd1b1ac6
 datetime/patterns/range/date/indian/v1, zh-Hant/m0d, 173B, 144B, 360644059f0b42f7
 datetime/patterns/range/date/indian/v1, zh-Hant/m0de, 140B, 110B, a3f3cfaec90faff0
-datetime/patterns/range/date/indian/v1, zh-MO/de, -> zh-HK/de
-datetime/patterns/range/date/indian/v1, zh-MO/ej, -> zh-HK/de
-datetime/patterns/range/date/indian/v1, zh-MO/m0d, -> zh-HK/m0d
-datetime/patterns/range/date/indian/v1, zh-MO/m0de, -> zh-HK/m0de
 datetime/patterns/range/date/indian/v1, zh-SG/de, 50B, 20B, 1a8a32f8ffd57464
 datetime/patterns/range/date/indian/v1, zh-SG/ej, -> zh-SG/de
 datetime/patterns/range/date/indian/v1, zh-SG/m0, -> zh-Hans-HK/m0
@@ -36676,7 +36560,7 @@ datetime/patterns/range/date/indian/v1, zh/ym0d, 239B, 210B, 2b7d4228cd07f657
 datetime/patterns/range/date/indian/v1, zh/ym0de, 233B, 204B, 2ba377351dc3b2e3
 datetime/patterns/range/date/indian/v1, zu/m0d, 125B, 95B, 990f88e610bf39
 datetime/patterns/range/date/indian/v1, zu/m0de, 80B, 50B, 3c1ff64723f852bf
-datetime/patterns/range/date/japanese/v1, <lookup>, 6202B, 1399 identifiers
+datetime/patterns/range/date/japanese/v1, <lookup>, 6179B, 1395 identifiers
 datetime/patterns/range/date/japanese/v1, <total>, 126206B, 105561B, 700 unique payloads
 datetime/patterns/range/date/japanese/v1, af/d, 41B, 11B, ff99f6d1b3872b6c
 datetime/patterns/range/date/japanese/v1, af/de, 53B, 23B, dd0e305475d6295f
@@ -38052,10 +37936,6 @@ datetime/patterns/range/date/japanese/v1, zh-Hant/ej, -> zh-Hant/de
 datetime/patterns/range/date/japanese/v1, zh-Hant/m0, 83B, 53B, e5367f74dd1b1ac6
 datetime/patterns/range/date/japanese/v1, zh-Hant/m0d, 173B, 144B, 360644059f0b42f7
 datetime/patterns/range/date/japanese/v1, zh-Hant/m0de, 140B, 110B, a3f3cfaec90faff0
-datetime/patterns/range/date/japanese/v1, zh-MO/de, -> zh-HK/de
-datetime/patterns/range/date/japanese/v1, zh-MO/ej, -> zh-HK/de
-datetime/patterns/range/date/japanese/v1, zh-MO/m0d, -> zh-HK/m0d
-datetime/patterns/range/date/japanese/v1, zh-MO/m0de, -> zh-HK/m0de
 datetime/patterns/range/date/japanese/v1, zh-SG/de, 50B, 20B, 1a8a32f8ffd57464
 datetime/patterns/range/date/japanese/v1, zh-SG/ej, -> zh-SG/de
 datetime/patterns/range/date/japanese/v1, zh-SG/m0, 62B, 32B, 9cfe3ed884827b18
@@ -38077,7 +37957,7 @@ datetime/patterns/range/date/japanese/v1, zh/ym0d, 239B, 210B, 2b7d4228cd07f657
 datetime/patterns/range/date/japanese/v1, zh/ym0de, 233B, 204B, 2ba377351dc3b2e3
 datetime/patterns/range/date/japanese/v1, zu/m0d, 125B, 95B, 990f88e610bf39
 datetime/patterns/range/date/japanese/v1, zu/m0de, 80B, 50B, 3c1ff64723f852bf
-datetime/patterns/range/date/persian/v1, <lookup>, 6387B, 1433 identifiers
+datetime/patterns/range/date/persian/v1, <lookup>, 6364B, 1429 identifiers
 datetime/patterns/range/date/persian/v1, <total>, 129761B, 108765B, 712 unique payloads
 datetime/patterns/range/date/persian/v1, af/d, 41B, 11B, ff99f6d1b3872b6c
 datetime/patterns/range/date/persian/v1, af/de, 53B, 23B, dd0e305475d6295f
@@ -39487,10 +39367,6 @@ datetime/patterns/range/date/persian/v1, zh-Hant/ej, -> zh-Hant/de
 datetime/patterns/range/date/persian/v1, zh-Hant/m0, 83B, 53B, e5367f74dd1b1ac6
 datetime/patterns/range/date/persian/v1, zh-Hant/m0d, 173B, 144B, 360644059f0b42f7
 datetime/patterns/range/date/persian/v1, zh-Hant/m0de, 140B, 110B, a3f3cfaec90faff0
-datetime/patterns/range/date/persian/v1, zh-MO/de, -> zh-HK/de
-datetime/patterns/range/date/persian/v1, zh-MO/ej, -> zh-HK/de
-datetime/patterns/range/date/persian/v1, zh-MO/m0d, -> zh-HK/m0d
-datetime/patterns/range/date/persian/v1, zh-MO/m0de, -> zh-HK/m0de
 datetime/patterns/range/date/persian/v1, zh-SG/de, 50B, 20B, 1a8a32f8ffd57464
 datetime/patterns/range/date/persian/v1, zh-SG/ej, -> zh-SG/de
 datetime/patterns/range/date/persian/v1, zh-SG/m0, 62B, 32B, 9cfe3ed884827b18
@@ -39512,7 +39388,7 @@ datetime/patterns/range/date/persian/v1, zh/ym0d, 239B, 210B, 2b7d4228cd07f657
 datetime/patterns/range/date/persian/v1, zh/ym0de, 233B, 204B, 2ba377351dc3b2e3
 datetime/patterns/range/date/persian/v1, zu/m0d, 125B, 95B, 990f88e610bf39
 datetime/patterns/range/date/persian/v1, zu/m0de, 80B, 50B, 3c1ff64723f852bf
-datetime/patterns/range/date/roc/v1, <lookup>, 6391B, 1435 identifiers
+datetime/patterns/range/date/roc/v1, <lookup>, 6368B, 1431 identifiers
 datetime/patterns/range/date/roc/v1, <total>, 129431B, 108427B, 712 unique payloads
 datetime/patterns/range/date/roc/v1, af/d, 41B, 11B, ff99f6d1b3872b6c
 datetime/patterns/range/date/roc/v1, af/de, 53B, 23B, dd0e305475d6295f
@@ -40924,10 +40800,6 @@ datetime/patterns/range/date/roc/v1, zh-Hant/ej, -> zh-Hant/de
 datetime/patterns/range/date/roc/v1, zh-Hant/m0, 83B, 53B, e5367f74dd1b1ac6
 datetime/patterns/range/date/roc/v1, zh-Hant/m0d, 173B, 144B, 360644059f0b42f7
 datetime/patterns/range/date/roc/v1, zh-Hant/m0de, 140B, 110B, a3f3cfaec90faff0
-datetime/patterns/range/date/roc/v1, zh-MO/de, -> zh-HK/de
-datetime/patterns/range/date/roc/v1, zh-MO/ej, -> zh-HK/de
-datetime/patterns/range/date/roc/v1, zh-MO/m0d, -> zh-HK/m0d
-datetime/patterns/range/date/roc/v1, zh-MO/m0de, -> zh-HK/m0de
 datetime/patterns/range/date/roc/v1, zh-SG/de, 50B, 20B, 1a8a32f8ffd57464
 datetime/patterns/range/date/roc/v1, zh-SG/ej, -> zh-SG/de
 datetime/patterns/range/date/roc/v1, zh-SG/m0, -> zh-Hans-HK/m0
@@ -41021,7 +40893,7 @@ datetime/patterns/range/glue/v1, zh, -> am
 datetime/patterns/range/glue/v1, zh-Hans-HK, -> en-CA
 datetime/patterns/range/glue/v1, zh-Hans-MO, -> en-CA
 datetime/patterns/range/glue/v1, zh-SG, -> yue
-datetime/patterns/range/time/v1, <lookup>, 2183B, 369 identifiers
+datetime/patterns/range/time/v1, <lookup>, 2171B, 367 identifiers
 datetime/patterns/range/time/v1, <total>, 7304B, 5606B, 61 unique payloads
 datetime/patterns/range/time/v1, af-NA/j, 116B, 88B, 1510c4024a677c21
 datetime/patterns/range/time/v1, af/h, -> af-NA/j
@@ -41385,8 +41257,6 @@ datetime/patterns/range/time/v1, zh-Hans-MO/h0, -> cy/h0
 datetime/patterns/range/time/v1, zh-Hans-MO/j, 140B, 112B, eb44c57fe264de75
 datetime/patterns/range/time/v1, zh-Hant/h, 170B, 143B, cfa9a26862132d02
 datetime/patterns/range/time/v1, zh-Hant/j, -> zh-Hant/h
-datetime/patterns/range/time/v1, zh-MO/h, -> zh-HK/h
-datetime/patterns/range/time/v1, zh-MO/j, -> zh-HK/h
 datetime/patterns/range/time/v1, zh-MY/j, -> zh-Hans-MO/j
 datetime/patterns/range/time/v1, zh-SG/h, -> yue-Hans/h
 datetime/patterns/range/time/v1, zh-SG/j, -> yue-Hans/h
@@ -41711,7 +41581,7 @@ datetime/patterns/time/v1, zh/h, -> zh-Hans-HK/j
 datetime/patterns/time/v1, zh/h0, 71B, 43B, fccd7d664eb5e0fa
 datetime/patterns/time/v1, zh/j, -> zh/h0
 datetime/patterns/time/v1, zu/h, -> az/h
-timezone/names/cities/override/v1, <lookup>, 924B, 178 identifiers
+timezone/names/cities/override/v1, <lookup>, 918B, 177 identifiers
 timezone/names/cities/override/v1, <total>, 278223B, 271093B, 161 unique payloads
 timezone/names/cities/override/v1, ady, 98B, 52B, e7a1fdded6595de2
 timezone/names/cities/override/v1, af, 933B, 889B, d7e95f0042cec020
@@ -41889,7 +41759,6 @@ timezone/names/cities/override/v1, yue, 303B, 258B, f108f1bdcbe2237f
 timezone/names/cities/override/v1, yue-Hans, 1720B, 1676B, 72cba4bf819db38b
 timezone/names/cities/override/v1, za, -> bua
 timezone/names/cities/override/v1, zh-HK, 1472B, 1428B, 67fbe9ce6a5840ef
-timezone/names/cities/override/v1, zh-MO, -> zh-HK
 timezone/names/cities/override/v1, zu, 3591B, 3547B, 7dd38cd3117a7a67
 timezone/names/cities/root/v1, <lookup>, 432B, 84 identifiers
 timezone/names/cities/root/v1, <total>, 174361B, 172813B, 35 unique payloads
@@ -42030,7 +41899,7 @@ timezone/names/essentials/v1, ur-IN, -> und
 timezone/names/essentials/v1, vec, -> br
 timezone/names/essentials/v1, xnr, 114B, 46B, 7872d6ba4022305d
 timezone/names/essentials/v1, yo, 82B, 14B, a23fd56056ca5528
-timezone/names/generic/long/v1, <lookup>, 933B, 185 identifiers
+timezone/names/generic/long/v1, <lookup>, 927B, 184 identifiers
 timezone/names/generic/long/v1, <total>, 327067B, 310773B, 179 unique payloads
 timezone/names/generic/long/v1, af, 938B, 847B, da77ba49bbfdcd58
 timezone/names/generic/long/v1, ak, 1589B, 1498B, 9b3f743c149130f5
@@ -42215,7 +42084,6 @@ timezone/names/generic/long/v1, yue-Hans, 1060B, 969B, 9916b1ff9a7cda6b
 timezone/names/generic/long/v1, zh, 1011B, 920B, fcbe35c7b1e4e7e6
 timezone/names/generic/long/v1, zh-HK, 979B, 888B, d9cd91d4ea44b2f0
 timezone/names/generic/long/v1, zh-Hant, 982B, 891B, 186176284ffcb8da
-timezone/names/generic/long/v1, zh-MO, -> zh-HK
 timezone/names/generic/long/v1, zu, 2302B, 2211B, 20b32e3605a47cae
 timezone/names/generic/short/v1, <lookup>, 765B, 156 identifiers
 timezone/names/generic/short/v1, <total>, 8749B, 2586B, 67 unique payloads
@@ -42375,7 +42243,7 @@ timezone/names/generic/short/v1, und, -> es-419
 timezone/names/generic/short/v1, yrl, -> kgp
 timezone/names/generic/short/v1, zh-Hant, -> ast
 timezone/names/generic/short/v1, zh-SG, -> ta-MY
-timezone/names/locations/override/v1, <lookup>, 1184B, 235 identifiers
+timezone/names/locations/override/v1, <lookup>, 1179B, 234 identifiers
 timezone/names/locations/override/v1, <total>, 1062253B, 1032256B, 220 unique payloads
 timezone/names/locations/override/v1, ady, 7818B, 7682B, ec1479a93c01b2d8
 timezone/names/locations/override/v1, af, 4116B, 3980B, 845d370e1e4f7338
@@ -42609,7 +42477,6 @@ timezone/names/locations/override/v1, za, 3715B, 3579B, 1c393b82ef1e376
 timezone/names/locations/override/v1, zh, 185B, 47B, 55f52b5cd664bc99
 timezone/names/locations/override/v1, zh-HK, 3905B, 3769B, af792d9bc3f018ca
 timezone/names/locations/override/v1, zh-Hant, 171B, 33B, ce01450708914514
-timezone/names/locations/override/v1, zh-MO, -> zh-HK
 timezone/names/locations/override/v1, zh-SG, 213B, 75B, 7d6a3ad8fbe1615
 timezone/names/locations/override/v1, zu, 8934B, 8798B, c72c3771935f749c
 timezone/names/locations/root/v1, <lookup>, 432B, 84 identifiers
@@ -42698,7 +42565,7 @@ timezone/names/locations/root/v1, yue, 9054B, 8918B, 6d1a21132a1c70f4
 timezone/names/locations/root/v1, yue-Hans, 9140B, 9004B, d730149cfcf263d0
 timezone/names/locations/root/v1, zh, -> yue-Hans
 timezone/names/locations/root/v1, zh-Hant, -> yue
-timezone/names/specific/long/v1, <lookup>, 1055B, 211 identifiers
+timezone/names/specific/long/v1, <lookup>, 1049B, 210 identifiers
 timezone/names/specific/long/v1, <total>, 782297B, 760102B, 196 unique payloads
 timezone/names/specific/long/v1, ady, 192B, 77B, be6bd0ba013d9310
 timezone/names/specific/long/v1, af, 2373B, 2260B, 83966763f806268f
@@ -42909,7 +42776,6 @@ timezone/names/specific/long/v1, za, -> bua
 timezone/names/specific/long/v1, zh, 2121B, 2008B, cb04390d9b680dfe
 timezone/names/specific/long/v1, zh-HK, 2138B, 2025B, 17ddecdf2dad560e
 timezone/names/specific/long/v1, zh-Hant, 3408B, 3295B, deefcd9d24d06eba
-timezone/names/specific/long/v1, zh-MO, -> zh-HK
 timezone/names/specific/long/v1, zu, 4976B, 4863B, b39e7ab03ccece02
 timezone/names/specific/short/v1, <lookup>, 770B, 157 identifiers
 timezone/names/specific/short/v1, <total>, 11917B, 3983B, 69 unique payloads
@@ -43070,7 +42936,7 @@ timezone/names/specific/short/v1, und, -> es-419
 timezone/names/specific/short/v1, yrl, -> kgp
 timezone/names/specific/short/v1, zh-Hant, -> ast
 timezone/names/specific/short/v1, zh-SG, -> ta-MY
-timezone/names/standard/long/v1, <lookup>, 1102B, 222 identifiers
+timezone/names/standard/long/v1, <lookup>, 1096B, 221 identifiers
 timezone/names/standard/long/v1, <total>, 320461B, 301691B, 206 unique payloads
 timezone/names/standard/long/v1, ady, 305B, 214B, 70312c630b04f0f4
 timezone/names/standard/long/v1, af, 988B, 897B, 2a21070028019f88
@@ -43292,5 +43158,4 @@ timezone/names/standard/long/v1, za, 198B, 106B, 51d9df3e1307abdf
 timezone/names/standard/long/v1, zh, 1106B, 1015B, 3ea5293b072f0e61
 timezone/names/standard/long/v1, zh-HK, 967B, 876B, 5741922bb98606fa
 timezone/names/standard/long/v1, zh-Hant, 898B, 807B, 75927e1c541facda
-timezone/names/standard/long/v1, zh-MO, -> zh-HK
 timezone/names/standard/long/v1, zu, 2198B, 2107B, 596391ac6818a481
