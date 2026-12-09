@@ -20,10 +20,15 @@ impl DataProvider<LocaleParentsV1> for SourceDataProvider {
             .core()
             .read_and_parse("supplemental/parentLocales.json")?;
 
+        let likely_subtags = DataProvider::<LocaleLikelySubtagsLanguageV1>::load(self, req)?;
+
         let metadata = DataResponseMetadata::default();
         Ok(DataResponse {
             metadata,
-            payload: DataPayload::from_owned(parents_data.into()),
+            payload: DataPayload::from_owned(parents_from_cldr(
+                parents_data,
+                likely_subtags.payload.get(),
+            )),
         })
     }
 }
@@ -34,34 +39,78 @@ impl crate::IterableDataProviderCached<LocaleParentsV1> for SourceDataProvider {
     }
 }
 
-impl From<&cldr_serde::parent_locales::Resource> for Parents<'static> {
-    fn from(source_data: &cldr_serde::parent_locales::Resource) -> Self {
-        let mut parents = BTreeMap::<_, (Language, Option<Script>, Option<Region>)>::new();
+/// Removes the script if it is implied by the language and region.
+///
+/// This matches `LocaleFallbacker`'s normalization, which is applied to
+/// locales before they are looked up in the parents map.
+fn remove_implied_script(
+    likely_subtags: &LikelySubtagsForLanguage,
+    language: Language,
+    script: &mut Option<Script>,
+    region: Option<Region>,
+) {
+    let implied_script = region
+        .and_then(|region| {
+            likely_subtags.language_region.get_copied(&(
+                language.to_tinystr().to_unvalidated(),
+                region.to_tinystr().to_unvalidated(),
+            ))
+        })
+        .or_else(|| {
+            likely_subtags
+                .language
+                .get_copied(&language.to_tinystr().to_unvalidated())
+                .map(|(s, _r)| s)
+        });
+    if *script == implied_script {
+        *script = None;
+    }
+}
 
-        for (source, target) in source_data.supplemental.parent_locales.parent_locale.iter() {
-            assert!(!source.language.is_unknown());
-            if source.script.is_some() && source.region.is_none() && target.is_unknown() {
-                // We always fall back from language-script to und
-                continue;
-            }
-            parents.insert(source.write_to_string(), target.into());
+fn parents_from_cldr(
+    source_data: &cldr_serde::parent_locales::Resource,
+    likely_subtags: &LikelySubtagsForLanguage,
+) -> Parents<'static> {
+    let mut parents = BTreeMap::<_, (Language, Option<Script>, Option<Region>)>::new();
+
+    for (source, target) in source_data.supplemental.parent_locales.parent_locale.iter() {
+        assert!(!source.language.is_unknown());
+        if source.script.is_some() && source.region.is_none() && target.is_unknown() {
+            // We always fall back from language-script to und
+            continue;
         }
-
-        parents.insert(
-            "und-Hant".into(),
-            (Language::UNKNOWN, Some(script!("Hani")), None),
+        // The fallbacker looks up and produces normalized locales, so
+        // `zh-Hant-MO -> zh-Hant-HK` has to be stored as `zh-MO -> zh-HK`.
+        let mut source = source.clone();
+        remove_implied_script(
+            likely_subtags,
+            source.language,
+            &mut source.script,
+            source.region,
         );
-        parents.insert(
-            "und-Hans".into(),
-            (Language::UNKNOWN, Some(script!("Hani")), None),
+        let (language, mut script, region) = target.into();
+        remove_implied_script(likely_subtags, language, &mut script, region);
+        let previous = parents.insert(
+            source.write_to_string().into_owned(),
+            (language, script, region),
         );
+        assert_eq!(previous, None, "duplicate parent for {source}");
+    }
 
-        Parents {
-            parents: parents
-                .iter()
-                .map(|(k, v)| (<&PotentialUtf8>::from(k.as_ref()), v))
-                .collect(),
-        }
+    parents.insert(
+        "und-Hant".into(),
+        (Language::UNKNOWN, Some(script!("Hani")), None),
+    );
+    parents.insert(
+        "und-Hans".into(),
+        (Language::UNKNOWN, Some(script!("Hani")), None),
+    );
+
+    Parents {
+        parents: parents
+            .iter()
+            .map(|(k, v)| (<&PotentialUtf8>::from(k.as_str()), v))
+            .collect(),
     }
 }
 
@@ -73,13 +122,49 @@ fn test_basic() {
 
     let parents: DataResponse<LocaleParentsV1> = provider.load(Default::default()).unwrap();
 
-    assert_eq!(
+    let get = |key: &str| {
         parents
             .payload
             .get()
             .parents
-            .get_copied("zh-Hant-MO".into())
-            .map(LanguageIdentifier::from),
-        Some(langid!("zh-Hant-HK"))
-    );
+            .get_copied(key.into())
+            .map(LanguageIdentifier::from)
+    };
+
+    assert_eq!(get("en-150"), Some(langid!("en-001")));
+    assert_eq!(get("hi-Latn"), Some(langid!("en-IN")));
+    // Keys and values are normalized like `LocaleFallbacker` normalizes its
+    // input: CLDR has `zh-Hant-MO -> zh-Hant-HK`, but `Hant` is implied.
+    assert_eq!(get("zh-MO"), Some(langid!("zh-HK")));
+    assert_eq!(get("zh-Hant-MO"), None);
+}
+
+#[test]
+fn test_keys_are_normalized() {
+    use icu::locale::LanguageIdentifier;
+    use icu::locale::fallback::{LocaleFallbackConfig, LocaleFallbacker};
+
+    let provider = SourceDataProvider::new_testing();
+    let fallbacker = LocaleFallbacker::try_new_unstable(&provider).unwrap();
+    let fallbacker = fallbacker.for_config(LocaleFallbackConfig::default());
+
+    let parents: DataResponse<LocaleParentsV1> = provider.load(Default::default()).unwrap();
+
+    // A key that the fallbacker normalizes to something else can never be found
+    let parents = &parents.payload.get().parents;
+    for key in parents.iter_keys() {
+        let (language, script, region) = parents.get_copied(key).unwrap();
+        let key = core::str::from_utf8(key.as_bytes()).unwrap();
+        for langid in [
+            key.parse::<LanguageIdentifier>().unwrap(),
+            LanguageIdentifier::from((language, script, region)),
+        ] {
+            let normalized = fallbacker.fallback_for((&langid).into());
+            assert_eq!(
+                normalized.get().to_string(),
+                langid.to_string(),
+                "parents entry for {key}"
+            );
+        }
+    }
 }
