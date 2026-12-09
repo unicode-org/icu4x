@@ -32,7 +32,10 @@ impl cldr_serde::ca::AvailableFormats {
         &self,
         datetime_ascii_preference: DatetimeAsciiPreference,
     ) -> BTreeMap<Skeleton, PluralElements<Pattern<'static>>> {
-        let mut patterns: BTreeMap<String, BTreeMap<PluralCategory, String>> = BTreeMap::new();
+        let mut patterns: BTreeMap<
+            String,
+            BTreeMap<PluralCategory, &cldr_serde::ca::CldrPatternString>,
+        > = BTreeMap::new();
 
         // The CLDR keys for available_formats can have duplicate skeletons with either
         // an additional variant, or with multiple variants for different plurals.
@@ -53,18 +56,21 @@ impl cldr_serde::ca::AvailableFormats {
             patterns
                 .entry(skeleton.to_string())
                 .or_default()
-                .insert(plural_category, pattern_str.to_string());
+                .insert(plural_category, pattern_str);
         }
 
         // TODO(#308): Support numbering system variations. We currently throw them away.
         super::parse_cldr_skeletons(&patterns, |_skeleton, patterns| {
-            let patterns = PluralElements::new(&patterns[&PluralCategory::Other])
-                .with_zero_value(patterns.get(&PluralCategory::Zero))
-                .with_one_value(patterns.get(&PluralCategory::One))
-                .with_two_value(patterns.get(&PluralCategory::Two))
-                .with_few_value(patterns.get(&PluralCategory::Few))
-                .with_many_value(patterns.get(&PluralCategory::Many))
-                .map(|s| s.parse().expect(s));
+            let patterns = PluralElements::new(patterns[&PluralCategory::Other])
+                .with_zero_value(patterns.get(&PluralCategory::Zero).copied())
+                .with_one_value(patterns.get(&PluralCategory::One).copied())
+                .with_two_value(patterns.get(&PluralCategory::Two).copied())
+                .with_few_value(patterns.get(&PluralCategory::Few).copied())
+                .with_many_value(patterns.get(&PluralCategory::Many).copied())
+                .map(|s| {
+                    s.parse_runtime_pattern()
+                        .unwrap_or_else(|e| panic!("Failed to parse {s:?}: {e}"))
+                });
             Some(patterns)
         })
     }

@@ -1,23 +1,14 @@
 {
-  "signed_pattern": [
-    {
-      "Placeholder": "Place1"
-    },
+  "sign_position": "BeforePattern",
+  "unsigned_pattern": [
     {
       "Placeholder": "Place0"
     },
     {
-      "Literal": "%"
+      "Placeholder": "Place1"
     }
   ],
-  "unsigned_pattern": [
-    {
-      "Placeholder": "Singleton"
-    },
-    {
-      "Literal": "%"
-    }
-  ],
+  "percent_sign": "%",
   "approximately_sign": "約",
   "minus_sign": "-",
   "plus_sign": "+"

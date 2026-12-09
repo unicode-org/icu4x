@@ -17,13 +17,18 @@ use crate::elements::CE_BUFFER_SIZE;
 use crate::elements::CharacterAndClassAndTrieValue;
 use crate::elements::CollationElement32;
 use crate::elements::FALLBACK_CE32;
+use crate::elements::HANGUL_N_COUNT;
+use crate::elements::HANGUL_S_BASE;
+use crate::elements::HANGUL_S_COUNT;
+use crate::elements::HANGUL_T_COUNT;
+use crate::elements::IDENTICAL_PREFIX_HANGUL_MARKER_CE32;
 use crate::elements::NON_ROUND_TRIP_MARKER;
 use crate::elements::Tag;
 use crate::elements::{
-    CollationElement, CollationElements, FFFD_CE32, HANGUL_SYLLABLE_MARKER, HIGH_ZEROS_MASK,
-    LOW_ZEROS_MASK, NO_CE, NO_CE_PRIMARY, NO_CE_QUATERNARY, NO_CE_SECONDARY, NO_CE_TERTIARY,
-    NonPrimary, OPTIMIZED_DIACRITICS_MAX_COUNT, QUATERNARY_MASK, char_from_u32,
+    CollationElement, CollationElements, NO_CE, NO_CE_PRIMARY, NO_CE_QUATERNARY, NO_CE_SECONDARY,
+    NO_CE_TERTIARY, NonPrimary, OPTIMIZED_DIACRITICS_MAX_COUNT, QUATERNARY_MASK,
 };
+use crate::elements::{HANGUL_SYLLABLE_MARKER, HIGH_ZEROS_MASK, LOW_ZEROS_MASK, char_from_u32};
 use crate::options::CollatorOptionsBitField;
 use crate::options::{AlternateHandling, CollatorOptions, ResolvedCollatorOptions, Strength};
 use crate::preferences::{CollationCaseFirst, CollationNumericOrdering, CollationType};
@@ -36,26 +41,36 @@ use crate::provider::CollationMetadata;
 use crate::provider::CollationMetadataV1;
 use crate::provider::CollationReordering;
 use crate::provider::CollationReorderingV1;
+#[cfg(feature = "serde")]
 use crate::provider::CollationRootV1;
+use crate::provider::CollationRootV2;
 use crate::provider::CollationSpecialPrimaries;
 use crate::provider::CollationSpecialPrimariesV1;
+#[cfg(feature = "serde")]
 use crate::provider::CollationTailoringV1;
+use crate::provider::CollationTailoringV2;
 use core::cmp::Ordering;
 use core::convert::Infallible;
 use icu_collections::codepointtrie::AbstractCodePointTrie;
 use icu_collections::codepointtrie::FastCodePointTrie;
+use icu_collections::codepointtrie::TypedCodePointTrie;
 use icu_collections::codepointtrie::iter::CharsWithTrieDefaultForAsciiEx;
+use icu_collections::codepointtrie::iter::CharsWithTrieEx;
 #[cfg(feature = "latin1")]
 use icu_collections::codepointtrie::iter::Latin1CharsWithTrieEx;
 use icu_collections::codepointtrie::iter::Utf8CharsWithTrieDefaultForAsciiEx;
+use icu_collections::codepointtrie::iter::Utf8CharsWithTrieEx;
 use icu_collections::codepointtrie::iter::Utf16CharsWithTrieEx;
 use icu_collections::codepointtrie::iter::WithTrie;
+use icu_normalizer::properties::CanonicalCombiningClassMapBorrowed;
 use icu_normalizer::provider::DecompositionData;
 use icu_normalizer::provider::DecompositionTables;
 use icu_normalizer::provider::NormalizerNfdDataV1;
 use icu_normalizer::provider::NormalizerNfdTablesV1;
 use icu_provider::prelude::*;
 use smallvec::SmallVec;
+#[cfg(feature = "latin1")]
+use utf_types::utf8::Ascii;
 
 pub(crate) type NormTrie<'trie> = FastCodePointTrie<'trie, u32>;
 
@@ -387,7 +402,7 @@ fn split_prefix<'a, 'b>(left: &'a str, right: &'b str) -> (&'a str, &'a str, &'b
 /// reuse between owned and borrowed cases.)
 #[derive(Debug)]
 struct LocaleSpecificDataHolder {
-    tailoring: Option<DataPayload<CollationTailoringV1>>,
+    tailoring: Option<DataPayload<CollationTailoringV2>>,
     diacritics: DataPayload<CollationDiacriticsV1>,
     reordering: Option<DataPayload<CollationReorderingV1>>,
     metadata: CollationMetadata,
@@ -429,10 +444,16 @@ icu_locale_core::preferences::define_preferences!(
 
 impl LocaleSpecificDataHolder {
     /// The constructor code reused between owned and borrowed cases.
-    fn try_new_unstable<D>(provider: &D, prefs: CollatorPreferences) -> Result<Self, DataError>
+    ///
+    /// Tailorings are loaded via `load_tailoring` so that the buffer
+    /// provider case can upgrade v1 data.
+    fn try_new_unstable<D>(
+        provider: &D,
+        prefs: CollatorPreferences,
+        load_tailoring: impl Fn(DataRequest) -> Result<DataPayload<CollationTailoringV2>, DataError>,
+    ) -> Result<Self, DataError>
     where
-        D: DataProvider<CollationTailoringV1>
-            + DataProvider<CollationDiacriticsV1>
+        D: DataProvider<CollationDiacriticsV1>
             + DataProvider<CollationMetadataV1>
             + DataProvider<CollationReorderingV1>
             + ?Sized,
@@ -444,7 +465,7 @@ impl LocaleSpecificDataHolder {
             .map(|c| DataMarkerAttributes::from_str_or_panic(c.as_str()))
             .unwrap_or_default();
 
-        let data_locale = CollationTailoringV1::make_locale(prefs.locale_preferences);
+        let data_locale = CollationTailoringV2::make_locale(prefs.locale_preferences);
         let req = DataRequest {
             id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
                 marker_attributes,
@@ -472,13 +493,8 @@ impl LocaleSpecificDataHolder {
 
         let metadata = *metadata_payload.get();
 
-        let tailoring: Option<DataPayload<CollationTailoringV1>> = if metadata.tailored() {
-            Some(
-                provider
-                    .load(req)
-                    .or_else(|_| provider.load(fallback_req))?
-                    .payload,
-            )
+        let tailoring: Option<DataPayload<CollationTailoringV2>> = if metadata.tailored() {
+            Some(load_tailoring(req).or_else(|_| load_tailoring(fallback_req))?)
         } else {
             None
         };
@@ -531,12 +547,39 @@ impl LocaleSpecificDataHolder {
     }
 }
 
+/// Loads `V2` data. If that fails, loads `V1` data and upgrades it to v2
+/// using `ccc`.
+#[cfg(feature = "serde")]
+fn load_v2_or_upgrade_v1<V2, V1, D>(
+    provider: &D,
+    req: DataRequest,
+    ccc: &CanonicalCombiningClassMapBorrowed<'_>,
+) -> Result<DataPayload<V2>, DataError>
+where
+    V2: DataMarker<DataStruct = CollationData<'static>>,
+    V1: DataMarker<DataStruct = CollationData<'static>>,
+    D: DataProvider<V2> + DataProvider<V1> + ?Sized,
+{
+    let v2_error = match DataProvider::<V2>::load(provider, req) {
+        Ok(response) => return Ok(response.payload),
+        Err(e) => e,
+    };
+    match DataProvider::<V1>::load(provider, req) {
+        Ok(response) => response
+            .payload
+            .try_map_project(|data, _| data.upgrade_v1_to_v2(ccc)),
+        // If there is no v1 data either, the v2 error is more informative.
+        Err(e) if e.kind == DataErrorKind::MarkerNotFound => Err(v2_error),
+        Err(e) => Err(e),
+    }
+}
+
 /// Compares strings according to culturally-relevant ordering.
 #[derive(Debug)]
 pub struct Collator {
     special_primaries: DataPayload<CollationSpecialPrimariesV1>,
-    root: DataPayload<CollationRootV1>,
-    tailoring: Option<DataPayload<CollationTailoringV1>>,
+    root: DataPayload<CollationRootV2>,
+    tailoring: Option<DataPayload<CollationTailoringV2>>,
     jamo: DataPayload<CollationJamoV1>,
     diacritics: DataPayload<CollationDiacriticsV1>,
     options: CollatorOptionsBitField,
@@ -574,15 +617,37 @@ impl Collator {
         CollatorBorrowed::try_new(prefs, options)
     }
 
-    icu_provider::gen_buffer_data_constructors!(
-        (prefs: CollatorPreferences, options: CollatorOptions) -> error: DataError,
-        functions: [
-            try_new: skip,
-            try_new_with_buffer_provider,
-            try_new_unstable,
-            Self
-        ]
-    );
+    /// Creates `Collator` for the given locale and options from a buffer provider.
+    ///
+    /// Root and tailoring data is loaded as v2 if available. Otherwise, v1 data
+    /// is loaded and upgraded to v2.
+    #[cfg(feature = "serde")]
+    #[doc = icu_provider::gen_buffer_unstable_docs!(BUFFER, Self::try_new)]
+    pub fn try_new_with_buffer_provider(
+        provider: &(impl BufferProvider + ?Sized),
+        prefs: CollatorPreferences,
+        options: CollatorOptions,
+    ) -> Result<Self, DataError> {
+        use icu_provider::buf::AsDeserializingBufferProvider;
+        let provider = &provider.as_deserializing();
+        Self::try_new_with_loaders(
+            provider,
+            prefs,
+            options,
+            |ccc| {
+                load_v2_or_upgrade_v1::<CollationRootV2, CollationRootV1, _>(
+                    provider,
+                    Default::default(),
+                    ccc,
+                )
+            },
+            |req, ccc| {
+                load_v2_or_upgrade_v1::<CollationTailoringV2, CollationTailoringV1, _>(
+                    provider, req, ccc,
+                )
+            },
+        )
+    }
 
     #[doc = icu_provider::gen_buffer_unstable_docs!(UNSTABLE, Self::try_new)]
     pub fn try_new_unstable<D>(
@@ -592,8 +657,8 @@ impl Collator {
     ) -> Result<Self, DataError>
     where
         D: DataProvider<CollationSpecialPrimariesV1>
-            + DataProvider<CollationRootV1>
-            + DataProvider<CollationTailoringV1>
+            + DataProvider<CollationRootV2>
+            + DataProvider<CollationTailoringV2>
             + DataProvider<CollationDiacriticsV1>
             + DataProvider<CollationJamoV1>
             + DataProvider<CollationMetadataV1>
@@ -602,7 +667,42 @@ impl Collator {
             + DataProvider<NormalizerNfdTablesV1>
             + ?Sized,
     {
-        let root = provider.load(Default::default())?.payload;
+        Self::try_new_with_loaders(
+            provider,
+            prefs,
+            options,
+            |_| Ok(provider.load(Default::default())?.payload),
+            |req, _| Ok(provider.load(req)?.payload),
+        )
+    }
+
+    /// The constructor code shared between the unstable and buffer cases.
+    ///
+    /// `load_root` and `load_tailoring` get the canonical combining class
+    /// map backed by the NFD data that has already been loaded, so that
+    /// they can upgrade v1 data without loading the NFD data again.
+    fn try_new_with_loaders<D>(
+        provider: &D,
+        prefs: CollatorPreferences,
+        options: CollatorOptions,
+        load_root: impl FnOnce(
+            &CanonicalCombiningClassMapBorrowed<'_>,
+        ) -> Result<DataPayload<CollationRootV2>, DataError>,
+        load_tailoring: impl Fn(
+            DataRequest,
+            &CanonicalCombiningClassMapBorrowed<'_>,
+        ) -> Result<DataPayload<CollationTailoringV2>, DataError>,
+    ) -> Result<Self, DataError>
+    where
+        D: DataProvider<CollationSpecialPrimariesV1>
+            + DataProvider<CollationDiacriticsV1>
+            + DataProvider<CollationJamoV1>
+            + DataProvider<CollationMetadataV1>
+            + DataProvider<CollationReorderingV1>
+            + DataProvider<NormalizerNfdDataV1>
+            + DataProvider<NormalizerNfdTablesV1>
+            + ?Sized,
+    {
         let decompositions: DataPayload<NormalizerNfdDataV1> =
             provider.load(Default::default())?.payload;
         #[cfg(feature = "serde")]
@@ -614,6 +714,8 @@ impl Collator {
                 DataError::custom("incorrect trie type").with_marker(NormalizerNfdDataV1::INFO)
             );
         }
+        let ccc = CanonicalCombiningClassMapBorrowed::new_with_nfd_data(decompositions.get());
+        let root = load_root(&ccc)?;
         let tables = provider.load(Default::default())?.payload;
         let jamo = provider.load(Default::default())?.payload;
         let special_primaries = provider.load(Default::default())?.payload;
@@ -623,7 +725,9 @@ impl Collator {
             diacritics,
             reordering,
             metadata,
-        } = LocaleSpecificDataHolder::try_new_unstable(provider, prefs)?;
+        } = LocaleSpecificDataHolder::try_new_unstable(provider, prefs, |req| {
+            load_tailoring(req, &ccc)
+        })?;
 
         Ok(Collator {
             special_primaries,
@@ -639,6 +743,102 @@ impl Collator {
     }
 }
 
+macro_rules! quick_primary_compare {
+    ($left_primary:ident,
+     $right_primary:ident,
+     $variable_top:ident,
+     $self:ident,
+    ) => {
+        if ($left_primary != $right_primary)
+            && ($left_primary != 0)
+            && ($right_primary != 0)
+            && !($left_primary < $variable_top && $left_primary > MERGE_SEPARATOR_PRIMARY)
+            && !($right_primary < $variable_top && $right_primary > MERGE_SEPARATOR_PRIMARY)
+        {
+            if let Some(reordering) = &$self.reordering {
+                $left_primary = reordering.reorder($left_primary);
+                $right_primary = reordering.reorder($right_primary);
+            }
+            if $left_primary < $right_primary {
+                return Ordering::Less;
+            }
+            return Ordering::Greater;
+        }
+    };
+}
+
+macro_rules! hangul_syllable_compare {
+    ($left_hangul_offset:ident,
+     $right_hangul_offset:ident,
+    ) => {
+        let left_l = $left_hangul_offset / HANGUL_N_COUNT;
+        let right_l = $right_hangul_offset / HANGUL_N_COUNT;
+        if left_l != right_l {
+            // We don't really support jamo tailoring, so let's
+            // compare the jamo directly.
+            if left_l < right_l {
+                return Ordering::Less;
+            }
+            return Ordering::Greater;
+        }
+        let left_v = ($left_hangul_offset % HANGUL_N_COUNT) / HANGUL_T_COUNT;
+        let right_v = ($right_hangul_offset % HANGUL_N_COUNT) / HANGUL_T_COUNT;
+        if left_v != right_v {
+            // We don't really support jamo tailoring, so let's
+            // compare the jamo directly.
+            if left_v < right_v {
+                return Ordering::Less;
+            }
+            return Ordering::Greater;
+        }
+        let left_t = $left_hangul_offset % HANGUL_T_COUNT;
+        let right_t = $right_hangul_offset % HANGUL_T_COUNT;
+        // If either syllable is a two-jamo syllable, we fall through.
+        if left_t != right_t && left_t != 0 && right_t != 0 {
+            // We don't really support jamo tailoring, so let's
+            // compare the jamo directly.
+            if left_t < right_t {
+                return Ordering::Less;
+            }
+            return Ordering::Greater;
+        }
+    };
+}
+
+macro_rules! utf8_primary_check {
+    ($self:ident,
+     $left_tail:ident,
+     $right_tail:ident,
+     $variable_top:ident,
+    ) => {
+        let tailoring_trie = &$self.tailoring.trie;
+        if let Some((left_c, left_u32)) = $left_tail.chars_with_trie(tailoring_trie).next() {
+            // Logically, there's a bunch of stuff we could do from the left side alone to determine
+            // that reading from the right side at all or reading from the right trie is useless.
+            // Doing that seems to be a pessimization, at least in the absence of PGO.
+            if let Some((right_c, right_u32)) = $right_tail.chars_with_trie(tailoring_trie).next() {
+                let left_ce32 = CollationElement32::new(left_u32);
+                let right_ce32 = CollationElement32::new(right_u32);
+                let mut left_primary = left_ce32.to_primary_in_quick_check($self.tailoring);
+                // If `left_primary` is now zero, we don't really need to extract `right_primary`,
+                // but let's avoid the branch on the likely path.
+                let mut right_primary = right_ce32.to_primary_in_quick_check($self.tailoring);
+                quick_primary_compare!(left_primary, right_primary, $variable_top, $self,);
+                // Try Hangul.
+                let right_hangul_offset = u32::from(right_c).wrapping_sub(HANGUL_S_BASE);
+                if right_hangul_offset < HANGUL_S_COUNT {
+                    let left_hangul_offset = u32::from(left_c).wrapping_sub(HANGUL_S_BASE);
+                    if left_hangul_offset < HANGUL_S_COUNT {
+                        hangul_syllable_compare!(left_hangul_offset, right_hangul_offset,);
+                    }
+                }
+            }
+        }
+        // Note: It might look like a good idea to cache the CE32s, but
+        // doing so actually makes things slower.
+    };
+}
+
 macro_rules! compare {
     ($(#[$meta:meta])*,
      $compare:ident,
@@ -647,21 +847,33 @@ macro_rules! compare {
      $split_prefix:ident,
      $left_to_iter:ident,
      $right_to_iter:ident,
+     $self:ident,
+     $left_tail:ident,
+     $right_tail:ident,
+     $primary_check:block,
+     $variable_top:ident,
     ) => {
         $(#[$meta])*
-        pub fn $compare(&self, left: &$left_slice, right: &$right_slice) -> Ordering {
-            let (head, left_tail, right_tail) = $split_prefix(left, right);
-            if left_tail.is_empty() && right_tail.is_empty() {
+        pub fn $compare(&$self, left: &$left_slice, right: &$right_slice) -> Ordering {
+            let (head, $left_tail, $right_tail) = $split_prefix(left, right);
+            if $left_tail.is_empty() && $right_tail.is_empty() {
                 return Ordering::Equal;
             }
-            let norm_trie = self.norm_trie();
-            let ret = self.compare_impl(left_tail.$left_to_iter(norm_trie), right_tail.$right_to_iter(norm_trie), head.$left_to_iter(norm_trie));
-            if self.options.strength() == Strength::Identical && ret == Ordering::Equal {
+            let $variable_top = $self.variable_top();
+            if head.is_empty() {
+                $primary_check
+            }
+            let norm_trie = $self.norm_trie();
+            // Passing a reference to `head_len` is very simple. Transferring the info via return value would be _very_ messy!
+            let mut head_len = head.len();
+            let ret = $self.compare_impl($left_tail.$left_to_iter(norm_trie), $right_tail.$right_to_iter(norm_trie), head.$left_to_iter(norm_trie), $variable_top, &mut head_len);
+            #[allow(clippy::indexing_slicing)] // In range by construction
+            if $self.options.strength() == Strength::Identical && ret == Ordering::Equal {
                 // Both iterators start with an extra U+0000. Since it's the same
                 // on both sides, it cancels out and doesn't need to be discarded.
                 // See `icu_normalizer::DecompositionInner::new_with_supplements`.
-                return icu_normalizer::new_decomposition(left_tail.$left_to_iter(norm_trie), self.tables).map(|c| if c != MERGE_SEPARATOR { c as i32 } else { -1i32 }).cmp(
-                    icu_normalizer::new_decomposition(right_tail.$right_to_iter(norm_trie), self.tables).map(|c| if c != MERGE_SEPARATOR { c as i32 } else { -1i32 }),
+                return icu_normalizer::new_decomposition(left[head_len..].$left_to_iter(norm_trie), $self.tables).map(|c| if c != MERGE_SEPARATOR { c as i32 } else { -1i32 }).cmp(
+                    icu_normalizer::new_decomposition(right[head_len..].$right_to_iter(norm_trie), $self.tables).map(|c| if c != MERGE_SEPARATOR { c as i32 } else { -1i32 }),
                 );
             }
             ret
@@ -695,11 +907,14 @@ impl CollatorBorrowed<'static> {
 
         let decompositions = icu_normalizer::provider::Baked::SINGLETON_NORMALIZER_NFD_DATA_V1;
         let tables = icu_normalizer::provider::Baked::SINGLETON_NORMALIZER_NFD_TABLES_V1;
-        let root = crate::provider::Baked::SINGLETON_COLLATION_ROOT_V1;
+        let root = crate::provider::Baked::SINGLETON_COLLATION_ROOT_V2;
         let jamo = crate::provider::Baked::SINGLETON_COLLATION_JAMO_V1;
         let special_primaries = crate::provider::Baked::SINGLETON_COLLATION_SPECIAL_PRIMARIES_V1;
 
-        let locale_dependent = LocaleSpecificDataHolder::try_new_unstable(provider, prefs)?;
+        let locale_dependent =
+            LocaleSpecificDataHolder::try_new_unstable(provider, prefs, |req| {
+                Ok(DataProvider::<CollationTailoringV2>::load(provider, req)?.payload)
+            })?;
         #[expect(clippy::unwrap_used)] // baked provider
         let tailoring = if let Some(s) = locale_dependent.tailoring {
             s.get_static().unwrap()
@@ -733,7 +948,7 @@ impl CollatorBorrowed<'static> {
     pub const fn new_root(options: CollatorOptions) -> Self {
         let decompositions = icu_normalizer::provider::Baked::SINGLETON_NORMALIZER_NFD_DATA_V1;
         let tables = icu_normalizer::provider::Baked::SINGLETON_NORMALIZER_NFD_TABLES_V1;
-        let root = crate::provider::Baked::SINGLETON_COLLATION_ROOT_V1;
+        let root = crate::provider::Baked::SINGLETON_COLLATION_ROOT_V2;
         let jamo = crate::provider::Baked::SINGLETON_COLLATION_JAMO_V1;
         let special_primaries = crate::provider::Baked::SINGLETON_COLLATION_SPECIAL_PRIMARIES_V1;
 
@@ -810,6 +1025,13 @@ impl<'data> CollatorBorrowed<'data> {
         split_prefix,
         chars_with_trie_default_for_ascii,
         chars_with_trie_default_for_ascii,
+        self,
+        left_tail,
+        right_tail,
+        {
+            utf8_primary_check!(self, left_tail, right_tail, variable_top,);
+        },
+        variable_top,
     );
 
     compare!(
@@ -823,6 +1045,13 @@ impl<'data> CollatorBorrowed<'data> {
         split_prefix_u8,
         chars_with_trie_default_for_ascii,
         chars_with_trie_default_for_ascii,
+        self,
+        left_tail,
+        right_tail,
+        {
+            utf8_primary_check!(self, left_tail, right_tail, variable_top,);
+        },
+        variable_top,
     );
 
     compare!(
@@ -835,6 +1064,38 @@ impl<'data> CollatorBorrowed<'data> {
         split_prefix_u16,
         chars_with_trie,
         chars_with_trie,
+        self,
+        left_tail,
+        right_tail,
+        {
+            let tailoring_trie = &self.tailoring.trie;
+            if let Some(left_u) = left_tail.first()
+                && let Some(right_u) = right_tail.first()
+            {
+                let left_u16 = *left_u;
+                let right_u16 = *right_u;
+                let left_u32 = tailoring_trie.get16(left_u16);
+                let right_u32 = tailoring_trie.get16(right_u16);
+                let left_ce32 = CollationElement32::new(left_u32);
+                let right_ce32 = CollationElement32::new(right_u32);
+                let mut left_primary = left_ce32.to_primary_in_quick_check(self.tailoring);
+                // If `left_primary` is now zero, we don't really need to extract `right_primary`,
+                // but let's avoid the branch on the likely path.
+                let mut right_primary = right_ce32.to_primary_in_quick_check(self.tailoring);
+                quick_primary_compare!(left_primary, right_primary, variable_top, self,);
+                // Try Hangul.
+                let left_hangul_offset = u32::from(left_u16).wrapping_sub(HANGUL_S_BASE);
+                if left_hangul_offset < HANGUL_S_COUNT {
+                    let right_hangul_offset = u32::from(right_u16).wrapping_sub(HANGUL_S_BASE);
+                    if right_hangul_offset < HANGUL_S_COUNT {
+                        hangul_syllable_compare!(left_hangul_offset, right_hangul_offset,);
+                    }
+                }
+            }
+            // Note: It might look like a good idea to cache the CE32s, but
+            // doing so actually makes things slower.
+        },
+        variable_top,
     );
 
     compare!(
@@ -849,6 +1110,50 @@ impl<'data> CollatorBorrowed<'data> {
         split_prefix_latin1,
         latin1_chars_with_trie,
         latin1_chars_with_trie,
+        self,
+        left_tail,
+        right_tail,
+        {
+            let tailoring_trie = &self.tailoring.trie;
+            if let Some(left_u) = left_tail.first()
+                && let Some(right_u) = right_tail.first()
+            {
+                let left_u8 = *left_u;
+                let right_u8 = *right_u;
+                // The probability of getting a non-simple ce32 from
+                // the Latin1 part above ASCII is so high that let's
+                // only consider ASCII on the left for this fast path.
+
+                if let Ok(left_ascii) = Ascii::try_new(left_u8) {
+                    let left_u32 = tailoring_trie.ascii(left_ascii);
+                    let left_ce32 = CollationElement32::new(left_u32);
+                    if let Ok(right_ascii) = Ascii::try_new(right_u8) {
+                        let right_u32 = tailoring_trie.ascii(right_ascii);
+                        let right_ce32 = CollationElement32::new(right_u32);
+                        // Should we use script reordering to cater to reordering
+                        // digits or punctuation relative to letters?
+                        let left_primary = left_ce32.to_primary_simple();
+                        // If `left_primary` is now zero, we don't really need to extract `right_primary`,
+                        // but let's avoid the branch on the likely path.
+                        let right_primary = right_ce32.to_primary_simple();
+                        if (left_primary != right_primary)
+                            && (left_primary != 0)
+                            && (right_primary != 0)
+                            && !(left_primary < variable_top && left_primary > MERGE_SEPARATOR_PRIMARY)
+                            && !(right_primary < variable_top && right_primary > MERGE_SEPARATOR_PRIMARY)
+                        {
+                            if left_primary < right_primary {
+                                return Ordering::Less;
+                            }
+                            return Ordering::Greater;
+                        }
+                    }
+                }
+            }
+            // Note: It might look like a good idea to cache the CE32s, but
+            // doing so actually makes things slower.
+        },
+        variable_top,
     );
 
     compare!(
@@ -868,6 +1173,54 @@ impl<'data> CollatorBorrowed<'data> {
         split_prefix_latin1_utf16,
         latin1_chars_with_trie,
         chars_with_trie,
+        self,
+        left_tail,
+        right_tail,
+        {
+            let tailoring_trie = &self.tailoring.trie;
+            if let Some(left_u) = left_tail.first()
+                && let Some(right_u) = right_tail.first()
+            {
+                let left_u8 = *left_u;
+                // The probability of getting a non-simple ce32 from
+                // the Latin1 part above ASCII is so high that let's
+                // only consider ASCII on the left for this fast path.
+
+                if let Ok(left_ascii) = Ascii::try_new(left_u8) {
+                    let left_u32 = tailoring_trie.ascii(left_ascii);
+                    let left_ce32 = CollationElement32::new(left_u32);
+                    let right_u16 = *right_u;
+                    let right_u32 = tailoring_trie.get16(right_u16);
+                    let right_ce32 = CollationElement32::new(right_u32);
+                    let mut left_primary = left_ce32.to_primary_simple();
+                    // If `left_primary` is now zero, we don't really need to
+                    // extract `right_primary`, but let's avoid the branch on
+                    // the likely path.
+
+                    // Don't use the macro to micro-optimize away the long primary
+                    // case for ASCII.
+                    let mut right_primary = right_ce32.to_primary_in_quick_check(self.tailoring);
+                    if (left_primary != right_primary)
+                        && (left_primary != 0)
+                        && (right_primary != 0)
+                        && !(left_primary < variable_top && left_primary > MERGE_SEPARATOR_PRIMARY)
+                        && !(right_primary < variable_top && right_primary > MERGE_SEPARATOR_PRIMARY)
+                    {
+                        if let Some(reordering) = &self.reordering {
+                            left_primary = reordering.reorder(left_primary);
+                            right_primary = reordering.reorder(right_primary);
+                        }
+                        if left_primary < right_primary {
+                            return Ordering::Less;
+                        }
+                        return Ordering::Greater;
+                    }
+                }
+            }
+            // Note: It might look like a good idea to cache the CE32s, but
+            // doing so actually makes things slower.
+        },
+        variable_top,
     );
 
     #[inline(always)]
@@ -896,11 +1249,18 @@ impl<'data> CollatorBorrowed<'data> {
     /// `head_chars` is an iterator _backward_ over the identical
     /// prefix and `left_chars` and `right_chars` are iterators
     /// _forward_ over the parts after the identical prefix.
-    fn compare_impl<L, R, H, T>(&self, left_chars: L, right_chars: R, mut head_chars: H) -> Ordering
+    fn compare_impl<L, R, H, T>(
+        &self,
+        left_chars: L,
+        right_chars: R,
+        mut head_chars: H,
+        variable_top: u32,
+        head_len: &mut usize,
+    ) -> Ordering
     where
         L: Iterator<Item = (char, u32)> + WithTrie<'data, T, u32> + 'data,
         R: Iterator<Item = (char, u32)> + WithTrie<'data, T, u32> + 'data,
-        H: DoubleEndedIterator<Item = (char, u32)> + 'data,
+        H: DoubleEndedIterator<Item = (char, u32)> + crate::spans::RemainingLen + 'data,
         T: AbstractCodePointTrie<'data, u32> + 'data,
     {
         // Sadly, it looks like variable CEs and backward second level
@@ -923,9 +1283,9 @@ impl<'data> CollatorBorrowed<'data> {
         // The algorithm comes from CollationCompare::compareUpToQuaternary in ICU4C.
 
         let mut any_variable = false;
-        let variable_top = self.variable_top();
 
         let numeric_primary = self.numeric_primary();
+
         let jamo = self.jamo.as_array();
         let lithuanian_dot_above = self.options.lithuanian_dot_above();
         let mut left = CollationElements::new(
@@ -968,6 +1328,15 @@ impl<'data> CollatorBorrowed<'data> {
         // However, the values read from the normalization trie _are_ kept around,
         // since there is already a place where to put them.
 
+        // A boundary before a primary ignorable is not OK when variable
+        // characters are shifted, because the prefix may have ended with a
+        // variable character, or when the second level is backward, because
+        // the backward secondary comparison works on segments that end at
+        // non-zero primaries, and such a boundary would split a segment
+        // whose secondaries are compared from the end.
+        let primary_ignorable_after_prefix_not_ok =
+            variable_top != 0 || self.options.backward_second_level();
+
         // This loop is only broken out of as goto forward.
         #[expect(clippy::never_loop)]
         'prefix: loop {
@@ -977,6 +1346,8 @@ impl<'data> CollatorBorrowed<'data> {
                     head_last_trie_val,
                 );
                 let mut head_last_ce32 = CollationElement32::default();
+                // This needs to be kept in sync with `head_last_ce32`.
+                let mut head_last_data = self.tailoring;
                 let mut head_last_ok = false;
                 if let Some(left_different) = left.iter_next_before_init() {
                     left.prepend_upcoming_before_init(left_different.clone());
@@ -1060,15 +1431,16 @@ impl<'data> CollatorBorrowed<'data> {
                                 // Let's take the starter
                                 head_last_c = char_from_u32(decomposition & 0x7FFF);
                             } else if decomposition == HANGUL_SYLLABLE_MARKER {
-                                head_last_ce32 = FFFD_CE32;
+                                head_last_ce32 = IDENTICAL_PREFIX_HANGUL_MARKER_CE32;
+                                // `head_last_data` is irrelevant
                             } else {
                                 break;
                             }
                             head_last_ok = true;
 
-                            let mut left_ce32 = CollationElement32::default();
-                            let mut right_ce32 = CollationElement32::default();
                             let left_c;
+                            // Initialized late for symmetry with `left_c`.
+                            #[expect(clippy::needless_late_init)]
                             let right_c;
 
                             let decomposition = left_different.trie_val;
@@ -1084,8 +1456,27 @@ impl<'data> CollatorBorrowed<'data> {
                                 // Let's take the starter
                                 left_c = char_from_u32(decomposition & 0x7FFF);
                             } else if decomposition == HANGUL_SYLLABLE_MARKER {
-                                left_c = '\u{0}';
-                                left_ce32 = FFFD_CE32;
+                                left_c = left_different.character();
+                                if right_different.trie_val == HANGUL_SYLLABLE_MARKER {
+                                    // Hangul syllable to Hangul syllable comparison can give us
+                                    // a quick exit.
+                                    let left_hangul_offset =
+                                        u32::from(left_c).wrapping_sub(HANGUL_S_BASE);
+                                    let right_hangul_offset =
+                                        u32::from(right_different.character())
+                                            .wrapping_sub(HANGUL_S_BASE);
+                                    // If these are not in range, we have a memory-safe GIGO case.
+                                    debug_assert!(left_hangul_offset < HANGUL_S_COUNT);
+                                    debug_assert!(right_hangul_offset < HANGUL_S_COUNT);
+                                    hangul_syllable_compare!(
+                                        left_hangul_offset,
+                                        right_hangul_offset,
+                                    );
+                                    // We had a two-jamo syllable whose jamo matched
+                                    // the first two jamo of the other syllable.
+                                    // Still, we're at a good boundary.
+                                    break 'prefix;
+                                }
                             } else {
                                 break;
                             }
@@ -1103,8 +1494,7 @@ impl<'data> CollatorBorrowed<'data> {
                                 // Let's take the starter
                                 right_c = char_from_u32(decomposition & 0x7FFF);
                             } else if decomposition == HANGUL_SYLLABLE_MARKER {
-                                right_c = '\u{0}';
-                                right_ce32 = FFFD_CE32;
+                                right_c = right_different.character();
                             } else {
                                 break;
                             }
@@ -1114,8 +1504,13 @@ impl<'data> CollatorBorrowed<'data> {
                             // in which case `head_last_ce32` already is a non-default placeholder.
                             if head_last_ce32 == CollationElement32::default() {
                                 head_last_ce32 = self.tailoring.ce32_for_char(head_last_c);
+                                debug_assert_eq!(
+                                    head_last_data as *const _,
+                                    self.tailoring as *const _
+                                );
                                 if head_last_ce32 == FALLBACK_CE32 {
                                     head_last_ce32 = self.root.ce32_for_char(head_last_c);
+                                    head_last_data = self.root;
                                 }
                                 if head_last_ce32.tag_checked() == Some(Tag::Contraction)
                                     && head_last_ce32.at_least_one_suffix_contains_starter()
@@ -1123,40 +1518,93 @@ impl<'data> CollatorBorrowed<'data> {
                                     break;
                                 }
                             }
-                            // The first character of each suffix is OK on the normalization
-                            // level. Now let's check their ce32s unless they are Hangul syllables.
-                            if left_ce32 == CollationElement32::default() {
-                                left_ce32 = self.tailoring.ce32_for_char(left_c);
-                                if left_ce32 == FALLBACK_CE32 {
-                                    left_ce32 = self.root.ce32_for_char(left_c);
-                                }
-                                if left_ce32.tag_checked() == Some(Tag::Prefix) {
-                                    break;
-                                }
+                            let mut left_data = self.tailoring;
+                            let mut left_ce32 = self.tailoring.ce32_for_char(left_c);
+                            if left_ce32 == FALLBACK_CE32 {
+                                left_ce32 = self.root.ce32_for_char(left_c);
+                                left_data = self.root;
                             }
-                            if right_ce32 == CollationElement32::default() {
-                                right_ce32 = self.tailoring.ce32_for_char(right_c);
-                                if right_ce32 == FALLBACK_CE32 {
-                                    right_ce32 = self.root.ce32_for_char(right_c);
-                                }
-                                if right_ce32.tag_checked() == Some(Tag::Prefix) {
-                                    break;
-                                }
+                            let mut right_data = self.tailoring;
+                            let mut right_ce32 = self.tailoring.ce32_for_char(right_c);
+                            if right_ce32 == FALLBACK_CE32 {
+                                right_ce32 = self.root.ce32_for_char(right_c);
+                                right_data = self.root;
                             }
-                            if self.options.numeric()
-                                && head_last_ce32.tag_checked() == Some(Tag::Digit)
-                                && (left_ce32.tag_checked() == Some(Tag::Digit)
-                                    || right_ce32.tag_checked() == Some(Tag::Digit))
+
+                            // We might be at a good boundary unless either ce32 is a
+                            // prefix ce32. Let's check for the happy path first, though.
+
+                            // Now check if the ce32s we have are simple enough to
+                            // make a quick decision here.
+                            let mut left_primary = left_ce32.to_primary_after_identical_prefix(
+                                left_data,
+                                numeric_primary.is_some(),
+                                left_c,
+                                jamo,
+                            );
+                            // If `left_primary` is now zero, we don't really need
+                            // to extract `right_primary`, but let's avoid the branch
+                            // on the likely path.
+                            let mut right_primary = right_ce32.to_primary_after_identical_prefix(
+                                right_data,
+                                numeric_primary.is_some(),
+                                right_c,
+                                jamo,
+                            );
+
+                            // See `primary_ignorable_after_prefix_not_ok`. However, in the numeric
+                            // mode, if the tag is `Digit`, we computed the primary to zero for
+                            // `quick_primary_compare!` below and not for this check. We can assume
+                            // that digits are not primary-ignorables even though we cannot know at
+                            // this point what the concrete primary would be, because that would
+                            // require lookahead.
+                            if primary_ignorable_after_prefix_not_ok
+                                && ((left_primary == 0
+                                    && left_ce32.tag_checked() != Some(Tag::Digit))
+                                    || (right_primary == 0
+                                        && right_ce32.tag_checked() != Some(Tag::Digit)))
                             {
                                 break;
                             }
-                            // We are at a good boundary!
+
+                            quick_primary_compare!(left_primary, right_primary, variable_top, self,);
+
+                            if left_ce32.tag_checked() == Some(Tag::Prefix)
+                                || right_ce32.tag_checked() == Some(Tag::Prefix)
+                            {
+                                // TODO: For the Japanese tailoring, it might actually be worthwhile
+                                // to handle the prefix ce32s inline above the quick check. We've already
+                                // read the last character from `head` anyway.
+                                break;
+                            }
+
+                            if numeric_primary.is_some()
+                                && head_last_ce32.tag_checked() == Some(Tag::Digit)
+                                && ((left_ce32.tag_checked() == Some(Tag::Digit)
+                                    && left_ce32.digit() == 0)
+                                    || (right_ce32.tag_checked() == Some(Tag::Digit)
+                                        && right_ce32.digit() == 0)
+                                    || ((left_ce32.tag_checked() == Some(Tag::Digit))
+                                        ^ (right_ce32.tag_checked() == Some(Tag::Digit))))
+                            {
+                                // Avoid giving the zero the leading zero treatment
+                                // and also reject the case where only one of
+                                // right and left is a digit.
+                                break;
+                            }
+
+                            // We're at a good boundary but could not make a quick primary comparison decision.
+
+                            // Note: It might look like a good idea to cache the CE32s, but
+                            // doing so actually makes things slower.
                             break 'prefix;
                         }
                     }
                 }
                 let mut tail_first_c;
                 let mut tail_first_ce32;
+                // This needs to be kept in sync with `tail_first_ce32`.
+                let mut tail_first_data;
                 let mut tail_first_ok;
                 loop {
                     // Take a step back.
@@ -1165,8 +1613,10 @@ impl<'data> CollatorBorrowed<'data> {
 
                     tail_first_c = head_last_c;
                     tail_first_ce32 = head_last_ce32;
+                    tail_first_data = head_last_data;
                     tail_first_ok = head_last_ok;
 
+                    *head_len = head_chars.remaining_len();
                     let Some((head_last_c_new, decomposition)) = head_chars.next_back() else {
                         // We need to step back beyond the start of the prefix.
                         // Treat as good boundary.
@@ -1178,6 +1628,7 @@ impl<'data> CollatorBorrowed<'data> {
                         decomposition,
                     );
                     head_last_ce32 = CollationElement32::default();
+                    head_last_data = self.tailoring;
                     head_last_ok = false;
 
                     if (decomposition & !(BACKWARD_COMBINING_MARKER | NON_ROUND_TRIP_MARKER)) == 0 {
@@ -1191,7 +1642,8 @@ impl<'data> CollatorBorrowed<'data> {
                         // Let's take the starter
                         head_last_c = char_from_u32(decomposition & 0x7FFF);
                     } else if decomposition == HANGUL_SYLLABLE_MARKER {
-                        head_last_ce32 = FFFD_CE32;
+                        head_last_ce32 = IDENTICAL_PREFIX_HANGUL_MARKER_CE32;
+                        // `head_last_data` is irrelevant
                     } else {
                         continue;
                     }
@@ -1203,8 +1655,10 @@ impl<'data> CollatorBorrowed<'data> {
                     // level. Now let's check its ce32 unless it's a Hangul syllable.
                     if head_last_ce32 == CollationElement32::default() {
                         head_last_ce32 = self.tailoring.ce32_for_char(head_last_c);
+                        debug_assert_eq!(head_last_data as *const _, self.tailoring as *const _);
                         if head_last_ce32 == FALLBACK_CE32 {
                             head_last_ce32 = self.root.ce32_for_char(head_last_c);
+                            head_last_data = self.root;
                         }
                         if head_last_ce32.tag_checked() == Some(Tag::Contraction)
                             && head_last_ce32.at_least_one_suffix_contains_starter()
@@ -1217,17 +1671,27 @@ impl<'data> CollatorBorrowed<'data> {
                     // trip if applicable.
                     if tail_first_ce32 == CollationElement32::default() {
                         tail_first_ce32 = self.tailoring.ce32_for_char(tail_first_c);
+                        tail_first_data = self.tailoring;
                         if tail_first_ce32 == FALLBACK_CE32 {
                             tail_first_ce32 = self.root.ce32_for_char(tail_first_c);
+                            tail_first_data = self.root;
                         }
                     } // else we already have a trie value from the previous loop iteration or we have Hangul syllable
                     if tail_first_ce32.tag_checked() == Some(Tag::Prefix) {
                         continue;
                     }
-                    if self.options.numeric()
+                    // See `primary_ignorable_after_prefix_not_ok`.
+                    if primary_ignorable_after_prefix_not_ok
+                        && tail_first_ce32.may_start_with_primary_ignorable(tail_first_data)
+                    {
+                        continue;
+                    }
+                    if numeric_primary.is_some()
                         && head_last_ce32.tag_checked() == Some(Tag::Digit)
                         && tail_first_ce32.tag_checked() == Some(Tag::Digit)
+                        && tail_first_ce32.digit() == 0
                     {
+                        // Avoid giving the zero the leading zero treatment.
                         continue;
                     }
                     // We are at a good boundary!

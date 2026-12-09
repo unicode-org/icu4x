@@ -1455,7 +1455,7 @@ dependencies = [
 
 [[package]]
 name = "icu_collator"
-version = "2.4.0"
+version = "2.4.1"
 dependencies = [
  "atoi",
  "criterion",
@@ -1473,6 +1473,7 @@ dependencies = [
  "serde",
  "serde_json",
  "smallvec",
+ "utf_types",
  "zerovec",
 ]
 
@@ -1758,6 +1759,7 @@ dependencies = [
  "smallvec",
  "utf16_iter",
  "utf8_iter",
+ "utf_types",
  "write16",
  "zerovec",
 ]
