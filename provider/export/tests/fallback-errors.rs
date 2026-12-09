@@ -2,9 +2,6 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-#[path = "testutil.rs"]
-mod testutil;
-
 use icu_locale::langid;
 use icu_provider::export::*;
 use icu_provider::hello_world::*;
@@ -12,7 +9,6 @@ use icu_provider::prelude::*;
 use icu_provider_export::prelude::*;
 use std::collections::BTreeSet;
 use std::sync::Mutex;
-use testutil::TestingExporter;
 
 struct TestLogger(Mutex<Vec<String>>);
 
@@ -31,6 +27,21 @@ impl log::Log for TestLogger {
 }
 
 static LOGGER: TestLogger = TestLogger(Mutex::new(Vec::new()));
+
+#[derive(Default)]
+struct TestingExporter(Mutex<Vec<String>>);
+
+impl DataExporter for &mut TestingExporter {
+    fn put_payload(
+        &self,
+        _marker: DataMarkerInfo,
+        id: DataIdentifierBorrowed,
+        _payload: &DataPayload<ExportMarker>,
+    ) -> Result<(), DataError> {
+        self.0.lock().unwrap().push(id.to_string());
+        Ok(())
+    }
+}
 
 struct TestingProvider {
     error: Option<DataErrorKind>,
@@ -114,8 +125,8 @@ fn fallback_reports_real_errors_but_not_missing_identifiers() {
         } else {
             result.unwrap();
             assert!(warnings.is_empty(), "{warnings:?}");
-            let exported = exporter.finish();
-            assert_eq!(exported.contains_key("en-US"), !missing);
+            let exported = exporter.0.lock().unwrap();
+            assert_eq!(exported.iter().any(|id| id == "en-US"), !missing);
             if missing {
                 assert!(requests.iter().any(|id| id == "und"));
             }
