@@ -1,4 +1,5 @@
 {
+  "has_explicit_short": true,
   "variant_pattern_indices": [
     0,
     0,
@@ -11,8 +12,15 @@
     {
       "header": 160,
       "patterns": [
-        "y–y G",
-        "y G à y G"
+        "y–y GGG",
+        "y GGG à y GGG"
+      ]
+    },
+    {
+      "header": 160,
+      "patterns": [
+        "y–y GGGGG",
+        "y GGGGG à y GGGGG"
       ]
     }
   ]
