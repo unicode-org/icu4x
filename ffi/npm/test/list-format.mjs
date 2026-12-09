@@ -39,14 +39,6 @@ test('format list to parts with UTF-16 indices and reuse Parts', t => {
     t.is(span.kind.category, PartCategory.List);
     t.is(out.slice(span.start, span.end), expected[i].text);
   }
-  t.is(PartKind.WriteableError.category, PartCategory.Writeable);
-  t.is(PartKind.DecimalDigitsInteger.category, PartCategory.DecimalDigits);
-  t.is(PartKind.DecimalSymbolsGroup.category, PartCategory.DecimalSymbols);
-  t.is(PartKind.DatetimeYear.category, PartCategory.Datetime);
-  t.is(PartKind.DatetimeRangeStart.category, PartCategory.DatetimeRange);
-  t.is(PartKind.DatetimeRelativeLiteral.category, PartCategory.DatetimeRelative);
-  t.is(PartKind.DurationLiteral.category, PartCategory.Duration);
-  t.is(PartKind.DurationYear.category, PartCategory.Duration);
 
   // Reusing the same `Parts` instance clears previously recorded spans
   const out2 = formatter.formatToParts(['One', 'Two'], parts);
