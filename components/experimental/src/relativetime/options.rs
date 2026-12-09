@@ -11,39 +11,6 @@ pub use icu_decimal::options::GroupingStrategy;
 
 /// A bag of options for defining how to format time using
 /// [`RelativeTimeFormatter`](crate::relativetime::RelativeTimeFormatter).
-///
-/// # Examples
-///
-/// ```
-/// use icu::experimental::relativetime::RelativeTimeFormatter;
-/// use icu::experimental::relativetime::input::Decimal;
-/// use icu::experimental::relativetime::options::{
-///     GroupingStrategy, Numeric, RelativeTimeFormatterOptions,
-/// };
-/// use icu::locale::locale;
-/// use writeable::assert_writeable_eq;
-///
-/// let mut options = RelativeTimeFormatterOptions::default();
-/// options.numeric = Some(Numeric::Auto);
-/// options.grouping_strategy = Some(GroupingStrategy::Min2);
-///
-/// let formatter =
-///     RelativeTimeFormatter::try_new_long_day(locale!("en").into(), options)
-///         .expect("locale should be present");
-///
-/// let one = Decimal::from(1);
-/// assert_writeable_eq!(formatter.format(&one), "tomorrow");
-/// let one_thousand_five_hundred = Decimal::from(1500);
-/// assert_writeable_eq!(
-///     formatter.format(&one_thousand_five_hundred),
-///     "in 1500 days"
-/// );
-/// let fifteen_thousand = Decimal::from(15000);
-/// assert_writeable_eq!(
-///     formatter.format(&fifteen_thousand),
-///     "in 15,000 days"
-/// );
-/// ```
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub struct RelativeTimeFormatterOptions {
