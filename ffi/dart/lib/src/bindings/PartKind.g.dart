@@ -116,7 +116,7 @@ enum PartKind {
   /// The `"literal"` part in category `"datetimeRelative"`.
   ///
   /// See the [Rust documentation for `LITERAL`](https://docs.rs/icu/2.4.0/icu/experimental/relativetime/parts/constant.LITERAL.html) for more information.
-  datetimeRelativeLiteral,
+  relativetimeLiteral,
   /// The `"literal"` part in category `"duration"`.
   ///
   /// See the [Rust documentation for `LITERAL`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.LITERAL.html) for more information.
@@ -216,7 +216,7 @@ enum PartKind {
         return 1536;
       case datetimeRangeEnd:
         return 1537;
-      case datetimeRelativeLiteral:
+      case relativetimeLiteral:
         return 1792;
       case durationLiteral:
         return 2048;

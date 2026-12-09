@@ -39,7 +39,7 @@ enum PartCategory {
   /// The `"datetimeRelative"` category (`icu_experimental::relativetime::parts`).
   ///
   /// See the [Rust documentation for `parts`](https://docs.rs/icu/2.4.0/icu/experimental/relativetime/parts/index.html) for more information.
-  datetimeRelative,
+  relativetime,
   /// The `"duration"` category (`icu_experimental::duration::parts`).
   ///
   /// See the [Rust documentation for `parts`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/index.html) for more information.

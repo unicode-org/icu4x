@@ -38,7 +38,7 @@ inline icu4x::PartCategory icu4x::PartCategory::FromFFI(icu4x::capi::PartCategor
         case icu4x::capi::PartCategory_DecimalSymbols:
         case icu4x::capi::PartCategory_Datetime:
         case icu4x::capi::PartCategory_DatetimeRange:
-        case icu4x::capi::PartCategory_DatetimeRelative:
+        case icu4x::capi::PartCategory_Relativetime:
         case icu4x::capi::PartCategory_Duration:
             return static_cast<icu4x::PartCategory::Value>(c_enum);
         default:

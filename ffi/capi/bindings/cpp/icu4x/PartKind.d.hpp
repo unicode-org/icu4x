@@ -45,7 +45,7 @@ namespace capi {
       PartKind_DatetimeTimeZoneName = 1293,
       PartKind_DatetimeRangeStart = 1536,
       PartKind_DatetimeRangeEnd = 1537,
-      PartKind_DatetimeRelativeLiteral = 1792,
+      PartKind_RelativetimeLiteral = 1792,
       PartKind_DurationLiteral = 2048,
       PartKind_DurationYear = 2049,
       PartKind_DurationMonth = 2050,
@@ -290,7 +290,7 @@ public:
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
          */
-        DatetimeRelativeLiteral = 1792,
+        RelativetimeLiteral = 1792,
         /**
          * The `"literal"` part in category `"duration"`.
          *

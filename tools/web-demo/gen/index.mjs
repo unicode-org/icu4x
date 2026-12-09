@@ -4040,7 +4040,7 @@ let termini = Object.assign({
                 name: "self",
                 type: "PartKind",
                 typeUse: "enumerator",
-                values: ["Unknown", "WriteableError", "ListElement", "ListLiteral", "DecimalDigitsInteger", "DecimalDigitsFraction", "DecimalSymbolsPlusSign", "DecimalSymbolsMinusSign", "DecimalSymbolsGroup", "DecimalSymbolsDecimal", "DatetimeEra", "DatetimeYear", "DatetimeRelatedYear", "DatetimeYearName", "DatetimeMonth", "DatetimeDay", "DatetimeExtendedYear", "DatetimeJulianDay", "DatetimeWeekday", "DatetimeDayPeriod", "DatetimeHour", "DatetimeMinute", "DatetimeSecond", "DatetimeTimeZoneName", "DatetimeRangeStart", "DatetimeRangeEnd", "DatetimeRelativeLiteral", "DurationLiteral", "DurationYear", "DurationMonth", "DurationWeek", "DurationDay", "DurationHour", "DurationMinute", "DurationSecond", "DurationMillisecond", "DurationMicrosecond", "DurationNanosecond"]
+                values: ["Unknown", "WriteableError", "ListElement", "ListLiteral", "DecimalDigitsInteger", "DecimalDigitsFraction", "DecimalSymbolsPlusSign", "DecimalSymbolsMinusSign", "DecimalSymbolsGroup", "DecimalSymbolsDecimal", "DatetimeEra", "DatetimeYear", "DatetimeRelatedYear", "DatetimeYearName", "DatetimeMonth", "DatetimeDay", "DatetimeExtendedYear", "DatetimeJulianDay", "DatetimeWeekday", "DatetimeDayPeriod", "DatetimeHour", "DatetimeMinute", "DatetimeSecond", "DatetimeTimeZoneName", "DatetimeRangeStart", "DatetimeRangeEnd", "RelativetimeLiteral", "DurationLiteral", "DurationYear", "DurationMonth", "DurationWeek", "DurationDay", "DurationHour", "DurationMinute", "DurationSecond", "DurationMillisecond", "DurationMicrosecond", "DurationNanosecond"]
             }
             
         ]

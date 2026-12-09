@@ -237,7 +237,7 @@ export class PartKind {
      *
      * @experimental
      */
-    static DatetimeRelativeLiteral : PartKind;
+    static RelativetimeLiteral : PartKind;
     /**
      * The `"literal"` part in category `"duration"`.
      *

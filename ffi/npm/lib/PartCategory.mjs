@@ -24,7 +24,7 @@ export class PartCategory {
         ["DecimalSymbols", 4],
         ["Datetime", 5],
         ["DatetimeRange", 6],
-        ["DatetimeRelative", 7],
+        ["Relativetime", 7],
         ["Duration", 8]
     ]);
 
@@ -143,7 +143,7 @@ export class PartCategory {
      *
      * @experimental
      */
-    static DatetimeRelative = PartCategory.#objectValues[7];
+    static Relativetime = PartCategory.#objectValues[7];
     /**
      * The `"duration"` category (`icu_experimental::duration::parts`).
      *

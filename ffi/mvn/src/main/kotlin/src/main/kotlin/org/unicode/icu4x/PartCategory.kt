@@ -26,7 +26,7 @@ enum class PartCategory {
     DecimalSymbols,
     Datetime,
     DatetimeRange,
-    DatetimeRelative,
+    Relativetime,
     Duration;
 
     fun toNative(): Int {

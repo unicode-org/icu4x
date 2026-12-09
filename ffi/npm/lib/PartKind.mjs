@@ -45,7 +45,7 @@ export class PartKind {
         ["DatetimeTimeZoneName", 1293],
         ["DatetimeRangeStart", 1536],
         ["DatetimeRangeEnd", 1537],
-        ["DatetimeRelativeLiteral", 1792],
+        ["RelativetimeLiteral", 1792],
         ["DurationLiteral", 2048],
         ["DurationYear", 2049],
         ["DurationMonth", 2050],
@@ -359,7 +359,7 @@ export class PartKind {
      *
      * @experimental
      */
-    static DatetimeRelativeLiteral = PartKind.#objectValues[1792];
+    static RelativetimeLiteral = PartKind.#objectValues[1792];
     /**
      * The `"literal"` part in category `"duration"`.
      *

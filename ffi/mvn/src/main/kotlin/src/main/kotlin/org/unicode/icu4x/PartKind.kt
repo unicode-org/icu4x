@@ -47,7 +47,7 @@ enum class PartKind(val inner: Int) {
     DatetimeTimeZoneName(1293),
     DatetimeRangeStart(1536),
     DatetimeRangeEnd(1537),
-    DatetimeRelativeLiteral(1792),
+    RelativetimeLiteral(1792),
     DurationLiteral(2048),
     DurationYear(2049),
     DurationMonth(2050),
@@ -96,7 +96,7 @@ enum class PartKind(val inner: Int) {
                 1293 -> DatetimeTimeZoneName
                 1536 -> DatetimeRangeStart
                 1537 -> DatetimeRangeEnd
-                1792 -> DatetimeRelativeLiteral
+                1792 -> RelativetimeLiteral
                 2048 -> DurationLiteral
                 2049 -> DurationYear
                 2050 -> DurationMonth

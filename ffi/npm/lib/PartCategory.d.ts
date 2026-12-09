@@ -83,7 +83,7 @@ export class PartCategory {
      *
      * @experimental
      */
-    static DatetimeRelative : PartCategory;
+    static Relativetime : PartCategory;
     /**
      * The `"duration"` category (`icu_experimental::duration::parts`).
      *

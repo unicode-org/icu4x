@@ -22,7 +22,7 @@ namespace capi {
       PartCategory_DecimalSymbols = 4,
       PartCategory_Datetime = 5,
       PartCategory_DatetimeRange = 6,
-      PartCategory_DatetimeRelative = 7,
+      PartCategory_Relativetime = 7,
       PartCategory_Duration = 8,
     };
 
@@ -104,7 +104,7 @@ public:
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
          */
-        DatetimeRelative = 7,
+        Relativetime = 7,
         /**
          * The `"duration"` category (`icu_experimental::duration::parts`).
          *

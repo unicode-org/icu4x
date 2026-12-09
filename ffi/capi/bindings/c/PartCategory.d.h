@@ -19,7 +19,7 @@ typedef enum PartCategory {
   PartCategory_DecimalSymbols = 4,
   PartCategory_Datetime = 5,
   PartCategory_DatetimeRange = 6,
-  PartCategory_DatetimeRelative = 7,
+  PartCategory_Relativetime = 7,
   PartCategory_Duration = 8,
 } PartCategory;
 
