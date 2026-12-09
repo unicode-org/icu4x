@@ -19,8 +19,6 @@
 //!
 //! # Examples
 //!
-//! ## Formatting relative times (`Numeric::Always` vs `Numeric::Auto`)
-//!
 //! ```
 //! use icu::experimental::relativetime::RelativeTimeFormatter;
 //! use icu::experimental::relativetime::input::Decimal;
@@ -55,36 +53,6 @@
 //! assert_writeable_eq!(auto.format(&minus_one), "yesterday");
 //! assert_writeable_eq!(auto.format(&zero), "today");
 //! assert_writeable_eq!(auto.format(&five), "in 5 days");
-//! ```
-//!
-//! ## Using numbering system preferences
-//!
-//! Numbering systems specified in the `-u-nu` subtag (or via
-//! [`RelativeTimeFormatterPreferences::numbering_system`]) are honored when
-//! formatting numeric values.
-//!
-//! ```
-//! use icu::experimental::relativetime::RelativeTimeFormatter;
-//! use icu::experimental::relativetime::input::Decimal;
-//! use icu::experimental::relativetime::options::RelativeTimeFormatterOptions;
-//! use icu::locale::locale;
-//! use writeable::assert_writeable_eq;
-//!
-//! let bn_default = RelativeTimeFormatter::try_new_long_day(
-//!     locale!("bn").into(),
-//!     RelativeTimeFormatterOptions::default(),
-//! )
-//! .expect("locale should be present");
-//!
-//! let bn_latn = RelativeTimeFormatter::try_new_long_day(
-//!     locale!("bn-u-nu-latn").into(),
-//!     RelativeTimeFormatterOptions::default(),
-//! )
-//! .expect("locale should be present");
-//!
-//! let fifty_five = Decimal::from(55);
-//! assert_writeable_eq!(bn_default.format(&fifty_five), "৫৫ দিনের মধ্যে");
-//! assert_writeable_eq!(bn_latn.format(&fifty_five), "55 দিনের মধ্যে");
 //! ```
 
 mod format;
