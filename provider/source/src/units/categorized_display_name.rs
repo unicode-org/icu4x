@@ -12,7 +12,7 @@ use icu::experimental::dimension::provider::units::categorized_display_names::{
     UnitsNamesMassTinyV1, UnitsNamesVolumeHeavyV1, UnitsNamesVolumeLightV1, UnitsNamesVolumeTinyV1,
 };
 use icu::experimental::dimension::provider::units::display_names::UnitsDisplayNames;
-use icu::locale::fallback::{LocaleFallbackIterator, LocaleFallbacker};
+use icu::locale::fallback::{LocaleFallbacker, LocaleFallbackerWithConfig};
 use icu_provider::DataMarkerAttributes;
 use icu_provider::prelude::*;
 use std::collections::HashSet;
@@ -72,42 +72,39 @@ impl SourceDataProvider {
     /// The CLDR JSON data is resolved, so this function compares the patterns.
     fn differs_from_short(
         &self,
-        mut locales: LocaleFallbackIterator,
+        fallbacker: &LocaleFallbackerWithConfig<'_>,
+        locale: DataLocale,
         length: &str,
         category: &str,
         unit: &str,
     ) -> Result<bool, DataError> {
         let units = self.cldr()?.units();
-        loop {
-            let locale = locales.get();
-            if units.file_exists(locale, "units.json")? {
-                let data: &cldr_serde::units::data::Resource =
-                    units.read_and_parse(locale, "units.json")?;
-                let data = &data.main.value.units;
-                let length_data = match length {
-                    "long" => &data.long,
-                    "short" => &data.short,
-                    "narrow" => &data.narrow,
-                    _ => return Ok(false),
-                };
-                let patterns = |length_data: &cldr_serde::units::data::UnitsLengthData| {
-                    length_data
-                        .categories
-                        .get(category)?
-                        .get(unit)?
-                        .try_into_plural_elements_packed_cow()
-                        .ok()
-                };
-                let length_patterns = patterns(length_data);
-                if length_patterns.is_some() && length_patterns != patterns(&data.short) {
-                    return Ok(true);
-                }
+        Self::differs_in_fallback_chain(fallbacker, locale, |locale| {
+            if !units.file_exists(locale, "units.json")? {
+                return Ok((None, None));
             }
-            if locale.is_unknown() {
-                return Ok(false);
-            }
-            locales.step();
-        }
+            let data: &cldr_serde::units::data::Resource =
+                units.read_and_parse(locale, "units.json")?;
+            let data = &data.main.value.units;
+            let length_data = match length {
+                "long" => &data.long,
+                "short" => &data.short,
+                "narrow" => &data.narrow,
+                _ => return Ok((None, None)),
+            };
+            let patterns = |length_data: &cldr_serde::units::data::UnitsLengthData| {
+                length_data
+                    .categories
+                    .get(category)?
+                    .get(unit)?
+                    .try_into_plural_elements_packed_cow()
+                    .ok()
+            };
+            let Some(length_patterns) = patterns(length_data) else {
+                return Ok((None, None));
+            };
+            Ok((Some(length_patterns), patterns(&data.short)))
+        })
     }
 
     fn get_display_name_iter_ids_cached<M: DataMarker>(
@@ -169,12 +166,7 @@ impl SourceDataProvider {
                     // The formatter takes the short patterns when the data has no patterns
                     // for the length, as CLDR does.
                     if *length != "short"
-                        && !self.differs_from_short(
-                            fallbacker.fallback_for(locale),
-                            length,
-                            category,
-                            unit,
-                        )?
+                        && !self.differs_from_short(&fallbacker, locale, length, category, unit)?
                     {
                         continue;
                     }
