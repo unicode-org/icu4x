@@ -20,8 +20,8 @@ fi
 # --config=profile.release.codegen-units=1: generate the code in a single process to enable more opportunities for optimization
 # -Zbuild-std=std,panic_abort: rebuild the standard library with panic-abort behavior and our RUSTFLAGS
 
-if [[ $NO_STD == 1 ]]; then
-    RUSTFLAGS="-Zunstable-options -Cpanic=immediate-abort $RUSTFLAGS"
+if [[ "$TYPE" = "static" ]] || [[ $NO_STD == 1 ]]; then
+    export RUSTFLAGS="-Zunstable-options -Cpanic=immediate-abort ${RUSTFLAGS:-}"
 fi
 
 cargo \

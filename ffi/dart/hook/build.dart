@@ -256,6 +256,7 @@ final class CheckoutMode extends BuildMode {
       if (buildStatic || isNoStd) ...['--toolchain', nightly],
     ], workingDirectory: workingDirectory);
 
+    final existingRustflags = Platform.environment['RUSTFLAGS'];
     final additionalFeatures = isNoStd
         ? ['libc_alloc', 'looping_panic_handler']
         : ['simple_logger'];
@@ -283,7 +284,10 @@ final class CheckoutMode extends BuildMode {
       ],
       workingDirectory: workingDirectory,
       environment: {
-        if (isNoStd) 'RUSTFLAGS': '-Zunstable-options -Cpanic=immediate-abort',
+        if (buildStatic || isNoStd)
+          'RUSTFLAGS':
+              '-Zunstable-options -Cpanic=immediate-abort'
+              '${existingRustflags != null ? ' $existingRustflags' : ''}',
       },
     );
     return out;
@@ -350,6 +354,7 @@ Future<void> runProcess(
       executable,
       arguments,
       workingDirectory: workingDirectory?.path,
+      environment: environment,
     );
     print('stdout:');
     print(processResult.stdout);
