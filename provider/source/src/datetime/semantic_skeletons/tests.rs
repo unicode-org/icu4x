@@ -535,7 +535,7 @@ mod date_skeleton_consistency_tests {
         let parsed_skeleton = info.skeleton.parse_reference_pattern().unwrap();
         let components = components::Bag::from(&parsed_skeleton);
         let context = SemanticSkeletonsContext {
-            skeleton_patterns: data.skeleton_patterns.clone(),
+            skeleton_patterns: data.skeleton_patterns,
             length_combinations_v1: data.length_combinations_v1.clone(),
         };
         let selected_pattern = select_pattern::<PatternsWithDistance<_>>(
