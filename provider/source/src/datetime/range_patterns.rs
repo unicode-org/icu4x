@@ -383,6 +383,7 @@ impl SourceDataProvider {
         let cal_name = calendar
             .map(DatagenCalendar::cldr_name)
             .unwrap_or("generic");
+        // Note: SerdeCache::get_or_compute can race on concurrent cold-cache misses (see #8883).
         let (date_range_patterns, time_range_patterns) = self.cldr()?.serde_cache.get_or_compute(
             &format!("datetime/interval_patterns/{cal_name}/{locale}"),
             || {

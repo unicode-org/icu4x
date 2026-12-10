@@ -1259,27 +1259,231 @@ fn test_write_to_parts() {
 
 #[test]
 fn test_negative_zero_and_trailing_zeros() {
-    let mut options = RelativeTimeFormatterOptions::default();
-    options.numeric = Some(Numeric::Auto);
-    let formatter_auto =
-        RelativeTimeFormatter::try_new_long_day(locale!("en").into(), options).unwrap();
-    let formatter_always = RelativeTimeFormatter::try_new_long_day(
+    use icu_experimental::relativetime::parts;
+    use writeable::assert_writeable_parts_eq;
+
+    let options_auto = RelativeTimeFormatterOptions::default().with_numeric(Numeric::Auto);
+    let day_auto =
+        RelativeTimeFormatter::try_new_long_day(locale!("en").into(), options_auto).unwrap();
+    let day_always = RelativeTimeFormatter::try_new_long_day(
+        locale!("en").into(),
+        RelativeTimeFormatterOptions::default(),
+    )
+    .unwrap();
+    let second_auto =
+        RelativeTimeFormatter::try_new_long_second(locale!("en").into(), options_auto).unwrap();
+    let second_always = RelativeTimeFormatter::try_new_long_second(
         locale!("en").into(),
         RelativeTimeFormatterOptions::default(),
     )
     .unwrap();
 
-    // +0 with Numeric::Auto uses "today", but -0 falls through to "past" ("0 days ago").
+    // Case 1: +0 and -0 with Numeric::Auto when a <relative type="0"> entry exists.
+    // Per ECMA-402 PartitionRelativeTimePattern, ToString(-0) is "0", so -0 matches type="0".
     let zero = 0.into();
     let neg_zero: Decimal = "-0".parse().unwrap();
-    assert_writeable_eq!(formatter_auto.format(&zero), "today");
-    assert_writeable_eq!(formatter_auto.format(&neg_zero), "0 days ago");
-    assert_writeable_eq!(formatter_always.format(&zero), "in 0 days");
-    assert_writeable_eq!(formatter_always.format(&neg_zero), "0 days ago");
+    assert_writeable_eq!(day_auto.format(&zero), "today");
+    assert_writeable_eq!(day_auto.format(&neg_zero), "today");
+    assert_writeable_parts_eq!(
+        day_auto.format(&neg_zero),
+        "today",
+        [(0, 5, parts::LITERAL)]
+    );
+    assert_writeable_eq!(second_auto.format(&zero), "now");
+    assert_writeable_eq!(second_auto.format(&neg_zero), "now");
+    assert_writeable_parts_eq!(
+        second_auto.format(&neg_zero),
+        "now",
+        [(0, 3, parts::LITERAL)]
+    );
+
+    // Case 3: +0 and -0 with Numeric::Always use future ("in 0 ...") and past ("0 ... ago").
+    assert_writeable_eq!(day_always.format(&zero), "in 0 days");
+    assert_writeable_eq!(day_always.format(&neg_zero), "0 days ago");
+    assert_writeable_eq!(second_always.format(&zero), "in 0 seconds");
+    assert_writeable_eq!(second_always.format(&neg_zero), "0 seconds ago");
 
     // 1.0 with trailing fractional zero does not match integer 1 ("tomorrow").
     let one = 1.into();
     let one_point_zero: Decimal = "1.0".parse().unwrap();
-    assert_writeable_eq!(formatter_auto.format(&one), "tomorrow");
-    assert_writeable_eq!(formatter_auto.format(&one_point_zero), "in 1.0 days");
+    assert_writeable_eq!(day_auto.format(&one), "tomorrow");
+    assert_writeable_eq!(day_auto.format(&one_point_zero), "in 1.0 days");
+}
+
+#[test]
+fn test_negative_zero_auto_without_zero_relative() {
+    use icu_decimal::provider::{DecimalDigitsV1, DecimalSymbolsV1};
+    use icu_experimental::relativetime::provider::{RelativetimeDayLongV1, RelativetimeDayShortV1};
+    use icu_plurals::provider::PluralsCardinalV1;
+    use icu_provider::prelude::*;
+    use zerovec::VarZeroVec;
+
+    struct NoZeroRelativeProvider;
+
+    impl DataProvider<PluralsCardinalV1> for NoZeroRelativeProvider {
+        fn load(&self, req: DataRequest) -> Result<DataResponse<PluralsCardinalV1>, DataError> {
+            icu_plurals::provider::Baked.load(req)
+        }
+    }
+
+    impl DataProvider<DecimalSymbolsV1> for NoZeroRelativeProvider {
+        fn load(&self, req: DataRequest) -> Result<DataResponse<DecimalSymbolsV1>, DataError> {
+            icu_decimal::provider::Baked.load(req)
+        }
+    }
+
+    impl DataProvider<DecimalDigitsV1> for NoZeroRelativeProvider {
+        fn load(&self, req: DataRequest) -> Result<DataResponse<DecimalDigitsV1>, DataError> {
+            icu_decimal::provider::Baked.load(req)
+        }
+    }
+
+    impl DataProvider<RelativetimeDayLongV1> for NoZeroRelativeProvider {
+        fn load(&self, req: DataRequest) -> Result<DataResponse<RelativetimeDayLongV1>, DataError> {
+            let mut resp: DataResponse<RelativetimeDayLongV1> =
+                icu_experimental::provider::Baked.load(req)?;
+            // Keep -1 ("yesterday") and 1 ("tomorrow"), but omit the 0 entry.
+            resp.payload.with_mut(|data| {
+                data.zero_index = 1;
+                data.relatives = VarZeroVec::from(&["yesterday", "", "tomorrow"]);
+            });
+            Ok(resp)
+        }
+    }
+
+    // `en` is omitted from baked `RelativetimeDayLongV1` data so `Long` returns
+    // `IdentifierNotFound` and this `Short` impl is exercised; keeping both guards
+    // against future data changes.
+    impl DataProvider<RelativetimeDayShortV1> for NoZeroRelativeProvider {
+        fn load(
+            &self,
+            req: DataRequest,
+        ) -> Result<DataResponse<RelativetimeDayShortV1>, DataError> {
+            let mut resp: DataResponse<RelativetimeDayShortV1> =
+                icu_experimental::provider::Baked.load(req)?;
+            // Keep -1 ("yesterday") and 1 ("tomorrow"), but omit the 0 entry.
+            resp.payload.with_mut(|data| {
+                data.zero_index = 1;
+                data.relatives = VarZeroVec::from(&["yesterday", "", "tomorrow"]);
+            });
+            Ok(resp)
+        }
+    }
+
+    // Case 2: -0 with Numeric::Auto when no <relative type="0"> entry exists
+    // falls through to the past pattern ("0 days ago"), while +0 uses future ("in 0 days").
+    let options = RelativeTimeFormatterOptions::default().with_numeric(Numeric::Auto);
+    let formatter = RelativeTimeFormatter::try_new_long_day_unstable(
+        &NoZeroRelativeProvider,
+        locale!("en").into(),
+        options,
+    )
+    .unwrap();
+
+    let zero = 0.into();
+    let neg_zero: Decimal = "-0".parse().unwrap();
+    let minus_one = (-1).into();
+    let one = 1.into();
+    assert_writeable_eq!(formatter.format(&zero), "in 0 days");
+    assert_writeable_eq!(formatter.format(&neg_zero), "0 days ago");
+    assert_writeable_eq!(formatter.format(&minus_one), "yesterday");
+    assert_writeable_eq!(formatter.format(&one), "tomorrow");
+}
+
+#[test]
+fn test_short_width_fallback() {
+    let auto = RelativeTimeFormatterOptions::default().with_numeric(Numeric::Auto);
+    let always = RelativeTimeFormatterOptions::default().with_numeric(Numeric::Always);
+    let five: Decimal = 5.into();
+    let minus_one: Decimal = (-1).into();
+    let one: Decimal = 1.into();
+    let two: Decimal = 2.into();
+
+    // `en` long day matches short and is omitted from baked `Long` data, while narrow differs.
+    let en_long = RelativeTimeFormatter::try_new_long_day(locale!("en").into(), auto).unwrap();
+    let en_narrow = RelativeTimeFormatter::try_new_narrow_day(locale!("en").into(), auto).unwrap();
+    assert_writeable_eq!(en_long.format(&five), "in 5 days");
+    assert_writeable_eq!(en_long.format(&minus_one), "yesterday");
+    assert_writeable_eq!(en_narrow.format(&five), "in 5d");
+    assert_writeable_eq!(en_narrow.format(&minus_one), "yesterday");
+
+    // `en-001` narrow day equals `en-001` short (`in 5 days`) while parent `en` narrow is `in 5d`.
+    let en_001_narrow =
+        RelativeTimeFormatter::try_new_narrow_day(locale!("en-001").into(), always).unwrap();
+    assert_writeable_eq!(en_001_narrow.format(&five), "in 5 days");
+
+    // `ar-EG` long/short/narrow year fall back consistently across widths and retain Arabic forms.
+    let ar_long = RelativeTimeFormatter::try_new_long_year(locale!("ar-EG").into(), auto).unwrap();
+    let ar_short =
+        RelativeTimeFormatter::try_new_short_year(locale!("ar-EG").into(), auto).unwrap();
+    let ar_narrow =
+        RelativeTimeFormatter::try_new_narrow_year(locale!("ar-EG").into(), auto).unwrap();
+    for v in [&one, &two, &five, &minus_one] {
+        let short_out = writeable::Writeable::write_to_string(&ar_short.format(v)).into_owned();
+        assert_writeable_eq!(ar_long.format(v), short_out);
+        assert_writeable_eq!(ar_narrow.format(v), short_out);
+    }
+
+    // `und` omits all `Long` and `Narrow` entries and falls back to `Short`.
+    let und_long = RelativeTimeFormatter::try_new_long_day(locale!("und").into(), always).unwrap();
+    let und_short =
+        RelativeTimeFormatter::try_new_short_day(locale!("und").into(), always).unwrap();
+    let und_narrow =
+        RelativeTimeFormatter::try_new_narrow_day(locale!("und").into(), always).unwrap();
+    let und_short_out =
+        writeable::Writeable::write_to_string(&und_short.format(&five)).into_owned();
+    assert_writeable_eq!(und_long.format(&five), und_short_out);
+    assert_writeable_eq!(und_narrow.format(&five), und_short_out);
+}
+
+#[test]
+fn test_unstable_width_fallback() {
+    use icu_decimal::provider::{DecimalDigitsV1, DecimalSymbolsV1};
+    use icu_experimental::relativetime::provider::{RelativetimeDayLongV1, RelativetimeDayShortV1};
+    use icu_plurals::provider::PluralsCardinalV1;
+    use icu_provider::prelude::*;
+
+    struct MissingLongProvider;
+
+    impl DataProvider<PluralsCardinalV1> for MissingLongProvider {
+        fn load(&self, req: DataRequest) -> Result<DataResponse<PluralsCardinalV1>, DataError> {
+            icu_plurals::provider::Baked.load(req)
+        }
+    }
+
+    impl DataProvider<DecimalSymbolsV1> for MissingLongProvider {
+        fn load(&self, req: DataRequest) -> Result<DataResponse<DecimalSymbolsV1>, DataError> {
+            icu_decimal::provider::Baked.load(req)
+        }
+    }
+
+    impl DataProvider<DecimalDigitsV1> for MissingLongProvider {
+        fn load(&self, req: DataRequest) -> Result<DataResponse<DecimalDigitsV1>, DataError> {
+            icu_decimal::provider::Baked.load(req)
+        }
+    }
+
+    impl DataProvider<RelativetimeDayLongV1> for MissingLongProvider {
+        fn load(&self, req: DataRequest) -> Result<DataResponse<RelativetimeDayLongV1>, DataError> {
+            Err(DataErrorKind::IdentifierNotFound.with_req(RelativetimeDayLongV1::INFO, req))
+        }
+    }
+
+    impl DataProvider<RelativetimeDayShortV1> for MissingLongProvider {
+        fn load(
+            &self,
+            req: DataRequest,
+        ) -> Result<DataResponse<RelativetimeDayShortV1>, DataError> {
+            icu_experimental::provider::Baked.load(req)
+        }
+    }
+
+    let formatter = RelativeTimeFormatter::try_new_long_day_unstable(
+        &MissingLongProvider,
+        locale!("en").into(),
+        RelativeTimeFormatterOptions::default(),
+    )
+    .unwrap();
+    let five: Decimal = 5.into();
+    assert_writeable_eq!(formatter.format(&five), "in 5 days");
 }

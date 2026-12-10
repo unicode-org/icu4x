@@ -114,11 +114,11 @@ mod tests {
     #[test]
     fn test_maybe_replace() {
         // Replaces all matching items and returns true
-        let mut pat: Pattern = "Y – Y".parse().unwrap();
+        let mut pat: Pattern = "u – u".parse().unwrap();
         assert!(pat.maybe_replace(|item| match item {
             PatternItem::Field(
                 field @ Field {
-                    symbol: FieldSymbol::Year(Year::WeekOf),
+                    symbol: FieldSymbol::Year(Year::Extended),
                     ..
                 },
             ) => Some(PatternItem::Field(Field {
