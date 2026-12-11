@@ -5,7 +5,7 @@
 //! Generates the code of the unit categories and the ID trie of the unit parser from the units tracker.
 
 use askama::Template;
-use heck::{ToShoutySnakeCase, ToSnakeCase, ToUpperCamelCase};
+use heck::{ToSnakeCase, ToUpperCamelCase};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -52,6 +52,9 @@ struct Unit {
 struct SingleUnit {
     /// The simple unit name (must exist in `simple_units`).
     unit: String,
+    /// The ID of the simple unit, from `simple_units`.
+    #[serde(skip)]
+    unit_id: u16,
     /// The exponent of the single unit.
     #[serde(default = "default_power")]
     power: i8,
@@ -130,6 +133,17 @@ impl Tracker {
             }
         }
     }
+
+    /// Gives every single unit the ID of its simple unit.
+    fn resolve_unit_ids(&mut self) {
+        for category in &mut self.categories {
+            for unit in &mut category.units {
+                for su in &mut unit.single_units {
+                    su.unit_id = self.simple_units[&su.unit];
+                }
+            }
+        }
+    }
 }
 
 fn check_sorted<'a>(names: impl Iterator<Item = &'a String>, list: &str) {
@@ -173,13 +187,6 @@ impl Unit {
     /// The name of the constructor of the unit, such as `square_meter`.
     fn constructor(&self) -> String {
         self.name.to_snake_case()
-    }
-}
-
-impl SingleUnit {
-    /// The constant with the ID of the simple unit in the baked data, such as `UNITS_ID_V1_UND_METER`.
-    fn baked_unit_id(&self) -> String {
-        format!("UNITS_ID_V1_UND_{}", self.unit.to_shouty_snake_case())
     }
 }
 
@@ -268,9 +275,10 @@ fn write(path: &Path, template: impl Template) {
 }
 
 pub fn main() {
-    let tracker: Tracker =
+    let mut tracker: Tracker =
         toml::from_str(TRACKER).unwrap_or_else(|e| panic!("{TRACKER_PATH}: {e}"));
     tracker.validate();
+    tracker.resolve_unit_ids();
     let categories = tracker.categories.as_slice();
     let tiers = TIERS;
 

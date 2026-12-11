@@ -14,7 +14,7 @@ use num_bigint::BigInt;
 use zerovec::VarZeroSlice;
 use zerovec::{VarZeroVec, ZeroVec, maps::ZeroVecLike, ule::AsULE};
 
-use crate::measure::provider::single_unit::{SingleUnit, UnitID};
+use crate::measure::provider::single_unit::{SingleUnit, UnitId};
 
 use super::ratio::IcuRatio;
 
@@ -49,10 +49,10 @@ impl UnitsInfo<'_> {
     ///
     /// * `Some(&ConversionInfoULE)` - A reference to the conversion information if the `unit_id` is found.
     /// * `None` - If the `unit_id` is not found.
-    pub fn conversion_info_by_unit_id(&self, unit_id: UnitID) -> Option<&ConversionInfoULE> {
+    pub fn conversion_info_by_unit_id(&self, unit_id: UnitId) -> Option<&ConversionInfoULE> {
         self.conversion_info
             .zvl_binary_search_by(|convert_unit| {
-                convert_unit.unit_id.as_unsigned_int().cmp(&unit_id)
+                UnitId::from_unaligned(convert_unit.unit_id).cmp(&unit_id)
             })
             .ok()
             .and_then(|index| self.conversion_info.get(index))
@@ -86,7 +86,7 @@ icu_provider::data_struct!(
 pub struct ConversionInfo<'data> {
     /// Represents the unique identifier for the unit that is being converted.
     /// For example, when converting from `square-meter`, `unit_id` corresponds to the identifier of `meter`.
-    pub unit_id: UnitID,
+    pub unit_id: UnitId,
 
     /// Contains the base unit (after parsing) which what the unit is converted to.
     #[cfg_attr(feature = "serde", serde(borrow))]

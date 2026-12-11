@@ -7,7 +7,7 @@ use crate::cldr_serde::units::info::Constant;
 use crate::cldr_serde::units::preferences::{CategorizedUnitsList, Supplemental, UnitType};
 use core::str::FromStr;
 use icu::experimental::measure::measureunit::MeasureUnit;
-use icu::experimental::measure::provider::single_unit::UnitID;
+use icu::experimental::measure::provider::single_unit::UnitId;
 use icu::experimental::units::provider::{ConversionInfo, Exactness, Sign};
 use icu::experimental::units::ratio::IcuRatio;
 use icu::plurals::PluralElements;
@@ -145,7 +145,7 @@ pub(crate) fn process_factor(
 
 /// Extracts the conversion info from a base unit, factor and offset.
 pub(crate) fn extract_conversion_info<'data>(
-    unit_id: UnitID,
+    unit_id: UnitId,
     base_unit: &str,
     factor: &ScientificNumber,
     offset: &ScientificNumber,
