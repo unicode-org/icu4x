@@ -15,7 +15,7 @@ use serde::{
     de::{Error, IgnoredAny, Visitor},
 };
 
-#[derive(Debug, Deserialize, Default)]
+#[derive(Debug, Deserialize, Default, PartialEq)]
 pub(crate) struct PluralRulesPattern {
     #[serde(rename = "relativeTimePattern-count-0")]
     pub(crate) explicit_zero: Option<PatternString<SinglePlaceholder>>,
@@ -35,7 +35,7 @@ pub(crate) struct PluralRulesPattern {
     pub(crate) other: PatternString<SinglePlaceholder>,
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub(crate) struct Field {
     pub(crate) relatives: BTreeMap<i8, String>,
     pub(crate) past: PluralRulesPattern,
