@@ -44,37 +44,36 @@ prefs_convert!(
 prefs_convert!(CategorizedUnitsFormatterPreferences, PluralRulesPreferences);
 
 /// The rows of the table in the docs of [`CategorizedFormatter`]: what each constructor
-/// returns for 2 of `meter` and of `gram` in English.
+/// returns for 2 of `meter`, `yard`, and `furlong` in English.
 ///
 /// A test checks the rows against the constructors.
 macro_rules! table_row {
-    // TODO(#8125): `gram` is not a tiny unit in English, so the three tiny rows have the short name of root for it.
     (try_new_long_tiny) => {
-        "| [`try_new_long_tiny`](Self::try_new_long_tiny) | \"2 meters\" | \"2 g\" |"
+        "| [`try_new_long_tiny`](Self::try_new_long_tiny) | \"2 meters\" | ❌ | ❌ |"
     };
     (try_new_long_light) => {
-        "| [`try_new_long_light`](Self::try_new_long_light) | \"2 meters\" | \"2 grams\" |"
+        "| [`try_new_long_light`](Self::try_new_long_light) | \"2 meters\" | \"2 yards\" | ❌ |"
     };
     (try_new_long_heavy) => {
-        "| [`try_new_long_heavy`](Self::try_new_long_heavy) | \"2 meters\" | \"2 grams\" |"
+        "| [`try_new_long_heavy`](Self::try_new_long_heavy) | \"2 meters\" | \"2 yards\" | \"2 furlongs\" |"
     };
     (try_new_short_tiny) => {
-        "| [`try_new_short_tiny`](Self::try_new_short_tiny) | \"2 m\" | \"2 g\" |"
+        "| [`try_new_short_tiny`](Self::try_new_short_tiny) | \"2 m\" | ❌ | ❌ |"
     };
     (try_new_short_light) => {
-        "| [`try_new_short_light`](Self::try_new_short_light) | \"2 m\" | \"2 g\" |"
+        "| [`try_new_short_light`](Self::try_new_short_light) | \"2 m\" | \"2 yd\" | ❌ |"
     };
     (try_new_short_heavy) => {
-        "| [`try_new_short_heavy`](Self::try_new_short_heavy) | \"2 m\" | \"2 g\" |"
+        "| [`try_new_short_heavy`](Self::try_new_short_heavy) | \"2 m\" | \"2 yd\" | \"2 fur\" |"
     };
     (try_new_narrow_tiny) => {
-        "| [`try_new_narrow_tiny`](Self::try_new_narrow_tiny) | \"2m\" | \"2 g\" |"
+        "| [`try_new_narrow_tiny`](Self::try_new_narrow_tiny) | \"2m\" | ❌ | ❌ |"
     };
     (try_new_narrow_light) => {
-        "| [`try_new_narrow_light`](Self::try_new_narrow_light) | \"2m\" | \"2g\" |"
+        "| [`try_new_narrow_light`](Self::try_new_narrow_light) | \"2m\" | \"2yd\" | ❌ |"
     };
     (try_new_narrow_heavy) => {
-        "| [`try_new_narrow_heavy`](Self::try_new_narrow_heavy) | \"2m\" | \"2g\" |"
+        "| [`try_new_narrow_heavy`](Self::try_new_narrow_heavy) | \"2m\" | \"2yd\" | \"2fur\" |"
     };
 }
 
@@ -93,10 +92,11 @@ macro_rules! table_row {
 /// - `heavy`: all the units.
 ///
 /// The table shows what each constructor returns for 2 of a unit in English, where
-/// `meter` is a tiny unit and `gram` is a light unit.
+/// `meter` is a tiny unit, `yard` is a light unit, and `furlong` is a heavy unit. ❌ means
+/// that the constructor returns an error.
 ///
-/// | Constructor | `meter` | `gram` |
-/// | :--- | :--- | :--- |
+/// | Constructor | `meter` | `yard` | `furlong` |
+/// | :--- | :--- | :--- | :--- |
 #[doc = concat!(table_row!(try_new_long_tiny), "\n")]
 #[doc = concat!(table_row!(try_new_long_light), "\n")]
 #[doc = concat!(table_row!(try_new_long_heavy), "\n")]
@@ -106,10 +106,6 @@ macro_rules! table_row {
 #[doc = concat!(table_row!(try_new_narrow_tiny), "\n")]
 #[doc = concat!(table_row!(try_new_narrow_light), "\n")]
 #[doc = concat!(table_row!(try_new_narrow_heavy), "\n")]
-///
-/// > Note: `gram` is not a tiny unit in English, but it is one in the root locale, so a
-/// > tiny constructor returns the short name of the root locale for it. See
-/// > [#8125](https://github.com/unicode-org/icu4x/issues/8125).
 ///
 /// As in CLDR, a unit has a long or a narrow name only where it differs from the short
 /// name, in the locale or in one of its parents. So the constructors of the long and the
@@ -355,6 +351,13 @@ impl_constructors!(
     ///
     /// let value = "2".parse().unwrap();
     /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 meters");
+    ///
+    /// // `yard` is a light unit in English, so the tiny constructors return an error for it.
+    /// assert!(CategorizedFormatter::<Length>::try_new_long_tiny(
+    ///     locale!("en").into(),
+    ///     Length::yard(),
+    /// )
+    /// .is_err());
     /// ```
     functions: [
         try_new_long_tiny,
@@ -379,19 +382,26 @@ impl_constructors!(
     ///
     /// ```
     /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
-    /// use icu::experimental::measure::category::Mass;
+    /// use icu::experimental::measure::category::Length;
     /// use icu::locale::locale;
     /// use writeable::assert_writeable_eq;
     ///
-    /// // `gram` is a light unit in English.
-    /// let formatter = CategorizedFormatter::<Mass>::try_new_long_light(
+    /// // `yard` is a light unit in English.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_long_light(
     ///     locale!("en").into(),
-    ///     Mass::gram(),
+    ///     Length::yard(),
     /// )
     /// .unwrap();
     ///
     /// let value = "2".parse().unwrap();
-    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 grams");
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 yards");
+    ///
+    /// // `furlong` is a heavy unit in English, so the light constructors return an error for it.
+    /// assert!(CategorizedFormatter::<Length>::try_new_long_light(
+    ///     locale!("en").into(),
+    ///     Length::furlong(),
+    /// )
+    /// .is_err());
     /// ```
     functions: [
         try_new_long_light,
@@ -421,19 +431,19 @@ impl_constructors!(
     ///
     /// ```
     /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
-    /// use icu::experimental::measure::category::Mass;
+    /// use icu::experimental::measure::category::Length;
     /// use icu::locale::locale;
     /// use writeable::assert_writeable_eq;
     ///
-    /// // `gram` is a light unit in English, and the heavy constructors have the light units too.
-    /// let formatter = CategorizedFormatter::<Mass>::try_new_long_heavy(
+    /// // `furlong` is a heavy unit in English.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_long_heavy(
     ///     locale!("en").into(),
-    ///     Mass::gram(),
+    ///     Length::furlong(),
     /// )
     /// .unwrap();
     ///
     /// let value = "2".parse().unwrap();
-    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 grams");
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 furlongs");
     /// ```
     functions: [try_new_long_heavy, try_new_long_heavy_unstable],
     markers: [
@@ -474,6 +484,13 @@ impl_constructors!(
     ///
     /// let value = "2".parse().unwrap();
     /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 m");
+    ///
+    /// // `yard` is a light unit in English, so the tiny constructors return an error for it.
+    /// assert!(CategorizedFormatter::<Length>::try_new_short_tiny(
+    ///     locale!("en").into(),
+    ///     Length::yard(),
+    /// )
+    /// .is_err());
     /// ```
     functions: [
         try_new_short_tiny,
@@ -497,19 +514,26 @@ impl_constructors!(
     ///
     /// ```
     /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
-    /// use icu::experimental::measure::category::Mass;
+    /// use icu::experimental::measure::category::Length;
     /// use icu::locale::locale;
     /// use writeable::assert_writeable_eq;
     ///
-    /// // `gram` is a light unit in English.
-    /// let formatter = CategorizedFormatter::<Mass>::try_new_short_light(
+    /// // `yard` is a light unit in English.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_short_light(
     ///     locale!("en").into(),
-    ///     Mass::gram(),
+    ///     Length::yard(),
     /// )
     /// .unwrap();
     ///
     /// let value = "2".parse().unwrap();
-    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 g");
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 yd");
+    ///
+    /// // `furlong` is a heavy unit in English, so the light constructors return an error for it.
+    /// assert!(CategorizedFormatter::<Length>::try_new_short_light(
+    ///     locale!("en").into(),
+    ///     Length::furlong(),
+    /// )
+    /// .is_err());
     /// ```
     functions: [
         try_new_short_light,
@@ -533,19 +557,19 @@ impl_constructors!(
     ///
     /// ```
     /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
-    /// use icu::experimental::measure::category::Mass;
+    /// use icu::experimental::measure::category::Length;
     /// use icu::locale::locale;
     /// use writeable::assert_writeable_eq;
     ///
-    /// // `gram` is a light unit in English, and the heavy constructors have the light units too.
-    /// let formatter = CategorizedFormatter::<Mass>::try_new_short_heavy(
+    /// // `furlong` is a heavy unit in English.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_short_heavy(
     ///     locale!("en").into(),
-    ///     Mass::gram(),
+    ///     Length::furlong(),
     /// )
     /// .unwrap();
     ///
     /// let value = "2".parse().unwrap();
-    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 g");
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 fur");
     /// ```
     functions: [try_new_short_heavy, try_new_short_heavy_unstable],
     markers: [DataMarkerShortTiny, DataMarkerShortLight, DataMarkerShortHeavy],
@@ -580,6 +604,13 @@ impl_constructors!(
     ///
     /// let value = "2".parse().unwrap();
     /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2m");
+    ///
+    /// // `yard` is a light unit in English, so the tiny constructors return an error for it.
+    /// assert!(CategorizedFormatter::<Length>::try_new_narrow_tiny(
+    ///     locale!("en").into(),
+    ///     Length::yard(),
+    /// )
+    /// .is_err());
     /// ```
     functions: [
         try_new_narrow_tiny,
@@ -604,19 +635,26 @@ impl_constructors!(
     ///
     /// ```
     /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
-    /// use icu::experimental::measure::category::Mass;
+    /// use icu::experimental::measure::category::Length;
     /// use icu::locale::locale;
     /// use writeable::assert_writeable_eq;
     ///
-    /// // `gram` is a light unit in English.
-    /// let formatter = CategorizedFormatter::<Mass>::try_new_narrow_light(
+    /// // `yard` is a light unit in English.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_narrow_light(
     ///     locale!("en").into(),
-    ///     Mass::gram(),
+    ///     Length::yard(),
     /// )
     /// .unwrap();
     ///
     /// let value = "2".parse().unwrap();
-    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2g");
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2yd");
+    ///
+    /// // `furlong` is a heavy unit in English, so the light constructors return an error for it.
+    /// assert!(CategorizedFormatter::<Length>::try_new_narrow_light(
+    ///     locale!("en").into(),
+    ///     Length::furlong(),
+    /// )
+    /// .is_err());
     /// ```
     functions: [
         try_new_narrow_light,
@@ -646,19 +684,19 @@ impl_constructors!(
     ///
     /// ```
     /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
-    /// use icu::experimental::measure::category::Mass;
+    /// use icu::experimental::measure::category::Length;
     /// use icu::locale::locale;
     /// use writeable::assert_writeable_eq;
     ///
-    /// // `gram` is a light unit in English, and the heavy constructors have the light units too.
-    /// let formatter = CategorizedFormatter::<Mass>::try_new_narrow_heavy(
+    /// // `furlong` is a heavy unit in English.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_narrow_heavy(
     ///     locale!("en").into(),
-    ///     Mass::gram(),
+    ///     Length::furlong(),
     /// )
     /// .unwrap();
     ///
     /// let value = "2".parse().unwrap();
-    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2g");
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2fur");
     /// ```
     functions: [try_new_narrow_heavy, try_new_narrow_heavy_unstable],
     markers: [
@@ -683,7 +721,7 @@ mod tests {
     use crate::dimension::units::categorized_formatter::{
         CategorizedFormatter, CategorizedUnitsFormatterPreferences,
     };
-    use crate::measure::category::{Area, CategorizedMeasureUnit, Duration, Length, Mass};
+    use crate::measure::category::{Area, CategorizedMeasureUnit, Duration, Length};
 
     /// A constructor of [`CategorizedFormatter`] with compiled data.
     type Constructor<C> = fn(
@@ -1005,7 +1043,7 @@ mod tests {
     #[test]
     fn test_constructor_behavior_table() {
         /// Formats a row of the table: the constructor, then what it returns for each unit.
-        fn format_table_row(constructor: &str, cells: [Result<String, DataError>; 2]) -> String {
+        fn format_table_row(constructor: &str, cells: [Result<String, DataError>; 3]) -> String {
             let cells = cells
                 .map(|cell| match cell {
                     Ok(formatted) => format!("\"{formatted}\""),
@@ -1019,16 +1057,12 @@ mod tests {
 
         macro_rules! check_row {
             ($constructor:ident) => {
-                let meter = CategorizedFormatter::<Length>::$constructor(
-                    locale!("en").into(),
-                    Length::meter(),
-                )
-                .map(|formatter| formatter.format_fixed_decimal(&value).to_string());
-                let gram =
-                    CategorizedFormatter::<Mass>::$constructor(locale!("en").into(), Mass::gram())
-                        .map(|formatter| formatter.format_fixed_decimal(&value).to_string());
+                let cells = [Length::meter(), Length::yard(), Length::furlong()].map(|unit| {
+                    CategorizedFormatter::<Length>::$constructor(locale!("en").into(), unit)
+                        .map(|formatter| formatter.format_fixed_decimal(&value).to_string())
+                });
                 assert_eq!(
-                    format_table_row(stringify!($constructor), [meter, gram]),
+                    format_table_row(stringify!($constructor), cells),
                     table_row!($constructor)
                 );
             };
