@@ -1,4 +1,4 @@
-plurals/cardinal/v1, <lookup>, 492B, 120 identifiers
+plurals/cardinal/v1, <lookup>, 554B, 129 identifiers
 plurals/cardinal/v1, <total>, 6692B, 2972B, 33 unique payloads
 plurals/cardinal/v1, af, 135B, 21B, aba9719df257b5da
 plurals/cardinal/v1, ak, 135B, 21B, 4842967deaecb34e
@@ -7,6 +7,7 @@ plurals/cardinal/v1, ar, 195B, 85B, 32ecf3467be27628
 plurals/cardinal/v1, as, -> am
 plurals/cardinal/v1, ast, 150B, 36B, 4761a00e13927b81
 plurals/cardinal/v1, az, -> af
+plurals/cardinal/v1, bal-Latn, -> af
 plurals/cardinal/v1, be, 225B, 113B, 5744696efb1d2f1b
 plurals/cardinal/v1, bg, -> af
 plurals/cardinal/v1, bho, -> ak
@@ -15,6 +16,7 @@ plurals/cardinal/v1, bn, -> am
 plurals/cardinal/v1, br, 296B, 185B, fc0c2febde2127da
 plurals/cardinal/v1, brx, -> af
 plurals/cardinal/v1, bs, 270B, 157B, 31542f816625a097
+plurals/cardinal/v1, bs-Cyrl, -> bs
 plurals/cardinal/v1, ca, 225B, 112B, c5c596e8934e45fb
 plurals/cardinal/v1, ceb, 258B, 145B, a3a1e6ccc63b89c
 plurals/cardinal/v1, chr, -> af
@@ -35,6 +37,7 @@ plurals/cardinal/v1, es, 210B, 97B, 3f8a82678afd6dc
 plurals/cardinal/v1, et, -> ast
 plurals/cardinal/v1, eu, -> af
 plurals/cardinal/v1, fa, -> am
+plurals/cardinal/v1, ff-Adlm, 143B, 29B, e6ce06b5df17238d
 plurals/cardinal/v1, fi, -> ast
 plurals/cardinal/v1, fil, -> ceb
 plurals/cardinal/v1, fo, -> af
@@ -47,20 +50,23 @@ plurals/cardinal/v1, gu, -> am
 plurals/cardinal/v1, ha, -> af
 plurals/cardinal/v1, he, 210B, 97B, d04d905c4c753abd
 plurals/cardinal/v1, hi, -> am
+plurals/cardinal/v1, hi-Latn, -> am
 plurals/cardinal/v1, hr, -> bs
 plurals/cardinal/v1, hsb, -> dsb
 plurals/cardinal/v1, hu, -> af
-plurals/cardinal/v1, hy, 143B, 29B, e6ce06b5df17238d
+plurals/cardinal/v1, hy, -> ff-Adlm
 plurals/cardinal/v1, ia, -> ast
 plurals/cardinal/v1, ie, -> ast
 plurals/cardinal/v1, is, 195B, 81B, a9d61dd1edba313f
 plurals/cardinal/v1, it, -> ca
 plurals/cardinal/v1, ka, -> af
 plurals/cardinal/v1, kk, -> af
+plurals/cardinal/v1, kk-Arab, -> af
 plurals/cardinal/v1, kn, -> am
 plurals/cardinal/v1, kok, -> am
 plurals/cardinal/v1, kok-Latn, -> am
 plurals/cardinal/v1, ks, -> af
+plurals/cardinal/v1, ks-Deva, -> af
 plurals/cardinal/v1, ksh, -> blo
 plurals/cardinal/v1, ku, -> af
 plurals/cardinal/v1, ky, -> af
@@ -94,12 +100,14 @@ plurals/cardinal/v1, sat, 150B, 37B, c500971b2bbf57b1
 plurals/cardinal/v1, sc, -> ast
 plurals/cardinal/v1, scn, -> ca
 plurals/cardinal/v1, sd, -> af
+plurals/cardinal/v1, sd-Deva, -> af
 plurals/cardinal/v1, si, 173B, 59B, 4562ad4490b213ca
 plurals/cardinal/v1, sk, -> cs
 plurals/cardinal/v1, sl, 225B, 113B, c92a8f8820a50f70
 plurals/cardinal/v1, so, -> af
 plurals/cardinal/v1, sq, -> af
 plurals/cardinal/v1, sr, -> bs
+plurals/cardinal/v1, sr-Latn, -> bs
 plurals/cardinal/v1, st, -> af
 plurals/cardinal/v1, sv, -> ast
 plurals/cardinal/v1, sw, -> ast
@@ -116,15 +124,17 @@ plurals/cardinal/v1, uk, -> ru
 plurals/cardinal/v1, und, 120B, 5B, fd5d54cb7ad1d0d8
 plurals/cardinal/v1, ur, -> ast
 plurals/cardinal/v1, uz, -> af
+plurals/cardinal/v1, uz-Cyrl, -> af
 plurals/cardinal/v1, vec, -> ca
 plurals/cardinal/v1, vi, -> am
 plurals/cardinal/v1, xh, -> af
 plurals/cardinal/v1, zu, -> am
-plurals/ordinal/v1, <lookup>, 212B, 42 identifiers
+plurals/ordinal/v1, <lookup>, 234B, 45 identifiers
 plurals/ordinal/v1, <total>, 4936B, 1888B, 27 unique payloads
 plurals/ordinal/v1, af, 135B, 21B, 4eaef6ed0d5959ce
 plurals/ordinal/v1, as, 228B, 117B, 3221161baea5577e
 plurals/ordinal/v1, az, 369B, 257B, 3e8d21acf9a0aaf5
+plurals/ordinal/v1, bal-Latn, 135B, 21B, aba9719df257b5da
 plurals/ordinal/v1, be, 166B, 52B, f56a7d564c0b9595
 plurals/ordinal/v1, bg, 226B, 114B, 5093d72f18e3b82d
 plurals/ordinal/v1, blo, 197B, 85B, b8beac72e03c8bd5
@@ -133,28 +143,30 @@ plurals/ordinal/v1, ca, 173B, 61B, cdeb9d9523af85af
 plurals/ordinal/v1, cy, 235B, 125B, 1f06e13363f8e5c
 plurals/ordinal/v1, en, 210B, 98B, f2ce5ed60ab994fe
 plurals/ordinal/v1, es, 158B, 44B, 2dd418efc35c59dc
-plurals/ordinal/v1, fil, 135B, 21B, aba9719df257b5da
-plurals/ordinal/v1, fr, -> fil
-plurals/ordinal/v1, ga, -> fil
+plurals/ordinal/v1, fil, -> bal-Latn
+plurals/ordinal/v1, fr, -> bal-Latn
+plurals/ordinal/v1, ga, -> bal-Latn
 plurals/ordinal/v1, gd, 189B, 77B, a9a107ebeae1f416
 plurals/ordinal/v1, gu, 188B, 77B, e8e5a6796698f4
 plurals/ordinal/v1, hi, -> gu
+plurals/ordinal/v1, hi-Latn, -> gu
 plurals/ordinal/v1, hu, 143B, 29B, 33f8d96dcc94f138
-plurals/ordinal/v1, hy, -> fil
+plurals/ordinal/v1, hy, -> bal-Latn
 plurals/ordinal/v1, it, 159B, 45B, 568a9ac3860058d9
 plurals/ordinal/v1, ka, 189B, 76B, 447ae103d4db06a2
 plurals/ordinal/v1, kk, 180B, 66B, 68f9a4ad9bb900ec
+plurals/ordinal/v1, kk-Arab, -> kk
 plurals/ordinal/v1, kok, 173B, 61B, 26c2f97c6c00c3cc
 plurals/ordinal/v1, kok-Latn, -> kok
 plurals/ordinal/v1, lij, 159B, 45B, cac8f97db9e0507c
 plurals/ordinal/v1, lld, -> it
-plurals/ordinal/v1, lo, -> fil
+plurals/ordinal/v1, lo, -> bal-Latn
 plurals/ordinal/v1, mk, 226B, 114B, b42af1f92db35975
 plurals/ordinal/v1, mr, -> kok
-plurals/ordinal/v1, ms, -> fil
+plurals/ordinal/v1, ms, -> bal-Latn
 plurals/ordinal/v1, ne, 135B, 21B, 49bb9c63b9916527
 plurals/ordinal/v1, or, 204B, 93B, 532183a9700be6f0
-plurals/ordinal/v1, ro, -> fil
+plurals/ordinal/v1, ro, -> bal-Latn
 plurals/ordinal/v1, sc, -> it
 plurals/ordinal/v1, scn, -> lij
 plurals/ordinal/v1, sq, 165B, 52B, e0bb45aa319b98c3
@@ -163,8 +175,8 @@ plurals/ordinal/v1, tk, 158B, 44B, dd0651d3f6a74381
 plurals/ordinal/v1, uk, 150B, 36B, 854d4e03c246475e
 plurals/ordinal/v1, und, 120B, 5B, fd5d54cb7ad1d0d8
 plurals/ordinal/v1, vec, -> it
-plurals/ordinal/v1, vi, -> fil
-plurals/ranges/v1, <lookup>, 141B, 28 identifiers
+plurals/ordinal/v1, vi, -> bal-Latn
+plurals/ranges/v1, <lookup>, 156B, 30 identifiers
 plurals/ranges/v1, <total>, 524B, 64B, 10 unique payloads
 plurals/ranges/v1, af, 50B, 4B, b13da4e5718e6e33
 plurals/ranges/v1, ak, 50B, 4B, 64f93a355ae802c9
@@ -178,6 +190,7 @@ plurals/ranges/v1, eu, -> af
 plurals/ranges/v1, fa, -> ak
 plurals/ranges/v1, fi, -> af
 plurals/ranges/v1, he, 54B, 8B, 8e788ea76832afed
+plurals/ranges/v1, hi-Latn, 48B, 2B, 3a6d9523170345d0
 plurals/ranges/v1, ia, -> af
 plurals/ranges/v1, ka, 52B, 6B, cd5f08b151e40f4a
 plurals/ranges/v1, lv, 54B, 8B, 5052f668daf1efd6
@@ -187,10 +200,11 @@ plurals/ranges/v1, or, -> ak
 plurals/ranges/v1, pcm, -> af
 plurals/ranges/v1, ro, 50B, 4B, e1c66d3ac5206700
 plurals/ranges/v1, sd, -> ak
+plurals/ranges/v1, sd-Deva, -> ak
 plurals/ranges/v1, si, -> af
 plurals/ranges/v1, sl, 56B, 10B, adb2afaf65b6452d
 plurals/ranges/v1, sv, -> af
 plurals/ranges/v1, tg, -> ak
-plurals/ranges/v1, und, 48B, 2B, 3a6d9523170345d0
+plurals/ranges/v1, und, -> hi-Latn
 plurals/ranges/v1, ur, -> af
 plurals/ranges/v1, vi, -> af
