@@ -25,7 +25,15 @@ impl DataProvider<DecimalPercentV1> for SourceDataProvider {
             .numbers()
             .read_and_parse(req.id.locale, "numbers.json")?;
 
-        let result = extract_percent_essentials(numbers_resource);
+        // The marker attribute names the numbering system. An identifier without
+        // one is for the default numbering system of the locale.
+        let nsname = if !req.id.marker_attributes.is_empty() {
+            req.id.marker_attributes.as_str()
+        } else {
+            &numbers_resource.main.value.numbers.default_numbering_system
+        };
+
+        let result = extract_percent_essentials(numbers_resource, nsname);
 
         Ok(DataResponse {
             metadata: Default::default(),
@@ -36,37 +44,27 @@ impl DataProvider<DecimalPercentV1> for SourceDataProvider {
 
 impl IterableDataProviderCached<DecimalPercentV1> for SourceDataProvider {
     fn iter_ids_cached(&self) -> Result<HashSet<DataIdentifierCow<'static>>, DataError> {
-        Ok(self
-            .cldr()?
-            .numbers()
-            .list_locales()?
-            .map(DataIdentifierCow::from_locale)
-            .collect())
+        self.iter_ids_for_numbers_with_locales()
     }
 }
 
 fn extract_percent_essentials<'data>(
     numbers_resource: &cldr_serde::numbers::Resource,
+    numsys_name: &str,
 ) -> Result<PercentEssentials<'data>, DataError> {
-    // TODO(#3838): these patterns might be numbering system dependent.
-    let percent_patterns = &&numbers_resource
-        .main
-        .value
-        .numbers
-        .numsys_data
-        .percent_patterns
-        .get("latn")
-        .ok_or_else(|| DataError::custom("Could not find the standard pattern"))?;
+    let numsys_data = &numbers_resource.main.value.numbers.numsys_data;
 
-    // TODO(#3838): these patterns might be numbering system dependent.
-    let symbols = &&numbers_resource
-        .main
-        .value
-        .numbers
-        .numsys_data
+    // A locale has no percent data for a numbering system that lacks the
+    // pattern or the symbols.
+    let percent_patterns = numsys_data
+        .percent_patterns
+        .get(numsys_name)
+        .ok_or_else(|| DataErrorKind::IdentifierNotFound.into_error())?;
+
+    let symbols = numsys_data
         .symbols
-        .get("latn")
-        .ok_or_else(|| DataError::custom("Could not find the percent symbol"))?;
+        .get(numsys_name)
+        .ok_or_else(|| DataErrorKind::IdentifierNotFound.into_error())?;
 
     let localized_approximately_sign = symbols.approximately_sign.to_owned();
     let localized_minus_sign = symbols.minus_sign.to_owned();
@@ -237,9 +235,13 @@ fn test_basic() {
     );
     assert_eq!(tr_pattern.sign_position, SignPosition::BeforePattern);
 
+    // `latn` is not the default numbering system of `ar-EG`, so it is a marker attribute.
     let ar_eg: DataResponse<DecimalPercentV1> = provider
         .load(DataRequest {
-            id: DataIdentifierCow::from_locale(data_locale!("ar-EG")).as_borrowed(),
+            id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
+                DataMarkerAttributes::from_str_or_panic("latn"),
+                &data_locale!("ar-EG"),
+            ),
             ..Default::default()
         })
         .unwrap();
@@ -254,6 +256,65 @@ fn test_basic() {
         "456\u{200e}%\u{200e}"
     );
     assert_eq!(ar_eg_pattern.sign_position, SignPosition::BeforePattern);
+}
+
+#[test]
+fn test_numbering_systems() {
+    use icu::locale::data_locale;
+    use writeable::assert_writeable_eq;
+
+    let provider = SourceDataProvider::new_testing();
+
+    // `arab` is the default numbering system of `ar-EG`, so the identifier has no attribute.
+    let ar_eg: DataResponse<DecimalPercentV1> = provider
+        .load(DataRequest {
+            id: DataIdentifierBorrowed::for_locale(&data_locale!("ar-EG")),
+            ..Default::default()
+        })
+        .unwrap();
+
+    // The ALM after the percent sign is a pattern literal.
+    let ar_eg_pattern = ar_eg.payload.get();
+    assert_eq!(ar_eg_pattern.percent_sign, "٪");
+    assert_writeable_eq!(
+        ar_eg_pattern
+            .unsigned_pattern
+            .interpolate(["456", &ar_eg_pattern.percent_sign]),
+        "456٪\u{061C}"
+    );
+    assert_eq!(ar_eg_pattern.minus_sign, "\u{061C}-");
+    assert_eq!(ar_eg_pattern.plus_sign, "\u{061C}+");
+
+    // `latn` is the default numbering system of `ar`, so `arab` is a marker attribute.
+    let ar_arab: DataResponse<DecimalPercentV1> = provider
+        .load(DataRequest {
+            id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
+                DataMarkerAttributes::from_str_or_panic("arab"),
+                &data_locale!("ar"),
+            ),
+            ..Default::default()
+        })
+        .unwrap();
+    assert_eq!(ar_arab.payload.get(), ar_eg_pattern);
+
+    // There is no identifier with the default numbering system as the attribute,
+    // and none for a numbering system that the locale has no data for.
+    for attributes in ["arab", "thai"] {
+        let result: Result<DataResponse<DecimalPercentV1>, _> = provider.load(DataRequest {
+            id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
+                DataMarkerAttributes::from_str_or_panic(attributes),
+                &data_locale!("ar-EG"),
+            ),
+            ..Default::default()
+        });
+        assert!(matches!(
+            result,
+            Err(DataError {
+                kind: DataErrorKind::IdentifierNotFound,
+                ..
+            })
+        ));
+    }
 }
 
 #[test]
