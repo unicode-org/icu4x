@@ -110,7 +110,6 @@ macro_rules! impl_infallible_ule {
         unsafe impl ULE for Optimized<$ule> {
             #[inline]
             fn validate_bytes(bytes: &[u8]) -> Result<(), UleError> {
-                #[expect(clippy::modulo_one)]
                 if bytes.len() % size_of::<Self>() == 0 {
                     Ok(())
                 } else {
