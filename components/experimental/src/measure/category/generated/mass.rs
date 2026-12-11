@@ -32,7 +32,7 @@ impl Mass {
     pub const GRAM: PrebuiltUnit<Self> = PrebuiltUnit::new(59);
 
     /// The unit `kilogram`.
-    pub const KILOGRAM: PrebuiltUnit<Self> = PrebuiltUnit::new(75);
+    pub const KILOGRAM: PrebuiltUnit<Self> = PrebuiltUnit::new(4101);
 }
 
 impl Mass {
@@ -64,10 +64,10 @@ impl Mass {
                 single_units: SingleUnitVec::One(SingleUnit {
                     power: 1,
                     si_prefix: SiPrefix {
-                        power: 0,
+                        power: 3,
                         base: Base::Decimal,
                     },
-                    unit_id: UnitId::from_u16(75), // kilogram
+                    unit_id: UnitId::from_u16(59), // gram
                 }),
                 constant_denominator: 0,
             },

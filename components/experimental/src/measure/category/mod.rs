@@ -118,6 +118,6 @@ mod tests {
     fn test_prebuilt_unit_traits() {
         check_traits(Mass::KILOGRAM, Mass::GRAM);
         check_traits(Duration::SECOND, Duration::MINUTE);
-        assert_eq!(std::format!("{:?}", Mass::KILOGRAM), "PrebuiltUnit(75)");
+        assert_eq!(std::format!("{:?}", Mass::KILOGRAM), "PrebuiltUnit(4101)");
     }
 }

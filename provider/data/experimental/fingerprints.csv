@@ -70948,8 +70948,8 @@ units/essentials/v1, zh/long, 419B, 328B, 162bb2ddf0424f5
 units/essentials/v1, zu/long, 434B, 343B, 6681f94647bc1927
 units/essentials/v1, zu/narrow, 368B, 277B, 91d5c729f7a05ce9
 units/essentials/v1, zu/short, 366B, 275B, 1ede7e00e34c0972
-units/id/v1, <lookup>, 1374B, 157 identifiers
-units/id/v1, <total>, 314B, 187B, 157 unique payloads
+units/id/v1, <lookup>, 1372B, 156 identifiers
+units/id/v1, <total>, 312B, 186B, 156 unique payloads
 units/id/v1, und/acre, 2B, 1B, 667dd5401e6fd800
 units/id/v1, und/ampere, 2B, 1B, 39ac0ea289bcb316
 units/id/v1, und/arc-minute, 2B, 1B, 9531a4861d0b4d50
@@ -71027,7 +71027,6 @@ units/id/v1, und/karat, 2B, 1B, 71d96ac2d30925d7
 units/id/v1, und/katal, 2B, 1B, 5be475c204290529
 units/id/v1, und/kelvin, 2B, 1B, 9192ca409e9005c3
 units/id/v1, und/ken, 2B, 1B, 286b885f1e49de38
-units/id/v1, und/kilogram, 2B, 1B, 6e2cfd1a037d3514
 units/id/v1, und/kilogram-force, 2B, 1B, 8904c881caef3744
 units/id/v1, und/knot, 2B, 1B, 9ef04055197cb805
 units/id/v1, und/koku, 2B, 1B, eda95448ea9a2ff0
@@ -71107,7 +71106,7 @@ units/id/v1, und/week-person, 2B, 2B, f3063024e8cdd789
 units/id/v1, und/yard, 2B, 2B, 45c353942c1c7a6b
 units/id/v1, und/year, 2B, 2B, a7eca90793b8bfd
 units/id/v1, und/year-person, 2B, 2B, f31a481ab840dad
-units/info/v1, <singleton>, 4657B, 4635B, 261d97f3b3e99319
+units/info/v1, <singleton>, 4633B, 4611B, c36eba711b311657
 units/names/area/heavy/v1, <lookup>, 8546B, 558 identifiers
 units/names/area/heavy/v1, <total>, 15626B, 8591B, 306 unique payloads
 units/names/area/heavy/v1, af/long-dunam, 32B, 9B, 3f0ca757a4d64ede

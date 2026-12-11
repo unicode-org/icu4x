@@ -112,8 +112,9 @@ karat = 71
 katal = 72
 kelvin = 73
 ken = 74
+# 75 was `kilogram`. It is a pre-built unit now, made of kilo and `gram`, as in CLDR.
+# Do not reuse 75 for another unit.
 # NOTE: `kilometer` must be removed from CLDR, see https://unicode-org.atlassian.net/browse/CLDR-18736
-kilogram = 75
 kilogram-force = 76
 knot = 77
 koku = 78
@@ -275,8 +276,8 @@ single_units = [{ unit = "gram" }]
 
 [[categories.units]]
 name = "kilogram"
-id = 75
-single_units = [{ unit = "kilogram" }]
+id = 4101
+single_units = [{ unit = "gram", si_prefix = { power = 3, base = "decimal" } }]
 
 [[categories]]
 name = "volume"
