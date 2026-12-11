@@ -69,7 +69,7 @@ impl CalendarNames {
     /// This includes calendar identifiers such as `islamic` and `islamic-rgsa`,
     /// even though ICU4X does not implement their calendar arithmetic.
     pub fn get(&self, calendar: CalendarAlgorithm) -> Option<&str> {
-        self.data.get().names.get(calendar.as_str())
+        self.data.get().get(calendar)
     }
 
     /// Returns the localized name for a Unicode `ca` keyword value.

@@ -1,22 +1,22 @@
 {
-  "names": {
-    "buddhist": "Kalendaryo ng Buddhist",
-    "chinese": "Kalendaryong Chinese",
-    "coptic": "Kalendaryong Coptic",
-    "dangi": "Dangi na Kalendaryo",
-    "ethioaa": "Ethiopic Amete Alem Calendar",
-    "ethiopic": "Kalendaryo ng Ethiopia",
-    "gregory": "Gregorian Calendar",
-    "hebrew": "Hebrew Calendar",
-    "indian": "Pambansang Kalendaryong Indian",
-    "islamic": "Hijri Calendar",
-    "islamic-civil": "Hijri Calendar (tabular, civil epoch)",
-    "islamic-rgsa": "Kalendaryong Islamiko (Saudi Arabia, sighting)",
-    "islamic-tbla": "Kalendaryong Islamiko (tabular, astronomikal na epoch)",
-    "islamic-umalqura": "Hijri Calendar (Umm al-Qura)",
-    "iso8601": "Gregorian Calendar (ISO 8601 Weeks)",
-    "japanese": "Japanese Calendar",
-    "persian": "Persian Calendar",
-    "roc": "Minguo Calendar"
-  }
+  "names": [
+    "Kalendaryo ng Buddhist",
+    "Kalendaryong Chinese",
+    "Kalendaryong Coptic",
+    "Dangi na Kalendaryo",
+    "Ethiopic Amete Alem Calendar",
+    "Kalendaryo ng Ethiopia",
+    "Gregorian Calendar",
+    "Hebrew Calendar",
+    "Pambansang Kalendaryong Indian",
+    "Hijri Calendar",
+    "Hijri Calendar (Umm al-Qura)",
+    "Kalendaryong Islamiko (tabular, astronomikal na epoch)",
+    "Hijri Calendar (tabular, civil epoch)",
+    "Kalendaryong Islamiko (Saudi Arabia, sighting)",
+    "Gregorian Calendar (ISO 8601 Weeks)",
+    "Japanese Calendar",
+    "Persian Calendar",
+    "Minguo Calendar"
+  ]
 }

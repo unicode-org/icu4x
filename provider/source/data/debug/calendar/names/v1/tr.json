@@ -1,22 +1,22 @@
 {
-  "names": {
-    "buddhist": "Budist Takvimi",
-    "chinese": "Çin Takvimi",
-    "coptic": "Kıpti Takvim",
-    "dangi": "Dangi Takvimi",
-    "ethioaa": "Etiyopik Amete Alem Takvimi",
-    "ethiopic": "Etiyopik Takvim",
-    "gregory": "Miladi Takvim",
-    "hebrew": "İbrani Takvimi",
-    "indian": "Ulusal Hint Takvimi",
-    "islamic": "Hicri Takvim",
-    "islamic-civil": "Hicri Takvim (16 Temmuz 622)",
-    "islamic-rgsa": "Hicri Takvim (Suudi)",
-    "islamic-tbla": "Hicri Takvim (15 Temmuz 622)",
-    "islamic-umalqura": "Hicri Takvim (Ümmü-l Kurra Takvimi)",
-    "iso8601": "ISO-8601 Takvimi",
-    "japanese": "Japon Takvimi",
-    "persian": "İran Takvimi",
-    "roc": "Çin Cumhuriyeti Takvimi"
-  }
+  "names": [
+    "Budist Takvimi",
+    "Çin Takvimi",
+    "Kıpti Takvim",
+    "Dangi Takvimi",
+    "Etiyopik Amete Alem Takvimi",
+    "Etiyopik Takvim",
+    "Miladi Takvim",
+    "İbrani Takvimi",
+    "Ulusal Hint Takvimi",
+    "Hicri Takvim",
+    "Hicri Takvim (Ümmü-l Kurra Takvimi)",
+    "Hicri Takvim (15 Temmuz 622)",
+    "Hicri Takvim (16 Temmuz 622)",
+    "Hicri Takvim (Suudi)",
+    "ISO-8601 Takvimi",
+    "Japon Takvimi",
+    "İran Takvimi",
+    "Çin Cumhuriyeti Takvimi"
+  ]
 }

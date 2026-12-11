@@ -8,7 +8,8 @@ use icu::calendar::preferences::CalendarAlgorithm;
 use icu::calendar::provider::{CalendarNamesData, CalendarNamesV1};
 use icu::locale::extensions::unicode::Value;
 use icu_provider::prelude::*;
-use std::collections::{BTreeMap, HashSet};
+use std::collections::HashSet;
+use zerovec::VarZeroVec;
 
 impl DataProvider<CalendarNamesV1> for SourceDataProvider {
     fn load(&self, req: DataRequest) -> Result<DataResponse<CalendarNamesV1>, DataError> {
@@ -17,7 +18,7 @@ impl DataProvider<CalendarNamesV1> for SourceDataProvider {
             .cldr()?
             .displaynames()
             .read_and_parse(req.id.locale, "localeDisplayNames.json")?;
-        let mut names = BTreeMap::new();
+        let mut names = [""; CalendarNamesData::CALENDARS.len()];
         for (key, name) in &data.main.value.localedisplaynames.types.calendar.names {
             if key.alt.is_some() || key.menu.is_some() {
                 continue;
@@ -26,20 +27,25 @@ impl DataProvider<CalendarNamesV1> for SourceDataProvider {
                 "gregorian" => "gregory",
                 key => key,
             };
-            let calendar = Value::try_from_str(key)
+            let index = Value::try_from_str(key)
                 .ok()
                 .and_then(|value| CalendarAlgorithm::try_from(&value).ok())
+                .and_then(CalendarNamesData::index)
                 .ok_or_else(|| {
                     DataError::custom("Unknown CLDR calendar identifier")
                         .with_display_context(key)
                         .with_req(CalendarNamesV1::INFO, req)
                 })?;
-            names.insert(calendar.as_str(), name.as_str());
+            names[index] = name.as_str();
         }
+        let len = names
+            .iter()
+            .rposition(|name| !name.is_empty())
+            .map_or(0, |i| i + 1);
         Ok(DataResponse {
             metadata: Default::default(),
             payload: DataPayload::from_owned(CalendarNamesData {
-                names: names.into_iter().collect(),
+                names: VarZeroVec::from(&names[..len]),
             }),
         })
     }
