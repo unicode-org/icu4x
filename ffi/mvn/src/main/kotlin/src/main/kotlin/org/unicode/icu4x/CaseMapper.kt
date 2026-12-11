@@ -102,7 +102,7 @@ class CaseMapper internal constructor (
          *
          * See the [Rust documentation for `lowercase_utf16_to`](https://docs.rs/icu/2.4.0/icu/casemap/struct.CaseMapperBorrowed.html#method.lowercase_utf16_to) for more information.
          */
-        fun lowercase_with_compiled_data(s: String, locale: Locale): String {
+        fun lowercaseWithCompiledData(s: String, locale: Locale): String {
             val sSliceMemory = PrimitiveArrayTools.borrowUtf16(s)
             val write = DW.lib.diplomat_buffer_write_create(0)
             val returnVal = lib.icu4x_CaseMapper_lowercase_with_compiled_data_utf16_mv1(sSliceMemory.slice, locale.handle, write);
@@ -123,7 +123,7 @@ class CaseMapper internal constructor (
          *
          * See the [Rust documentation for `uppercase_utf16_to`](https://docs.rs/icu/2.4.0/icu/casemap/struct.CaseMapperBorrowed.html#method.uppercase_utf16_to) for more information.
          */
-        fun uppercase_with_compiled_data(s: String, locale: Locale): String {
+        fun uppercaseWithCompiledData(s: String, locale: Locale): String {
             val sSliceMemory = PrimitiveArrayTools.borrowUtf16(s)
             val write = DW.lib.diplomat_buffer_write_create(0)
             val returnVal = lib.icu4x_CaseMapper_uppercase_with_compiled_data_utf16_mv1(sSliceMemory.slice, locale.handle, write);

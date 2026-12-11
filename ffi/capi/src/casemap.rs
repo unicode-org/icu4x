@@ -177,7 +177,11 @@ pub mod ffi {
         #[diplomat::rust_link(icu::casemap::CaseMapperBorrowed::lowercase_utf16_to, FnInStruct)]
         #[cfg(feature = "compiled_data")]
         #[diplomat::attr(demo_gen, disable)] // available through Self::create()
-        #[diplomat::attr(not(supports = utf8_strings), rename = "lowercase_with_compiled_data")]
+        #[diplomat::attr(
+            not(any(supports = utf8_strings, kotlin)),
+            rename = "lowercase_with_compiled_data"
+        )]
+        #[diplomat::attr(kotlin, rename = "lowercaseWithCompiledData")]
         #[diplomat::attr(supports = utf8_strings, rename = "lowercase_with_compiled_data16")]
         #[diplomat::cfg(supports = utf16_writeables)]
         pub fn lowercase_with_compiled_data_utf16(
@@ -214,7 +218,11 @@ pub mod ffi {
         #[diplomat::rust_link(icu::casemap::CaseMapperBorrowed::uppercase_utf16_to, FnInStruct)]
         #[cfg(feature = "compiled_data")]
         #[diplomat::attr(demo_gen, disable)] // available through Self::create()
-        #[diplomat::attr(not(supports = utf8_strings), rename = "uppercase_with_compiled_data")]
+        #[diplomat::attr(
+            not(any(supports = utf8_strings, kotlin)),
+            rename = "uppercase_with_compiled_data"
+        )]
+        #[diplomat::attr(kotlin, rename = "uppercaseWithCompiledData")]
         #[diplomat::attr(supports = utf8_strings, rename = "uppercase_with_compiled_data16")]
         #[diplomat::cfg(supports = utf16_writeables)]
         pub fn uppercase_with_compiled_data_utf16(
