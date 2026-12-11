@@ -786,6 +786,7 @@ mod tests {
         )
     }
 
+    #[cfg(feature = "chrono")]
     #[test]
     fn test_against_chrono() {
         use chrono::Offset;
