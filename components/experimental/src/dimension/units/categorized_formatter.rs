@@ -43,16 +43,91 @@ prefs_convert!(
 );
 prefs_convert!(CategorizedUnitsFormatterPreferences, PluralRulesPreferences);
 
+/// The rows of the table in the docs of [`CategorizedFormatter`]: what each constructor
+/// returns for 2 of `meter`, `yard`, and `furlong` in English.
+///
+/// A test checks the rows against the constructors.
+macro_rules! table_row {
+    (try_new_long_tiny) => {
+        "| [`try_new_long_tiny`](Self::try_new_long_tiny) | \"2 meters\" | ❌ | ❌ |"
+    };
+    (try_new_long_light) => {
+        "| [`try_new_long_light`](Self::try_new_long_light) | \"2 meters\" | \"2 yards\" | ❌ |"
+    };
+    (try_new_long_heavy) => {
+        "| [`try_new_long_heavy`](Self::try_new_long_heavy) | \"2 meters\" | \"2 yards\" | \"2 furlongs\" |"
+    };
+    (try_new_short_tiny) => {
+        "| [`try_new_short_tiny`](Self::try_new_short_tiny) | \"2 m\" | ❌ | ❌ |"
+    };
+    (try_new_short_light) => {
+        "| [`try_new_short_light`](Self::try_new_short_light) | \"2 m\" | \"2 yd\" | ❌ |"
+    };
+    (try_new_short_heavy) => {
+        "| [`try_new_short_heavy`](Self::try_new_short_heavy) | \"2 m\" | \"2 yd\" | \"2 fur\" |"
+    };
+    (try_new_narrow_tiny) => {
+        "| [`try_new_narrow_tiny`](Self::try_new_narrow_tiny) | \"2m\" | ❌ | ❌ |"
+    };
+    (try_new_narrow_light) => {
+        "| [`try_new_narrow_light`](Self::try_new_narrow_light) | \"2m\" | \"2yd\" | ❌ |"
+    };
+    (try_new_narrow_heavy) => {
+        "| [`try_new_narrow_heavy`](Self::try_new_narrow_heavy) | \"2m\" | \"2yd\" | \"2fur\" |"
+    };
+}
+
 /// A [`CategorizedFormatter`] is used to format specific units.
 ///
 /// This is useful for type inference and for ensuring that the correct units are used.
 ///
-/// There is one constructor for each width (long, short, narrow) and each tier of units
-/// (tiny, light, heavy), such as [`Self::try_new_long_tiny`].
+/// # Constructor Behavior
+///
+/// There is one constructor for each width (long, short, narrow) and each tier of units,
+/// and each one links different data:
+///
+/// - `tiny`: the essential units, such as `meter`, and the units that the region of the
+///   locale uses.
+/// - `light`: also the units that other regions use.
+/// - `heavy`: all the units.
+///
+/// The table shows what each constructor returns for 2 of a unit in English, where
+/// `meter` is a tiny unit, `yard` is a light unit, and `furlong` is a heavy unit. ❌ means
+/// that the constructor returns an error.
+///
+/// | Constructor | `meter` | `yard` | `furlong` |
+/// | :--- | :--- | :--- | :--- |
+#[doc = concat!(table_row!(try_new_long_tiny), "\n")]
+#[doc = concat!(table_row!(try_new_long_light), "\n")]
+#[doc = concat!(table_row!(try_new_long_heavy), "\n")]
+#[doc = concat!(table_row!(try_new_short_tiny), "\n")]
+#[doc = concat!(table_row!(try_new_short_light), "\n")]
+#[doc = concat!(table_row!(try_new_short_heavy), "\n")]
+#[doc = concat!(table_row!(try_new_narrow_tiny), "\n")]
+#[doc = concat!(table_row!(try_new_narrow_light), "\n")]
+#[doc = concat!(table_row!(try_new_narrow_heavy), "\n")]
 ///
 /// As in CLDR, a unit has a long or a narrow name only where it differs from the short
 /// name, in the locale or in one of its parents. So the constructors of the long and the
 /// narrow widths need the data of their width and of the short width.
+///
+/// # Examples
+///
+/// ```
+/// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+/// use icu::experimental::measure::category::Length;
+/// use icu::locale::locale;
+/// use writeable::assert_writeable_eq;
+///
+/// let formatter = CategorizedFormatter::<Length>::try_new_long_tiny(
+///     locale!("en").into(),
+///     Length::meter(),
+/// )
+/// .unwrap();
+///
+/// let value = "2".parse().unwrap();
+/// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 meters");
+/// ```
 #[derive(Debug)]
 pub struct CategorizedFormatter<C: MeasureUnitCategory> {
     _category: PhantomData<C>,
@@ -162,6 +237,8 @@ impl<C: MeasureUnitCategory> CategorizedFormatter<C> {
 ///
 /// A name that a marker does not have is expected. Only that error leads to the next
 /// marker, and the requests are silent except for the last marker.
+///
+/// The doc comment of a call is the doc comment of its constructor with compiled data.
 macro_rules! impl_constructors {
     // Loads the display name of the unit from the last marker, with a request that is not silent.
     (@load ($provider:expr, $prefs:expr, $unit:expr) [$last:ident]) => {
@@ -177,8 +254,7 @@ macro_rules! impl_constructors {
         }
     };
     (
-        $width:literal,
-        $tiers:literal,
+        $(#[$doc:meta])*
         functions: [$new:ident, $new_unstable:ident $(, $new_buffer:ident)?],
         markers: [$first:ident $(, $rest:ident)* $(,)?] $(,)?
     ) => {
@@ -198,14 +274,7 @@ macro_rules! impl_constructors {
                 );
             )?
 
-            #[doc = concat!(
-                "Creates a new [`CategorizedFormatter`] with the ", $width,
-                " width from compiled locale data with the ", $tiers, " markers.",
-            )]
-            ///
-            /// ✨ *Enabled with the `compiled_data` Cargo feature.*
-            ///
-            /// [📚 Help choosing a constructor](icu_provider::constructors)
+            $(#[$doc])*
             #[cfg(feature = "compiled_data")]
             pub fn $new(
                 prefs: CategorizedUnitsFormatterPreferences,
@@ -254,8 +323,42 @@ macro_rules! impl_constructors {
 }
 
 impl_constructors!(
-    "long",
-    "tiny",
+    /// Creates a new [`CategorizedFormatter`] with the long names of the tiny units, from
+    /// compiled data.
+    ///
+    /// The tiny units are the essential units and the units that the region of the locale
+    /// uses. Where the data has no long name for a unit, its short name is the long name.
+    /// See the [type docs](Self) for what each constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::Length;
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `meter` is a tiny unit in every locale.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_long_tiny(
+    ///     locale!("en").into(),
+    ///     Length::meter(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 meters");
+    ///
+    /// // `yard` is a light unit in English, so the tiny constructors return an error for it.
+    /// assert!(CategorizedFormatter::<Length>::try_new_long_tiny(
+    ///     locale!("en").into(),
+    ///     Length::yard(),
+    /// )
+    /// .is_err());
+    /// ```
     functions: [
         try_new_long_tiny,
         try_new_long_tiny_unstable,
@@ -264,8 +367,42 @@ impl_constructors!(
     markers: [DataMarkerLongTiny, DataMarkerShortTiny],
 );
 impl_constructors!(
-    "long",
-    "tiny and light",
+    /// Creates a new [`CategorizedFormatter`] with the long names of the tiny and the light
+    /// units, from compiled data.
+    ///
+    /// The light units are the units that other regions use. Where the data has no long
+    /// name for a unit, its short name is the long name. See the [type docs](Self) for what
+    /// each constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::Length;
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `yard` is a light unit in English.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_long_light(
+    ///     locale!("en").into(),
+    ///     Length::yard(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 yards");
+    ///
+    /// // `furlong` is a heavy unit in English, so the light constructors return an error for it.
+    /// assert!(CategorizedFormatter::<Length>::try_new_long_light(
+    ///     locale!("en").into(),
+    ///     Length::furlong(),
+    /// )
+    /// .is_err());
+    /// ```
     functions: [
         try_new_long_light,
         try_new_long_light_unstable,
@@ -279,8 +416,35 @@ impl_constructors!(
     ],
 );
 impl_constructors!(
-    "long",
-    "tiny, light and heavy",
+    /// Creates a new [`CategorizedFormatter`] with the long names of all the units, from
+    /// compiled data.
+    ///
+    /// The heavy units are the units that are not in the unit preferences of any region.
+    /// Where the data has no long name for a unit, its short name is the long name. See the
+    /// [type docs](Self) for what each constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::Length;
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `furlong` is a heavy unit in English.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_long_heavy(
+    ///     locale!("en").into(),
+    ///     Length::furlong(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 furlongs");
+    /// ```
     functions: [try_new_long_heavy, try_new_long_heavy_unstable],
     markers: [
         DataMarkerLongTiny,
@@ -293,8 +457,41 @@ impl_constructors!(
 );
 
 impl_constructors!(
-    "short",
-    "tiny",
+    /// Creates a new [`CategorizedFormatter`] with the short names of the tiny units, from
+    /// compiled data.
+    ///
+    /// The tiny units are the essential units and the units that the region of the locale
+    /// uses. See the [type docs](Self) for what each constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::Length;
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `meter` is a tiny unit in every locale.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_short_tiny(
+    ///     locale!("en").into(),
+    ///     Length::meter(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 m");
+    ///
+    /// // `yard` is a light unit in English, so the tiny constructors return an error for it.
+    /// assert!(CategorizedFormatter::<Length>::try_new_short_tiny(
+    ///     locale!("en").into(),
+    ///     Length::yard(),
+    /// )
+    /// .is_err());
+    /// ```
     functions: [
         try_new_short_tiny,
         try_new_short_tiny_unstable,
@@ -303,8 +500,41 @@ impl_constructors!(
     markers: [DataMarkerShortTiny],
 );
 impl_constructors!(
-    "short",
-    "tiny and light",
+    /// Creates a new [`CategorizedFormatter`] with the short names of the tiny and the light
+    /// units, from compiled data.
+    ///
+    /// The light units are the units that other regions use. See the [type docs](Self) for
+    /// what each constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::Length;
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `yard` is a light unit in English.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_short_light(
+    ///     locale!("en").into(),
+    ///     Length::yard(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 yd");
+    ///
+    /// // `furlong` is a heavy unit in English, so the light constructors return an error for it.
+    /// assert!(CategorizedFormatter::<Length>::try_new_short_light(
+    ///     locale!("en").into(),
+    ///     Length::furlong(),
+    /// )
+    /// .is_err());
+    /// ```
     functions: [
         try_new_short_light,
         try_new_short_light_unstable,
@@ -313,15 +543,75 @@ impl_constructors!(
     markers: [DataMarkerShortTiny, DataMarkerShortLight],
 );
 impl_constructors!(
-    "short",
-    "tiny, light and heavy",
+    /// Creates a new [`CategorizedFormatter`] with the short names of all the units, from
+    /// compiled data.
+    ///
+    /// The heavy units are the units that are not in the unit preferences of any region.
+    /// See the [type docs](Self) for what each constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::Length;
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `furlong` is a heavy unit in English.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_short_heavy(
+    ///     locale!("en").into(),
+    ///     Length::furlong(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 fur");
+    /// ```
     functions: [try_new_short_heavy, try_new_short_heavy_unstable],
     markers: [DataMarkerShortTiny, DataMarkerShortLight, DataMarkerShortHeavy],
 );
 
 impl_constructors!(
-    "narrow",
-    "tiny",
+    /// Creates a new [`CategorizedFormatter`] with the narrow names of the tiny units, from
+    /// compiled data.
+    ///
+    /// The tiny units are the essential units and the units that the region of the locale
+    /// uses. Where the data has no narrow name for a unit, its short name is the narrow
+    /// name. See the [type docs](Self) for what each constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::Length;
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `meter` is a tiny unit in every locale.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_narrow_tiny(
+    ///     locale!("en").into(),
+    ///     Length::meter(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2m");
+    ///
+    /// // `yard` is a light unit in English, so the tiny constructors return an error for it.
+    /// assert!(CategorizedFormatter::<Length>::try_new_narrow_tiny(
+    ///     locale!("en").into(),
+    ///     Length::yard(),
+    /// )
+    /// .is_err());
+    /// ```
     functions: [
         try_new_narrow_tiny,
         try_new_narrow_tiny_unstable,
@@ -330,8 +620,42 @@ impl_constructors!(
     markers: [DataMarkerNarrowTiny, DataMarkerShortTiny],
 );
 impl_constructors!(
-    "narrow",
-    "tiny and light",
+    /// Creates a new [`CategorizedFormatter`] with the narrow names of the tiny and the
+    /// light units, from compiled data.
+    ///
+    /// The light units are the units that other regions use. Where the data has no narrow
+    /// name for a unit, its short name is the narrow name. See the [type docs](Self) for
+    /// what each constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::Length;
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `yard` is a light unit in English.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_narrow_light(
+    ///     locale!("en").into(),
+    ///     Length::yard(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2yd");
+    ///
+    /// // `furlong` is a heavy unit in English, so the light constructors return an error for it.
+    /// assert!(CategorizedFormatter::<Length>::try_new_narrow_light(
+    ///     locale!("en").into(),
+    ///     Length::furlong(),
+    /// )
+    /// .is_err());
+    /// ```
     functions: [
         try_new_narrow_light,
         try_new_narrow_light_unstable,
@@ -345,8 +669,35 @@ impl_constructors!(
     ],
 );
 impl_constructors!(
-    "narrow",
-    "tiny, light and heavy",
+    /// Creates a new [`CategorizedFormatter`] with the narrow names of all the units, from
+    /// compiled data.
+    ///
+    /// The heavy units are the units that are not in the unit preferences of any region.
+    /// Where the data has no narrow name for a unit, its short name is the narrow name. See
+    /// the [type docs](Self) for what each constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::Length;
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `furlong` is a heavy unit in English.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_narrow_heavy(
+    ///     locale!("en").into(),
+    ///     Length::furlong(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2fur");
+    /// ```
     functions: [try_new_narrow_heavy, try_new_narrow_heavy_unstable],
     markers: [
         DataMarkerNarrowTiny,
@@ -686,6 +1037,46 @@ mod tests {
             let formatter = constructor(locale.into(), Duration::day()).unwrap();
             assert_writeable_eq!(formatter.format_fixed_decimal(&value), expected);
         }
+    }
+
+    /// The table in the docs of [`CategorizedFormatter`] has what the constructors return.
+    #[test]
+    fn test_constructor_behavior_table() {
+        /// Formats a row of the table: the constructor, then what it returns for each unit.
+        fn format_table_row(constructor: &str, cells: [Result<String, DataError>; 3]) -> String {
+            let cells = cells
+                .map(|cell| match cell {
+                    Ok(formatted) => format!("\"{formatted}\""),
+                    Err(_) => "❌".to_string(),
+                })
+                .join(" | ");
+            format!("| [`{constructor}`](Self::{constructor}) | {cells} |")
+        }
+
+        let value = Decimal::from(2);
+
+        macro_rules! check_row {
+            ($constructor:ident) => {
+                let cells = [Length::meter(), Length::yard(), Length::furlong()].map(|unit| {
+                    CategorizedFormatter::<Length>::$constructor(locale!("en").into(), unit)
+                        .map(|formatter| formatter.format_fixed_decimal(&value).to_string())
+                });
+                assert_eq!(
+                    format_table_row(stringify!($constructor), cells),
+                    table_row!($constructor)
+                );
+            };
+        }
+
+        check_row!(try_new_long_tiny);
+        check_row!(try_new_long_light);
+        check_row!(try_new_long_heavy);
+        check_row!(try_new_short_tiny);
+        check_row!(try_new_short_light);
+        check_row!(try_new_short_heavy);
+        check_row!(try_new_narrow_tiny);
+        check_row!(try_new_narrow_light);
+        check_row!(try_new_narrow_heavy);
     }
 
     /// Only a name that a marker does not have leads to the next marker. The requests are
