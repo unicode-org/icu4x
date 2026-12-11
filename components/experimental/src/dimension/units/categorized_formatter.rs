@@ -44,45 +44,45 @@ prefs_convert!(
 prefs_convert!(CategorizedUnitsFormatterPreferences, PluralRulesPreferences);
 
 /// The rows of the table in the docs of [`CategorizedFormatter`]: what each constructor
-/// returns for 2 of `meter` and of `gram` in English.
+/// returns for 2 of `meter`, `yard`, and `gram` in English.
 ///
 /// A test checks the rows against the constructors.
 macro_rules! table_row {
     (try_new_long_essential) => {
-        "| [`try_new_long_essential`](Self::try_new_long_essential) | \"2 meters\" | ❌ |"
+        "| [`try_new_long_essential`](Self::try_new_long_essential) | \"2 meters\" | ❌ | ❌ |"
     };
     (try_new_long_imperial) => {
-        "| [`try_new_long_imperial`](Self::try_new_long_imperial) | \"2 meters\" | ❌ |"
+        "| [`try_new_long_imperial`](Self::try_new_long_imperial) | \"2 meters\" | \"2 yards\" | ❌ |"
     };
     (try_new_long_metric) => {
-        "| [`try_new_long_metric`](Self::try_new_long_metric) | \"2 meters\" | \"2 grams\" |"
+        "| [`try_new_long_metric`](Self::try_new_long_metric) | \"2 meters\" | ❌ | \"2 grams\" |"
     };
     (try_new_long_outlier) => {
-        "| [`try_new_long_outlier`](Self::try_new_long_outlier) | \"2 meters\" | \"2 grams\" |"
+        "| [`try_new_long_outlier`](Self::try_new_long_outlier) | \"2 meters\" | \"2 yards\" | \"2 grams\" |"
     };
     (try_new_short_essential) => {
-        "| [`try_new_short_essential`](Self::try_new_short_essential) | \"2 m\" | ❌ |"
+        "| [`try_new_short_essential`](Self::try_new_short_essential) | \"2 m\" | ❌ | ❌ |"
     };
     (try_new_short_imperial) => {
-        "| [`try_new_short_imperial`](Self::try_new_short_imperial) | \"2 m\" | ❌ |"
+        "| [`try_new_short_imperial`](Self::try_new_short_imperial) | \"2 m\" | \"2 yd\" | ❌ |"
     };
     (try_new_short_metric) => {
-        "| [`try_new_short_metric`](Self::try_new_short_metric) | \"2 m\" | \"2 g\" |"
+        "| [`try_new_short_metric`](Self::try_new_short_metric) | \"2 m\" | ❌ | \"2 g\" |"
     };
     (try_new_short_outlier) => {
-        "| [`try_new_short_outlier`](Self::try_new_short_outlier) | \"2 m\" | \"2 g\" |"
+        "| [`try_new_short_outlier`](Self::try_new_short_outlier) | \"2 m\" | \"2 yd\" | \"2 g\" |"
     };
     (try_new_narrow_essential) => {
-        "| [`try_new_narrow_essential`](Self::try_new_narrow_essential) | \"2m\" | ❌ |"
+        "| [`try_new_narrow_essential`](Self::try_new_narrow_essential) | \"2m\" | ❌ | ❌ |"
     };
     (try_new_narrow_imperial) => {
-        "| [`try_new_narrow_imperial`](Self::try_new_narrow_imperial) | \"2m\" | ❌ |"
+        "| [`try_new_narrow_imperial`](Self::try_new_narrow_imperial) | \"2m\" | \"2yd\" | ❌ |"
     };
     (try_new_narrow_metric) => {
-        "| [`try_new_narrow_metric`](Self::try_new_narrow_metric) | \"2m\" | \"2g\" |"
+        "| [`try_new_narrow_metric`](Self::try_new_narrow_metric) | \"2m\" | ❌ | \"2g\" |"
     };
     (try_new_narrow_outlier) => {
-        "| [`try_new_narrow_outlier`](Self::try_new_narrow_outlier) | \"2m\" | \"2g\" |"
+        "| [`try_new_narrow_outlier`](Self::try_new_narrow_outlier) | \"2m\" | \"2yd\" | \"2g\" |"
     };
 }
 
@@ -108,10 +108,10 @@ macro_rules! table_row {
 /// a unit of a tier that it does not load.
 ///
 /// The table shows what each constructor returns for 2 of a unit in English, where
-/// `meter` is an essential unit and `gram` is a metric unit.
+/// `meter` is an essential unit, `yard` is an imperial unit, and `gram` is a metric unit.
 ///
-/// | Constructor | `meter` | `gram` |
-/// | :--- | :--- | :--- |
+/// | Constructor | `meter` | `yard` | `gram` |
+/// | :--- | :--- | :--- | :--- |
 #[doc = concat!(table_row!(try_new_long_essential), "\n")]
 #[doc = concat!(table_row!(try_new_long_imperial), "\n")]
 #[doc = concat!(table_row!(try_new_long_metric), "\n")]
@@ -1255,7 +1255,7 @@ mod tests {
     #[test]
     fn test_constructor_behavior_table() {
         /// Formats a row of the table: the constructor, then what it returns for each unit.
-        fn format_table_row(constructor: &str, cells: [Result<String, DataError>; 2]) -> String {
+        fn format_table_row(constructor: &str, cells: [Result<String, DataError>; 3]) -> String {
             let cells = cells
                 .map(|cell| match cell {
                     Ok(formatted) => format!("\"{formatted}\""),
@@ -1274,11 +1274,16 @@ mod tests {
                     Length::meter(),
                 )
                 .map(|formatter| formatter.format_fixed_decimal(&value).to_string());
+                let yard = CategorizedFormatter::<Length>::$constructor(
+                    locale!("en").into(),
+                    Length::yard(),
+                )
+                .map(|formatter| formatter.format_fixed_decimal(&value).to_string());
                 let gram =
                     CategorizedFormatter::<Mass>::$constructor(locale!("en").into(), Mass::gram())
                         .map(|formatter| formatter.format_fixed_decimal(&value).to_string());
                 assert_eq!(
-                    format_table_row(stringify!($constructor), [meter, gram]),
+                    format_table_row(stringify!($constructor), [meter, yard, gram]),
                     table_row!($constructor)
                 );
             };
