@@ -40,7 +40,6 @@ icu_casemap_data = { workspace = true, optional = true }
 icu = { path = "../../components/icu", default-features = false }
 icu_normalizer = { path = "../../components/normalizer", features = ["compiled_data"]}
 icu_collections = { path = "../../components/collections", features = ["databake"] }
-write16 = { workspace = true, features = ["alloc"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
 criterion = { workspace = true }
@@ -51,7 +50,7 @@ serde = ["dep:serde", "zerovec/serde", "icu_collections/serde", "icu_provider/se
 datagen = ["serde", "dep:databake", "zerovec/databake", "icu_collections/databake", "icu_provider/export"]
 compiled_data = ["dep:icu_casemap_data", "icu_properties/compiled_data", "icu_provider/baked"]
 # For dealing with UTF-16 strings
-utf16_iter = ["dep:utf16_iter", "dep:write16"]
+utf16_iter = ["dep:utf16_iter", "dep:write16", "write16?/alloc"]
 
 [package.metadata.cargo-all-features]
 skip_optional_dependencies = true
