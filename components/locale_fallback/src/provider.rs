@@ -125,6 +125,10 @@ icu_provider::data_struct!(
 pub struct Parents<'data> {
     /// Map from language identifier to language identifier, indicating that the language on the
     /// left should inherit from the language on the right.
+    ///
+    /// Both sides are in the form that [`LocaleFallbacker`](crate::LocaleFallbacker) normalizes
+    /// to, i.e. without a script that is implied by the language and region: `zh-MO`, not
+    /// `zh-Hant-MO`. Entries in other forms are not found.
     #[cfg_attr(feature = "serde", serde(borrow))]
     pub parents: ZeroMap<'data, PotentialUtf8, (Language, Option<Script>, Option<Region>)>,
 }
