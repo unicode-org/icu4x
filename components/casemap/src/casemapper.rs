@@ -610,7 +610,7 @@ impl<'a> CaseMapperBorrowed<'a> {
     ///
     /// This function is context and language sensitive. Callers should pass the text's language
     /// as a `LanguageIdentifier` (usually the `id` field of the `Locale`) if available, or
-    /// `Default::default()` for the root locale.
+    /// `LanguageIdentifier::UNKNOWN` for the root locale.
     ///
     /// Unpaired surrogates are passed through unchanged.
     ///
@@ -634,7 +634,7 @@ impl<'a> CaseMapperBorrowed<'a> {
     ///
     /// This function is context and language sensitive. Callers should pass the text's language
     /// as a `LanguageIdentifier` (usually the `id` field of the `Locale`) if available, or
-    /// `Default::default()` for the root locale.
+    /// `LanguageIdentifier::UNKNOWN` for the root locale.
     ///
     /// Unpaired surrogates are passed through unchanged.
     ///

@@ -600,3 +600,72 @@ fn test_ascii_runs_utf16() {
         assert_eq!(out, expected_upper);
     }
 }
+
+#[cfg(feature = "utf16_iter")]
+#[test]
+fn test_utf16_matches_utf8() {
+    let cm = CaseMapper::new();
+    let locales = [
+        langid!("und"),
+        langid!("tr"),
+        langid!("az"),
+        langid!("lt"),
+        langid!("el"),
+        langid!("hy"),
+        langid!("hyw"),
+        langid!("nl"),
+    ];
+    let inputs = [
+        "",
+        "Hello, World! 123",
+        "I i J j",
+        "ΙΕΣΥΣ ΧΡΙΣΤΟΣ",
+        "ιεσυς χριστος",
+        "i\u{307}\u{3a3}\u{308}j \u{307}\u{3a3}\u{308}j i\u{ad}\u{3a3}\u{308} \u{307}\u{3a3}\u{308}",
+        "άδικος, κείμενο, ίριδα",
+        "άυλος ΑΫΛΟΣ",
+        "Μαΐου, τρόλεϊ",
+        "Ἐπειδὴ ἡ ἀναγνώριση",
+        "ᾠδή, -ήν, -ῆς, -ῇ ᾍδης ῥήματα ῤήματα ή.",
+        "İSTANBUL, NOT CONSTANTINOPLE",
+        "topkapı palace, istanbul",
+        "I İ I\u{307} I\u{327}\u{307} I\u{301}\u{307} I\u{327}\u{307}\u{301}",
+        "a\u{307} \u{307} i\u{307} j\u{327}\u{307} j\u{301}\u{307}",
+        "I I\u{301} J J\u{301} \u{12e} \u{12e}\u{301} \u{cc}\u{cd}\u{128}",
+        "Süßmayrstraße",
+        "aBiςßσ/\u{fb03}\u{fb03}\u{fb03}\u{5ffff}",
+        "և Երևանի",
+        "\u{1c4}\u{1c5}\u{1c6}\u{1c7}\u{1c8}\u{1c9}",
+        "abc\u{1043c}\u{10414}XYZ\u{118a0}\u{118c0}\u{1e900}\u{1e922}",
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAΣbbb",
+    ];
+
+    let mut out = Vec::new();
+    for locale in &locales {
+        for input in inputs {
+            let input_u16: Vec<u16> = input.encode_utf16().collect();
+
+            out.clear();
+            cm.lowercase_utf16_to(&input_u16, locale, &mut out).unwrap();
+            let expected_lower: Vec<u16> = cm
+                .lowercase_to_string(input, locale)
+                .encode_utf16()
+                .collect();
+            assert_eq!(
+                out, expected_lower,
+                "lowercase mismatch for {input:?} ({locale})"
+            );
+
+            out.clear();
+            cm.uppercase_utf16_to(&input_u16, locale, &mut out).unwrap();
+            let expected_upper: Vec<u16> = cm
+                .uppercase_to_string(input, locale)
+                .encode_utf16()
+                .collect();
+            assert_eq!(
+                out, expected_upper,
+                "uppercase mismatch for {input:?} ({locale})"
+            );
+        }
+    }
+}
