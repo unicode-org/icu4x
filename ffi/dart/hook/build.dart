@@ -269,6 +269,8 @@ final class CheckoutMode extends BuildMode {
         '--crate-type=${buildStatic ? 'staticlib' : 'cdylib'}',
         '--release',
         '--config=profile.release.panic="abort"',
+        '--config=profile.release.opt-level="z"',
+        '--config=profile.release.lto=true',
         '--config=profile.release.codegen-units=1',
         '--no-default-features',
         '--features=${{
@@ -286,7 +288,9 @@ final class CheckoutMode extends BuildMode {
       environment: {
         if (buildStatic || isNoStd)
           'RUSTFLAGS':
-              '-Zunstable-options -Cpanic=immediate-abort'
+              '-Zunstable-options -Cpanic=immediate-abort '
+              '-Cforce-unwind-tables=no -Zlocation-detail=none '
+              '-Zfmt-debug=none'
               '${existingRustflags != null ? ' $existingRustflags' : ''}',
       },
     );
