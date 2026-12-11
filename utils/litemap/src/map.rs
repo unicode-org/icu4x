@@ -40,9 +40,9 @@ litemap_impl!(not(feature = "alloc"), S);
 
 #[cfg(feature = "alloc")]
 impl<K, V> LiteMap<K, V> {
-    /// Construct a new [`LiteMap`] backed by Vec  
+    /// Construct a new [`LiteMap`] backed by Vec
     ///
-    /// ✨ *Enabled with the `alloc` Cargo feature.*  
+    /// ✨ *Enabled with the `alloc` Cargo feature.*
     pub const fn new_vec() -> Self {
         Self {
             values: Vec::new(),
@@ -1005,7 +1005,7 @@ where
     #[inline]
     pub fn retain<F>(&mut self, predicate: F)
     where
-        F: FnMut(&K, &V) -> bool,
+        F: FnMut(&K, &mut V) -> bool,
     {
         self.values.lm_retain(predicate)
     }
