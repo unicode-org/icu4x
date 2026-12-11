@@ -7,7 +7,7 @@
 
 use crate::dimension::provider::units::categorized_display_names::*;
 use crate::measure::{
-    category::{CategorizedMeasureUnit, MeasureUnitCategory},
+    category::{CategorizedMeasureUnit, MeasureUnitCategory, PrebuiltUnit},
     measureunit::MeasureUnit,
     provider::{
         si_prefix::{Base, SiPrefix},
@@ -25,6 +25,11 @@ impl MeasureUnitCategory for Area {
     type DataMarkerTiny = UnitsNamesAreaTinyV1;
     type DataMarkerLight = UnitsNamesAreaLightV1;
     type DataMarkerHeavy = UnitsNamesAreaHeavyV1;
+}
+
+impl Area {
+    /// The unit `square-meter`.
+    pub const SQUARE_METER: PrebuiltUnit<Self> = PrebuiltUnit::new(4096);
 }
 
 impl Area {
