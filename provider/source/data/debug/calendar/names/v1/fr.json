@@ -1,0 +1,21 @@
+{
+  "names": {
+    "buddhist": "calendrier bouddhiste",
+    "chinese": "calendrier chinois",
+    "coptic": "calendrier copte",
+    "dangi": "calendrier dangi",
+    "ethioaa": "calendrier éthiopien Amete Alem",
+    "ethiopic": "calendrier éthiopien",
+    "gregory": "calendrier grégorien",
+    "hebrew": "calendrier hébraïque",
+    "indian": "calendrier indien",
+    "islamic": "calendrier hégirien",
+    "islamic-civil": "calendrier hégirien (tabulaire, époque civile)",
+    "islamic-tbla": "calendrier hégirien (tabulaire, époque astronomique)",
+    "islamic-umalqura": "calendrier hégirien (Umm al-Qura)",
+    "iso8601": "calendrier ISO 8601",
+    "japanese": "calendrier japonais",
+    "persian": "calendrier persan",
+    "roc": "calendrier républicain chinois"
+  }
+}

@@ -26,6 +26,11 @@ use icu_provider::fallback::{LocaleFallbackConfig, LocaleFallbackPriority};
 use icu_provider::prelude::*;
 use tinystr::TinyAsciiStr;
 
+#[cfg(feature = "unstable")]
+mod names;
+#[cfg(feature = "unstable")]
+pub use names::*;
+
 #[cfg(feature = "compiled_data")]
 #[derive(Debug)]
 /// Baked data
@@ -45,6 +50,8 @@ const _: () = {
         pub use crate as calendar;
     }
     make_provider!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_calendar_names_v1!(Baked);
     impl_calendar_japanese_modern_v1!(Baked);
     impl_calendar_preferred_v1!(Baked);
     impl_calendar_week_v1!(Baked);
@@ -256,6 +263,8 @@ icu_provider::data_struct!(
 #[cfg(feature = "datagen")]
 /// The latest minimum set of markers required by this component.
 pub const MARKERS: &[DataMarkerInfo] = &[
+    #[cfg(feature = "unstable")]
+    CalendarNamesV1::INFO,
     CalendarJapaneseModernV1::INFO,
     CalendarWeekV1::INFO,
     CalendarPreferredV1::INFO,

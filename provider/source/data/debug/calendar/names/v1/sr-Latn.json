@@ -1,0 +1,21 @@
+{
+  "names": {
+    "buddhist": "budistički kalendar",
+    "chinese": "kineski kalendar",
+    "coptic": "koptski kalendar",
+    "dangi": "dangi kalendar",
+    "ethioaa": "etiopski amet alem kalendar",
+    "ethiopic": "etiopski kalendar",
+    "gregory": "gregorijanski kalendar",
+    "hebrew": "hebrejski kalendar",
+    "indian": "Indijski nacionalni kalendar",
+    "islamic": "islamski kalendar",
+    "islamic-civil": "islamski civilni kalendar",
+    "islamic-tbla": "islamski astronomski kalendar",
+    "islamic-umalqura": "islamski kalendar (Umm al-Qura)",
+    "iso8601": "ISO-8601 kalendar",
+    "japanese": "japanski kalendar",
+    "persian": "persijski kalendar",
+    "roc": "kalendar Republike Kine"
+  }
+}

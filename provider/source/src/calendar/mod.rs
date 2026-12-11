@@ -15,6 +15,8 @@ use std::collections::{BTreeMap, HashSet};
 
 /// Data for calendar arithmetic
 pub(crate) mod eras;
+#[cfg(feature = "unstable")]
+mod names;
 
 #[derive(serde::Deserialize)]
 struct Resource {

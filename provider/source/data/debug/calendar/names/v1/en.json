@@ -1,0 +1,22 @@
+{
+  "names": {
+    "buddhist": "Buddhist Calendar",
+    "chinese": "Chinese Calendar",
+    "coptic": "Coptic Calendar",
+    "dangi": "Dangi Calendar",
+    "ethioaa": "Ethiopic Amete Alem Calendar",
+    "ethiopic": "Ethiopic Calendar",
+    "gregory": "Gregorian Calendar",
+    "hebrew": "Hebrew Calendar",
+    "indian": "Indian National Calendar",
+    "islamic": "Hijri Calendar",
+    "islamic-civil": "Hijri Calendar (tabular, civil epoch)",
+    "islamic-rgsa": "Hijri Calendar (Saudi Arabia, sighting)",
+    "islamic-tbla": "Hijri Calendar (tabular, astronomical epoch)",
+    "islamic-umalqura": "Hijri Calendar (Umm al-Qura)",
+    "iso8601": "Gregorian Calendar (ISO 8601 Weeks)",
+    "japanese": "Japanese Calendar",
+    "persian": "Persian Calendar",
+    "roc": "Minguo Calendar"
+  }
+}
