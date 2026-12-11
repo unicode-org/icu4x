@@ -29,6 +29,9 @@
 //!
 //! Most interaction with this crate will be done via the [`Date`] type.
 //!
+//! With the `unstable` Cargo feature, `CalendarNames` provides localized display
+//! names for calendar systems.
+//!
 //! Some of the algorithms implemented here are based on
 //! Dershowitz, Nachum, and Edward M. Reingold. _Calendrical calculations_. Cambridge University Press, 2008.
 //! with associated Lisp code found at <https://github.com/EdReingold/calendar-code2>.
@@ -115,6 +118,8 @@ pub mod error;
 mod ixdtf;
 #[cfg(feature = "unstable_jiff_0_2")]
 mod jiff;
+#[cfg(feature = "unstable")]
+mod names;
 #[cfg(feature = "unstable_time_0_3")]
 mod time_crate;
 
@@ -125,6 +130,8 @@ pub use date::{AsCalendar, Date, Ref};
 pub use error::{DateError, RangeError};
 #[cfg(feature = "ixdtf")]
 pub use ixdtf::ParseError;
+#[cfg(feature = "unstable")]
+pub use names::CalendarNames;
 
 // Reexports
 #[doc(no_inline)]
