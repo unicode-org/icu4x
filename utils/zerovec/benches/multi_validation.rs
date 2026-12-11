@@ -2,8 +2,32 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-//! Benchmarks comparing baseline `ULE`/`VarULE` slice validation against
-//! hand-optimized `Optimized<T>` implementations across 10, 100, and 1,000 elements.
+//! Benchmarks investigating whole-slice validation in `ULE` and `VarULE`.
+//!
+//! `ULE::validate_bytes` validates a slice of bytes representing multiple elements
+//! at once rather than a single element. This suite was written for
+//! <https://github.com/unicode-org/icu4x/issues/8399> to measure where whole-slice
+//! validation actually improves performance, where LLVM already collapses per-element
+//! loops on its own, and where existing implementations still leave speedups on the
+//! table.
+//!
+//! Each benchmark group feeds identical serialized buffers of 10, 100, and 1,000
+//! elements into `ZeroSlice::parse_bytes` or `VarZeroSlice::parse_bytes`, comparing
+//! the crate's `baseline` implementation against a hand-tuned `Optimized<T>` wrapper:
+//!
+//! - `pod_struct`, `pod_tuple`, `niched_option`: infallible composite types comparing
+//!   the crate's `chunks_exact` loop against an O(1) length-modulo check, testing
+//!   whether LLVM eliminates the validation loop automatically.
+//! - `option_none`, `option_some`: `OptionULE<RawBytesULE<4>>` comparing the generic
+//!   tag and zero-byte check against whole-chunk pattern matching.
+//! - `tinystr4`: `TinyAsciiStr<4>` comparing per-element construction against a `u32`
+//!   SWAR fast path for non-null ASCII words.
+//! - `vzv_bytes`, `vzv_str`: `VarZeroSlice` comparing per-element bounds and UTF-8
+//!   checks against a single end-of-buffer check and bulk UTF-8 validation with
+//!   `str::is_char_boundary`.
+//!
+//! Run with:
+//! `cargo bench -p zerovec --bench multi_validation --features derive`
 
 use core::mem::size_of;
 use core::num::NonZeroU8;
