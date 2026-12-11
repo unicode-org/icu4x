@@ -139,7 +139,7 @@ writeable::impl_display_with_writeable!(FormattedPercent<'_>);
 mod tests {
     use icu_decimal::parts as decimal_parts;
     use icu_locale_core::locale;
-    use writeable::assert_writeable_parts_eq;
+    use writeable::{assert_writeable_eq, assert_writeable_parts_eq};
 
     use crate::dimension::percent::{
         formatter::{PercentFormatter, PercentFormatterPreferences},
@@ -541,6 +541,68 @@ mod tests {
                 (16, 17, parts::PERCENT_SIGN),
                 // (17, 20) is the untagged "\u{200e}" literal
             ]
+        );
+
+        // The default numbering system of ar-EG is `arab`, which has an ALM (\u{061c},
+        // 2 bytes) before `-` and after `٪`.
+        let prefs: PercentFormatterPreferences = locale!("ar-EG").into();
+        let default_fmt = PercentFormatter::try_new(prefs, Default::default()).unwrap();
+        assert_writeable_parts_eq!(
+            default_fmt.format(&neg_value),
+            "\u{061c}-١٢٬٣٤٥٫٦٧٪\u{061c}",
+            [
+                (0, 3, decimal_parts::MINUS_SIGN),
+                (3, 15, decimal_parts::INTEGER),
+                (7, 9, decimal_parts::GROUP),
+                (15, 17, decimal_parts::DECIMAL),
+                (17, 21, decimal_parts::FRACTION),
+                (21, 23, parts::PERCENT_SIGN),
+                // (23, 25) is the untagged "\u{061c}" literal
+            ]
+        );
+    }
+
+    #[test]
+    pub fn test_numbering_systems() {
+        // (locale, 12345.67, -12345.67)
+        let cases = [
+            // The default numbering system of the locale: `arab` for ar-EG, and
+            // `arabext` for fa (its minus sign is U+2212).
+            (
+                locale!("ar-EG"),
+                "١٢٬٣٤٥٫٦٧٪\u{061c}",
+                "\u{061c}-١٢٬٣٤٥٫٦٧٪\u{061c}",
+            ),
+            (locale!("fa"), "۱۲٬۳۴۵٫۶۷٪", "\u{200e}−۱۲٬۳۴۵٫۶۷٪"),
+            // A numbering system from `-u-nu` that the locale has data for.
+            (
+                locale!("ar-u-nu-arab"),
+                "١٢٬٣٤٥٫٦٧٪\u{061c}",
+                "\u{061c}-١٢٬٣٤٥٫٦٧٪\u{061c}",
+            ),
+            (locale!("fa-u-nu-latn"), "12,345.67%", "\u{200e}−12,345.67%"),
+            // en has no `arab` data: the digits are `arab`, the symbols are those of `latn`.
+            (locale!("en-u-nu-arab"), "١٢,٣٤٥.٦٧%", "-١٢,٣٤٥.٦٧%"),
+        ];
+        let positive_value = "12345.67".parse().unwrap();
+        let neg_value = "-12345.67".parse().unwrap();
+        for (locale, positive, negative) in cases {
+            let fmt = PercentFormatter::try_new((&locale).into(), Default::default()).unwrap();
+            assert_writeable_eq!(fmt.format(&positive_value), positive, "{locale}");
+            assert_writeable_eq!(fmt.format(&neg_value), negative, "{locale}");
+        }
+
+        // The plus sign is from the same numbering system.
+        let explicit_fmt = PercentFormatter::try_new(
+            locale!("ar-EG").into(),
+            PercentFormatterOptions {
+                display: Display::ExplicitSign,
+            },
+        )
+        .unwrap();
+        assert_writeable_eq!(
+            explicit_fmt.format(&positive_value),
+            "\u{061c}+١٢٬٣٤٥٫٦٧٪\u{061c}"
         );
     }
 }
