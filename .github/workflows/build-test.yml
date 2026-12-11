@@ -506,10 +506,15 @@ jobs:
       run: rustup show
 
     # Job-specific dependencies
-    - name: Install cargo-rdme
+    # `cargo make generate-readmes` runs `cargo install cargo-rdme`. That fails
+    # if the binary is there but cargo has no record of the install.
+    # cargo-binstall records it; the action's own download of cargo-rdme does not.
+    - name: Install cargo-binstall
       uses: taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
       with:
-        tool: cargo-rdme@1.5.1
+        tool: cargo-binstall
+    - name: Install cargo-rdme
+      run: cargo binstall --no-confirm cargo-rdme@1.5.1
 
     # Actual job
     - name: Tidy
