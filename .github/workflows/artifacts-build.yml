@@ -193,7 +193,7 @@ jobs:
 
     - name: Build docs
       run: |
-        npm install typedoc@0.26.5 --exact -g
+        npm install typedoc@0.26.5 -g
         cd ffi/npm
         make lib/index.mjs
         typedoc
@@ -574,7 +574,7 @@ jobs:
     # Job-specific dependencies
     - name: Install npm tools
       run: |
-        npm install -g wasm-opt@1.4.0 --exact
+        npm install -g --allow-scripts=wasm-opt wasm-opt@1.4.0
     
     # Actual job
     - name: Build wasm executables
