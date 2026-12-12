@@ -726,6 +726,7 @@ jobs:
         mkdir bin
 
         OUT="bin/icu4x-2-${{ matrix.compiletype }}${{ env.FILENAME_SUFFIX }}-aarch64-apple-ios" TARGET="aarch64-apple-ios" TYPE="${{ matrix.compiletype }}" bash ffi/capi/build.sh
+        OUT="bin/icu4x-2-${{ matrix.compiletype }}${{ env.FILENAME_SUFFIX }}-aarch64-apple-ios-sim" TARGET="aarch64-apple-ios-sim" TYPE="${{ matrix.compiletype }}" bash ffi/capi/build.sh
         OUT="bin/icu4x-2-${{ matrix.compiletype }}${{ env.FILENAME_SUFFIX }}-x86_64-apple-ios" TARGET="x86_64-apple-ios" TYPE="${{ matrix.compiletype }}" bash ffi/capi/build.sh
         OUT="bin/icu4x-2-${{ matrix.compiletype }}${{ env.FILENAME_SUFFIX }}-aarch64-apple-darwin" TARGET="aarch64-apple-darwin" TYPE="${{ matrix.compiletype }}" bash ffi/capi/build.sh
         OUT="bin/icu4x-2-${{ matrix.compiletype }}${{ env.FILENAME_SUFFIX }}-x86_64-apple-darwin" TARGET="x86_64-apple-darwin" TYPE="${{ matrix.compiletype }}" bash ffi/capi/build.sh
@@ -802,7 +803,22 @@ jobs:
       - name: Release
         env:
           TAG: ${{ inputs.tag || github.ref_name }}
-        run: find bin -type f -exec gh release upload "$TAG" --clobber {} +
+        run: |
+          existing="$(gh release view "$TAG" --json assets --jq '.assets[].name')"
+          to_upload=()
+          while IFS= read -r -d '' file; do
+            name="$(basename "$file")"
+            if grep -Fxq "$name" <<< "$existing"; then
+              echo "Skipping existing asset: $name"
+            else
+              to_upload+=("$file")
+            fi
+          done < <(find bin -type f -print0)
+          if [ "${#to_upload[@]}" -eq 0 ]; then
+            echo "All assets already exist on $TAG; nothing to upload."
+          else
+            gh release upload "$TAG" "${to_upload[@]}"
+          fi
 
   gh-pages:
     name: "Deploy to GitHub Pages"
