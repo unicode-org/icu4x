@@ -645,25 +645,62 @@ jobs:
           git checkout empty
           gcloud storage cp --recursive benchmarks/binsize/* gs://${{ env.GCP_MAIN_BUCKET_ID }}/gha/benchmarks/binsize
 
+  ffi-flutter-data:
+    if: (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch') && github.repository == 'unicode-org/icu4x'
+    name: Generate FFI baked data (Flutter locales)
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+
+    - name: Generate baked data for Flutter locales
+      run: |
+        LOCALES=$(grep -vE '^[[:space:]]*(#|$)' ffi/dart/flutter_locales.txt | sed 's/^/^/' | tr '\n' ' ')
+        cargo run --release -p icu4x-datagen --features unstable -- \
+          --format baked \
+          --markers all \
+          --locales $LOCALES \
+          --overwrite \
+          --out ffi-flutter-baked-data
+
+    - name: Upload baked data
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: ffi-flutter-baked-data
+        path: ffi-flutter-baked-data
+
   ffi-libs:
     if: (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch') && github.repository == 'unicode-org/icu4x'
+    needs: [ffi-flutter-data]
     name: Build FFI binaries
     strategy:
       fail-fast: false
       matrix:
         os: [ ubuntu-latest, macos-latest, windows-latest ]
         compiletype: [ dynamic, static ]
-        include_data: [true, false]
+        data: [ none, recommended, flutter ]
         exclude:
           - compiletype: dynamic
-            include_data: false
+            data: none
     runs-on: ${{ matrix.os }}
     env:
-      FEATURES: ${{ matrix.include_data == true && 'default_components,experimental,unstable,buffer_provider,compiled_data' || 'default_components,experimental,unstable,buffer_provider' }}
-      FILENAME_SUFFIX: ${{ matrix.include_data == true && '-with_data' || '' }}
+      FEATURES: ${{ matrix.data != 'none' && 'default_components,experimental,unstable,buffer_provider,compiled_data' || 'default_components,experimental,unstable,buffer_provider' }}
+      FILENAME_SUFFIX: ${{ matrix.data == 'flutter' && '-with_flutter_data' || (matrix.data == 'recommended' && '-with_data' || '') }}
 
     steps:
     - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+
+    - name: Download Flutter baked data
+      if: matrix.data == 'flutter'
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      with:
+        name: ffi-flutter-baked-data
+        path: ffi-flutter-baked-data
+
+    - name: Set ICU4X_DATA_DIR
+      if: matrix.data == 'flutter'
+      shell: bash
+      run: |
+        echo "ICU4X_DATA_DIR=$(pwd -W 2>/dev/null || pwd)/ffi-flutter-baked-data" >> "$GITHUB_ENV"
 
     - name: Install Rust toolchains
       run: |
@@ -704,7 +741,7 @@ jobs:
         OUT="bin/icu4x-2-${{ matrix.compiletype }}${{ env.FILENAME_SUFFIX }}-x86_64-unknown-linux-gnu" TARGET="x86_64-unknown-linux-gnu" TYPE="${{ matrix.compiletype }}" bash ffi/capi/build.sh
 
     - name: Build Linux data
-      if: matrix.os == 'ubuntu-latest' && matrix.compiletype == 'static' && matrix.include_data == false
+      if: matrix.os == 'ubuntu-latest' && matrix.compiletype == 'static' && matrix.data == 'none'
       run: |
         cd provider/icu4x-datagen # avoid global feature resolution
         rustup target add aarch64-unknown-linux-gnu
@@ -730,7 +767,7 @@ jobs:
         OUT="bin/icu4x-2-${{ matrix.compiletype }}${{ env.FILENAME_SUFFIX }}-x86_64-apple-darwin" TARGET="x86_64-apple-darwin" TYPE="${{ matrix.compiletype }}" bash ffi/capi/build.sh
 
     - name: Build Mac data
-      if: matrix.os == 'macos-latest' && matrix.compiletype == 'static' && matrix.include_data == false
+      if: matrix.os == 'macos-latest' && matrix.compiletype == 'static' && matrix.data == 'none'
       run: |
         cargo run -p icu4x-datagen -- --locales modern --markers all --format blob --out bin/full.postcard
         
@@ -757,7 +794,7 @@ jobs:
         rm -f bin/*{.dll.exp,.dll.lib,.pdb}
 
     - name: Build Windows data
-      if: matrix.os == 'windows-latest' && matrix.compiletype == 'static' && matrix.include_data == false
+      if: matrix.os == 'windows-latest' && matrix.compiletype == 'static' && matrix.data == 'none'
       run: |
         cd provider/icu4x-datagen # avoid global feature resolution
         rustup target add aarch64-pc-windows-msvc
@@ -772,7 +809,7 @@ jobs:
     - name: Upload artifacts
       uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
       with:
-        name: ffi-${{matrix.os}}-${{ matrix.compiletype }}${{ matrix.compiletype == 'static' && matrix.include_data == true && '-with_data' || '' }}-libs
+        name: ffi-${{ matrix.os }}-${{ matrix.compiletype }}${{ env.FILENAME_SUFFIX }}-libs
         path: bin
         
   release-ffi-libs:

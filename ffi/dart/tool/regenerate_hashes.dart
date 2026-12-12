@@ -37,8 +37,10 @@ Future<void> main(List<String> args) async {
   ]) {
     for (final libraryType in [
       'dynamic-with_data',
+      'dynamic-with_flutter_data',
       'static',
       'static-with_data',
+      'static-with_flutter_data',
     ]) {
       print('Checking hash for $rustTarget');
       final uri = Uri.parse(
