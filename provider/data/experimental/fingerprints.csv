@@ -66510,25 +66510,74 @@ currency/symbols/v1, zu/THB, -> af/THB
 currency/symbols/v1, zu/TWDn, -> af/TWDn
 currency/symbols/v1, zu/USD, -> af-NA/NAD
 currency/symbols/v1, zu/ZAR, -> af/ZAR
-decimal/percent/v1, <lookup>, 310B, 68 identifiers
-decimal/percent/v1, <total>, 3320B, 392B, 24 unique payloads
+decimal/percent/v1, <lookup>, 981B, 157 identifiers
+decimal/percent/v1, <total>, 3894B, 478B, 28 unique payloads
 decimal/percent/v1, ady, 136B, 14B, 19106df22391b794
 decimal/percent/v1, ar, 146B, 24B, 867c44aad9a4bafb
-decimal/percent/v1, ar-SA, 141B, 19B, 54fa1d76d76eab47
-decimal/percent/v1, ar-SO, -> ar-SA
+decimal/percent/v1, ar-BH, 141B, 19B, 771049e5df7d9abb
+decimal/percent/v1, ar-BH/latn, -> ar
+decimal/percent/v1, ar-DJ, -> ar-BH
+decimal/percent/v1, ar-DJ/latn, -> ar
+decimal/percent/v1, ar-EG, -> ar-BH
+decimal/percent/v1, ar-EG/latn, -> ar
+decimal/percent/v1, ar-ER, -> ar-BH
+decimal/percent/v1, ar-ER/latn, -> ar
+decimal/percent/v1, ar-IL, -> ar-BH
+decimal/percent/v1, ar-IL/latn, -> ar
+decimal/percent/v1, ar-IQ, -> ar-BH
+decimal/percent/v1, ar-IQ/latn, -> ar
+decimal/percent/v1, ar-JO, -> ar-BH
+decimal/percent/v1, ar-JO/latn, -> ar
+decimal/percent/v1, ar-KM, -> ar-BH
+decimal/percent/v1, ar-KM/latn, -> ar
+decimal/percent/v1, ar-KW, -> ar-BH
+decimal/percent/v1, ar-KW/latn, -> ar
+decimal/percent/v1, ar-LB, -> ar-BH
+decimal/percent/v1, ar-LB/latn, -> ar
+decimal/percent/v1, ar-MR, -> ar-BH
+decimal/percent/v1, ar-MR/latn, -> ar
+decimal/percent/v1, ar-OM, -> ar-BH
+decimal/percent/v1, ar-OM/latn, -> ar
+decimal/percent/v1, ar-PS, -> ar-BH
+decimal/percent/v1, ar-PS/latn, -> ar
+decimal/percent/v1, ar-QA, -> ar-BH
+decimal/percent/v1, ar-QA/latn, -> ar
+decimal/percent/v1, ar-SA, -> ar-BH
+decimal/percent/v1, ar-SA/latn, 141B, 19B, 54fa1d76d76eab47
+decimal/percent/v1, ar-SD, -> ar-BH
+decimal/percent/v1, ar-SD/latn, -> ar
+decimal/percent/v1, ar-SO, -> ar-BH
+decimal/percent/v1, ar-SO/latn, -> ar-SA/latn
+decimal/percent/v1, ar-SS, -> ar-BH
+decimal/percent/v1, ar-SS/latn, -> ar
+decimal/percent/v1, ar-SY, -> ar-BH
+decimal/percent/v1, ar-SY/latn, -> ar
+decimal/percent/v1, ar-TD, -> ar-BH
+decimal/percent/v1, ar-TD/latn, -> ar
+decimal/percent/v1, ar-YE, -> ar-BH
+decimal/percent/v1, ar-YE/latn, -> ar
+decimal/percent/v1, ar/arab, -> ar-BH
+decimal/percent/v1, as/latn, 134B, 12B, 896df39fbd4d6aa0
 decimal/percent/v1, be, 138B, 16B, 7b98d1d0b2d48c36
+decimal/percent/v1, bgc/latn, -> as/latn
+decimal/percent/v1, bho/latn, -> as/latn
 decimal/percent/v1, blo, 136B, 14B, 83ae46e72bb0a1bf
+decimal/percent/v1, bn-IN/beng, -> as/latn
+decimal/percent/v1, bn/latn, -> as/latn
 decimal/percent/v1, br, 136B, 14B, 852c5cc8d5db0d4d
+decimal/percent/v1, brx/deva, -> as/latn
 decimal/percent/v1, bs, -> ady
 decimal/percent/v1, bua, -> br
 decimal/percent/v1, ca, -> br
-decimal/percent/v1, ckb, 137B, 15B, e927de04ee88e76c
+decimal/percent/v1, ckb, 143B, 21B, abbcd2255dd61f06
+decimal/percent/v1, ckb/latn, 137B, 15B, e927de04ee88e76c
 decimal/percent/v1, cs, -> br
 decimal/percent/v1, cv, -> br
 decimal/percent/v1, da, -> br
 decimal/percent/v1, de, -> be
 decimal/percent/v1, de-CH, -> ady
 decimal/percent/v1, de-LI, -> ady
+decimal/percent/v1, doi/deva, -> as/latn
 decimal/percent/v1, dsb, -> be
 decimal/percent/v1, en-AT, -> br
 decimal/percent/v1, en-DE, -> br
@@ -66538,48 +66587,88 @@ decimal/percent/v1, en-NO, -> br
 decimal/percent/v1, en-SE, -> br
 decimal/percent/v1, eo, -> ady
 decimal/percent/v1, es, -> br
-decimal/percent/v1, es-419, 134B, 12B, 896df39fbd4d6aa0
+decimal/percent/v1, es-419, -> as/latn
 decimal/percent/v1, et, 138B, 16B, 12e039c47e036dd1
 decimal/percent/v1, eu, 138B, 16B, ea9a4c6b81eccf26
-decimal/percent/v1, fa, 142B, 20B, 4c2a890a87ee8e9b
+decimal/percent/v1, fa, 143B, 21B, 8481126e204829d6
+decimal/percent/v1, fa/latn, 142B, 20B, 4c2a890a87ee8e9b
+decimal/percent/v1, ff-Adlm/latn, -> as/latn
 decimal/percent/v1, fi, 138B, 16B, 4f520f56271dd29d
 decimal/percent/v1, fo, -> fi
 decimal/percent/v1, fr, 138B, 16B, ceff9dfab8f62d73
 decimal/percent/v1, fr-CA, -> be
 decimal/percent/v1, fr-CH, 136B, 14B, 2c3813779a8b3643
 decimal/percent/v1, gl, -> br
+decimal/percent/v1, gu/gujr, -> as/latn
 decimal/percent/v1, he, 140B, 18B, 8517ec8cffeb8895
+decimal/percent/v1, hi/deva, -> as/latn
 decimal/percent/v1, hr, -> fi
 decimal/percent/v1, hsb, -> be
 decimal/percent/v1, ja, 136B, 14B, 8792ae26aa6877ca
 decimal/percent/v1, ka, -> ady
 decimal/percent/v1, kbd, -> ady
+decimal/percent/v1, km/khmr, -> as/latn
+decimal/percent/v1, kn/knda, -> as/latn
+decimal/percent/v1, kok/deva, -> as/latn
+decimal/percent/v1, ks, 147B, 25B, dc78a45dbdb11be6
+decimal/percent/v1, ks/latn, -> as/latn
 decimal/percent/v1, ksh, -> fi
 decimal/percent/v1, ku, 134B, 12B, 591c01d049f0384f
+decimal/percent/v1, kxv-Deva/deva, -> as/latn
+decimal/percent/v1, kxv-Orya/orya, -> as/latn
+decimal/percent/v1, kxv-Telu/telu, -> as/latn
 decimal/percent/v1, lb, -> br
+decimal/percent/v1, lo/laoo, -> as/latn
 decimal/percent/v1, lt, 140B, 18B, 44febe9d48d23932
+decimal/percent/v1, mai/deva, -> as/latn
 decimal/percent/v1, mk, -> be
+decimal/percent/v1, ml/mlym, -> as/latn
+decimal/percent/v1, mni/latn, -> as/latn
+decimal/percent/v1, mr/latn, -> as/latn
+decimal/percent/v1, my/latn, -> as/latn
 decimal/percent/v1, nds, -> br
+decimal/percent/v1, ne/latn, -> as/latn
 decimal/percent/v1, nn, 140B, 18B, 6b8d4dc5e6757e44
 decimal/percent/v1, no, 140B, 18B, 9f071896174bfca9
+decimal/percent/v1, nqo/latn, -> as/latn
 decimal/percent/v1, oc, 137B, 15B, 3e7fa4af4f7275fc
-decimal/percent/v1, ps, -> fa
+decimal/percent/v1, or/orya, -> as/latn
+decimal/percent/v1, pa/guru, -> as/latn
+decimal/percent/v1, ps, -> ks
+decimal/percent/v1, ps/latn, -> fa/latn
 decimal/percent/v1, qu, -> br
+decimal/percent/v1, raj/latn, -> as/latn
 decimal/percent/v1, rm, -> ady
 decimal/percent/v1, ro, -> br
 decimal/percent/v1, ru, -> be
+decimal/percent/v1, sa/latn, -> as/latn
+decimal/percent/v1, sat/latn, -> as/latn
+decimal/percent/v1, sd, -> ar-BH
+decimal/percent/v1, sd/latn, -> as/latn
 decimal/percent/v1, sk, -> br
 decimal/percent/v1, sl, -> fi
 decimal/percent/v1, sq, -> ady
 decimal/percent/v1, sv, -> fi
+decimal/percent/v1, ta/tamldec, -> as/latn
+decimal/percent/v1, te/telu, -> as/latn
+decimal/percent/v1, th/thai, -> as/latn
 decimal/percent/v1, tk, -> br
 decimal/percent/v1, tr, -> ku
 decimal/percent/v1, tt, -> br
-decimal/percent/v1, und, -> es-419
-decimal/percent/v1, ur, -> ar-SA
+decimal/percent/v1, ug/arabext, -> ks
+decimal/percent/v1, und, -> as/latn
+decimal/percent/v1, ur, -> ar-SA/latn
+decimal/percent/v1, ur-IN, -> ks
+decimal/percent/v1, ur-IN/latn, -> ar-SA/latn
+decimal/percent/v1, ur/arabext, -> ks
 decimal/percent/v1, wo, 134B, 12B, 390392935097a7c9
+decimal/percent/v1, xnr/deva, -> as/latn
 decimal/percent/v1, yo, 143B, 21B, 31af3f6d24cc46d1
 decimal/percent/v1, yo-BJ, 142B, 20B, 5973248d1b94ade5
+decimal/percent/v1, yue-Hans/hanidec, -> as/latn
+decimal/percent/v1, yue/hanidec, -> as/latn
+decimal/percent/v1, zh-Hant/hanidec, -> as/latn
+decimal/percent/v1, zh/hanidec, -> as/latn
 locale/names/language/v0, <lookup>, 1186B, 236 identifiers
 locale/names/language/v0, <total>, 1676308B, 1636049B, 221 unique payloads
 locale/names/language/v0, ady, 305B, 121B, ab1bd4dc34a233e4
