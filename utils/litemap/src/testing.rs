@@ -190,8 +190,8 @@ where
     check_into_iter_equivalence(litemap_test.clone().values, litemap_std.clone().values);
 
     assert_eq!(20, litemap_test.len());
-    litemap_test.retain(|_, v| v % 2 == 0);
-    litemap_std.retain(|_, v| v % 2 == 0);
+    litemap_test.retain(|_, v| *v % 2 == 0);
+    litemap_std.retain(|_, v| *v % 2 == 0);
     assert_eq!(11, litemap_test.len());
     assert_eq!(11, litemap_std.len());
     check_equivalence(litemap_test.clone().values, litemap_std.clone().values);
@@ -210,8 +210,8 @@ where
     check_equivalence(litemap_test.clone().values, litemap_std.clone().values);
 
     assert_eq!(20, litemap_test.len());
-    litemap_test.retain(|_, v| v % 2 == 0);
-    litemap_std.retain(|_, v| v % 2 == 0);
+    litemap_test.retain(|_, v| *v % 2 == 0);
+    litemap_std.retain(|_, v| *v % 2 == 0);
     assert_eq!(11, litemap_test.len());
     assert_eq!(11, litemap_std.len());
     let mut extras = LiteMap::<u32, u64>::new();
