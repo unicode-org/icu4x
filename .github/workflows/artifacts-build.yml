@@ -193,7 +193,7 @@ jobs:
 
     - name: Build docs
       run: |
-        npm install typedoc@0.26.5 --exact -g
+        npm install typedoc@0.26.5 -g
         cd ffi/npm
         make lib/index.mjs
         typedoc
@@ -569,7 +569,7 @@ jobs:
     # Job-specific dependencies
     - name: Install npm tools
       run: |
-        npm install -g wasm-opt@1.4.0 --exact
+        npm install -g --allow-scripts=wasm-opt wasm-opt@1.4.0
     
     # Actual job
     - name: Build wasm executables
@@ -597,6 +597,7 @@ jobs:
         cargo run --package icu_benchmark_binsize  -- wasmpkg/wasm-opt gz | tee benchmarks/binsize/gz/output.txt
 
     - name:  Download previous benchmark data
+      id: download-previous-data
       run: |
         mkdir -p benchmarks/binsize
         gsutil -m cp -rn gs://${{ env.GCP_MAIN_BUCKET_ID }}/gha/benchmarks/binsize/* benchmarks/binsize
@@ -617,7 +618,7 @@ jobs:
         # alert-comment-cc-users: '@gnrunge,@sffc,@zbraniecki,@echeran'
 
     - name: Store benchmark result & create dashboard (gz)
-      if: success() || failure()
+      if: (success() || failure()) && steps.download-previous-data.outcome == 'success'
       # Use gregtatum special feature to process ndjson-formatted benchmark data
       uses: gregtatum/github-action-benchmark@d3f06f738e9612988d575db23fae5ca0008d3d12
       with:
@@ -634,7 +635,7 @@ jobs:
         # alert-comment-cc-users: '@gnrunge,@sffc,@zbraniecki,@echeran'
 
     - name: Upload new benchmark data
-      if: success() || failure()
+      if: (success() || failure()) && steps.download-previous-data.outcome == 'success'
       run: |
           git checkout empty
           gsutil -m cp -r benchmarks/binsize/* gs://${{ env.GCP_MAIN_BUCKET_ID }}/gha/benchmarks/binsize
