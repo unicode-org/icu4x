@@ -443,7 +443,6 @@ jobs:
         # alert-comment-cc-users: '@sffc,@zbraniecki,@echeran'
 
     - name: Upload new benchmark data
-      if: success() || failure()
       run: |
           git checkout empty
           gsutil -m cp -r benchmarks/perf/${{ matrix.component }}/* gs://${{ env.GCP_MAIN_BUCKET_ID }}/gha/benchmarks/perf/${{ matrix.component }}
