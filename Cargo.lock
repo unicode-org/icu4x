@@ -4265,6 +4265,7 @@ dependencies = [
  "schemars",
  "serde",
  "serde_json",
+ "tinystr",
  "twox-hash",
  "yoke",
  "zerofrom",
