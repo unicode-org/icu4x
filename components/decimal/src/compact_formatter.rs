@@ -2,24 +2,25 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-use core::fmt::Display;
+use core::fmt::{Display, Write};
 
 use crate::input::Decimal;
 use crate::{
     DecimalFormatter,
     error::CompactExponentError,
     options::CompactDecimalFormatterOptions,
+    parts,
     preferences::{CompactDecimalFormatterPreferences, DecimalFormatterPreferences},
     provider::*,
 };
 #[cfg(feature = "alloc")]
 use alloc::string::String;
 use fixed_decimal::UnsignedDecimal;
-use icu_pattern::{Pattern, SinglePlaceholder};
+use icu_pattern::{Pattern, PatternItem, SinglePlaceholder};
 use icu_plurals::{PluralOperands, PluralRules};
 use icu_provider::DataError;
 use icu_provider::{marker::ErasedMarker, prelude::*};
-use writeable::Writeable;
+use writeable::{LengthHint, PartsWrite, Writeable};
 
 /// A formatter that renders locale-sensitive compact numbers.
 ///
@@ -562,9 +563,12 @@ impl CompactDecimalFormatter {
 
         Ok(self.decimal_formatter.format_sign(
             significand.sign,
-            pattern.interpolate([self
-                .decimal_formatter
-                .format_unsigned(&significand.absolute)]),
+            FormattedCompactPattern {
+                pattern,
+                value: self
+                    .decimal_formatter
+                    .format_unsigned(&significand.absolute),
+            },
         ))
     }
 
@@ -614,13 +618,102 @@ pub struct FormattedUnsignedCompactDecimal<'l> {
 }
 
 impl Writeable for FormattedUnsignedCompactDecimal<'_> {
-    fn write_to<W: core::fmt::Write + ?Sized>(&self, sink: &mut W) -> core::fmt::Result {
-        self.pattern
-            .unwrap_or(Pattern::<SinglePlaceholder>::PASS_THROUGH)
-            .interpolate([self.decimal_formatter.format_unsigned(&self.significand)])
-            .write_to(sink)
+    fn write_to_parts<S: PartsWrite + ?Sized>(&self, sink: &mut S) -> core::fmt::Result {
+        FormattedCompactPattern {
+            pattern: self
+                .pattern
+                .unwrap_or(Pattern::<SinglePlaceholder>::PASS_THROUGH),
+            value: self.decimal_formatter.format_unsigned(&self.significand),
+        }
+        .write_to_parts(sink)
+    }
+
+    fn writeable_length_hint(&self) -> LengthHint {
+        FormattedCompactPattern {
+            pattern: self
+                .pattern
+                .unwrap_or(Pattern::<SinglePlaceholder>::PASS_THROUGH),
+            value: self.decimal_formatter.format_unsigned(&self.significand),
+        }
+        .writeable_length_hint()
     }
 }
+
+/// Characters excluded from the edges of `parts::COMPACT` spans and emitted as untagged literals
+/// instead (whitespace and Unicode `Bidi_Control` characters), matching ICU4C's field trimming on
+/// `UNUM_COMPACT_FIELD`:
+/// - [`FormattedValueStringBuilderImpl::trimFront`/`trimBack`](https://github.com/unicode-org/icu/blob/ea0e582a10b74554900fff20216e25cb5cdb3821/icu4c/source/i18n/formattedval_sbimpl.cpp#L328-L345)
+/// - [`DEFAULT_IGNORABLES`](https://github.com/unicode-org/icu/blob/ea0e582a10b74554900fff20216e25cb5cdb3821/icu4c/source/common/static_unicode_sets.cpp#L157-L158)
+fn is_compact_ignorable(c: char) -> bool {
+    c.is_whitespace()
+        || matches!(
+            c,
+            '\u{061C}' | '\u{200E}' | '\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}'
+        )
+}
+
+struct CompactAffix<'a>(&'a str);
+
+impl Writeable for CompactAffix<'_> {
+    fn write_to_parts<S: PartsWrite + ?Sized>(&self, sink: &mut S) -> core::fmt::Result {
+        let trimmed_start = self.0.trim_start_matches(is_compact_ignorable);
+        let leading = self
+            .0
+            .get(..self.0.len() - trimmed_start.len())
+            .unwrap_or_default();
+        let compact = trimmed_start.trim_end_matches(is_compact_ignorable);
+        let trailing = trimmed_start.get(compact.len()..).unwrap_or_default();
+
+        if !leading.is_empty() {
+            sink.write_str(leading)?;
+        }
+        if !compact.is_empty() {
+            sink.with_part(parts::COMPACT, |sink| sink.write_str(compact))?;
+        }
+        if !trailing.is_empty() {
+            sink.write_str(trailing)?;
+        }
+        Ok(())
+    }
+
+    fn writeable_length_hint(&self) -> LengthHint {
+        LengthHint::exact(self.0.len())
+    }
+}
+
+struct FormattedCompactPattern<'l, W> {
+    pattern: &'l Pattern<SinglePlaceholder>,
+    value: W,
+}
+
+impl<W: Writeable> Writeable for FormattedCompactPattern<'_, W> {
+    fn write_to_parts<S: PartsWrite + ?Sized>(&self, sink: &mut S) -> core::fmt::Result {
+        for item in self.pattern.iter() {
+            match item {
+                PatternItem::Literal(s) => CompactAffix(s).write_to_parts(sink)?,
+                PatternItem::Placeholder(_) => self.value.write_to_parts(sink)?,
+            }
+        }
+        Ok(())
+    }
+
+    fn writeable_length_hint(&self) -> LengthHint {
+        let mut hint = LengthHint::exact(0);
+        for item in self.pattern.iter() {
+            match item {
+                PatternItem::Literal(s) => hint += CompactAffix(s).writeable_length_hint(),
+                PatternItem::Placeholder(_) => hint += self.value.writeable_length_hint(),
+            }
+        }
+        hint
+    }
+}
+
+writeable::impl_display_with_writeable!(
+    FormattedCompactPattern<'_, W>,
+    #[cfg(feature = "alloc")],
+    where W: Writeable
+);
 
 impl FormattedUnsignedCompactDecimal<'_> {
     pub(crate) fn plural_operands(&self) -> PluralOperands {
@@ -756,5 +849,283 @@ mod tests {
         // numbering system (they differ by a NBSP)
         assert_writeable_eq!(default.format(&12345.into()), "12 ພັນ");
         assert_writeable_eq!(lao.format(&12345.into()), "໑໒ພັນ");
+    }
+
+    #[test]
+    fn test_write_to_parts_basic() {
+        use crate::input::SignDisplay;
+        use writeable::assert_writeable_parts_eq;
+
+        assert_eq!(parts::COMPACT.category, "decimalCompact");
+        assert_eq!(parts::COMPACT.value, "compact");
+
+        let en_short =
+            CompactDecimalFormatter::try_new_short(locale!("en").into(), Default::default())
+                .unwrap();
+        let en_long =
+            CompactDecimalFormatter::try_new_long(locale!("en").into(), Default::default())
+                .unwrap();
+
+        assert_writeable_parts_eq!(
+            en_short.format(&1234.into()),
+            "1.2K",
+            [
+                (0, 1, parts::INTEGER),
+                (1, 2, parts::DECIMAL),
+                (2, 3, parts::FRACTION),
+                (3, 4, parts::COMPACT),
+            ]
+        );
+        assert_writeable_parts_eq!(
+            en_short.format(&(-13_132).into()),
+            "-13K",
+            [
+                (0, 1, parts::MINUS_SIGN),
+                (1, 3, parts::INTEGER),
+                (3, 4, parts::COMPACT),
+            ]
+        );
+        assert_writeable_parts_eq!(
+            en_short.format(&Decimal::from(2500).with_sign_display(SignDisplay::ExceptZero)),
+            "+2.5K",
+            [
+                (0, 1, parts::PLUS_SIGN),
+                (1, 2, parts::INTEGER),
+                (2, 3, parts::DECIMAL),
+                (3, 4, parts::FRACTION),
+                (4, 5, parts::COMPACT),
+            ]
+        );
+        // Below compact threshold: only inner decimal parts, no COMPACT part.
+        assert_writeable_parts_eq!(
+            en_short.format(&843.into()),
+            "843",
+            [(0, 3, parts::INTEGER)]
+        );
+        assert_writeable_parts_eq!(
+            en_short.format(&"0.2222".parse().unwrap()),
+            "0.22",
+            [
+                (0, 1, parts::INTEGER),
+                (1, 2, parts::DECIMAL),
+                (2, 4, parts::FRACTION),
+            ]
+        );
+        // Grouping inside compact significand:
+        assert_writeable_parts_eq!(
+            en_short.format(&10_000_000_000_000_000i64.into()),
+            "10,000T",
+            [
+                (0, 6, parts::INTEGER),
+                (2, 3, parts::GROUP),
+                (6, 7, parts::COMPACT),
+            ]
+        );
+        // Long form separates leading ASCII space from the compact word:
+        assert_writeable_parts_eq!(
+            en_long.format(&1234.into()),
+            "1.2 thousand",
+            [
+                (0, 1, parts::INTEGER),
+                (1, 2, parts::DECIMAL),
+                (2, 3, parts::FRACTION),
+                (4, 12, parts::COMPACT),
+            ]
+        );
+    }
+
+    #[test]
+    fn test_write_to_parts_whitespace_and_separators() {
+        use writeable::assert_writeable_parts_eq;
+
+        // Mirrors test262 notation-compact-de-DE.js
+        let de_short =
+            CompactDecimalFormatter::try_new_short(locale!("de-DE").into(), Default::default())
+                .unwrap();
+        let de_long =
+            CompactDecimalFormatter::try_new_long(locale!("de-DE").into(), Default::default())
+                .unwrap();
+
+        assert_writeable_parts_eq!(
+            de_short.format(&987_654_321.into()),
+            "988\u{a0}Mio.",
+            [(0, 3, parts::INTEGER), (5, 9, parts::COMPACT)]
+        );
+        assert_writeable_parts_eq!(
+            de_short.format(&98_765.into()),
+            "98.765",
+            [(0, 6, parts::INTEGER), (2, 3, parts::GROUP)]
+        );
+        assert_writeable_parts_eq!(
+            de_long.format(&987_654_321.into()),
+            "988 Millionen",
+            [(0, 3, parts::INTEGER), (4, 13, parts::COMPACT)]
+        );
+        assert_writeable_parts_eq!(
+            de_long.format(&9_876.into()),
+            "9,9 Tausend",
+            [
+                (0, 1, parts::INTEGER),
+                (1, 2, parts::DECIMAL),
+                (2, 3, parts::FRACTION),
+                (4, 11, parts::COMPACT),
+            ]
+        );
+
+        let sv_short =
+            CompactDecimalFormatter::try_new_short(locale!("sv").into(), Default::default())
+                .unwrap();
+        assert_writeable_parts_eq!(
+            sv_short.format(&1234.into()),
+            "1,2\u{a0}tn",
+            [
+                (0, 1, parts::INTEGER),
+                (1, 2, parts::DECIMAL),
+                (2, 3, parts::FRACTION),
+                (5, 7, parts::COMPACT),
+            ]
+        );
+
+        // Mirrors test262 notation-compact-ja-JP.js (no space before compact suffix)
+        let ja_short =
+            CompactDecimalFormatter::try_new_short(locale!("ja").into(), Default::default())
+                .unwrap();
+        assert_writeable_parts_eq!(
+            ja_short.format(&987_654_321.into()),
+            "9.9億",
+            [
+                (0, 1, parts::INTEGER),
+                (1, 2, parts::DECIMAL),
+                (2, 3, parts::FRACTION),
+                (3, 6, parts::COMPACT),
+            ]
+        );
+
+        // Multi-word compact affixes keep internal whitespace inside COMPACT while trimming leading space
+        let es_long =
+            CompactDecimalFormatter::try_new_long(locale!("es").into(), Default::default())
+                .unwrap();
+        assert_writeable_parts_eq!(
+            es_long.format(&1_000_000_000.into()),
+            "1 mil millones",
+            [(0, 1, parts::INTEGER), (2, 14, parts::COMPACT)]
+        );
+        let es_short =
+            CompactDecimalFormatter::try_new_short(locale!("es").into(), Default::default())
+                .unwrap();
+        assert_writeable_parts_eq!(
+            es_short.format(&10_000_000_000i64.into()),
+            "10\u{a0}mil\u{a0}M",
+            [(0, 2, parts::INTEGER), (4, 10, parts::COMPACT)]
+        );
+    }
+
+    #[test]
+    fn test_write_to_parts_digitless_prefix_and_bidi() {
+        use writeable::assert_writeable_parts_eq;
+
+        // Digitless pattern ("mille"): entire word is COMPACT
+        let fr_long =
+            CompactDecimalFormatter::try_new_long(locale!("fr").into(), Default::default())
+                .unwrap();
+        assert_writeable_parts_eq!(
+            fr_long.format(&1000.into()),
+            "mille",
+            [(0, 5, parts::COMPACT)]
+        );
+        assert_writeable_parts_eq!(
+            fr_long.format(&(-1000).into()),
+            "-mille",
+            [(0, 1, parts::MINUS_SIGN), (1, 6, parts::COMPACT)]
+        );
+
+        // Prefix pattern ("apem {0}"): trailing space after prefix is untagged
+        let ak_long =
+            CompactDecimalFormatter::try_new_long(locale!("ak").into(), Default::default())
+                .unwrap();
+        assert_writeable_parts_eq!(
+            ak_long.format(&1000.into()),
+            "apem 1",
+            [(0, 4, parts::COMPACT), (5, 6, parts::INTEGER)]
+        );
+        assert_writeable_parts_eq!(
+            ak_long.format(&(-1000).into()),
+            "-apem 1",
+            [
+                (0, 1, parts::MINUS_SIGN),
+                (1, 5, parts::COMPACT),
+                (6, 7, parts::INTEGER),
+            ]
+        );
+
+        // Bidi control characters (RLM U+200F) at affix edges are untagged literals
+        let he_short =
+            CompactDecimalFormatter::try_new_short(locale!("he").into(), Default::default())
+                .unwrap();
+        assert_writeable_parts_eq!(
+            he_short.format(&1000.into()),
+            "1K\u{200f}",
+            [(0, 1, parts::INTEGER), (1, 2, parts::COMPACT)]
+        );
+        let he_long =
+            CompactDecimalFormatter::try_new_long(locale!("he").into(), Default::default())
+                .unwrap();
+        assert_writeable_parts_eq!(
+            he_long.format(&1000.into()),
+            "\u{200f}1 אלף",
+            [(3, 4, parts::INTEGER), (5, 11, parts::COMPACT)]
+        );
+    }
+
+    #[test]
+    fn test_write_to_parts_format_with_exponent() {
+        use writeable::assert_writeable_parts_eq;
+
+        let fr_short =
+            CompactDecimalFormatter::try_new_short(locale!("fr").into(), Default::default())
+                .unwrap();
+        let fr_long =
+            CompactDecimalFormatter::try_new_long(locale!("fr").into(), Default::default())
+                .unwrap();
+        let en_short =
+            CompactDecimalFormatter::try_new_short(locale!("en").into(), Default::default())
+                .unwrap();
+
+        let one_point_two: Decimal = "1.20".parse().unwrap();
+        assert_writeable_parts_eq!(
+            fr_short.format_with_exponent(&one_point_two, 6).unwrap(),
+            "1,20\u{a0}M",
+            [
+                (0, 1, parts::INTEGER),
+                (1, 2, parts::DECIMAL),
+                (2, 4, parts::FRACTION),
+                (6, 7, parts::COMPACT),
+            ]
+        );
+
+        let plus_three: Decimal = "+3".parse().unwrap();
+        assert_writeable_parts_eq!(
+            fr_long.format_with_exponent(&plus_three, 6).unwrap(),
+            "+3 millions",
+            [
+                (0, 1, parts::PLUS_SIGN),
+                (1, 2, parts::INTEGER),
+                (3, 11, parts::COMPACT),
+            ]
+        );
+
+        let one: Decimal = 1.into();
+        assert_writeable_parts_eq!(
+            fr_long.format_with_exponent(&one, 3).unwrap(),
+            "mille",
+            [(0, 5, parts::COMPACT)]
+        );
+
+        let forty_two: Decimal = 42.into();
+        assert_writeable_parts_eq!(
+            en_short.format_with_exponent(&forty_two, 0).unwrap(),
+            "42",
+            [(0, 2, parts::INTEGER)]
+        );
     }
 }
