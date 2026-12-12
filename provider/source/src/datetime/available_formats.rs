@@ -475,4 +475,36 @@ mod test {
             "Alt-ASCII had an impact on the result"
         );
     }
+
+    #[test]
+    fn test_week_year_normalization() {
+        let raw: cldr_serde::ca::AvailableFormats = serde_json::from_str(
+            r#"{
+                "GyMMMMEd": "d MMMM Y G, E",
+                "GyMMMM": "MMMM 'de' Y G",
+                "yMMM": "LLL Y",
+                "yM": "MM/Y",
+                "yMMMd": "dd-MM-YYYY"
+            }"#,
+        )
+        .unwrap();
+
+        let parsed = raw.parse_skeletons(DatetimeAsciiPreference::Default);
+
+        for (skel, expected) in [
+            ("GyMMMMEd", "d MMMM y G, E"),
+            ("GyMMMM", "MMMM 'de' y G"),
+            ("yMMM", "LLL y"),
+            ("yM", "MM/y"),
+            ("yMMMd", "dd-MM-yyyy"),
+        ] {
+            let pat = parsed
+                .get(&Skeleton::try_from(skel).unwrap())
+                .unwrap()
+                .clone()
+                .try_into_other()
+                .unwrap();
+            assert_eq!(pat.to_string(), expected, "skeleton={skel}");
+        }
+    }
 }

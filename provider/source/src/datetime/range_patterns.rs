@@ -105,20 +105,36 @@ impl<'a> PackedPatternItem for PatternsByGreatestDifference<'a> {
         for pattern in self.patterns.iter() {
             let runtime_pattern = Pattern::zero_from(pattern);
             let dt_pattern = DateTimePattern::from(runtime_pattern);
-            if let Err(e) = names.load_for_pattern(&DebugProvider, &dt_pattern)
-                && let PatternLoadError::ConflictingField {
+            match names.load_for_pattern(&DebugProvider, &dt_pattern) {
+                Ok(_) => {}
+                Err(PatternLoadError::ConflictingField {
                     field: requested_field,
                     previous_field,
-                } = e
-            {
-                let requested_field = Field::from(requested_field);
-                let previous_field = Field::from(previous_field);
-                let attributes = attributes.as_str();
-                let calendar = calendar.map(|c| c.cldr_name()).unwrap_or("generic");
-                source_issue!(
-                    *locale,
-                    "{calendar}/{attributes}: conflicting field in range pattern: {previous_field} <=> {requested_field}"
-                );
+                }) => {
+                    let requested_field = Field::from(requested_field);
+                    let previous_field = Field::from(previous_field);
+                    let attributes = attributes.as_str();
+                    let calendar = calendar.map(|c| c.cldr_name()).unwrap_or("generic");
+                    source_issue!(
+                        *locale,
+                        "{calendar}/{attributes}: conflicting field in range pattern: {previous_field} <=> {requested_field}"
+                    );
+                }
+                Err(PatternLoadError::UnsupportedLength(error_field))
+                    if matches!(
+                        Field::from(error_field).symbol,
+                        fields::FieldSymbol::Year(fields::Year::WeekOf)
+                    ) =>
+                {
+                    let runtime_pattern = Pattern::zero_from(pattern);
+                    panic!(
+                        "Unnormalized Year::WeekOf in range pattern `{runtime_pattern}` for {locale}"
+                    );
+                }
+                Err(_) => {
+                    // Other pre-existing CLDR range pattern issues (e.g. `kek` using `e`
+                    // with length 1) are not currently fixed here.
+                }
             }
         }
     }
