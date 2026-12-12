@@ -127,7 +127,16 @@ impl ExportDriver {
                             )
                         }
                     }
-                    Err(e) => return Some(Err(e.with_req(marker, req))),
+                    Err(mut e) => {
+                        e.silent = false;
+                        return Some(Err(e.with_req(
+                            marker,
+                            DataRequest {
+                                id: req.id,
+                                ..Default::default()
+                            },
+                        )));
+                    }
                 }
             }
         };
