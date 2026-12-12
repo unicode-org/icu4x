@@ -421,8 +421,7 @@ jobs:
       run: |
         cargo bench -m ${{ matrix.component }}/Cargo.toml --all-features -- --output-format bencher | tee benchmarks/perf/${{ matrix.component }}/output.txt;
 
-    - name: Download previous benchmark data
-      id: download
+    - name:  Download previous benchmark data
       timeout-minutes: 10
       run: |
         gcloud storage cp --recursive --no-clobber gs://${{ env.GCP_MAIN_BUCKET_ID }}/gha/benchmarks/perf/${{ matrix.component }}/* benchmarks/perf/${{ matrix.component }}
@@ -443,7 +442,7 @@ jobs:
         # alert-comment-cc-users: '@sffc,@zbraniecki,@echeran'
 
     - name: Upload new benchmark data
-      if: steps.download.outcome == 'success' && (success() || failure())
+      if: success() || failure()
       timeout-minutes: 10
       run: |
           git checkout empty
@@ -510,8 +509,7 @@ jobs:
       run: |
         cargo run --package icu_benchmark_memory -- --os ${{ matrix.os }}
 
-    - name: Download previous benchmark data
-      id: download
+    - name:  Download previous benchmark data
       timeout-minutes: 10
       run: |
         gcloud storage cp --recursive --no-clobber gs://${{ env.GCP_MAIN_BUCKET_ID }}/gha/benchmarks/memory/${{ matrix.os }}/* benchmarks/memory/${{ matrix.os }}
@@ -535,7 +533,7 @@ jobs:
         # alert-comment-cc-users: '@sffc,@zbraniecki,@echeran'
 
     - name: Upload new benchmark data
-      if: steps.download.outcome == 'success' && (success() || failure())
+      if: success() || failure()
       timeout-minutes: 10
       run: |
           git checkout empty
@@ -602,8 +600,7 @@ jobs:
       run: |
         cargo run --package icu_benchmark_binsize  -- wasmpkg/wasm-opt gz | tee benchmarks/binsize/gz/output.txt
 
-    - name: Download previous benchmark data
-      id: download
+    - name:  Download previous benchmark data
       timeout-minutes: 10
       run: |
         mkdir -p benchmarks/binsize
@@ -625,7 +622,7 @@ jobs:
         # alert-comment-cc-users: '@gnrunge,@sffc,@zbraniecki,@echeran'
 
     - name: Store benchmark result & create dashboard (gz)
-      if: steps.download.outcome == 'success' && (success() || failure())
+      if: success() || failure()
       # Use gregtatum special feature to process ndjson-formatted benchmark data
       uses: gregtatum/github-action-benchmark@d3f06f738e9612988d575db23fae5ca0008d3d12
       with:
@@ -642,7 +639,7 @@ jobs:
         # alert-comment-cc-users: '@gnrunge,@sffc,@zbraniecki,@echeran'
 
     - name: Upload new benchmark data
-      if: steps.download.outcome == 'success' && (success() || failure())
+      if: success() || failure()
       timeout-minutes: 10
       run: |
           git checkout empty
