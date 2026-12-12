@@ -868,10 +868,14 @@ impl<'a, 'b> Insertable<'a, 'b> {
     ///
     /// A consequence of this is that `_rep.content` is now completely UTF-8 valid again.
     fn make_contiguous(&mut self) {
-        // need to move the tail of the Vec to fill the remainder of the free range
-        self._rep
-            .content
-            .splice(self.free_range(), core::iter::empty());
+        // Avoid invoking `Vec::splice` on an empty range when the replacement fills the
+        // free range exactly (e.g., same-UTF-8-length script mappings).
+        if self.curr < self.end() {
+            // need to move the tail of the Vec to fill the remainder of the free range
+            self._rep
+                .content
+                .splice(self.free_range(), core::iter::empty());
+        }
     }
 
     fn free_range(&self) -> Range<usize> {
