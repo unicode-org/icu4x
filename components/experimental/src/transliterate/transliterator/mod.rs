@@ -919,7 +919,11 @@ impl<'a> RuleGroup<'a> {
 
         // note that we're stopping transliteration at the end _even though empty rules might still match_.
         // this behavior is copied from ICU4C/J.
-        'main: while let Some(ch) = rep.next_char() {
+        'main: loop {
+            rep.skip_unmatched_ascii(index.ascii_mask());
+            let Some(ch) = rep.next_char() else {
+                break;
+            };
             for rule_idx in index.candidates(ch) {
                 if let Some(raw_rule) = self.rules.get(rule_idx as usize) {
                     let rule = Rule::zero_from(raw_rule);

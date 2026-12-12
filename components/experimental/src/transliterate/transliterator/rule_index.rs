@@ -24,15 +24,21 @@ pub(super) struct RuleGroupIndex {
     exact: Box<[(char, u32)]>,
     /// Ascending rule indices for wildcard / large-set rules checked for every char.
     fallback: Box<[u32]>,
+    /// Bit `b` (0..128) is set iff any rule in the group can start with ASCII byte `b`.
+    ascii_mask: u128,
 }
 
 struct RuleFirstChars<'a> {
     chars: &'a mut Vec<char>,
     is_fallback: bool,
+    ascii_mask: u128,
 }
 
 impl RuleFirstChars<'_> {
     fn add_char(&mut self, c: char) {
+        if c.is_ascii() {
+            self.ascii_mask |= 1u128 << (c as u32);
+        }
         if self.is_fallback || self.chars.contains(&c) {
             return;
         }
@@ -44,10 +50,15 @@ impl RuleFirstChars<'_> {
     }
 
     fn add_range(&mut self, range: RangeInclusive<u32>) {
+        let (start, end) = (*range.start(), *range.end());
+        if start < 128 {
+            for b in start..=end.min(127) {
+                self.ascii_mask |= 1u128 << b;
+            }
+        }
         if self.is_fallback {
             return;
         }
-        let (start, end) = (*range.start(), *range.end());
         if end.saturating_sub(start) as usize >= MAX_FIRST_CHARS_PER_RULE {
             self.is_fallback = true;
             return;
@@ -61,6 +72,7 @@ impl RuleFirstChars<'_> {
 
     fn set_wildcard(&mut self) {
         self.is_fallback = true;
+        self.ascii_mask = u128::MAX;
     }
 }
 
@@ -131,6 +143,7 @@ impl RuleGroupIndex {
         let mut exact = Vec::new();
         let mut fallback = Vec::new();
         let mut scratch = Vec::new();
+        let mut ascii_mask = 0u128;
 
         for (rule_idx, raw_rule) in rules.iter().enumerate() {
             let rule = Rule::zero_from(raw_rule);
@@ -138,12 +151,14 @@ impl RuleGroupIndex {
             let mut fc = RuleFirstChars {
                 chars: &mut scratch,
                 is_fallback: false,
+                ascii_mask: 0,
             };
             if collect_first_chars(&rule.key, vt, &mut fc, 0)
                 && collect_first_chars(&rule.post, vt, &mut fc, 0)
             {
                 fc.set_wildcard();
             }
+            ascii_mask |= fc.ascii_mask;
             let rule_idx = rule_idx as u32;
             if fc.is_fallback {
                 fallback.push(rule_idx);
@@ -158,7 +173,12 @@ impl RuleGroupIndex {
         Self {
             exact: exact.into_boxed_slice(),
             fallback: fallback.into_boxed_slice(),
+            ascii_mask,
         }
+    }
+
+    pub(super) fn ascii_mask(&self) -> u128 {
+        self.ascii_mask
     }
 
     pub(super) fn is_empty(&self) -> bool {

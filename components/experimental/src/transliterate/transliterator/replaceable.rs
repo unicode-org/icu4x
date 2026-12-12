@@ -228,6 +228,19 @@ impl<'a> Replaceable<'a> {
         self.cursor
     }
 
+    /// Advances the cursor past consecutive ASCII bytes absent from `ascii_mask`.
+    pub(crate) fn skip_unmatched_ascii(&mut self, ascii_mask: u128) {
+        let Some(bytes) = self.content.get(..self.allowed_upper_bound()) else {
+            return;
+        };
+        while let Some(&b) = bytes.get(self.cursor) {
+            if b >= 0x80 || (ascii_mask & (1u128 << b)) != 0 {
+                break;
+            }
+            self.cursor += 1;
+        }
+    }
+
     /// Returns the next `char` at the current cursor without validating the entire buffer.
     pub(crate) fn next_char(&self) -> Option<char> {
         let bytes = self.content.get(self.cursor..self.allowed_upper_bound())?;
