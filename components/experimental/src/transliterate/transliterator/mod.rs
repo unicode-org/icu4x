@@ -62,7 +62,7 @@ enum InternalTransliterator {
 }
 
 impl InternalTransliterator {
-    fn transliterate(&self, mut rep: Replaceable, env: &Env) {
+    fn transliterate(&self, mut rep: Replaceable<'_, '_>, env: &Env) {
         match self {
             Self::RuleBased(rbt) => rbt.get().transliterate(rep, env),
             // TODO(#3910): internal hardcoded transliterators
@@ -801,13 +801,39 @@ impl Transliterator {
         }
     }
 
+    /// Transliterates `input` and returns its transliteration.
+    ///
+    /// If transliteration leaves `input` unchanged, this avoids allocating and returns [`Cow::Borrowed`].
+    ///
+    /// # Examples
+    /// ```
+    /// use icu::experimental::transliterate::Transliterator;
+    /// use std::borrow::Cow;
+    ///
+    /// let locale = "de-t-de-d0-ascii".parse().unwrap();
+    /// let t = Transliterator::try_new(&locale).unwrap();
+    ///
+    /// assert!(matches!(
+    ///     t.transliterate_cow("Hello world"),
+    ///     Cow::Borrowed("Hello world")
+    /// ));
+    /// assert!(matches!(
+    ///     t.transliterate_cow("Über"),
+    ///     Cow::Owned(ref s) if s == "Ueber"
+    /// ));
+    /// ```
+    pub fn transliterate_cow<'a>(&self, input: &'a str) -> Cow<'a, str> {
+        let mut buffer = TransliteratorBuffer::from_str(input);
+        let rep = Replaceable::new(&mut buffer);
+        self.transliterator.get().transliterate(rep, &self.env);
+        buffer.into_cow()
+    }
+
     // Before stabilization, consider the input type we want to accept here. We might want to
     // use a data structure internally that works nicely with a &str, but if we don't, a String
     // is good to accept because the user might already have one.
     /// Transliterates `input` and returns its transliteration.
     pub fn transliterate(&self, input: String) -> String {
-        // Thought: Seems too much work for the benefits, but maybe have a Cow buffer instead?
-        //  Insertable would only actually to_owned if the replaced bytes differ from the ones already there
         let mut buffer = TransliteratorBuffer::from_string(input);
         let rep = Replaceable::new(&mut buffer);
         self.transliterator.get().transliterate(rep, &self.env);
@@ -820,7 +846,7 @@ impl RuleBasedTransliterator<'_> {
     /// 1. Split the input modifiable range of the Replaceable according into runs according to self.filter
     /// 2. Transliterate each run in sequence
     ///     1. Transliterate the first `id_group`, then the first `rule_group`, then the second `id_group`, etc.
-    fn transliterate(&self, mut rep: Replaceable, env: &Env) {
+    fn transliterate(&self, mut rep: Replaceable<'_, '_>, env: &Env) {
         // assumes the cursor is at the right position.
 
         rep.for_each_run(&self.filter, |run| {
@@ -843,7 +869,7 @@ impl RuleBasedTransliterator<'_> {
 }
 
 impl SimpleId<'_> {
-    fn transliterate(&self, mut rep: Replaceable, env: &Env) {
+    fn transliterate(&self, mut rep: Replaceable<'_, '_>, env: &Env) {
         // eprintln!("transliterating SimpleId: {self:?}");
         // definitely loaded in the constructor
         let inner = env.get(self.id.as_ref()).unwrap();
@@ -863,7 +889,7 @@ impl<'a> RuleGroup<'a> {
         Self { rules }
     }
 
-    fn transliterate(&self, mut rep: Replaceable, vt: &VarTable, env: &Env) {
+    fn transliterate(&self, mut rep: Replaceable<'_, '_>, vt: &VarTable, env: &Env) {
         // no need to split into runs, because a RuleGroup has no filters.
 
         if self.rules.is_empty() {
@@ -900,7 +926,7 @@ impl<'a> RuleGroup<'a> {
 impl Rule<'_> {
     /// Applies this rule's replacement using the given [`MatchData`]. Updates the cursor of the
     /// current run.
-    fn apply(&self, mut dest: Insertable, data: MatchData, vt: &VarTable, env: &Env) {
+    fn apply(&self, mut dest: Insertable<'_, '_, '_>, data: MatchData, vt: &VarTable, env: &Env) {
         // note: this could be precomputed ignoring segments and function calls.
         // A `rule.used_segments` ZeroVec<u16> could be added at compile time,
         // which would make it easier to take segments into account at runtime.
@@ -916,11 +942,11 @@ impl Rule<'_> {
     /// Returns `None` if there is no match. If there is a match, returns the associated
     /// [`MatchData`] and [`RepMatcher`].
     // Thought: RepMatcher<true> could be "FinishedRepMatcher"? but we can still match post..
-    fn matches<'r1, 'r2>(
+    fn matches<'r1, 'r2, 'buf>(
         &self,
-        mut matcher: RepMatcher<'r1, 'r2, false>,
+        mut matcher: RepMatcher<'r1, 'r2, 'buf, false>,
         vt: &VarTable,
-    ) -> Option<(MatchData, RepMatcher<'r1, 'r2, true>)> {
+    ) -> Option<(MatchData, RepMatcher<'r1, 'r2, 'buf, true>)> {
         let mut match_data = MatchData::new();
 
         if !self.ante_matches(&mut matcher, &mut match_data, vt) {
@@ -1049,7 +1075,7 @@ fn estimate_replacement_size(replacement: &str, data: &MatchData, vt: &VarTable)
 /// including non-default cursor updates.
 fn replace_str_with_specials(
     replacement: &str,
-    dest: &mut Insertable,
+    dest: &mut Insertable<'_, '_, '_>,
     data: &MatchData,
     vt: &VarTable,
     env: &Env,
@@ -1460,7 +1486,13 @@ impl SpecialReplacer<'_> {
     }
 
     /// Applies the replacement from this replacer to `dest`. Also applies any updates to the cursor.
-    fn replace(&self, dest: &mut Insertable, data: &MatchData, vt: &VarTable, env: &Env) {
+    fn replace(
+        &self,
+        dest: &mut Insertable<'_, '_, '_>,
+        data: &MatchData,
+        vt: &VarTable,
+        env: &Env,
+    ) {
         match self {
             Self::Compound(replacer) => replace_str_with_specials(replacer, dest, data, vt, env),
             Self::PureCursor => dest.set_offset_to_here(),
@@ -1843,5 +1875,138 @@ mod tests {
         let input = "ウィキペディアへようこそ";
         let output = "うぃきぺでぃあへようこそ";
         assert_eq!(t.transliterate(input.to_string()), output);
+    }
+
+    fn transliterator_from_rules(rules: &str) -> Transliterator {
+        let mut collection = RuleCollection::default();
+        collection.register_source(&"und-x-test".parse().unwrap(), rules, [], false, true);
+        Transliterator::try_new_unstable(
+            &collection.as_provider(),
+            &icu_normalizer::provider::Baked,
+            &icu_casemap::provider::Baked,
+            &"und-x-test".parse().unwrap(),
+        )
+        .unwrap()
+    }
+
+    fn assert_cow_borrowed(t: &Transliterator, input: &str) {
+        let res = t.transliterate_cow(input);
+        assert!(
+            matches!(res, Cow::Borrowed(_)),
+            "expected Cow::Borrowed for {input:?}, got Cow::Owned({res:?})"
+        );
+        assert_eq!(res.as_ref(), input);
+        assert!(core::ptr::eq(res.as_ptr(), input.as_ptr()));
+        assert_eq!(t.transliterate(input.to_string()), input);
+    }
+
+    fn assert_cow_owned(t: &Transliterator, input: &str, expected: &str) {
+        let res = t.transliterate_cow(input);
+        assert!(
+            matches!(res, Cow::Owned(_)),
+            "expected Cow::Owned({expected:?}) for {input:?}, got {res:?}"
+        );
+        assert_eq!(res.as_ref(), expected);
+        assert_eq!(t.transliterate(input.to_string()), expected);
+    }
+
+    #[test]
+    fn test_transliterate_cow_borrowed_unchanged() {
+        // Rule-based transliterators on unaffected text
+        let latin_ascii =
+            Transliterator::try_new(&"und-t-und-latn-d0-ascii".parse().unwrap()).unwrap();
+        assert_cow_borrowed(&latin_ascii, "");
+        assert_cow_borrowed(&latin_ascii, "Hello, ASCII world 123!");
+
+        let kata_hira = Transliterator::try_new(&"und-Hira-t-und-kana".parse().unwrap()).unwrap();
+        assert_cow_borrowed(&kata_hira, "");
+        assert_cow_borrowed(&kata_hira, "ASCII and ひらがな");
+
+        // Hardcoded single-step transliterators on already-normalized / unchanged inputs
+        let lower = transliterator_from_rules("::Lower;");
+        assert_cow_borrowed(&lower, "already lowercase 123");
+
+        let upper = transliterator_from_rules("::Upper;");
+        assert_cow_borrowed(&upper, "ALREADY UPPERCASE 123");
+
+        let nfc = transliterator_from_rules("::NFC;");
+        assert_cow_borrowed(&nfc, "café résumé");
+
+        let nfd = transliterator_from_rules("::NFD;");
+        assert_cow_borrowed(&nfd, "cafe\u{0301} re\u{0301}sume\u{0301}");
+
+        let null = transliterator_from_rules("::Null;");
+        assert_cow_borrowed(&null, "anything goes here: äöü");
+
+        let filtered_remove = transliterator_from_rules("::[a-z] Remove;");
+        assert_cow_borrowed(&filtered_remove, "12345 ÄÖÜ");
+
+        let hex_rust = transliterator_from_rules("::Hex/Rust;");
+        assert_cow_borrowed(&hex_rust, "");
+
+        // Identity rules and recursive function calls that produce identical bytes
+        let identity = transliterator_from_rules("a > a; bcd > b c d; (x) > &Lower($1);");
+        assert_cow_borrowed(&identity, "a bcd x");
+    }
+
+    #[test]
+    fn test_transliterate_cow_owned_mutated() {
+        // Expanding
+        let de_ascii = Transliterator::try_new(&"de-t-de-d0-ascii".parse().unwrap()).unwrap();
+        assert_cow_owned(&de_ascii, "über", "ueber");
+
+        // Shrinking via NFD + Remove
+        let strip_marks = transliterator_from_rules("::NFD; ::[:Nonspacing_Mark:] Remove; ::NFC;");
+        assert_cow_owned(&strip_marks, "café", "cafe");
+
+        // Plain shrinking rule & Remove
+        let shrink = transliterator_from_rules("ä > a;");
+        assert_cow_owned(&shrink, "bäc", "bac");
+        let remove = transliterator_from_rules("::Remove;");
+        assert_cow_owned(&remove, "abc", "");
+
+        // Recursive function call that mutates
+        let fn_call = transliterator_from_rules("([A-Z]) > &Lower($1);");
+        assert_cow_owned(&fn_call, "aBc", "abc");
+        assert_cow_borrowed(&fn_call, "abc");
+
+        // HexTransliterator
+        let hex_rust = transliterator_from_rules("::Hex/Rust;");
+        assert_cow_owned(&hex_rust, "a", r"\u{61}");
+    }
+
+    #[test]
+    fn test_transliterate_cow_custom_dyn() {
+        #[derive(Debug)]
+        struct EchoOrUpper;
+        impl CustomTransliterator for EchoOrUpper {
+            fn transliterate(&self, input: &str, range: Range<usize>) -> String {
+                input[range].to_ascii_uppercase()
+            }
+        }
+
+        let mut collection = RuleCollection::default();
+        collection.register_source(
+            &"und-x-root".parse().unwrap(),
+            "::Any-EchoOrUpper;",
+            [],
+            false,
+            true,
+        );
+        collection.register_aliases(&"und-x-dep".parse().unwrap(), ["Any-EchoOrUpper"]);
+
+        let want_locale = "und-x-dep".parse().unwrap();
+        let provider = collection.as_provider();
+        let t = Transliterator::try_new_with_override_unstable(
+            &provider,
+            &icu_normalizer::provider::Baked,
+            &icu_casemap::provider::Baked,
+            &"und-x-root".parse().unwrap(),
+            |locale| locale.eq(&want_locale).then_some(Ok(Box::new(EchoOrUpper))),
+        )
+        .unwrap();
+
+        assert_cow_borrowed(&t, "ALREADY UPPER 123");
+        assert_cow_owned(&t, "needs upper", "NEEDS UPPER");
     }
 }
