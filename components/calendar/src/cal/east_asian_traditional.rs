@@ -1225,7 +1225,6 @@ mod test {
     use crate::cal::Iso;
     use crate::options::{DateFromFieldsOptions, Overflow};
     use calendrical_calculations::{gregorian::fixed_from_gregorian, rata_die::RataDie};
-    use std::collections::BTreeMap;
     use types::DateFields;
     use types::Month;
 
@@ -1871,6 +1870,7 @@ mod test {
 
     #[test]
     #[ignore] // slow, network
+    #[cfg(not(target_arch = "wasm32"))]
     fn test_against_hong_kong_observatory_data() {
         use crate::{Date, cal::Gregorian};
 
@@ -1942,8 +1942,10 @@ mod test {
 
     #[test]
     #[ignore] // network
+    #[cfg(not(target_arch = "wasm32"))]
     fn test_against_kasi_data() {
         use crate::{Date, cal::Gregorian};
+        use std::collections::BTreeMap;
 
         // TODO: query KASI directly
         let uri = "https://gist.githubusercontent.com/Manishearth/d8c94a7df22a9eacefc4472a5805322e/raw/e1ea3b0aa52428686bb3a9cd0f262878515e16c1/resolved.json";
