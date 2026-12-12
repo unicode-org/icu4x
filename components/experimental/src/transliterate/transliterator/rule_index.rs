@@ -228,3 +228,148 @@ impl Iterator for Candidates<'_> {
         }
     }
 }
+
+#[cfg(all(test, feature = "compiled_data"))]
+mod tests {
+    #![allow(unused_qualifications)]
+    use super::*;
+    use crate::transliterate::provider::TransliteratorRulesV1;
+    use crate::transliterate::{RuleCollection, Transliterator, TransliteratorBuilder};
+    use alloc::string::ToString;
+    use icu_collections::codepointinvlist::{
+        CodePointInversionList, CodePointInversionListBuilder,
+    };
+    use icu_collections::codepointinvliststringlist::CodePointInversionListAndStringList;
+    use icu_provider::prelude::*;
+    use zerovec::VarZeroVec;
+
+    fn build_collection(rules: &str) -> RuleCollection {
+        let mut collection = RuleCollection::default();
+        collection.register_source(&"und-x-test".parse().unwrap(), rules, [], false, true);
+        collection
+    }
+
+    fn translit_from_source(rules: &str) -> Transliterator {
+        let collection = build_collection(rules);
+        Transliterator::try_new_unstable(
+            &collection.as_provider(),
+            &icu_normalizer::provider::Baked,
+            &icu_casemap::provider::Baked,
+            &"und-x-test".parse().unwrap(),
+        )
+        .unwrap()
+    }
+
+    fn build_index_from_source(rules: &str) -> RuleGroupIndex {
+        let collection = build_collection(rules);
+        let req = DataRequest {
+            id: DataIdentifierBorrowed::for_marker_attributes(
+                DataMarkerAttributes::try_from_str("und-x-test").unwrap(),
+            ),
+            ..Default::default()
+        };
+        let payload = DataProvider::<TransliteratorRulesV1>::load(&collection.as_provider(), req)
+            .unwrap()
+            .payload;
+        let rbt = payload.get();
+        RuleGroupIndex::build(rbt.rule_group_list.get(0).unwrap(), &rbt.variable_table)
+    }
+
+    #[test]
+    fn test_exact_and_fallback_priority_interleaving() {
+        // `[a-z]` has 26 code points (> MAX_FIRST_CHARS_PER_RULE), so rule 1 lands in `fallback`,
+        // interleaved in priority between exact rules 0 (`ab`) and 2 (`a`).
+        let rules = r#"
+            ab > AB;
+            [a-z] > LOW;
+            a > A;
+        "#;
+        let index = build_index_from_source(rules);
+        assert_eq!(&*index.fallback, &[1]);
+        assert_eq!(index.candidates('a').collect::<Vec<_>>(), [0, 1, 2]);
+        assert_eq!(index.candidates('m').collect::<Vec<_>>(), [1]);
+
+        let t = translit_from_source(rules);
+        assert_eq!(t.transliterate("ab a m".to_string()), "AB LOW LOW");
+    }
+
+    #[test]
+    fn test_ascii_mask_accuracy() {
+        let non_ascii = build_index_from_source("[:Mn:]+ > ;");
+        assert_eq!(&*non_ascii.fallback, &[0]);
+        assert_eq!(non_ascii.ascii_mask(), 0);
+
+        let lower = build_index_from_source("[a-z] > X;");
+        assert_eq!(&*lower.fallback, &[0]);
+        let expected_lower: u128 = (b'a'..=b'z').fold(0, |acc, b| acc | (1u128 << b));
+        assert_eq!(lower.ascii_mask(), expected_lower);
+
+        let wildcard = build_index_from_source("a {} > X;");
+        assert_eq!(&*wildcard.fallback, &[0]);
+        assert_eq!(wildcard.ascii_mask(), u128::MAX);
+    }
+
+    #[test]
+    fn test_rule_group_index_matcher_edge_cases() {
+        let rules = r#"
+            ::[[:Latin:][:Mark:] a b c x y z \^ \$ \u00F6 \u0161];
+            ^start > START;
+            end$ > END;
+            ab > AB;
+            a > A;
+            \u0161 > s;
+            x? y > Y;
+            [ö {o \u0308}] > oe;
+            b {} z > MATCH;
+            [c d] > CD;
+            $var = q;
+            $var > Q;
+        "#;
+        let t = translit_from_source(rules);
+        assert_eq!(
+            t.transliterate("start ab a \u{0161} xy y ö o\u{0308} bz c q end".to_string()),
+            "START AB A s Y Y oe oe bMATCHz CD Q END"
+        );
+
+        let quantifiers = translit_from_source(
+            r#"
+            (x+) > '[' $1 ']';
+            m {} n > N;
+            (a* b) > '<' $1 '>';
+            ^z > Z;
+        "#,
+        );
+        assert_eq!(
+            quantifiers.transliterate("z xxx mn ab b \u{F0000}\u{FFFFD}\0".to_string()),
+            "Z [xxx] mNn <ab> <b> \u{F0000}\u{FFFFD}\0"
+        );
+
+        // Wildcard rule (empty key + empty post with ante context) matches any code point.
+        let wildcard = translit_from_source("a {} > X;");
+        assert_eq!(wildcard.transliterate("ab".to_string()), "aXb");
+    }
+
+    #[test]
+    fn test_builder_with_index() {
+        let mut cp_builder = CodePointInversionListBuilder::new();
+        cp_builder.add_char('ü');
+        let cp_list = cp_builder.build();
+        let matcher =
+            CodePointInversionListAndStringList::from_parts_unchecked(cp_list, VarZeroVec::new());
+        let t = TransliteratorBuilder::default()
+            .null()
+            .replace(matcher, "ue".to_string())
+            .call(
+                crate::provider::Baked::TRANSLITERATOR_RULES_V1_UND_UND_HIRA_T_UND_KANA,
+                CodePointInversionList::all(),
+            )
+            .load_nfc()
+            .load_nfkc()
+            .build()
+            .unwrap();
+        assert_eq!(
+            t.transliterate("über カタカナ".to_string()),
+            "ueber かたかな"
+        );
+    }
+}
