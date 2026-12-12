@@ -88,12 +88,34 @@ pub mod ffi {
             FnInStruct,
             hidden
         )]
+        #[diplomat::attr(not(supports = utf8_strings), disable)]
+        #[diplomat::attr(*, rename = "lowercase")]
         pub fn lowercase(&self, s: &str, locale: &Locale, write: &mut DiplomatWrite) {
             let _infallible = self
                 .0
                 .as_borrowed()
                 .lowercase(s, &locale.0.id)
                 .write_to(write);
+        }
+
+        /// Returns the full lowercase mapping of the given UTF-16 string
+        ///
+        /// Unpaired surrogates are passed through unchanged.
+        #[diplomat::rust_link(icu::casemap::CaseMapperBorrowed::lowercase_utf16_to, FnInStruct)]
+        #[diplomat::attr(not(supports = utf8_strings), rename = "lowercase")]
+        #[diplomat::attr(supports = utf8_strings, rename = "lowercase16")]
+        #[diplomat::cfg(supports = utf16_writeables)]
+        pub fn lowercase_utf16(
+            &self,
+            s: &DiplomatStr16,
+            locale: &Locale,
+            write: &mut DiplomatWrite16,
+        ) {
+            let _infallible = self.0.as_borrowed().lowercase_utf16_to(
+                s,
+                &locale.0.id,
+                &mut crate::Write16Adapter(write),
+            );
         }
 
         /// Returns the full uppercase mapping of the given string
@@ -103,12 +125,34 @@ pub mod ffi {
             FnInStruct,
             hidden
         )]
+        #[diplomat::attr(not(supports = utf8_strings), disable)]
+        #[diplomat::attr(*, rename = "uppercase")]
         pub fn uppercase(&self, s: &str, locale: &Locale, write: &mut DiplomatWrite) {
             let _infallible = self
                 .0
                 .as_borrowed()
                 .uppercase(s, &locale.0.id)
                 .write_to(write);
+        }
+
+        /// Returns the full uppercase mapping of the given UTF-16 string
+        ///
+        /// Unpaired surrogates are passed through unchanged.
+        #[diplomat::rust_link(icu::casemap::CaseMapperBorrowed::uppercase_utf16_to, FnInStruct)]
+        #[diplomat::attr(not(supports = utf8_strings), rename = "uppercase")]
+        #[diplomat::attr(supports = utf8_strings, rename = "uppercase16")]
+        #[diplomat::cfg(supports = utf16_writeables)]
+        pub fn uppercase_utf16(
+            &self,
+            s: &DiplomatStr16,
+            locale: &Locale,
+            write: &mut DiplomatWrite16,
+        ) {
+            let _infallible = self.0.as_borrowed().uppercase_utf16_to(
+                s,
+                &locale.0.id,
+                &mut crate::Write16Adapter(write),
+            );
         }
 
         /// Returns the full lowercase mapping of the given string, using compiled data (avoids having to allocate a `CaseMapper` object)
@@ -119,11 +163,37 @@ pub mod ffi {
             hidden
         )]
         #[cfg(feature = "compiled_data")]
-        #[diplomat::attr(demo_gen, disable)] // available through Self::create()
+        #[diplomat::attr(any(demo_gen, not(supports = utf8_strings)), disable)] // available through Self::create()
+        #[diplomat::attr(*, rename = "lowercase_with_compiled_data")]
         pub fn lowercase_with_compiled_data(s: &str, locale: &Locale, write: &mut DiplomatWrite) {
             let _infallible = icu_casemap::CaseMapper::new()
                 .lowercase(s, &locale.0.id)
                 .write_to(write);
+        }
+
+        /// Returns the full lowercase mapping of the given UTF-16 string, using compiled data (avoids having to allocate a `CaseMapper` object)
+        ///
+        /// Unpaired surrogates are passed through unchanged.
+        #[diplomat::rust_link(icu::casemap::CaseMapperBorrowed::lowercase_utf16_to, FnInStruct)]
+        #[cfg(feature = "compiled_data")]
+        #[diplomat::attr(demo_gen, disable)] // available through Self::create()
+        #[diplomat::attr(
+            not(any(supports = utf8_strings, kotlin)),
+            rename = "lowercase_with_compiled_data"
+        )]
+        #[diplomat::attr(kotlin, rename = "lowercaseWithCompiledData")]
+        #[diplomat::attr(supports = utf8_strings, rename = "lowercase_with_compiled_data16")]
+        #[diplomat::cfg(supports = utf16_writeables)]
+        pub fn lowercase_with_compiled_data_utf16(
+            s: &DiplomatStr16,
+            locale: &Locale,
+            write: &mut DiplomatWrite16,
+        ) {
+            let _infallible = icu_casemap::CaseMapper::new().lowercase_utf16_to(
+                s,
+                &locale.0.id,
+                &mut crate::Write16Adapter(write),
+            );
         }
 
         /// Returns the full uppercase mapping of the given string, using compiled data (avoids having to allocate a `CaseMapper` object)
@@ -134,11 +204,37 @@ pub mod ffi {
             hidden
         )]
         #[cfg(feature = "compiled_data")]
-        #[diplomat::attr(demo_gen, disable)] // available through Self::create()
+        #[diplomat::attr(any(demo_gen, not(supports = utf8_strings)), disable)] // available through Self::create()
+        #[diplomat::attr(*, rename = "uppercase_with_compiled_data")]
         pub fn uppercase_with_compiled_data(s: &str, locale: &Locale, write: &mut DiplomatWrite) {
             let _infallible = icu_casemap::CaseMapper::new()
                 .uppercase(s, &locale.0.id)
                 .write_to(write);
+        }
+
+        /// Returns the full uppercase mapping of the given UTF-16 string, using compiled data (avoids having to allocate a `CaseMapper` object)
+        ///
+        /// Unpaired surrogates are passed through unchanged.
+        #[diplomat::rust_link(icu::casemap::CaseMapperBorrowed::uppercase_utf16_to, FnInStruct)]
+        #[cfg(feature = "compiled_data")]
+        #[diplomat::attr(demo_gen, disable)] // available through Self::create()
+        #[diplomat::attr(
+            not(any(supports = utf8_strings, kotlin)),
+            rename = "uppercase_with_compiled_data"
+        )]
+        #[diplomat::attr(kotlin, rename = "uppercaseWithCompiledData")]
+        #[diplomat::attr(supports = utf8_strings, rename = "uppercase_with_compiled_data16")]
+        #[diplomat::cfg(supports = utf16_writeables)]
+        pub fn uppercase_with_compiled_data_utf16(
+            s: &DiplomatStr16,
+            locale: &Locale,
+            write: &mut DiplomatWrite16,
+        ) {
+            let _infallible = icu_casemap::CaseMapper::new().uppercase_utf16_to(
+                s,
+                &locale.0.id,
+                &mut crate::Write16Adapter(write),
+            );
         }
 
         /// Returns the full titlecase mapping of the given string, performing head adjustment without
