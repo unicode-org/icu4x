@@ -18,8 +18,10 @@
 use icu_provider::prelude::*;
 
 mod serde_dfa;
-pub use serde_dfa::SerdeDFA;
+pub use serde_dfa::{SerdeDFA, SerdeDFAULE};
 use zerovec::VarZeroCow;
+use zerovec::ule::tuplevar::Tuple2VarULE;
+use zerovec::ule::{EncodeAsVarULE, OptionVarULE};
 
 #[cfg(feature = "compiled_data")]
 #[derive(Debug)]
@@ -68,10 +70,115 @@ data_marker!(
     ListFormatterPatterns<'static>,
 );
 
-icu_provider::data_struct!(
-    ListFormatterPatterns<'_>,
-    #[cfg(feature = "datagen")]
-);
+impl icu_provider::ule::MaybeAsVarULE for ListFormatterPatterns<'_> {
+    type EncodedStruct = ListFormatterPatternsULE;
+}
+
+#[cfg(feature = "datagen")]
+impl icu_provider::ule::MaybeEncodeAsVarULE for ListFormatterPatterns<'_> {
+    type EncodeableStruct<'b>
+        = &'b Self
+    where
+        Self: 'b;
+
+    fn maybe_as_encodeable<'b>(&'b self) -> Option<Self::EncodeableStruct<'b>> {
+        Some(self)
+    }
+}
+
+/// [`VarULE`](zerovec::ule::VarULE) type for `Option<ConditionalListJoinerPattern>`.
+///
+/// <div class="stab unstable">
+/// 🚧 This code is considered unstable; it may change at any time, in breaking or non-breaking ways,
+/// including in SemVer minor releases. While the serde representation of data structs is guaranteed
+/// to be stable, their Rust representation might not be. Use with caution.
+/// </div>
+#[derive(Debug, PartialEq, Eq, zerovec::ule::VarULE)]
+#[repr(transparent)]
+pub struct OptionConditionalListJoinerPatternULE(OptionVarULE<ConditionalListJoinerPatternULE>);
+
+// SAFETY: Delegates directly to `OptionVarULE`'s `EncodeAsVarULE` impl on a `#[repr(transparent)]` wrapper.
+unsafe impl EncodeAsVarULE<OptionConditionalListJoinerPatternULE>
+    for Option<ConditionalListJoinerPattern<'_>>
+{
+    fn encode_var_ule_as_slices<R>(&self, _: impl FnOnce(&[&[u8]]) -> R) -> R {
+        unreachable!("other two methods implemented")
+    }
+
+    fn encode_var_ule_len(&self) -> usize {
+        <Self as EncodeAsVarULE<OptionVarULE<ConditionalListJoinerPatternULE>>>::encode_var_ule_len(
+            self,
+        )
+    }
+
+    fn encode_var_ule_write(&self, dst: &mut [u8]) {
+        <Self as EncodeAsVarULE<OptionVarULE<ConditionalListJoinerPatternULE>>>::encode_var_ule_write(
+            self, dst,
+        )
+    }
+}
+
+impl<'a> zerofrom::ZeroFrom<'a, OptionConditionalListJoinerPatternULE>
+    for Option<ConditionalListJoinerPattern<'a>>
+{
+    fn zero_from(other: &'a OptionConditionalListJoinerPatternULE) -> Self {
+        other.0.as_ref().map(zerofrom::ZeroFrom::zero_from)
+    }
+}
+
+type OptionSpecialCaseInner = OptionVarULE<Tuple2VarULE<SerdeDFAULE, ListJoinerPatternULE>>;
+
+/// [`VarULE`](zerovec::ule::VarULE) type for `Option<SpecialCasePattern>`.
+///
+/// Drops special cases to `None` on big-endian targets because [`SerdeDFAULE`] stores
+/// little-endian sparse DFA bytes, matching [`SerdeDFA`]'s binary deserialization behavior.
+///
+/// <div class="stab unstable">
+/// 🚧 This code is considered unstable; it may change at any time, in breaking or non-breaking ways,
+/// including in SemVer minor releases. While the serde representation of data structs is guaranteed
+/// to be stable, their Rust representation might not be. Use with caution.
+/// </div>
+#[derive(Debug, PartialEq, Eq, zerovec::ule::VarULE)]
+#[repr(transparent)]
+pub struct OptionSpecialCasePatternULE(OptionSpecialCaseInner);
+
+// SAFETY: Delegates directly to `OptionVarULE<Tuple2VarULE<...>>`'s `EncodeAsVarULE` impl on a
+// `#[repr(transparent)]` wrapper.
+unsafe impl EncodeAsVarULE<OptionSpecialCasePatternULE> for Option<SpecialCasePattern<'_>> {
+    fn encode_var_ule_as_slices<R>(&self, _: impl FnOnce(&[&[u8]]) -> R) -> R {
+        unreachable!("other two methods implemented")
+    }
+
+    fn encode_var_ule_len(&self) -> usize {
+        <Option<_> as EncodeAsVarULE<OptionSpecialCaseInner>>::encode_var_ule_len(
+            &self.as_ref().map(|sc| (&sc.condition, &sc.pattern)),
+        )
+    }
+
+    fn encode_var_ule_write(&self, dst: &mut [u8]) {
+        <Option<_> as EncodeAsVarULE<OptionSpecialCaseInner>>::encode_var_ule_write(
+            &self.as_ref().map(|sc| (&sc.condition, &sc.pattern)),
+            dst,
+        )
+    }
+}
+
+impl<'a> zerofrom::ZeroFrom<'a, OptionSpecialCasePatternULE> for Option<SpecialCasePattern<'a>> {
+    fn zero_from(other: &'a OptionSpecialCasePatternULE) -> Self {
+        #[cfg(target_endian = "little")]
+        {
+            other.0.as_ref().map(|tuple| SpecialCasePattern {
+                condition: zerofrom::ZeroFrom::zero_from(tuple.a()),
+                pattern: zerofrom::ZeroFrom::zero_from(tuple.b()),
+            })
+        }
+        #[cfg(target_endian = "big")]
+        {
+            let _ = other;
+            None
+        }
+    }
+}
 
 /// Symbols and metadata required for [`ListFormatter`](crate::ListFormatter).
 ///
@@ -84,9 +191,13 @@ icu_provider::data_struct!(
 #[cfg_attr(feature = "datagen", derive(serde::Serialize, databake::Bake))]
 #[cfg_attr(feature = "datagen", databake(path = icu_list::provider))]
 #[cfg_attr(feature = "serde", derive(serde::Deserialize))]
+#[zerovec::make_varule(ListFormatterPatternsULE)]
+#[zerovec::derive(Debug)]
+#[zerovec::skip_derive(Ord, ZeroMapKV, ToOwned)]
 pub struct ListFormatterPatterns<'data> {
     /// The start pattern
     #[cfg_attr(feature = "serde", serde(borrow))]
+    #[zerovec::varule(ListJoinerPatternULE)]
     pub start: ListJoinerPattern<'data>,
     /// The middle pattern. It doesn't need to be a pattern because it has to start with `{0}`
     /// and end with `{1}`, so we just store the string in between.
@@ -94,9 +205,11 @@ pub struct ListFormatterPatterns<'data> {
     pub middle: VarZeroCow<'data, str>,
     /// The end pattern
     #[cfg_attr(feature = "serde", serde(borrow))]
+    #[zerovec::varule(ConditionalListJoinerPatternULE)]
     pub end: ConditionalListJoinerPattern<'data>,
     /// The pair pattern, if it's different from the end pattern.
     #[cfg_attr(feature = "serde", serde(borrow))]
+    #[zerovec::varule(OptionConditionalListJoinerPatternULE)]
     pub pair: Option<ConditionalListJoinerPattern<'data>>,
 }
 
@@ -126,15 +239,20 @@ impl ListFormatterPatterns<'_> {
 #[cfg_attr(feature = "datagen", derive(serde::Serialize, databake::Bake))]
 #[cfg_attr(feature = "datagen", databake(path = icu_list::provider))]
 #[cfg_attr(feature = "serde", derive(serde::Deserialize))]
+#[zerovec::make_varule(ConditionalListJoinerPatternULE)]
+#[zerovec::derive(Debug)]
+#[zerovec::skip_derive(Ord, ZeroMapKV, ToOwned)]
 pub struct ConditionalListJoinerPattern<'data> {
     /// The default pattern
     #[cfg_attr(feature = "serde", serde(borrow))]
+    #[zerovec::varule(ListJoinerPatternULE)]
     pub default: ListJoinerPattern<'data>,
     /// And optional special case
     #[cfg_attr(
         feature = "serde",
         serde(borrow, deserialize_with = "SpecialCasePattern::deserialize_option")
     )]
+    #[zerovec::varule(OptionSpecialCasePatternULE)]
     pub special_case: Option<SpecialCasePattern<'data>>,
 }
 
@@ -196,6 +314,9 @@ impl<'data> SpecialCasePattern<'data> {
 /// </div>
 #[derive(Clone, Debug, PartialEq, yoke::Yokeable, zerofrom::ZeroFrom)]
 #[cfg_attr(feature = "datagen", derive(serde::Serialize))]
+#[zerovec::make_varule(ListJoinerPatternULE)]
+#[zerovec::derive(Debug)]
+#[zerovec::skip_derive(Ord, ZeroMapKV, ToOwned)]
 pub struct ListJoinerPattern<'data> {
     /// The pattern string without the placeholders
     pub(crate) string: VarZeroCow<'data, str>,
@@ -281,4 +402,33 @@ fn databake() {
         ),
         icu_list
     );
+}
+
+#[cfg(all(test, feature = "datagen"))]
+#[test]
+fn varule_roundtrip() {
+    use zerofrom::ZeroFrom;
+    use zerovec::ule::{VarULE, encode_varule_to_box};
+
+    for patterns in [
+        ListFormatterPatterns::try_new("{0}, {1}", "{0}, {1}", "{0} und {1}", "{0} und {1}")
+            .unwrap(),
+        crate::patterns::test::test_patterns_general(),
+    ] {
+        let boxed = encode_varule_to_box(&patterns);
+        let parsed = ListFormatterPatternsULE::parse_bytes(boxed.as_bytes()).unwrap();
+        assert_eq!(ListFormatterPatterns::zero_from(parsed), patterns);
+    }
+
+    let conditional = crate::patterns::test::test_patterns_conditional();
+    let boxed = encode_varule_to_box(&conditional);
+    let parsed = ListFormatterPatternsULE::parse_bytes(boxed.as_bytes()).unwrap();
+    let decoded = ListFormatterPatterns::zero_from(parsed);
+    #[cfg(target_endian = "little")]
+    assert_eq!(decoded, conditional);
+    #[cfg(target_endian = "big")]
+    assert!(decoded.end.special_case.is_none());
+
+    #[cfg(target_endian = "little")]
+    assert!(SerdeDFAULE::validate_bytes(&[0xFF]).is_err());
 }
