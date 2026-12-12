@@ -129,8 +129,13 @@ impl ExportDriver {
                     }
                     Err(mut e) => {
                         e.silent = false;
-                        log::warn!("{e} (marker: {marker:?}, request: {})", req.id);
-                        return Some(Err(e.with_marker(marker)));
+                        return Some(Err(e.with_req(
+                            marker,
+                            DataRequest {
+                                id: req.id,
+                                ..Default::default()
+                            },
+                        )));
                     }
                 }
             }

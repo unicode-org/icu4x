@@ -119,9 +119,25 @@ fn fallback_reports_real_errors_but_not_missing_identifiers() {
             assert_eq!(err.kind, kind);
             assert_eq!(err.marker, Some(HelloWorldV1::INFO.id));
             assert!(!err.silent);
-            assert_eq!(warnings.len(), 1, "{warnings:?}");
-            assert!(warnings[0].contains(&format!("marker: {:?}", HelloWorldV1::INFO)));
-            assert!(warnings[0].contains("request: en)"));
+            match kind {
+                DataErrorKind::Custom => assert_eq!(
+                    *warnings,
+                    [format!(
+                        "ICU4X data error (marker: {:?}, request: en)",
+                        HelloWorldV1::INFO
+                    )]
+                ),
+                DataErrorKind::Deserialize => assert_eq!(
+                    *warnings,
+                    [format!(
+                        "ICU4X data error: Deserialize (marker: {:?}) (marker: {:?}, request: en)",
+                        HelloWorldV1::INFO.id,
+                        HelloWorldV1::INFO
+                    )]
+                ),
+                DataErrorKind::MarkerNotFound => assert!(warnings.is_empty(), "{warnings:?}"),
+                _ => panic!("unexpected error kind: {kind:?}"),
+            }
         } else {
             result.unwrap();
             assert!(warnings.is_empty(), "{warnings:?}");
