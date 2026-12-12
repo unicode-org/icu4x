@@ -5,10 +5,10 @@
 import 'package:code_assets/code_assets.dart'
     show CodeAsset, HookConfigCodeConfig, LinkInputCodeAssets, OS;
 import 'package:hooks/hooks.dart' show link;
+import 'package:icu4x/src/hook_helpers/used_symbols.dart' show usedSymbols;
 import 'package:logging/logging.dart' show Level, Logger;
 import 'package:native_toolchain_c/native_toolchain_c.dart'
     show CLinker, LinkerOptions;
-import 'package:record_use/record_use.dart' as record_use;
 
 /// Run the linker to turn a static into a treeshaken dynamic library.
 Future<void> main(List<String> args) async {
@@ -25,26 +25,16 @@ Future<void> main(List<String> args) async {
     }
 
     final recordedUses = input.recordedUses;
-    Iterable<String>? usedSymbols;
+    Iterable<String>? symbolsToKeep;
     if (recordedUses == null) {
       print('No recorded uses found to treeshake unused symbols.');
     } else {
-      usedSymbols = recordedUses.calls.keys
-          .where(
-            (id) =>
-                id.library ==
-                const record_use.Library(
-                  'package:icu4x/src/bindings/lib.g.dart',
-                ),
-          )
-          .map((id) => id.name)
-          .where((methodName) => methodName.startsWith('_'))
-          .map((methodName) => methodName.substring(1));
+      symbolsToKeep = usedSymbols(recordedUses);
     }
 
     print('''
 ### Using symbols:
-  ${usedSymbols?.join('\n') ?? 'Treeshaking disabled, using all symbols.'}
+  ${symbolsToKeep?.join('\n') ?? 'Treeshaking disabled, using all symbols.'}
 ### End using symbols
 ''');
 
@@ -63,7 +53,7 @@ Future<void> main(List<String> args) async {
         OS.android => const ['m'],
         _ => const [],
       },
-      linkerOptions: LinkerOptions.treeshake(symbolsToKeep: usedSymbols),
+      linkerOptions: LinkerOptions.treeshake(symbolsToKeep: symbolsToKeep),
     ).run(
       input: input,
       output: output,
