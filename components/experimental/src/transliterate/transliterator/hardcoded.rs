@@ -38,7 +38,7 @@ impl HexTransliterator {
         }
     }
 
-    pub(super) fn transliterate(&self, mut rep: Replaceable) {
+    pub(super) fn transliterate(&self, mut rep: Replaceable<'_, '_>) {
         while !rep.is_finished() {
             let mut matcher = rep.start_match();
             // Thought: ok this fully specified path is annoying, maybe a separate API surface is
