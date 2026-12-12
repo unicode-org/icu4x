@@ -11,6 +11,7 @@
 )]
 
 use crate::format::DateTimeInputUnchecked;
+use crate::options::SubsecondDigits;
 use crate::provider::names::DayPeriodNames;
 use icu_calendar::types::YearInfo;
 use icu_time::Hour;
@@ -23,7 +24,9 @@ use icu_time::Hour;
 pub enum Difference {
     /// No difference (inputs are identical).
     None,
-    /// Difference in second or subsecond (leads to fallback).
+    /// Difference in displayed fractional seconds (leads to fallback).
+    Subsecond,
+    /// Difference in second (leads to fallback).
     Second,
     /// Difference in minute.
     Minute,
@@ -58,15 +61,23 @@ impl Difference {
         matches!(self, Self::Day | Self::Month | Self::Year | Self::Era)
     }
 }
+
 /// Resolves the greatest difference between two datetimes.
 ///
 /// If `dayperiod_names` is provided, it will be used to resolve flexible day periods (`B`).
 /// If it is `None`, flexible day periods will be assumed to be the same, and only
 /// standard AM/PM (`a`) will be compared.
+///
+/// If `subsecond_digits` is `Some`, fractional seconds are compared after truncating
+/// to that many digits, matching subsecond formatting and ECMA-402
+/// `PartitionDateTimeRangePattern`'s `[[FractionalSecondDigits]]` equality check
+/// (<https://tc39.es/ecma402/#sec-partitiondatetimerangepattern>).
+/// If it is `None`, subsecond differences are ignored.
 pub(crate) fn resolve_difference(
     input1: &DateTimeInputUnchecked,
     input2: &DateTimeInputUnchecked,
     dayperiod_names: Option<&DayPeriodNames<'_>>,
+    subsecond_digits: Option<SubsecondDigits>,
 ) -> Difference {
     if !input1.has_same_zone(input2) {
         return Difference::Incomparable;
@@ -141,8 +152,22 @@ pub(crate) fn resolve_difference(
         return Difference::Minute;
     }
 
-    if input1.second != input2.second || input1.subsecond != input2.subsecond {
+    if input1.second != input2.second {
         return Difference::Second;
+    }
+
+    if let Some(digits) = subsecond_digits {
+        match (input1.subsecond, input2.subsecond) {
+            (Some(ns1), Some(ns2)) => {
+                let divisor = digits.nanosecond_divisor();
+                // Only treat a subsecond difference as a real difference if it is actually going to be displayed
+                if ns1.number() / divisor != ns2.number() / divisor {
+                    return Difference::Subsecond;
+                }
+            }
+            (None, None) => {}
+            _ => return Difference::Subsecond,
+        }
     }
 
     Difference::None
@@ -178,14 +203,20 @@ mod tests {
     fn test_identical() {
         let input1 = create_input(2024, 1, 15, 10, 30, 0);
         let input2 = create_input(2024, 1, 15, 10, 30, 0);
-        assert_eq!(resolve_difference(&input1, &input2, None), Difference::None);
+        assert_eq!(
+            resolve_difference(&input1, &input2, None, None),
+            Difference::None
+        );
     }
 
     #[test]
     fn test_year_diff() {
         let input1 = create_input(2024, 1, 15, 10, 30, 0);
         let input2 = create_input(2025, 1, 15, 10, 30, 0);
-        assert_eq!(resolve_difference(&input1, &input2, None), Difference::Year);
+        assert_eq!(
+            resolve_difference(&input1, &input2, None, None),
+            Difference::Year
+        );
     }
 
     #[test]
@@ -193,7 +224,7 @@ mod tests {
         let input1 = create_input(2024, 1, 15, 10, 30, 0);
         let input2 = create_input(2024, 2, 15, 10, 30, 0);
         assert_eq!(
-            resolve_difference(&input1, &input2, None),
+            resolve_difference(&input1, &input2, None, None),
             Difference::Month
         );
     }
@@ -202,14 +233,20 @@ mod tests {
     fn test_day_diff() {
         let input1 = create_input(2024, 1, 15, 10, 30, 0);
         let input2 = create_input(2024, 1, 16, 10, 30, 0);
-        assert_eq!(resolve_difference(&input1, &input2, None), Difference::Day);
+        assert_eq!(
+            resolve_difference(&input1, &input2, None, None),
+            Difference::Day
+        );
     }
 
     #[test]
     fn test_hour_diff_same_ampm() {
         let input1 = create_input(2024, 1, 15, 10, 30, 0);
         let input2 = create_input(2024, 1, 15, 11, 30, 0);
-        assert_eq!(resolve_difference(&input1, &input2, None), Difference::Hour);
+        assert_eq!(
+            resolve_difference(&input1, &input2, None, None),
+            Difference::Hour
+        );
     }
 
     #[test]
@@ -217,7 +254,7 @@ mod tests {
         let input1 = create_input(2024, 1, 15, 10, 30, 0);
         let input2 = create_input(2024, 1, 15, 22, 30, 0); // 10 PM
         assert_eq!(
-            resolve_difference(&input1, &input2, None),
+            resolve_difference(&input1, &input2, None, None),
             Difference::DayPeriodA
         );
     }
@@ -227,7 +264,7 @@ mod tests {
         let input1 = create_input(2024, 1, 15, 10, 30, 0);
         let input2 = create_input(2024, 1, 15, 10, 31, 0);
         assert_eq!(
-            resolve_difference(&input1, &input2, None),
+            resolve_difference(&input1, &input2, None, None),
             Difference::Minute
         );
     }
@@ -237,8 +274,81 @@ mod tests {
         let input1 = create_input(2024, 1, 15, 10, 30, 0);
         let input2 = create_input(2024, 1, 15, 10, 30, 1);
         assert_eq!(
-            resolve_difference(&input1, &input2, None),
+            resolve_difference(&input1, &input2, None, None),
             Difference::Second
+        );
+    }
+
+    #[test]
+    fn test_subsecond_diff() {
+        let with_ns = |ns: u32| {
+            let mut input = DateTimeInputUnchecked::default();
+            let date = Date::try_new_iso(2024, 1, 15).unwrap();
+            input.set_date_fields_unchecked(date);
+            let time = Time::try_new(10, 30, 3, ns).unwrap();
+            input.set_time_fields(time);
+            input
+        };
+
+        let a = with_ns(234_000_000);
+        let b = with_ns(235_000_000);
+
+        // Identical subseconds
+        assert_eq!(
+            resolve_difference(&a, &a, None, Some(SubsecondDigits::S9)),
+            Difference::None
+        );
+
+        // Subsecond differences ignored when subsecond_digits is None
+        assert_eq!(resolve_difference(&a, &b, None, None), Difference::None);
+
+        // .234 vs .235: equal at S1..=S2, differs at S3..=S9
+        for digits in [SubsecondDigits::S1, SubsecondDigits::S2] {
+            assert_eq!(
+                resolve_difference(&a, &b, None, Some(digits)),
+                Difference::None,
+                "{digits:?}"
+            );
+        }
+        for digits in &SubsecondDigits::VALUES[2..] {
+            assert_eq!(
+                resolve_difference(&a, &b, None, Some(*digits)),
+                Difference::Subsecond,
+                "{digits:?}"
+            );
+        }
+
+        // Carry boundary (.199_999_999 vs .200_000_000): None ignores, S1 differs
+        let c1 = with_ns(199_999_999);
+        let c2 = with_ns(200_000_000);
+        assert_eq!(resolve_difference(&c1, &c2, None, None), Difference::None);
+        assert_eq!(
+            resolve_difference(&c1, &c2, None, Some(SubsecondDigits::S1)),
+            Difference::Subsecond
+        );
+
+        // Nanosecond boundary (0 vs 1): S8 equal, S9 differs
+        let z0 = with_ns(0);
+        let z1 = with_ns(1);
+        assert_eq!(
+            resolve_difference(&z0, &z1, None, Some(SubsecondDigits::S8)),
+            Difference::None
+        );
+        assert_eq!(
+            resolve_difference(&z0, &z1, None, Some(SubsecondDigits::S9)),
+            Difference::Subsecond
+        );
+
+        // Some/None mismatch
+        let mut without_ns = with_ns(0);
+        without_ns.subsecond = None;
+        assert_eq!(
+            resolve_difference(&with_ns(0), &without_ns, None, None),
+            Difference::None
+        );
+        assert_eq!(
+            resolve_difference(&with_ns(0), &without_ns, None, Some(SubsecondDigits::S1)),
+            Difference::Subsecond
         );
     }
 
@@ -249,7 +359,7 @@ mod tests {
         input1.zone_offset = Some(icu_time::zone::UtcOffset::zero());
         input2.zone_offset = Some(icu_time::zone::UtcOffset::try_from_seconds(3600).unwrap());
         assert_eq!(
-            resolve_difference(&input1, &input2, None),
+            resolve_difference(&input1, &input2, None, None),
             Difference::Incomparable
         );
     }
