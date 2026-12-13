@@ -370,4 +370,110 @@ mod tests {
         .find_map(|v| (v.sized == 3).then_some(v.variable.get_default()))
         .unwrap();
     }
+
+    /// The metadata bit of a pattern that keeps the sign next to the number.
+    const SIGN_ON_NUMBER: u8 = 0b1000;
+
+    fn pattern(pattern: &str) -> Box<SinglePlaceholderPattern> {
+        SinglePlaceholderPattern::try_from_str(pattern, Default::default()).unwrap()
+    }
+
+    #[test]
+    fn test_sign_on_number() {
+        fn check(pattern: &str) -> Result<bool, DataError> {
+            sign_on_number(&NumberPattern::try_from_str(pattern).unwrap())
+        }
+
+        // Without a negative subpattern, the sign goes before the whole pattern.
+        assert_eq!(check("0K"), Ok(false));
+        assert_eq!(check("elfu 0"), Ok(false));
+        // The same, written out.
+        assert_eq!(check("0K;-0K"), Ok(false));
+        assert_eq!(check("elfu 0;-elfu 0"), Ok(false));
+        // Swahili as of CLDR 49: the sign stays next to the number.
+        assert_eq!(check("elfu 0;elfu -0"), Ok(true));
+        assert_eq!(check("elfu 000;elfu -000"), Ok(true));
+        // Only the prefix and the suffix of a negative subpattern count.
+        assert_eq!(check("elfu 000;elfu -0"), Ok(true));
+        // The data has no place for other negative subpatterns.
+        check("0K;(0K)").unwrap_err();
+        check("0K;0K-").unwrap_err();
+        check("0K;0K").unwrap_err();
+        check("elfu 0;-elfu -0").unwrap_err();
+    }
+
+    #[test]
+    fn test_sign_position() {
+        // Swahili compact-long thousands and compact-short billions as of CLDR 49.
+        // The thousands keep the sign next to the number, and still collapse into one type.
+        // The negative subpattern of the billions is the implicit one.
+        let swahili = convert_for_test(
+            serde_json::from_str::<DecimalFormat>(
+                r#"
+                {
+                    "1000-count-one": "elfu 0;elfu -0",
+                    "1000-count-other": "elfu 0;elfu -0",
+                    "10000-count-one": "elfu 00;elfu -00",
+                    "10000-count-other": "elfu 00;elfu -00",
+                    "100000-count-one": "elfu 000;elfu -000",
+                    "100000-count-other": "elfu 000;elfu -000",
+                    "1000000000-count-one": "0B;-0B",
+                    "1000000000-count-other": "0B;-0B",
+                    "10000000000-count-one": "00B;-00B",
+                    "10000000000-count-other": "00B;-00B",
+                    "100000000000-count-one": "000B;-000B",
+                    "100000000000-count-other": "000B;-000B"
+                }
+            "#,
+            )
+            .unwrap()
+            .as_compact_patterns(Default::default())
+            .unwrap(),
+        );
+        assert_eq!(
+            swahili.as_ref(),
+            [
+                (
+                    3,
+                    PluralElements::new((SIGN_ON_NUMBER, pattern("elfu {0}")))
+                ),
+                (9, PluralElements::new((0, pattern("{0}B")))),
+            ]
+        );
+
+        // Kenyan Swahili compact-long thousands as of CLDR 49. Only some of the patterns
+        // have the negative subpattern, so the types cannot collapse.
+        let kenyan_swahili = convert_for_test(
+            serde_json::from_str::<DecimalFormat>(
+                r#"
+                {
+                    "1000-count-one": "elfu 0;elfu -0",
+                    "1000-count-other": "elfu 0;elfu -0",
+                    "10000-count-one": "elfu 00;elfu -00",
+                    "10000-count-other": "elfu 00",
+                    "100000-count-one": "elfu 000",
+                    "100000-count-other": "elfu 000"
+                }
+            "#,
+            )
+            .unwrap()
+            .as_compact_patterns(Default::default())
+            .unwrap(),
+        );
+        assert_eq!(
+            kenyan_swahili.as_ref(),
+            [
+                (
+                    3,
+                    PluralElements::new((SIGN_ON_NUMBER, pattern("elfu {0}")))
+                ),
+                (
+                    4,
+                    PluralElements::new((1, pattern("elfu {0}")))
+                        .with_one_value(Some((SIGN_ON_NUMBER | 1, pattern("elfu {0}"))))
+                ),
+                (5, PluralElements::new((2, pattern("elfu {0}")))),
+            ]
+        );
+    }
 }

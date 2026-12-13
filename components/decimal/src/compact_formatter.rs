@@ -802,4 +802,45 @@ mod tests {
         assert_writeable_eq!(default.format(&12345.into()), "12 ພັນ");
         assert_writeable_eq!(lao.format(&12345.into()), "໑໒ພັນ");
     }
+
+    #[test]
+    fn sign_position() {
+        use crate::input::SignDisplay;
+
+        // The Swahili patterns that put the word first have a negative subpattern
+        // that keeps the sign next to the number, such as `elfu 0;elfu -0`.
+        let short =
+            CompactDecimalFormatter::try_new_short(locale!("sw").into(), Default::default())
+                .unwrap();
+        let long = CompactDecimalFormatter::try_new_long(locale!("sw").into(), Default::default())
+            .unwrap();
+
+        assert_writeable_eq!(long.format(&1200.into()), "elfu 1.2");
+        assert_writeable_eq!(long.format(&(-1200).into()), "elfu -1.2");
+        assert_writeable_eq!(long.format(&(-12_000_000).into()), "milioni -12");
+        // The following line contains U+00A0 NO-BREAK SPACE.
+        assert_writeable_eq!(short.format(&(-1200).into()), "elfu -1.2");
+
+        // A plus sign goes to the same place.
+        let plus = Decimal::from(1200).with_sign_display(SignDisplay::Always);
+        assert_writeable_eq!(long.format(&plus), "elfu +1.2");
+
+        // Rounding can move a number up to the next pattern.
+        assert_writeable_eq!(long.format(&(-999_999).into()), "milioni -1");
+
+        let minus_twelve = Decimal::from(-12);
+        assert_writeable_eq!(
+            long.format_with_exponent(&minus_twelve, 3).unwrap(),
+            "elfu -12"
+        );
+
+        // With the number first, the sign stays in front.
+        assert_writeable_eq!(short.format(&(-1_200_000).into()), "-1.2M");
+
+        // Hausa puts the word first too, but has no negative subpattern,
+        // so the sign goes before the whole pattern.
+        let hausa = CompactDecimalFormatter::try_new_long(locale!("ha").into(), Default::default())
+            .unwrap();
+        assert_writeable_eq!(hausa.format(&(-1200).into()), "-Dubu 1.2");
+    }
 }
