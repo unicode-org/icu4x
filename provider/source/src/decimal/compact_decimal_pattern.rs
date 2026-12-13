@@ -2,7 +2,7 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-use crate::cldr_serde::numbers::{DecimalFormat, NumberPatternItem};
+use crate::cldr_serde::numbers::{DecimalFormat, NumberPattern, NumberPatternItem};
 use icu::decimal::provider::CompactPatterns;
 use icu::plurals::PluralElements;
 use icu_pattern::{
@@ -13,20 +13,63 @@ use itertools::Itertools;
 use std::borrow::Cow;
 use std::collections::BTreeMap;
 
+/// Splits a subpattern into what comes before its digits and what comes after them.
+fn affixes(subpattern: &[NumberPatternItem]) -> (&[NumberPatternItem], &[NumberPatternItem]) {
+    let is_digit = |i: &NumberPatternItem| *i == NumberPatternItem::MandatoryDigit;
+    let first_digit = subpattern.iter().position(is_digit);
+    let last_digit = subpattern.iter().rposition(is_digit);
+    match (first_digit, last_digit) {
+        (Some(first_digit), Some(last_digit)) => (
+            subpattern.get(..first_digit).unwrap_or_default(),
+            subpattern.get(last_digit + 1..).unwrap_or_default(),
+        ),
+        _ => (subpattern, &[]),
+    }
+}
+
+/// Where a compact pattern puts the sign of the number.
+///
+/// Returns `false` if the sign goes before the whole pattern. That is the implicit negative
+/// subpattern of UTS 35: `0K` means `0K;-0K`. Returns `true` if the negative subpattern keeps
+/// the sign directly before the number, as in Swahili `elfu 0;elfu -0`.
+///
+/// The data model has no place for a negative subpattern of any other shape, so that
+/// is an error.
+fn sign_on_number(pattern: &NumberPattern) -> Result<bool, DataError> {
+    let Some(negative) = &pattern.negative else {
+        return Ok(false);
+    };
+    // A negative subpattern only sets the prefix and the suffix (UTS 35).
+    let (prefix, suffix) = affixes(&pattern.positive);
+    let (negative_prefix, negative_suffix) = affixes(negative);
+    let minus_sign = [NumberPatternItem::MinusSign];
+
+    if negative_suffix == suffix {
+        if negative_prefix.iter().eq(minus_sign.iter().chain(prefix)) {
+            return Ok(false);
+        }
+        if negative_prefix.iter().eq(prefix.iter().chain(&minus_sign)) {
+            return Ok(true);
+        }
+    }
+
+    Err(
+        DataError::custom("Unsupported negative subpattern in a compact pattern")
+            .with_display_context(pattern),
+    )
+}
+
 impl DecimalFormat {
     pub fn as_compact_patterns(
         &self,
         _locale: DataLocale,
     ) -> Result<CompactPatterns<'static, SinglePlaceholder>, DataError> {
-        let mut patterns: BTreeMap<u8, (u8, PluralElements<Box<SinglePlaceholderPattern>>)> =
-            BTreeMap::new();
+        let mut patterns = BTreeMap::new();
 
         // First ingest the CLDR mapping.
         for (&log10_type, pattern) in self.standard.iter() {
             let p = pattern.as_ref().try_map(|pattern| {
-                if pattern.negative.is_some() {
-                    // TODO: support negative patterns
-                }
+                let sign_on_number = sign_on_number(pattern)?;
 
                 let number_of_0s = Some(
                     pattern
@@ -64,7 +107,7 @@ impl DecimalFormat {
                 )
                 .map_err(|e| DataError::custom("pattern").with_display_context(&e))?;
 
-                Ok((number_of_0s, parsed))
+                Ok((number_of_0s, sign_on_number, parsed))
             })?;
 
             let other_number_of_0s = p.other().0.ok_or_else(|| {
@@ -86,7 +129,10 @@ impl DecimalFormat {
 
             let exponent = log10_type - other_number_of_0s + 1;
 
-            patterns.insert(log10_type, (exponent, p.map(|pattern| pattern.1)));
+            patterns.insert(
+                log10_type,
+                (exponent, p.map(|pattern| (pattern.1, pattern.2))),
+            );
         }
 
         CompactPatterns::new(

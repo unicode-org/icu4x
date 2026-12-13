@@ -114,7 +114,7 @@ use icu_locale_core::subtags::Subtag;
 #[cfg(feature = "unstable")]
 use icu_pattern::{Pattern, PatternBackend, SinglePlaceholder};
 #[cfg(feature = "unstable")]
-use icu_plurals::provider::PluralElementsPackedULE;
+use icu_plurals::provider::{FourBitMetadata, PluralElementsPackedULE};
 use icu_provider::prelude::*;
 use zerovec::VarZeroCow;
 #[cfg(feature = "unstable")]
@@ -370,8 +370,12 @@ icu_provider::data_marker!(
 /// Finally, the pattern indicating noncompact notation for the first few powers
 /// of ten might be omitted; that is, there is an implicit (0, other) ↦ 0.
 ///
-/// The plural patterns are stored with the 4-bit metadata representing the exponent
-/// shift (number of zeros in the pattern minus 1).
+/// The plural patterns are stored with 4-bit metadata:
+/// - The low three bits are the exponent shift (number of zeros in the pattern minus 1).
+/// - The high bit says where the sign of the number goes. If it is set, the sign is
+///   written next to the number, inside the pattern. Otherwise it is written around the
+///   whole pattern. CLDR sets it with a negative subpattern: Swahili has `elfu 0;elfu -0`,
+///   which gives "elfu -12" and not "-elfu 12".
 #[derive(Debug, Clone, PartialEq, yoke::Yokeable, zerofrom::ZeroFrom)]
 #[cfg_attr(feature = "datagen", derive(databake::Bake))]
 #[cfg_attr(feature = "datagen", databake(path = icu_decimal::provider))]
@@ -415,6 +419,45 @@ where
 #[cfg(feature = "unstable")]
 icu_provider::data_struct!(<P: PatternBackend> CompactPatterns<'_, P>, #[cfg(feature = "datagen")]);
 
+/// The 4-bit metadata that [`CompactPatterns`] stores with each pattern.
+#[cfg(feature = "unstable")]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct CompactPatternMetadata {
+    /// The number of zeros in the CLDR pattern, minus 1.
+    pub(crate) exponent_shift: u8,
+    /// Whether the sign of the number is written next to the number, inside the
+    /// pattern, instead of around the whole pattern.
+    pub(crate) sign_on_number: bool,
+}
+
+#[cfg(feature = "unstable")]
+impl CompactPatternMetadata {
+    const SIGN_ON_NUMBER: u8 = 0b1000;
+
+    /// Returns `None` if the exponent shift does not fit in three bits.
+    #[cfg(feature = "datagen")]
+    fn encode(self) -> Option<FourBitMetadata> {
+        if self.exponent_shift >= Self::SIGN_ON_NUMBER {
+            return None;
+        }
+        FourBitMetadata::try_from_byte(if self.sign_on_number {
+            self.exponent_shift | Self::SIGN_ON_NUMBER
+        } else {
+            self.exponent_shift
+        })
+    }
+}
+
+#[cfg(feature = "unstable")]
+impl From<FourBitMetadata> for CompactPatternMetadata {
+    fn from(metadata: FourBitMetadata) -> Self {
+        Self {
+            exponent_shift: metadata.get() & !Self::SIGN_ON_NUMBER,
+            sign_on_number: metadata.get() & Self::SIGN_ON_NUMBER != 0,
+        }
+    }
+}
+
 #[cfg(feature = "datagen")]
 #[cfg(feature = "unstable")]
 impl<P: PatternBackend> CompactPatterns<'static, P> {
@@ -423,16 +466,19 @@ impl<P: PatternBackend> CompactPatterns<'static, P> {
     /// magnitude of the pattern, which can be different from the
     /// magnitude key (e.g. for the maginute 5 there might be a
     /// magnitude 3 pattern).
+    ///
+    /// Each pattern comes with a `bool` that says where the sign of the
+    /// number goes: `true` if it is written next to the number, inside
+    /// the pattern, `false` if it is written around the whole pattern.
     #[allow(clippy::type_complexity)]
     pub fn new(
         patterns: alloc::collections::BTreeMap<
             u8,
-            (u8, icu_plurals::PluralElements<Box<Pattern<P>>>),
+            (u8, icu_plurals::PluralElements<(bool, Box<Pattern<P>>)>),
         >,
         zero_magnitude: Option<&icu_plurals::PluralElements<&Pattern<P>>>,
     ) -> Result<Self, DataError> {
         use icu_plurals::PluralElements;
-        use icu_plurals::provider::FourBitMetadata;
         use zerovec::ule::encode_varule_to_box;
         use zerovec::ule::vartuple::VarTuple;
         use zerovec::vecs::VarZeroVecOwned;
@@ -461,7 +507,9 @@ impl<P: PatternBackend> CompactPatterns<'static, P> {
         for (log10_type, (exponent, map)) in patterns
             .into_iter()
             // Skip leading 0 patterns
-            .skip_while(|(_, (_, pattern))| Some(&pattern.as_ref().map(|p| &**p)) == zero_magnitude)
+            .skip_while(|(_, (_, map))| {
+                Some(&map.as_ref().map(|(_, pattern)| &**pattern)) == zero_magnitude
+            })
         {
             if let Some(prev) = deduplicated_patterns.last() {
                 // The higher pattern can never be exactly one of the low pattern, so we can ignore that value
@@ -469,21 +517,37 @@ impl<P: PatternBackend> CompactPatterns<'static, P> {
                     .1
                     .as_ref()
                     .with_explicit_one_value(None)
-                    .map(|(_, p)| p)
-                    == map.as_ref()
+                    .map(|(metadata, pattern)| {
+                        (
+                            CompactPatternMetadata::from(*metadata).sign_on_number,
+                            pattern,
+                        )
+                    })
+                    == map
+                        .as_ref()
+                        .map(|(sign_on_number, pattern)| (*sign_on_number, pattern))
                 {
                     continue;
                 }
             }
 
             // Store the exponent as a difference from the log10_type, i.e. the number of zeros
-            // in the pattern, minus 1. No pattern should have more than 16 zeros.
-            let Some(metadata) = FourBitMetadata::try_from_byte(log10_type - exponent) else {
-                return Err(DataError::custom("Pattern has too many zeros")
-                    .with_debug_context(&(log10_type - exponent)));
-            };
+            // in the pattern, minus 1. No pattern should have more than 8 zeros.
+            let exponent_shift = log10_type - exponent;
+            let map = map.try_map(|(sign_on_number, pattern)| {
+                CompactPatternMetadata {
+                    exponent_shift,
+                    sign_on_number,
+                }
+                .encode()
+                .map(|metadata| (metadata, pattern))
+                .ok_or_else(|| {
+                    DataError::custom("Pattern has too many zeros")
+                        .with_debug_context(&exponent_shift)
+                })
+            })?;
 
-            deduplicated_patterns.push((log10_type, map.map(|p| (metadata, p))))
+            deduplicated_patterns.push((log10_type, map))
         }
 
         #[allow(clippy::unwrap_used)] // keyed by u8, so it cannot exceed usize/2
