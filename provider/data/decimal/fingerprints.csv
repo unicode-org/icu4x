@@ -1,5 +1,5 @@
 decimal/compact/long/v1, <lookup>, 1349B, 218 identifiers
-decimal/compact/long/v1, <total>, 20109B, 16819B, 145 unique payloads
+decimal/compact/long/v1, <total>, 20119B, 16829B, 145 unique payloads
 decimal/compact/long/v1, af, 76B, 53B, 27934e5fadbac225
 decimal/compact/long/v1, ak, 89B, 66B, e7df9e1c1ef2e4f1
 decimal/compact/long/v1, am, 90B, 67B, 7ffba1229f34a4b7
@@ -172,8 +172,8 @@ decimal/compact/long/v1, sq, 72B, 49B, f9879feea0df7c0f
 decimal/compact/long/v1, sr, 207B, 185B, 40d089d7a7ea46a6
 decimal/compact/long/v1, sr-Latn, -> bs
 decimal/compact/long/v1, sv, 158B, 136B, 9bed2a9164c448cf
-decimal/compact/long/v1, sw, 74B, 51B, 84d1066aedc8db4
-decimal/compact/long/v1, sw-KE, 94B, 71B, c23d09fe74fb00aa
+decimal/compact/long/v1, sw, 74B, 51B, 1f2438f508ae68b
+decimal/compact/long/v1, sw-KE, 104B, 81B, f100d6263e8f1a5d
 decimal/compact/long/v1, ta, 153B, 131B, fee8f346e0bebe47
 decimal/compact/long/v1, ta/tamldec, -> ta
 decimal/compact/long/v1, te, 375B, 353B, 90b0b6135cfb8cf4
@@ -389,7 +389,7 @@ decimal/compact/short/v1, sq, 66B, 43B, 3cfa38583368d8c7
 decimal/compact/short/v1, sr, 82B, 59B, 5184a01a3f141e6d
 decimal/compact/short/v1, sr-Latn, -> bs
 decimal/compact/short/v1, sv, 60B, 37B, 6857a4c80173b2f0
-decimal/compact/short/v1, sw, 59B, 36B, dd4285e0bedd55b1
+decimal/compact/short/v1, sw, 59B, 36B, 5c4db206bd285291
 decimal/compact/short/v1, sw-KE, 53B, 30B, 539c222b952e3bd5
 decimal/compact/short/v1, ta, -> ceb
 decimal/compact/short/v1, ta/tamldec, -> ceb
