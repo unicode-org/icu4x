@@ -1534,7 +1534,7 @@ dependencies = [
 
 [[package]]
 name = "icu_datetime_data"
-version = "2.4.0"
+version = "2.4.1"
 
 [[package]]
 name = "icu_decimal"
@@ -1937,7 +1937,7 @@ dependencies = [
 
 [[package]]
 name = "icu_provider_source"
-version = "2.4.0"
+version = "2.4.1"
 dependencies = [
  "crlify",
  "elsa",
