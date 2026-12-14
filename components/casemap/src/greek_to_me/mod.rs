@@ -280,8 +280,9 @@ pub(crate) fn preceded_by_greek_letter(context_before: impl Iterator<Item = char
     false
 }
 
-/// Returns diacritic information for the combining character sequence preceding the current character
-/// if it that preceding combining character sequence is a greek vowel.
+/// Given the reversed context before a character, returns diacritic information for the combining
+/// character sequence preceding the current character if that preceding combining character
+/// sequence is a Greek vowel.
 pub(crate) fn preceding_greek_vowel_diacritics(
     context_before: impl Iterator<Item = char>,
 ) -> Option<GreekCombiningCharacterSequenceDiacritics> {
