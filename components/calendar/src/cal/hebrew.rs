@@ -137,14 +137,6 @@ impl HebrewYear {
         }
     }
 
-    fn for_rd(rd: RataDie) -> Self {
-        let (year, value) = YearInfo::year_containing_rd(rd);
-        Self {
-            keviyah: year.keviyah,
-            value,
-        }
-    }
-
     fn new_year(self) -> RataDie {
         self.keviyah.year_info(self.value).new_year()
     }
@@ -306,17 +298,21 @@ impl Calendar for Hebrew {
     }
 
     fn from_rata_die(&self, rd: RataDie) -> Self::DateInner {
-        let year = HebrewYear::for_rd(rd);
+        let (year_info, value) = YearInfo::year_containing_rd(rd);
+        let new_year = year_info.new_year();
 
         // Clamp the RD to our year
         let rd = rd.clamp(
-            year.new_year(),
-            year.new_year() + year.keviyah.year_length() as i64,
+            new_year,
+            new_year + year_info.keviyah.year_length() as i64,
         );
 
-        let (month, day) = year
-            .keviyah
-            .month_day_for((rd - year.new_year()) as u16 + 1);
+        let (month, day) = year_info.keviyah.month_day_for((rd - new_year) as u16 + 1);
+
+        let year = HebrewYear {
+            keviyah: year_info.keviyah,
+            value,
+        };
 
         // date is in the valid RD range
         HebrewDateInner(ArithmeticDate::new_unchecked(year, month, day))
