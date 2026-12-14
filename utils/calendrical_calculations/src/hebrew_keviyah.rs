@@ -676,23 +676,24 @@ fn keviyah_for(year_type: MetonicCycleType, ḥalakim: i32) -> Keviyah {
         MetonicCycleType::Leap => FOUR_GATES_LEAP,
     };
 
-    // Calculate the non-leap and leap keviyot for this year
-    // This could potentially be made more efficient by just finding
-    // the right window on `gate` and transmuting, but this unrolled loop should be fine too.
-    let keviyot = if ḥalakim >= gate[0] || ḥalakim < gate[1] {
-        (Keviyah::בחג, Keviyah::בחה)
-    } else if ḥalakim < gate[2] {
-        (Keviyah::בשה, Keviyah::בשז)
-    } else if ḥalakim < gate[3] {
-        (Keviyah::גכה, Keviyah::גכז)
-    } else if ḥalakim < gate[4] {
-        (Keviyah::הכז, Keviyah::החא)
-    } else if ḥalakim < gate[5] {
-        (Keviyah::השא, Keviyah::השג)
-    } else if ḥalakim < gate[6] {
-        (Keviyah::זחא, Keviyah::זחג)
-    } else {
-        (Keviyah::זשג, Keviyah::זשה)
+    // Calculate the non-leap and leap keviyot for this year.
+    // Branchless optimization: count how many gate thresholds `ḥalakim` reaches (indices 1..=6 are
+    // strictly increasing; index 0 straddles the end of the week).
+    let count = u8::from(ḥalakim >= gate[1])
+        + u8::from(ḥalakim >= gate[2])
+        + u8::from(ḥalakim >= gate[3])
+        + u8::from(ḥalakim >= gate[4])
+        + u8::from(ḥalakim >= gate[5])
+        + u8::from(ḥalakim >= gate[6]);
+    let idx = if ḥalakim >= gate[0] { 0 } else { count };
+    let keviyot = match idx {
+        0 => (Keviyah::בחג, Keviyah::בחה),
+        1 => (Keviyah::בשה, Keviyah::בשז),
+        2 => (Keviyah::גכה, Keviyah::גכז),
+        3 => (Keviyah::הכז, Keviyah::החא),
+        4 => (Keviyah::השא, Keviyah::השג),
+        5 => (Keviyah::זחא, Keviyah::זחג),
+        _ => (Keviyah::זשג, Keviyah::זשה),
     };
 
     // We have conveniently set the discriminant value of Keviyah to match the four gates index
