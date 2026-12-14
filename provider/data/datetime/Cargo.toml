@@ -8,7 +8,7 @@ description = "Data for the icu_datetime crate"
 categories.workspace = true
 keywords = ["data", "unicode"]
 license = "Unicode-3.0"
-version.workspace = true
+version = "2.4.1"
 
 authors.workspace = true
 edition.workspace = true

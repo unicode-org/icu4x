@@ -8,6 +8,11 @@ Several crates have had patch releases in the 2.4 stream:
   - (2.4.1) `icu_collator`
     - Fix handling of primary ignorables and identical level after identical prefix. (unicode-org#8830)
     - Correctly normalize input when the identical prefix optimization has examined a sequence of multiple reorderable characters. (unicode-org#8759)
+  - (2.4.1) `icu_datetime_data`
+    - Fix literal `'Y'` emitted in formatted dates for locales with CLDR 49 week-based year patterns (`de`, `de-CH`, `pt`, `gd`, `sc`, `ksh`, `ki`, and `kok` non-Gregorian ranges). (unicode-org#8842)
+- Data model and providers
+  - (2.4.1) `icu_provider_source`
+    - Normalize week-based year (`Y`) to calendar year (`y`) in CLDR date/time patterns with `source_issue!` warnings (CLDR-19873). (unicode-org#8842)
 
 ## icu4x 2.4
 
