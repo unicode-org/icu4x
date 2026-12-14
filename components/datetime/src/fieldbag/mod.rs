@@ -374,6 +374,7 @@ impl DateTimeFieldBag {
     /// Use this function to build a specific field set category (such as
     /// [`build_date`](fieldsets::builder::FieldSetBuilder::build_date),
     /// [`build_calendar_period`](fieldsets::builder::FieldSetBuilder::build_calendar_period),
+    /// [`build_composite_date`](fieldsets::builder::FieldSetBuilder::build_composite_date),
     /// [`build_time`](fieldsets::builder::FieldSetBuilder::build_time), or
     /// [`build_zone`](fieldsets::builder::FieldSetBuilder::build_zone)) for smaller data size
     /// and narrower input types. For a direct infallible conversion to a composite field set,
