@@ -669,11 +669,22 @@ const FOUR_GATES_LEAP: [i32; 7] = [
 /// the ḥalakim-since-beginning-of-week of its molad Tishri
 #[inline]
 fn keviyah_for(year_type: MetonicCycleType, ḥalakim: i32) -> Keviyah {
+    const fn validated_gate(gate: [i32; 7]) -> [i32; 7] {
+        assert!(
+            gate[1] < gate[2]
+                && gate[2] < gate[3]
+                && gate[3] < gate[4]
+                && gate[4] < gate[5]
+                && gate[5] < gate[6]
+                && gate[6] < gate[0]
+        );
+        gate
+    }
     let gate = match year_type {
-        MetonicCycleType::LMinusOne => FOUR_GATES_LMINUSONE,
-        MetonicCycleType::LPlusOne => FOUR_GATES_LPLUSONE,
-        MetonicCycleType::LPlusMinusOne => FOUR_GATES_LPLUSMINUSONE,
-        MetonicCycleType::Leap => FOUR_GATES_LEAP,
+        MetonicCycleType::LMinusOne => const { validated_gate(FOUR_GATES_LMINUSONE) },
+        MetonicCycleType::LPlusOne => const { validated_gate(FOUR_GATES_LPLUSONE) },
+        MetonicCycleType::LPlusMinusOne => const { validated_gate(FOUR_GATES_LPLUSMINUSONE) },
+        MetonicCycleType::Leap => const { validated_gate(FOUR_GATES_LEAP) },
     };
 
     // Calculate the non-leap and leap keviyot for this year.
