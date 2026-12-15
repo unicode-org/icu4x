@@ -454,7 +454,12 @@ pub mod ffi {
     }
 }
 
-#[cfg(feature = "list")]
+#[cfg(any(
+    feature = "list",
+    feature = "decimal",
+    feature = "datetime",
+    feature = "experimental"
+))]
 impl ffi::PartSpan {
     pub(crate) const fn new(start: usize, end: usize, kind: ffi::PartKind) -> Self {
         Self { start, end, kind }
@@ -465,7 +470,12 @@ impl ffi::PartSpan {
     }
 }
 
-#[cfg(feature = "list")]
+#[cfg(any(
+    feature = "list",
+    feature = "decimal",
+    feature = "datetime",
+    feature = "experimental"
+))]
 pub(crate) fn writeable_part_to_ffi(part: writeable::Part) -> (ffi::PartCategory, ffi::PartKind) {
     let kind = match part {
         p if p == writeable::Part::ERROR => ffi::PartKind::WriteableError,
@@ -565,16 +575,31 @@ pub(crate) fn writeable_part_to_ffi(part: writeable::Part) -> (ffi::PartCategory
     (kind.category(), kind)
 }
 
-#[cfg(feature = "list")]
+#[cfg(any(
+    feature = "list",
+    feature = "decimal",
+    feature = "datetime",
+    feature = "experimental"
+))]
 trait OffsetWrite {
     fn write_str_counted(&mut self, s: &str) -> Result<usize, core::fmt::Error>;
     fn write_char_counted(&mut self, c: char) -> Result<usize, core::fmt::Error>;
 }
 
-#[cfg(feature = "list")]
+#[cfg(any(
+    feature = "list",
+    feature = "decimal",
+    feature = "datetime",
+    feature = "experimental"
+))]
 struct Utf8OffsetWrite<'a, W: core::fmt::Write + ?Sized>(&'a mut W);
 
-#[cfg(feature = "list")]
+#[cfg(any(
+    feature = "list",
+    feature = "decimal",
+    feature = "datetime",
+    feature = "experimental"
+))]
 impl<W: core::fmt::Write + ?Sized> OffsetWrite for Utf8OffsetWrite<'_, W> {
     #[inline]
     fn write_str_counted(&mut self, s: &str) -> Result<usize, core::fmt::Error> {
@@ -589,10 +614,20 @@ impl<W: core::fmt::Write + ?Sized> OffsetWrite for Utf8OffsetWrite<'_, W> {
     }
 }
 
-#[cfg(feature = "list")]
+#[cfg(any(
+    feature = "list",
+    feature = "decimal",
+    feature = "datetime",
+    feature = "experimental"
+))]
 struct Utf16OffsetWrite<'a>(&'a mut diplomat_runtime::DiplomatWrite16);
 
-#[cfg(feature = "list")]
+#[cfg(any(
+    feature = "list",
+    feature = "decimal",
+    feature = "datetime",
+    feature = "experimental"
+))]
 impl OffsetWrite for Utf16OffsetWrite<'_> {
     #[inline]
     fn write_str_counted(&mut self, s: &str) -> Result<usize, core::fmt::Error> {
@@ -612,14 +647,24 @@ impl OffsetWrite for Utf16OffsetWrite<'_> {
     }
 }
 
-#[cfg(feature = "list")]
+#[cfg(any(
+    feature = "list",
+    feature = "decimal",
+    feature = "datetime",
+    feature = "experimental"
+))]
 struct PartsWriteAdapter<'a, W: OffsetWrite> {
     write: W,
     parts: &'a mut alloc::vec::Vec<ffi::PartSpan>,
     offset: usize,
 }
 
-#[cfg(feature = "list")]
+#[cfg(any(
+    feature = "list",
+    feature = "decimal",
+    feature = "datetime",
+    feature = "experimental"
+))]
 impl<W: OffsetWrite> core::fmt::Write for PartsWriteAdapter<'_, W> {
     #[inline]
     fn write_str(&mut self, s: &str) -> core::fmt::Result {
@@ -634,7 +679,12 @@ impl<W: OffsetWrite> core::fmt::Write for PartsWriteAdapter<'_, W> {
     }
 }
 
-#[cfg(feature = "list")]
+#[cfg(any(
+    feature = "list",
+    feature = "decimal",
+    feature = "datetime",
+    feature = "experimental"
+))]
 impl<W: OffsetWrite> writeable::PartsWrite for PartsWriteAdapter<'_, W> {
     type SubPartsWrite = Self;
 
@@ -668,7 +718,12 @@ impl<W: OffsetWrite> writeable::PartsWrite for PartsWriteAdapter<'_, W> {
 /// Formats `writeable` into UTF-8 `write` while recording UTF-8 byte-offset [`ffi::PartSpan`]s into `parts` in pre-order.
 ///
 /// Clears any previously recorded spans in `parts` and starts offsets from `write.as_bytes().len()`.
-#[cfg(feature = "list")]
+#[cfg(any(
+    feature = "list",
+    feature = "decimal",
+    feature = "datetime",
+    feature = "experimental"
+))]
 pub(crate) fn write_to_parts<T: writeable::Writeable + ?Sized>(
     writeable: &T,
     parts: &mut ffi::Parts,
@@ -687,7 +742,12 @@ pub(crate) fn write_to_parts<T: writeable::Writeable + ?Sized>(
 /// Formats `writeable` into UTF-16 `write` while recording UTF-16 code-unit [`ffi::PartSpan`]s into `parts` in pre-order.
 ///
 /// Clears any previously recorded spans in `parts` and starts offsets from `write.len()`.
-#[cfg(feature = "list")]
+#[cfg(any(
+    feature = "list",
+    feature = "decimal",
+    feature = "datetime",
+    feature = "experimental"
+))]
 pub(crate) fn write_to_parts_utf16<T: writeable::Writeable + ?Sized>(
     writeable: &T,
     parts: &mut ffi::Parts,
@@ -701,6 +761,44 @@ pub(crate) fn write_to_parts_utf16<T: writeable::Writeable + ?Sized>(
         offset,
     };
     writeable.write_to_parts(&mut adapter)
+}
+
+/// Formats `writeable` into UTF-8 `write` while recording UTF-8 byte-offset [`ffi::PartSpan`]s into `parts` in pre-order.
+///
+/// Clears any previously recorded spans in `parts` and starts offsets from `write.as_bytes().len()`.
+#[cfg(feature = "datetime")]
+pub(crate) fn try_write_to_parts<T: writeable::TryWriteable + ?Sized>(
+    writeable: &T,
+    parts: &mut ffi::Parts,
+    write: &mut diplomat_runtime::DiplomatWrite,
+) -> Result<Result<(), T::Error>, core::fmt::Error> {
+    parts.0.clear();
+    let offset = write.as_bytes().len();
+    let mut adapter = PartsWriteAdapter {
+        write: Utf8OffsetWrite(write),
+        parts: &mut parts.0,
+        offset,
+    };
+    writeable.try_write_to_parts(&mut adapter)
+}
+
+/// Formats `writeable` into UTF-16 `write` while recording UTF-16 code-unit [`ffi::PartSpan`]s into `parts` in pre-order.
+///
+/// Clears any previously recorded spans in `parts` and starts offsets from `write.len()`.
+#[cfg(feature = "datetime")]
+pub(crate) fn try_write_to_parts_utf16<T: writeable::TryWriteable + ?Sized>(
+    writeable: &T,
+    parts: &mut ffi::Parts,
+    write: &mut diplomat_runtime::DiplomatWrite16,
+) -> Result<Result<(), T::Error>, core::fmt::Error> {
+    parts.0.clear();
+    let offset = write.len();
+    let mut adapter = PartsWriteAdapter {
+        write: Utf16OffsetWrite(write),
+        parts: &mut parts.0,
+        offset,
+    };
+    writeable.try_write_to_parts(&mut adapter)
 }
 
 #[cfg(test)]

@@ -207,7 +207,8 @@ pub mod ffi {
 
         #[diplomat::rust_link(icu::list::ListFormatter::format, FnInStruct)]
         #[diplomat::rust_link(icu::list::FormattedList, Struct, hidden)]
-        #[diplomat::attr(not(supports = utf8_strings), rename = "format_to_parts")]
+        #[diplomat::attr(not(any(supports = utf8_strings, kotlin)), rename = "format_to_parts")]
+        #[diplomat::attr(kotlin, rename = "formatToParts")]
         #[diplomat::attr(supports = utf8_strings, rename = "format_to_parts16")]
         #[diplomat::cfg(supports = utf16_writeables)]
         #[diplomat::attr(demo_gen, disable)]
