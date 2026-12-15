@@ -10,7 +10,7 @@ use crate::greek_to_me::{
     self, GreekCombiningCharacterSequenceDiacritics, GreekDiacritics, GreekPrecomposedLetterData,
     GreekVowel,
 };
-use crate::provider::data::{DotType, MappingKind};
+use crate::provider::data::{CaseMapData, DotType, MappingKind};
 use crate::provider::exception_helpers::ExceptionSlot;
 use crate::provider::{CaseMap, CaseMapUnfold};
 use crate::set::ClosureSink;
@@ -78,22 +78,21 @@ impl<'a, const IS_TITLE_CONTEXT: bool> Writeable for FullCaseWriteable<'a, '_, I
         };
         // ASCII maps to ASCII regardless of context, except when titlecasing and under the
         // I/i/J/j rules of Turkic and Lithuanian. Its neighbours still see it as context.
-        let ascii_fast_path = !IS_TITLE_CONTEXT
-            && !matches!(
-                self.locale,
-                CaseMapLocale::Turkish | CaseMapLocale::Lithuanian
-            );
+        let ascii_fast_path = !IS_TITLE_CONTEXT && supports_ascii_fast_path(self.locale);
         // Byte offset of `iter` into `src`, which moves when a run of ASCII is skipped
         let mut offset = 0;
         while let Some((i, c)) = iter.next() {
             let i = offset + i;
             if ascii_fast_path && c.is_ascii() {
-                let rest = &src[i..];
-                let len = rest
-                    .bytes()
-                    .position(|b| !b.is_ascii())
-                    .unwrap_or(rest.len());
-                write_ascii_run(&rest[..len], mapping, sink)?;
+                let len = write_ascii_run(
+                    src.as_bytes().get(i..).unwrap_or_default(),
+                    mapping,
+                    sink,
+                    |sink, out| {
+                        // ASCII in, ASCII out: this is always valid UTF-8
+                        sink.write_str(core::str::from_utf8(out).map_err(|_| fmt::Error)?)
+                    },
+                )?;
                 // A lone space between words is the common case; `iter` is already past it
                 if len == 1 {
                     continue;
@@ -102,9 +101,15 @@ impl<'a, const IS_TITLE_CONTEXT: bool> Writeable for FullCaseWriteable<'a, '_, I
                 iter = src[offset..].char_indices();
                 continue;
             }
-            let context = ContextIterator::new(&src[..i], &src[i..]);
-            self.data
-                .full_helper::<IS_TITLE_CONTEXT, W>(c, context, self.locale, mapping, sink)?;
+            let context =
+                ContextIterator::from_utf8(src.get(..i).unwrap_or_default(), iter.as_str());
+            self.data.full_helper::<IS_TITLE_CONTEXT, W>(
+                c,
+                &context,
+                self.locale,
+                mapping,
+                sink,
+            )?;
             if IS_TITLE_CONTEXT {
                 // Check if we're uppercasing a dutch IJ
                 if let Some(count) = dutch_titlecase_count {
@@ -251,10 +256,10 @@ impl<'data> CaseMap<'data> {
     fn full_helper<const IS_TITLE_CONTEXT: bool, W: fmt::Write + ?Sized>(
         &self,
         c: char,
-        context: ContextIterator,
+        context: &ContextIterator<'_>,
         locale: CaseMapLocale,
         kind: MappingKind,
-        sink: &mut W,
+        mut sink: &mut W,
     ) -> fmt::Result {
         // If using a title mapping IS_TITLE_CONTEXT must be true
         debug_assert!(kind != MappingKind::Title || IS_TITLE_CONTEXT);
@@ -263,105 +268,12 @@ impl<'data> CaseMap<'data> {
             !IS_TITLE_CONTEXT || kind == MappingKind::Title || kind == MappingKind::Lower
         );
 
-        // ICU4C's non-standard extension for Greek uppercasing:
-        // https://icu.unicode.org/design/case/greek-upper.
-        // Effectively removes Greek accents from Greek vowels during uppercasing,
-        // whilst attempting to preserve additional marks like the dialytika (diæresis)
-        // and ypogegrammeni (combining small iota).
-        if !IS_TITLE_CONTEXT && locale == CaseMapLocale::Greek && kind == MappingKind::Upper {
-            // Remove all combining diacritics on a Greek letter.
-            // Ypogegrammeni is not an accent mark and is handled by regular casemapping (it turns into
-            // a capital iota).
-            // The dialytika is removed here, but it may be added again when the base letter is being processed.
-            if greek_to_me::is_greek_diacritic_except_ypogegrammeni(c)
-                && context.preceded_by_greek_letter()
-            {
-                return Ok(());
-            }
-            let data = greek_to_me::get_data(c);
-            // Check if the character is a Greek vowel
-            match data {
-                Some(GreekPrecomposedLetterData::Vowel(vowel, mut precomposed_diacritics)) => {
-                    // Get the diacritics on the character itself, and add any further combining diacritics
-                    // from the context.
-                    let mut diacritics = context.add_greek_diacritics(precomposed_diacritics);
-                    // If the previous vowel had an accent (which would be removed) but no dialytika,
-                    // and this is an iota or upsilon, add a dialytika since it is necessary to disambiguate
-                    // the now-unaccented adjacent vowels from a digraph/diphthong.
-                    // Use a precomposed dialytika if the accent was precomposed, and a combining dialytika
-                    // if the accent was combining, so as to map NFD to NFD and NFC to NFC.
-                    if !diacritics.dialytika
-                        && (vowel == GreekVowel::Ι || vowel == GreekVowel::Υ)
-                        && let Some(preceding_vowel) = context.preceding_greek_vowel_diacritics()
-                        && !preceding_vowel.combining.dialytika
-                        && !preceding_vowel.precomposed.dialytika
-                    {
-                        if preceding_vowel.combining.accented {
-                            diacritics.dialytika = true;
-                        } else {
-                            precomposed_diacritics.dialytika = preceding_vowel.precomposed.accented;
-                        }
-                    }
-                    // Write the base of the uppercased combining character sequence.
-                    // In most branches this is [`upper_base`], i.e., the uppercase letter with all accents removed.
-                    // In some branches the base has a precomposed diacritic.
-                    // In the case of the Greek disjunctive "or", a combining tonos may also be written.
-                    match vowel {
-                        GreekVowel::Η => {
-                            // The letter η (eta) is allowed to retain a tonos when it is form a single-letter word to distinguish
-                            // the feminine definite article ἡ (monotonic η) from the disjunctive "or" ἤ (monotonic ή).
-                            //
-                            // A lone η with an accent other than the oxia/tonos is not expected,
-                            // so there is no need to special-case the oxia/tonos.
-                            // The ancient ᾖ (exist.PRS.SUBJ.3s) has a iota subscript as well as the circumflex,
-                            // so it would not be given an oxia/tonos under this rule, and the subjunctive is formed with a particle
-                            // (e.g. να είναι) since Byzantine times anyway.
-                            if diacritics.accented
-                                && !context.followed_by_cased_letter(self)
-                                && !context.preceded_by_cased_letter(self)
-                                && !diacritics.ypogegrammeni
-                            {
-                                if precomposed_diacritics.accented {
-                                    sink.write_char('Ή')?;
-                                } else {
-                                    sink.write_char('Η')?;
-                                    sink.write_char(greek_to_me::TONOS)?;
-                                }
-                            } else {
-                                sink.write_char('Η')?;
-                            }
-                        }
-                        GreekVowel::Ι => sink.write_char(if precomposed_diacritics.dialytika {
-                            diacritics.dialytika = false;
-                            'Ϊ'
-                        } else {
-                            vowel.into()
-                        })?,
-                        GreekVowel::Υ => sink.write_char(if precomposed_diacritics.dialytika {
-                            diacritics.dialytika = false;
-                            'Ϋ'
-                        } else {
-                            vowel.into()
-                        })?,
-                        _ => sink.write_char(vowel.into())?,
-                    };
-                    if diacritics.dialytika {
-                        sink.write_char(greek_to_me::DIALYTIKA)?;
-                    }
-                    if precomposed_diacritics.ypogegrammeni {
-                        sink.write_char('Ι')?;
-                    }
-
-                    return Ok(());
-                }
-                // Rho might have breathing marks, we handle it specially
-                // to remove them
-                Some(GreekPrecomposedLetterData::Consonant(true)) => {
-                    sink.write_char(greek_to_me::CAPITAL_RHO)?;
-                    return Ok(());
-                }
-                _ => (),
-            }
+        if !IS_TITLE_CONTEXT
+            && locale == CaseMapLocale::Greek
+            && kind == MappingKind::Upper
+            && self.full_helper_greek_upper(c, context, &mut sink)?
+        {
+            return Ok(());
         }
 
         let data = self.lookup_data(c);
@@ -375,41 +287,167 @@ impl<'data> CaseMap<'data> {
                 sink.write_char(c)
             }
         } else {
-            let idx = data.exception_index();
-            let exception = self.exceptions.get(idx);
-            if exception.bits.has_conditional_special()
-                && let Some(special) = match kind {
-                    MappingKind::Lower => {
-                        self.full_lower_special_case::<IS_TITLE_CONTEXT>(c, context, locale)
+            self.full_helper_exception(c, data, context, locale, kind, IS_TITLE_CONTEXT, &mut sink)
+        }
+    }
+
+    // Outlined cold path so Greek uppercasing is not duplicated per sink/encoding.
+    //
+    // ICU4C's non-standard extension for Greek uppercasing:
+    // https://icu.unicode.org/design/case/greek-upper.
+    // Effectively removes Greek accents from Greek vowels during uppercasing,
+    // whilst attempting to preserve additional marks like the dialytika (diæresis)
+    // and ypogegrammeni (combining small iota).
+    #[inline(never)]
+    fn full_helper_greek_upper(
+        &self,
+        c: char,
+        context: &ContextIterator<'_>,
+        sink: &mut dyn fmt::Write,
+    ) -> Result<bool, fmt::Error> {
+        // Remove all combining diacritics on a Greek letter.
+        // Ypogegrammeni is not an accent mark and is handled by regular casemapping (it turns into
+        // a capital iota).
+        // The dialytika is removed here, but it may be added again when the base letter is being processed.
+        if greek_to_me::is_greek_diacritic_except_ypogegrammeni(c)
+            && context.preceded_by_greek_letter()
+        {
+            return Ok(true);
+        }
+        let data = greek_to_me::get_data(c);
+        // Check if the character is a Greek vowel
+        match data {
+            Some(GreekPrecomposedLetterData::Vowel(vowel, mut precomposed_diacritics)) => {
+                // Get the diacritics on the character itself, and add any further combining diacritics
+                // from the context.
+                let mut diacritics = context.add_greek_diacritics(precomposed_diacritics);
+                // If the previous vowel had an accent (which would be removed) but no dialytika,
+                // and this is an iota or upsilon, add a dialytika since it is necessary to disambiguate
+                // the now-unaccented adjacent vowels from a digraph/diphthong.
+                // Use a precomposed dialytika if the accent was precomposed, and a combining dialytika
+                // if the accent was combining, so as to map NFD to NFD and NFC to NFC.
+                if !diacritics.dialytika
+                    && (vowel == GreekVowel::Ι || vowel == GreekVowel::Υ)
+                    && let Some(preceding_vowel) = context.preceding_greek_vowel_diacritics()
+                    && !preceding_vowel.combining.dialytika
+                    && !preceding_vowel.precomposed.dialytika
+                {
+                    if preceding_vowel.combining.accented {
+                        diacritics.dialytika = true;
+                    } else {
+                        precomposed_diacritics.dialytika = preceding_vowel.precomposed.accented;
                     }
-                    MappingKind::Fold => self.full_fold_special_case(c, context, locale),
-                    MappingKind::Upper | MappingKind::Title => self
-                        .full_upper_or_title_special_case::<IS_TITLE_CONTEXT>(c, context, locale),
                 }
-            {
-                return special.write_to(sink);
-            }
-            if let Some(mapped_string) = exception.get_fullmappings_slot_for_kind(kind)
-                && !mapped_string.is_empty()
-            {
-                return sink.write_str(mapped_string);
-            }
+                // Write the base of the uppercased combining character sequence.
+                // In most branches this is [`upper_base`], i.e., the uppercase letter with all accents removed.
+                // In some branches the base has a precomposed diacritic.
+                // In the case of the Greek disjunctive "or", a combining tonos may also be written.
+                match vowel {
+                    GreekVowel::Η => {
+                        // The letter η (eta) is allowed to retain a tonos when it is form a single-letter word to distinguish
+                        // the feminine definite article ἡ (monotonic η) from the disjunctive "or" ἤ (monotonic ή).
+                        //
+                        // A lone η with an accent other than the oxia/tonos is not expected,
+                        // so there is no need to special-case the oxia/tonos.
+                        // The ancient ᾖ (exist.PRS.SUBJ.3s) has a iota subscript as well as the circumflex,
+                        // so it would not be given an oxia/tonos under this rule, and the subjunctive is formed with a particle
+                        // (e.g. να είναι) since Byzantine times anyway.
+                        if diacritics.accented
+                            && !context.followed_by_cased_letter(self)
+                            && !context.preceded_by_cased_letter(self)
+                            && !diacritics.ypogegrammeni
+                        {
+                            if precomposed_diacritics.accented {
+                                sink.write_char('Ή')?;
+                            } else {
+                                sink.write_char('Η')?;
+                                sink.write_char(greek_to_me::TONOS)?;
+                            }
+                        } else {
+                            sink.write_char('Η')?;
+                        }
+                    }
+                    GreekVowel::Ι => sink.write_char(if precomposed_diacritics.dialytika {
+                        diacritics.dialytika = false;
+                        'Ϊ'
+                    } else {
+                        vowel.into()
+                    })?,
+                    GreekVowel::Υ => sink.write_char(if precomposed_diacritics.dialytika {
+                        diacritics.dialytika = false;
+                        'Ϋ'
+                    } else {
+                        vowel.into()
+                    })?,
+                    _ => sink.write_char(vowel.into())?,
+                };
+                if diacritics.dialytika {
+                    sink.write_char(greek_to_me::DIALYTIKA)?;
+                }
+                if precomposed_diacritics.ypogegrammeni {
+                    sink.write_char('Ι')?;
+                }
 
-            if kind == MappingKind::Fold && exception.bits.no_simple_case_folding() {
-                return sink.write_char(c);
+                Ok(true)
             }
+            // Rho might have breathing marks, we handle it specially
+            // to remove them
+            Some(GreekPrecomposedLetterData::Consonant(true)) => {
+                sink.write_char(greek_to_me::CAPITAL_RHO)?;
+                Ok(true)
+            }
+            _ => Ok(false),
+        }
+    }
 
-            if data.is_relevant_to(kind)
-                && let Some(simple) = exception.get_simple_case_slot_for(c)
-            {
-                return sink.write_char(simple);
+    // Outlined cold path so exception and conditional special-case logic is not duplicated per sink/encoding.
+    #[inline(never)]
+    #[expect(clippy::too_many_arguments)]
+    fn full_helper_exception(
+        &self,
+        c: char,
+        data: CaseMapData,
+        context: &ContextIterator<'_>,
+        locale: CaseMapLocale,
+        kind: MappingKind,
+        is_title_context: bool,
+        sink: &mut dyn fmt::Write,
+    ) -> fmt::Result {
+        let idx = data.exception_index();
+        let exception = self.exceptions.get(idx);
+        if exception.bits.has_conditional_special()
+            && let Some(special) = match kind {
+                MappingKind::Lower => {
+                    self.full_lower_special_case(c, context, locale, is_title_context)
+                }
+                MappingKind::Fold => self.full_fold_special_case(c, context, locale),
+                MappingKind::Upper | MappingKind::Title => {
+                    self.full_upper_or_title_special_case(c, context, locale, is_title_context)
+                }
             }
+        {
+            return special.write_to(sink);
+        }
+        if let Some(mapped_string) = exception.get_fullmappings_slot_for_kind(kind)
+            && !mapped_string.is_empty()
+        {
+            return sink.write_str(mapped_string);
+        }
 
-            if let Some(slot_char) = exception.slot_char_for_kind(kind) {
-                sink.write_char(slot_char)
-            } else {
-                sink.write_char(c)
-            }
+        if kind == MappingKind::Fold && exception.bits.no_simple_case_folding() {
+            return sink.write_char(c);
+        }
+
+        if data.is_relevant_to(kind)
+            && let Some(simple) = exception.get_simple_case_slot_for(c)
+        {
+            return sink.write_char(simple);
+        }
+
+        if let Some(slot_char) = exception.slot_char_for_kind(kind) {
+            sink.write_char(slot_char)
+        } else {
+            sink.write_char(c)
         }
     }
 
@@ -441,11 +479,12 @@ impl<'data> CaseMap<'data> {
         }
     }
 
-    fn full_lower_special_case<const IS_TITLE_CONTEXT: bool>(
+    fn full_lower_special_case(
         &self,
         c: char,
-        context: ContextIterator,
+        context: &ContextIterator<'_>,
         locale: CaseMapLocale,
+        is_title_context: bool,
     ) -> Option<FullMappingResult<'_>> {
         if locale == CaseMapLocale::Lithuanian {
             // Lithuanian retains the dot in a lowercase i when followed by accents.
@@ -477,7 +516,7 @@ impl<'data> CaseMap<'data> {
             if c == '\u{130}' {
                 // I and i-dotless; I-dot and i are case pairs in Turkish and Azeri
                 return Some(FullMappingResult::CodePoint('i'));
-            } else if c == '\u{307}' && context.preceded_by_capital_i::<IS_TITLE_CONTEXT>(self) {
+            } else if c == '\u{307}' && context.preceded_by_capital_i(self, is_title_context) {
                 // When lowercasing, remove dot_above in the sequence I + dot_above,
                 // which will turn into i. This matches the behaviour of the
                 // canonically equivalent I-dot_above.
@@ -511,11 +550,12 @@ impl<'data> CaseMap<'data> {
         None
     }
 
-    fn full_upper_or_title_special_case<const IS_TITLE_CONTEXT: bool>(
+    fn full_upper_or_title_special_case(
         &self,
         c: char,
-        context: ContextIterator,
+        context: &ContextIterator<'_>,
         locale: CaseMapLocale,
+        is_title_context: bool,
     ) -> Option<FullMappingResult<'_>> {
         if locale == CaseMapLocale::Turkish && c == 'i' {
             // In Turkic languages, i turns into a dotted capital I.
@@ -531,7 +571,7 @@ impl<'data> CaseMap<'data> {
         }
         // ICU4C's non-standard extension for Armenian ligature ech-yiwn.
         if c == 'և' {
-            return match (locale, IS_TITLE_CONTEXT) {
+            return match (locale, is_title_context) {
                 (CaseMapLocale::Armenian, false) => Some(FullMappingResult::String("ԵՎ")),
                 (CaseMapLocale::Armenian, true) => Some(FullMappingResult::String("Եվ")),
                 (_, false) => Some(FullMappingResult::String("ԵՒ")),
@@ -544,7 +584,7 @@ impl<'data> CaseMap<'data> {
     fn full_fold_special_case(
         &self,
         c: char,
-        _context: ContextIterator,
+        _context: &ContextIterator<'_>,
         locale: CaseMapLocale,
     ) -> Option<FullMappingResult<'_>> {
         let is_turkic = locale == CaseMapLocale::Turkish;
@@ -580,6 +620,58 @@ impl<'data> CaseMap<'data> {
             mapping,
             titlecase_tail_casing,
         }
+    }
+
+    #[cfg(feature = "utf16_iter")]
+    pub(crate) fn full_helper_utf16<W: write16::Write16 + ?Sized>(
+        &self,
+        src: &[u16],
+        locale: CaseMapLocale,
+        mapping: MappingKind,
+        sink: &mut W,
+    ) -> fmt::Result {
+        sink.size_hint(src.len())?;
+        let mut sink = Write16Adapter(sink);
+        let mut iter = utf16_iter::ErrorReportingUtf16CharIndices::new(src);
+        // ASCII maps to ASCII regardless of context, except under the I/i/J/j rules of
+        // Turkic and Lithuanian. Its neighbours still see it as context.
+        let ascii_fast_path = supports_ascii_fast_path(locale);
+        // Code-unit offset of `iter` into `src`, which moves when a run of ASCII is skipped
+        let mut offset = 0;
+        while let Some((i, c)) = iter.next() {
+            let i = offset + i;
+            match c {
+                Ok(c) if ascii_fast_path && c.is_ascii() => {
+                    let len = write_ascii_run(
+                        src.get(i..).unwrap_or_default(),
+                        mapping,
+                        &mut sink,
+                        |sink, out| sink.0.write_slice(out),
+                    )?;
+                    // A lone space between words is the common case; `iter` is already past it
+                    if len == 1 {
+                        continue;
+                    }
+                    offset = i + len;
+                    iter = utf16_iter::ErrorReportingUtf16CharIndices::new(
+                        src.get(offset..).unwrap_or_default(),
+                    );
+                }
+                Ok(c) => {
+                    let context = ContextIterator::Utf16 {
+                        before: src.get(..i).unwrap_or_default(),
+                        after: iter.as_slice(),
+                    };
+                    self.full_helper::<false, _>(c, &context, locale, mapping, &mut sink)?;
+                }
+                Err(_) => {
+                    if let Some(unit) = src.get(i..i + 1) {
+                        sink.0.write_slice(unit)?;
+                    }
+                }
+            }
+        }
+        Ok(())
     }
 
     /// Adds all simple case mappings and the full case folding for `c` to `set`.
@@ -744,39 +836,115 @@ impl Writeable for FullMappingResult<'_> {
     }
 }
 
-pub(crate) struct ContextIterator<'a> {
-    before: &'a str,
-    after: &'a str,
+#[cfg(feature = "utf16_iter")]
+struct Write16Adapter<'a, W: ?Sized>(&'a mut W);
+
+#[cfg(feature = "utf16_iter")]
+impl<W: write16::Write16 + ?Sized> fmt::Write for Write16Adapter<'_, W> {
+    fn write_str(&mut self, s: &str) -> fmt::Result {
+        for c in s.chars() {
+            self.0.write_char(c)?;
+        }
+        Ok(())
+    }
+
+    #[inline]
+    fn write_char(&mut self, c: char) -> fmt::Result {
+        self.0.write_char(c)
+    }
+}
+
+enum ContextChars<'a> {
+    Utf8(core::str::Chars<'a>),
+    #[cfg(feature = "utf16_iter")]
+    Utf16(utf16_iter::ErrorReportingUtf16Chars<'a>),
+}
+
+impl Iterator for ContextChars<'_> {
+    type Item = char;
+
+    #[inline]
+    fn next(&mut self) -> Option<char> {
+        match self {
+            Self::Utf8(iter) => iter.next(),
+            #[cfg(feature = "utf16_iter")]
+            Self::Utf16(iter) => iter
+                .next()
+                .map(|r| r.unwrap_or(char::REPLACEMENT_CHARACTER)),
+        }
+    }
+}
+
+impl DoubleEndedIterator for ContextChars<'_> {
+    #[inline]
+    fn next_back(&mut self) -> Option<char> {
+        match self {
+            Self::Utf8(iter) => iter.next_back(),
+            #[cfg(feature = "utf16_iter")]
+            Self::Utf16(iter) => iter
+                .next_back()
+                .map(|r| r.unwrap_or(char::REPLACEMENT_CHARACTER)),
+        }
+    }
+}
+
+pub(crate) enum ContextIterator<'a> {
+    Utf8 {
+        before: &'a str,
+        after: &'a str,
+    },
+    #[cfg(feature = "utf16_iter")]
+    Utf16 {
+        before: &'a [u16],
+        after: &'a [u16],
+    },
 }
 
 impl<'a> ContextIterator<'a> {
     // Returns a context iterator with the characters before
-    // and after the character at a given index, given the preceding
-    // string and the succeeding string including the character itself
-    pub fn new(before: &'a str, char_and_after: &'a str) -> Self {
-        let mut char_and_after = char_and_after.chars();
-        char_and_after.next(); // skip the character itself
-        let after = char_and_after.as_str();
-        Self { before, after }
+    // and after the current character.
+    pub fn from_utf8(before: &'a str, after: &'a str) -> Self {
+        Self::Utf8 { before, after }
+    }
+
+    fn before_chars(&self) -> core::iter::Rev<ContextChars<'a>> {
+        match *self {
+            Self::Utf8 { before, .. } => ContextChars::Utf8(before.chars()),
+            #[cfg(feature = "utf16_iter")]
+            Self::Utf16 { before, .. } => {
+                ContextChars::Utf16(utf16_iter::ErrorReportingUtf16Chars::new(before))
+            }
+        }
+        .rev()
+    }
+
+    fn after_chars(&self) -> ContextChars<'a> {
+        match *self {
+            Self::Utf8 { after, .. } => ContextChars::Utf8(after.chars()),
+            #[cfg(feature = "utf16_iter")]
+            Self::Utf16 { after, .. } => {
+                ContextChars::Utf16(utf16_iter::ErrorReportingUtf16Chars::new(after))
+            }
+        }
     }
 
     fn add_greek_diacritics(&self, mut diacritics: GreekDiacritics) -> GreekDiacritics {
-        diacritics.consume_greek_diacritics(self.after);
+        diacritics.consume_greek_diacritics(self.after_chars());
         diacritics
     }
 
     fn preceded_by_greek_letter(&self) -> bool {
-        greek_to_me::preceded_by_greek_letter(self.before)
+        greek_to_me::preceded_by_greek_letter(self.before_chars())
     }
 
     fn preceding_greek_vowel_diacritics(
         &self,
     ) -> Option<GreekCombiningCharacterSequenceDiacritics> {
-        greek_to_me::preceding_greek_vowel_diacritics(self.before)
+        greek_to_me::preceding_greek_vowel_diacritics(self.before_chars())
     }
 
     fn preceded_by_soft_dotted(&self, mapping: &CaseMap) -> bool {
-        for c in self.before.chars().rev() {
+        for c in self.before_chars() {
             match mapping.dot_type(c) {
                 DotType::SoftDotted => return true,
                 DotType::OtherAccent => continue,
@@ -787,15 +955,12 @@ impl<'a> ContextIterator<'a> {
     }
     /// Checks if the preceding character is a capital I, allowing for non-Above combining characters in between.
     ///
-    /// If `I_MUST_NOT_START_STRING` is true, additionally will require that the capital I does not start the string
-    fn preceded_by_capital_i<const I_MUST_NOT_START_STRING: bool>(
-        &self,
-        mapping: &CaseMap,
-    ) -> bool {
-        let mut iter = self.before.chars().rev();
+    /// If `i_must_not_start_string` is true, additionally will require that the capital I does not start the string
+    fn preceded_by_capital_i(&self, mapping: &CaseMap, i_must_not_start_string: bool) -> bool {
+        let mut iter = self.before_chars();
         while let Some(c) = iter.next() {
             if c == 'I' {
-                if I_MUST_NOT_START_STRING {
+                if i_must_not_start_string {
                     return iter.next().is_some();
                 } else {
                     return true;
@@ -808,7 +973,7 @@ impl<'a> ContextIterator<'a> {
         false
     }
     fn preceded_by_cased_letter(&self, mapping: &CaseMap) -> bool {
-        for c in self.before.chars().rev() {
+        for c in self.before_chars() {
             let data = mapping.lookup_data(c);
             if !data.is_ignorable() {
                 return data.case_type().is_some();
@@ -817,7 +982,7 @@ impl<'a> ContextIterator<'a> {
         false
     }
     fn followed_by_cased_letter(&self, mapping: &CaseMap) -> bool {
-        for c in self.after.chars() {
+        for c in self.after_chars() {
             let data = mapping.lookup_data(c);
             if !data.is_ignorable() {
                 return data.case_type().is_some();
@@ -826,7 +991,7 @@ impl<'a> ContextIterator<'a> {
         false
     }
     fn followed_by_more_above(&self, mapping: &CaseMap) -> bool {
-        for c in self.after.chars() {
+        for c in self.after_chars() {
             match mapping.dot_type(c) {
                 DotType::Above => return true,
                 DotType::OtherAccent => continue,
@@ -836,7 +1001,7 @@ impl<'a> ContextIterator<'a> {
         false
     }
     fn followed_by_dot_above(&self, mapping: &CaseMap) -> bool {
-        for c in self.after.chars() {
+        for c in self.after_chars() {
             if c == '\u{307}' {
                 return true;
             }
@@ -897,43 +1062,105 @@ fn dutch_i_at_beginning(s: &'_ str) -> Option<DutchIData<'_>> {
     }
 }
 
-/// Writes an ASCII-only string uppercased for [`MappingKind::Upper`], lowercased otherwise.
-fn write_ascii_run<W: fmt::Write + ?Sized>(
-    ascii: &str,
+/// Returns true if ASCII characters map context-independently to ASCII for `locale`
+/// when lowercasing, uppercasing, or folding.
+#[inline]
+fn supports_ascii_fast_path(locale: CaseMapLocale) -> bool {
+    !matches!(locale, CaseMapLocale::Turkish | CaseMapLocale::Lithuanian)
+}
+
+trait AsciiUnit: Copy {
+    const ZERO: Self;
+    fn is_ascii_unit(self) -> bool;
+    fn to_ascii_byte(self) -> u8;
+    fn from_ascii_byte(b: u8) -> Self;
+}
+
+impl AsciiUnit for u8 {
+    const ZERO: Self = 0;
+
+    #[inline]
+    fn is_ascii_unit(self) -> bool {
+        self.is_ascii()
+    }
+
+    #[inline]
+    fn to_ascii_byte(self) -> u8 {
+        self
+    }
+
+    #[inline]
+    fn from_ascii_byte(b: u8) -> Self {
+        b
+    }
+}
+
+#[cfg(feature = "utf16_iter")]
+impl AsciiUnit for u16 {
+    const ZERO: Self = 0;
+
+    #[inline]
+    fn is_ascii_unit(self) -> bool {
+        self <= 0x7F
+    }
+
+    #[inline]
+    fn to_ascii_byte(self) -> u8 {
+        debug_assert!(self <= 0x7F);
+        self as u8
+    }
+
+    #[inline]
+    fn from_ascii_byte(b: u8) -> Self {
+        u16::from(b)
+    }
+}
+
+/// Scans the leading ASCII run of `rest`, writes it uppercased for [`MappingKind::Upper`]
+/// or lowercased otherwise, and returns the run length in code units.
+fn write_ascii_run<T: AsciiUnit, W: fmt::Write + ?Sized>(
+    rest: &[T],
     mapping: MappingKind,
     sink: &mut W,
-) -> fmt::Result {
-    debug_assert!(ascii.is_ascii());
+    mut write_slice: impl FnMut(&mut W, &[T]) -> fmt::Result,
+) -> Result<usize, fmt::Error> {
+    let len = rest
+        .iter()
+        .position(|&u| !u.is_ascii_unit())
+        .unwrap_or(rest.len());
+    let ascii = rest.get(..len).unwrap_or_default();
     let upper = mapping == MappingKind::Upper;
     // Not worth a buffer: this is the lone space or punctuation mark in non-ASCII text
     if ascii.len() < 4 {
-        for c in ascii.chars() {
-            sink.write_char(if upper {
-                c.to_ascii_uppercase()
+        for &u in ascii {
+            let b = u.to_ascii_byte();
+            sink.write_char(char::from(if upper {
+                b.to_ascii_uppercase()
             } else {
-                c.to_ascii_lowercase()
-            })?;
+                b.to_ascii_lowercase()
+            }))?;
         }
-        return Ok(());
+        return Ok(len);
     }
-    // Converted on the stack, so that the sink gets a few `write_str`s rather than one
+    // Converted on the stack, so that the sink gets a few slice writes rather than one
     // `write_char` per character.
-    let mut buf = [0u8; 64];
-    for chunk in ascii.as_bytes().chunks(buf.len()) {
+    let mut buf = [T::ZERO; 64];
+    for chunk in ascii.chunks(buf.len()) {
         let Some(out) = buf.get_mut(..chunk.len()) else {
             debug_assert!(false, "chunks are at most buf.len() long");
             return Err(fmt::Error);
         };
-        out.copy_from_slice(chunk);
-        if upper {
-            out.make_ascii_uppercase();
-        } else {
-            out.make_ascii_lowercase();
+        for (dst, &src) in out.iter_mut().zip(chunk) {
+            let b = src.to_ascii_byte();
+            *dst = T::from_ascii_byte(if upper {
+                b.to_ascii_uppercase()
+            } else {
+                b.to_ascii_lowercase()
+            });
         }
-        // ASCII in, ASCII out: this is always valid UTF-8
-        sink.write_str(core::str::from_utf8(out).map_err(|_| fmt::Error)?)?;
+        write_slice(sink, out)?;
     }
-    Ok(())
+    Ok(len)
 }
 
 /// This checks for a Dutch-relevant IJ pair at the beginning of a string.
@@ -1087,11 +1314,13 @@ fn test_ascii_matches_full_helper() {
                     ] {
                         for kind in [MappingKind::Lower, MappingKind::Upper, MappingKind::Fold] {
                             expected.clear();
-                            for (i, ch) in input.char_indices() {
-                                let context = ContextIterator::new(&input[..i], &input[i..]);
+                            let mut iter = input.char_indices();
+                            while let Some((i, ch)) = iter.next() {
+                                let context =
+                                    ContextIterator::from_utf8(&input[..i], iter.as_str());
                                 data.full_helper::<false, _>(
                                     ch,
-                                    context,
+                                    &context,
                                     locale,
                                     kind,
                                     &mut expected,
