@@ -83,18 +83,10 @@ fn test_canonicalize() {
 /// Runs CLDR's likely subtags test data (`common/testData/localeIdentifiers/likelySubtags.txt`).
 #[test]
 fn test_cldr_likely_subtags() {
-    // Inputs for which ICU4X deviates from CLDR:
-    // * ICU4X does not maximize `und` (https://unicode-org.atlassian.net/browse/CLDR-14524)
-    // * TODO(#8800): CLDR maximizes the und-R inputs through its `und` -> `en-Latn-US` mapping
-    const KNOWN_DEVIATIONS: &[&str] = &[
-        "und", "und-001", "und-150", "und-AG", "und-AI", "und-AQ", "und-AU", "und-BB", "und-BM",
-        "und-BS", "und-BW", "und-BZ", "und-CA", "und-CK", "und-CX", "und-DG", "und-DM", "und-FJ",
-        "und-FK", "und-FM", "und-GB", "und-GD", "und-GG", "und-GI", "und-GM", "und-GS", "und-GU",
-        "und-GY", "und-IE", "und-IM", "und-IO", "und-JE", "und-JM", "und-KI", "und-KN", "und-KY",
-        "und-LC", "und-LR", "und-MH", "und-MP", "und-MS", "und-MW", "und-NF", "und-NG", "und-NR",
-        "und-NU", "und-NZ", "und-PN", "und-SB", "und-SG", "und-SH", "und-SL", "und-SX", "und-SZ",
-        "und-TC", "und-TT", "und-UM", "und-VC", "und-VG", "und-VI", "und-ZA", "und-ZM",
-    ];
+    // Inputs for which ICU4X intentionally deviates from CLDR.
+    // ICU4X does not maximize `und`, or macroregions to English
+    // (https://unicode-org.atlassian.net/browse/CLDR-14524).
+    const KNOWN_DEVIATIONS: &[&str] = &["und", "und-001", "und-150"];
 
     let lc = LocaleExpander::new_extended();
 
