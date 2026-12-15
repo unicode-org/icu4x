@@ -25,6 +25,8 @@ pub mod ffi {
         time::ffi::Time,
     };
 
+    #[cfg(feature = "unstable")]
+    use crate::unstable::parts::ffi::Parts;
     #[cfg(feature = "buffer_provider")]
     use crate::unstable::provider::ffi::DataProvider;
 
@@ -190,6 +192,36 @@ pub mod ffi {
         ) {
             let value = time.0;
             let _infallible = self.0.format(&value).write_to(write);
+        }
+        #[diplomat::rust_link(icu::datetime::NoCalendarFormatter::format, FnInTypedef)]
+        #[diplomat::rust_link(icu::datetime::FormattedDateTime, Struct, hidden)]
+        #[diplomat::attr(not(supports = utf8_strings), disable)]
+        #[cfg(feature = "unstable")]
+        pub fn format_to_parts(
+            &self,
+            time: &Time,
+            parts: &mut Parts,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) {
+            let value = time.0;
+            let _infallible = crate::unstable::parts::write_to_parts(&self.0.format(&value), parts, write);
+        }
+        #[diplomat::rust_link(icu::datetime::NoCalendarFormatter::format, FnInTypedef)]
+        #[diplomat::rust_link(icu::datetime::FormattedDateTime, Struct, hidden)]
+        #[diplomat::attr(not(any(supports = utf8_strings, kotlin)), rename = "format_to_parts")]
+        #[diplomat::attr(kotlin, rename = "formatToParts")]
+        #[diplomat::attr(supports = utf8_strings, rename = "format_to_parts16")]
+        #[diplomat::cfg(supports = utf16_writeables)]
+        #[diplomat::attr(demo_gen, disable)]
+        #[cfg(feature = "unstable")]
+        pub fn format_to_parts_utf16(
+            &self,
+            time: &Time,
+            parts: &mut Parts,
+            write: &mut diplomat_runtime::DiplomatWrite16,
+        ) {
+            let value = time.0;
+            let _infallible = crate::unstable::parts::write_to_parts_utf16(&self.0.format(&value), parts, write);
         }
         
     }

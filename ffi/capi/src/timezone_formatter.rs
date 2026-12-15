@@ -28,6 +28,8 @@ pub mod ffi {
         timezone::ffi::TimeZoneInfo,
     };
 
+    #[cfg(feature = "unstable")]
+    use crate::unstable::parts::ffi::Parts;
     #[cfg(feature = "buffer_provider")]
     use crate::unstable::provider::ffi::DataProvider;
 
@@ -538,6 +540,46 @@ pub mod ffi {
                 .0
                 .format_unchecked(input)
                 .try_write_to(write)
+                .ok()
+                .transpose()?;
+            Ok(())
+        }
+        #[diplomat::rust_link(icu::datetime::FixedCalendarDateTimeFormatter::format, FnInStruct)]
+        #[diplomat::rust_link(icu::datetime::FormattedDateTime, Struct, hidden)]
+        #[diplomat::attr(not(supports = utf8_strings), disable)]
+        #[cfg(feature = "unstable")]
+        pub fn format_to_parts(
+            &self,
+            zone: &TimeZoneInfo,
+            parts: &mut Parts,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DateTimeWriteError> {
+            let mut input = icu_datetime::unchecked::DateTimeInputUnchecked::default();
+            input.set_time_zone_info_at_time_fields(zone.as_rust_at_time(None::<icu_calendar::Date<icu_calendar::AnyCalendar>>, None));
+
+            crate::unstable::parts::try_write_to_parts(&self.0.format_unchecked(input), parts, write)
+                .ok()
+                .transpose()?;
+            Ok(())
+        }
+        #[diplomat::rust_link(icu::datetime::FixedCalendarDateTimeFormatter::format, FnInStruct)]
+        #[diplomat::rust_link(icu::datetime::FormattedDateTime, Struct, hidden)]
+        #[diplomat::attr(not(any(supports = utf8_strings, kotlin)), rename = "format_to_parts")]
+        #[diplomat::attr(kotlin, rename = "formatToParts")]
+        #[diplomat::attr(supports = utf8_strings, rename = "format_to_parts16")]
+        #[diplomat::cfg(supports = utf16_writeables)]
+        #[diplomat::attr(demo_gen, disable)]
+        #[cfg(feature = "unstable")]
+        pub fn format_to_parts_utf16(
+            &self,
+            zone: &TimeZoneInfo,
+            parts: &mut Parts,
+            write: &mut diplomat_runtime::DiplomatWrite16,
+        ) -> Result<(), DateTimeWriteError> {
+            let mut input = icu_datetime::unchecked::DateTimeInputUnchecked::default();
+            input.set_time_zone_info_at_time_fields(zone.as_rust_at_time(None::<icu_calendar::Date<icu_calendar::AnyCalendar>>, None));
+
+            crate::unstable::parts::try_write_to_parts_utf16(&self.0.format_unchecked(input), parts, write)
                 .ok()
                 .transpose()?;
             Ok(())
