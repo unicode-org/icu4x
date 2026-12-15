@@ -31,7 +31,11 @@ const COMPONENTS: &[(&str, &[DataMarkerInfo], &str)] = &[
     ),
     ("decimal", icu::decimal::provider::MARKERS, REPO_VERSION),
     ("list", icu::list::provider::MARKERS, REPO_VERSION),
-    ("locale", icu::locale::provider::MARKERS, REPO_VERSION),
+    (
+        "locale",
+        icu::locale::provider::MARKERS,
+        r#"version = "2.4.1""#,
+    ),
     (
         "locale_fallback",
         icu::locale::fallback::provider::MARKERS,
