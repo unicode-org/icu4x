@@ -183,11 +183,6 @@ lazy_static::lazy_static! {
         "icu::datetime::NoCalendarFormatter::format_unchecked",
         "icu::datetime::FormattedDateTimeUnchecked",
 
-        // Not planned for 2.0: Would need to introduce diplomat writeable with parts
-        "icu::list::parts",
-        "icu::datetime::parts",
-        "icu::decimal::parts",
-
         // Not planned for 2.0: Until someone needs them
         "icu::locale::extensions",
         "icu::locale::subtags",

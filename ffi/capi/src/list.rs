@@ -10,6 +10,8 @@ pub mod ffi {
     #[cfg(any(feature = "compiled_data", feature = "buffer_provider"))]
     use icu_list::{ListFormatterPreferences, options::ListFormatterOptions};
 
+    #[cfg(feature = "unstable")]
+    use crate::unstable::parts::ffi::Parts;
     #[cfg(feature = "buffer_provider")]
     use crate::unstable::provider::ffi::DataProvider;
     #[cfg(any(feature = "compiled_data", feature = "buffer_provider"))]
@@ -179,6 +181,52 @@ pub mod ffi {
                         .map(writeable::adapters::LossyWrap),
                 )
                 .write_to(write);
+        }
+
+        #[diplomat::rust_link(icu::list::ListFormatter::format, FnInStruct)]
+        #[diplomat::rust_link(icu::list::FormattedList, Struct, hidden)]
+        #[diplomat::attr(not(supports = utf8_strings), disable)]
+        #[diplomat::attr(*, rename = "format_to_parts")]
+        #[cfg(feature = "unstable")]
+        pub fn format_utf8_to_parts(
+            &self,
+            list: &[DiplomatStrSlice],
+            parts: &mut Parts,
+            write: &mut DiplomatWrite,
+        ) {
+            let _infallible = crate::unstable::parts::write_to_parts(
+                &self.0.format(
+                    list.iter()
+                        .map(|a| potential_utf::PotentialUtf8::from_bytes(a))
+                        .map(writeable::adapters::LossyWrap),
+                ),
+                parts,
+                write,
+            );
+        }
+
+        #[diplomat::rust_link(icu::list::ListFormatter::format, FnInStruct)]
+        #[diplomat::rust_link(icu::list::FormattedList, Struct, hidden)]
+        #[diplomat::attr(not(supports = utf8_strings), rename = "format_to_parts")]
+        #[diplomat::attr(supports = utf8_strings, rename = "format_to_parts16")]
+        #[diplomat::cfg(supports = utf16_writeables)]
+        #[diplomat::attr(demo_gen, disable)]
+        #[cfg(feature = "unstable")]
+        pub fn format_utf16_to_parts(
+            &self,
+            list: &[DiplomatStr16Slice],
+            parts: &mut Parts,
+            write: &mut DiplomatWrite16,
+        ) {
+            let _infallible = crate::unstable::parts::write_to_parts_utf16(
+                &self.0.format(
+                    list.iter()
+                        .map(|a| potential_utf::PotentialUtf16::from_slice(a))
+                        .map(writeable::adapters::LossyWrap),
+                ),
+                parts,
+                write,
+            );
         }
     }
 }
