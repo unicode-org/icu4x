@@ -372,6 +372,7 @@ jobs:
           - components/collections
           - components/datetime
           # - components/experimental
+          - components/list
           - components/locale_core
           - components/locale
           - components/plurals
@@ -424,7 +425,14 @@ jobs:
     - name:  Download previous benchmark data
       timeout-minutes: 10
       run: |
-        gcloud storage cp --recursive --no-clobber gs://${{ env.GCP_MAIN_BUCKET_ID }}/gha/benchmarks/perf/${{ matrix.component }}/* benchmarks/perf/${{ matrix.component }}
+        # Verify bucket access on a known prefix so auth/network errors still fail,
+        # while allowing brand-new benchmark components with no prior data to start fresh.
+        gcloud storage ls "gs://${{ env.GCP_MAIN_BUCKET_ID }}/gha/benchmarks/perf/" > /dev/null
+        if gcloud storage ls "gs://${{ env.GCP_MAIN_BUCKET_ID }}/gha/benchmarks/perf/${{ matrix.component }}/" > /dev/null 2>&1; then
+          gcloud storage cp --recursive --no-clobber "gs://${{ env.GCP_MAIN_BUCKET_ID }}/gha/benchmarks/perf/${{ matrix.component }}/*" "benchmarks/perf/${{ matrix.component }}"
+        else
+          echo "No existing benchmark data for ${{ matrix.component }}; starting fresh."
+        fi
 
     - name: Store benchmark result & create dashboard
       uses: rhysd/github-action-benchmark@c3efd4d54319dbc90622069cc273cba59b46abbf # v1.15.0
