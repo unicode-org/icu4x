@@ -8,6 +8,13 @@ Several crates have had patch releases in the 2.4 stream:
   - (2.4.1) `icu_collator`
     - Fix handling of primary ignorables and identical level after identical prefix. (unicode-org#8830)
     - Correctly normalize input when the identical prefix optimization has examined a sequence of multiple reorderable characters. (unicode-org#8759)
+  - (2.4.1) `icu_locale`
+    - Fix `LocaleExpander::maximize` for `und-Latn-*`, such as `und-Latn-AT` (unicode-org#8946)
+  - (2.4.1) `icu_locale_data`
+    - Restore likely subtags for `und-*` in regions that used CLDR's `und` mapping, such as `und-GB` (unicode-org#8946)
+- Data model and providers
+  - (2.4.1) `icu_provider_source`
+    - Generate likely subtags for `und-*` in regions that used CLDR's `und` mapping, such as `und-GB` (unicode-org#8946)
 
 ## icu4x 2.4
 
