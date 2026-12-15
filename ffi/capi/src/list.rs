@@ -6,7 +6,7 @@
 #[diplomat::abi_rename = "icu4x_{0}_mv1"]
 pub mod ffi {
     use alloc::boxed::Box;
-    use diplomat_runtime::{DiplomatStr16Slice, DiplomatStrSlice};
+    use diplomat_runtime::{DiplomatUnvalidatedUtf8Slice, DiplomatUnvalidatedUtf16Slice};
     #[cfg(any(feature = "compiled_data", feature = "buffer_provider"))]
     use icu_list::{ListFormatterPreferences, options::ListFormatterOptions};
 
@@ -156,7 +156,11 @@ pub mod ffi {
         #[diplomat::rust_link(icu::list::FormattedList, Struct, hidden)]
         #[diplomat::attr(not(supports = utf8_strings), disable)]
         #[diplomat::attr(*, rename = "format")]
-        pub fn format_utf8(&self, list: &[DiplomatStrSlice], write: &mut DiplomatWrite) {
+        pub fn format_utf8(
+            &self,
+            list: &[DiplomatUnvalidatedUtf8Slice],
+            write: &mut DiplomatWrite,
+        ) {
             let _infallible = self
                 .0
                 .format(
@@ -172,7 +176,11 @@ pub mod ffi {
         #[diplomat::rust_link(icu::list::FormattedList, Struct, hidden)]
         #[diplomat::attr(not(supports = utf8_strings), rename = "format")]
         #[diplomat::attr(supports = utf8_strings, rename = "format16")]
-        pub fn format_utf16(&self, list: &[DiplomatStr16Slice], write: &mut DiplomatWrite) {
+        pub fn format_utf16(
+            &self,
+            list: &[DiplomatUnvalidatedUtf16Slice],
+            write: &mut DiplomatWrite,
+        ) {
             let _infallible = self
                 .0
                 .format(
@@ -190,7 +198,7 @@ pub mod ffi {
         #[cfg(feature = "unstable")]
         pub fn format_utf8_to_parts(
             &self,
-            list: &[DiplomatStrSlice],
+            list: &[DiplomatUnvalidatedUtf8Slice],
             parts: &mut Parts,
             write: &mut DiplomatWrite,
         ) {
@@ -214,7 +222,7 @@ pub mod ffi {
         #[cfg(feature = "unstable")]
         pub fn format_utf16_to_parts(
             &self,
-            list: &[DiplomatStr16Slice],
+            list: &[DiplomatUnvalidatedUtf16Slice],
             parts: &mut Parts,
             write: &mut DiplomatWrite16,
         ) {

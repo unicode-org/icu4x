@@ -47,7 +47,7 @@ pub mod ffi {
         #[cfg(all(feature = "compiled_data", feature = "unstable"))]
         pub fn create_from_skeleton(
             locale: &Locale,
-            skeleton: &DiplomatStr,
+            skeleton: &DiplomatUnvalidatedUtf8,
         ) -> Result<Box<Self>, DateTimeFormatterLoadError> {
             let prefs = (&locale.0).into();
             let builder = icu_datetime::fieldbag::DateTimeFieldBag::from_skeleton_utf8(skeleton)
@@ -76,7 +76,7 @@ pub mod ffi {
         pub fn create_from_skeleton_with_provider(
             provider: &DataProvider,
             locale: &Locale,
-            skeleton: &DiplomatStr,
+            skeleton: &DiplomatUnvalidatedUtf8,
         ) -> Result<Box<Self>, DateTimeFormatterLoadError> {
             let provider = provider.get()?;
             let prefs = (&locale.0).into();
