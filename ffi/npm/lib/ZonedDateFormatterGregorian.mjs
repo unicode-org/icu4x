@@ -7,6 +7,7 @@ import { DateTimeMismatchedCalendarError } from "./DateTimeMismatchedCalendarErr
 import { DateTimeWriteError } from "./DateTimeWriteError.mjs"
 import { IsoDate } from "./IsoDate.mjs"
 import { Locale } from "./Locale.mjs"
+import { Parts } from "./Parts.mjs"
 import { TimeZoneInfo } from "./TimeZoneInfo.mjs"
 import wasm from "./diplomat-wasm.mjs";
 import * as diplomatRuntime from "./diplomat-runtime.mjs";
@@ -586,6 +587,34 @@ export class ZonedDateFormatterGregorian {
     }
 
     /**
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/struct.FixedCalendarDateTimeFormatter.html#method.format) for more information.
+     *
+     * @experimental
+     */
+    formatIsoToParts(isoDate, zone, parts) {
+        const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 5, 4, true);
+
+        const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
+
+
+        const result = wasm.icu4x_ZonedDateFormatterGregorian_format_iso_to_parts_utf16_mv1(diplomatReceive.buffer, this.ffiValue, isoDate instanceof IsoDate ? isoDate.ffiValue : typeError('isoDate', 'IsoDate'), zone instanceof TimeZoneInfo ? zone.ffiValue : typeError('zone', 'TimeZoneInfo'), parts instanceof Parts ? parts.ffiValue : typeError('parts', 'Parts'), write.buffer);
+
+        try {
+            if (!diplomatReceive.resultFlag) {
+                const cause = new DateTimeWriteError(diplomatRuntime.internalConstructor, diplomatRuntime.enumDiscriminant(wasm, diplomatReceive.buffer));
+                throw new globalThis.Error('DateTimeWriteError.' + cause.value, { cause });
+            }
+            return write.readString16();
+        }
+
+        finally {
+            diplomatRuntime.FUNCTION_PARAM_ALLOC.clean();
+            diplomatReceive.free();
+            write.free();
+        }
+    }
+
+    /**
      * See the [Rust documentation for `format_same_calendar`](https://docs.rs/icu/2.4.0/icu/datetime/struct.FixedCalendarDateTimeFormatter.html#method.format_same_calendar) for more information.
      */
     formatSameCalendar(date, zone) {
@@ -602,6 +631,34 @@ export class ZonedDateFormatterGregorian {
                 throw new globalThis.Error('DateTimeMismatchedCalendarError: ' + cause.toString(), { cause });
             }
             return write.readString8();
+        }
+
+        finally {
+            diplomatRuntime.FUNCTION_PARAM_ALLOC.clean();
+            diplomatReceive.free();
+            write.free();
+        }
+    }
+
+    /**
+     * See the [Rust documentation for `format_same_calendar`](https://docs.rs/icu/2.4.0/icu/datetime/struct.FixedCalendarDateTimeFormatter.html#method.format_same_calendar) for more information.
+     *
+     * @experimental
+     */
+    formatSameCalendarToParts(date, zone, parts) {
+        const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 13, 4, true);
+
+        const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
+
+
+        const result = wasm.icu4x_ZonedDateFormatterGregorian_format_same_calendar_to_parts_utf16_mv1(diplomatReceive.buffer, this.ffiValue, date instanceof Date ? date.ffiValue : typeError('date', 'Date'), zone instanceof TimeZoneInfo ? zone.ffiValue : typeError('zone', 'TimeZoneInfo'), parts instanceof Parts ? parts.ffiValue : typeError('parts', 'Parts'), write.buffer);
+
+        try {
+            if (!diplomatReceive.resultFlag) {
+                const cause = DateTimeMismatchedCalendarError._fromFFI(diplomatRuntime.internalConstructor, diplomatReceive.buffer);
+                throw new globalThis.Error('DateTimeMismatchedCalendarError: ' + cause.toString(), { cause });
+            }
+            return write.readString16();
         }
 
         finally {

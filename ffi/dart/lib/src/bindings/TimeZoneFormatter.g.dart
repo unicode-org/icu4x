@@ -326,6 +326,19 @@ final class TimeZoneFormatter implements ffi.Finalizable {
     return write.finalize();
   }
 
+  /// See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/struct.FixedCalendarDateTimeFormatter.html#method.format) for more information.
+  ///
+  /// Throws [DateTimeWriteError] on failure.
+  @meta.experimental
+  String formatToParts(TimeZoneInfo zone, Parts parts) {
+    final write = _Write();
+    final result = _icu4x_TimeZoneFormatter_format_to_parts_utf16_mv1(_ffi, zone._ffi, parts._ffi, write._ffi);
+    if (!result.isOk) {
+      throw DateTimeWriteError.values[result.union.err];
+    }
+    return write.finalize16();
+  }
+
 }
 
 // ignore: experimental_member_use
@@ -447,5 +460,11 @@ external _ResultOpaqueInt32 _icu4x_TimeZoneFormatter_create_exemplar_city_with_p
 @ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_TimeZoneFormatter_format_mv1')
 // ignore: non_constant_identifier_names
 external _ResultVoidInt32 _icu4x_TimeZoneFormatter_format_mv1(ffi.Pointer<ffi.Opaque> self, ffi.Pointer<ffi.Opaque> zone, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
+@ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_TimeZoneFormatter_format_to_parts_utf16_mv1')
+// ignore: non_constant_identifier_names
+external _ResultVoidInt32 _icu4x_TimeZoneFormatter_format_to_parts_utf16_mv1(ffi.Pointer<ffi.Opaque> self, ffi.Pointer<ffi.Opaque> zone, ffi.Pointer<ffi.Opaque> parts, ffi.Pointer<ffi.Opaque> write);
 
 // dart format on

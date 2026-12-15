@@ -5,6 +5,7 @@ import type { DateTimeFormatterLoadError } from "./DateTimeFormatterLoadError"
 import type { DateTimeLength } from "./DateTimeLength"
 import type { IsoDate } from "./IsoDate"
 import type { Locale } from "./Locale"
+import type { Parts } from "./Parts"
 import type { Time } from "./Time"
 import type { TimePrecision } from "./TimePrecision"
 import type { YearStyle } from "./YearStyle"
@@ -170,4 +171,11 @@ export class DateTimeFormatterGregorian {
      * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/struct.FixedCalendarDateTimeFormatter.html#method.format) for more information.
      */
     formatIso(isoDate: IsoDate, time: Time): string;
+
+    /**
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/struct.FixedCalendarDateTimeFormatter.html#method.format) for more information.
+     *
+     * @experimental
+     */
+    formatIsoToParts(isoDate: IsoDate, time: Time, parts: Parts): string;
 }

@@ -188,7 +188,7 @@ class ListFormatter internal constructor (
      *
      * 🚧 This API is unstable and may experience breaking changes outside major releases.
      */
-    fun format_to_parts(list: Array<String>, parts: Parts): String {
+    fun formatToParts(list: Array<String>, parts: Parts): String {
         val listSliceMemory = PrimitiveArrayTools.borrowUtf16s(list)
         val write = DW.lib.diplomat_buffer_write_create(0)
         val returnVal = lib.icu4x_ListFormatter_format_utf16_to_parts_mv1(handle, listSliceMemory.slice, parts.handle /* note this is a mutable reference. Think carefully about using, especially concurrently */, write);

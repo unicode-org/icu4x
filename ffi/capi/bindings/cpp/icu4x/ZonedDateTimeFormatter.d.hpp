@@ -21,6 +21,8 @@ namespace capi { struct IsoDate; }
 class IsoDate;
 namespace capi { struct Locale; }
 class Locale;
+namespace capi { struct Parts; }
+class Parts;
 namespace capi { struct Time; }
 class Time;
 namespace capi { struct TimeZoneInfo; }
@@ -233,11 +235,47 @@ public:
   inline icu4x::diplomat::result<std::monostate, icu4x::DateTimeWriteError> format_iso_write(const icu4x::IsoDate& iso_date, const icu4x::Time& time, const icu4x::TimeZoneInfo& zone, W& writeable_output) const;
 
   /**
+   * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.format) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline icu4x::diplomat::result<std::string, icu4x::DateTimeWriteError> format_iso_to_parts(const icu4x::IsoDate& iso_date, const icu4x::Time& time, const icu4x::TimeZoneInfo& zone, icu4x::Parts& parts) const;
+  template<typename W>
+  inline icu4x::diplomat::result<std::monostate, icu4x::DateTimeWriteError> format_iso_to_parts_write(const icu4x::IsoDate& iso_date, const icu4x::Time& time, const icu4x::TimeZoneInfo& zone, icu4x::Parts& parts, W& writeable_output) const;
+
+  /**
+   * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.format) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline icu4x::diplomat::result<std::u16string, icu4x::DateTimeWriteError> format_iso_to_parts16(const icu4x::IsoDate& iso_date, const icu4x::Time& time, const icu4x::TimeZoneInfo& zone, icu4x::Parts& parts) const;
+  template<typename W>
+  inline icu4x::diplomat::result<std::monostate, icu4x::DateTimeWriteError> format_iso_to_parts16_write(const icu4x::IsoDate& iso_date, const icu4x::Time& time, const icu4x::TimeZoneInfo& zone, icu4x::Parts& parts, W& writeable_output) const;
+
+  /**
    * See the [Rust documentation for `format_same_calendar`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.format_same_calendar) for more information.
    */
   inline icu4x::diplomat::result<std::string, icu4x::DateTimeMismatchedCalendarError> format_same_calendar(const icu4x::Date& date, const icu4x::Time& time, const icu4x::TimeZoneInfo& zone) const;
   template<typename W>
   inline icu4x::diplomat::result<std::monostate, icu4x::DateTimeMismatchedCalendarError> format_same_calendar_write(const icu4x::Date& date, const icu4x::Time& time, const icu4x::TimeZoneInfo& zone, W& writeable_output) const;
+
+  /**
+   * See the [Rust documentation for `format_same_calendar`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.format_same_calendar) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline icu4x::diplomat::result<std::string, icu4x::DateTimeMismatchedCalendarError> format_same_calendar_to_parts(const icu4x::Date& date, const icu4x::Time& time, const icu4x::TimeZoneInfo& zone, icu4x::Parts& parts) const;
+  template<typename W>
+  inline icu4x::diplomat::result<std::monostate, icu4x::DateTimeMismatchedCalendarError> format_same_calendar_to_parts_write(const icu4x::Date& date, const icu4x::Time& time, const icu4x::TimeZoneInfo& zone, icu4x::Parts& parts, W& writeable_output) const;
+
+  /**
+   * See the [Rust documentation for `format_same_calendar`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.format_same_calendar) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline icu4x::diplomat::result<std::u16string, icu4x::DateTimeMismatchedCalendarError> format_same_calendar_to_parts16(const icu4x::Date& date, const icu4x::Time& time, const icu4x::TimeZoneInfo& zone, icu4x::Parts& parts) const;
+  template<typename W>
+  inline icu4x::diplomat::result<std::monostate, icu4x::DateTimeMismatchedCalendarError> format_same_calendar_to_parts16_write(const icu4x::Date& date, const icu4x::Time& time, const icu4x::TimeZoneInfo& zone, icu4x::Parts& parts, W& writeable_output) const;
 
     inline const icu4x::capi::ZonedDateTimeFormatter* AsFFI() const;
     inline icu4x::capi::ZonedDateTimeFormatter* AsFFI();

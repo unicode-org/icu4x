@@ -24,6 +24,7 @@ internal interface DateTimeFormatterGregorianLib: Library {
     fun icu4x_DateTimeFormatterGregorian_create_et_mv1(locale: Pointer, length: OptionInt, timePrecision: OptionInt, alignment: OptionInt): ResultPointerInt
     fun icu4x_DateTimeFormatterGregorian_create_et_with_provider_mv1(provider: Pointer, locale: Pointer, length: OptionInt, timePrecision: OptionInt, alignment: OptionInt): ResultPointerInt
     fun icu4x_DateTimeFormatterGregorian_format_iso_mv1(handle: Pointer, isoDate: Pointer, time: Pointer, write: Pointer): Unit
+    fun icu4x_DateTimeFormatterGregorian_format_iso_to_parts_utf16_mv1(handle: Pointer, isoDate: Pointer, time: Pointer, parts: Pointer, write: Pointer): Unit
 }
 /**
  * See the [Rust documentation for `FixedCalendarDateTimeFormatter`](https://docs.rs/icu/2.4.0/icu/datetime/struct.FixedCalendarDateTimeFormatter.html) for more information.
@@ -426,6 +427,19 @@ class DateTimeFormatterGregorian internal constructor (
         val returnVal = lib.icu4x_DateTimeFormatterGregorian_format_iso_mv1(handle, isoDate.handle, time.handle, write);
         
         val returnString = DW.writeToString(write)
+        return returnString
+    }
+    
+    /**
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/struct.FixedCalendarDateTimeFormatter.html#method.format) for more information.
+     *
+     * 🚧 This API is unstable and may experience breaking changes outside major releases.
+     */
+    fun formatIsoToParts(isoDate: IsoDate, time: Time, parts: Parts): String {
+        val write = DW.lib.diplomat_buffer_write_create(0)
+        val returnVal = lib.icu4x_DateTimeFormatterGregorian_format_iso_to_parts_utf16_mv1(handle, isoDate.handle, time.handle, parts.handle /* note this is a mutable reference. Think carefully about using, especially concurrently */, write);
+        
+        val returnString = DW.writeToString16(write)
         return returnString
     }
 

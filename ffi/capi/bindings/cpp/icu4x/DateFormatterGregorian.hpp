@@ -17,6 +17,7 @@
 #include "DateTimeLength.hpp"
 #include "IsoDate.hpp"
 #include "Locale.hpp"
+#include "Parts.hpp"
 #include "YearStyle.hpp"
 #include "diplomat_runtime.hpp"
 
@@ -92,6 +93,10 @@ namespace capi {
     icu4x_DateFormatterGregorian_create_y_with_provider_mv1_result icu4x_DateFormatterGregorian_create_y_with_provider_mv1(const icu4x::capi::DataProvider* provider, const icu4x::capi::Locale* locale, icu4x::capi::DateTimeLength_option length, icu4x::capi::DateTimeAlignment_option alignment, icu4x::capi::YearStyle_option year_style);
 
     void icu4x_DateFormatterGregorian_format_iso_mv1(const icu4x::capi::DateFormatterGregorian* self, const icu4x::capi::IsoDate* iso_date, icu4x::diplomat::capi::DiplomatWrite* write);
+
+    void icu4x_DateFormatterGregorian_format_iso_to_parts_mv1(const icu4x::capi::DateFormatterGregorian* self, const icu4x::capi::IsoDate* iso_date, icu4x::capi::Parts* parts, icu4x::diplomat::capi::DiplomatWrite* write);
+
+    void icu4x_DateFormatterGregorian_format_iso_to_parts_utf16_mv1(const icu4x::capi::DateFormatterGregorian* self, const icu4x::capi::IsoDate* iso_date, icu4x::capi::Parts* parts, icu4x::diplomat::capi::DiplomatWrite* write);
 
     void icu4x_DateFormatterGregorian_destroy_mv1(DateFormatterGregorian* self);
 
@@ -281,6 +286,42 @@ inline void icu4x::DateFormatterGregorian::format_iso_write(const icu4x::IsoDate
     icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
     icu4x::capi::icu4x_DateFormatterGregorian_format_iso_mv1(this->AsFFI(),
         iso_date.AsFFI(),
+        &write);
+}
+
+inline std::string icu4x::DateFormatterGregorian::format_iso_to_parts(const icu4x::IsoDate& iso_date, icu4x::Parts& parts) const {
+    std::string output;
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString(output);
+    icu4x::capi::icu4x_DateFormatterGregorian_format_iso_to_parts_mv1(this->AsFFI(),
+        iso_date.AsFFI(),
+        parts.AsFFI(),
+        &write);
+    return output;
+}
+template<typename W>
+inline void icu4x::DateFormatterGregorian::format_iso_to_parts_write(const icu4x::IsoDate& iso_date, icu4x::Parts& parts, W& writeable) const {
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
+    icu4x::capi::icu4x_DateFormatterGregorian_format_iso_to_parts_mv1(this->AsFFI(),
+        iso_date.AsFFI(),
+        parts.AsFFI(),
+        &write);
+}
+
+inline std::u16string icu4x::DateFormatterGregorian::format_iso_to_parts16(const icu4x::IsoDate& iso_date, icu4x::Parts& parts) const {
+    std::u16string output;
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString16(output);
+    icu4x::capi::icu4x_DateFormatterGregorian_format_iso_to_parts_utf16_mv1(this->AsFFI(),
+        iso_date.AsFFI(),
+        parts.AsFFI(),
+        &write);
+    return output;
+}
+template<typename W>
+inline void icu4x::DateFormatterGregorian::format_iso_to_parts16_write(const icu4x::IsoDate& iso_date, icu4x::Parts& parts, W& writeable) const {
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
+    icu4x::capi::icu4x_DateFormatterGregorian_format_iso_to_parts_utf16_mv1(this->AsFFI(),
+        iso_date.AsFFI(),
+        parts.AsFFI(),
         &write);
 }
 
