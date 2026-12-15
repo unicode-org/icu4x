@@ -581,6 +581,18 @@ mod tests {
                 "\u{061c}-١٢٬٣٤٥٫٦٧٪\u{061c}",
             ),
             (locale!("fa-u-nu-latn"), "12,345.67%", "\u{200e}−12,345.67%"),
+            // The locale's own default passed via `-u-nu` (omitted as an attribute):
+            // `ar-EG/arab` resolves via `ar/arab`, and `fa/arabext` falls through to `fa`.
+            (
+                locale!("ar-EG-u-nu-arab"),
+                "١٢٬٣٤٥٫٦٧٪\u{061c}",
+                "\u{061c}-١٢٬٣٤٥٫٦٧٪\u{061c}",
+            ),
+            (
+                locale!("fa-u-nu-arabext"),
+                "۱۲٬۳۴۵٫۶۷٪",
+                "\u{200e}−۱۲٬۳۴۵٫۶۷٪",
+            ),
             // en has no `arab` data: the digits are `arab`, the symbols are those of `latn`.
             (locale!("en-u-nu-arab"), "١٢,٣٤٥.٦٧%", "-١٢,٣٤٥.٦٧%"),
         ];
