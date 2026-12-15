@@ -266,6 +266,10 @@ pub fn tzdb_data() -> AbstractFs {{
 
     for (cldr_path, repo_path) in [
         (
+            "common/testData/localeIdentifiers/likelySubtags.txt",
+            "components/locale/tests/data/likelySubtags.txt",
+        ),
+        (
             "common/testData/units/unitsTest.txt",
             "components/experimental/tests/units/data/unitsTest.txt",
         ),
