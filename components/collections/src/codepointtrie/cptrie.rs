@@ -2257,7 +2257,7 @@ mod tests {
     #[cfg(feature = "serde")]
     fn test_serde_with_postcard_roundtrip() {
         let trie = planes::get_planes_trie();
-        let trie_serialized: Vec<u8> = postcard_2::to_vec(&trie).unwrap();
+        let trie_serialized: Vec<u8> = postcard::to_vec(&trie).unwrap();
 
         // Assert an expected (golden data) version of the serialized trie.
         const EXP_TRIE_SERIALIZED: &[u8] = &[
@@ -2378,7 +2378,7 @@ mod tests {
         assert_eq!(trie_serialized, EXP_TRIE_SERIALIZED);
 
         let trie_deserialized =
-            postcard_2::from_bytes::<CodePointTrie<u8>>(&trie_serialized).unwrap();
+            postcard::from_bytes::<CodePointTrie<u8>>(&trie_serialized).unwrap();
 
         assert_eq!(&trie.index, &trie_deserialized.index);
         assert_eq!(&trie.data, &trie_deserialized.data);
@@ -2404,7 +2404,7 @@ mod tests {
         let untyped = planes::get_planes_trie();
         let trie = <SmallCodePointTrie<_>>::try_from(untyped.clone()).unwrap();
 
-        let trie_serialized: Vec<u8> = postcard_2::to_vec(&trie).unwrap();
+        let trie_serialized: Vec<u8> = postcard::to_vec(&trie).unwrap();
 
         // Assert an expected (golden data) version of the serialized trie.
         const EXP_TRIE_SERIALIZED: &[u8] = &[
@@ -2525,7 +2525,7 @@ mod tests {
         assert_eq!(trie_serialized, EXP_TRIE_SERIALIZED);
 
         let trie_deserialized =
-            postcard_2::from_bytes::<SmallCodePointTrie<u8>>(&trie_serialized).unwrap();
+            postcard::from_bytes::<SmallCodePointTrie<u8>>(&trie_serialized).unwrap();
 
         let trie_deserialized_untyped = trie_deserialized.as_untyped_ref();
         assert_eq!(&untyped.index, &trie_deserialized_untyped.index);

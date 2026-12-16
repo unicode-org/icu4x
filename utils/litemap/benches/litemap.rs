@@ -42,12 +42,12 @@ const POSTCARD: [u8; 176] = [
 #[allow(dead_code)]
 fn generate() {
     let map = build_litemap(false);
-    let buf = postcard_2::to_vec(&map).unwrap();
+    let buf = postcard::to_vec(&map).unwrap();
     println!("{buf:?}");
 }
 
 fn large_litemap_postcard_bytes() -> Vec<u8> {
-    postcard_2::to_vec(&build_litemap(true)).unwrap()
+    postcard::to_vec(&build_litemap(true)).unwrap()
 }
 
 fn overview_bench(c: &mut Criterion) {
@@ -84,8 +84,7 @@ fn build_litemap(large: bool) -> LiteMap<String, String> {
 fn bench_deserialize(c: &mut Criterion) {
     c.bench_function("litemap/deserialize/small", |b| {
         b.iter(|| {
-            let map: LiteMap<String, String> =
-                postcard_2::from_bytes(black_box(&POSTCARD)).unwrap();
+            let map: LiteMap<String, String> = postcard::from_bytes(black_box(&POSTCARD)).unwrap();
             assert_eq!(map.get("iu"), Some(&"Inuktitut".to_owned()));
         })
     });
@@ -95,7 +94,7 @@ fn bench_deserialize_large(c: &mut Criterion) {
     let buf = large_litemap_postcard_bytes();
     c.bench_function("litemap/deseralize/large", |b| {
         b.iter(|| {
-            let map: LiteMap<String, String> = postcard_2::from_bytes(black_box(&buf)).unwrap();
+            let map: LiteMap<String, String> = postcard::from_bytes(black_box(&buf)).unwrap();
             assert_eq!(map.get("iu3333"), Some(&"Inuktitut".to_owned()));
         });
     });
@@ -195,7 +194,7 @@ fn bench_extend_from_litemap_rand(c: &mut Criterion) {
 }
 
 fn bench_lookup(c: &mut Criterion) {
-    let map: LiteMap<String, String> = postcard_2::from_bytes(&POSTCARD).unwrap();
+    let map: LiteMap<String, String> = postcard::from_bytes(&POSTCARD).unwrap();
     c.bench_function("litemap/lookup/small", |b| {
         b.iter(|| {
             assert_eq!(map.get(black_box("iu")), Some(&"Inuktitut".to_owned()));
@@ -206,7 +205,7 @@ fn bench_lookup(c: &mut Criterion) {
 
 fn bench_lookup_large(c: &mut Criterion) {
     let buf = large_litemap_postcard_bytes();
-    let map: LiteMap<String, String> = postcard_2::from_bytes(&buf).unwrap();
+    let map: LiteMap<String, String> = postcard::from_bytes(&buf).unwrap();
     c.bench_function("litemap/lookup/large", |b| {
         b.iter(|| {
             assert_eq!(map.get(black_box("iu3333")), Some(&"Inuktitut".to_owned()));

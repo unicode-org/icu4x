@@ -80,7 +80,7 @@ const POSTCARD_ZEROHASHMAP: [u8; 404] = [
 #[allow(dead_code)]
 fn generate_zeromap() {
     let map = build_zeromap(false);
-    let buf = postcard_2::to_vec(&map).unwrap();
+    let buf = postcard::to_vec(&map).unwrap();
     println!("{buf:?}");
 }
 
@@ -89,7 +89,7 @@ fn generate_zeromap() {
 #[allow(dead_code)]
 fn generate_hashmap() {
     let map = build_hashmap(false);
-    let buf = postcard_2::to_vec(&map).unwrap();
+    let buf = postcard::to_vec(&map).unwrap();
     println!("{buf:?}");
 }
 
@@ -98,7 +98,7 @@ fn generate_hashmap() {
 #[allow(dead_code)]
 fn generate_zerohashmap() {
     let map = build_zerohashmap(false);
-    let buf = postcard_2::to_vec(&map).unwrap();
+    let buf = postcard::to_vec(&map).unwrap();
     println!("{buf:?}");
 }
 
@@ -146,7 +146,7 @@ fn bench_deserialize(c: &mut Criterion) {
     c.bench_function("zeromap/deserialize/small", |b| {
         b.iter(|| {
             let map: ZeroMap<Index32Str, Index32Str> =
-                postcard_2::from_bytes(black_box(&POSTCARD)).unwrap();
+                postcard::from_bytes(black_box(&POSTCARD)).unwrap();
             assert_eq!(map.get(indexify("iu")).map(|x| &x.0), Some("Inuktitut"));
         })
     });
@@ -157,15 +157,14 @@ fn bench_deserialize_large(c: &mut Criterion) {
     c.bench_function("zeromap/deserialize/large", |b| {
         b.iter(|| {
             let map: ZeroMap<Index32Str, Index32Str> =
-                postcard_2::from_bytes(black_box(&buf)).unwrap();
+                postcard::from_bytes(black_box(&buf)).unwrap();
             assert_eq!(map.get(indexify("iu3333")).map(|x| &x.0), Some("Inuktitut"));
         })
     });
 }
 
 fn bench_lookup(c: &mut Criterion) {
-    let map: ZeroMap<Index32Str, Index32Str> =
-        postcard_2::from_bytes(black_box(&POSTCARD)).unwrap();
+    let map: ZeroMap<Index32Str, Index32Str> = postcard::from_bytes(black_box(&POSTCARD)).unwrap();
     c.bench_function("zeromap/lookup/small", |b| {
         b.iter(|| {
             assert_eq!(
@@ -179,7 +178,7 @@ fn bench_lookup(c: &mut Criterion) {
 
 fn bench_lookup_large(c: &mut Criterion) {
     let buf = large_zeromap_postcard_bytes();
-    let map: ZeroMap<Index32Str, Index32Str> = postcard_2::from_bytes(&buf).unwrap();
+    let map: ZeroMap<Index32Str, Index32Str> = postcard::from_bytes(&buf).unwrap();
     c.bench_function("zeromap/lookup/large", |b| {
         b.iter(|| {
             assert_eq!(
@@ -192,7 +191,7 @@ fn bench_lookup_large(c: &mut Criterion) {
 }
 
 fn large_zeromap_postcard_bytes() -> Vec<u8> {
-    postcard_2::to_vec(&build_zeromap(true)).unwrap()
+    postcard::to_vec(&build_zeromap(true)).unwrap()
 }
 
 fn bench_hashmap(c: &mut Criterion) {
@@ -223,7 +222,7 @@ fn bench_deserialize_hashmap(c: &mut Criterion) {
     c.bench_function("zeromap/deserialize/small/hashmap", |b| {
         b.iter(|| {
             let map: HashMap<String, String> =
-                postcard_2::from_bytes(black_box(&POSTCARD_HASHMAP)).unwrap();
+                postcard::from_bytes(black_box(&POSTCARD_HASHMAP)).unwrap();
             assert_eq!(map.get("iu"), Some(&"Inuktitut".to_owned()));
         })
     });
@@ -233,15 +232,14 @@ fn bench_deserialize_large_hashmap(c: &mut Criterion) {
     let buf = large_hashmap_postcard_bytes();
     c.bench_function("zeromap/deserialize/large/hashmap", |b| {
         b.iter(|| {
-            let map: HashMap<String, String> = postcard_2::from_bytes(black_box(&buf)).unwrap();
+            let map: HashMap<String, String> = postcard::from_bytes(black_box(&buf)).unwrap();
             assert_eq!(map.get("iu3333"), Some(&"Inuktitut".to_owned()));
         })
     });
 }
 
 fn bench_lookup_hashmap(c: &mut Criterion) {
-    let map: HashMap<String, String> =
-        postcard_2::from_bytes(black_box(&POSTCARD_HASHMAP)).unwrap();
+    let map: HashMap<String, String> = postcard::from_bytes(black_box(&POSTCARD_HASHMAP)).unwrap();
     c.bench_function("zeromap/lookup/small/hashmap", |b| {
         b.iter(|| {
             assert_eq!(map.get(black_box("iu")), Some(&"Inuktitut".to_owned()));
@@ -252,7 +250,7 @@ fn bench_lookup_hashmap(c: &mut Criterion) {
 
 fn bench_lookup_large_hashmap(c: &mut Criterion) {
     let buf = large_hashmap_postcard_bytes();
-    let map: HashMap<String, String> = postcard_2::from_bytes(&buf).unwrap();
+    let map: HashMap<String, String> = postcard::from_bytes(&buf).unwrap();
     c.bench_function("zeromap/lookup/large/hashmap", |b| {
         b.iter(|| {
             assert_eq!(map.get(black_box("iu3333")), Some(&"Inuktitut".to_owned()));
@@ -262,7 +260,7 @@ fn bench_lookup_large_hashmap(c: &mut Criterion) {
 }
 
 fn large_hashmap_postcard_bytes() -> Vec<u8> {
-    postcard_2::to_vec(&build_hashmap(true)).unwrap()
+    postcard::to_vec(&build_hashmap(true)).unwrap()
 }
 
 fn bench_zerohashmap(c: &mut Criterion) {
@@ -295,7 +293,7 @@ fn bench_deserialize_zerohashmap(c: &mut Criterion) {
     c.bench_function("zerohashmap/deserialize/small", |b| {
         b.iter(|| {
             let map: ZeroHashMap<Index32Str, Index32Str> =
-                postcard_2::from_bytes(black_box(&POSTCARD_ZEROHASHMAP)).unwrap();
+                postcard::from_bytes(black_box(&POSTCARD_ZEROHASHMAP)).unwrap();
             assert_eq!(map.get(indexify("iu")).map(|x| &x.0), Some("Inuktitut"));
         })
     });
@@ -306,7 +304,7 @@ fn bench_deserialize_large_zerohashmap(c: &mut Criterion) {
     c.bench_function("zerohashmap/deserialize/large", |b| {
         b.iter(|| {
             let map: ZeroHashMap<Index32Str, Index32Str> =
-                postcard_2::from_bytes(black_box(&buf)).unwrap();
+                postcard::from_bytes(black_box(&buf)).unwrap();
             assert_eq!(map.get(indexify("iu333")).map(|x| &x.0), Some("Inuktitut"));
         })
     });
@@ -314,7 +312,7 @@ fn bench_deserialize_large_zerohashmap(c: &mut Criterion) {
 
 fn bench_zerohashmap_lookup(c: &mut Criterion) {
     let zero_hashmap: ZeroHashMap<Index32Str, Index32Str> =
-        postcard_2::from_bytes(black_box(&POSTCARD_ZEROHASHMAP)).unwrap();
+        postcard::from_bytes(black_box(&POSTCARD_ZEROHASHMAP)).unwrap();
 
     c.bench_function("zerohashmap/lookup/small", |b| {
         b.iter(|| {
@@ -332,7 +330,7 @@ fn bench_zerohashmap_lookup(c: &mut Criterion) {
 
 fn bench_zerohashmap_lookup_large(c: &mut Criterion) {
     let buf = large_zerohashmap_postcard_bytes();
-    let zero_hashmap: ZeroHashMap<Index32Str, Index32Str> = postcard_2::from_bytes(&buf).unwrap();
+    let zero_hashmap: ZeroHashMap<Index32Str, Index32Str> = postcard::from_bytes(&buf).unwrap();
 
     c.bench_function("zerohashmap/lookup/large", |b| {
         b.iter(|| {
@@ -349,7 +347,7 @@ fn bench_zerohashmap_lookup_large(c: &mut Criterion) {
 }
 
 fn large_zerohashmap_postcard_bytes() -> Vec<u8> {
-    postcard_2::to_vec(&build_zerohashmap(true)).unwrap()
+    postcard::to_vec(&build_zerohashmap(true)).unwrap()
 }
 
 criterion_group!(benches, overview_bench);
