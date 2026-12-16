@@ -72,7 +72,11 @@ where
         #[cfg(feature = "deserialize_json")]
         BufferFormat::Json => {
             let mut d = serde_json::Deserializer::from_slice(bytes);
-            Ok(Deserialize::deserialize(&mut d)?)
+            Deserialize::deserialize(&mut d).map_err(|e| {
+                DataErrorKind::Deserialize
+                    .with_str_context("JSON")
+                    .with_display_context(&e)
+            })
         }
 
         #[cfg(feature = "deserialize_bincode_1")]
@@ -82,13 +86,21 @@ where
                 .with_fixint_encoding()
                 .allow_trailing_bytes();
             let mut d = bincode::de::Deserializer::from_slice(bytes, options);
-            Ok(Deserialize::deserialize(&mut d)?)
+            Deserialize::deserialize(&mut d).map_err(|e| {
+                DataErrorKind::Deserialize
+                    .with_str_context("bincode")
+                    .with_display_context(&e)
+            })
         }
 
         #[cfg(feature = "deserialize_postcard_1")]
         BufferFormat::Postcard1 => {
             let mut d = postcard::Deserializer::from_bytes(bytes);
-            Ok(Deserialize::deserialize(&mut d)?)
+            Deserialize::deserialize(&mut d).map_err(|e| {
+                DataErrorKind::Deserialize
+                    .with_str_context("postcard")
+                    .with_display_context(&e)
+            })
         }
 
         // Allowed for cases in which all features are enabled
@@ -230,6 +242,7 @@ where
     }
 }
 
+/// DEPRECATED
 #[cfg(feature = "deserialize_json")]
 impl From<serde_json::error::Error> for DataError {
     fn from(e: serde_json::error::Error) -> Self {
@@ -239,6 +252,7 @@ impl From<serde_json::error::Error> for DataError {
     }
 }
 
+/// DEPRECATED
 #[cfg(feature = "deserialize_bincode_1")]
 impl From<bincode::Error> for DataError {
     fn from(e: bincode::Error) -> Self {
@@ -248,6 +262,7 @@ impl From<bincode::Error> for DataError {
     }
 }
 
+/// DEPRECATED
 #[cfg(feature = "deserialize_postcard_1")]
 impl From<postcard::Error> for DataError {
     fn from(e: postcard::Error) -> Self {

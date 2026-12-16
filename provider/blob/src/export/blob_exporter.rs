@@ -159,6 +159,10 @@ impl BlobExporter<'_> {
         let resources = self.resources.lock().expect("poison");
         let checksums = self.checksums.lock().expect("poison");
 
+        if all_markers.is_empty() {
+            return Ok(Default::default());
+        }
+
         let markers: ZeroVec<DataMarkerIdHash> = all_markers.iter().copied().collect();
 
         let locales_vec: Vec<Vec<u8>> = all_markers
@@ -186,35 +190,34 @@ impl BlobExporter<'_> {
             })
             .collect();
 
-        if !markers.is_empty() {
-            if let Ok(locales_vzv) =
-                VarZeroVecOwned::<[u8]>::try_from_elements(locales_vec.as_slice())
-            {
-                let blob = BlobSchema::V003(BlobSchemaV1 {
-                    markers: &markers,
-                    locales: &locales_vzv,
-                    buffers: &vzv,
-                });
-                log::info!("Serializing blob to output stream...");
+        log::info!("Serializing blob to output stream...");
 
-                let output = postcard::to_allocvec(&blob)?;
-                self.sink.write_all(&output)?;
-            } else {
-                log::info!("Upgrading to BlobSchema (bigger)...");
-                let locales_vzv =
-                    VarZeroVecOwned::<[u8], Index32>::try_from_elements(locales_vec.as_slice())
-                        .expect("Locales vector does not fit in Index32 buffer!");
-                let blob = BlobSchema::V003Bigger(BlobSchemaV1 {
-                    markers: &markers,
-                    locales: &locales_vzv,
-                    buffers: &vzv,
-                });
-                log::info!("Serializing blob to output stream...");
+        let serialized = if let Ok(locales_vzv) =
+            VarZeroVecOwned::<[u8]>::try_from_elements(locales_vec.as_slice())
+        {
+            postcard::to_allocvec(&BlobSchema::V003(BlobSchemaV1 {
+                markers: &markers,
+                locales: &locales_vzv,
+                buffers: &vzv,
+            }))
+        } else if let Ok(locales_vzv) =
+            VarZeroVecOwned::<[u8], Index32>::try_from_elements(locales_vec.as_slice())
+        {
+            log::info!("Upgrading to BlobSchema (bigger)...");
 
-                let output = postcard::to_allocvec(&blob)?;
-                self.sink.write_all(&output)?;
-            }
+            postcard::to_allocvec(&BlobSchema::V003Bigger(BlobSchemaV1 {
+                markers: &markers,
+                locales: &locales_vzv,
+                buffers: &vzv,
+            }))
+        } else {
+            return Err(DataError::custom(
+                "Locales vector does not fit in Index32 buffer!",
+            ));
         }
+        .map_err(|e| DataError::custom("blob serialize").with_display_context(&e))?;
+
+        self.sink.write_all(&serialized)?;
 
         Ok(Default::default())
     }
