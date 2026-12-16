@@ -34,7 +34,7 @@ databake = { workspace = true, optional = true }
 
 [dev-dependencies]
 bincode = { workspace = true }
-postcard_1 = { workspace = true, features = ["use-std"] }
+postcard_2 = { workspace = true, features = ["alloc"] }
 rand = { workspace = true, features = ["small_rng"] }
 serde_json = { workspace = true, features = ["alloc"] }
 

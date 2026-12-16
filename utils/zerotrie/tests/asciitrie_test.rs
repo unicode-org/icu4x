@@ -2,8 +2,6 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-use postcard_1::ser_flavors::{AllocVec, Flavor};
-use serde::Serialize;
 use zerotrie::ZeroTriePerfectHash;
 use zerotrie::ZeroTrieSimpleAscii;
 use zerovec::ZeroMap;
@@ -59,14 +57,7 @@ fn test_basic() {
 
     // Compare the size to a postcard ZeroMap
     let zm: ZeroMap<[u8], u32> = data_ascii.iter().map(|(a, b)| (*a, *b as u32)).collect();
-    let mut serializer = postcard_1::Serializer {
-        output: AllocVec::new(),
-    };
-    Serialize::serialize(&zm, &mut serializer).unwrap();
-    let zeromap_bytes = serializer
-        .output
-        .finalize()
-        .expect("Failed to finalize serializer output");
+    let zeromap_bytes = postcard_2::to_vec(&zm).unwrap();
 
     assert_eq!(26, bytes_ascii.len());
     assert_eq!(77, zeromap_bytes.len());

@@ -84,7 +84,7 @@ struct Foo<'a> {
     numbers: ZeroVec<'a, u32>, // Behaves like Vec<u32>
 }
 
-let deserialized: Foo = postcard::from_bytes(/* some bytes */);
+let deserialized: Foo = postcard_2::from_bytes(/* some bytes */);
 
 for ch in deserialized.chars.iter() {
     println!("{:?}", ch);
@@ -106,7 +106,7 @@ struct Foo<'a> {
     nested_numbers: VarZeroVec<'a, ZeroSlice<u32>>, // Behaves like Vec<Vec<u32>>
 }
 
-let deserialized: Foo = postcard::from_bytes(/* some bytes */);
+let deserialized: Foo = postcard_2::from_bytes(/* some bytes */);
 
 for s in deserialized.strings.iter() {
     println!("{:?}", s);

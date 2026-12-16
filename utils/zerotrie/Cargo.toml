@@ -36,7 +36,7 @@ zerovec = { workspace = true, optional = true }
 bincode = { workspace = true }
 icu_benchmark_macros = { path = "../../tools/benchmark/macros" }
 litemap = { path = "../../utils/litemap" }
-postcard_1 = { workspace = true, features = ["alloc"] }
+postcard_2 = { workspace = true, features = ["alloc"] }
 itertools = { workspace = true }
 rand = { workspace = true }
 rand_pcg = { workspace = true }

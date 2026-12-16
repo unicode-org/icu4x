@@ -35,7 +35,7 @@ iai = { workspace = true }
 icu = { path = "../../components/icu", default-features = false }
 icu_provider = { path = "../../provider/core" }
 litemap = { workspace = true, features = ["testing"] }
-postcard_1 = { workspace = true, features = ["use-std"] }
+postcard_2 = { workspace = true, features = ["alloc"] }
 potential_utf = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
