@@ -128,12 +128,8 @@ icu_provider::data_struct!(
 #[cfg_attr(feature = "serde", derive(serde::Deserialize))]
 #[yoke(prove_covariance_manually)]
 pub struct Parents<'data> {
-    /// Map from language identifier to language identifier, indicating that the language on the
-    /// left should inherit from the language on the right.
-    ///
-    /// Both sides are in the form that [`LocaleFallbacker`](crate::LocaleFallbacker) normalizes
-    /// to, i.e. without a script that is implied by the language and region: `zh-MO`, not
-    /// `zh-Hant-MO`. Entries in other forms are not found.
+    /// Map from minimized language identifier to minimized language identifier, indicating
+    /// that the language on the left should inherit from the language on the right.
     #[cfg_attr(feature = "serde", serde(borrow))]
     pub parents: ZeroMap<'data, PotentialUtf8, (Language, Option<Script>, Option<Region>)>,
 }
