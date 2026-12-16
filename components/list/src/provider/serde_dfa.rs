@@ -235,24 +235,24 @@ mod test {
     fn test_postcard_serialization() {
         let matcher = SerdeDFA::new(Cow::Borrowed("^abc*")).unwrap();
 
-        let mut bytes = postcard_1::to_stdvec(&matcher).unwrap();
+        let mut bytes = postcard_2::to_vec(&matcher).unwrap();
         assert_eq!(
-            postcard_1::from_bytes::<OptionSerdeDFA>(&bytes).unwrap().0,
+            postcard_2::from_bytes::<OptionSerdeDFA>(&bytes).unwrap().0,
             Some(matcher)
         );
 
         // A corrupted byte leads to an error
         bytes[17] ^= 255;
-        assert!(postcard_1::from_bytes::<OptionSerdeDFA>(&bytes).is_err());
+        assert!(postcard_2::from_bytes::<OptionSerdeDFA>(&bytes).is_err());
         bytes[17] ^= 255;
 
         // An extra byte leads to an error
         bytes.insert(123, 40);
-        assert!(postcard_1::from_bytes::<OptionSerdeDFA>(&bytes).is_err());
+        assert!(postcard_2::from_bytes::<OptionSerdeDFA>(&bytes).is_err());
         bytes.remove(123);
 
         // Missing bytes lead to an error
-        assert!(postcard_1::from_bytes::<OptionSerdeDFA>(&bytes[0..bytes.len() - 5]).is_err());
+        assert!(postcard_2::from_bytes::<OptionSerdeDFA>(&bytes[0..bytes.len() - 5]).is_err());
     }
 
     #[test]

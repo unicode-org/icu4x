@@ -1107,7 +1107,7 @@ fn test_serde_singleton_roundtrip() {
     let plural_elements = PluralElements::new((FourBitMetadata::zero(), "abc"));
     let ule = zerovec::ule::encode_varule_to_box(&plural_elements);
 
-    let postcard_bytes = postcard_1::to_allocvec(&ule).unwrap();
+    let postcard_bytes = postcard_2::to_vec(&ule).unwrap();
     assert_eq!(
         postcard_bytes,
         &[
@@ -1118,14 +1118,15 @@ fn test_serde_singleton_roundtrip() {
     );
 
     let postcard_ule: Box<PluralElementsPackedULE<str>> =
-        postcard_1::from_bytes(&postcard_bytes).unwrap();
+        postcard_2::from_bytes(&postcard_bytes).unwrap();
     assert_eq!(ule, postcard_ule);
 
     let postcard_borrowed: &PluralElementsPackedULE<str> =
-        postcard_1::from_bytes(&postcard_bytes).unwrap();
+        postcard_2::from_bytes(&postcard_bytes).unwrap();
     assert_eq!(&*ule, postcard_borrowed);
 
-    let postcard_cow: PluralElementsPackedCow<str> = postcard_1::from_bytes(&postcard_bytes).unwrap();
+    let postcard_cow: PluralElementsPackedCow<str> =
+        postcard_2::from_bytes(&postcard_bytes).unwrap();
     assert_eq!(&*ule, &*postcard_cow.elements);
     assert!(matches!(postcard_cow.elements, Cow::Borrowed(_)));
 
@@ -1140,7 +1141,7 @@ fn test_serde_nonsingleton_roundtrip() {
         .with_one_value(Some((FourBitMetadata::zero(), "defg")));
     let ule = zerovec::ule::encode_varule_to_box(&plural_elements);
 
-    let postcard_bytes = postcard_1::to_allocvec(&ule).unwrap();
+    let postcard_bytes = postcard_2::to_vec(&ule).unwrap();
     assert_eq!(
         postcard_bytes,
         &[
@@ -1153,11 +1154,11 @@ fn test_serde_nonsingleton_roundtrip() {
     );
 
     let postcard_ule: Box<PluralElementsPackedULE<str>> =
-        postcard_1::from_bytes(&postcard_bytes).unwrap();
+        postcard_2::from_bytes(&postcard_bytes).unwrap();
     assert_eq!(ule, postcard_ule);
 
     let postcard_borrowed: &PluralElementsPackedULE<str> =
-        postcard_1::from_bytes(&postcard_bytes).unwrap();
+        postcard_2::from_bytes(&postcard_bytes).unwrap();
     assert_eq!(&*ule, postcard_borrowed);
 
     let json_str = serde_json::to_string(&ule).unwrap();
