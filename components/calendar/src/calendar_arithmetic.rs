@@ -127,10 +127,14 @@ struct UncheckedArithmeticDate<C: DateFieldsResolver> {
 }
 
 impl<C: DateFieldsResolver> UncheckedArithmeticDate<C> {
-    fn into_checked(self) -> Option<ArithmeticDate<C>> {
-        let rd = C::to_rata_die_inner(self.year, self.ordinal_month, self.day);
-        if !VALID_RD_RANGE.contains(&rd) {
-            return None;
+    fn into_checked(self, cal: &C) -> Option<ArithmeticDate<C>> {
+        // Dates in `CONSTRUCTOR_YEAR_RANGE` are always in `VALID_RD_RANGE` (constructors rely on
+        // this too, and `test_validity_ranges` checks it), so only other years need their R.D.
+        if !CONSTRUCTOR_YEAR_RANGE.contains(&cal.extended_from_year_info(self.year)) {
+            let rd = C::to_rata_die_inner(self.year, self.ordinal_month, self.day);
+            if !VALID_RD_RANGE.contains(&rd) {
+                return None;
+            }
         }
         // Invariant checked above
         Some(ArithmeticDate::new_unchecked(
@@ -918,7 +922,7 @@ impl<C: DateFieldsResolver> ArithmeticDate<C> {
             cal,
         );
 
-        balanced.into_checked().ok_or(DateAddError::Overflow)
+        balanced.into_checked(cal).ok_or(DateAddError::Overflow)
     }
 
     /// Implements the Temporal abstract operation `NonISODateUntil`.
