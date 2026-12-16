@@ -435,7 +435,7 @@ impl Keviyah {
     /// Comes from the second letter in this Keviyah:
     /// ח = D, כ = R, ש = C
     #[inline]
-    pub fn year_type(self) -> YearType {
+    pub const fn year_type(self) -> YearType {
         match self {
             Self::בחג => YearType::Deficient,
             Self::בשה => YearType::Complete,
@@ -499,9 +499,35 @@ impl Keviyah {
     }
 
     /// Get the number of days preceding this month
-    // this function is branch-free
     #[inline]
     pub fn days_preceding(self, ordinal_month: u8) -> u16 {
+        /// [`Keviyah::days_preceding_uncached`] for every keviyah and ordinal month (where month
+        /// 13 or 14 is one past the end of the year)
+        const DAYS_PRECEDING: [[u16; 16]; 14] = {
+            let mut table = [[0; 16]; 14];
+            let mut keviyah = 0;
+            while keviyah < 14 {
+                let mut month = 1;
+                while month < 16 {
+                    #[allow(clippy::indexing_slicing)] // const evaluation
+                    {
+                        table[keviyah][month] = Keviyah::from_integer(keviyah as u8)
+                            .days_preceding_uncached(month as u8);
+                    }
+                    month += 1;
+                }
+                keviyah += 1;
+            }
+            table
+        };
+        // There is no bounds check: a keviyah is below 14, and masking the month makes it below 16
+        #[expect(clippy::indexing_slicing)]
+        DAYS_PRECEDING[self as usize][usize::from(ordinal_month & 15)]
+    }
+
+    /// Like [`Keviyah::days_preceding`], but computed from scratch
+    // this function is branch-free
+    const fn days_preceding_uncached(self, ordinal_month: u8) -> u16 {
         let year_type = self.year_type();
         let is_leap = self.is_leap();
 
@@ -515,27 +541,23 @@ impl Keviyah {
                 // Adar I is long
                 + (is_leap && ordinal_month > 6) as u8
                 // Ḥeshvan is long in complete years
-                + (ordinal_month > 2 && year_type == YearType::Complete) as u8
+                + (ordinal_month > 2 && matches!(year_type, YearType::Complete)) as u8
                 // Kislev is short in deficient years
-                - (ordinal_month > 3 && year_type == YearType::Deficient) as u8
+                - (ordinal_month > 3 && matches!(year_type, YearType::Deficient)) as u8
             ) as u16
     }
 
     /// Given a 1-indexed day of the year, return the ordinal month and day as (month, day).
     pub fn month_day_for(self, day_of_year: u16) -> (u8, u8) {
         // We divide by 30, not 29, to account for the case where all months before this
-        // were length 30 (possible near the beginning of the year)
+        // were length 30 (possible near the beginning of the year). This guess is never more
+        // than one month early (this is checked by tests), so it needs at most one correction.
         let mut month = ((day_of_year - 1) / 30) as u8 + 1;
-        let mut days_before_month = self.days_preceding(month);
-        let mut last_day_of_month = self.days_preceding(month + 1);
-
-        while day_of_year > last_day_of_month {
+        if day_of_year > self.days_preceding(month + 1) {
             month += 1;
-            days_before_month = last_day_of_month;
-            last_day_of_month = self.days_preceding(month + 1);
         }
 
-        (month, (day_of_year - days_before_month) as u8)
+        (month, (day_of_year - self.days_preceding(month)) as u8)
     }
 
     /// Return the last ordinal month and day in this year as (month, day)
@@ -546,11 +568,14 @@ impl Keviyah {
 
     /// Whether this year is a leap year
     #[inline]
-    pub fn is_leap(self) -> bool {
-        debug_assert_eq!(Self::בחה as u8, 7, "Representation of keviyot changed!");
+    pub const fn is_leap(self) -> bool {
+        const _: () = assert!(
+            Keviyah::בחה as u8 == 7,
+            "Representation of keviyot changed!"
+        );
         // Because we have arranged our keviyot such that all leap keviyot come after
         // the regular ones, this just a comparison
-        self >= Self::בחה
+        self as u8 >= Self::בחה as u8
     }
 
     /// Given the hebrew year for this Keviyah, calculate the [`YearInfo`]
@@ -577,7 +602,7 @@ impl Keviyah {
     ///
     /// Potentially useful for bitpacking
     #[inline]
-    pub fn from_integer(integer: u8) -> Self {
+    pub const fn from_integer(integer: u8) -> Self {
         debug_assert!(
             integer < 14,
             "Keviyah::from_integer() takes in a number between 0 and 13 inclusive"
@@ -1065,6 +1090,34 @@ mod test {
                     "{date:?} should be in Hebrew Year {h_year}"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn test_month_day_for_all_keviyot() {
+        for keviyah in (0..14).map(Keviyah::from_integer) {
+            let months = 12 + u8::from(keviyah.is_leap());
+            let mut day_of_year = 0;
+            for month in 1..=months {
+                assert_eq!(
+                    keviyah.days_preceding(month),
+                    day_of_year,
+                    "Days preceding should be the sum of preceding days for ordinal month {month} in {keviyah:?}"
+                );
+                for day in 1..=keviyah.month_len(month) {
+                    day_of_year += 1;
+                    // `month_day_for` relies on this guess being at most one month early
+                    let guess = ((day_of_year - 1) / 30) as u8 + 1;
+                    assert!(guess == month || guess + 1 == month);
+                    assert_eq!(
+                        keviyah.month_day_for(day_of_year),
+                        (month, day),
+                        "Day {day_of_year} should be {month}-{day} in {keviyah:?}"
+                    );
+                }
+            }
+            assert_eq!(keviyah.days_preceding(months + 1), keviyah.year_length());
+            assert_eq!(day_of_year, keviyah.year_length());
         }
     }
 }
