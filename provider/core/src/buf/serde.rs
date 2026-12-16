@@ -95,7 +95,7 @@ where
 
         #[cfg(feature = "deserialize_postcard_1")]
         BufferFormat::Postcard1 => {
-            let mut d = postcard_1::Deserializer::from_bytes(bytes);
+            let mut d = postcard_2::Deserializer::from_bytes(bytes);
             Deserialize::deserialize(&mut d).map_err(|e| {
                 DataErrorKind::Deserialize
                     .with_str_context("postcard")
@@ -156,21 +156,13 @@ pub(crate) fn serialize_impl(
         }
 
         #[cfg(feature = "deserialize_postcard_1")]
-        BufferFormat::Postcard1 => {
-            use postcard_1::ser_flavors::Flavor;
-
-            let mut serializer = postcard_1::Serializer {
-                output: postcard_1::ser_flavors::AllocVec::new(),
-            };
-            payload
-                .get()
-                .payload
-                .serialize_yoke(&mut <dyn erased_serde::Serializer>::erase(&mut serializer))
-                .map_err(|e| DataError::custom("postcard serialize").with_display_context(&e))?;
-            // Infallible
-            *vec = serializer.output.finalize().unwrap_or_default();
-            Ok(())
-        }
+        BufferFormat::Postcard1 => payload
+            .get()
+            .payload
+            .serialize_yoke(&mut <dyn erased_serde::Serializer>::erase(
+                &mut postcard_2::Serializer { output: &mut vec },
+            ))
+            .map_err(|e| DataError::custom("postcard serialize").with_display_context(&e)),
 
         // Allowed for cases in which all features are enabled
         #[allow(unreachable_patterns)]
@@ -245,18 +237,18 @@ pub(crate) fn serialized_size_impl(
 
         #[cfg(feature = "deserialize_postcard_1")]
         BufferFormat::Postcard1 => {
-            use postcard_1::ser_flavors::Flavor;
+            use postcard_2::ser_flavors::Flavor;
 
-            let mut serializer = postcard_1::Serializer {
-                output: postcard_1::ser_flavors::Size::default(),
+            let mut serializer = postcard_2::Serializer {
+                output: postcard_2::ser_flavors::Size::default(),
             };
             payload
                 .get()
                 .payload
                 .serialize_yoke(&mut <dyn erased_serde::Serializer>::erase(&mut serializer))
                 .map_err(|e| DataError::custom("postcard serialize").with_display_context(&e))?;
-            // Infallible
-            Ok(serializer.output.finalize().unwrap_or_default())
+            let Ok(count) = serializer.output.finalize();
+            Ok(count)
         }
 
         // Allowed for cases in which all features are enabled

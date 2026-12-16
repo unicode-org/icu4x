@@ -3,6 +3,7 @@
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
 use core::any::Any;
+use core::convert::Infallible;
 
 use crate::prelude::*;
 use crate::ule::MaybeEncodeAsVarULE;
@@ -132,15 +133,17 @@ impl core::fmt::Debug for ExportBox {
 impl core::hash::Hash for ExportBox {
     fn hash<H: core::hash::Hasher>(&self, state: &mut H) {
         struct HashFlavor<'a, H>(pub(crate) &'a mut H);
-        impl<H: core::hash::Hasher> postcard_1::ser_flavors::Flavor for HashFlavor<'_, H> {
+        impl<H: core::hash::Hasher> postcard_2::ser_flavors::Flavor for HashFlavor<'_, H> {
             type Output = ();
+            type PushError = Infallible;
+            type FinalizeError = Infallible;
 
-            fn try_push(&mut self, data: u8) -> postcard_1::Result<()> {
+            fn try_push(&mut self, data: u8) -> Result<(), Self::PushError> {
                 self.0.write_u8(data);
                 Ok(())
             }
 
-            fn finalize(self) -> postcard_1::Result<Self::Output> {
+            fn finalize(self) -> Result<Self::Output, Self::FinalizeError> {
                 Ok(())
             }
         }
@@ -148,7 +151,7 @@ impl core::hash::Hash for ExportBox {
         let _ = self
             .payload
             .serialize_yoke(&mut <dyn erased_serde::Serializer>::erase(
-                &mut postcard_1::Serializer {
+                &mut postcard_2::Serializer {
                     output: HashFlavor(state),
                 },
             ));
