@@ -95,7 +95,7 @@ where
 
         #[cfg(feature = "deserialize_postcard_1")]
         BufferFormat::Postcard1 => {
-            let mut d = postcard_2::Deserializer::from_bytes(bytes);
+            let mut d = postcard::Deserializer::from_bytes(bytes);
             Deserialize::deserialize(&mut d).map_err(|e| {
                 DataErrorKind::Deserialize
                     .with_str_context("postcard")
@@ -160,7 +160,7 @@ pub(crate) fn serialize_impl(
             .get()
             .payload
             .serialize_yoke(&mut <dyn erased_serde::Serializer>::erase(
-                &mut postcard_2::Serializer { output: &mut vec },
+                &mut postcard::Serializer { output: &mut vec },
             ))
             .map_err(|e| DataError::custom("postcard serialize").with_display_context(&e)),
 
@@ -237,10 +237,10 @@ pub(crate) fn serialized_size_impl(
 
         #[cfg(feature = "deserialize_postcard_1")]
         BufferFormat::Postcard1 => {
-            use postcard_2::ser_flavors::Flavor;
+            use postcard::ser_flavors::Flavor;
 
-            let mut serializer = postcard_2::Serializer {
-                output: postcard_2::ser_flavors::Size::default(),
+            let mut serializer = postcard::Serializer {
+                output: postcard::ser_flavors::Size::default(),
             };
             payload
                 .get()

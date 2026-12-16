@@ -41,7 +41,7 @@ fn generate() {
         map.try_append(lang, name).ok_or(()).unwrap_err();
     }
 
-    let buf = postcard_2::to_vec(&map).unwrap();
+    let buf = postcard::to_vec(&map).unwrap();
     println!("{buf:?}");
 }
 
@@ -49,6 +49,6 @@ fn main() {
     // Uncomment the following line to re-generate the binary data.
     // generate();
 
-    let map: LiteMap<&str, &str> = postcard_2::from_bytes(&POSTCARD).unwrap();
+    let map: LiteMap<&str, &str> = postcard::from_bytes(&POSTCARD).unwrap();
     assert_eq!(map.get("tr"), Some(&"Turkish"));
 }

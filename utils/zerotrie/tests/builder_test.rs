@@ -649,20 +649,20 @@ fn test_everything() {
     check_phf_ascii_trie(&litemap, &trie_phf);
 
     let zhm: zerovec::ZeroMap<[u8], u32> = litemap.iter().map(|(a, b)| (*a, *b as u32)).collect();
-    let zhm_buf = postcard_2::to_vec(&zhm).unwrap();
+    let zhm_buf = postcard::to_vec(&zhm).unwrap();
     assert_eq!(zhm_buf.len(), 88);
 
     let zhm: zerovec::ZeroMap<[u8], u8> = litemap.iter().map(|(a, b)| (*a, *b as u8)).collect();
-    let zhm_buf = postcard_2::to_vec(&zhm).unwrap();
+    let zhm_buf = postcard::to_vec(&zhm).unwrap();
     assert_eq!(zhm_buf.len(), 61);
 
     let zhm: zerovec::ZeroHashMap<[u8], u32> =
         litemap.iter().map(|(a, b)| (*a, *b as u32)).collect();
-    let zhm_buf = postcard_2::to_vec(&zhm).unwrap();
+    let zhm_buf = postcard::to_vec(&zhm).unwrap();
     assert_eq!(zhm_buf.len(), 161);
 
     let zhm: zerovec::ZeroHashMap<[u8], u8> = litemap.iter().map(|(a, b)| (*a, *b as u8)).collect();
-    let zhm_buf = postcard_2::to_vec(&zhm).unwrap();
+    let zhm_buf = postcard::to_vec(&zhm).unwrap();
     assert_eq!(zhm_buf.len(), 134);
 }
 
@@ -806,20 +806,20 @@ fn test_short_subtags_10pct() {
     check_phf_ascii_trie(&litemap, &trie_phf);
 
     let zhm: zerovec::ZeroMap<[u8], u32> = litemap.iter().map(|(a, b)| (*a, *b as u32)).collect();
-    let zhm_buf = postcard_2::to_vec(&zhm).unwrap();
+    let zhm_buf = postcard::to_vec(&zhm).unwrap();
     assert_eq!(zhm_buf.len(), 1890);
 
     let zhm: zerovec::ZeroMap<[u8], u8> = litemap.iter().map(|(a, b)| (*a, *b as u8)).collect();
-    let zhm_buf = postcard_2::to_vec(&zhm).unwrap();
+    let zhm_buf = postcard::to_vec(&zhm).unwrap();
     assert_eq!(zhm_buf.len(), 1326);
 
     let zhm: zerovec::ZeroHashMap<[u8], u32> =
         litemap.iter().map(|(a, b)| (*a, *b as u32)).collect();
-    let zhm_buf = postcard_2::to_vec(&zhm).unwrap();
+    let zhm_buf = postcard::to_vec(&zhm).unwrap();
     assert_eq!(zhm_buf.len(), 3396);
 
     let zhm: zerovec::ZeroHashMap<[u8], u8> = litemap.iter().map(|(a, b)| (*a, *b as u8)).collect();
-    let zhm_buf = postcard_2::to_vec(&zhm).unwrap();
+    let zhm_buf = postcard::to_vec(&zhm).unwrap();
     assert_eq!(zhm_buf.len(), 2832);
 }
 
@@ -837,19 +837,19 @@ fn test_short_subtags() {
     check_phf_ascii_trie(&litemap, &trie_phf);
 
     let zm: zerovec::ZeroMap<[u8], u32> = litemap.iter().map(|(a, b)| (*a, *b as u32)).collect();
-    let zhm_buf = postcard_2::to_vec(&zm).unwrap();
+    let zhm_buf = postcard::to_vec(&zm).unwrap();
     assert_eq!(zhm_buf.len(), 18931);
 
     let zm: zerovec::ZeroMap<[u8], u8> = litemap.iter().map(|(a, b)| (*a, *b as u8)).collect();
-    let zhm_buf = postcard_2::to_vec(&zm).unwrap();
+    let zhm_buf = postcard::to_vec(&zm).unwrap();
     assert_eq!(zhm_buf.len(), 13300);
 
     let zhm: zerovec::ZeroHashMap<[u8], u32> =
         litemap.iter().map(|(a, b)| (*a, *b as u32)).collect();
-    let zhm_buf = postcard_2::to_vec(&zhm).unwrap();
+    let zhm_buf = postcard::to_vec(&zhm).unwrap();
     assert_eq!(zhm_buf.len(), 33949);
 
     let zhm: zerovec::ZeroHashMap<[u8], u8> = litemap.iter().map(|(a, b)| (*a, *b as u8)).collect();
-    let zhm_buf = postcard_2::to_vec(&zhm).unwrap();
+    let zhm_buf = postcard::to_vec(&zhm).unwrap();
     assert_eq!(zhm_buf.len(), 28318);
 }

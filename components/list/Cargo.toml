@@ -34,7 +34,7 @@ icu_locale_fallback = { workspace = true, optional = true }
 [dev-dependencies]
 icu = { path = "../../components/icu", default-features = false }
 icu_locale_core = { workspace = true }
-postcard_2 = { workspace = true, features = ["alloc"] }
+postcard = { workspace = true, features = ["alloc"] }
 rmp-serde = { workspace = true }
 serde_json = { workspace = true }
 

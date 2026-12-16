@@ -19,11 +19,11 @@ fn deserialize(c: &mut Criterion) {
             |b: &mut Bencher| {
                 let serialized: Vec<Vec<u8>> = $inputs
                     .iter()
-                    .map(|s| postcard_2::to_vec(&s.parse::<$r>().unwrap()).unwrap())
+                    .map(|s| postcard::to_vec(&s.parse::<$r>().unwrap()).unwrap())
                     .collect();
                 b.iter(|| {
                     for bytes in &serialized {
-                        let _: Result<$r, _> = black_box(postcard_2::from_bytes(bytes));
+                        let _: Result<$r, _> = black_box(postcard::from_bytes(bytes));
                     }
                 })
             }

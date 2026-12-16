@@ -42,7 +42,7 @@ zerofrom = { workspace = true, optional = true}
 
 [dev-dependencies]
 bincode = { workspace = true }
-postcard_2 = { workspace = true }
+postcard = { workspace = true }
 serde = { workspace = true }
 
 [lints]

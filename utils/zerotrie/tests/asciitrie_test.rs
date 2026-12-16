@@ -57,7 +57,7 @@ fn test_basic() {
 
     // Compare the size to a postcard ZeroMap
     let zm: ZeroMap<[u8], u32> = data_ascii.iter().map(|(a, b)| (*a, *b as u32)).collect();
-    let zeromap_bytes = postcard_2::to_vec(&zm).unwrap();
+    let zeromap_bytes = postcard::to_vec(&zm).unwrap();
 
     assert_eq!(26, bytes_ascii.len());
     assert_eq!(77, zeromap_bytes.len());

@@ -292,7 +292,7 @@ where
     ///     let yoke = Yoke::<Cow<'static, str>, Rc<[u8]>>::attach_to_cart(
     ///         rc,
     ///         |data: &[u8]| {
-    ///             let mut d = postcard_2::Deserializer::from_bytes(data);
+    ///             let mut d = postcard::Deserializer::from_bytes(data);
     ///             let output = serde::Deserialize::deserialize(&mut d);
     ///             *bytes_remaining = d.finalize().unwrap().len();
     ///             Cow::Borrowed(output.unwrap())
