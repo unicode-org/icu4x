@@ -107,7 +107,7 @@ pub mod ffi {
         #[diplomat::cfg(supports = utf16_writeables)]
         pub fn lowercase_utf16(
             &self,
-            s: &DiplomatStr16,
+            s: &DiplomatUnvalidatedUtf16,
             locale: &Locale,
             write: &mut DiplomatWrite16,
         ) {
@@ -144,7 +144,7 @@ pub mod ffi {
         #[diplomat::cfg(supports = utf16_writeables)]
         pub fn uppercase_utf16(
             &self,
-            s: &DiplomatStr16,
+            s: &DiplomatUnvalidatedUtf16,
             locale: &Locale,
             write: &mut DiplomatWrite16,
         ) {
@@ -185,7 +185,7 @@ pub mod ffi {
         #[diplomat::attr(supports = utf8_strings, rename = "lowercase_with_compiled_data16")]
         #[diplomat::cfg(supports = utf16_writeables)]
         pub fn lowercase_with_compiled_data_utf16(
-            s: &DiplomatStr16,
+            s: &DiplomatUnvalidatedUtf16,
             locale: &Locale,
             write: &mut DiplomatWrite16,
         ) {
@@ -226,7 +226,7 @@ pub mod ffi {
         #[diplomat::attr(supports = utf8_strings, rename = "uppercase_with_compiled_data16")]
         #[diplomat::cfg(supports = utf16_writeables)]
         pub fn uppercase_with_compiled_data_utf16(
-            s: &DiplomatStr16,
+            s: &DiplomatUnvalidatedUtf16,
             locale: &Locale,
             write: &mut DiplomatWrite16,
         ) {
@@ -501,7 +501,7 @@ pub mod ffi {
         )]
         pub fn add_string_case_closure_to(
             &self,
-            s: &DiplomatStr,
+            s: &DiplomatUnvalidatedUtf8,
             builder: &mut crate::unstable::collections_sets::ffi::CodePointSetBuilder,
         ) -> bool {
             let s = str::from_utf8(s).unwrap_or("");
