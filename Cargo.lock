@@ -1920,7 +1920,6 @@ dependencies = [
  "icu_provider_fs",
  "icu_provider_source",
  "log",
- "postcard",
  "rayon",
  "simple_logger",
  "writeable",
