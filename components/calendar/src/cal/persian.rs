@@ -108,6 +108,10 @@ impl DateFieldsResolver for Persian {
     fn to_rata_die_inner(year: Self::YearInfo, month: u8, day: u8) -> RataDie {
         calendrical_calculations::persian::fixed_from_fast_persian(year, month, day)
     }
+
+    fn date_from_rata_die(&self, rd: RataDie) -> ArithmeticDate<Self> {
+        self.from_rata_die(rd).0
+    }
 }
 
 impl crate::cal::scaffold::UnstableSealed for Persian {}

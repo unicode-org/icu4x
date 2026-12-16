@@ -135,6 +135,10 @@ impl<Y: GregorianYears> DateFieldsResolver for AbstractGregorian<Y> {
     fn to_rata_die_inner(year: Self::YearInfo, month: u8, day: u8) -> RataDie {
         calendrical_calculations::gregorian::fixed_from_gregorian(year.iso_year, month, day)
     }
+
+    fn date_from_rata_die(&self, rd: RataDie) -> ArithmeticDate<Self> {
+        self.from_rata_die(rd).cast()
+    }
 }
 
 impl<Y: GregorianYears> crate::cal::scaffold::UnstableSealed for AbstractGregorian<Y> {}

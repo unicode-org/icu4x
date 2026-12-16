@@ -4,7 +4,9 @@
 
 use crate::cal::Coptic;
 use crate::cal::coptic::{CopticDateInner, CopticYear};
-use crate::calendar_arithmetic::{ArithmeticDate, DateFieldsResolver};
+use crate::calendar_arithmetic::{
+    ArithmeticDate, DateFieldsResolver, balance_month_in_equal_years,
+};
 use crate::error::{
     DateAddError, DateFromFieldsError, DateNewError, EcmaReferenceYearError, UnknownEraError,
 };
@@ -104,6 +106,15 @@ impl DateFieldsResolver for Ethiopian {
     }
 
     #[inline]
+    fn balance_month(
+        &self,
+        year: Self::YearInfo,
+        ordinal_month: i32,
+    ) -> Option<(Self::YearInfo, u8)> {
+        Some(balance_month_in_equal_years(self, year, ordinal_month, 13))
+    }
+
+    #[inline]
     fn min_months_from(start: Self::YearInfo, years: i32) -> i32 {
         Coptic::min_months_from(start, years)
     }
@@ -145,6 +156,10 @@ impl DateFieldsResolver for Ethiopian {
 
     fn to_rata_die_inner(year: Self::YearInfo, month: u8, day: u8) -> RataDie {
         Coptic::to_rata_die_inner(year, month, day)
+    }
+
+    fn date_from_rata_die(&self, rd: RataDie) -> ArithmeticDate<Self> {
+        self.from_rata_die(rd).0.0.cast()
     }
 }
 

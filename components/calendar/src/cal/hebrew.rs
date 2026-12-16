@@ -142,6 +142,23 @@ impl HebrewYear {
     }
 }
 
+/// The number of months from the start of year 1 to the start of `year`
+///
+/// The 19 years of a Metonic cycle have 235 months. This is also the number of months preceding
+/// the molad Tishrei in [`calendrical_calculations::hebrew_keviyah`].
+fn months_before_year(year: i32) -> i64 {
+    (235 * (i64::from(year) - 1) + 1).div_euclid(19)
+}
+
+/// The year that contains the month `months` months after the start of year 1, i.e. the
+/// inverse of [`months_before_year`]
+fn year_containing_month(months: i64) -> i32 {
+    // This is the largest `year` with `months_before_year(year) <= months`, i.e. with
+    // `(235 * year - 234) / 19 < months + 1`, i.e. with `235 * year < 19 * months + 253`.
+    let year = (19 * months + 252).div_euclid(235);
+    year.clamp(i64::from(i32::MIN), i64::from(i32::MAX)) as i32
+}
+
 impl DateFieldsResolver for Hebrew {
     type YearInfo = HebrewYear;
     fn days_in_provided_month(year: HebrewYear, ordinal_month: u8) -> u8 {
@@ -271,6 +288,23 @@ impl DateFieldsResolver for Hebrew {
 
     fn to_rata_die_inner(year: Self::YearInfo, month: u8, day: u8) -> RataDie {
         year.new_year() + year.keviyah.days_preceding(month) as i64 + (day - 1) as i64
+    }
+
+    fn date_from_rata_die(&self, rd: RataDie) -> ArithmeticDate<Self> {
+        self.from_rata_die(rd).0
+    }
+
+    #[inline]
+    fn balance_month(
+        &self,
+        year: Self::YearInfo,
+        ordinal_month: i32,
+    ) -> Option<(Self::YearInfo, u8)> {
+        let month = months_before_year(year.value) + i64::from(ordinal_month - 1);
+        let value = year_containing_month(month);
+        // In 1..=13, because the year `value` contains `month`
+        let ordinal_month = (month - months_before_year(value) + 1) as u8;
+        Some((HebrewYear::compute(value), ordinal_month))
     }
 }
 

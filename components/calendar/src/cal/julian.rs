@@ -178,6 +178,10 @@ impl DateFieldsResolver for Julian {
     fn to_rata_die_inner(year: Self::YearInfo, month: u8, day: u8) -> RataDie {
         calendrical_calculations::julian::fixed_from_julian(year, month, day)
     }
+
+    fn date_from_rata_die(&self, rd: RataDie) -> ArithmeticDate<Self> {
+        self.from_rata_die(rd).0
+    }
 }
 
 impl crate::cal::scaffold::UnstableSealed for Julian {}

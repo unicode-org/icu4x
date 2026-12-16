@@ -3,7 +3,9 @@
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
 use crate::cal::EthiopianEraStyle;
-use crate::calendar_arithmetic::{ArithmeticDate, DateFieldsResolver, PackWithMD};
+use crate::calendar_arithmetic::{
+    ArithmeticDate, DateFieldsResolver, PackWithMD, balance_month_in_equal_years,
+};
 use crate::error::{
     DateAddError, DateFromFieldsError, DateNewError, EcmaReferenceYearError, UnknownEraError,
 };
@@ -114,6 +116,15 @@ impl DateFieldsResolver for Coptic {
     }
 
     #[inline]
+    fn balance_month(
+        &self,
+        year: Self::YearInfo,
+        ordinal_month: i32,
+    ) -> Option<(Self::YearInfo, u8)> {
+        Some(balance_month_in_equal_years(self, year, ordinal_month, 13))
+    }
+
+    #[inline]
     fn min_months_from(_start: Self::YearInfo, years: i32) -> i32 {
         13 * years
     }
@@ -151,6 +162,10 @@ impl DateFieldsResolver for Coptic {
 
     fn to_rata_die_inner(year: Self::YearInfo, month: u8, day: u8) -> RataDie {
         calendrical_calculations::coptic::fixed_from_coptic(year.coptic_year, month, day)
+    }
+
+    fn date_from_rata_die(&self, rd: RataDie) -> ArithmeticDate<Self> {
+        self.from_rata_die(rd).0
     }
 }
 

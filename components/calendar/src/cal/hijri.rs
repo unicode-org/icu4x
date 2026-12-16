@@ -939,6 +939,10 @@ impl<R: Rules> DateFieldsResolver for Hijri<R> {
     fn to_rata_die_inner(year: Self::YearInfo, month: u8, day: u8) -> RataDie {
         year.new_year() + year.packed.days_before_month(month) as i64 + (day - 1) as i64
     }
+
+    fn date_from_rata_die(&self, rd: RataDie) -> ArithmeticDate<Self> {
+        self.from_rata_die(rd).0
+    }
 }
 
 impl<R: Rules> crate::cal::scaffold::UnstableSealed for Hijri<R> {}

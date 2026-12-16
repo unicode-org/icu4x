@@ -229,9 +229,24 @@ pub(crate) trait DateFieldsResolver: Calendar {
 
     /// The number of months for the given year.
     ///
-    /// The default impl is for non-lunisolar calendars with 12 months!
+    /// The default impl is for non-lunisolar calendars with 12 months! Calendars that override it
+    /// must also override [`Self::balance_month`].
     fn months_in_provided_year(_year: Self::YearInfo) -> u8 {
         12
+    }
+
+    /// Returns the year and ordinal month that `BalanceNonISODate` balances `ordinal_month` in
+    /// `year` to, for an `ordinal_month` outside of `year`, or `None` to have it step through the
+    /// years one at a time.
+    ///
+    /// The default impl is for non-lunisolar calendars with 12 months!
+    #[inline]
+    fn balance_month(
+        &self,
+        year: Self::YearInfo,
+        ordinal_month: i32,
+    ) -> Option<(Self::YearInfo, u8)> {
+        Some(balance_month_in_equal_years(self, year, ordinal_month, 12))
     }
 
     /// A lower bound for the number of months in `years` years, starting from the beginning of this year.
@@ -282,6 +297,33 @@ pub(crate) trait DateFieldsResolver: Calendar {
     // Date-to-RD conversion
     // Used internally for implementing date arithmetic
     fn to_rata_die_inner(year: Self::YearInfo, month: u8, day: u8) -> RataDie;
+
+    // RD-to-date conversion, the inverse of `to_rata_die_inner`
+    // Used internally for implementing date arithmetic
+    //
+    // Precondition: `rd` is in `VALID_RD_RANGE`
+    fn date_from_rata_die(&self, rd: RataDie) -> ArithmeticDate<Self>
+    where
+        Self: Sized;
+}
+
+/// [`DateFieldsResolver::balance_month`] for calendars where every year has `months_in_year`
+/// months
+#[inline]
+pub(crate) fn balance_month_in_equal_years<C: DateFieldsResolver + ?Sized>(
+    cal: &C,
+    year: C::YearInfo,
+    ordinal_month: i32,
+    months_in_year: u8,
+) -> (C::YearInfo, u8) {
+    let months_in_year = i32::from(months_in_year);
+    let months_after_first_month = ordinal_month - 1;
+    let year = cal.year_info_from_extended(
+        cal.extended_from_year_info(year) + months_after_first_month.div_euclid(months_in_year),
+    );
+    // In 1..=months_in_year
+    let ordinal_month = months_after_first_month.rem_euclid(months_in_year) + 1;
+    (year, ordinal_month as u8)
 }
 
 impl<C: DateFieldsResolver> ArithmeticDate<C> {
@@ -588,6 +630,18 @@ impl<C: DateFieldsResolver> ArithmeticDate<C> {
         let mut resolved_month = ordinal_month;
         // 1. Let _monthsInYear_ be CalendarMonthsInYear(_calendar_, _resolvedYear_).
         let mut months_in_year = C::months_in_provided_year(resolved_year);
+        // Non-spec optimization: let the calendar balance the month directly, if it can, instead of
+        // stepping through the years one at a time below. A month in the year before or after
+        // this one is quicker to step to.
+        let months_in_year_i32 = i32::from(months_in_year);
+        if !(1 - months_in_year_i32..=2 * months_in_year_i32).contains(&resolved_month)
+            && let Some((year, month)) = cal.balance_month(resolved_year, resolved_month)
+        {
+            debug_assert!((1..=C::months_in_provided_year(year)).contains(&month));
+            resolved_year = year;
+            resolved_month = i32::from(month);
+            months_in_year = C::months_in_provided_year(resolved_year);
+        }
         // 1. Repeat, while _resolvedMonth_ &le; 0,
         //   1. Set _resolvedYear_ to _resolvedYear_ - 1.
         //   1. Set _monthsInYear_ to CalendarMonthsInYear(_calendar_, _resolvedYear_).
@@ -911,14 +965,38 @@ impl<C: DateFieldsResolver> ArithmeticDate<C> {
         // 1. Let _balancedDate_ be BalanceNonISODate(_calendar_, _endOfMonth_.[[Year]], _endOfMonth_.[[Month]], _regulatedDay_ + 7 * _duration_.[[Weeks]] + _duration_.[[Days]]).
         // 1. Let _result_ be ? CalendarIntegersToISO(_calendar_, _balancedDate_.[[Year]], _balancedDate_.[[Month]], _balancedDate_.[[Day]]).
         // 1. Return _result_.
+        let day = duration.add_weeks_and_days_to(regulated_day);
+
+        // Non-spec optimization: balancing the day steps through the months one at a time. Beyond
+        // a few years' worth of days, it is quicker to add them to the R.D. of the first day of the
+        // month, which gives the same date.
+        if day.unsigned_abs() > 1000 {
+            return Self::add_days_to_first_of_month(end_of_month, day, cal);
+        }
+
         let balanced = Self::new_balanced(
             end_of_month.year,
             i32::from(end_of_month.ordinal_month),
-            duration.add_weeks_and_days_to(regulated_day),
+            day,
             cal,
         );
 
         balanced.into_checked().ok_or(DateAddError::Overflow)
+    }
+
+    /// The date `day - 1` days after the first day of the month of `date`, as
+    /// `BalanceNonISODate(date.year, date.month, day)` computes it but through R.D.
+    #[cold]
+    fn add_days_to_first_of_month(
+        date: UncheckedArithmeticDate<C>,
+        day: i32,
+        cal: &C,
+    ) -> Result<Self, DateAddError> {
+        let rd = C::to_rata_die_inner(date.year, date.ordinal_month, 1) + i64::from(day - 1);
+        if !VALID_RD_RANGE.contains(&rd) {
+            return Err(DateAddError::Overflow);
+        }
+        Ok(cal.date_from_rata_die(rd))
     }
 
     /// Implements the Temporal abstract operation `NonISODateUntil`.
@@ -1488,5 +1566,87 @@ mod tests {
 
         let date = Date::try_from_fields(fields, Default::default(), Buddhist).unwrap();
         assert_eq!(date.year().extended_year(), 0);
+    }
+
+    /// Checks [`DateFieldsResolver::balance_month`] against stepping through the years one at a
+    /// time, as `BalanceNonISODate` does
+    fn check_balance_month<C: DateFieldsResolver + Debug>(cal: &C) {
+        let step = |year: C::YearInfo, years: i32| {
+            cal.year_info_from_extended(cal.extended_from_year_info(year) + years)
+        };
+        for extended_year in (-50..50).chain(1950..2050) {
+            let year = cal.year_info_from_extended(extended_year);
+            for ordinal_month in (-300..=300).chain([-30_000, 30_000]) {
+                if (1..=i32::from(C::months_in_provided_year(year))).contains(&ordinal_month) {
+                    continue;
+                }
+                let Some(balanced) = cal.balance_month(year, ordinal_month) else {
+                    continue;
+                };
+                let (mut expected_year, mut expected_month) = (year, ordinal_month);
+                while expected_month <= 0 {
+                    expected_year = step(expected_year, -1);
+                    expected_month += i32::from(C::months_in_provided_year(expected_year));
+                }
+                while expected_month > i32::from(C::months_in_provided_year(expected_year)) {
+                    expected_month -= i32::from(C::months_in_provided_year(expected_year));
+                    expected_year = step(expected_year, 1);
+                }
+                assert_eq!(
+                    balanced,
+                    (expected_year, expected_month as u8),
+                    "month {ordinal_month} of {year:?} in {cal:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn test_balance_month() {
+        use crate::cal::abstract_gregorian::AbstractGregorian;
+        use crate::cal::iso::IsoEra;
+
+        check_balance_month(&AbstractGregorian(IsoEra));
+        check_balance_month(&Julian);
+        check_balance_month(&Coptic);
+        check_balance_month(&Ethiopian::new());
+        check_balance_month(&Indian);
+        check_balance_month(&Persian);
+        check_balance_month(&Hebrew);
+        check_balance_month(&Hijri::new_umm_al_qura());
+        check_balance_month(&ChineseTraditional::new());
+    }
+
+    /// Checks that adding many days, which goes through R.D., adds them to the R.D.
+    fn check_add_many_days<C: DateFieldsResolver + Debug>(cal: &C) {
+        for rd in (-100..100).map(|i| RataDie::new(738_000 + 97 * i)) {
+            let date = cal.date_from_rata_die(rd);
+            for days in [-100_000, -1001, -1000, 1000, 1001, 2000, 100_000] {
+                let duration = DateDuration::for_days(days);
+                let added = date
+                    .added(duration, cal, DateAddOptions::default())
+                    .unwrap();
+                assert_eq!(
+                    added.to_rata_die(),
+                    rd + i64::from(days),
+                    "{days} days after {rd:?} in {cal:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn test_add_many_days() {
+        use crate::cal::abstract_gregorian::AbstractGregorian;
+        use crate::cal::iso::IsoEra;
+
+        check_add_many_days(&AbstractGregorian(IsoEra));
+        check_add_many_days(&Julian);
+        check_add_many_days(&Coptic);
+        check_add_many_days(&Indian);
+        check_add_many_days(&Persian);
+        check_add_many_days(&Hebrew);
+        check_add_many_days(&Hijri::new_umm_al_qura());
+        check_add_many_days(&ChineseTraditional::new());
     }
 }
