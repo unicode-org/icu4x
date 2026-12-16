@@ -32,7 +32,7 @@ rand = { workspace = true }
 bincode = { workspace = true }
 icu_benchmark_macros = { path = "../../tools/benchmark/macros" }
 icu_locale_core = { path = "../../components/locale_core" }
-postcard = { workspace = true, features = ["use-std"] }
+postcard_1 = { workspace = true, features = ["use-std"] }
 rkyv = { workspace = true, features = ["validation"] }
 serde_core = { workspace = true }
 serde_json = { workspace = true }

@@ -186,7 +186,7 @@ impl BlobExporter<'_> {
         let serialized = if let Ok(locales_vzv) =
             VarZeroVecOwned::<[u8]>::try_from_elements(locales_vec.as_slice())
         {
-            postcard::to_allocvec(&BlobSchema::V003(BlobSchemaV1 {
+            postcard_1::to_allocvec(&BlobSchema::V003(BlobSchemaV1 {
                 markers: &markers,
                 locales: &locales_vzv,
                 buffers: &vzv,
@@ -196,7 +196,7 @@ impl BlobExporter<'_> {
         {
             log::info!("Upgrading to BlobSchema (bigger)...");
 
-            postcard::to_allocvec(&BlobSchema::V003Bigger(BlobSchemaV1 {
+            postcard_1::to_allocvec(&BlobSchema::V003Bigger(BlobSchemaV1 {
                 markers: &markers,
                 locales: &locales_vzv,
                 buffers: &vzv,

@@ -1070,11 +1070,11 @@ mod tests {
     }
 
     #[test]
-    fn test_serde_with_postcard_roundtrip() -> Result<(), postcard::Error> {
+    fn test_serde_with_postcard_roundtrip() -> Result<(), postcard_1::Error> {
         let set = CodePointInversionList::bmp();
-        let set_serialized: Vec<u8> = postcard::to_allocvec(&set).unwrap();
+        let set_serialized: Vec<u8> = postcard_1::to_allocvec(&set).unwrap();
         let set_deserialized: CodePointInversionList =
-            postcard::from_bytes::<CodePointInversionList>(&set_serialized)?;
+            postcard_1::from_bytes::<CodePointInversionList>(&set_serialized)?;
 
         assert_eq!(&set, &set_deserialized);
         assert!(!set_deserialized.inv_list.is_owned());

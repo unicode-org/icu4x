@@ -132,15 +132,15 @@ impl core::fmt::Debug for ExportBox {
 impl core::hash::Hash for ExportBox {
     fn hash<H: core::hash::Hasher>(&self, state: &mut H) {
         struct HashFlavor<'a, H>(pub(crate) &'a mut H);
-        impl<H: core::hash::Hasher> postcard::ser_flavors::Flavor for HashFlavor<'_, H> {
+        impl<H: core::hash::Hasher> postcard_1::ser_flavors::Flavor for HashFlavor<'_, H> {
             type Output = ();
 
-            fn try_push(&mut self, data: u8) -> postcard::Result<()> {
+            fn try_push(&mut self, data: u8) -> postcard_1::Result<()> {
                 self.0.write_u8(data);
                 Ok(())
             }
 
-            fn finalize(self) -> postcard::Result<Self::Output> {
+            fn finalize(self) -> postcard_1::Result<Self::Output> {
                 Ok(())
             }
         }
@@ -148,7 +148,7 @@ impl core::hash::Hash for ExportBox {
         let _ = self
             .payload
             .serialize_yoke(&mut <dyn erased_serde::Serializer>::erase(
-                &mut postcard::Serializer {
+                &mut postcard_1::Serializer {
                     output: HashFlavor(state),
                 },
             ));
