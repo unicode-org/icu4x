@@ -116,17 +116,37 @@ use crate::rata_die::RataDie;
 // resources seem to universally 1-index in the dashes notation. This file will only use
 // zero-indexed notation when explicitly disambiguated, usually when talking about intervals.
 
+/// The number of years after which the Hebrew calendar repeats itself exactly.
+///
+/// This many years (36288 Metonic cycles) contain a whole number of months, which in turn last a
+/// whole number of weeks. So shifting a year by this many years changes nothing about it except
+/// the number of weeks since Beharad.
+const REPEAT_YEARS: i64 = 689472;
+const REPEAT_MONTHS: i64 = REPEAT_YEARS / 19 * 235;
+const REPEAT_WEEKS: i64 = REPEAT_MONTHS * HEBREW_LUNATION_TIME as i64 / ḤALAKIM_IN_WEEK;
+const _: () = assert!(REPEAT_YEARS % 19 == 0);
+const _: () = assert!(REPEAT_MONTHS * HEBREW_LUNATION_TIME as i64 % ḤALAKIM_IN_WEEK == 0);
+
+/// The number of repeats (see [`REPEAT_YEARS`]) by which we shift years so that the number of
+/// elapsed years is never negative, even for [`HEBREW_MIN_YEAR`]. This lets the molad be computed
+/// with unsigned arithmetic, which is cheaper than Euclidean division of negative numbers.
+const SHIFT_REPEATS: i64 = (1u64 << 31).div_ceil(REPEAT_YEARS as u64) as i64;
+
 /// Calculate the number of months preceding the molad Tishrei for a given hebrew year
 /// (Tishrei is the first month), along with the Metonic cycle remainder `(235 * (h_year - 1) + 1) mod 19`.
+///
+/// The number of months is shifted by `SHIFT_REPEATS * REPEAT_MONTHS` so that it is never negative.
 #[inline]
-fn months_preceding_molad(h_year: i32) -> (i64, u8) {
+fn months_preceding_molad(h_year: i32) -> (u64, u8) {
     // Ft = INT((235N + 1) / 19)
     // Where N = h_year - 1 (number of elapsed years since epoch)
     // This math essentially comes from the Metonic cycle of 19 years containing
     // 235 months: 12 months per year, plus an extra month for each of the 7 leap years.
-
-    let n = 235 * (i64::from(h_year) - 1) + 1;
-    (n.div_euclid(19), n.rem_euclid(19) as u8)
+    //
+    // N cannot be negative because `SHIFT_REPEATS * REPEAT_YEARS` is at least 2^31. The shift
+    // leaves the remainder unchanged, because `REPEAT_YEARS` is a multiple of 19.
+    let n = 235 * (i64::from(h_year) - 1 + SHIFT_REPEATS * REPEAT_YEARS) as u64 + 1;
+    (n / 19, (n % 19) as u8)
 }
 
 /// Conveniently create a constant for a ḥalakim (by default in 1-indexed notation). Produces a constant
@@ -203,16 +223,14 @@ fn molad_details(h_year: i32) -> (i64, i32, u8) {
     // The molad tishri expressed in parts since noon on the Saturday before the week containing
     // Molad of Beharad. Formula from Adjler Appendix A, with the six hours added.
     let molad =
-        (MOLAD_BEHERAD_OFFSET + SIX_HOURS) as i64 + months_preceding * HEBREW_LUNATION_TIME as i64;
+        (MOLAD_BEHERAD_OFFSET + SIX_HOURS) as u64 + months_preceding * HEBREW_LUNATION_TIME as u64;
 
-    // Split into quotient and remainder
-    let weeks_since_beharad = molad.div_euclid(ḤALAKIM_IN_WEEK);
-    let in_week = molad.rem_euclid(ḤALAKIM_IN_WEEK);
+    // Split into quotient and remainder, undoing the shift from `months_preceding_molad`
+    let weeks_since_beharad =
+        (molad / ḤALAKIM_IN_WEEK as u64) as i64 - SHIFT_REPEATS * REPEAT_WEEKS;
+    let in_week = (molad % ḤALAKIM_IN_WEEK as u64) as i32;
 
-    let in_week = i32::try_from(in_week);
-    debug_assert!(in_week.is_ok(), "ḤALAKIM_IN_WEEK should fit in an i32");
-
-    (weeks_since_beharad, in_week.unwrap_or(0), metonic_rem)
+    (weeks_since_beharad, in_week, metonic_rem)
 }
 
 /// Everything about a given year. Can be conveniently packed down into an i64 if needed.
@@ -248,22 +266,32 @@ impl YearInfo {
     /// This will clamp the R.D. such that the hebrew year is within range for i32
     #[inline]
     pub fn year_containing_rd(date: RataDie) -> (Self, i32) {
+        // A year never starts more than three days later than a year of mean length would
+        // (this is checked by tests over a full `REPEAT_YEARS` cycle), so estimating the year
+        // from three days earlier gives either this year or the year before it.
+        const MAX_START_DELAY: i64 = 3;
+        // `REPEAT_YEARS` mean years last exactly this many days, so we can shift the date by
+        // whole repeats to divide unsigned numbers, as in `months_preceding_molad`.
+        const REPEAT_DAYS: i64 = REPEAT_WEEKS * 7;
+        const _: () = assert!(REPEAT_YEARS * 35975351 == REPEAT_DAYS * 98496);
+
+        let date = date.clamp(HEBREW_MIN_RD, HEBREW_MAX_RD);
+        let shifted_days = date - HEBREW_EPOCH - MAX_START_DELAY + SHIFT_REPEATS * REPEAT_DAYS;
         // 35975351/98496 is the mean year length for a Hebrew year
         // (from Reingold, ch 8.2, in implementation for fixed-from-hebrew)
         //
         // +1 because the epoch is new year of year 1
-        // Before the epoch the division will round up (towards 0), so we need to
-        // subtract 1, which is the same as not adding the 1.
         let mut h_year = i64_to_saturated_i32(
-            (date - HEBREW_EPOCH) * 98496 / 35975351 + (date >= HEBREW_EPOCH) as i64,
+            (shifted_days as u64 * 98496 / 35975351) as i64 + 1 - SHIFT_REPEATS * REPEAT_YEARS,
         );
 
         let mut year = Self::compute_for(h_year);
+        debug_assert!(
+            date >= year.new_year(),
+            "the estimate should not be too late"
+        );
 
-        if date < year.new_year() && h_year > i32::MIN {
-            h_year -= 1;
-            year = Self::compute_for(h_year)
-        } else if date >= year.new_year() + year.keviyah.year_length() as i64 && h_year < i32::MAX {
+        if date >= year.new_year() + i64::from(year.keviyah.year_length()) && h_year < i32::MAX {
             h_year += 1;
             year = Self::compute_for(h_year)
         }
@@ -998,11 +1026,11 @@ mod test {
         }
     }
 
-    /// Years from a full cycle of the calendar (which repeats every 689472 years), which has
-    /// every possible combination of molad and place in the Metonic cycle, and from both ends
-    /// of the supported range
+    /// Years from a full [`REPEAT_YEARS`] cycle, which has every possible combination of molad
+    /// and place in the Metonic cycle, and from both ends of the supported range
     fn test_years() -> impl Iterator<Item = i32> {
-        (-344736..344736)
+        let half = (REPEAT_YEARS / 2) as i32;
+        (-half..half)
             .chain(HEBREW_MIN_YEAR..HEBREW_MIN_YEAR + 1000)
             .chain(HEBREW_MAX_YEAR - 1000..=HEBREW_MAX_YEAR)
     }
