@@ -2,28 +2,6 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-struct Write16Adapter<'a>(&'a mut diplomat_runtime::DiplomatWrite16);
-
-impl write16::Write16 for Write16Adapter<'_> {
-    #[inline(always)]
-    fn write_slice(&mut self, s: &[u16]) -> core::fmt::Result {
-        self.0.write_slice(s);
-        Ok(())
-    }
-
-    #[inline(always)]
-    fn write_char(&mut self, c: char) -> core::fmt::Result {
-        self.0.write_char_as_utf16(c);
-        Ok(())
-    }
-
-    #[inline(always)]
-    fn size_hint(&mut self, upcoming: usize) -> core::fmt::Result {
-        self.0.reserve(upcoming);
-        Ok(())
-    }
-}
-
 #[diplomat::bridge]
 #[diplomat::abi_rename = "icu4x_{0}_mv1"]
 pub mod ffi {
@@ -152,7 +130,7 @@ pub mod ffi {
             let _infallible = self
                 .0
                 .as_borrowed()
-                .normalize_utf16_to(s, &mut super::Write16Adapter(write));
+                .normalize_utf16_to(s, &mut crate::Write16Adapter(write));
         }
 
         /// Check if a string is normalized
@@ -339,7 +317,7 @@ pub mod ffi {
             let _infallible = self
                 .0
                 .as_borrowed()
-                .normalize_utf16_to(s, &mut super::Write16Adapter(write));
+                .normalize_utf16_to(s, &mut crate::Write16Adapter(write));
         }
 
         /// Check if a string is normalized

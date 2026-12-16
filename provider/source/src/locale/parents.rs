@@ -15,20 +15,9 @@ use writeable::Writeable;
 impl DataProvider<LocaleParentsV1> for SourceDataProvider {
     fn load(&self, req: DataRequest) -> Result<DataResponse<LocaleParentsV1>, DataError> {
         self.check_req::<LocaleParentsV1>(req)?;
-        let parents_data: &cldr_serde::parent_locales::Resource = self
-            .cldr()?
-            .core()
-            .read_and_parse("supplemental/parentLocales.json")?;
-
-        let likely_subtags = DataProvider::<LocaleLikelySubtagsLanguageV1>::load(self, req)?;
-
-        let metadata = DataResponseMetadata::default();
         Ok(DataResponse {
-            metadata,
-            payload: DataPayload::from_owned(parents_from_cldr(
-                parents_data,
-                likely_subtags.payload.get(),
-            )),
+            metadata: DataResponseMetadata::default(),
+            payload: DataPayload::from_owned(parents_from_cldr(self.cldr()?)?),
         })
     }
 }
@@ -39,38 +28,13 @@ impl crate::IterableDataProviderCached<LocaleParentsV1> for SourceDataProvider {
     }
 }
 
-/// Removes the script if it is implied by the language and region.
-///
-/// This matches `LocaleFallbacker`'s normalization, which is applied to
-/// locales before they are looked up in the parents map.
-fn remove_implied_script(
-    likely_subtags: &LikelySubtagsForLanguage,
-    language: Language,
-    script: &mut Option<Script>,
-    region: Option<Region>,
-) {
-    let implied_script = region
-        .and_then(|region| {
-            likely_subtags.language_region.get_copied(&(
-                language.to_tinystr().to_unvalidated(),
-                region.to_tinystr().to_unvalidated(),
-            ))
-        })
-        .or_else(|| {
-            likely_subtags
-                .language
-                .get_copied(&language.to_tinystr().to_unvalidated())
-                .map(|(s, _r)| s)
-        });
-    if *script == implied_script {
-        *script = None;
-    }
-}
-
-fn parents_from_cldr(
-    source_data: &cldr_serde::parent_locales::Resource,
-    likely_subtags: &LikelySubtagsForLanguage,
-) -> Parents<'static> {
+fn parents_from_cldr(cldr: &crate::CldrCache) -> Result<Parents<'static>, DataError> {
+    let source_data: &cldr_serde::parent_locales::Resource = cldr
+        .core()
+        .read_and_parse("supplemental/parentLocales.json")?;
+    let normalize = |locale: DataLocale| -> Result<DataLocale, DataError> {
+        Ok(cldr.remove_script_extended(&locale)?.unwrap_or(locale))
+    };
     let mut parents = BTreeMap::<_, (Language, Option<Script>, Option<Region>)>::new();
 
     for (source, target) in source_data.supplemental.parent_locales.parent_locale.iter() {
@@ -81,18 +45,11 @@ fn parents_from_cldr(
         }
         // The fallbacker looks up and produces normalized locales, so
         // `zh-Hant-MO -> zh-Hant-HK` has to be stored as `zh-MO -> zh-HK`.
-        let mut source = source.clone();
-        remove_implied_script(
-            likely_subtags,
-            source.language,
-            &mut source.script,
-            source.region,
-        );
-        let (language, mut script, region) = target.into();
-        remove_implied_script(likely_subtags, language, &mut script, region);
+        let source = normalize(source.into())?;
+        let target = normalize(target.into())?;
         let previous = parents.insert(
             source.write_to_string().into_owned(),
-            (language, script, region),
+            (target.language, target.script, target.region),
         );
         assert_eq!(previous, None, "duplicate parent for {source}");
     }
@@ -106,12 +63,12 @@ fn parents_from_cldr(
         (Language::UNKNOWN, Some(script!("Hani")), None),
     );
 
-    Parents {
+    Ok(Parents {
         parents: parents
             .iter()
             .map(|(k, v)| (<&PotentialUtf8>::from(k.as_str()), v))
             .collect(),
-    }
+    })
 }
 
 #[test]

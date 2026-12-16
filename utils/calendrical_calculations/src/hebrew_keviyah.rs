@@ -116,15 +116,17 @@ use crate::rata_die::RataDie;
 // resources seem to universally 1-index in the dashes notation. This file will only use
 // zero-indexed notation when explicitly disambiguated, usually when talking about intervals.
 
-/// Calculate the number of months preceding the molad Tishrei for a given hebrew year (Tishrei is the first month)
+/// Calculate the number of months preceding the molad Tishrei for a given hebrew year
+/// (Tishrei is the first month), along with the Metonic cycle remainder `(235 * (h_year - 1) + 1) mod 19`.
 #[inline]
-fn months_preceding_molad(h_year: i32) -> i64 {
-    // Ft = INT((235N + 1 / 19))
+fn months_preceding_molad(h_year: i32) -> (i64, u8) {
+    // Ft = INT((235N + 1) / 19)
     // Where N = h_year - 1 (number of elapsed years since epoch)
     // This math essentially comes from the Metonic cycle of 19 years containing
     // 235 months: 12 months per year, plus an extra month for each of the 7 leap years.
 
-    (235 * (i64::from(h_year) - 1) + 1).div_euclid(19)
+    let n = 235 * (i64::from(h_year) - 1) + 1;
+    (n.div_euclid(19), n.rem_euclid(19) as u8)
 }
 
 /// Conveniently create a constant for a ḥalakim (by default in 1-indexed notation). Produces a constant
@@ -183,9 +185,10 @@ pub const HEBREW_MAX_RD: RataDie = RataDie::new(784360204356);
 ///
 /// - The number of weeks since the week of Beharad (Oct 6, 3761 BCE Julian)
 /// - The number of ḥalakim since the start of the week (Hebrew Sunday, starting on Saturday at 18:00)
+/// - The Metonic cycle remainder in `0..19`
 #[inline]
-fn molad_details(h_year: i32) -> (i64, i32) {
-    let months_preceding = months_preceding_molad(h_year);
+fn molad_details(h_year: i32) -> (i64, i32, u8) {
+    let (months_preceding, metonic_rem) = months_preceding_molad(h_year);
 
     // The molad tishri expressed in parts since the beginning of the week containing Molad of Beharad
     // Formula from Adjler Appendix A
@@ -198,7 +201,7 @@ fn molad_details(h_year: i32) -> (i64, i32) {
     let in_week = i32::try_from(in_week);
     debug_assert!(in_week.is_ok(), "ḤALAKIM_IN_WEEK should fit in an i32");
 
-    (weeks_since_beharad, in_week.unwrap_or(0))
+    (weeks_since_beharad, in_week.unwrap_or(0), metonic_rem)
 }
 
 /// Everything about a given year. Can be conveniently packed down into an i64 if needed.
@@ -215,9 +218,9 @@ impl YearInfo {
     /// Compute the [`YearInfo`] for a given year
     #[inline]
     pub fn compute_for(h_year: i32) -> Self {
-        let (mut weeks_since_beharad, ḥalakim) = molad_details(h_year);
+        let (mut weeks_since_beharad, ḥalakim, metonic_rem) = molad_details(h_year);
 
-        let cycle_type = MetonicCycleType::for_h_year(h_year);
+        let cycle_type = MetonicCycleType::from_metonic_remainder(metonic_rem);
 
         let keviyah = keviyah_for(cycle_type, ḥalakim);
 
@@ -519,7 +522,7 @@ impl Keviyah {
     /// Given the hebrew year for this Keviyah, calculate the [`YearInfo`]
     #[inline]
     pub fn year_info(self, h_year: i32) -> YearInfo {
-        let (mut weeks_since_beharad, ḥalakim) = molad_details(h_year);
+        let (mut weeks_since_beharad, ḥalakim, _metonic_rem) = molad_details(h_year);
 
         // The last six hours of Hebrew Saturday (i.e. after noon on Regular Saturday)
         // get unconditionally postponed to Monday according to the Four Gates table. This
@@ -593,23 +596,20 @@ enum MetonicCycleType {
 }
 
 impl MetonicCycleType {
-    fn for_h_year(h_year: i32) -> Self {
-        // h_year is 1-indexed, and our metonic cycle year numberings
-        // are 1-indexed, so we really need to do `(h_year - 1) % 19 + 1`
-        //
-        // However, that is equivalent to `h_year % 19` provided you handle the
-        // fact that that operation will produce 0 instead of 19.
-        // Both numbers end up in our wildcard leap year arm so that's fine.
-        let remainder = h_year.rem_euclid(19);
-        match remainder {
-            // These numbers are 1-indexed
-            2 | 5 | 10 | 13 | 16 => Self::LMinusOne,
-            1 | 4 | 9 | 12 | 15 => Self::LPlusOne,
-            7 | 18 => Self::LPlusMinusOne,
-            _ => {
-                debug_assert!(matches!(remainder, 3 | 6 | 8 | 11 | 14 | 17 | 0 | 19));
-                Self::Leap
-            }
+    /// Classify a year in the Metonic cycle from `(235 * (h_year - 1) + 1).rem_euclid(19)`.
+    ///
+    /// Because `235 ≡ 7 (mod 19)`, advancing one year adds `7 (mod 19)` to this remainder:
+    /// - `12..=18`: adding `7` wraps past `19`, so this is a leap year (`Leap`).
+    /// - `0..=6`: wrapped on the previous step, so this follows a leap year (`LPlusOne` or `LPlusMinusOne`).
+    /// - `5..=11`: adding `7` lands in `12..=18`, so this precedes a leap year (`LPlusMinusOne` or `LMinusOne`).
+    #[inline]
+    fn from_metonic_remainder(rem: u8) -> Self {
+        debug_assert!(rem < 19);
+        match rem {
+            0..=4 => Self::LPlusOne,
+            5..=6 => Self::LPlusMinusOne,
+            7..=11 => Self::LMinusOne,
+            _ => Self::Leap,
         }
     }
 }
@@ -669,30 +669,42 @@ const FOUR_GATES_LEAP: [i32; 7] = [
 /// the ḥalakim-since-beginning-of-week of its molad Tishri
 #[inline]
 fn keviyah_for(year_type: MetonicCycleType, ḥalakim: i32) -> Keviyah {
+    const fn validated_gate(gate: [i32; 7]) -> [i32; 7] {
+        assert!(
+            gate[1] < gate[2]
+                && gate[2] < gate[3]
+                && gate[3] < gate[4]
+                && gate[4] < gate[5]
+                && gate[5] < gate[6]
+                && gate[6] < gate[0]
+        );
+        gate
+    }
     let gate = match year_type {
-        MetonicCycleType::LMinusOne => FOUR_GATES_LMINUSONE,
-        MetonicCycleType::LPlusOne => FOUR_GATES_LPLUSONE,
-        MetonicCycleType::LPlusMinusOne => FOUR_GATES_LPLUSMINUSONE,
-        MetonicCycleType::Leap => FOUR_GATES_LEAP,
+        MetonicCycleType::LMinusOne => const { validated_gate(FOUR_GATES_LMINUSONE) },
+        MetonicCycleType::LPlusOne => const { validated_gate(FOUR_GATES_LPLUSONE) },
+        MetonicCycleType::LPlusMinusOne => const { validated_gate(FOUR_GATES_LPLUSMINUSONE) },
+        MetonicCycleType::Leap => const { validated_gate(FOUR_GATES_LEAP) },
     };
 
-    // Calculate the non-leap and leap keviyot for this year
-    // This could potentially be made more efficient by just finding
-    // the right window on `gate` and transmuting, but this unrolled loop should be fine too.
-    let keviyot = if ḥalakim >= gate[0] || ḥalakim < gate[1] {
-        (Keviyah::בחג, Keviyah::בחה)
-    } else if ḥalakim < gate[2] {
-        (Keviyah::בשה, Keviyah::בשז)
-    } else if ḥalakim < gate[3] {
-        (Keviyah::גכה, Keviyah::גכז)
-    } else if ḥalakim < gate[4] {
-        (Keviyah::הכז, Keviyah::החא)
-    } else if ḥalakim < gate[5] {
-        (Keviyah::השא, Keviyah::השג)
-    } else if ḥalakim < gate[6] {
-        (Keviyah::זחא, Keviyah::זחג)
-    } else {
-        (Keviyah::זשג, Keviyah::זשה)
+    // Calculate the non-leap and leap keviyot for this year.
+    // Branchless optimization: count how many gate thresholds `ḥalakim` reaches (indices 1..=6 are
+    // strictly increasing; index 0 straddles the end of the week).
+    let count = u8::from(ḥalakim >= gate[1])
+        + u8::from(ḥalakim >= gate[2])
+        + u8::from(ḥalakim >= gate[3])
+        + u8::from(ḥalakim >= gate[4])
+        + u8::from(ḥalakim >= gate[5])
+        + u8::from(ḥalakim >= gate[6]);
+    let idx = if ḥalakim >= gate[0] { 0 } else { count };
+    let keviyot = match idx {
+        0 => (Keviyah::בחג, Keviyah::בחה),
+        1 => (Keviyah::בשה, Keviyah::בשז),
+        2 => (Keviyah::גכה, Keviyah::גכז),
+        3 => (Keviyah::הכז, Keviyah::החא),
+        4 => (Keviyah::השא, Keviyah::השג),
+        5 => (Keviyah::זחא, Keviyah::זחג),
+        _ => (Keviyah::זשג, Keviyah::זשה),
     };
 
     // We have conveniently set the discriminant value of Keviyah to match the four gates index
@@ -904,8 +916,26 @@ mod test {
             let yi_recomputed = yi.keviyah.year_info(year);
             assert_eq!(yi, yi_recomputed);
             // Double check that these testcases are on the boundary
-            let (_weeks, ḥalakim) = molad_details(year);
+            let (_weeks, ḥalakim, _metonic_rem) = molad_details(year);
             assert_eq!(ḥalakim, ḥal!(7 - 18 - 0));
+        }
+    }
+
+    #[test]
+    fn test_metonic_cycle_remainder() {
+        for h_year in -38i32..=57 {
+            let expected = match h_year.rem_euclid(19) {
+                2 | 5 | 10 | 13 | 16 => MetonicCycleType::LMinusOne,
+                1 | 4 | 9 | 12 | 15 => MetonicCycleType::LPlusOne,
+                7 | 18 => MetonicCycleType::LPlusMinusOne,
+                _ => MetonicCycleType::Leap,
+            };
+            let (_, _, rem) = molad_details(h_year);
+            assert_eq!(
+                MetonicCycleType::from_metonic_remainder(rem),
+                expected,
+                "Metonic remainder mismatch for year {h_year} (rem {rem})"
+            );
         }
     }
 }
