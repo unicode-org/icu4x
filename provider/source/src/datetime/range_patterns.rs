@@ -181,7 +181,8 @@ fn decompose_pattern(
     pattern_str: &str,
     fallback_pattern: Option<&DoublePlaceholderPattern>,
 ) -> RangePatternInfo<'static> {
-    let ref_pat = match reference::Pattern::from_str(pattern_str) {
+    let pattern_str = super::normalize_cldr_pattern_year(pattern_str);
+    let ref_pat = match reference::Pattern::from_str(&pattern_str) {
         Ok(p) => p,
         Err(_) => {
             return RangePatternInfo::FullRange(Pattern::default());

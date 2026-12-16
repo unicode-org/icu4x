@@ -289,6 +289,47 @@ where
     result
 }
 
+/// Workaround for a CLDR 49 bug (<https://unicode-org.atlassian.net/browse/CLDR-19873>)
+/// where non-week date patterns erroneously use week-based year `Y` instead of calendar
+/// year `y`.
+///
+/// Replaces unquoted `Y` with `y`, preserving single-quoted literals (`'...'`) and
+/// escaped quotes (`''`).
+pub(crate) fn normalize_cldr_pattern_year(pattern: &str) -> std::borrow::Cow<'_, str> {
+    if !pattern.contains('Y') {
+        return std::borrow::Cow::Borrowed(pattern);
+    }
+
+    let mut in_quotes = false;
+    let mut normalized: Option<String> = None;
+
+    for (idx, ch) in pattern.char_indices() {
+        if ch == '\'' {
+            in_quotes = !in_quotes;
+        }
+        if !in_quotes && ch == 'Y' {
+            let buf = normalized.get_or_insert_with(|| {
+                let mut s = String::with_capacity(pattern.len());
+                s.push_str(&pattern[..idx]);
+                s
+            });
+            buf.push('y');
+        } else if let Some(buf) = normalized.as_mut() {
+            buf.push(ch);
+        }
+    }
+
+    if let Some(normalized) = normalized {
+        source_issue!(
+            Default::default(),
+            "pattern `{pattern}` uses week-based year `Y` instead of `y`; mapping to `y` (https://unicode-org.atlassian.net/browse/CLDR-19873)"
+        );
+        std::borrow::Cow::Owned(normalized)
+    } else {
+        std::borrow::Cow::Borrowed(pattern)
+    }
+}
+
 /// Transposes a length-major structure of pattern trios into a variant-major builder structure,
 /// performing fallback using `to_builder_item` to avoid cloning.
 ///
@@ -433,6 +474,32 @@ mod test {
         datetime::provider::skeleton::reference::Skeleton, locale::data_locale,
         plurals::PluralElements,
     };
+
+    #[test]
+    fn test_normalize_cldr_pattern_year() {
+        use std::borrow::Cow;
+
+        for (input, expected, expected_owned) in [
+            ("d MMMM Y G, E", "d MMMM y G, E", true),
+            ("MMMM 'de' Y G", "MMMM 'de' y G", true),
+            ("dd-MM-YYYY\u{2009}E", "dd-MM-yyyy\u{2009}E", true),
+            ("'Ymd'", "'Ymd'", false),
+            ("'o''clock' Y", "'o''clock' y", true),
+            ("'Y''s' Y", "'Y''s' y", true),
+            ("''Y", "''y", true),
+            ("'''Y'", "'''Y'", false),
+            ("'a'''Y", "'a'''y", true),
+            ("d. MMMM y G", "d. MMMM y G", false),
+        ] {
+            let result = normalize_cldr_pattern_year(input);
+            assert_eq!(
+                matches!(result, Cow::Owned(_)),
+                expected_owned,
+                "input={input}"
+            );
+            assert_eq!(result.as_ref(), expected, "input={input}");
+        }
+    }
 
     #[test]
     #[ignore] // TODO(#5643)
