@@ -181,18 +181,29 @@ pub const HEBREW_MAX_YEAR: i32 = i32::MAX;
 // (this constant is verified by tests)
 pub const HEBREW_MAX_RD: RataDie = RataDie::new(784360204356);
 
+/// Six hours, in ḥalakim
+const SIX_HOURS: i32 = ḥal!(0-indexed 0-6-0);
+
 /// Given a Hebrew Year, returns its molad specified as:
 ///
-/// - The number of weeks since the week of Beharad (Oct 6, 3761 BCE Julian)
-/// - The number of ḥalakim since the start of the week (Hebrew Sunday, starting on Saturday at 18:00)
+/// - The number of weeks since the week of Beharad (Oct 6, 3761 BCE Julian), where weeks are
+///   taken to start at noon on (regular) Saturday
+/// - The number of ḥalakim since the start of that week
 /// - The Metonic cycle remainder in `0..19`
+///
+/// Weeks are taken to start six hours before Hebrew Sunday (Saturday 18:00) because a molad in
+/// the last six hours of Hebrew Saturday, from `ḥal!(7 - 18 - 0)` onwards, unconditionally postpones
+/// the new year to Monday according to the Four Gates table. With weeks starting at noon, such a molad
+/// already falls in the week of that Monday, and the first gate of each table (which otherwise
+/// straddles the end of one week and the start of the next) becomes the start of the week.
 #[inline]
 fn molad_details(h_year: i32) -> (i64, i32, u8) {
     let (months_preceding, metonic_rem) = months_preceding_molad(h_year);
 
-    // The molad tishri expressed in parts since the beginning of the week containing Molad of Beharad
-    // Formula from Adjler Appendix A
-    let molad = MOLAD_BEHERAD_OFFSET as i64 + months_preceding * HEBREW_LUNATION_TIME as i64;
+    // The molad tishri expressed in parts since noon on the Saturday before the week containing
+    // Molad of Beharad. Formula from Adjler Appendix A, with the six hours added.
+    let molad =
+        (MOLAD_BEHERAD_OFFSET + SIX_HOURS) as i64 + months_preceding * HEBREW_LUNATION_TIME as i64;
 
     // Split into quotient and remainder
     let weeks_since_beharad = molad.div_euclid(ḤALAKIM_IN_WEEK);
@@ -218,18 +229,13 @@ impl YearInfo {
     /// Compute the [`YearInfo`] for a given year
     #[inline]
     pub fn compute_for(h_year: i32) -> Self {
-        let (mut weeks_since_beharad, ḥalakim, metonic_rem) = molad_details(h_year);
+        // `molad_details` already counts a molad in the last six hours of Hebrew Saturday, which
+        // gets unconditionally postponed to Monday, as part of the following week.
+        let (weeks_since_beharad, ḥalakim, metonic_rem) = molad_details(h_year);
 
         let cycle_type = MetonicCycleType::from_metonic_remainder(metonic_rem);
 
         let keviyah = keviyah_for(cycle_type, ḥalakim);
-
-        // The last six hours of Hebrew Saturday (i.e. after noon on Regular Saturday)
-        // get unconditionally postponed to Monday according to the Four Gates table. This
-        // puts us in a new week!
-        if ḥalakim >= ḥal!(7 - 18 - 0) {
-            weeks_since_beharad += 1;
-        }
 
         Self {
             keviyah,
@@ -522,14 +528,9 @@ impl Keviyah {
     /// Given the hebrew year for this Keviyah, calculate the [`YearInfo`]
     #[inline]
     pub fn year_info(self, h_year: i32) -> YearInfo {
-        let (mut weeks_since_beharad, ḥalakim, _metonic_rem) = molad_details(h_year);
-
-        // The last six hours of Hebrew Saturday (i.e. after noon on Regular Saturday)
-        // get unconditionally postponed to Monday according to the Four Gates table. This
-        // puts us in a new week!
-        if ḥalakim >= ḥal!(7 - 18 - 0) {
-            weeks_since_beharad += 1;
-        }
+        // `molad_details` already counts a molad in the last six hours of Hebrew Saturday, which
+        // gets unconditionally postponed to Monday, as part of the following week.
+        let (weeks_since_beharad, _ḥalakim, _metonic_rem) = molad_details(h_year);
 
         YearInfo {
             keviyah: self,
@@ -665,39 +666,45 @@ const FOUR_GATES_LEAP: [i32; 7] = [
     ḥal!(6 - 20 - 491),
 ];
 
+/// Returns the gates of a Four Gates table after the first, measured from noon on Saturday
+/// instead of from the start of Hebrew Sunday (see [`molad_details`]).
+///
+/// The first gate, `ḥal!(7 - 18 - 0)`, is then the start of the week, and needs no comparison.
+const fn from_saturday_noon(gate: [i32; 7]) -> [i32; 6] {
+    let [first, g1, g2, g3, g4, g5, g6] = gate;
+    assert!(first + SIX_HOURS == ḤALAKIM_IN_WEEK as i32);
+    assert!(g1 < g2 && g2 < g3 && g3 < g4 && g4 < g5 && g5 < g6);
+    [
+        g1 + SIX_HOURS,
+        g2 + SIX_HOURS,
+        g3 + SIX_HOURS,
+        g4 + SIX_HOURS,
+        g5 + SIX_HOURS,
+        g6 + SIX_HOURS,
+    ]
+}
+
 /// Perform the four gates calculation, giving you the Keviyah for a given year type and
-/// the ḥalakim-since-beginning-of-week of its molad Tishri
+/// the ḥalakim of its molad Tishri since the start of its week (at noon on Saturday, see [`molad_details`])
 #[inline]
 fn keviyah_for(year_type: MetonicCycleType, ḥalakim: i32) -> Keviyah {
-    const fn validated_gate(gate: [i32; 7]) -> [i32; 7] {
-        assert!(
-            gate[1] < gate[2]
-                && gate[2] < gate[3]
-                && gate[3] < gate[4]
-                && gate[4] < gate[5]
-                && gate[5] < gate[6]
-                && gate[6] < gate[0]
-        );
-        gate
-    }
     let gate = match year_type {
-        MetonicCycleType::LMinusOne => const { validated_gate(FOUR_GATES_LMINUSONE) },
-        MetonicCycleType::LPlusOne => const { validated_gate(FOUR_GATES_LPLUSONE) },
-        MetonicCycleType::LPlusMinusOne => const { validated_gate(FOUR_GATES_LPLUSMINUSONE) },
-        MetonicCycleType::Leap => const { validated_gate(FOUR_GATES_LEAP) },
+        MetonicCycleType::LMinusOne => const { from_saturday_noon(FOUR_GATES_LMINUSONE) },
+        MetonicCycleType::LPlusOne => const { from_saturday_noon(FOUR_GATES_LPLUSONE) },
+        MetonicCycleType::LPlusMinusOne => const { from_saturday_noon(FOUR_GATES_LPLUSMINUSONE) },
+        MetonicCycleType::Leap => const { from_saturday_noon(FOUR_GATES_LEAP) },
     };
 
     // Calculate the non-leap and leap keviyot for this year.
-    // Branchless optimization: count how many gate thresholds `ḥalakim` reaches (indices 1..=6 are
-    // strictly increasing; index 0 straddles the end of the week).
-    let count = u8::from(ḥalakim >= gate[1])
+    // Branchless optimization: count how many gate thresholds `ḥalakim` reaches (they are
+    // strictly increasing).
+    let count = u8::from(ḥalakim >= gate[0])
+        + u8::from(ḥalakim >= gate[1])
         + u8::from(ḥalakim >= gate[2])
         + u8::from(ḥalakim >= gate[3])
         + u8::from(ḥalakim >= gate[4])
-        + u8::from(ḥalakim >= gate[5])
-        + u8::from(ḥalakim >= gate[6]);
-    let idx = if ḥalakim >= gate[0] { 0 } else { count };
-    let keviyot = match idx {
+        + u8::from(ḥalakim >= gate[5]);
+    let keviyot = match count {
         0 => (Keviyah::בחג, Keviyah::בחה),
         1 => (Keviyah::בשה, Keviyah::בשז),
         2 => (Keviyah::גכה, Keviyah::גכז),
@@ -715,16 +722,11 @@ fn keviyah_for(year_type: MetonicCycleType, ḥalakim: i32) -> Keviyah {
     );
     #[cfg(debug_assertions)]
     #[expect(clippy::indexing_slicing)] // debug_assertion code
-    if keviyot.0 as u8 == 0 {
-        // The first entry in the gates table straddles the ends of the week
+    {
+        // The gates on either side (or the ends of the week) must properly bound the ḥalakim
+        let index = keviyot.0 as usize;
         debug_assert!(
-            ḥalakim >= gate[keviyot.0 as usize] || ḥalakim < gate[(keviyot.0 as usize + 1) % 7],
-            "The table above should produce the right indexed keviyah, instead found {keviyot:?} for time {ḥalakim} (year type {year_type:?})"
-        );
-    } else {
-        // Other entries must properly bound the ḥalakim
-        debug_assert!(
-            ḥalakim >= gate[keviyot.0 as usize] && ḥalakim < gate[(keviyot.0 as usize + 1) % 7],
+            (index == 0 || ḥalakim >= gate[index - 1]) && (index == 6 || ḥalakim < gate[index]),
             "The table above should produce the right indexed keviyah, instead found {keviyot:?} for time {ḥalakim} (year type {year_type:?})"
         );
     }
@@ -915,9 +917,10 @@ mod test {
 
             let yi_recomputed = yi.keviyah.year_info(year);
             assert_eq!(yi, yi_recomputed);
-            // Double check that these testcases are on the boundary
+            // Double check that these testcases are on the boundary: exactly at ḥal!(7 - 18 - 0),
+            // which is the start of the week as `molad_details` counts it
             let (_weeks, ḥalakim, _metonic_rem) = molad_details(year);
-            assert_eq!(ḥalakim, ḥal!(7 - 18 - 0));
+            assert_eq!(ḥalakim, 0);
         }
     }
 
@@ -936,6 +939,104 @@ mod test {
                 expected,
                 "Metonic remainder mismatch for year {h_year} (rem {rem})"
             );
+        }
+    }
+
+    /// The molad as this file computed it before it counted weeks from noon on Saturday: with
+    /// Euclidean division, and weeks starting at Hebrew Sunday (Saturday at 18:00)
+    fn reference_molad_details(h_year: i32) -> (i64, i32) {
+        let months_preceding = (235 * (i64::from(h_year) - 1) + 1).div_euclid(19);
+        let molad =
+            i64::from(MOLAD_BEHERAD_OFFSET) + months_preceding * i64::from(HEBREW_LUNATION_TIME);
+        let ḥalakim = i32::try_from(molad.rem_euclid(ḤALAKIM_IN_WEEK)).unwrap();
+        (molad.div_euclid(ḤALAKIM_IN_WEEK), ḥalakim)
+    }
+
+    /// [`YearInfo::compute_for`] as this file computed it before it counted weeks from noon on
+    /// Saturday: the first gate straddles the end of the week, and the last six hours of Hebrew
+    /// Saturday explicitly move the year into the next week
+    fn reference_year_info(h_year: i32) -> YearInfo {
+        let (mut weeks_since_beharad, ḥalakim) = reference_molad_details(h_year);
+        let year_type = match h_year.rem_euclid(19) {
+            2 | 5 | 10 | 13 | 16 => MetonicCycleType::LMinusOne,
+            1 | 4 | 9 | 12 | 15 => MetonicCycleType::LPlusOne,
+            7 | 18 => MetonicCycleType::LPlusMinusOne,
+            _ => MetonicCycleType::Leap,
+        };
+        let gate = match year_type {
+            MetonicCycleType::LMinusOne => FOUR_GATES_LMINUSONE,
+            MetonicCycleType::LPlusOne => FOUR_GATES_LPLUSONE,
+            MetonicCycleType::LPlusMinusOne => FOUR_GATES_LPLUSMINUSONE,
+            MetonicCycleType::Leap => FOUR_GATES_LEAP,
+        };
+        let index = if ḥalakim >= gate[0] || ḥalakim < gate[1] {
+            0
+        } else if ḥalakim < gate[2] {
+            1
+        } else if ḥalakim < gate[3] {
+            2
+        } else if ḥalakim < gate[4] {
+            3
+        } else if ḥalakim < gate[5] {
+            4
+        } else if ḥalakim < gate[6] {
+            5
+        } else {
+            6
+        };
+        if ḥalakim >= ḥal!(7 - 18 - 0) {
+            weeks_since_beharad += 1;
+        }
+        let leap_offset = if year_type == MetonicCycleType::Leap {
+            7
+        } else {
+            0
+        };
+        YearInfo {
+            keviyah: Keviyah::from_integer(index + leap_offset),
+            weeks_since_beharad,
+        }
+    }
+
+    /// Years from a full cycle of the calendar (which repeats every 689472 years), which has
+    /// every possible combination of molad and place in the Metonic cycle, and from both ends
+    /// of the supported range
+    fn test_years() -> impl Iterator<Item = i32> {
+        (-344736..344736)
+            .chain(HEBREW_MIN_YEAR..HEBREW_MIN_YEAR + 1000)
+            .chain(HEBREW_MAX_YEAR - 1000..=HEBREW_MAX_YEAR)
+    }
+
+    #[test]
+    fn test_compute_for_matches_reference() {
+        for h_year in test_years() {
+            let year_info = YearInfo::compute_for(h_year);
+            assert_eq!(
+                year_info,
+                reference_year_info(h_year),
+                "YearInfo should match the reference for Hebrew Year {h_year}"
+            );
+            assert_eq!(
+                year_info.keviyah.year_info(h_year),
+                year_info,
+                "Recomputed YearInfo should match for Hebrew Year {h_year}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_year_containing_rd_at_year_boundaries() {
+        for h_year in test_years() {
+            let year_info = YearInfo::compute_for(h_year);
+            let first = year_info.new_year();
+            let last = first + i64::from(year_info.keviyah.year_length()) - 1;
+            for date in [first, last] {
+                assert_eq!(
+                    YearInfo::year_containing_rd(date),
+                    (year_info, h_year),
+                    "{date:?} should be in Hebrew Year {h_year}"
+                );
+            }
         }
     }
 }
