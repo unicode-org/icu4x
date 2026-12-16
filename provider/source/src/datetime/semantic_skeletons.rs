@@ -541,12 +541,15 @@ pub(crate) fn gen_date_components(
 ) -> components::Bag {
     // Pull the field lengths from the date length patterns, and then use
     // those lengths for classical skeleton datetime pattern generation.
-    let date_pattern: runtime::Pattern = match length {
-        Length::Long => data.date_skeletons.long.get_pattern().parse().unwrap(),
-        Length::Medium => data.date_skeletons.medium.get_pattern().parse().unwrap(),
-        Length::Short => data.date_skeletons.short.get_pattern().parse().unwrap(),
+    let date_pattern_str = match length {
+        Length::Long => data.date_skeletons.long.get_pattern(),
+        Length::Medium => data.date_skeletons.medium.get_pattern(),
+        Length::Short => data.date_skeletons.short.get_pattern(),
         _ => unreachable!(),
     };
+    let date_pattern: runtime::Pattern = super::normalize_cldr_pattern_year(date_pattern_str)
+        .parse()
+        .unwrap();
     let date_pattern_ref: reference::Pattern = (&date_pattern).into();
     let date_bag = components::Bag::from(&date_pattern_ref);
     let mut filtered_components = components::Bag::empty();
