@@ -95,7 +95,7 @@ where
 
         #[cfg(feature = "deserialize_postcard_1")]
         BufferFormat::Postcard1 => {
-            let mut d = postcard::Deserializer::from_bytes(bytes);
+            let mut d = postcard_1::Deserializer::from_bytes(bytes);
             Deserialize::deserialize(&mut d).map_err(|e| {
                 DataErrorKind::Deserialize
                     .with_str_context("postcard")
@@ -157,10 +157,10 @@ pub(crate) fn serialize_impl(
 
         #[cfg(feature = "deserialize_postcard_1")]
         BufferFormat::Postcard1 => {
-            use postcard::ser_flavors::Flavor;
+            use postcard_1::ser_flavors::Flavor;
 
-            let mut serializer = postcard::Serializer {
-                output: postcard::ser_flavors::AllocVec::new(),
+            let mut serializer = postcard_1::Serializer {
+                output: postcard_1::ser_flavors::AllocVec::new(),
             };
             payload
                 .get()
@@ -245,10 +245,10 @@ pub(crate) fn serialized_size_impl(
 
         #[cfg(feature = "deserialize_postcard_1")]
         BufferFormat::Postcard1 => {
-            use postcard::ser_flavors::Flavor;
+            use postcard_1::ser_flavors::Flavor;
 
-            let mut serializer = postcard::Serializer {
-                output: postcard::ser_flavors::Size::default(),
+            let mut serializer = postcard_1::Serializer {
+                output: postcard_1::ser_flavors::Size::default(),
             };
             payload
                 .get()
@@ -490,8 +490,8 @@ impl From<bincode::Error> for DataError {
 
 /// DEPRECATED
 #[cfg(feature = "deserialize_postcard_1")]
-impl From<postcard::Error> for DataError {
-    fn from(e: postcard::Error) -> Self {
+impl From<postcard_1::Error> for DataError {
+    fn from(e: postcard_1::Error) -> Self {
         DataErrorKind::Deserialize
             .with_str_context("postcard")
             .with_display_context(&e)

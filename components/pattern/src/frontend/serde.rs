@@ -197,10 +197,10 @@ mod tests {
         let pattern_owned =
             SinglePlaceholderPattern::try_from_str("Hello, {0}!", Default::default()).unwrap();
         let pattern_cow: Cow<SinglePlaceholderPattern> = Cow::Owned(pattern_owned);
-        let pattern_postcard = postcard::to_stdvec(&pattern_cow).unwrap();
+        let pattern_postcard = postcard_1::to_stdvec(&pattern_cow).unwrap();
         assert_eq!(pattern_postcard, b"\x09\x08Hello, !");
         let pattern_deserialized = deserialize_borrowed_cow::<SinglePlaceholder, _>(
-            &mut postcard::Deserializer::from_bytes(&pattern_postcard),
+            &mut postcard_1::Deserializer::from_bytes(&pattern_postcard),
         )
         .unwrap();
         assert_eq!(pattern_cow, pattern_deserialized);

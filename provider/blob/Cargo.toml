@@ -22,7 +22,7 @@ all-features = true
 
 [dependencies]
 icu_provider = { workspace = true, features = ["deserialize_postcard_1", "serde"] }
-postcard = { workspace = true }
+postcard_1 = { workspace = true }
 serde = { workspace = true }
 writeable = {workspace = true }
 zerovec = { workspace = true, features = ["serde", "yoke"] }
@@ -48,7 +48,7 @@ export = [
     "dep:log",
     "alloc",
 ]
-alloc = ["icu_provider/alloc", "postcard/alloc", "zerotrie/alloc", "serde/alloc"]
+alloc = ["icu_provider/alloc", "postcard_1/alloc", "zerotrie/alloc", "serde/alloc"]
 
 # added by accident
 log = []

@@ -214,13 +214,13 @@ mod test {
     #[test]
     fn test_roundtrip_postcard() {
         let map = get_simple_map();
-        let postcard = postcard::to_stdvec(&map).unwrap();
-        let deserialized: LiteMap<u32, String> = postcard::from_bytes(&postcard).unwrap();
+        let postcard = postcard_1::to_stdvec(&map).unwrap();
+        let deserialized: LiteMap<u32, String> = postcard_1::from_bytes(&postcard).unwrap();
         assert_eq!(map, deserialized);
 
         let map = get_tuple_map();
-        let postcard = postcard::to_stdvec(&map).unwrap();
-        let deserialized: LiteMap<(u32, String), String> = postcard::from_bytes(&postcard).unwrap();
+        let postcard = postcard_1::to_stdvec(&map).unwrap();
+        let deserialized: LiteMap<(u32, String), String> = postcard_1::from_bytes(&postcard).unwrap();
         assert_eq!(map, deserialized);
     }
 
@@ -230,14 +230,14 @@ mod test {
     fn test_deserialize_capacity() {
         for len in 0..50 {
             let mut map = (0..len).map(|i| (i, i.to_string())).collect::<Vec<_>>();
-            let postcard = postcard::to_stdvec(&map).unwrap();
-            let deserialized: LiteMap<u32, String> = postcard::from_bytes(&postcard).unwrap();
+            let postcard = postcard_1::to_stdvec(&map).unwrap();
+            let deserialized: LiteMap<u32, String> = postcard_1::from_bytes(&postcard).unwrap();
             assert_eq!(deserialized.values.capacity(), len);
             assert_eq!(deserialized.values.len(), len);
             // again, but with a shuffled map
             rand::seq::SliceRandom::shuffle(&mut map[..], &mut rand::rng());
-            let postcard = postcard::to_stdvec(&map).unwrap();
-            let deserialized: LiteMap<u32, String> = postcard::from_bytes(&postcard).unwrap();
+            let postcard = postcard_1::to_stdvec(&map).unwrap();
+            let deserialized: LiteMap<u32, String> = postcard_1::from_bytes(&postcard).unwrap();
             assert_eq!(deserialized.values.capacity(), len);
             assert_eq!(deserialized.values.len(), len);
         }

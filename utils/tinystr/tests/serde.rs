@@ -23,9 +23,9 @@ macro_rules! test_roundtrip {
             let debin: TinyAsciiStr<$n> = bincode::deserialize(&bin).unwrap();
             assert_eq!(&*tiny, &*debin);
 
-            let post = postcard::to_stdvec(&tiny).unwrap();
+            let post = postcard_1::to_stdvec(&tiny).unwrap();
             assert_eq!(post, &tiny.all_bytes()[..]);
-            let unpost: TinyAsciiStr<$n> = postcard::from_bytes(&post).unwrap();
+            let unpost: TinyAsciiStr<$n> = postcard_1::from_bytes(&post).unwrap();
             assert_eq!(&*tiny, &*unpost);
         }
     };

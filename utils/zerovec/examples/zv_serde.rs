@@ -30,7 +30,7 @@ fn serialize() {
     let data = DataStruct {
         nums: ZeroVec::from_slice_or_alloc(&U16_SLICE),
     };
-    let postcard_bytes = postcard::to_stdvec(&data).expect("Serialization should be successful");
+    let postcard_bytes = postcard_1::to_stdvec(&data).expect("Serialization should be successful");
     println!("Postcard bytes: {postcard_bytes:#x?}");
     println!("ZeroVec bytes: {:#x?}", data.nums.as_bytes());
 }
@@ -39,7 +39,7 @@ fn main() {
     // Un-comment the following line to generate postcard data:
     // serialize();
 
-    let data: DataStruct = postcard::from_bytes(&POSTCARD_BYTES).expect("Valid bytes");
+    let data: DataStruct = postcard_1::from_bytes(&POSTCARD_BYTES).expect("Valid bytes");
     let result = data.nums.iter().sum::<u16>();
     assert_eq!(8141, result);
 }

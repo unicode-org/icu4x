@@ -64,9 +64,9 @@ fn postcard_SinglePlaceholderPattern_Cow() {
     let data = DeriveTest_SinglePlaceholderPattern_Cow {
         data: Cow::Owned(pattern),
     };
-    let data_postcard = postcard::to_stdvec(&data).unwrap();
+    let data_postcard = postcard_1::to_stdvec(&data).unwrap();
     assert_eq!(data_postcard, b"\x09\x08Hello, !");
     let data_deserialized: DeriveTest_SinglePlaceholderPattern_Cow =
-        postcard::from_bytes(&data_postcard).unwrap();
+        postcard_1::from_bytes(&data_postcard).unwrap();
     assert_eq!(data, data_deserialized);
 }
