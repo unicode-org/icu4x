@@ -31,7 +31,7 @@ pub(crate) const CHECKSUM_KEY: &[u8] = b"\0c";
 impl<'data> BlobSchema<'data> {
     pub fn deserialize_and_check(blob: &'data [u8]) -> Result<BlobSchema<'data>, DataError> {
         let blob =
-            Self::deserialize(&mut postcard_1::Deserializer::from_bytes(blob)).map_err(|e| {
+            Self::deserialize(&mut postcard_2::Deserializer::from_bytes(blob)).map_err(|e| {
                 DataErrorKind::Deserialize
                     .with_str_context("blob deserialize")
                     .with_display_context(&e)
