@@ -29,7 +29,7 @@
 //!
 //! Most interaction with this crate will be done via the [`Date`] type.
 //!
-//! With the `unstable` Cargo feature, `CalendarNames` provides localized display
+//! With the `unstable` Cargo feature, `CalendarDisplayName` provides localized display
 //! names for calendar systems.
 //!
 //! Some of the algorithms implemented here are based on
@@ -131,7 +131,7 @@ pub use error::{DateError, RangeError};
 #[cfg(feature = "ixdtf")]
 pub use ixdtf::ParseError;
 #[cfg(feature = "unstable")]
-pub use names::CalendarNames;
+pub use names::{CalendarDisplayName, CalendarDisplayNameBorrowed};
 
 // Reexports
 #[doc(no_inline)]

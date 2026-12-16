@@ -16,7 +16,7 @@ Gregorian calendars respectively. Further calendars can be found in the [`cal`] 
 
 Most interaction with this crate will be done via the [`Date`] type.
 
-With the `unstable` Cargo feature, `CalendarNames` provides localized display
+With the `unstable` Cargo feature, `CalendarDisplayName` provides localized display
 names for calendar systems.
 
 Some of the algorithms implemented here are based on
