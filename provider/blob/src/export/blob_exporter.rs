@@ -17,8 +17,6 @@ use zerovec::maps::MutableZeroVecLike;
 use zerovec::vecs::Index32;
 use zerovec::vecs::VarZeroVecOwned;
 
-use postcard::ser_flavors::{AllocVec, Flavor};
-
 /// A data exporter that writes data to a single-file blob.
 /// See the module-level docs for an example.
 pub struct BlobExporter<'w> {
@@ -28,7 +26,7 @@ pub struct BlobExporter<'w> {
     // All seen markers
     all_markers: Mutex<BTreeSet<DataMarkerIdHash>>,
     /// Map from blob to blob ID
-    unique_resources: Mutex<HashMap<Vec<u8>, usize>>,
+    unique_resources: Mutex<HashMap<DataPayload<BufferMarker>, usize>>,
     sink: Box<dyn std::io::Write + Sync + 'w>,
 }
 
@@ -66,14 +64,7 @@ impl DataExporter for BlobExporter<'_> {
         id: DataIdentifierBorrowed,
         payload: &DataPayload<ExportMarker>,
     ) -> Result<(), DataError> {
-        let mut serializer = postcard::Serializer {
-            output: AllocVec::new(),
-        };
-        payload.serialize(&mut serializer)?;
-        let output = serializer
-            .output
-            .finalize()
-            .expect("Failed to finalize serializer output");
+        let output = payload.into_serialized(icu_provider::buf::BufferFormat::Postcard1, false)?;
         let idx = {
             let mut unique_resources = self.unique_resources.lock().expect("poison");
             let len = unique_resources.len();
@@ -129,10 +120,10 @@ impl BlobExporter<'_> {
         // In order to make a canonical form, we sort them lexicographically now.
 
         // This is a sorted list of blob to old ID; the index in the vec is the new ID
-        let sorted: Vec<(Vec<u8>, usize)> = {
+        let sorted = {
             let mut unique_resources = self.unique_resources.lock().expect("poison");
-            let mut sorted: Vec<(Vec<u8>, usize)> = unique_resources.drain().collect();
-            sorted.sort();
+            let mut sorted: Vec<_> = unique_resources.drain().collect();
+            sorted.sort_by(|(a, _), (b, _)| a.get().cmp(b.get()));
             sorted
         };
 
@@ -145,7 +136,7 @@ impl BlobExporter<'_> {
 
         // Convert the sorted list to a VarZeroVec
         let vzv: VarZeroVec<[u8], Index32> = {
-            let buffers: Vec<Vec<u8>> = sorted.into_iter().map(|(blob, _)| blob).collect();
+            let buffers: Vec<_> = sorted.iter().map(|(blob, _)| *blob.get()).collect();
             buffers.as_slice().into()
         };
 
