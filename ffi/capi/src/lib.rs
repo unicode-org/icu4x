@@ -159,6 +159,8 @@ pub mod unstable {
     pub mod normalizer;
     #[cfg(feature = "normalizer")]
     pub mod normalizer_properties;
+    #[cfg(feature = "experimental")]
+    pub mod percent;
     #[cfg(feature = "plurals")]
     pub mod pluralrules;
     #[cfg(feature = "properties")]
