@@ -283,6 +283,15 @@ impl YearInfo {
         // whole repeats to divide unsigned numbers, as in `shifted_months_preceding_molad`.
         const REPEAT_DAYS: i64 = REPEAT_WEEKS * 7;
         const _: () = assert!(REPEAT_YEARS * 35975351 == REPEAT_DAYS * 98496);
+        // `shifted_days` is never negative, even for `HEBREW_MIN_RD`, and is small enough to
+        // multiply by 98496 below, even for `HEBREW_MAX_RD` (where it is about 1.6e12).
+        const _: () = assert!(
+            HEBREW_MIN_RD.since(HEBREW_EPOCH) - MAX_START_DELAY + SHIFT_REPEATS * REPEAT_DAYS >= 0
+        );
+        const _: () = assert!(
+            HEBREW_MAX_RD.since(HEBREW_EPOCH) - MAX_START_DELAY + SHIFT_REPEATS * REPEAT_DAYS
+                <= (u64::MAX / 98496) as i64
+        );
 
         let date = date.clamp(HEBREW_MIN_RD, HEBREW_MAX_RD);
         let shifted_days = date - HEBREW_EPOCH - MAX_START_DELAY + SHIFT_REPEATS * REPEAT_DAYS;
