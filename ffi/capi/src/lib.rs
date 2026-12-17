@@ -121,6 +121,8 @@ pub mod unstable {
     pub mod collections_sets;
     #[cfg(all(feature = "decimal", feature = "unstable"))]
     pub mod compact_decimal;
+    #[cfg(feature = "experimental")]
+    pub mod currency;
     #[cfg(feature = "calendar")]
     pub mod date;
     #[cfg(feature = "datetime")]
