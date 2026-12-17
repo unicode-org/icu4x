@@ -67,7 +67,7 @@ impl From<fields::SymbolError> for SkeletonError {
                     // TODO(#501) - Quarters
                     'Q' | 'q'
                     // TODO(#5643) - Weeks
-                    | 'Y' | 'w' | 'W'
+                    | 'w' | 'W'
                     => Self::SymbolUnimplemented(ch),
                     _ => Self::SymbolUnknown(ch),
                 }

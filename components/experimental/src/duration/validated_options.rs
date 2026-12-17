@@ -111,7 +111,7 @@ impl ValidatedDurationFormatterOptions {
                 // a. If baseStyle is "digital", then
                 if value.base == BaseStyle::Digital {
                     // i. If unit is not one of "hours", "minutes", or "seconds", then
-                    if unit != Unit::Hour || unit != Unit::Minute || unit != Unit::Second {
+                    if !matches!(unit, Unit::Hour | Unit::Minute | Unit::Second) {
                         // 1. Set displayDefault to "auto".
                         default_visibility = FieldDisplay::Auto;
                     }
@@ -496,6 +496,23 @@ mod tests {
             ValidatedDurationFormatterOptions::validate(options),
             Err(DurationFormatterOptionsError::DisplayAlwaysFractional)
         );
+    }
+
+    #[test]
+    fn test_digital_default_display() {
+        let options = ValidatedDurationFormatterOptions::validate(DurationFormatterOptions {
+            base: BaseStyle::Digital,
+            ..Default::default()
+        })
+        .unwrap();
+
+        for (unit, _, display) in options.iter_units() {
+            let expected = match unit {
+                Unit::Hour | Unit::Minute | Unit::Second => FieldDisplay::Always,
+                _ => FieldDisplay::Auto,
+            };
+            assert_eq!(display, expected, "{unit:?}");
+        }
     }
 
     #[test]

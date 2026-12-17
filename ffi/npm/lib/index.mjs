@@ -32,9 +32,13 @@ export { TimeZoneInvalidOffsetError } from "./TimeZoneInvalidOffsetError.mjs"
 
 export { LocaleFallbackConfig } from "./LocaleFallbackConfig.mjs"
 
+export { PartSpan } from "./PartSpan.mjs"
+
 export { BidiMirroringGlyph } from "./BidiMirroringGlyph.mjs"
 
 export { GeneralCategoryGroup } from "./GeneralCategoryGroup.mjs"
+
+export { RelativeTimeFormatterOptions } from "./RelativeTimeFormatterOptions.mjs"
 
 export { LineBreakOptions } from "./LineBreakOptions.mjs"
 
@@ -154,6 +158,8 @@ export { CanonicalComposition } from "./CanonicalComposition.mjs"
 
 export { CanonicalDecomposition } from "./CanonicalDecomposition.mjs"
 
+export { Parts } from "./Parts.mjs"
+
 export { PluralOperands } from "./PluralOperands.mjs"
 
 export { PluralRules } from "./PluralRules.mjs"
@@ -175,6 +181,8 @@ export { CodePointSetData } from "./CodePointSetData.mjs"
 export { EmojiSetData } from "./EmojiSetData.mjs"
 
 export { DataProvider } from "./DataProvider.mjs"
+
+export { RelativeTimeFormatter } from "./RelativeTimeFormatter.mjs"
 
 export { ScriptExtensionsSet } from "./ScriptExtensionsSet.mjs"
 
@@ -338,6 +346,10 @@ export { LocaleDirection } from "./LocaleDirection.mjs"
 
 export { LanguageDisplayUnstable } from "./LanguageDisplayUnstable.mjs"
 
+export { PartCategory } from "./PartCategory.mjs"
+
+export { PartKind } from "./PartKind.mjs"
+
 export { PluralCategory } from "./PluralCategory.mjs"
 
 export { BidiPairedBracketType } from "./BidiPairedBracketType.mjs"
@@ -375,6 +387,8 @@ export { SentenceBreak } from "./SentenceBreak.mjs"
 export { VerticalOrientation } from "./VerticalOrientation.mjs"
 
 export { WordBreak } from "./WordBreak.mjs"
+
+export { RelativeTimeNumeric } from "./RelativeTimeNumeric.mjs"
 
 export { LineBreakStrictness } from "./LineBreakStrictness.mjs"
 

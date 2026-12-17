@@ -1,5 +1,14 @@
 # Changelog
 
+## icu4x 2.4.x
+
+Several crates have had patch releases in the 2.4 stream:
+
+- Components
+  - (2.4.1) `icu_collator`
+    - Fix handling of primary ignorables and identical level after identical prefix. (unicode-org#8830)
+    - Correctly normalize input when the identical prefix optimization has examined a sequence of multiple reorderable characters. (unicode-org#8759)
+
 ## icu4x 2.4
 
 - Components

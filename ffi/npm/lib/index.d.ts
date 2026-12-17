@@ -34,9 +34,13 @@ export { TimeZoneInvalidOffsetError } from "./TimeZoneInvalidOffsetError"
 
 export { LocaleFallbackConfig, LocaleFallbackConfig_obj } from "./LocaleFallbackConfig"
 
+export { PartSpan, PartSpan_obj } from "./PartSpan"
+
 export { BidiMirroringGlyph, BidiMirroringGlyph_obj } from "./BidiMirroringGlyph"
 
 export { GeneralCategoryGroup, GeneralCategoryGroup_obj } from "./GeneralCategoryGroup"
+
+export { RelativeTimeFormatterOptions, RelativeTimeFormatterOptions_obj } from "./RelativeTimeFormatterOptions"
 
 export { LineBreakOptions, LineBreakOptions_obj } from "./LineBreakOptions"
 
@@ -156,6 +160,8 @@ export { CanonicalComposition } from "./CanonicalComposition"
 
 export { CanonicalDecomposition } from "./CanonicalDecomposition"
 
+export { Parts } from "./Parts"
+
 export { PluralOperands } from "./PluralOperands"
 
 export { PluralRules } from "./PluralRules"
@@ -177,6 +183,8 @@ export { CodePointSetData } from "./CodePointSetData"
 export { EmojiSetData } from "./EmojiSetData"
 
 export { DataProvider } from "./DataProvider"
+
+export { RelativeTimeFormatter } from "./RelativeTimeFormatter"
 
 export { ScriptExtensionsSet } from "./ScriptExtensionsSet"
 
@@ -340,6 +348,10 @@ export { LocaleDirection } from "./LocaleDirection"
 
 export { LanguageDisplayUnstable } from "./LanguageDisplayUnstable"
 
+export { PartCategory } from "./PartCategory"
+
+export { PartKind } from "./PartKind"
+
 export { PluralCategory } from "./PluralCategory"
 
 export { BidiPairedBracketType } from "./BidiPairedBracketType"
@@ -377,6 +389,8 @@ export { SentenceBreak } from "./SentenceBreak"
 export { VerticalOrientation } from "./VerticalOrientation"
 
 export { WordBreak } from "./WordBreak"
+
+export { RelativeTimeNumeric } from "./RelativeTimeNumeric"
 
 export { LineBreakStrictness } from "./LineBreakStrictness"
 

@@ -4,7 +4,6 @@
 
 use crate::dimension::provider::units::display_names::UnitsDisplayNames;
 use crate::dimension::units::format::FormattedUnit;
-use crate::dimension::units::options::Width;
 use crate::measure::category::CategorizedMeasureUnit;
 use crate::measure::category::MeasureUnitCategory;
 use core::marker::PhantomData;
@@ -12,7 +11,6 @@ use fixed_decimal::Decimal;
 use icu_decimal::DecimalFormatter;
 use icu_decimal::DecimalFormatterPreferences;
 use icu_decimal::options::DecimalFormatterOptions;
-use icu_locale_core::DataLocale;
 use icu_locale_core::preferences::{define_preferences, prefs_convert};
 use icu_plurals::PluralRules;
 use icu_plurals::PluralRulesPreferences;
@@ -20,18 +18,12 @@ use icu_provider::DataError;
 use icu_provider::marker::DataMarkerExt;
 use icu_provider::marker::ErasedMarker;
 use icu_provider::{
-    DataIdentifierBorrowed, DataMarkerAttributes, DataPayload, DataProvider, DataRequest,
+    DataIdentifierBorrowed, DataMarker, DataMarkerAttributes, DataPayload, DataProvider,
+    DataRequest, DataRequestMetadata, ResultDataError,
 };
-use smallvec::SmallVec;
 
-/// Type alias for the formatting info needed by the formatter constructors.
-type FormattingInfo = (
-    DataLocale,
-    DecimalFormatter,
-    PluralRules,
-    // Holds the attributes.
-    SmallVec<[u8; 32]>, // TODO: Remove this once we have separate markers for different widths.
-);
+/// The display name of a unit, loaded from one of the unit names markers.
+type DisplayName = DataPayload<ErasedMarker<UnitsDisplayNames<'static>>>;
 
 define_preferences!(
     /// The preferences for units formatting.
@@ -51,373 +43,175 @@ prefs_convert!(
 );
 prefs_convert!(CategorizedUnitsFormatterPreferences, PluralRulesPreferences);
 
+/// The rows of the table in the docs of [`CategorizedFormatter`]: what each constructor
+/// returns for 2 of `meter`, `yard`, and `furlong` in English.
+///
+/// A test checks the rows against the constructors.
+macro_rules! table_row {
+    (try_new_long_tiny) => {
+        "| [`try_new_long_tiny`](Self::try_new_long_tiny) | \"2 meters\" | ❌ | ❌ |"
+    };
+    (try_new_long_light) => {
+        "| [`try_new_long_light`](Self::try_new_long_light) | \"2 meters\" | \"2 yards\" | ❌ |"
+    };
+    (try_new_long_heavy) => {
+        "| [`try_new_long_heavy`](Self::try_new_long_heavy) | \"2 meters\" | \"2 yards\" | \"2 furlongs\" |"
+    };
+    (try_new_short_tiny) => {
+        "| [`try_new_short_tiny`](Self::try_new_short_tiny) | \"2 m\" | ❌ | ❌ |"
+    };
+    (try_new_short_light) => {
+        "| [`try_new_short_light`](Self::try_new_short_light) | \"2 m\" | \"2 yd\" | ❌ |"
+    };
+    (try_new_short_heavy) => {
+        "| [`try_new_short_heavy`](Self::try_new_short_heavy) | \"2 m\" | \"2 yd\" | \"2 fur\" |"
+    };
+    (try_new_narrow_tiny) => {
+        "| [`try_new_narrow_tiny`](Self::try_new_narrow_tiny) | \"2m\" | ❌ | ❌ |"
+    };
+    (try_new_narrow_light) => {
+        "| [`try_new_narrow_light`](Self::try_new_narrow_light) | \"2m\" | \"2yd\" | ❌ |"
+    };
+    (try_new_narrow_heavy) => {
+        "| [`try_new_narrow_heavy`](Self::try_new_narrow_heavy) | \"2m\" | \"2yd\" | \"2fur\" |"
+    };
+}
+
 /// A [`CategorizedFormatter`] is used to format specific units.
 ///
 /// This is useful for type inference and for ensuring that the correct units are used.
+///
+/// # Constructor Behavior
+///
+/// There is one constructor for each width (long, short, narrow) and each tier of units,
+/// and each one links different data:
+///
+/// - `tiny`: the essential units, such as `meter`, and the units that the region of the
+///   locale uses.
+/// - `light`: also the units that other regions use.
+/// - `heavy`: all the units.
+///
+/// The table shows what each constructor returns for 2 of a unit in English, where
+/// `meter` is a tiny unit, `yard` is a light unit, and `furlong` is a heavy unit. ❌ means
+/// that the constructor returns an error.
+///
+/// | Constructor | `meter` | `yard` | `furlong` |
+/// | :--- | :--- | :--- | :--- |
+#[doc = concat!(table_row!(try_new_long_tiny), "\n")]
+#[doc = concat!(table_row!(try_new_long_light), "\n")]
+#[doc = concat!(table_row!(try_new_long_heavy), "\n")]
+#[doc = concat!(table_row!(try_new_short_tiny), "\n")]
+#[doc = concat!(table_row!(try_new_short_light), "\n")]
+#[doc = concat!(table_row!(try_new_short_heavy), "\n")]
+#[doc = concat!(table_row!(try_new_narrow_tiny), "\n")]
+#[doc = concat!(table_row!(try_new_narrow_light), "\n")]
+#[doc = concat!(table_row!(try_new_narrow_heavy), "\n")]
+///
+/// As in CLDR, a unit has a long or a narrow name only where it differs from the short
+/// name, in the locale or in one of its parents. So the constructors of the long and the
+/// narrow widths need the data of their width and of the short width.
+///
+/// # Examples
+///
+/// ```
+/// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+/// use icu::experimental::measure::category::Length;
+/// use icu::locale::locale;
+/// use writeable::assert_writeable_eq;
+///
+/// let formatter = CategorizedFormatter::<Length>::try_new_long_tiny(
+///     locale!("en").into(),
+///     Length::meter(),
+/// )
+/// .unwrap();
+///
+/// let value = "2".parse().unwrap();
+/// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 meters");
+/// ```
 #[derive(Debug)]
 pub struct CategorizedFormatter<C: MeasureUnitCategory> {
     _category: PhantomData<C>,
-    display_name: DataPayload<ErasedMarker<UnitsDisplayNames<'static>>>,
+    display_name: DisplayName,
     decimal_formatter: DecimalFormatter,
     plural_rules: PluralRules,
 }
 
 impl<C: MeasureUnitCategory> CategorizedFormatter<C> {
-    // TODO: Remove this function once we have separate markers for different widths.
-    #[inline]
-    fn attribute(width: Width, unit: &str) -> SmallVec<[u8; 32]> {
-        let mut buffer: SmallVec<[u8; 32]> = SmallVec::new();
-        let length = match width {
-            Width::Short => "short-",
-            Width::Narrow => "narrow-",
-            Width::Long => "long-",
-        };
-        buffer.extend_from_slice(length.as_bytes());
-        buffer.extend_from_slice(unit.as_bytes());
-        buffer
+    /// The unit as the attributes of the requests for its display name.
+    fn unit_attributes(
+        categorized_unit: &CategorizedMeasureUnit<C>,
+    ) -> Result<&DataMarkerAttributes, DataError> {
+        DataMarkerAttributes::try_from_str(categorized_unit.cldr_id())
+            .map_err(|_| DataError::custom("Failed to create a data marker"))
     }
 
-    icu_provider::gen_buffer_data_constructors!(
-        (
-            prefs: CategorizedUnitsFormatterPreferences,
-            categorized_unit: CategorizedMeasureUnit<C>,
-            options: super::options::UnitsFormatterOptions
-        ) -> error: DataError,
-        functions: [
-            try_new_core: skip,
-            try_new_core_with_buffer_provider,
-            try_new_core_unstable,
-            Self
-        ]
-    );
-
-    icu_provider::gen_buffer_data_constructors!(
-        (
-            prefs: CategorizedUnitsFormatterPreferences,
-            categorized_unit: CategorizedMeasureUnit<C>,
-            options: super::options::UnitsFormatterOptions
-        ) -> error: DataError,
-        functions: [
-            try_new_extended: skip,
-            try_new_extended_with_buffer_provider,
-            try_new_extended_unstable,
-            Self
-        ]
-    );
-
-    /// Extracts the formatting info.
+    /// Loads the display name of the unit from the marker `M`.
     ///
-    /// This is a helper function for the constructors to avoid writing the same code multiple times.
-    #[cfg(feature = "compiled_data")]
-    fn extract_formatting_info(
-        prefs: CategorizedUnitsFormatterPreferences,
-        categorized_unit: CategorizedMeasureUnit<C>,
-        options: super::options::UnitsFormatterOptions,
-    ) -> Result<FormattingInfo, DataError> {
-        let locale = C::DataMarkerCore::make_locale(prefs.locale_preferences);
-        let decimal_formatter: DecimalFormatter =
-            DecimalFormatter::try_new((&prefs).into(), DecimalFormatterOptions::default())?;
-
-        let plural_rules = PluralRules::try_new_cardinal((&prefs).into())?;
-
-        // TODO: Remove this allocation once we have separate markers for different widths.
-        let attribute = Self::attribute(options.width, categorized_unit.cldr_id());
-
-        Ok((locale, decimal_formatter, plural_rules, attribute))
-    }
-
-    /// Extracts the formatting info for that needed to create an unstable creator of [`CategorizedFormatter`].
-    ///
-    /// This is a helper function for the constructors to avoid writing the same code multiple times.
-    fn extract_formatting_info_unstable<D>(
+    /// A silent request does not log a name that the marker does not have.
+    fn load_display_name<M, D>(
         provider: &D,
         prefs: CategorizedUnitsFormatterPreferences,
-        categorized_unit: CategorizedMeasureUnit<C>,
-        options: super::options::UnitsFormatterOptions,
-    ) -> Result<FormattingInfo, DataError>
+        unit: &DataMarkerAttributes,
+        silent: bool,
+    ) -> Result<DisplayName, DataError>
     where
-        D: ?Sized
-            + DataProvider<icu_decimal::provider::DecimalSymbolsV1>
-            + DataProvider<icu_decimal::provider::DecimalDigitsV1>
-            + DataProvider<icu_plurals::provider::PluralsCardinalV1>,
+        M: DataMarker<DataStruct = UnitsDisplayNames<'static>>,
+        D: ?Sized + DataProvider<M>,
     {
-        let locale = C::DataMarkerCore::make_locale(prefs.locale_preferences);
-        let decimal_formatter: DecimalFormatter = DecimalFormatter::try_new_unstable(
-            provider,
-            (&prefs).into(),
-            DecimalFormatterOptions::default(),
-        )?;
+        let locale = M::make_locale(prefs.locale_preferences);
+        let mut metadata = DataRequestMetadata::default();
+        metadata.silent = silent;
 
-        let plural_rules = PluralRules::try_new_cardinal_unstable(provider, (&prefs).into())?;
-
-        // TODO: Remove this allocation once we have separate markers for different widths.
-        let attribute = Self::attribute(options.width, categorized_unit.cldr_id());
-
-        Ok((locale, decimal_formatter, plural_rules, attribute))
-    }
-
-    /// Creates a new [`CategorizedFormatter`] from compiled locale data and an options bag.
-    ///
-    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
-    ///
-    /// [📚 Help choosing a constructor](icu_provider::constructors)
-    #[cfg(feature = "compiled_data")]
-    pub fn try_new_core(
-        prefs: CategorizedUnitsFormatterPreferences,
-        categorized_unit: CategorizedMeasureUnit<C>,
-        options: super::options::UnitsFormatterOptions,
-    ) -> Result<Self, DataError>
-    where
-        crate::provider::Baked: DataProvider<C::DataMarkerCore>,
-    {
-        let (locale, decimal_formatter, plural_rules, attribute) =
-            Self::extract_formatting_info(prefs, categorized_unit, options)?;
-        let unit_attribute = DataMarkerAttributes::try_from_utf8(&attribute[..attribute.len()])
-            .map_err(|_| DataError::custom("Failed to create a data marker"))?;
-
-        let display_name = crate::provider::Baked
-            .load(DataRequest {
-                id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                    unit_attribute,
-                    &locale,
-                ),
-                ..Default::default()
-            })?
-            .payload
-            .cast();
-
-        Ok(Self {
-            _category: PhantomData,
-            display_name,
-            decimal_formatter,
-            plural_rules,
-        })
-    }
-
-    #[doc = icu_provider::gen_buffer_unstable_docs!(UNSTABLE, Self::try_new_core)]
-    pub fn try_new_core_unstable<D>(
-        provider: &D,
-        prefs: CategorizedUnitsFormatterPreferences,
-        categorized_unit: CategorizedMeasureUnit<C>,
-        options: super::options::UnitsFormatterOptions,
-    ) -> Result<Self, DataError>
-    where
-        D: ?Sized
-            + DataProvider<C::DataMarkerCore>
-            + DataProvider<icu_decimal::provider::DecimalSymbolsV1>
-            + DataProvider<icu_decimal::provider::DecimalDigitsV1>
-            + DataProvider<icu_plurals::provider::PluralsCardinalV1>,
-    {
-        let (locale, decimal_formatter, plural_rules, attribute) =
-            Self::extract_formatting_info_unstable(provider, prefs, categorized_unit, options)?;
-
-        let unit_attribute = DataMarkerAttributes::try_from_utf8(&attribute[..attribute.len()])
-            .map_err(|_| DataError::custom("Failed to create a data marker"))?;
-
-        let display_name = DataProvider::<C::DataMarkerCore>::load(
+        let response = DataProvider::<M>::load(
             provider,
             DataRequest {
-                id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                    unit_attribute,
-                    &locale,
-                ),
-                ..Default::default()
+                id: DataIdentifierBorrowed::for_marker_attributes_and_locale(unit, &locale),
+                metadata,
             },
-        )?
-        .payload
-        .cast();
+        )?;
 
-        Ok(Self {
-            _category: PhantomData,
-            display_name,
-            decimal_formatter,
-            plural_rules,
-        })
+        Ok(response.payload.cast())
     }
 
-    /// Creates a new [`CategorizedFormatter`] from compiled locale data with core and extended markers and an options bag.
-    ///
-    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
-    ///
-    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    /// Creates the formatter from the display name of the unit, with compiled data for the rest.
     #[cfg(feature = "compiled_data")]
-    pub fn try_new_extended(
+    fn try_new_with_display_name(
         prefs: CategorizedUnitsFormatterPreferences,
-        categorized_unit: CategorizedMeasureUnit<C>,
-        options: super::options::UnitsFormatterOptions,
-    ) -> Result<Self, DataError>
-    where
-        crate::provider::Baked: DataProvider<C::DataMarkerCore>,
-        crate::provider::Baked: DataProvider<C::DataMarkerExtended>,
-    {
-        let (locale, decimal_formatter, plural_rules, attribute) =
-            Self::extract_formatting_info(prefs, categorized_unit, options)?;
-        let unit_attribute = DataMarkerAttributes::try_from_utf8(&attribute[..attribute.len()])
-            .map_err(|_| DataError::custom("Failed to create a data marker"))?;
-
-        let req = DataRequest {
-            id: DataIdentifierBorrowed::for_marker_attributes_and_locale(unit_attribute, &locale),
-            ..Default::default()
-        };
-
-        let display_name = <crate::provider::Baked as DataProvider<C::DataMarkerCore>>::load(
-            &crate::provider::Baked,
-            req,
-        )
-        .map(|r| r.payload.cast())
-        .or_else(|_| {
-            <crate::provider::Baked as DataProvider<C::DataMarkerExtended>>::load(
-                &crate::provider::Baked,
-                req,
-            )
-            .map(|r| r.payload.cast())
-        })?;
-
+        display_name: DisplayName,
+    ) -> Result<Self, DataError> {
         Ok(Self {
             _category: PhantomData,
             display_name,
-            decimal_formatter,
-            plural_rules,
+            decimal_formatter: DecimalFormatter::try_new(
+                (&prefs).into(),
+                DecimalFormatterOptions::default(),
+            )?,
+            plural_rules: PluralRules::try_new_cardinal((&prefs).into())?,
         })
     }
 
-    #[doc = icu_provider::gen_buffer_unstable_docs!(UNSTABLE, Self::try_new_extended)]
-    pub fn try_new_extended_unstable<D>(
+    /// Creates the formatter from the display name of the unit, and loads the rest from
+    /// the provider.
+    fn try_new_with_display_name_unstable<D>(
         provider: &D,
         prefs: CategorizedUnitsFormatterPreferences,
-        categorized_unit: CategorizedMeasureUnit<C>,
-        options: super::options::UnitsFormatterOptions,
+        display_name: DisplayName,
     ) -> Result<Self, DataError>
     where
         D: ?Sized
-            + DataProvider<C::DataMarkerCore>
-            + DataProvider<C::DataMarkerExtended>
             + DataProvider<icu_decimal::provider::DecimalSymbolsV1>
             + DataProvider<icu_decimal::provider::DecimalDigitsV1>
             + DataProvider<icu_plurals::provider::PluralsCardinalV1>,
     {
-        let (locale, decimal_formatter, plural_rules, attribute) =
-            Self::extract_formatting_info_unstable(provider, prefs, categorized_unit, options)?;
-
-        let unit_attribute = DataMarkerAttributes::try_from_utf8(&attribute[..attribute.len()])
-            .map_err(|_| DataError::custom("Failed to create a data marker"))?;
-
-        let req = DataRequest {
-            id: DataIdentifierBorrowed::for_marker_attributes_and_locale(unit_attribute, &locale),
-            ..Default::default()
-        };
-
-        // TODO(#8125): this might return a short display name from core, even if there would be a long one in extended.
-        let display_name = DataProvider::<C::DataMarkerCore>::load(provider, req)
-            .map(|r| r.payload.cast())
-            .or_else(|_| {
-                DataProvider::<C::DataMarkerExtended>::load(provider, req).map(|r| r.payload.cast())
-            })?;
-
         Ok(Self {
             _category: PhantomData,
             display_name,
-            decimal_formatter,
-            plural_rules,
-        })
-    }
-
-    /// Creates a new [`CategorizedFormatter`] from compiled locale data with core, extended and outlier markers and an options bag.
-    ///
-    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
-    ///
-    /// [📚 Help choosing a constructor](icu_provider::constructors)
-    #[cfg(feature = "compiled_data")]
-    pub fn try_new_outlier(
-        prefs: CategorizedUnitsFormatterPreferences,
-        categorized_unit: CategorizedMeasureUnit<C>,
-        options: super::options::UnitsFormatterOptions,
-    ) -> Result<Self, DataError>
-    where
-        crate::provider::Baked: DataProvider<C::DataMarkerCore>,
-        crate::provider::Baked: DataProvider<C::DataMarkerExtended>,
-        crate::provider::Baked: DataProvider<C::DataMarkerOutlier>,
-    {
-        let (locale, decimal_formatter, plural_rules, attribute) =
-            Self::extract_formatting_info(prefs, categorized_unit, options)?;
-        let unit_attribute = DataMarkerAttributes::try_from_utf8(&attribute[..attribute.len()])
-            .map_err(|_| DataError::custom("Failed to create a data marker"))?;
-
-        let req = DataRequest {
-            id: DataIdentifierBorrowed::for_marker_attributes_and_locale(unit_attribute, &locale),
-            ..Default::default()
-        };
-
-        // TODO(#8125): this might return a short display name from core or extended, even if there would be a long one in outlier.
-        let display_name = <crate::provider::Baked as DataProvider<C::DataMarkerCore>>::load(
-            &crate::provider::Baked,
-            req,
-        )
-        .map(|r| r.payload.cast())
-        .or_else(|_| {
-            <crate::provider::Baked as DataProvider<C::DataMarkerExtended>>::load(
-                &crate::provider::Baked,
-                req,
-            )
-            .map(|r| r.payload.cast())
-        })
-        .or_else(|_| {
-            <crate::provider::Baked as DataProvider<C::DataMarkerOutlier>>::load(
-                &crate::provider::Baked,
-                req,
-            )
-            .map(|r| r.payload.cast())
-        })?;
-
-        Ok(Self {
-            _category: PhantomData,
-            display_name,
-            decimal_formatter,
-            plural_rules,
-        })
-    }
-
-    #[doc = icu_provider::gen_buffer_unstable_docs!(UNSTABLE, Self::try_new_outlier)]
-    pub fn try_new_outlier_unstable<D>(
-        provider: &D,
-        prefs: CategorizedUnitsFormatterPreferences,
-        categorized_unit: CategorizedMeasureUnit<C>,
-        options: super::options::UnitsFormatterOptions,
-    ) -> Result<Self, DataError>
-    where
-        D: ?Sized
-            + DataProvider<C::DataMarkerCore>
-            + DataProvider<C::DataMarkerExtended>
-            + DataProvider<C::DataMarkerOutlier>
-            + DataProvider<icu_decimal::provider::DecimalSymbolsV1>
-            + DataProvider<icu_decimal::provider::DecimalDigitsV1>
-            + DataProvider<icu_plurals::provider::PluralsCardinalV1>,
-    {
-        let (locale, decimal_formatter, plural_rules, attribute) =
-            Self::extract_formatting_info_unstable(provider, prefs, categorized_unit, options)?;
-
-        let unit_attribute = DataMarkerAttributes::try_from_utf8(&attribute[..attribute.len()])
-            .map_err(|_| DataError::custom("Failed to create a data marker"))?;
-
-        let req = DataRequest {
-            id: DataIdentifierBorrowed::for_marker_attributes_and_locale(unit_attribute, &locale),
-            ..Default::default()
-        };
-
-        let display_name = DataProvider::<C::DataMarkerCore>::load(provider, req)
-            .map(|r| r.payload.cast())
-            .or_else(|_| {
-                DataProvider::<C::DataMarkerExtended>::load(provider, req).map(|r| r.payload.cast())
-            })
-            .or_else(|_| {
-                DataProvider::<C::DataMarkerOutlier>::load(provider, req).map(|r| r.payload.cast())
-            })?;
-
-        Ok(Self {
-            _category: PhantomData,
-            display_name,
-            decimal_formatter,
-            plural_rules,
+            decimal_formatter: DecimalFormatter::try_new_unstable(
+                provider,
+                (&prefs).into(),
+                DecimalFormatterOptions::default(),
+            )?,
+            plural_rules: PluralRules::try_new_cardinal_unstable(provider, (&prefs).into())?,
         })
     }
 
@@ -432,66 +226,552 @@ impl<C: MeasureUnitCategory> CategorizedFormatter<C> {
     }
 }
 
+/// Implements the constructors of one width and one set of tiers: one with compiled data,
+/// one with an unstable provider, and one with a buffer provider if it is named.
+///
+/// The constructors load the display name of the unit from the first of the `markers` that
+/// has it. For the long and the narrow widths, the markers of the short width come after
+/// the markers of the width: where the data has no name for the width, the short name is
+/// the name for that width. The markers of the width come first for all the tiers, the way
+/// CLDR goes through all the parents of the locale before it takes the short name.
+///
+/// A name that a marker does not have is expected. Only that error leads to the next
+/// marker, and the requests are silent except for the last marker.
+///
+/// The doc comment of a call is the doc comment of its constructor with compiled data.
+macro_rules! impl_constructors {
+    // Loads the display name of the unit from the last marker, with a request that is not silent.
+    (@load ($provider:expr, $prefs:expr, $unit:expr) [$last:ident]) => {
+        Self::load_display_name::<C::$last, _>($provider, $prefs, $unit, false)
+    };
+    // Loads the display name of the unit from the first marker that has it.
+    (@load ($provider:expr, $prefs:expr, $unit:expr) [$first:ident, $($rest:ident),+]) => {
+        match Self::load_display_name::<C::$first, _>($provider, $prefs, $unit, true)
+            .allow_identifier_not_found()?
+        {
+            Some(display_name) => Ok(display_name),
+            None => impl_constructors!(@load ($provider, $prefs, $unit) [$($rest),+]),
+        }
+    };
+    (
+        $(#[$doc:meta])*
+        functions: [$new:ident, $new_unstable:ident $(, $new_buffer:ident)?],
+        markers: [$first:ident $(, $rest:ident)* $(,)?] $(,)?
+    ) => {
+        impl<C: MeasureUnitCategory> CategorizedFormatter<C> {
+            $(
+                icu_provider::gen_buffer_data_constructors!(
+                    (
+                        prefs: CategorizedUnitsFormatterPreferences,
+                        categorized_unit: CategorizedMeasureUnit<C>
+                    ) -> error: DataError,
+                    functions: [
+                        $new: skip,
+                        $new_buffer,
+                        $new_unstable,
+                        Self
+                    ]
+                );
+            )?
+
+            $(#[$doc])*
+            #[cfg(feature = "compiled_data")]
+            pub fn $new(
+                prefs: CategorizedUnitsFormatterPreferences,
+                categorized_unit: CategorizedMeasureUnit<C>,
+            ) -> Result<Self, DataError>
+            where
+                crate::provider::Baked: DataProvider<C::$first>,
+                $(crate::provider::Baked: DataProvider<C::$rest>,)*
+            {
+                let provider = &crate::provider::Baked;
+                let unit = Self::unit_attributes(&categorized_unit)?;
+
+                // TODO(#8125): a marker might return the display name of a parent locale, even if the locale has its own one in a marker of a later tier.
+                let display_name = impl_constructors!(
+                    @load (provider, prefs, unit) [$first $(, $rest)*]
+                )?;
+
+                Self::try_new_with_display_name(prefs, display_name)
+            }
+
+            #[doc = icu_provider::gen_buffer_unstable_docs!(UNSTABLE, Self::$new)]
+            pub fn $new_unstable<D>(
+                provider: &D,
+                prefs: CategorizedUnitsFormatterPreferences,
+                categorized_unit: CategorizedMeasureUnit<C>,
+            ) -> Result<Self, DataError>
+            where
+                D: ?Sized
+                    + DataProvider<C::$first>
+                    $(+ DataProvider<C::$rest>)*
+                    + DataProvider<icu_decimal::provider::DecimalSymbolsV1>
+                    + DataProvider<icu_decimal::provider::DecimalDigitsV1>
+                    + DataProvider<icu_plurals::provider::PluralsCardinalV1>,
+            {
+                let unit = Self::unit_attributes(&categorized_unit)?;
+
+                // TODO(#8125): a marker might return the display name of a parent locale, even if the locale has its own one in a marker of a later tier.
+                let display_name = impl_constructors!(
+                    @load (provider, prefs, unit) [$first $(, $rest)*]
+                )?;
+
+                Self::try_new_with_display_name_unstable(provider, prefs, display_name)
+            }
+        }
+    };
+}
+
+impl_constructors!(
+    /// Creates a new [`CategorizedFormatter`] with the long names of the tiny units, from
+    /// compiled data.
+    ///
+    /// The tiny units are the essential units and the units that the region of the locale
+    /// uses. Where the data has no long name for a unit, its short name is the long name.
+    /// See the [type docs](Self) for what each constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::Length;
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `meter` is a tiny unit in every locale.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_long_tiny(
+    ///     locale!("en").into(),
+    ///     Length::meter(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 meters");
+    ///
+    /// // `yard` is a light unit in English, so the tiny constructors return an error for it.
+    /// assert!(CategorizedFormatter::<Length>::try_new_long_tiny(
+    ///     locale!("en").into(),
+    ///     Length::yard(),
+    /// )
+    /// .is_err());
+    /// ```
+    functions: [
+        try_new_long_tiny,
+        try_new_long_tiny_unstable,
+        try_new_long_tiny_with_buffer_provider
+    ],
+    markers: [DataMarkerLongTiny, DataMarkerShortTiny],
+);
+impl_constructors!(
+    /// Creates a new [`CategorizedFormatter`] with the long names of the tiny and the light
+    /// units, from compiled data.
+    ///
+    /// The light units are the units that other regions use. Where the data has no long
+    /// name for a unit, its short name is the long name. See the [type docs](Self) for what
+    /// each constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::Length;
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `yard` is a light unit in English.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_long_light(
+    ///     locale!("en").into(),
+    ///     Length::yard(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 yards");
+    ///
+    /// // `furlong` is a heavy unit in English, so the light constructors return an error for it.
+    /// assert!(CategorizedFormatter::<Length>::try_new_long_light(
+    ///     locale!("en").into(),
+    ///     Length::furlong(),
+    /// )
+    /// .is_err());
+    /// ```
+    functions: [
+        try_new_long_light,
+        try_new_long_light_unstable,
+        try_new_long_light_with_buffer_provider
+    ],
+    markers: [
+        DataMarkerLongTiny,
+        DataMarkerLongLight,
+        DataMarkerShortTiny,
+        DataMarkerShortLight,
+    ],
+);
+impl_constructors!(
+    /// Creates a new [`CategorizedFormatter`] with the long names of all the units, from
+    /// compiled data.
+    ///
+    /// The heavy units are the units that are not in the unit preferences of any region.
+    /// Where the data has no long name for a unit, its short name is the long name. See the
+    /// [type docs](Self) for what each constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::Length;
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `furlong` is a heavy unit in English.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_long_heavy(
+    ///     locale!("en").into(),
+    ///     Length::furlong(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 furlongs");
+    /// ```
+    functions: [try_new_long_heavy, try_new_long_heavy_unstable],
+    markers: [
+        DataMarkerLongTiny,
+        DataMarkerLongLight,
+        DataMarkerLongHeavy,
+        DataMarkerShortTiny,
+        DataMarkerShortLight,
+        DataMarkerShortHeavy,
+    ],
+);
+
+impl_constructors!(
+    /// Creates a new [`CategorizedFormatter`] with the short names of the tiny units, from
+    /// compiled data.
+    ///
+    /// The tiny units are the essential units and the units that the region of the locale
+    /// uses. See the [type docs](Self) for what each constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::Length;
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `meter` is a tiny unit in every locale.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_short_tiny(
+    ///     locale!("en").into(),
+    ///     Length::meter(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 m");
+    ///
+    /// // `yard` is a light unit in English, so the tiny constructors return an error for it.
+    /// assert!(CategorizedFormatter::<Length>::try_new_short_tiny(
+    ///     locale!("en").into(),
+    ///     Length::yard(),
+    /// )
+    /// .is_err());
+    /// ```
+    functions: [
+        try_new_short_tiny,
+        try_new_short_tiny_unstable,
+        try_new_short_tiny_with_buffer_provider
+    ],
+    markers: [DataMarkerShortTiny],
+);
+impl_constructors!(
+    /// Creates a new [`CategorizedFormatter`] with the short names of the tiny and the light
+    /// units, from compiled data.
+    ///
+    /// The light units are the units that other regions use. See the [type docs](Self) for
+    /// what each constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::Length;
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `yard` is a light unit in English.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_short_light(
+    ///     locale!("en").into(),
+    ///     Length::yard(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 yd");
+    ///
+    /// // `furlong` is a heavy unit in English, so the light constructors return an error for it.
+    /// assert!(CategorizedFormatter::<Length>::try_new_short_light(
+    ///     locale!("en").into(),
+    ///     Length::furlong(),
+    /// )
+    /// .is_err());
+    /// ```
+    functions: [
+        try_new_short_light,
+        try_new_short_light_unstable,
+        try_new_short_light_with_buffer_provider
+    ],
+    markers: [DataMarkerShortTiny, DataMarkerShortLight],
+);
+impl_constructors!(
+    /// Creates a new [`CategorizedFormatter`] with the short names of all the units, from
+    /// compiled data.
+    ///
+    /// The heavy units are the units that are not in the unit preferences of any region.
+    /// See the [type docs](Self) for what each constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::Length;
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `furlong` is a heavy unit in English.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_short_heavy(
+    ///     locale!("en").into(),
+    ///     Length::furlong(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2 fur");
+    /// ```
+    functions: [try_new_short_heavy, try_new_short_heavy_unstable],
+    markers: [DataMarkerShortTiny, DataMarkerShortLight, DataMarkerShortHeavy],
+);
+
+impl_constructors!(
+    /// Creates a new [`CategorizedFormatter`] with the narrow names of the tiny units, from
+    /// compiled data.
+    ///
+    /// The tiny units are the essential units and the units that the region of the locale
+    /// uses. Where the data has no narrow name for a unit, its short name is the narrow
+    /// name. See the [type docs](Self) for what each constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::Length;
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `meter` is a tiny unit in every locale.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_narrow_tiny(
+    ///     locale!("en").into(),
+    ///     Length::meter(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2m");
+    ///
+    /// // `yard` is a light unit in English, so the tiny constructors return an error for it.
+    /// assert!(CategorizedFormatter::<Length>::try_new_narrow_tiny(
+    ///     locale!("en").into(),
+    ///     Length::yard(),
+    /// )
+    /// .is_err());
+    /// ```
+    functions: [
+        try_new_narrow_tiny,
+        try_new_narrow_tiny_unstable,
+        try_new_narrow_tiny_with_buffer_provider
+    ],
+    markers: [DataMarkerNarrowTiny, DataMarkerShortTiny],
+);
+impl_constructors!(
+    /// Creates a new [`CategorizedFormatter`] with the narrow names of the tiny and the
+    /// light units, from compiled data.
+    ///
+    /// The light units are the units that other regions use. Where the data has no narrow
+    /// name for a unit, its short name is the narrow name. See the [type docs](Self) for
+    /// what each constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::Length;
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `yard` is a light unit in English.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_narrow_light(
+    ///     locale!("en").into(),
+    ///     Length::yard(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2yd");
+    ///
+    /// // `furlong` is a heavy unit in English, so the light constructors return an error for it.
+    /// assert!(CategorizedFormatter::<Length>::try_new_narrow_light(
+    ///     locale!("en").into(),
+    ///     Length::furlong(),
+    /// )
+    /// .is_err());
+    /// ```
+    functions: [
+        try_new_narrow_light,
+        try_new_narrow_light_unstable,
+        try_new_narrow_light_with_buffer_provider
+    ],
+    markers: [
+        DataMarkerNarrowTiny,
+        DataMarkerNarrowLight,
+        DataMarkerShortTiny,
+        DataMarkerShortLight,
+    ],
+);
+impl_constructors!(
+    /// Creates a new [`CategorizedFormatter`] with the narrow names of all the units, from
+    /// compiled data.
+    ///
+    /// The heavy units are the units that are not in the unit preferences of any region.
+    /// Where the data has no narrow name for a unit, its short name is the narrow name. See
+    /// the [type docs](Self) for what each constructor returns.
+    ///
+    /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+    ///
+    /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::experimental::dimension::units::categorized_formatter::CategorizedFormatter;
+    /// use icu::experimental::measure::category::Length;
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// // `furlong` is a heavy unit in English.
+    /// let formatter = CategorizedFormatter::<Length>::try_new_narrow_heavy(
+    ///     locale!("en").into(),
+    ///     Length::furlong(),
+    /// )
+    /// .unwrap();
+    ///
+    /// let value = "2".parse().unwrap();
+    /// assert_writeable_eq!(formatter.format_fixed_decimal(&value), "2fur");
+    /// ```
+    functions: [try_new_narrow_heavy, try_new_narrow_heavy_unstable],
+    markers: [
+        DataMarkerNarrowTiny,
+        DataMarkerNarrowLight,
+        DataMarkerNarrowHeavy,
+        DataMarkerShortTiny,
+        DataMarkerShortLight,
+        DataMarkerShortHeavy,
+    ],
+);
+
 #[cfg(feature = "compiled_data")]
 #[cfg(test)]
 mod tests {
     use core::str::FromStr;
     use fixed_decimal::Decimal;
     use icu_locale_core::locale;
+    use icu_provider::DataError;
     use writeable::assert_writeable_eq;
 
-    use crate::dimension::units::categorized_formatter::CategorizedFormatter;
-    use crate::dimension::units::options::{UnitsFormatterOptions, Width};
-    use crate::measure::category::{Area, Duration};
+    use crate::dimension::units::categorized_formatter::{
+        CategorizedFormatter, CategorizedUnitsFormatterPreferences,
+    };
+    use crate::measure::category::{Area, CategorizedMeasureUnit, Duration, Length};
+
+    /// A constructor of [`CategorizedFormatter`] with compiled data.
+    type Constructor<C> = fn(
+        CategorizedUnitsFormatterPreferences,
+        CategorizedMeasureUnit<C>,
+    ) -> Result<CategorizedFormatter<C>, DataError>;
+
+    const AREA_SHORT_TINY: Constructor<Area> = CategorizedFormatter::<Area>::try_new_short_tiny;
+    const AREA_LONG_TINY: Constructor<Area> = CategorizedFormatter::<Area>::try_new_long_tiny;
+    const AREA_SHORT_LIGHT: Constructor<Area> = CategorizedFormatter::<Area>::try_new_short_light;
+    const AREA_LONG_LIGHT: Constructor<Area> = CategorizedFormatter::<Area>::try_new_long_light;
+    const AREA_SHORT_HEAVY: Constructor<Area> = CategorizedFormatter::<Area>::try_new_short_heavy;
+    const AREA_LONG_HEAVY: Constructor<Area> = CategorizedFormatter::<Area>::try_new_long_heavy;
 
     #[test]
-    fn test_area_categorized_core_formatter() {
+    fn test_area_categorized_tiny_formatter() {
         let test_cases = vec![
             (
                 locale!("en-US"),
                 Area::square_meter(),
                 "1000",
-                UnitsFormatterOptions::default(),
+                AREA_SHORT_TINY,
                 "1,000 m²",
             ),
+            // TODO(#8125): `square-meter` is not a tiny unit in `en`, so this is the short name of root.
             (
                 locale!("en-US"),
                 Area::square_meter(),
                 "1000",
-                UnitsFormatterOptions {
-                    width: Width::Long,
-                    ..Default::default()
-                },
+                AREA_LONG_TINY,
                 "1,000 m²",
             ),
             (
                 locale!("fr-FR"),
                 Area::square_meter(),
                 "1000",
-                UnitsFormatterOptions {
-                    width: Width::Long,
-                    ..Default::default()
-                },
+                AREA_LONG_TINY,
                 "1\u{202f}000\u{a0}mètres carrés",
             ),
             (
                 locale!("ar-EG"),
                 Area::square_meter(),
                 "1000",
-                UnitsFormatterOptions {
-                    width: Width::Long,
-                    ..Default::default()
-                },
+                AREA_LONG_TINY,
                 "١٬٠٠٠ متر مربع",
             ),
         ];
 
-        for (locale, categorized_unit, value_str, options, expected) in test_cases {
-            let formatter = CategorizedFormatter::<Area>::try_new_core(
-                locale.clone().into(),
-                categorized_unit,
-                options,
-            );
+        for (locale, categorized_unit, value_str, constructor, expected) in test_cases {
+            let formatter = constructor(locale.clone().into(), categorized_unit);
 
             let formatter = formatter.unwrap();
             let signed_decimal = Decimal::from_str(value_str).unwrap();
@@ -502,53 +782,40 @@ mod tests {
     }
 
     #[test]
-    fn test_area_categorized_extended_formatter() {
+    fn test_area_categorized_light_formatter() {
         let test_cases = vec![
             (
                 locale!("en-US"),
                 Area::square_meter(),
                 "1000",
-                UnitsFormatterOptions::default(),
+                AREA_SHORT_LIGHT,
                 "1,000 m²",
             ),
             (
                 locale!("en-US"),
                 Area::square_meter(),
                 "1000",
-                UnitsFormatterOptions {
-                    width: Width::Long,
-                    ..Default::default()
-                },
-                "1,000 m²",
+                AREA_LONG_LIGHT,
+                "1,000 square meters",
             ),
             (
                 locale!("fr-FR"),
                 Area::square_meter(),
                 "1000",
-                UnitsFormatterOptions {
-                    width: Width::Long,
-                    ..Default::default()
-                },
+                AREA_LONG_LIGHT,
                 "1\u{202f}000\u{a0}mètres carrés",
             ),
             (
                 locale!("ar-EG"),
                 Area::square_meter(),
                 "1000",
-                UnitsFormatterOptions {
-                    width: Width::Long,
-                    ..Default::default()
-                },
+                AREA_LONG_LIGHT,
                 "١٬٠٠٠ متر مربع",
             ),
         ];
 
-        for (locale, categorized_unit, value_str, options, expected) in test_cases {
-            let formatter = CategorizedFormatter::<Area>::try_new_extended(
-                locale.clone().into(),
-                categorized_unit,
-                options,
-            );
+        for (locale, categorized_unit, value_str, constructor, expected) in test_cases {
+            let formatter = constructor(locale.clone().into(), categorized_unit);
             let formatter = formatter.unwrap();
             let signed_decimal = Decimal::from_str(value_str).unwrap();
             let formatted = formatter.format_fixed_decimal(&signed_decimal);
@@ -558,61 +825,48 @@ mod tests {
     }
 
     #[test]
-    fn test_area_categorized_outlier_formatter() {
+    fn test_area_categorized_heavy_formatter() {
         let test_cases = vec![
             // TODO: Uncomment this test case once we have danum units in the Area category.
             //    (
             //     locale!("en-US"),
             //     Area::danum(),
             //     "1000",
-            //     UnitsFormatterOptions::default(),
+            //     AREA_SHORT_HEAVY,
             //     "TBD",
             //    ),
             (
                 locale!("en-US"),
                 Area::square_meter(),
                 "1000",
-                UnitsFormatterOptions::default(),
+                AREA_SHORT_HEAVY,
                 "1,000 m²",
             ),
             (
                 locale!("en-US"),
                 Area::square_meter(),
                 "1000",
-                UnitsFormatterOptions {
-                    width: Width::Long,
-                    ..Default::default()
-                },
-                "1,000 m²",
+                AREA_LONG_HEAVY,
+                "1,000 square meters",
             ),
             (
                 locale!("fr-FR"),
                 Area::square_meter(),
                 "1000",
-                UnitsFormatterOptions {
-                    width: Width::Long,
-                    ..Default::default()
-                },
+                AREA_LONG_HEAVY,
                 "1\u{202f}000\u{a0}mètres carrés",
             ),
             (
                 locale!("ar-EG"),
                 Area::square_meter(),
                 "1000",
-                UnitsFormatterOptions {
-                    width: Width::Long,
-                    ..Default::default()
-                },
+                AREA_LONG_HEAVY,
                 "١٬٠٠٠ متر مربع",
             ),
         ];
 
-        for (locale, categorized_unit, value_str, options, expected) in test_cases {
-            let formatter = CategorizedFormatter::<Area>::try_new_outlier(
-                locale.clone().into(),
-                categorized_unit,
-                options,
-            );
+        for (locale, categorized_unit, value_str, constructor, expected) in test_cases {
+            let formatter = constructor(locale.clone().into(), categorized_unit);
             let formatter = formatter.unwrap();
             let signed_decimal = Decimal::from_str(value_str).unwrap();
             let formatted = formatter.format_fixed_decimal(&signed_decimal);
@@ -622,57 +876,275 @@ mod tests {
     }
 
     #[test]
-    fn test_duration_categorized_core_formatter() {
+    fn test_duration_categorized_tiny_formatter() {
+        let short: Constructor<Duration> = CategorizedFormatter::<Duration>::try_new_short_tiny;
+        let long: Constructor<Duration> = CategorizedFormatter::<Duration>::try_new_long_tiny;
+
         let test_cases = vec![
             (
                 locale!("en-US"),
                 Duration::second(),
                 "1000",
-                UnitsFormatterOptions::default(),
+                short,
                 "1,000 sec",
             ),
             (
                 locale!("en-US"),
                 Duration::second(),
                 "1000",
-                UnitsFormatterOptions {
-                    width: Width::Long,
-                    ..Default::default()
-                },
+                long,
                 "1,000 seconds",
             ),
             (
                 locale!("fr-FR"),
                 Duration::second(),
                 "1000",
-                UnitsFormatterOptions {
-                    width: Width::Long,
-                    ..Default::default()
-                },
+                long,
                 "1\u{202f}000\u{a0}secondes",
             ),
             (
                 locale!("ar-EG"),
                 Duration::second(),
                 "1000",
-                UnitsFormatterOptions {
-                    width: Width::Long,
-                    ..Default::default()
-                },
+                long,
                 "١٬٠٠٠ ثانية",
             ),
         ];
 
-        for (locale, categorized_unit, value_str, options, expected) in test_cases {
-            let formatter = CategorizedFormatter::<Duration>::try_new_core(
-                locale.into(),
-                categorized_unit,
-                options,
-            )
-            .unwrap();
+        for (locale, categorized_unit, value_str, constructor, expected) in test_cases {
+            let formatter = constructor(locale.into(), categorized_unit).unwrap();
             let signed_decimal = Decimal::from_str(value_str).unwrap();
             let formatted = formatter.format_fixed_decimal(&signed_decimal);
             assert_writeable_eq!(formatted, expected);
         }
+    }
+
+    /// Each width has its own data: the same unit and locale format differently
+    /// with the constructor of each width.
+    #[test]
+    fn test_widths_tiny_formatter() {
+        let value = Decimal::from_str("1").unwrap();
+
+        let test_cases: [(Constructor<Duration>, &str); 3] = [
+            (
+                CategorizedFormatter::<Duration>::try_new_long_tiny,
+                "1 hour",
+            ),
+            (CategorizedFormatter::<Duration>::try_new_short_tiny, "1 hr"),
+            (CategorizedFormatter::<Duration>::try_new_narrow_tiny, "1h"),
+        ];
+
+        for (constructor, expected) in test_cases {
+            let formatter = constructor(locale!("en-US").into(), Duration::hour()).unwrap();
+            assert_writeable_eq!(formatter.format_fixed_decimal(&value), expected);
+        }
+    }
+
+    /// The essential units are in the tiny data of every locale,
+    /// also when the unit preferences of the locale's region don't use them.
+    #[test]
+    fn test_essential_units_tiny_formatter() {
+        let value = Decimal::from_str("1000").unwrap();
+
+        // The unit preferences of the United States don't list `meter`.
+        let formatter = CategorizedFormatter::<Length>::try_new_long_tiny(
+            locale!("en-US").into(),
+            Length::meter(),
+        )
+        .unwrap();
+        assert_writeable_eq!(formatter.format_fixed_decimal(&value), "1,000 meters");
+
+        // The unit preferences don't list `week`,
+        // and they list `year` and `month` in the `year-duration` category.
+        let test_cases = [
+            (Duration::week(), "1,000 weeks"),
+            (Duration::month(), "1,000 months"),
+            (Duration::year(), "1,000 years"),
+        ];
+        for (unit, expected) in test_cases {
+            let formatter =
+                CategorizedFormatter::<Duration>::try_new_long_tiny(locale!("en-US").into(), unit)
+                    .unwrap();
+            assert_writeable_eq!(formatter.format_fixed_decimal(&value), expected);
+        }
+
+        // Every unit of the duration formatter loads from the tiny data alone.
+        let duration_units: [fn() -> CategorizedMeasureUnit<Duration>; 10] = [
+            Duration::year,
+            Duration::month,
+            Duration::week,
+            Duration::day,
+            Duration::hour,
+            Duration::minute,
+            Duration::second,
+            Duration::millisecond,
+            Duration::microsecond,
+            Duration::nanosecond,
+        ];
+        let constructors: [(Constructor<Duration>, &str); 3] = [
+            (CategorizedFormatter::<Duration>::try_new_long_tiny, "long"),
+            (
+                CategorizedFormatter::<Duration>::try_new_short_tiny,
+                "short",
+            ),
+            (
+                CategorizedFormatter::<Duration>::try_new_narrow_tiny,
+                "narrow",
+            ),
+        ];
+        for locale in [
+            locale!("en-US"),
+            locale!("fr-FR"),
+            locale!("ar-EG"),
+            locale!("ja"),
+        ] {
+            for (constructor, width) in constructors {
+                for unit in duration_units {
+                    let unit = unit();
+                    let cldr_id = unit.cldr_id().to_string();
+                    let formatter = constructor(locale.clone().into(), unit);
+                    assert!(formatter.is_ok(), "{locale} {width} {cldr_id}");
+                }
+            }
+        }
+    }
+
+    /// The long and the narrow names of a unit fall back to its short name, as in CLDR.
+    #[test]
+    fn test_long_and_narrow_fall_back_to_short() {
+        let value = Decimal::from_str("1000").unwrap();
+
+        let long: Constructor<Duration> = CategorizedFormatter::<Duration>::try_new_long_tiny;
+        let short: Constructor<Duration> = CategorizedFormatter::<Duration>::try_new_short_tiny;
+        let narrow: Constructor<Duration> = CategorizedFormatter::<Duration>::try_new_narrow_tiny;
+
+        let test_cases = [
+            // In English, the long name of `day` is also its short name.
+            (locale!("en-US"), long, "1,000 days"),
+            (locale!("en-US"), short, "1,000 days"),
+            (locale!("en-US"), narrow, "1,000d"),
+            // Root has only short names.
+            (locale!("und"), long, "1,000 d"),
+            (locale!("und"), narrow, "1,000 d"),
+            // The narrow name of `day` in `es-CO` is also its short name.
+            // Its parent `es-419` has another narrow name, which `es-CO` must not take.
+            (locale!("es-419"), narrow, "1,000dd."),
+            (locale!("es-CO"), short, "1.000 días"),
+            (locale!("es-CO"), narrow, "1.000 días"),
+        ];
+
+        for (locale, constructor, expected) in test_cases {
+            let formatter = constructor(locale.into(), Duration::day()).unwrap();
+            assert_writeable_eq!(formatter.format_fixed_decimal(&value), expected);
+        }
+    }
+
+    /// The table in the docs of [`CategorizedFormatter`] has what the constructors return.
+    #[test]
+    fn test_constructor_behavior_table() {
+        /// Formats a row of the table: the constructor, then what it returns for each unit.
+        fn format_table_row(constructor: &str, cells: [Result<String, DataError>; 3]) -> String {
+            let cells = cells
+                .map(|cell| match cell {
+                    Ok(formatted) => format!("\"{formatted}\""),
+                    Err(_) => "❌".to_string(),
+                })
+                .join(" | ");
+            format!("| [`{constructor}`](Self::{constructor}) | {cells} |")
+        }
+
+        let value = Decimal::from(2);
+
+        macro_rules! check_row {
+            ($constructor:ident) => {
+                let cells = [Length::meter(), Length::yard(), Length::furlong()].map(|unit| {
+                    CategorizedFormatter::<Length>::$constructor(locale!("en").into(), unit)
+                        .map(|formatter| formatter.format_fixed_decimal(&value).to_string())
+                });
+                assert_eq!(
+                    format_table_row(stringify!($constructor), cells),
+                    table_row!($constructor)
+                );
+            };
+        }
+
+        check_row!(try_new_long_tiny);
+        check_row!(try_new_long_light);
+        check_row!(try_new_long_heavy);
+        check_row!(try_new_short_tiny);
+        check_row!(try_new_short_light);
+        check_row!(try_new_short_heavy);
+        check_row!(try_new_narrow_tiny);
+        check_row!(try_new_narrow_light);
+        check_row!(try_new_narrow_heavy);
+    }
+
+    /// Only a name that a marker does not have leads to the next marker. The requests are
+    /// silent except for the last one, so a name that is missing as expected is not logged.
+    #[test]
+    fn test_only_a_missing_name_leads_to_the_next_marker() {
+        use crate::dimension::provider::units::categorized_display_names::{
+            UnitsNamesDurationLongHeavyV1, UnitsNamesDurationLongLightV1,
+            UnitsNamesDurationLongTinyV1, UnitsNamesDurationShortHeavyV1,
+            UnitsNamesDurationShortLightV1, UnitsNamesDurationShortTinyV1,
+        };
+        use core::cell::RefCell;
+        use icu_provider::marker::DataMarkerId;
+        use icu_provider::prelude::*;
+
+        /// A provider that fails every request with one kind of error, and that records
+        /// the marker of each request and whether the request is silent.
+        struct Failing {
+            kind: DataErrorKind,
+            requests: RefCell<Vec<(DataMarkerId, bool)>>,
+        }
+
+        impl<M: DataMarker> DataProvider<M> for Failing {
+            fn load(&self, req: DataRequest) -> Result<DataResponse<M>, DataError> {
+                self.requests
+                    .borrow_mut()
+                    .push((M::INFO.id, req.metadata.silent));
+                Err(self.kind.into_error())
+            }
+        }
+
+        // No marker has the name.
+        let provider = Failing {
+            kind: DataErrorKind::IdentifierNotFound,
+            requests: RefCell::default(),
+        };
+        let result = CategorizedFormatter::<Duration>::try_new_long_heavy_unstable(
+            &provider,
+            locale!("en-US").into(),
+            Duration::day(),
+        );
+        assert_eq!(result.unwrap_err().kind, DataErrorKind::IdentifierNotFound);
+        assert_eq!(
+            provider.requests.into_inner(),
+            [
+                (UnitsNamesDurationLongTinyV1::INFO.id, true),
+                (UnitsNamesDurationLongLightV1::INFO.id, true),
+                (UnitsNamesDurationLongHeavyV1::INFO.id, true),
+                (UnitsNamesDurationShortTinyV1::INFO.id, true),
+                (UnitsNamesDurationShortLightV1::INFO.id, true),
+                (UnitsNamesDurationShortHeavyV1::INFO.id, false),
+            ]
+        );
+
+        // Another error is returned, and the next marker is not asked.
+        let provider = Failing {
+            kind: DataErrorKind::Custom,
+            requests: RefCell::default(),
+        };
+        let result = CategorizedFormatter::<Duration>::try_new_long_heavy_unstable(
+            &provider,
+            locale!("en-US").into(),
+            Duration::day(),
+        );
+        assert_eq!(result.unwrap_err().kind, DataErrorKind::Custom);
+        assert_eq!(
+            provider.requests.into_inner(),
+            [(UnitsNamesDurationLongTinyV1::INFO.id, true)]
+        );
     }
 }

@@ -137,14 +137,6 @@ impl HebrewYear {
         }
     }
 
-    fn for_rd(rd: RataDie) -> Self {
-        let (year, value) = YearInfo::year_containing_rd(rd);
-        Self {
-            keviyah: year.keviyah,
-            value,
-        }
-    }
-
     fn new_year(self) -> RataDie {
         self.keviyah.year_info(self.value).new_year()
     }
@@ -306,17 +298,21 @@ impl Calendar for Hebrew {
     }
 
     fn from_rata_die(&self, rd: RataDie) -> Self::DateInner {
-        let year = HebrewYear::for_rd(rd);
+        let (year_info, value) = YearInfo::year_containing_rd(rd);
+        let new_year = year_info.new_year();
 
         // Clamp the RD to our year
         let rd = rd.clamp(
-            year.new_year(),
-            year.new_year() + year.keviyah.year_length() as i64,
+            new_year,
+            new_year + year_info.keviyah.year_length() as i64 - 1,
         );
 
-        let (month, day) = year
-            .keviyah
-            .month_day_for((rd - year.new_year()) as u16 + 1);
+        let (month, day) = year_info.keviyah.month_day_for((rd - new_year) as u16 + 1);
+
+        let year = HebrewYear {
+            keviyah: year_info.keviyah,
+            value,
+        };
 
         // date is in the valid RD range
         HebrewDateInner(ArithmeticDate::new_unchecked(year, month, day))
@@ -639,5 +635,23 @@ mod tests {
                 rd
             );
         }
+    }
+
+    #[test]
+    fn test_from_rata_die_clamps_to_year_bounds() {
+        use calendrical_calculations::hebrew_keviyah::{HEBREW_MAX_RD, HEBREW_MIN_RD};
+
+        // Calendar::from_rata_die's precondition is VALID_RD_RANGE (23-bit year packing in
+        // ArithmeticDate), so only month/day are preserved at HEBREW_{MIN,MAX}_RD.
+        let min_clamped = Calendar::from_rata_die(&Hebrew, HEBREW_MIN_RD - 1);
+        assert_eq!(min_clamped.0.month(), 1);
+        assert_eq!(min_clamped.0.day(), 1);
+
+        let max_clamped = Calendar::from_rata_die(&Hebrew, HEBREW_MAX_RD + 1);
+        assert_eq!(
+            max_clamped.0.month(),
+            12 + Calendar::is_in_leap_year(&Hebrew, &max_clamped) as u8
+        );
+        assert_eq!(max_clamped.0.day(), 29);
     }
 }

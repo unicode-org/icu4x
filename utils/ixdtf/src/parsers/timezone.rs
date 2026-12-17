@@ -104,7 +104,10 @@ pub(crate) fn parse_tz_iana_name<'a, T: EncodingType>(
     assert_syntax!(is_tz_leading_char(leading_char), TzLeadingChar);
     while let Some(potential_value_char) = cursor.next_if(|ch| !is_annotation_close(ch))? {
         if is_tz_name_separator(potential_value_char) {
-            assert_syntax!(cursor.next_if(is_tz_char)?.is_some(), IanaCharPostSeparator,);
+            assert_syntax!(
+                cursor.next_if(is_tz_leading_char)?.is_some(),
+                IanaCharPostSeparator,
+            );
             continue;
         }
 

@@ -49,6 +49,9 @@ datagen = ["serde", "dep:databake", "regex-automata/dfa-build", "regex-automata/
 compiled_data = ["dep:icu_list_data", "dep:icu_locale_fallback", "icu_locale_fallback?/compiled_data", "icu_provider/baked"]
 alloc = ["zerovec/alloc", "icu_provider/alloc", "serde?/alloc"]
 
+[lib]
+bench = false  # This option is required for Benchmark CI
+
 [[bench]]
 name = "list"
 harness = false

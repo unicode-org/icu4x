@@ -47,25 +47,29 @@ fn make_testdata() {
         "Thai_codepoints_exclusive_model4_heavy".into(),
     ])
     .with_marker_attributes_filter("units", |attrs| {
-        let (_length, unit) = attrs.as_str().split_once('-').unwrap();
         matches!(
-            unit,
+            attrs.as_str(),
             "meter" | "foot" | "kilogram" | "pound" | "hour" | "minute" | "second"
         )
     })
     .with_marker_attributes_filter("currency", |attrs| {
         // The "currency" attributes domain is shared by several markers; try each format,
         // and fail loudly on an unknown one instead of silently dropping its data.
-        let currency = CurrencySymbolsV1::parse_attributes(attrs)
-            .map(|(currency, _)| currency)
+        // `CurrencyDecimalSymbolsV1` goes first, because `CurrencySymbolsV1` would read
+        // its `latn` as the narrow symbol of a currency `LAT`.
+        let currency = CurrencyDecimalSymbolsV1::parse_attributes(attrs)
+            .map(|(_, currency)| currency)
             .or_else(|| {
-                CurrencyDecimalSymbolsV1::parse_attributes(attrs).map(|(_, currency)| currency)
+                CurrencySymbolsV1::parse_attributes(attrs).map(|(currency, _)| Some(currency))
             })
             .unwrap_or_else(|| panic!("unrecognized currency attributes: {attrs:?}"));
-        matches!(
-            currency.iso_code().as_str(),
-            "CAD" | "EGP" | "EUR" | "GBP" | "USD"
-        )
+        // Attributes without a currency are for all currencies.
+        currency.is_none_or(|currency| {
+            matches!(
+                currency.iso_code().as_str(),
+                "CAD" | "EGP" | "EUR" | "GBP" | "USD"
+            )
+        })
     })
     .with_marker_attributes_filter("locale_names_region", |attrs| {
         matches!(

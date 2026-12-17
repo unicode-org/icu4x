@@ -496,21 +496,16 @@ pub struct FieldSetBuilder {
     pub year_style: Option<YearStyle>,
 }
 
-enum DateOrCalendarPeriodFieldSet {
-    Date(DateFieldSet),
-    CalendarPeriod(CalendarPeriodFieldSet),
-}
-
 impl FieldSetBuilder {
     /// Creates a new, empty [`FieldSetBuilder`].
     pub fn new() -> Self {
         Self::default()
     }
 
-    fn build_date_or_calendar_period_without_checking_options(
+    fn build_composite_date_without_checking_options(
         &mut self,
-    ) -> Result<DateOrCalendarPeriodFieldSet, BuilderError> {
-        use DateOrCalendarPeriodFieldSet::*;
+    ) -> Result<CompositeDateFieldSet, BuilderError> {
+        use CompositeDateFieldSet::*;
         let field_set = match self.date_fields.take() {
             Some(DateFields::D) => Date(DateFieldSet::D(fieldsets::D::take_from_builder(self))),
             Some(DateFields::MD) => Date(DateFieldSet::MD(fieldsets::MD::take_from_builder(self))),
@@ -573,9 +568,9 @@ impl FieldSetBuilder {
     /// ));
     /// ```
     pub fn build_date(mut self) -> Result<DateFieldSet, BuilderError> {
-        let date_field_set = match self.build_date_or_calendar_period_without_checking_options()? {
-            DateOrCalendarPeriodFieldSet::Date(fs) => fs,
-            DateOrCalendarPeriodFieldSet::CalendarPeriod(_) => {
+        let date_field_set = match self.build_composite_date_without_checking_options()? {
+            CompositeDateFieldSet::Date(fs) => fs,
+            CompositeDateFieldSet::CalendarPeriod(_) => {
                 return Err(BuilderError::InvalidDateFields);
             }
         };
@@ -617,12 +612,11 @@ impl FieldSetBuilder {
     /// ));
     /// ```
     pub fn build_calendar_period(mut self) -> Result<CalendarPeriodFieldSet, BuilderError> {
-        let calendar_period_field_set = match self
-            .build_date_or_calendar_period_without_checking_options()?
-        {
-            DateOrCalendarPeriodFieldSet::Date(_) => return Err(BuilderError::InvalidDateFields),
-            DateOrCalendarPeriodFieldSet::CalendarPeriod(fs) => fs,
-        };
+        let calendar_period_field_set =
+            match self.build_composite_date_without_checking_options()? {
+                CompositeDateFieldSet::Date(_) => return Err(BuilderError::InvalidDateFields),
+                CompositeDateFieldSet::CalendarPeriod(fs) => fs,
+            };
         self.check_options_consumed()?;
         Ok(calendar_period_field_set)
     }
@@ -795,6 +789,50 @@ impl FieldSetBuilder {
         Ok(date_and_time_field_set)
     }
 
+    /// Builds a [`CompositeDateFieldSet`].
+    ///
+    /// An error will occur if incompatible fields or options were set in the builder.
+    ///
+    /// ✨ *Enabled with the `unstable` Cargo feature.*
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu::datetime::fieldsets::builder::*;
+    /// use icu::datetime::fieldsets::enums::*;
+    /// use icu::datetime::options::*;
+    ///
+    /// let mut builder = FieldSetBuilder::new();
+    /// assert!(matches!(
+    ///     builder.clone().build_composite_date(),
+    ///     Err(BuilderError::MissingDateFields)
+    /// ));
+    ///
+    /// builder.date_fields = Some(DateFields::YM);
+    /// assert!(matches!(
+    ///     builder.clone().build_composite_date(),
+    ///     Ok(CompositeDateFieldSet::CalendarPeriod(_))
+    /// ));
+    ///
+    /// builder.date_fields = Some(DateFields::YMD);
+    /// assert!(matches!(
+    ///     builder.clone().build_composite_date(),
+    ///     Ok(CompositeDateFieldSet::Date(_))
+    /// ));
+    ///
+    /// builder.time_precision = Some(TimePrecision::Minute);
+    /// assert!(matches!(
+    ///     builder.clone().build_composite_date(),
+    ///     Err(BuilderError::SuperfluousOptions(_))
+    /// ));
+    /// ```
+    #[cfg(feature = "unstable")]
+    pub fn build_composite_date(mut self) -> Result<CompositeDateFieldSet, BuilderError> {
+        let field_set = self.build_composite_date_without_checking_options()?;
+        self.check_options_consumed()?;
+        Ok(field_set)
+    }
+
     /// Builds a [`CompositeDateTimeFieldSet`].
     ///
     /// An error will occur if incompatible fields or options were set in the builder.
@@ -841,11 +879,9 @@ impl FieldSetBuilder {
         // Check for the presence of date and time, then delegate to the correct impl.
         match (self.date_fields.is_some(), self.time_precision.is_some()) {
             (true, false) => {
-                let field_set = match self
-                    .build_date_or_calendar_period_without_checking_options()?
-                {
-                    DateOrCalendarPeriodFieldSet::Date(fs) => CompositeDateTimeFieldSet::Date(fs),
-                    DateOrCalendarPeriodFieldSet::CalendarPeriod(fs) => {
+                let field_set = match self.build_composite_date_without_checking_options()? {
+                    CompositeDateFieldSet::Date(fs) => CompositeDateTimeFieldSet::Date(fs),
+                    CompositeDateFieldSet::CalendarPeriod(fs) => {
                         CompositeDateTimeFieldSet::CalendarPeriod(fs)
                     }
                 };
@@ -1063,13 +1099,9 @@ impl FieldSetBuilder {
             self.zone_style.is_some(),
         ) {
             (true, false, false) => {
-                let field_set =
-                    match self.build_date_or_calendar_period_without_checking_options()? {
-                        DateOrCalendarPeriodFieldSet::Date(fs) => CompositeFieldSet::Date(fs),
-                        DateOrCalendarPeriodFieldSet::CalendarPeriod(fs) => {
-                            CompositeFieldSet::CalendarPeriod(fs)
-                        }
-                    };
+                let field_set = self
+                    .build_composite_date_without_checking_options()?
+                    .to_composite_field_set();
                 self.check_options_consumed()?;
                 Ok(field_set)
             }
@@ -1161,6 +1193,8 @@ mod tests {
             builder.clone().build_time().unwrap_err();
             builder.clone().build_zone().unwrap_err();
             builder.clone().build_date_and_time().unwrap_err();
+            #[cfg(feature = "unstable")]
+            builder.clone().build_composite_date().unwrap();
             builder.clone().build_composite_datetime().unwrap();
             builder.clone().build_composite().unwrap();
             #[cfg(all(feature = "serde", feature = "unstable"))]
@@ -1178,6 +1212,8 @@ mod tests {
             builder.clone().build_time().unwrap_err();
             builder.clone().build_zone().unwrap_err();
             builder.clone().build_date_and_time().unwrap_err();
+            #[cfg(feature = "unstable")]
+            builder.clone().build_composite_date().unwrap();
             builder.clone().build_composite_datetime().unwrap();
             builder.clone().build_composite().unwrap();
             #[cfg(all(feature = "serde", feature = "unstable"))]
@@ -1194,6 +1230,8 @@ mod tests {
         builder.clone().build_time().unwrap();
         builder.clone().build_zone().unwrap_err();
         builder.clone().build_date_and_time().unwrap_err();
+        #[cfg(feature = "unstable")]
+        builder.clone().build_composite_date().unwrap_err();
         builder.clone().build_composite_datetime().unwrap();
         builder.clone().build_composite().unwrap();
         #[cfg(all(feature = "serde", feature = "unstable"))]
@@ -1210,6 +1248,8 @@ mod tests {
             builder.clone().build_time().unwrap_err();
             builder.clone().build_zone().unwrap();
             builder.clone().build_date_and_time().unwrap_err();
+            #[cfg(feature = "unstable")]
+            builder.clone().build_composite_date().unwrap_err();
             builder.clone().build_composite_datetime().unwrap_err();
             builder.clone().build_composite().unwrap();
             #[cfg(all(feature = "serde", feature = "unstable"))]
@@ -1228,6 +1268,8 @@ mod tests {
             builder.clone().build_time().unwrap_err();
             builder.clone().build_zone().unwrap_err();
             builder.clone().build_date_and_time().unwrap();
+            #[cfg(feature = "unstable")]
+            builder.clone().build_composite_date().unwrap_err();
             builder.clone().build_composite_datetime().unwrap();
             builder.clone().build_composite().unwrap();
             #[cfg(all(feature = "serde", feature = "unstable"))]
@@ -1247,6 +1289,8 @@ mod tests {
             builder.clone().build_time().unwrap_err();
             builder.clone().build_zone().unwrap_err();
             builder.clone().build_date_and_time().unwrap_err();
+            #[cfg(feature = "unstable")]
+            builder.clone().build_composite_date().unwrap_err();
             builder.clone().build_composite_datetime().unwrap_err();
             builder.clone().build_composite().unwrap_err();
             #[cfg(all(feature = "serde", feature = "unstable"))]
@@ -1266,6 +1310,8 @@ mod tests {
                 builder.clone().build_time().unwrap_err();
                 builder.clone().build_zone().unwrap_err();
                 builder.clone().build_date_and_time().unwrap_err();
+                #[cfg(feature = "unstable")]
+                builder.clone().build_composite_date().unwrap_err();
                 builder.clone().build_composite_datetime().unwrap_err();
                 builder.clone().build_composite().unwrap();
                 #[cfg(all(feature = "serde", feature = "unstable"))]
@@ -1287,6 +1333,8 @@ mod tests {
                 builder.clone().build_time().unwrap_err();
                 builder.clone().build_zone().unwrap_err();
                 builder.clone().build_date_and_time().unwrap_err();
+                #[cfg(feature = "unstable")]
+                builder.clone().build_composite_date().unwrap_err();
                 builder.clone().build_composite_datetime().unwrap_err();
                 builder.clone().build_composite().unwrap_err();
                 #[cfg(all(feature = "serde", feature = "unstable"))]
@@ -1306,6 +1354,8 @@ mod tests {
             builder.clone().build_time().unwrap_err();
             builder.clone().build_zone().unwrap_err();
             builder.clone().build_date_and_time().unwrap_err();
+            #[cfg(feature = "unstable")]
+            builder.clone().build_composite_date().unwrap_err();
             builder.clone().build_composite_datetime().unwrap_err();
             builder.clone().build_composite().unwrap();
             #[cfg(all(feature = "serde", feature = "unstable"))]
@@ -1326,6 +1376,8 @@ mod tests {
                 builder.clone().build_time().unwrap_err();
                 builder.clone().build_zone().unwrap_err();
                 builder.clone().build_date_and_time().unwrap_err();
+                #[cfg(feature = "unstable")]
+                builder.clone().build_composite_date().unwrap_err();
                 builder.clone().build_composite_datetime().unwrap_err();
                 builder.clone().build_composite().unwrap();
                 #[cfg(all(feature = "serde", feature = "unstable"))]
@@ -1348,11 +1400,73 @@ mod tests {
                 builder.clone().build_time().unwrap_err();
                 builder.clone().build_zone().unwrap_err();
                 builder.clone().build_date_and_time().unwrap_err();
+                #[cfg(feature = "unstable")]
+                builder.clone().build_composite_date().unwrap_err();
                 builder.clone().build_composite_datetime().unwrap_err();
                 builder.clone().build_composite().unwrap_err();
                 #[cfg(all(feature = "serde", feature = "unstable"))]
                 check_serde(&builder);
             }
+        }
+    }
+
+    #[cfg(feature = "unstable")]
+    #[test]
+    fn test_composite_date_field_set_conversions() {
+        let ymd = CompositeDateFieldSet::Date(DateFieldSet::YMD(fieldsets::YMD::medium()));
+        let ymd_composite = ymd.to_composite_field_set();
+        assert_eq!(
+            CompositeDateFieldSet::try_from_composite_field_set(ymd_composite),
+            Some(ymd)
+        );
+
+        let ym = CompositeDateFieldSet::CalendarPeriod(CalendarPeriodFieldSet::YM(
+            fieldsets::YM::medium(),
+        ));
+        let ym_composite = ym.to_composite_field_set();
+        assert_eq!(
+            CompositeDateFieldSet::try_from_composite_field_set(ym_composite),
+            Some(ym)
+        );
+
+        assert_eq!(
+            CompositeDateFieldSet::try_from_composite_field_set(CompositeFieldSet::Time(
+                TimeFieldSet::T(fieldsets::T::medium())
+            )),
+            None
+        );
+        assert_eq!(
+            CompositeDateFieldSet::try_from_composite_field_set(CompositeFieldSet::Zone(
+                ZoneFieldSet::SpecificShort(fieldsets::zone::SpecificShort)
+            )),
+            None
+        );
+        assert_eq!(
+            CompositeDateFieldSet::try_from_composite_field_set(CompositeFieldSet::DateTime(
+                DateAndTimeFieldSet::YMDT(fieldsets::YMDT::medium())
+            )),
+            None
+        );
+
+        #[cfg(feature = "compiled_data")]
+        {
+            use crate::DateTimeFormatter;
+            use icu_calendar::Date;
+            use icu_locale_core::locale;
+            use writeable::assert_writeable_eq;
+
+            let date = Date::try_new_iso(2025, 1, 15).unwrap();
+            let ymd_fmt: DateTimeFormatter<DateFieldSet> =
+                DateTimeFormatter::try_new(locale!("en-US").into(), ymd)
+                    .unwrap()
+                    .cast_into_fset();
+            assert_writeable_eq!(ymd_fmt.format(&date), "Jan 15, 2025");
+
+            let ym_fmt: DateTimeFormatter<DateFieldSet> =
+                DateTimeFormatter::try_new(locale!("en-US").into(), ym)
+                    .unwrap()
+                    .cast_into_fset();
+            assert_writeable_eq!(ym_fmt.format(&date), "Jan 2025");
         }
     }
 }
