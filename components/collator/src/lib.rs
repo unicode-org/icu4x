@@ -355,6 +355,9 @@ mod elements;
 
 pub mod options;
 pub mod provider;
+#[cfg(feature = "unstable")]
+pub mod search;
+#[cfg(not(feature = "unstable"))]
 mod search;
 mod spans;
 
