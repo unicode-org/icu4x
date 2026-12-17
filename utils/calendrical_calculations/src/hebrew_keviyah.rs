@@ -144,7 +144,7 @@ const SHIFT_REPEATS: i64 =
 ///
 /// The number of months is shifted by [`SHIFT_REPEATS`] repeats so that it is never negative.
 #[inline]
-fn months_preceding_molad(h_year: i32) -> (u64, u8) {
+fn shifted_months_preceding_molad(h_year: i32) -> (u64, u8) {
     // Ft = INT((235N + 1) / 19)
     // Where N = h_year - 1 (number of elapsed years since epoch)
     // This math essentially comes from the Metonic cycle of 19 years containing
@@ -226,17 +226,18 @@ const SIX_HOURS: i32 = ḥal!(0-indexed 0-6-0);
 /// straddles the end of one week and the start of the next) becomes the start of the week.
 #[inline]
 fn molad_details(h_year: i32) -> (i64, i32, u8) {
-    let (months_preceding, metonic_rem) = months_preceding_molad(h_year);
+    let (shifted_months, metonic_rem) = shifted_months_preceding_molad(h_year);
 
     // The molad tishri expressed in parts since noon on the Saturday before the week containing
-    // Molad of Beharad. Formula from Adjler Appendix A, with the six hours added.
-    let molad =
-        (MOLAD_BEHERAD_OFFSET + SIX_HOURS) as u64 + months_preceding * HEBREW_LUNATION_TIME as u64;
+    // Molad of Beharad, plus the `SHIFT_REPEATS * REPEAT_WEEKS` weeks that the shift in
+    // `shifted_months` adds. Formula from Adjler Appendix A, with the six hours added.
+    let shifted_molad =
+        (MOLAD_BEHERAD_OFFSET + SIX_HOURS) as u64 + shifted_months * HEBREW_LUNATION_TIME as u64;
 
-    // Split into quotient and remainder, undoing the shift from `months_preceding_molad`
+    // Split into quotient and remainder, undoing the shift
     let weeks_since_beharad =
-        (molad / ḤALAKIM_IN_WEEK as u64) as i64 - SHIFT_REPEATS * REPEAT_WEEKS;
-    let in_week = (molad % ḤALAKIM_IN_WEEK as u64) as i32;
+        (shifted_molad / ḤALAKIM_IN_WEEK as u64) as i64 - SHIFT_REPEATS * REPEAT_WEEKS;
+    let in_week = (shifted_molad % ḤALAKIM_IN_WEEK as u64) as i32;
 
     (weeks_since_beharad, in_week, metonic_rem)
 }
@@ -279,7 +280,7 @@ impl YearInfo {
         // from three days earlier gives either this year or the year before it.
         const MAX_START_DELAY: i64 = 3;
         // `REPEAT_YEARS` mean years last exactly this many days, so we can shift the date by
-        // whole repeats to divide unsigned numbers, as in `months_preceding_molad`.
+        // whole repeats to divide unsigned numbers, as in `shifted_months_preceding_molad`.
         const REPEAT_DAYS: i64 = REPEAT_WEEKS * 7;
         const _: () = assert!(REPEAT_YEARS * 35975351 == REPEAT_DAYS * 98496);
 
