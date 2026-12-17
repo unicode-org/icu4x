@@ -6,7 +6,7 @@ use core::fmt::Display;
 
 use crate::input::Decimal;
 use crate::{
-    DecimalFormatter,
+    Cow, DecimalFormatter,
     error::CompactExponentError,
     options::CompactDecimalFormatterOptions,
     preferences::{CompactDecimalFormatterPreferences, DecimalFormatterPreferences},
@@ -14,12 +14,12 @@ use crate::{
 };
 #[cfg(feature = "alloc")]
 use alloc::string::String;
-use fixed_decimal::UnsignedDecimal;
+use fixed_decimal::{Sign, UnsignedDecimal};
 use icu_pattern::{Pattern, SinglePlaceholder};
 use icu_plurals::{PluralOperands, PluralRules};
 use icu_provider::DataError;
 use icu_provider::{marker::ErasedMarker, prelude::*};
-use writeable::Writeable;
+use writeable::{PartsWrite, Writeable};
 
 /// A formatter that renders locale-sensitive compact numbers.
 ///
@@ -348,8 +348,10 @@ impl CompactDecimalFormatter {
     /// );
     /// ```
     pub fn format<'a>(&'a self, value: &Decimal) -> impl Writeable + Display + 'a {
-        self.decimal_formatter
-            .format_sign(value.sign, self.format_unsigned(&value.absolute))
+        FormattedCompactDecimal {
+            sign: value.sign,
+            unsigned: self.format_unsigned(&value.absolute),
+        }
     }
 
     pub(crate) fn format_unsigned<'a>(
@@ -368,7 +370,9 @@ impl CompactDecimalFormatter {
             .last();
 
         let exponent = entry
-            .map(|(_, t)| t.sized - t.variable.get_default().0.get())
+            .map(|(_, t)| {
+                t.sized - CompactPatternMetadata::from(t.variable.get_default().0).exponent_shift
+            })
             .unwrap_or_default();
         let rounding_magnitude = if log10_type > i16::from(exponent) {
             // If we have at least 2 digits before the decimal point,
@@ -384,7 +388,8 @@ impl CompactDecimalFormatter {
             .0
             .get(entry.map(|(idx, _)| idx + 1).unwrap_or_default())
         {
-            let next_exponent = t.sized - t.variable.get_default().0.get();
+            let next_exponent =
+                t.sized - CompactPatternMetadata::from(t.variable.get_default().0).exponent_shift;
 
             let rounds_to_next_exponent = log10_type + 1 == i16::from(next_exponent)
                 && value.digit_at(rounding_magnitude - 1) >= 5
@@ -392,34 +397,30 @@ impl CompactDecimalFormatter {
 
             // We got bumped up a magnitude by rounding.
             if rounds_to_next_exponent {
+                let (metadata, pattern) = t.variable.get(1.into(), &self.plural_rules);
                 return FormattedUnsignedCompactDecimal {
-                    pattern: Some(t.variable.get(1.into(), &self.plural_rules).1),
-                    significand: UnsignedDecimal::ONE,
+                    pattern: Some(pattern),
+                    sign_on_number: CompactPatternMetadata::from(metadata).sign_on_number,
+                    significand: Cow::Owned(UnsignedDecimal::ONE),
                     decimal_formatter: &self.decimal_formatter,
                     exponent: next_exponent,
                 };
             }
         }
 
+        let significand = value
+            .clone()
+            .rounded(rounding_magnitude)
+            .multiplied_pow10(-i16::from(exponent))
+            .trimmed_end();
+        let selected =
+            entry.map(|(_, t)| t.variable.get((&significand).into(), &self.plural_rules));
+
         FormattedUnsignedCompactDecimal {
-            pattern: entry.map(|(_, t)| {
-                t.variable
-                    .get(
-                        (&value
-                            .clone()
-                            .rounded(rounding_magnitude)
-                            .multiplied_pow10(-i16::from(exponent))
-                            .trimmed_end())
-                            .into(),
-                        &self.plural_rules,
-                    )
-                    .1
-            }),
-            significand: value
-                .clone()
-                .rounded(rounding_magnitude)
-                .multiplied_pow10(-i16::from(exponent))
-                .trimmed_end(),
+            pattern: selected.map(|(_, pattern)| pattern),
+            sign_on_number: selected
+                .is_some_and(|(metadata, _)| CompactPatternMetadata::from(metadata).sign_on_number),
+            significand: Cow::Owned(significand),
             decimal_formatter: &self.decimal_formatter,
             exponent,
         }
@@ -535,7 +536,7 @@ impl CompactDecimalFormatter {
     ) -> Result<impl Writeable + Display + 'l, CompactExponentError> {
         let log10_type = significand.absolute.nonzero_magnitude_start() + i16::from(exponent);
 
-        let (pattern, expected_exponent) = self
+        let (pattern, sign_on_number, expected_exponent) = self
             .compact_data
             .get()
             .0
@@ -543,14 +544,17 @@ impl CompactDecimalFormatter {
             .filter(|&t| log10_type >= i16::from(t.sized))
             .last()
             .map(|t| {
+                let (metadata, pattern) = t
+                    .variable
+                    .get((&significand.absolute).into(), &self.plural_rules);
                 (
-                    t.variable
-                        .get((&significand.absolute).into(), &self.plural_rules)
-                        .1,
-                    t.sized - t.variable.get_default().0.get(),
+                    pattern,
+                    CompactPatternMetadata::from(metadata).sign_on_number,
+                    t.sized
+                        - CompactPatternMetadata::from(t.variable.get_default().0).exponent_shift,
                 )
             })
-            .unwrap_or((Pattern::<SinglePlaceholder>::PASS_THROUGH, 0));
+            .unwrap_or((Pattern::<SinglePlaceholder>::PASS_THROUGH, false, 0));
 
         if exponent != expected_exponent {
             return Err(CompactExponentError {
@@ -560,12 +564,16 @@ impl CompactDecimalFormatter {
             });
         }
 
-        Ok(self.decimal_formatter.format_sign(
-            significand.sign,
-            pattern.interpolate([self
-                .decimal_formatter
-                .format_unsigned(&significand.absolute)]),
-        ))
+        Ok(FormattedCompactDecimal {
+            sign: significand.sign,
+            unsigned: FormattedUnsignedCompactDecimal {
+                pattern: Some(pattern),
+                sign_on_number,
+                significand: Cow::Borrowed(&significand.absolute),
+                decimal_formatter: &self.decimal_formatter,
+                exponent,
+            },
+        })
     }
 
     /// Returns the compact decimal exponent that should be used for a number of
@@ -599,7 +607,9 @@ impl CompactDecimalFormatter {
             .iter()
             .filter(|t| magnitude >= i16::from(t.sized))
             .last()
-            .map(|t| t.sized - t.variable.get_default().0.get())
+            .map(|t| {
+                t.sized - CompactPatternMetadata::from(t.variable.get_default().0).exponent_shift
+            })
             .unwrap_or_default()
     }
 }
@@ -608,7 +618,10 @@ impl CompactDecimalFormatter {
 #[derive(Debug)]
 pub struct FormattedUnsignedCompactDecimal<'l> {
     pattern: Option<&'l Pattern<SinglePlaceholder>>,
-    significand: UnsignedDecimal,
+    /// Whether the sign of the number is written next to the number, inside the
+    /// pattern, instead of around the whole pattern.
+    sign_on_number: bool,
+    significand: Cow<'l, UnsignedDecimal>,
     decimal_formatter: &'l DecimalFormatter,
     exponent: u8,
 }
@@ -627,6 +640,38 @@ impl FormattedUnsignedCompactDecimal<'_> {
         PluralOperands::from_significand_and_exponent(&self.significand, self.exponent)
     }
 }
+
+/// A compact number with its sign.
+///
+/// The sign is written around the whole pattern ("-12K"), unless the pattern keeps
+/// it next to the number ("elfu -12").
+#[derive(Debug)]
+struct FormattedCompactDecimal<'l> {
+    sign: Sign,
+    unsigned: FormattedUnsignedCompactDecimal<'l>,
+}
+
+impl Writeable for FormattedCompactDecimal<'_> {
+    fn write_to_parts<S: PartsWrite + ?Sized>(&self, sink: &mut S) -> core::fmt::Result {
+        let formatter = self.unsigned.decimal_formatter;
+        if self.unsigned.sign_on_number {
+            self.unsigned
+                .pattern
+                .unwrap_or(Pattern::<SinglePlaceholder>::PASS_THROUGH)
+                .interpolate([formatter.format_sign(
+                    self.sign,
+                    formatter.format_unsigned(&self.unsigned.significand),
+                )])
+                .write_to_parts(sink)
+        } else {
+            formatter
+                .format_sign(self.sign, &self.unsigned)
+                .write_to_parts(sink)
+        }
+    }
+}
+
+writeable::impl_display_with_writeable!(FormattedCompactDecimal<'_>, #[cfg(feature = "alloc")]);
 
 #[cfg(feature = "serde")]
 #[cfg(test)]
@@ -756,5 +801,46 @@ mod tests {
         // numbering system (they differ by a NBSP)
         assert_writeable_eq!(default.format(&12345.into()), "12 ພັນ");
         assert_writeable_eq!(lao.format(&12345.into()), "໑໒ພັນ");
+    }
+
+    #[test]
+    fn sign_position() {
+        use crate::input::SignDisplay;
+
+        // The Swahili patterns that put the word first have a negative subpattern
+        // that keeps the sign next to the number, such as `elfu 0;elfu -0`.
+        let short =
+            CompactDecimalFormatter::try_new_short(locale!("sw").into(), Default::default())
+                .unwrap();
+        let long = CompactDecimalFormatter::try_new_long(locale!("sw").into(), Default::default())
+            .unwrap();
+
+        assert_writeable_eq!(long.format(&1200.into()), "elfu 1.2");
+        assert_writeable_eq!(long.format(&(-1200).into()), "elfu -1.2");
+        assert_writeable_eq!(long.format(&(-12_000_000).into()), "milioni -12");
+        // The following line contains U+00A0 NO-BREAK SPACE.
+        assert_writeable_eq!(short.format(&(-1200).into()), "elfu -1.2");
+
+        // A plus sign goes to the same place.
+        let plus = Decimal::from(1200).with_sign_display(SignDisplay::Always);
+        assert_writeable_eq!(long.format(&plus), "elfu +1.2");
+
+        // Rounding can move a number up to the next pattern.
+        assert_writeable_eq!(long.format(&(-999_999).into()), "milioni -1");
+
+        let minus_twelve = Decimal::from(-12);
+        assert_writeable_eq!(
+            long.format_with_exponent(&minus_twelve, 3).unwrap(),
+            "elfu -12"
+        );
+
+        // With the number first, the sign stays in front.
+        assert_writeable_eq!(short.format(&(-1_200_000).into()), "-1.2M");
+
+        // Hausa puts the word first too, but has no negative subpattern,
+        // so the sign goes before the whole pattern.
+        let hausa = CompactDecimalFormatter::try_new_long(locale!("ha").into(), Default::default())
+            .unwrap();
+        assert_writeable_eq!(hausa.format(&(-1200).into()), "-Dubu 1.2");
     }
 }
