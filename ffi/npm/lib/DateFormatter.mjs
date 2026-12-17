@@ -7,6 +7,7 @@ import { DateTimeLength } from "./DateTimeLength.mjs"
 import { DateTimeMismatchedCalendarError } from "./DateTimeMismatchedCalendarError.mjs"
 import { IsoDate } from "./IsoDate.mjs"
 import { Locale } from "./Locale.mjs"
+import { Parts } from "./Parts.mjs"
 import { YearStyle } from "./YearStyle.mjs"
 import wasm from "./diplomat-wasm.mjs";
 import * as diplomatRuntime from "./diplomat-runtime.mjs";
@@ -750,6 +751,26 @@ export class DateFormatter {
     }
 
     /**
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.format) for more information.
+     *
+     * @experimental
+     */
+    formatIsoToParts(isoDate, parts) {
+        const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
+
+    wasm.icu4x_DateFormatter_format_iso_to_parts_utf16_mv1(this.ffiValue, isoDate instanceof IsoDate ? isoDate.ffiValue : typeError('isoDate', 'IsoDate'), parts instanceof Parts ? parts.ffiValue : typeError('parts', 'Parts'), write.buffer);
+
+        try {
+            return write.readString16();
+        }
+
+        finally {
+            diplomatRuntime.FUNCTION_PARAM_ALLOC.clean();
+            write.free();
+        }
+    }
+
+    /**
      * See the [Rust documentation for `format_same_calendar`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.format_same_calendar) for more information.
      */
     formatSameCalendar(date) {
@@ -766,6 +787,34 @@ export class DateFormatter {
                 throw new globalThis.Error('DateTimeMismatchedCalendarError: ' + cause.toString(), { cause });
             }
             return write.readString8();
+        }
+
+        finally {
+            diplomatRuntime.FUNCTION_PARAM_ALLOC.clean();
+            diplomatReceive.free();
+            write.free();
+        }
+    }
+
+    /**
+     * See the [Rust documentation for `format_same_calendar`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.format_same_calendar) for more information.
+     *
+     * @experimental
+     */
+    formatSameCalendarToParts(date, parts) {
+        const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 13, 4, true);
+
+        const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
+
+
+        const result = wasm.icu4x_DateFormatter_format_same_calendar_to_parts_utf16_mv1(diplomatReceive.buffer, this.ffiValue, date instanceof Date ? date.ffiValue : typeError('date', 'Date'), parts instanceof Parts ? parts.ffiValue : typeError('parts', 'Parts'), write.buffer);
+
+        try {
+            if (!diplomatReceive.resultFlag) {
+                const cause = DateTimeMismatchedCalendarError._fromFFI(diplomatRuntime.internalConstructor, diplomatReceive.buffer);
+                throw new globalThis.Error('DateTimeMismatchedCalendarError: ' + cause.toString(), { cause });
+            }
+            return write.readString16();
         }
 
         finally {

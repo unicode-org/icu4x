@@ -11,6 +11,7 @@
 #include "DateTimeFormatterLoadError.d.h"
 #include "DateTimeWriteError.d.h"
 #include "Locale.d.h"
+#include "Parts.d.h"
 #include "TimeZoneInfo.d.h"
 
 #include "TimeZoneFormatter.d.h"
@@ -76,6 +77,12 @@ icu4x_TimeZoneFormatter_create_exemplar_city_with_provider_mv1_result icu4x_Time
 
 typedef struct icu4x_TimeZoneFormatter_format_mv1_result {union { DateTimeWriteError err;}; bool is_ok;} icu4x_TimeZoneFormatter_format_mv1_result;
 icu4x_TimeZoneFormatter_format_mv1_result icu4x_TimeZoneFormatter_format_mv1(const TimeZoneFormatter* self, const TimeZoneInfo* zone, DiplomatWrite* write);
+
+typedef struct icu4x_TimeZoneFormatter_format_to_parts_mv1_result {union { DateTimeWriteError err;}; bool is_ok;} icu4x_TimeZoneFormatter_format_to_parts_mv1_result;
+icu4x_TimeZoneFormatter_format_to_parts_mv1_result icu4x_TimeZoneFormatter_format_to_parts_mv1(const TimeZoneFormatter* self, const TimeZoneInfo* zone, Parts* parts, DiplomatWrite* write);
+
+typedef struct icu4x_TimeZoneFormatter_format_to_parts_utf16_mv1_result {union { DateTimeWriteError err;}; bool is_ok;} icu4x_TimeZoneFormatter_format_to_parts_utf16_mv1_result;
+icu4x_TimeZoneFormatter_format_to_parts_utf16_mv1_result icu4x_TimeZoneFormatter_format_to_parts_utf16_mv1(const TimeZoneFormatter* self, const TimeZoneInfo* zone, Parts* parts, DiplomatWrite* write);
 
 void icu4x_TimeZoneFormatter_destroy_mv1(TimeZoneFormatter* self);
 

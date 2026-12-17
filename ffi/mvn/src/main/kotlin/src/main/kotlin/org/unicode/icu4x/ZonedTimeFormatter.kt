@@ -26,6 +26,7 @@ internal interface ZonedTimeFormatterLib: Library {
     fun icu4x_ZonedTimeFormatter_create_exemplar_city_mv1(locale: Pointer, length: OptionInt, timePrecision: OptionInt, alignment: OptionInt): ResultPointerInt
     fun icu4x_ZonedTimeFormatter_create_exemplar_city_with_provider_mv1(provider: Pointer, locale: Pointer, length: OptionInt, timePrecision: OptionInt, alignment: OptionInt): ResultPointerInt
     fun icu4x_ZonedTimeFormatter_format_mv1(handle: Pointer, time: Pointer, zone: Pointer, write: Pointer): ResultUnitInt
+    fun icu4x_ZonedTimeFormatter_format_to_parts_utf16_mv1(handle: Pointer, time: Pointer, zone: Pointer, parts: Pointer, write: Pointer): ResultUnitInt
 }
 /**
  * See the [Rust documentation for `NoCalendarFormatter`](https://docs.rs/icu/2.4.0/icu/datetime/type.NoCalendarFormatter.html) for more information.
@@ -490,6 +491,24 @@ class ZonedTimeFormatter internal constructor (
         if (nativeOkVal != null) {
             
             val returnString = DW.writeToString(write)
+            return returnString.ok()
+        } else {
+            return DateTimeWriteErrorError(DateTimeWriteError.fromNative(returnVal.getNativeErr()!!)).err()
+        }
+    }
+    
+    /**
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/struct.FixedCalendarDateTimeFormatter.html#method.format) for more information.
+     *
+     * 🚧 This API is unstable and may experience breaking changes outside major releases.
+     */
+    fun formatToParts(time: Time, zone: TimeZoneInfo, parts: Parts): Result<String> {
+        val write = DW.lib.diplomat_buffer_write_create(0)
+        val returnVal = lib.icu4x_ZonedTimeFormatter_format_to_parts_utf16_mv1(handle, time.handle, zone.handle, parts.handle /* note this is a mutable reference. Think carefully about using, especially concurrently */, write);
+        val nativeOkVal = returnVal.getNativeOk();
+        if (nativeOkVal != null) {
+            
+            val returnString = DW.writeToString16(write)
             return returnString.ok()
         } else {
             return DateTimeWriteErrorError(DateTimeWriteError.fromNative(returnVal.getNativeErr()!!)).err()

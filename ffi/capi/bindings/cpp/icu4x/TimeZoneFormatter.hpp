@@ -15,6 +15,7 @@
 #include "DateTimeFormatterLoadError.hpp"
 #include "DateTimeWriteError.hpp"
 #include "Locale.hpp"
+#include "Parts.hpp"
 #include "TimeZoneInfo.hpp"
 #include "diplomat_runtime.hpp"
 
@@ -79,6 +80,12 @@ namespace capi {
 
     typedef struct icu4x_TimeZoneFormatter_format_mv1_result {union { icu4x::capi::DateTimeWriteError err;}; bool is_ok;} icu4x_TimeZoneFormatter_format_mv1_result;
     icu4x_TimeZoneFormatter_format_mv1_result icu4x_TimeZoneFormatter_format_mv1(const icu4x::capi::TimeZoneFormatter* self, const icu4x::capi::TimeZoneInfo* zone, icu4x::diplomat::capi::DiplomatWrite* write);
+
+    typedef struct icu4x_TimeZoneFormatter_format_to_parts_mv1_result {union { icu4x::capi::DateTimeWriteError err;}; bool is_ok;} icu4x_TimeZoneFormatter_format_to_parts_mv1_result;
+    icu4x_TimeZoneFormatter_format_to_parts_mv1_result icu4x_TimeZoneFormatter_format_to_parts_mv1(const icu4x::capi::TimeZoneFormatter* self, const icu4x::capi::TimeZoneInfo* zone, icu4x::capi::Parts* parts, icu4x::diplomat::capi::DiplomatWrite* write);
+
+    typedef struct icu4x_TimeZoneFormatter_format_to_parts_utf16_mv1_result {union { icu4x::capi::DateTimeWriteError err;}; bool is_ok;} icu4x_TimeZoneFormatter_format_to_parts_utf16_mv1_result;
+    icu4x_TimeZoneFormatter_format_to_parts_utf16_mv1_result icu4x_TimeZoneFormatter_format_to_parts_utf16_mv1(const icu4x::capi::TimeZoneFormatter* self, const icu4x::capi::TimeZoneInfo* zone, icu4x::capi::Parts* parts, icu4x::diplomat::capi::DiplomatWrite* write);
 
     void icu4x_TimeZoneFormatter_destroy_mv1(TimeZoneFormatter* self);
 
@@ -200,6 +207,44 @@ inline icu4x::diplomat::result<std::monostate, icu4x::DateTimeWriteError> icu4x:
     icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
     auto result = icu4x::capi::icu4x_TimeZoneFormatter_format_mv1(this->AsFFI(),
         zone.AsFFI(),
+        &write);
+    return result.is_ok ? icu4x::diplomat::result<std::monostate, icu4x::DateTimeWriteError>(icu4x::diplomat::Ok<std::monostate>()) : icu4x::diplomat::result<std::monostate, icu4x::DateTimeWriteError>(icu4x::diplomat::Err<icu4x::DateTimeWriteError>(icu4x::DateTimeWriteError::FromFFI(result.err)));
+}
+
+inline icu4x::diplomat::result<std::string, icu4x::DateTimeWriteError> icu4x::TimeZoneFormatter::format_to_parts(const icu4x::TimeZoneInfo& zone, icu4x::Parts& parts) const {
+    std::string output;
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString(output);
+    auto result = icu4x::capi::icu4x_TimeZoneFormatter_format_to_parts_mv1(this->AsFFI(),
+        zone.AsFFI(),
+        parts.AsFFI(),
+        &write);
+    return result.is_ok ? icu4x::diplomat::result<std::string, icu4x::DateTimeWriteError>(icu4x::diplomat::Ok<std::string>(std::move(output))) : icu4x::diplomat::result<std::string, icu4x::DateTimeWriteError>(icu4x::diplomat::Err<icu4x::DateTimeWriteError>(icu4x::DateTimeWriteError::FromFFI(result.err)));
+}
+template<typename W>
+inline icu4x::diplomat::result<std::monostate, icu4x::DateTimeWriteError> icu4x::TimeZoneFormatter::format_to_parts_write(const icu4x::TimeZoneInfo& zone, icu4x::Parts& parts, W& writeable) const {
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
+    auto result = icu4x::capi::icu4x_TimeZoneFormatter_format_to_parts_mv1(this->AsFFI(),
+        zone.AsFFI(),
+        parts.AsFFI(),
+        &write);
+    return result.is_ok ? icu4x::diplomat::result<std::monostate, icu4x::DateTimeWriteError>(icu4x::diplomat::Ok<std::monostate>()) : icu4x::diplomat::result<std::monostate, icu4x::DateTimeWriteError>(icu4x::diplomat::Err<icu4x::DateTimeWriteError>(icu4x::DateTimeWriteError::FromFFI(result.err)));
+}
+
+inline icu4x::diplomat::result<std::u16string, icu4x::DateTimeWriteError> icu4x::TimeZoneFormatter::format_to_parts16(const icu4x::TimeZoneInfo& zone, icu4x::Parts& parts) const {
+    std::u16string output;
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString16(output);
+    auto result = icu4x::capi::icu4x_TimeZoneFormatter_format_to_parts_utf16_mv1(this->AsFFI(),
+        zone.AsFFI(),
+        parts.AsFFI(),
+        &write);
+    return result.is_ok ? icu4x::diplomat::result<std::u16string, icu4x::DateTimeWriteError>(icu4x::diplomat::Ok<std::u16string>(std::move(output))) : icu4x::diplomat::result<std::u16string, icu4x::DateTimeWriteError>(icu4x::diplomat::Err<icu4x::DateTimeWriteError>(icu4x::DateTimeWriteError::FromFFI(result.err)));
+}
+template<typename W>
+inline icu4x::diplomat::result<std::monostate, icu4x::DateTimeWriteError> icu4x::TimeZoneFormatter::format_to_parts16_write(const icu4x::TimeZoneInfo& zone, icu4x::Parts& parts, W& writeable) const {
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
+    auto result = icu4x::capi::icu4x_TimeZoneFormatter_format_to_parts_utf16_mv1(this->AsFFI(),
+        zone.AsFFI(),
+        parts.AsFFI(),
         &write);
     return result.is_ok ? icu4x::diplomat::result<std::monostate, icu4x::DateTimeWriteError>(icu4x::diplomat::Ok<std::monostate>()) : icu4x::diplomat::result<std::monostate, icu4x::DateTimeWriteError>(icu4x::diplomat::Err<icu4x::DateTimeWriteError>(icu4x::DateTimeWriteError::FromFFI(result.err)));
 }

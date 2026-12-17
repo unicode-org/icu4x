@@ -15,6 +15,8 @@ namespace capi { struct DataProvider; }
 class DataProvider;
 namespace capi { struct Locale; }
 class Locale;
+namespace capi { struct Parts; }
+class Parts;
 namespace capi { struct Time; }
 class Time;
 namespace capi { struct TimeRangeFormatter; }
@@ -72,6 +74,24 @@ public:
   inline std::string format(const icu4x::Time& start_time, const icu4x::Time& end_time) const;
   template<typename W>
   inline void format_write(const icu4x::Time& start_time, const icu4x::Time& end_time, W& writeable_output) const;
+
+  /**
+   * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/range/type.NoCalendarRangeFormatter.html#method.format) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline std::string format_to_parts(const icu4x::Time& start_time, const icu4x::Time& end_time, icu4x::Parts& parts) const;
+  template<typename W>
+  inline void format_to_parts_write(const icu4x::Time& start_time, const icu4x::Time& end_time, icu4x::Parts& parts, W& writeable_output) const;
+
+  /**
+   * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/range/type.NoCalendarRangeFormatter.html#method.format) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline std::u16string format_to_parts16(const icu4x::Time& start_time, const icu4x::Time& end_time, icu4x::Parts& parts) const;
+  template<typename W>
+  inline void format_to_parts16_write(const icu4x::Time& start_time, const icu4x::Time& end_time, icu4x::Parts& parts, W& writeable_output) const;
 
     inline const icu4x::capi::TimeRangeFormatter* AsFFI() const;
     inline icu4x::capi::TimeRangeFormatter* AsFFI();

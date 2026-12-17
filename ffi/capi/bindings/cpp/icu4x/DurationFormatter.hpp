@@ -16,6 +16,7 @@
 #include "DurationFormatterError.hpp"
 #include "DurationFormatterOptionsV1.hpp"
 #include "Locale.hpp"
+#include "Parts.hpp"
 #include "diplomat_runtime.hpp"
 
 
@@ -30,6 +31,10 @@ namespace capi {
     icu4x_DurationFormatter_create_v1_with_provider_mv1_result icu4x_DurationFormatter_create_v1_with_provider_mv1(const icu4x::capi::DataProvider* provider, const icu4x::capi::Locale* locale, icu4x::capi::DurationFormatterOptionsV1 options);
 
     void icu4x_DurationFormatter_format_mv1(const icu4x::capi::DurationFormatter* self, icu4x::capi::Duration duration, icu4x::diplomat::capi::DiplomatWrite* write);
+
+    void icu4x_DurationFormatter_format_to_parts_mv1(const icu4x::capi::DurationFormatter* self, icu4x::capi::Duration duration, icu4x::capi::Parts* parts, icu4x::diplomat::capi::DiplomatWrite* write);
+
+    void icu4x_DurationFormatter_format_to_parts_utf16_mv1(const icu4x::capi::DurationFormatter* self, icu4x::capi::Duration duration, icu4x::capi::Parts* parts, icu4x::diplomat::capi::DiplomatWrite* write);
 
     void icu4x_DurationFormatter_destroy_mv1(DurationFormatter* self);
 
@@ -63,6 +68,42 @@ inline void icu4x::DurationFormatter::format_write(icu4x::Duration duration, W& 
     icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
     icu4x::capi::icu4x_DurationFormatter_format_mv1(this->AsFFI(),
         duration.AsFFI(),
+        &write);
+}
+
+inline std::string icu4x::DurationFormatter::format_to_parts(icu4x::Duration duration, icu4x::Parts& parts) const {
+    std::string output;
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString(output);
+    icu4x::capi::icu4x_DurationFormatter_format_to_parts_mv1(this->AsFFI(),
+        duration.AsFFI(),
+        parts.AsFFI(),
+        &write);
+    return output;
+}
+template<typename W>
+inline void icu4x::DurationFormatter::format_to_parts_write(icu4x::Duration duration, icu4x::Parts& parts, W& writeable) const {
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
+    icu4x::capi::icu4x_DurationFormatter_format_to_parts_mv1(this->AsFFI(),
+        duration.AsFFI(),
+        parts.AsFFI(),
+        &write);
+}
+
+inline std::u16string icu4x::DurationFormatter::format_to_parts16(icu4x::Duration duration, icu4x::Parts& parts) const {
+    std::u16string output;
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString16(output);
+    icu4x::capi::icu4x_DurationFormatter_format_to_parts_utf16_mv1(this->AsFFI(),
+        duration.AsFFI(),
+        parts.AsFFI(),
+        &write);
+    return output;
+}
+template<typename W>
+inline void icu4x::DurationFormatter::format_to_parts16_write(icu4x::Duration duration, icu4x::Parts& parts, W& writeable) const {
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
+    icu4x::capi::icu4x_DurationFormatter_format_to_parts_utf16_mv1(this->AsFFI(),
+        duration.AsFFI(),
+        parts.AsFFI(),
         &write);
 }
 

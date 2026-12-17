@@ -7,6 +7,7 @@ import type { DateTimeLength } from "./DateTimeLength"
 import type { DateTimeMismatchedCalendarError } from "./DateTimeMismatchedCalendarError"
 import type { IsoDate } from "./IsoDate"
 import type { Locale } from "./Locale"
+import type { Parts } from "./Parts"
 import type { YearStyle } from "./YearStyle"
 import type { pointer, codepoint } from "./diplomat-runtime.d.ts";
 
@@ -226,7 +227,21 @@ export class DateFormatter {
     formatIso(isoDate: IsoDate): string;
 
     /**
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.format) for more information.
+     *
+     * @experimental
+     */
+    formatIsoToParts(isoDate: IsoDate, parts: Parts): string;
+
+    /**
      * See the [Rust documentation for `format_same_calendar`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.format_same_calendar) for more information.
      */
     formatSameCalendar(date: Date): string;
+
+    /**
+     * See the [Rust documentation for `format_same_calendar`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.format_same_calendar) for more information.
+     *
+     * @experimental
+     */
+    formatSameCalendarToParts(date: Date, parts: Parts): string;
 }

@@ -5,6 +5,7 @@ import { DateTimeFormatterLoadError } from "./DateTimeFormatterLoadError.mjs"
 import { DateTimeLength } from "./DateTimeLength.mjs"
 import { IsoDate } from "./IsoDate.mjs"
 import { Locale } from "./Locale.mjs"
+import { Parts } from "./Parts.mjs"
 import { Time } from "./Time.mjs"
 import { TimePrecision } from "./TimePrecision.mjs"
 import { YearStyle } from "./YearStyle.mjs"
@@ -555,6 +556,26 @@ export class DateTimeFormatterGregorian {
 
         try {
             return write.readString8();
+        }
+
+        finally {
+            diplomatRuntime.FUNCTION_PARAM_ALLOC.clean();
+            write.free();
+        }
+    }
+
+    /**
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/struct.FixedCalendarDateTimeFormatter.html#method.format) for more information.
+     *
+     * @experimental
+     */
+    formatIsoToParts(isoDate, time, parts) {
+        const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
+
+    wasm.icu4x_DateTimeFormatterGregorian_format_iso_to_parts_utf16_mv1(this.ffiValue, isoDate instanceof IsoDate ? isoDate.ffiValue : typeError('isoDate', 'IsoDate'), time instanceof Time ? time.ffiValue : typeError('time', 'Time'), parts instanceof Parts ? parts.ffiValue : typeError('parts', 'Parts'), write.buffer);
+
+        try {
+            return write.readString16();
         }
 
         finally {

@@ -19,6 +19,7 @@
 #include "DateTimeMismatchedCalendarError.hpp"
 #include "IsoDate.hpp"
 #include "Locale.hpp"
+#include "Parts.hpp"
 #include "Time.hpp"
 #include "TimePrecision.hpp"
 #include "YearStyle.hpp"
@@ -79,8 +80,18 @@ namespace capi {
 
     void icu4x_DateTimeFormatter_format_iso_mv1(const icu4x::capi::DateTimeFormatter* self, const icu4x::capi::IsoDate* iso_date, const icu4x::capi::Time* time, icu4x::diplomat::capi::DiplomatWrite* write);
 
+    void icu4x_DateTimeFormatter_format_iso_to_parts_mv1(const icu4x::capi::DateTimeFormatter* self, const icu4x::capi::IsoDate* iso_date, const icu4x::capi::Time* time, icu4x::capi::Parts* parts, icu4x::diplomat::capi::DiplomatWrite* write);
+
+    void icu4x_DateTimeFormatter_format_iso_to_parts_utf16_mv1(const icu4x::capi::DateTimeFormatter* self, const icu4x::capi::IsoDate* iso_date, const icu4x::capi::Time* time, icu4x::capi::Parts* parts, icu4x::diplomat::capi::DiplomatWrite* write);
+
     typedef struct icu4x_DateTimeFormatter_format_same_calendar_mv1_result {union { icu4x::capi::DateTimeMismatchedCalendarError err;}; bool is_ok;} icu4x_DateTimeFormatter_format_same_calendar_mv1_result;
     icu4x_DateTimeFormatter_format_same_calendar_mv1_result icu4x_DateTimeFormatter_format_same_calendar_mv1(const icu4x::capi::DateTimeFormatter* self, const icu4x::capi::Date* date, const icu4x::capi::Time* time, icu4x::diplomat::capi::DiplomatWrite* write);
+
+    typedef struct icu4x_DateTimeFormatter_format_same_calendar_to_parts_mv1_result {union { icu4x::capi::DateTimeMismatchedCalendarError err;}; bool is_ok;} icu4x_DateTimeFormatter_format_same_calendar_to_parts_mv1_result;
+    icu4x_DateTimeFormatter_format_same_calendar_to_parts_mv1_result icu4x_DateTimeFormatter_format_same_calendar_to_parts_mv1(const icu4x::capi::DateTimeFormatter* self, const icu4x::capi::Date* date, const icu4x::capi::Time* time, icu4x::capi::Parts* parts, icu4x::diplomat::capi::DiplomatWrite* write);
+
+    typedef struct icu4x_DateTimeFormatter_format_same_calendar_to_parts_utf16_mv1_result {union { icu4x::capi::DateTimeMismatchedCalendarError err;}; bool is_ok;} icu4x_DateTimeFormatter_format_same_calendar_to_parts_utf16_mv1_result;
+    icu4x_DateTimeFormatter_format_same_calendar_to_parts_utf16_mv1_result icu4x_DateTimeFormatter_format_same_calendar_to_parts_utf16_mv1(const icu4x::capi::DateTimeFormatter* self, const icu4x::capi::Date* date, const icu4x::capi::Time* time, icu4x::capi::Parts* parts, icu4x::diplomat::capi::DiplomatWrite* write);
 
     void icu4x_DateTimeFormatter_destroy_mv1(DateTimeFormatter* self);
 
@@ -242,6 +253,46 @@ inline void icu4x::DateTimeFormatter::format_iso_write(const icu4x::IsoDate& iso
         &write);
 }
 
+inline std::string icu4x::DateTimeFormatter::format_iso_to_parts(const icu4x::IsoDate& iso_date, const icu4x::Time& time, icu4x::Parts& parts) const {
+    std::string output;
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString(output);
+    icu4x::capi::icu4x_DateTimeFormatter_format_iso_to_parts_mv1(this->AsFFI(),
+        iso_date.AsFFI(),
+        time.AsFFI(),
+        parts.AsFFI(),
+        &write);
+    return output;
+}
+template<typename W>
+inline void icu4x::DateTimeFormatter::format_iso_to_parts_write(const icu4x::IsoDate& iso_date, const icu4x::Time& time, icu4x::Parts& parts, W& writeable) const {
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
+    icu4x::capi::icu4x_DateTimeFormatter_format_iso_to_parts_mv1(this->AsFFI(),
+        iso_date.AsFFI(),
+        time.AsFFI(),
+        parts.AsFFI(),
+        &write);
+}
+
+inline std::u16string icu4x::DateTimeFormatter::format_iso_to_parts16(const icu4x::IsoDate& iso_date, const icu4x::Time& time, icu4x::Parts& parts) const {
+    std::u16string output;
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString16(output);
+    icu4x::capi::icu4x_DateTimeFormatter_format_iso_to_parts_utf16_mv1(this->AsFFI(),
+        iso_date.AsFFI(),
+        time.AsFFI(),
+        parts.AsFFI(),
+        &write);
+    return output;
+}
+template<typename W>
+inline void icu4x::DateTimeFormatter::format_iso_to_parts16_write(const icu4x::IsoDate& iso_date, const icu4x::Time& time, icu4x::Parts& parts, W& writeable) const {
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
+    icu4x::capi::icu4x_DateTimeFormatter_format_iso_to_parts_utf16_mv1(this->AsFFI(),
+        iso_date.AsFFI(),
+        time.AsFFI(),
+        parts.AsFFI(),
+        &write);
+}
+
 inline icu4x::diplomat::result<std::string, icu4x::DateTimeMismatchedCalendarError> icu4x::DateTimeFormatter::format_same_calendar(const icu4x::Date& date, const icu4x::Time& time) const {
     std::string output;
     icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString(output);
@@ -257,6 +308,48 @@ inline icu4x::diplomat::result<std::monostate, icu4x::DateTimeMismatchedCalendar
     auto result = icu4x::capi::icu4x_DateTimeFormatter_format_same_calendar_mv1(this->AsFFI(),
         date.AsFFI(),
         time.AsFFI(),
+        &write);
+    return result.is_ok ? icu4x::diplomat::result<std::monostate, icu4x::DateTimeMismatchedCalendarError>(icu4x::diplomat::Ok<std::monostate>()) : icu4x::diplomat::result<std::monostate, icu4x::DateTimeMismatchedCalendarError>(icu4x::diplomat::Err<icu4x::DateTimeMismatchedCalendarError>(icu4x::DateTimeMismatchedCalendarError::FromFFI(result.err)));
+}
+
+inline icu4x::diplomat::result<std::string, icu4x::DateTimeMismatchedCalendarError> icu4x::DateTimeFormatter::format_same_calendar_to_parts(const icu4x::Date& date, const icu4x::Time& time, icu4x::Parts& parts) const {
+    std::string output;
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString(output);
+    auto result = icu4x::capi::icu4x_DateTimeFormatter_format_same_calendar_to_parts_mv1(this->AsFFI(),
+        date.AsFFI(),
+        time.AsFFI(),
+        parts.AsFFI(),
+        &write);
+    return result.is_ok ? icu4x::diplomat::result<std::string, icu4x::DateTimeMismatchedCalendarError>(icu4x::diplomat::Ok<std::string>(std::move(output))) : icu4x::diplomat::result<std::string, icu4x::DateTimeMismatchedCalendarError>(icu4x::diplomat::Err<icu4x::DateTimeMismatchedCalendarError>(icu4x::DateTimeMismatchedCalendarError::FromFFI(result.err)));
+}
+template<typename W>
+inline icu4x::diplomat::result<std::monostate, icu4x::DateTimeMismatchedCalendarError> icu4x::DateTimeFormatter::format_same_calendar_to_parts_write(const icu4x::Date& date, const icu4x::Time& time, icu4x::Parts& parts, W& writeable) const {
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
+    auto result = icu4x::capi::icu4x_DateTimeFormatter_format_same_calendar_to_parts_mv1(this->AsFFI(),
+        date.AsFFI(),
+        time.AsFFI(),
+        parts.AsFFI(),
+        &write);
+    return result.is_ok ? icu4x::diplomat::result<std::monostate, icu4x::DateTimeMismatchedCalendarError>(icu4x::diplomat::Ok<std::monostate>()) : icu4x::diplomat::result<std::monostate, icu4x::DateTimeMismatchedCalendarError>(icu4x::diplomat::Err<icu4x::DateTimeMismatchedCalendarError>(icu4x::DateTimeMismatchedCalendarError::FromFFI(result.err)));
+}
+
+inline icu4x::diplomat::result<std::u16string, icu4x::DateTimeMismatchedCalendarError> icu4x::DateTimeFormatter::format_same_calendar_to_parts16(const icu4x::Date& date, const icu4x::Time& time, icu4x::Parts& parts) const {
+    std::u16string output;
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString16(output);
+    auto result = icu4x::capi::icu4x_DateTimeFormatter_format_same_calendar_to_parts_utf16_mv1(this->AsFFI(),
+        date.AsFFI(),
+        time.AsFFI(),
+        parts.AsFFI(),
+        &write);
+    return result.is_ok ? icu4x::diplomat::result<std::u16string, icu4x::DateTimeMismatchedCalendarError>(icu4x::diplomat::Ok<std::u16string>(std::move(output))) : icu4x::diplomat::result<std::u16string, icu4x::DateTimeMismatchedCalendarError>(icu4x::diplomat::Err<icu4x::DateTimeMismatchedCalendarError>(icu4x::DateTimeMismatchedCalendarError::FromFFI(result.err)));
+}
+template<typename W>
+inline icu4x::diplomat::result<std::monostate, icu4x::DateTimeMismatchedCalendarError> icu4x::DateTimeFormatter::format_same_calendar_to_parts16_write(const icu4x::Date& date, const icu4x::Time& time, icu4x::Parts& parts, W& writeable) const {
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
+    auto result = icu4x::capi::icu4x_DateTimeFormatter_format_same_calendar_to_parts_utf16_mv1(this->AsFFI(),
+        date.AsFFI(),
+        time.AsFFI(),
+        parts.AsFFI(),
         &write);
     return result.is_ok ? icu4x::diplomat::result<std::monostate, icu4x::DateTimeMismatchedCalendarError>(icu4x::diplomat::Ok<std::monostate>()) : icu4x::diplomat::result<std::monostate, icu4x::DateTimeMismatchedCalendarError>(icu4x::diplomat::Err<icu4x::DateTimeMismatchedCalendarError>(icu4x::DateTimeMismatchedCalendarError::FromFFI(result.err)));
 }

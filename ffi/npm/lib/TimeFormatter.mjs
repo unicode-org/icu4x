@@ -4,6 +4,7 @@ import { DateTimeAlignment } from "./DateTimeAlignment.mjs"
 import { DateTimeFormatterLoadError } from "./DateTimeFormatterLoadError.mjs"
 import { DateTimeLength } from "./DateTimeLength.mjs"
 import { Locale } from "./Locale.mjs"
+import { Parts } from "./Parts.mjs"
 import { Time } from "./Time.mjs"
 import { TimePrecision } from "./TimePrecision.mjs"
 import wasm from "./diplomat-wasm.mjs";
@@ -181,6 +182,26 @@ export class TimeFormatter {
 
         try {
             return write.readString8();
+        }
+
+        finally {
+            diplomatRuntime.FUNCTION_PARAM_ALLOC.clean();
+            write.free();
+        }
+    }
+
+    /**
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/type.NoCalendarFormatter.html#method.format) for more information.
+     *
+     * @experimental
+     */
+    formatToParts(time, parts) {
+        const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
+
+    wasm.icu4x_TimeFormatter_format_to_parts_utf16_mv1(this.ffiValue, time instanceof Time ? time.ffiValue : typeError('time', 'Time'), parts instanceof Parts ? parts.ffiValue : typeError('parts', 'Parts'), write.buffer);
+
+        try {
+            return write.readString16();
         }
 
         finally {

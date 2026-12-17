@@ -3,6 +3,7 @@ import type { DataProvider } from "./DataProvider"
 import type { DateTimeFormatterLoadError } from "./DateTimeFormatterLoadError"
 import type { DateTimeWriteError } from "./DateTimeWriteError"
 import type { Locale } from "./Locale"
+import type { Parts } from "./Parts"
 import type { TimeZoneInfo } from "./TimeZoneInfo"
 import type { pointer, codepoint } from "./diplomat-runtime.d.ts";
 
@@ -200,4 +201,11 @@ export class TimeZoneFormatter {
      * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/struct.FixedCalendarDateTimeFormatter.html#method.format) for more information.
      */
     format(zone: TimeZoneInfo): string;
+
+    /**
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/struct.FixedCalendarDateTimeFormatter.html#method.format) for more information.
+     *
+     * @experimental
+     */
+    formatToParts(zone: TimeZoneInfo, parts: Parts): string;
 }

@@ -7,6 +7,7 @@ import type { DateTimeMismatchedCalendarError } from "./DateTimeMismatchedCalend
 import type { DateTimeWriteError } from "./DateTimeWriteError"
 import type { IsoDate } from "./IsoDate"
 import type { Locale } from "./Locale"
+import type { Parts } from "./Parts"
 import type { Time } from "./Time"
 import type { TimeZoneInfo } from "./TimeZoneInfo"
 import type { pointer, codepoint } from "./diplomat-runtime.d.ts";
@@ -207,7 +208,21 @@ export class ZonedDateTimeFormatterGregorian {
     formatIso(isoDate: IsoDate, time: Time, zone: TimeZoneInfo): string;
 
     /**
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/struct.FixedCalendarDateTimeFormatter.html#method.format) for more information.
+     *
+     * @experimental
+     */
+    formatIsoToParts(isoDate: IsoDate, time: Time, zone: TimeZoneInfo, parts: Parts): string;
+
+    /**
      * See the [Rust documentation for `format_same_calendar`](https://docs.rs/icu/2.4.0/icu/datetime/struct.FixedCalendarDateTimeFormatter.html#method.format_same_calendar) for more information.
      */
     formatSameCalendar(date: Date, time: Time, zone: TimeZoneInfo): string;
+
+    /**
+     * See the [Rust documentation for `format_same_calendar`](https://docs.rs/icu/2.4.0/icu/datetime/struct.FixedCalendarDateTimeFormatter.html#method.format_same_calendar) for more information.
+     *
+     * @experimental
+     */
+    formatSameCalendarToParts(date: Date, time: Time, zone: TimeZoneInfo, parts: Parts): string;
 }

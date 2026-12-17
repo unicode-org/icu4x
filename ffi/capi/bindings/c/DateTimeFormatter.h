@@ -15,6 +15,7 @@
 #include "DateTimeMismatchedCalendarError.d.h"
 #include "IsoDate.d.h"
 #include "Locale.d.h"
+#include "Parts.d.h"
 #include "Time.d.h"
 #include "TimePrecision.d.h"
 #include "YearStyle.d.h"
@@ -76,8 +77,18 @@ icu4x_DateTimeFormatter_create_et_with_provider_mv1_result icu4x_DateTimeFormatt
 
 void icu4x_DateTimeFormatter_format_iso_mv1(const DateTimeFormatter* self, const IsoDate* iso_date, const Time* time, DiplomatWrite* write);
 
+void icu4x_DateTimeFormatter_format_iso_to_parts_mv1(const DateTimeFormatter* self, const IsoDate* iso_date, const Time* time, Parts* parts, DiplomatWrite* write);
+
+void icu4x_DateTimeFormatter_format_iso_to_parts_utf16_mv1(const DateTimeFormatter* self, const IsoDate* iso_date, const Time* time, Parts* parts, DiplomatWrite* write);
+
 typedef struct icu4x_DateTimeFormatter_format_same_calendar_mv1_result {union { DateTimeMismatchedCalendarError err;}; bool is_ok;} icu4x_DateTimeFormatter_format_same_calendar_mv1_result;
 icu4x_DateTimeFormatter_format_same_calendar_mv1_result icu4x_DateTimeFormatter_format_same_calendar_mv1(const DateTimeFormatter* self, const Date* date, const Time* time, DiplomatWrite* write);
+
+typedef struct icu4x_DateTimeFormatter_format_same_calendar_to_parts_mv1_result {union { DateTimeMismatchedCalendarError err;}; bool is_ok;} icu4x_DateTimeFormatter_format_same_calendar_to_parts_mv1_result;
+icu4x_DateTimeFormatter_format_same_calendar_to_parts_mv1_result icu4x_DateTimeFormatter_format_same_calendar_to_parts_mv1(const DateTimeFormatter* self, const Date* date, const Time* time, Parts* parts, DiplomatWrite* write);
+
+typedef struct icu4x_DateTimeFormatter_format_same_calendar_to_parts_utf16_mv1_result {union { DateTimeMismatchedCalendarError err;}; bool is_ok;} icu4x_DateTimeFormatter_format_same_calendar_to_parts_utf16_mv1_result;
+icu4x_DateTimeFormatter_format_same_calendar_to_parts_utf16_mv1_result icu4x_DateTimeFormatter_format_same_calendar_to_parts_utf16_mv1(const DateTimeFormatter* self, const Date* date, const Time* time, Parts* parts, DiplomatWrite* write);
 
 void icu4x_DateTimeFormatter_destroy_mv1(DateTimeFormatter* self);
 
