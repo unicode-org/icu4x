@@ -412,6 +412,77 @@ fn test_en_overlap_patterns() {
     );
 }
 
+#[test]
+fn test_e_patterns() {
+    use icu::locale::data_locale;
+
+    let provider = SourceDataProvider::new_testing();
+
+    let en_payload: DataPayload<DatetimePatternsDateGregorianV1> = provider
+        .load(DataRequest {
+            id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
+                DataMarkerAttributes::from_str_or_panic("e"),
+                &data_locale!("en"),
+            ),
+            metadata: Default::default(),
+        })
+        .unwrap()
+        .payload;
+
+    assert_eq!(
+        serde_json::to_string_pretty(en_payload.get()).unwrap(),
+        r#"{
+  "has_explicit_medium": true,
+  "has_explicit_short": true,
+  "variant_pattern_indices": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "elements": [
+    "cccc",
+    "ccc",
+    "ccccc"
+  ]
+}"#
+    );
+
+    let fr_payload: DataPayload<DatetimePatternsDateGregorianV1> = provider
+        .load(DataRequest {
+            id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
+                DataMarkerAttributes::from_str_or_panic("e"),
+                &data_locale!("fr"),
+            ),
+            metadata: Default::default(),
+        })
+        .unwrap()
+        .payload;
+
+    assert_eq!(
+        serde_json::to_string_pretty(fr_payload.get()).unwrap(),
+        r#"{
+  "has_explicit_medium": true,
+  "has_explicit_short": true,
+  "variant_pattern_indices": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "elements": [
+    "EEEE",
+    "E",
+    "EEEEE"
+  ]
+}"#
+    );
+}
+
 /// This is a test that should eventually be moved to CLDR.
 ///
 /// See: <https://unicode-org.atlassian.net/browse/CLDR-14993>

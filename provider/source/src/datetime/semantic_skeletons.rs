@@ -608,6 +608,10 @@ pub(crate) fn gen_date_components(
         filtered_components.weekday = match length {
             Length::Long => Some(components::Text::Long),
             Length::Medium => Some(components::Text::Short),
+            Length::Short if attributes.as_str() == "e" => {
+                // standalone weekday: use narrow for short
+                Some(components::Text::Narrow)
+            }
             Length::Short => Some(components::Text::Short),
             _ => unreachable!(),
         };
