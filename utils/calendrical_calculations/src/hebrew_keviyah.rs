@@ -659,13 +659,13 @@ impl Keviyah {
 #[derive(Copy, Clone, Eq, PartialEq, Debug)]
 enum MetonicCycleType {
     /// Before a leap year (2, 5, 10, 13, 16)
-    LMinusOne = 0,
+    LMinusOne,
     /// After a leap year (1, 4, 9, 12, 15)
-    LPlusOne = 1,
+    LPlusOne,
     /// Between leap years (7. 18)
-    LPlusMinusOne = 2,
+    LPlusMinusOne,
     /// Leap year (3, 6, 8, 11, 14, 17, 19)
-    Leap = 3,
+    Leap,
 }
 
 impl MetonicCycleType {
@@ -781,15 +781,12 @@ const fn from_saturday_noon(gate: [i32; 7]) -> [i32; 6] {
 /// the ḥalakim of its molad Tishri since the start of its week (at noon on Saturday, see [`molad_details`])
 #[inline]
 fn keviyah_for(year_type: MetonicCycleType, ḥalakim: i32) -> Keviyah {
-    // Indexed by `MetonicCycleType`, so that picking the table is a lookup rather than a branch
-    const GATES: [[i32; 6]; 4] = [
-        from_saturday_noon(FOUR_GATES_LMINUSONE),
-        from_saturday_noon(FOUR_GATES_LPLUSONE),
-        from_saturday_noon(FOUR_GATES_LPLUSMINUSONE),
-        from_saturday_noon(FOUR_GATES_LEAP),
-    ];
-    #[expect(clippy::indexing_slicing)] // there are four `MetonicCycleType`s
-    let gate = &GATES[year_type as usize];
+    let gate = match year_type {
+        MetonicCycleType::LMinusOne => const { from_saturday_noon(FOUR_GATES_LMINUSONE) },
+        MetonicCycleType::LPlusOne => const { from_saturday_noon(FOUR_GATES_LPLUSONE) },
+        MetonicCycleType::LPlusMinusOne => const { from_saturday_noon(FOUR_GATES_LPLUSMINUSONE) },
+        MetonicCycleType::Leap => const { from_saturday_noon(FOUR_GATES_LEAP) },
+    };
 
     // Calculate the non-leap and leap keviyot for this year.
     // Branchless optimization: count how many gate thresholds `ḥalakim` reaches (they are
