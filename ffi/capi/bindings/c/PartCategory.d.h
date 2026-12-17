@@ -21,6 +21,7 @@ typedef enum PartCategory {
   PartCategory_DatetimeRange = 6,
   PartCategory_Relativetime = 7,
   PartCategory_Duration = 8,
+  PartCategory_Percent = 9,
 } PartCategory;
 
 typedef struct PartCategory_option {union { PartCategory ok; }; bool is_ok; } PartCategory_option;
