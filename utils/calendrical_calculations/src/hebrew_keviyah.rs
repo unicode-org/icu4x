@@ -116,18 +116,23 @@ use crate::rata_die::RataDie;
 // resources seem to universally 1-index in the dashes notation. This file will only use
 // zero-indexed notation when explicitly disambiguated, usually when talking about intervals.
 
-/// The number of years after which the Hebrew calendar repeats itself exactly.
-///
-/// This many years (36288 Metonic cycles) contain a whole number of months, which in turn last a
-/// whole number of weeks. So shifting a year by this many years changes nothing about it except
-/// the number of weeks since Beharad.
-const REPEAT_YEARS: i64 = 689472;
-const REPEAT_MONTHS: i64 = REPEAT_YEARS / 19 * 235;
-const REPEAT_WEEKS: i64 = REPEAT_MONTHS * HEBREW_LUNATION_TIME as i64 / ḤALAKIM_IN_WEEK;
-const _: () = assert!(REPEAT_YEARS % 19 == 0);
-const _: () = assert!(REPEAT_MONTHS * HEBREW_LUNATION_TIME as i64 % ḤALAKIM_IN_WEEK == 0);
+/// The number of ḥalakim in a Metonic cycle of 19 years, or 235 months
+const METONIC_CYCLE_ḤALAKIM: i64 = 235 * HEBREW_LUNATION_TIME as i64;
 
-/// The number of repeats (see [`REPEAT_YEARS`]) by which we shift years so that the number of
+/// The number of ḥalakim after which the Hebrew calendar repeats itself exactly.
+///
+/// This is the least common multiple of the lengths of a Metonic cycle and of a week. Their
+/// greatest common divisor is 5: a Metonic cycle is `5 * 47 * 131 * 5843` ḥalakim, and a week is
+/// `2^6 * 3^4 * 5 * 7` ḥalakim. Shifting a year by this much leaves both its place in the Metonic
+/// cycle and the time of week of its molad unchanged, so it changes nothing about the year except
+/// the number of weeks since Beharad.
+const REPEAT_ḤALAKIM: i64 = METONIC_CYCLE_ḤALAKIM * ḤALAKIM_IN_WEEK / 5;
+/// The number of years in a repeat (see [`REPEAT_ḤALAKIM`]): 689472, or 36288 Metonic cycles
+const REPEAT_YEARS: i64 = REPEAT_ḤALAKIM / METONIC_CYCLE_ḤALAKIM * 19;
+/// The number of weeks in a repeat (see [`REPEAT_ḤALAKIM`])
+const REPEAT_WEEKS: i64 = REPEAT_ḤALAKIM / ḤALAKIM_IN_WEEK;
+
+/// The number of repeats (see [`REPEAT_ḤALAKIM`]) by which we shift years so that the number of
 /// elapsed years is never negative, even for [`HEBREW_MIN_YEAR`]. This lets the molad be computed
 /// with unsigned arithmetic, which is cheaper than Euclidean division of negative numbers.
 const SHIFT_REPEATS: i64 = (1u64 << 31).div_ceil(REPEAT_YEARS as u64) as i64;
@@ -135,7 +140,7 @@ const SHIFT_REPEATS: i64 = (1u64 << 31).div_ceil(REPEAT_YEARS as u64) as i64;
 /// Calculate the number of months preceding the molad Tishrei for a given hebrew year
 /// (Tishrei is the first month), along with the Metonic cycle remainder `(235 * (h_year - 1) + 1) mod 19`.
 ///
-/// The number of months is shifted by `SHIFT_REPEATS * REPEAT_MONTHS` so that it is never negative.
+/// The number of months is shifted by [`SHIFT_REPEATS`] repeats so that it is never negative.
 #[inline]
 fn months_preceding_molad(h_year: i32) -> (u64, u8) {
     // Ft = INT((235N + 1) / 19)
@@ -824,6 +829,15 @@ mod test {
     fn test_consts() {
         assert_eq!(MOLAD_BEHERAD_OFFSET, 31524);
         assert_eq!(ḤALAKIM_IN_WEEK, 181440);
+        // `REPEAT_ḤALAKIM` is the least common multiple: the first whole number of Metonic cycles
+        // that is also a whole number of weeks
+        let cycles = (1..).find(|cycles| cycles * METONIC_CYCLE_ḤALAKIM % ḤALAKIM_IN_WEEK == 0);
+        assert_eq!(
+            cycles.map(|cycles| cycles * METONIC_CYCLE_ḤALAKIM),
+            Some(REPEAT_ḤALAKIM)
+        );
+        // The well-known period of the Hebrew calendar
+        assert_eq!(REPEAT_YEARS, 689472);
         // Adjler's printed value for this constant is incorrect (as confirmed by Adjler over email).
         // Adjler is correct about the value being ḥal!(0-indexed 29-12-793).
         // which matches the math used in `crate::hebrew::molad()` from Calendrical Calculations.
