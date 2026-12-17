@@ -384,3 +384,53 @@ fn test_const_new_and_hash() {
     assert!(errors.insert(DateTimeFieldBagParseError::UnknownField));
     assert!(!errors.insert(DateTimeFieldBagParseError::DuplicateField));
 }
+
+#[test]
+fn test_standalone_narrow_weekday_fieldbag() {
+    use icu_calendar::Date;
+    use icu_datetime::fieldsets;
+    use icu_datetime::fieldsets::enums::{DateAndTimeFieldSet, DateFieldSet};
+    use writeable::assert_writeable_eq;
+
+    let mut narrow_bag = DateTimeFieldBag::default();
+    narrow_bag.weekday = Some(Weekday::Narrow);
+    assert_eq!(narrow_bag, DateTimeFieldBag::from_skeleton("EEEEE"));
+
+    // Standalone narrow weekday maps to E::short() and round-trips back to Weekday::Narrow.
+    let composite = narrow_bag.to_composite_field_set();
+    assert_eq!(
+        composite,
+        CompositeFieldSet::Date(DateFieldSet::E(fieldsets::E::short()))
+    );
+    let date_fs = narrow_bag.to_field_set_builder().build_date().unwrap();
+    let formatter =
+        FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(locale!("en").into(), date_fs)
+            .unwrap();
+    let fri = Date::try_new_gregorian(2024, 8, 9).unwrap();
+    assert_writeable_eq!(formatter.format(&fri), "F");
+    assert_eq!(
+        DateTimeFieldBag::from_field_set_builder(&formatter.to_field_set_builder()),
+        narrow_bag
+    );
+
+    // Non-standalone narrow weekday (combined with time or zone) must not map to Length::Short.
+    let mut et_bag = narrow_bag;
+    et_bag.hour = Some(Hour::Numeric);
+    assert_eq!(
+        et_bag.to_composite_field_set(),
+        CompositeFieldSet::DateTime(DateAndTimeFieldSet::ET(
+            fieldsets::ET::medium().with_time_precision(TimePrecision::Hour)
+        ))
+    );
+
+    let mut ez_bag = narrow_bag;
+    ez_bag.time_zone_name = Some(TimeZoneName::ShortGeneric);
+    let mut expected_ez_builder = FieldSetBuilder::new();
+    expected_ez_builder.date_fields = Some(DateFields::E);
+    expected_ez_builder.length = Some(Length::Medium);
+    expected_ez_builder.zone_style = Some(ZoneStyle::GenericShort);
+    assert_eq!(
+        ez_bag.to_composite_field_set(),
+        expected_ez_builder.build_composite().unwrap()
+    );
+}

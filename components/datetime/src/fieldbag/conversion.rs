@@ -7,6 +7,26 @@ use crate::fieldsets::builder;
 use crate::options;
 
 fn fieldbag_to_length(bag: &DateTimeFieldBag) -> Option<options::Length> {
+    // Standalone narrow weekday maps to `E::short()`.
+    if matches!(
+        *bag,
+        DateTimeFieldBag {
+            era: None,
+            year: None,
+            month: None,
+            day: None,
+            weekday: Some(Weekday::Narrow),
+            day_period: None,
+            hour_kind: _,
+            hour: None,
+            minute: None,
+            second: None,
+            fractional_second_digits: None,
+            time_zone_name: None,
+        }
+    ) {
+        return Some(options::Length::Short);
+    }
     // Get all of the fields that are possibly non-numeric.
     let DateTimeFieldBag {
         // ignore era, since it is handled in `YearStyle`
@@ -363,8 +383,23 @@ pub(crate) fn fieldset_to_fieldbag(fieldset: &builder::FieldSetBuilder) -> DateT
             },
             _ => None,
         },
-        weekday: match fieldset.date_fields {
-            Some(date_fields) if date_fields.has_weekday() => match fieldset.length {
+        weekday: match fieldset {
+            builder::FieldSetBuilder {
+                length: Some(options::Length::Short),
+                date_fields: Some(builder::DateFields::E),
+                time_precision: None,
+                zone_style: None,
+                alignment: None,
+                year_style: None,
+            } => Some(Weekday::Narrow),
+            builder::FieldSetBuilder {
+                date_fields: Some(date_fields),
+                length,
+                time_precision: _,
+                zone_style: _,
+                alignment: _,
+                year_style: _,
+            } if date_fields.has_weekday() => match length {
                 Some(options::Length::Long) => Some(Weekday::Long),
                 _ => Some(Weekday::Short),
             },
