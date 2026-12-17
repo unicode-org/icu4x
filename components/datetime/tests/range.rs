@@ -370,6 +370,29 @@ fn test_date_range_ej() {
     );
 }
 
+#[test]
+fn test_standalone_narrow_weekday_range() {
+    use icu_datetime::fieldsets::enums::DateFieldSet;
+
+    let fri = Date::try_new_gregorian(2024, 8, 9).unwrap();
+    let sun = Date::try_new_gregorian(2024, 8, 11).unwrap();
+
+    // Use DateFieldSet::E so day_of_month is extracted for range difference detection.
+    let fmt_en = FixedCalendarDateRangeFormatter::try_new(
+        locale!("en-US").into(),
+        DateFieldSet::E(fieldsets::E::short()),
+    )
+    .unwrap();
+    assert_writeable_eq!(fmt_en.format(&fri, &fri), "F");
+    assert_writeable_eq!(fmt_en.format(&fri, &sun), "F\u{2009}–\u{2009}S");
+
+    let fmt_zh =
+        DateRangeFormatter::try_new(locale!("zh").into(), DateFieldSet::E(fieldsets::E::short()))
+            .unwrap();
+    assert_writeable_eq!(fmt_zh.format(&fri, &fri), "五");
+    assert_writeable_eq!(fmt_zh.format(&fri, &sun), "五 – 日");
+}
+
 // Tests documenting issues when date range formatting falls back to `root` (`und`).
 //
 // TODO(#8359): Implement a fix and enable these tests.

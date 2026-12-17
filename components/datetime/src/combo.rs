@@ -49,7 +49,7 @@ use crate::scaffold::*;
 ///
 /// assert_writeable_eq!(
 ///     formatter.format(&zdt),
-///     "Fri, 3:44 PM Los Angeles Time"
+///     "F, 3:44 PM Los Angeles Time"
 /// );
 /// ```
 ///
@@ -85,7 +85,7 @@ use crate::scaffold::*;
 ///
 /// assert_writeable_eq!(
 ///     formatter.format(&zdt),
-///     "Fri, 3:44 PM Los Angeles Time"
+///     "F, 3:44 PM Los Angeles Time"
 /// );
 /// ```
 ///

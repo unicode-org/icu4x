@@ -204,6 +204,140 @@ fn overlap_patterns() {
 }
 
 #[test]
+fn standalone_narrow_weekday() {
+    use icu_calendar::cal::Gregorian;
+    use icu_calendar::types::Weekday;
+    use icu_datetime::fieldsets::zone;
+    use icu_time::ZonedDateTime;
+    use icu_time::zone::IanaParser;
+
+    let zdt = ZonedDateTime::try_location_only_from_str(
+        "2024-08-09T20:40:07[America/Los_Angeles]",
+        Gregorian,
+        IanaParser::new(),
+    )
+    .unwrap();
+    let datetime = DateTime {
+        date: zdt.date,
+        time: zdt.time,
+    };
+
+    // Standalone E::short() formats narrow weekdays (preserving StandAlone vs Format context).
+    // Check locales where truncating short weekdays fails:
+    // - en: "F"/"S" vs "Fri"/"Sun"
+    // - ru: "П"/"В" (uppercase standalone narrow) vs "пт"/"вс" (lowercase abbreviated)
+    // - ro: "V"/"D" (uppercase standalone narrow) vs "vin."/"dum." (lowercase abbreviated)
+    // - zh: "五"/"日" vs "周五"/"周日" (truncating short would yield "周")
+    for (loc, fri_narrow, sun_narrow, fri_medium) in [
+        (locale!("en"), "F", "S", "Fri"),
+        (locale!("ru"), "П", "В", "пт"),
+        (locale!("ro"), "V", "D", "vin."),
+        (locale!("zh"), "五", "日", "周五"),
+    ] {
+        let short_fmt = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+            (&loc).into(),
+            fieldsets::E::short(),
+        )
+        .unwrap();
+        let medium_fmt = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+            (&loc).into(),
+            fieldsets::E::medium(),
+        )
+        .unwrap();
+
+        let fri_formatted = short_fmt.format(&Weekday::Friday);
+        assert_writeable_eq!(fri_formatted, fri_narrow, "{loc:?} E::short() Fri");
+        assert_writeable_eq!(
+            short_fmt.format(&Weekday::Sunday),
+            sun_narrow,
+            "{loc:?} E::short() Sun"
+        );
+        assert_writeable_eq!(
+            medium_fmt.format(&Weekday::Friday),
+            fri_medium,
+            "{loc:?} E::medium() Fri"
+        );
+
+        // Verify the resolved pattern preserves the underlying pattern's StandAlone vs Format symbol
+        // while using narrow length 5 (ccccc or EEEEE).
+        let medium_pat = medium_fmt.format(&Weekday::Friday).pattern().to_string();
+        let short_pat = fri_formatted.pattern().to_string();
+        if medium_pat.contains('c') {
+            assert_eq!(
+                short_pat, "ccccc",
+                "{loc:?} should preserve StandAlone ccccc"
+            );
+        } else {
+            assert_eq!(short_pat, "EEEEE", "{loc:?} should preserve Format EEEEE");
+        }
+    }
+
+    // Verify narrow does NOT leak into DE::short(), MDE::short(), YMDE::short(), or
+    // default-hour-cycle ET::short() (which uses the "ej" overlap pattern).
+    let de_en = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+        locale!("en").into(),
+        fieldsets::DE::short(),
+    )
+    .unwrap();
+    assert_writeable_eq!(de_en.format(&zdt.date), "9 Fri");
+
+    let mde_en = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+        locale!("en").into(),
+        fieldsets::MDE::short(),
+    )
+    .unwrap();
+    assert_writeable_eq!(mde_en.format(&zdt.date), "Fri, 8/9");
+
+    let ymde_en = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+        locale!("en").into(),
+        fieldsets::YMDE::short(),
+    )
+    .unwrap();
+    assert_writeable_eq!(ymde_en.format(&zdt.date), "Fri, 8/9/24");
+
+    let et_en = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+        locale!("en").into(),
+        fieldsets::ET::short(),
+    )
+    .unwrap();
+    assert_writeable_eq!(et_en.format(&datetime), "Fri 8:40:07\u{202f}PM");
+
+    let et_ru = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+        locale!("ru").into(),
+        fieldsets::ET::short(),
+    )
+    .unwrap();
+    assert_writeable_eq!(et_ru.format(&datetime), "пт 20:40:07");
+
+    // Document current pure-datagen behavior (open for discussion in #8972):
+    // Composite fieldsets that load the `"e"` pattern directly at `Length::Short` currently
+    // inherit the narrow weekday from `"e"` (`Combo<ET::short(), Zone>`, `Combo<E::short(), Zone>`,
+    // and `ET::short()` with an explicit `hour_cycle` bypassing `"ej"` due to TODO #5387).
+    let et_zone_en = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+        locale!("en").into(),
+        fieldsets::E::short()
+            .with_time_hm()
+            .with_zone(zone::GenericShort),
+    )
+    .unwrap();
+    assert_writeable_eq!(et_zone_en.format(&zdt), "F, 8:40\u{202f}PM PT");
+
+    let e_zone_en = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+        locale!("en").into(),
+        fieldsets::E::short().with_zone(zone::GenericShort),
+    )
+    .unwrap();
+    assert_writeable_eq!(e_zone_en.format(&zdt), "F PT");
+
+    let et_h23_en = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+        locale!("en-u-hc-h23").into(),
+        fieldsets::ET::short(),
+    )
+    .unwrap();
+    assert_writeable_eq!(et_h23_en.format(&datetime), "F, 20:40:07");
+}
+
+#[test]
 fn hebrew_months() {
     let formatter =
         FixedCalendarDateTimeFormatter::try_new(locale!("en").into(), fieldsets::YMD::medium())
