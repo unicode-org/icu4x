@@ -1118,7 +1118,7 @@ locale/names/language/long/light/v1, yue/zh-Hant, 48B, 25B, 43fa8aeef7e47e
 locale/names/language/long/light/v1, zh/zh-Hans, 54B, 31B, 7eae5240177c696
 locale/names/language/long/light/v1, zh/zh-Hant, 54B, 31B, 310199d4ec74c359
 locale/names/language/long/light/v1, zu/zh-Hant, 47B, 24B, 56dc2dbb5ac64488
-locale/names/language/medium/heavy/v1, <lookup>, 355494B, 65698 identifiers
+locale/names/language/medium/heavy/v1, <lookup>, 355198B, 65652 identifiers
 locale/names/language/medium/heavy/v1, <total>, 1859090B, 788693B, 46539 unique payloads
 locale/names/language/medium/heavy/v1, af/aa, 28B, 5B, 301aac73d82fc83c
 locale/names/language/medium/heavy/v1, af/ab, 32B, 9B, 7b3a06c954a74386
@@ -65799,52 +65799,6 @@ locale/names/language/medium/heavy/v1, zh-Hant/zu, -> yue/zu
 locale/names/language/medium/heavy/v1, zh-Hant/zun, -> yue-Hans/zun
 locale/names/language/medium/heavy/v1, zh-Hant/zxx, -> yue/zxx
 locale/names/language/medium/heavy/v1, zh-Hant/zza, -> yue-Hans/zza
-locale/names/language/medium/heavy/v1, zh-MO/aa, -> zh-HK/aa
-locale/names/language/medium/heavy/v1, zh-MO/am, -> zh-HK/am
-locale/names/language/medium/heavy/v1, zh-MO/az, -> zh-HK/az
-locale/names/language/medium/heavy/v1, zh-MO/az-Arab, -> zh-HK/az-Arab
-locale/names/language/medium/heavy/v1, zh-MO/ba, -> zh-HK/ba
-locale/names/language/medium/heavy/v1, zh-MO/br, -> zh-HK/br
-locale/names/language/medium/heavy/v1, zh-MO/bs, -> zh-HK/bs
-locale/names/language/medium/heavy/v1, zh-MO/ca, -> zh-HK/ca
-locale/names/language/medium/heavy/v1, zh-MO/crs, -> zh-HK/crs
-locale/names/language/medium/heavy/v1, zh-MO/den, -> zh-HK/den
-locale/names/language/medium/heavy/v1, zh-MO/eo, -> zh-HK/eo
-locale/names/language/medium/heavy/v1, zh-MO/fa-AF, -> zh-HK/fa-AF
-locale/names/language/medium/heavy/v1, zh-MO/gil, -> zh-HK/gil
-locale/names/language/medium/heavy/v1, zh-MO/gl, -> yue/gl
-locale/names/language/medium/heavy/v1, zh-MO/gsw, -> zh-HK/gsw
-locale/names/language/medium/heavy/v1, zh-MO/hr, -> zh-HK/hr
-locale/names/language/medium/heavy/v1, zh-MO/ig, -> zh-HK/ig
-locale/names/language/medium/heavy/v1, zh-MO/jpr, -> zh-HK/jpr
-locale/names/language/medium/heavy/v1, zh-MO/ka, -> zh-HK/ka
-locale/names/language/medium/heavy/v1, zh-MO/kiu, -> zh-HK/kiu
-locale/names/language/medium/heavy/v1, zh-MO/kn, -> zh-HK/kn
-locale/names/language/medium/heavy/v1, zh-MO/kri, -> zh-HK/kri
-locale/names/language/medium/heavy/v1, zh-MO/lo, -> zh-HK/lo
-locale/names/language/medium/heavy/v1, zh-MO/luo, -> zh-HK/luo
-locale/names/language/medium/heavy/v1, zh-MO/mfe, -> zh-HK/mfe
-locale/names/language/medium/heavy/v1, zh-MO/mg, -> zh-HK/mg
-locale/names/language/medium/heavy/v1, zh-MO/ml, -> zh-HK/ml
-locale/names/language/medium/heavy/v1, zh-MO/mt, -> zh-HK/mt
-locale/names/language/medium/heavy/v1, zh-MO/nqo, -> zh-HK/nqo
-locale/names/language/medium/heavy/v1, zh-MO/or, -> zh-HK/or
-locale/names/language/medium/heavy/v1, zh-MO/pcm, -> zh-HK/pcm
-locale/names/language/medium/heavy/v1, zh-MO/ro-MD, -> zh-HK/ro-MD
-locale/names/language/medium/heavy/v1, zh-MO/rup, -> zh-HK/rup
-locale/names/language/medium/heavy/v1, zh-MO/rw, -> zh-HK/rw
-locale/names/language/medium/heavy/v1, zh-MO/sl, -> zh-HK/sl
-locale/names/language/medium/heavy/v1, zh-MO/sn, -> zh-HK/sn
-locale/names/language/medium/heavy/v1, zh-MO/so, -> zh-HK/so
-locale/names/language/medium/heavy/v1, zh-MO/sw-CD, -> zh-HK/sw-CD
-locale/names/language/medium/heavy/v1, zh-MO/syr, -> zh-HK/syr
-locale/names/language/medium/heavy/v1, zh-MO/ta, -> zh-HK/ta
-locale/names/language/medium/heavy/v1, zh-MO/tn, -> yue/tn
-locale/names/language/medium/heavy/v1, zh-MO/to, -> zh-HK/to
-locale/names/language/medium/heavy/v1, zh-MO/ur, -> zh-HK/ur
-locale/names/language/medium/heavy/v1, zh-MO/wbp, -> zh-HK/wbp
-locale/names/language/medium/heavy/v1, zh-MO/yue, -> zh-HK/yue
-locale/names/language/medium/heavy/v1, zh-MO/zgh, -> zh-HK/zgh
 locale/names/language/medium/heavy/v1, zh/aa, 36B, 13B, c11c8df5e93dd552
 locale/names/language/medium/heavy/v1, zh/ab, 42B, 19B, d53ae31abfef9e60
 locale/names/language/medium/heavy/v1, zh/ace, 33B, 10B, 1686da07deaa126f
@@ -66818,7 +66772,7 @@ locale/names/language/medium/heavy/v1, zu/zgh, 56B, 33B, f7364bc1062b5ec
 locale/names/language/medium/heavy/v1, zu/zun, 32B, 9B, 3ac802ad7060c7cf
 locale/names/language/medium/heavy/v1, zu/zxx, 49B, 26B, e0651fd9085e2138
 locale/names/language/medium/heavy/v1, zu/zza, 32B, 9B, cb1ff62634e52221
-locale/names/language/medium/light/v1, <lookup>, 34001B, 5586 identifiers
+locale/names/language/medium/light/v1, <lookup>, 33890B, 5571 identifiers
 locale/names/language/medium/light/v1, <total>, 215848B, 103769B, 4873 unique payloads
 locale/names/language/medium/light/v1, ady/ar, 40B, 17B, 28491bb601ffa69
 locale/names/language/medium/light/v1, ady/ru, 40B, 17B, adaf8103fbe3ed89
@@ -72325,21 +72279,6 @@ locale/names/language/medium/light/v1, zh-Hant/tr, -> yue-Hans/tr
 locale/names/language/medium/light/v1, zh-Hant/und, -> yue/und
 locale/names/language/medium/light/v1, zh-Hant/zh-Hans, -> yue/zh-Hans
 locale/names/language/medium/light/v1, zh-Hant/zh-Hant, -> yue/zh-Hant
-locale/names/language/medium/light/v1, zh-MO/de-AT, -> zh-HK/de-AT
-locale/names/language/medium/light/v1, zh-MO/de-CH, -> zh-HK/de-CH
-locale/names/language/medium/light/v1, zh-MO/en-AU, -> zh-HK/en-AU
-locale/names/language/medium/light/v1, zh-MO/en-CA, -> zh-HK/en-CA
-locale/names/language/medium/light/v1, zh-MO/en-GB, -> zh-HK/en-GB
-locale/names/language/medium/light/v1, zh-MO/en-US, -> zh-HK/en-US
-locale/names/language/medium/light/v1, zh-MO/es-419, -> zh-HK/es-419
-locale/names/language/medium/light/v1, zh-MO/es-ES, -> zh-HK/es-ES
-locale/names/language/medium/light/v1, zh-MO/es-MX, -> zh-HK/es-MX
-locale/names/language/medium/light/v1, zh-MO/fr-CA, -> zh-HK/fr-CA
-locale/names/language/medium/light/v1, zh-MO/fr-CH, -> zh-HK/fr-CH
-locale/names/language/medium/light/v1, zh-MO/it, -> zh-HK/it
-locale/names/language/medium/light/v1, zh-MO/nl-BE, -> zh-HK/nl-BE
-locale/names/language/medium/light/v1, zh-MO/pt-BR, -> zh-HK/pt-BR
-locale/names/language/medium/light/v1, zh-MO/pt-PT, -> zh-HK/pt-PT
 locale/names/language/medium/light/v1, zh/ar, 36B, 13B, 27a2a92c1916f700
 locale/names/language/medium/light/v1, zh/ar-001, 48B, 25B, c4ff00bf167b40e3
 locale/names/language/medium/light/v1, zh/bn, 36B, 13B, 119cb36a676af723
@@ -72781,7 +72720,7 @@ locale/names/language/medium/tiny/v1, zh/en, 30B, 7B, e19924c09dc1350f
 locale/names/language/medium/tiny/v1, zh/zh, -> zh-Hant/zh
 locale/names/language/medium/tiny/v1, zu/en, 33B, 10B, c3bb98f452d6f935
 locale/names/language/medium/tiny/v1, zu/zu, 31B, 8B, 4cc56bb718ca92fa
-locale/names/language/menu/medium/heavy/v1, <lookup>, 2360B, 320 identifiers
+locale/names/language/menu/medium/heavy/v1, <lookup>, 2354B, 319 identifiers
 locale/names/language/menu/medium/heavy/v1, <total>, 15556B, 8679B, 299 unique payloads
 locale/names/language/menu/medium/heavy/v1, af/ku, 44B, 21B, 3c930be4e8ca3802
 locale/names/language/menu/medium/heavy/v1, af/yue, 43B, 20B, 57d8e0958e92db7b
@@ -73096,7 +73035,6 @@ locale/names/language/menu/medium/heavy/v1, yue/ku, 47B, 24B, 8483faec6719679f
 locale/names/language/menu/medium/heavy/v1, zh-HK/ku, -> yue/ku
 locale/names/language/menu/medium/heavy/v1, zh-Hant/ars, 53B, 30B, 6a5841087ce6fa06
 locale/names/language/menu/medium/heavy/v1, zh-Hant/ku, 47B, 24B, 8ce2720e6c620853
-locale/names/language/menu/medium/heavy/v1, zh-MO/ku, -> yue/ku
 locale/names/language/menu/medium/heavy/v1, zh-MO/yue, 32B, 9B, 70dba38b00f1321b
 locale/names/language/menu/medium/heavy/v1, zh/ars, 53B, 30B, 715d8358d73c2f26
 locale/names/language/menu/medium/heavy/v1, zh/ku, 53B, 30B, ad34ff049f2aa733
@@ -73354,7 +73292,7 @@ locale/names/language/short/heavy/v1, xnr/az, -> hi/az
 locale/names/language/short/heavy/v1, yo/az, 35B, 12B, 94f733e776834043
 locale/names/language/short/heavy/v1, zh/az, 33B, 10B, 5ff655edb365d146
 locale/names/language/short/heavy/v1, zu/az, 34B, 11B, 5585cd96681bd4e
-locale/names/language/short/light/v1, <lookup>, 1977B, 219 identifiers
+locale/names/language/short/light/v1, <lookup>, 1959B, 217 identifiers
 locale/names/language/short/light/v1, <total>, 10496B, 5620B, 212 unique payloads
 locale/names/language/short/light/v1, am/en-GB, 77B, 54B, f502176ecca994fc
 locale/names/language/short/light/v1, am/en-US, 56B, 33B, e712edbf1b9ce5f0
@@ -73569,13 +73507,11 @@ locale/names/language/short/light/v1, yo/en-GB, 49B, 26B, 7e30c2715e7a8b8b
 locale/names/language/short/light/v1, yo/en-US, 49B, 26B, 6c7e7bef6446a3b5
 locale/names/language/short/light/v1, zh-HK/en-GB, 36B, 13B, b4cabaea4d2460dc
 locale/names/language/short/light/v1, zh-HK/en-US, 36B, 13B, 4ae24641ebe44366
-locale/names/language/short/light/v1, zh-MO/en-GB, -> zh-HK/en-GB
-locale/names/language/short/light/v1, zh-MO/en-US, -> zh-HK/en-US
 locale/names/language/short/light/v1, zh/en-GB, 36B, 13B, e6a2cfd6df94e36
 locale/names/language/short/light/v1, zh/en-US, 36B, 13B, 6de82d5b1c1374e7
 locale/names/language/short/light/v1, zu/en-GB, 36B, 13B, ae988c72f4e55540
 locale/names/language/short/light/v1, zu/en-US, 38B, 15B, 3ef68c907754ac26
-locale/names/region/medium/light/v1, <lookup>, 237590B, 44457 identifiers
+locale/names/region/medium/light/v1, <lookup>, 237055B, 44364 identifiers
 locale/names/region/medium/light/v1, <total>, 1309078B, 626501B, 29678 unique payloads
 locale/names/region/medium/light/v1, af/001, 31B, 8B, 1f3b12f44fb35b80
 locale/names/region/medium/light/v1, af/002, 30B, 7B, 7e750e246b4a52f6
@@ -117358,99 +117294,6 @@ locale/names/region/medium/light/v1, zh-Hant/ZA, -> yue-Hans/ZA
 locale/names/region/medium/light/v1, zh-Hant/ZM, -> yue/ZM
 locale/names/region/medium/light/v1, zh-Hant/ZW, -> yue-Hans/ZW
 locale/names/region/medium/light/v1, zh-Hant/ZZ, -> yue/ZZ
-locale/names/region/medium/light/v1, zh-MO/013, -> zh-HK/013
-locale/names/region/medium/light/v1, zh-MO/029, -> zh-HK/029
-locale/names/region/medium/light/v1, zh-MO/053, -> zh-HK/053
-locale/names/region/medium/light/v1, zh-MO/061, -> zh-HK/061
-locale/names/region/medium/light/v1, zh-MO/AE, -> zh-HK/AE
-locale/names/region/medium/light/v1, zh-MO/AG, -> zh-HK/AG
-locale/names/region/medium/light/v1, zh-MO/AW, -> zh-HK/AW
-locale/names/region/medium/light/v1, zh-MO/AZ, -> zh-HK/AZ
-locale/names/region/medium/light/v1, zh-MO/BA, -> zh-HK/BA
-locale/names/region/medium/light/v1, zh-MO/BB, -> zh-HK/BB
-locale/names/region/medium/light/v1, zh-MO/BF, -> zh-HK/BF
-locale/names/region/medium/light/v1, zh-MO/BI, -> zh-HK/BI
-locale/names/region/medium/light/v1, zh-MO/BJ, -> zh-HK/BJ
-locale/names/region/medium/light/v1, zh-MO/BL, -> zh-HK/BL
-locale/names/region/medium/light/v1, zh-MO/BV, -> zh-HK/BV
-locale/names/region/medium/light/v1, zh-MO/BW, -> zh-HK/BW
-locale/names/region/medium/light/v1, zh-MO/BZ, -> zh-HK/BZ
-locale/names/region/medium/light/v1, zh-MO/CC, -> zh-HK/CC
-locale/names/region/medium/light/v1, zh-MO/CI, -> zh-HK/CI
-locale/names/region/medium/light/v1, zh-MO/CP, -> zh-HK/CP
-locale/names/region/medium/light/v1, zh-MO/CR, -> zh-HK/CR
-locale/names/region/medium/light/v1, zh-MO/CV, -> zh-HK/CV
-locale/names/region/medium/light/v1, zh-MO/CY, -> zh-HK/CY
-locale/names/region/medium/light/v1, zh-MO/DJ, -> zh-HK/DJ
-locale/names/region/medium/light/v1, zh-MO/DO, -> zh-HK/DO
-locale/names/region/medium/light/v1, zh-MO/EC, -> zh-HK/EC
-locale/names/region/medium/light/v1, zh-MO/ER, -> zh-HK/ER
-locale/names/region/medium/light/v1, zh-MO/ET, -> zh-HK/ET
-locale/names/region/medium/light/v1, zh-MO/GA, -> zh-HK/GA
-locale/names/region/medium/light/v1, zh-MO/GD, -> zh-HK/GD
-locale/names/region/medium/light/v1, zh-MO/GE, -> yue/GE
-locale/names/region/medium/light/v1, zh-MO/GH, -> zh-HK/GH
-locale/names/region/medium/light/v1, zh-MO/GM, -> zh-HK/GM
-locale/names/region/medium/light/v1, zh-MO/GS, -> zh-HK/GS
-locale/names/region/medium/light/v1, zh-MO/GT, -> zh-HK/GT
-locale/names/region/medium/light/v1, zh-MO/GW, -> zh-HK/GW
-locale/names/region/medium/light/v1, zh-MO/GY, -> zh-HK/GY
-locale/names/region/medium/light/v1, zh-MO/HN, -> zh-HK/HN
-locale/names/region/medium/light/v1, zh-MO/HR, -> zh-HK/HR
-locale/names/region/medium/light/v1, zh-MO/IM, -> zh-HK/IM
-locale/names/region/medium/light/v1, zh-MO/IT, -> yue-Hans/IT
-locale/names/region/medium/light/v1, zh-MO/KE, -> zh-HK/KE
-locale/names/region/medium/light/v1, zh-MO/KM, -> zh-HK/KM
-locale/names/region/medium/light/v1, zh-MO/KN, -> zh-HK/KN
-locale/names/region/medium/light/v1, zh-MO/LA, -> yue/LA
-locale/names/region/medium/light/v1, zh-MO/LC, -> zh-HK/LC
-locale/names/region/medium/light/v1, zh-MO/LI, -> zh-HK/LI
-locale/names/region/medium/light/v1, zh-MO/LR, -> zh-HK/LR
-locale/names/region/medium/light/v1, zh-MO/LS, -> zh-HK/LS
-locale/names/region/medium/light/v1, zh-MO/ME, -> zh-HK/ME
-locale/names/region/medium/light/v1, zh-MO/ML, -> zh-HK/ML
-locale/names/region/medium/light/v1, zh-MO/MR, -> zh-HK/MR
-locale/names/region/medium/light/v1, zh-MO/MS, -> zh-HK/MS
-locale/names/region/medium/light/v1, zh-MO/MT, -> zh-HK/MT
-locale/names/region/medium/light/v1, zh-MO/MU, -> zh-HK/MU
-locale/names/region/medium/light/v1, zh-MO/MV, -> zh-HK/MV
-locale/names/region/medium/light/v1, zh-MO/MW, -> zh-HK/MW
-locale/names/region/medium/light/v1, zh-MO/MZ, -> zh-HK/MZ
-locale/names/region/medium/light/v1, zh-MO/NE, -> zh-HK/NE
-locale/names/region/medium/light/v1, zh-MO/NG, -> zh-HK/NG
-locale/names/region/medium/light/v1, zh-MO/NR, -> zh-HK/NR
-locale/names/region/medium/light/v1, zh-MO/PF, -> zh-HK/PF
-locale/names/region/medium/light/v1, zh-MO/PG, -> zh-HK/PG
-locale/names/region/medium/light/v1, zh-MO/PN, -> zh-HK/PN
-locale/names/region/medium/light/v1, zh-MO/PS, -> zh-HK/PS
-locale/names/region/medium/light/v1, zh-MO/QA, -> zh-HK/QA
-locale/names/region/medium/light/v1, zh-MO/RW, -> zh-HK/RW
-locale/names/region/medium/light/v1, zh-MO/SA, -> zh-HK/SA
-locale/names/region/medium/light/v1, zh-MO/SB, -> zh-HK/SB
-locale/names/region/medium/light/v1, zh-MO/SC, -> zh-HK/SC
-locale/names/region/medium/light/v1, zh-MO/SI, -> zh-HK/SI
-locale/names/region/medium/light/v1, zh-MO/SJ, -> zh-HK/SJ
-locale/names/region/medium/light/v1, zh-MO/SL, -> zh-HK/SL
-locale/names/region/medium/light/v1, zh-MO/SM, -> zh-HK/SM
-locale/names/region/medium/light/v1, zh-MO/SO, -> zh-HK/SO
-locale/names/region/medium/light/v1, zh-MO/SR, -> zh-HK/SR
-locale/names/region/medium/light/v1, zh-MO/ST, -> zh-HK/ST
-locale/names/region/medium/light/v1, zh-MO/SZ, -> zh-HK/SZ
-locale/names/region/medium/light/v1, zh-MO/TC, -> zh-HK/TC
-locale/names/region/medium/light/v1, zh-MO/TD, -> zh-HK/TD
-locale/names/region/medium/light/v1, zh-MO/TF, -> zh-HK/TF
-locale/names/region/medium/light/v1, zh-MO/TO, -> zh-HK/TO
-locale/names/region/medium/light/v1, zh-MO/TT, -> zh-HK/TT
-locale/names/region/medium/light/v1, zh-MO/TV, -> zh-HK/TV
-locale/names/region/medium/light/v1, zh-MO/TZ, -> zh-HK/TZ
-locale/names/region/medium/light/v1, zh-MO/VC, -> zh-HK/VC
-locale/names/region/medium/light/v1, zh-MO/VG, -> zh-HK/VG
-locale/names/region/medium/light/v1, zh-MO/VI, -> zh-HK/VI
-locale/names/region/medium/light/v1, zh-MO/VU, -> zh-HK/VU
-locale/names/region/medium/light/v1, zh-MO/YE, -> yue/YE
-locale/names/region/medium/light/v1, zh-MO/YT, -> yue/YT
-locale/names/region/medium/light/v1, zh-MO/ZM, -> zh-HK/ZM
-locale/names/region/medium/light/v1, zh-MO/ZW, -> zh-HK/ZW
 locale/names/region/medium/light/v1, zh/001, -> ja/001
 locale/names/region/medium/light/v1, zh/002, -> yue-Hans/002
 locale/names/region/medium/light/v1, zh/003, -> yue-Hans/003
@@ -119346,7 +119189,7 @@ locale/names/region/short/tiny/v1, zh-Hant/HK, -> yue-Hans/HK
 locale/names/region/short/tiny/v1, zh-Hant/MO, -> yue/MO
 locale/names/region/short/tiny/v1, zh/HK, -> yue-Hans/HK
 locale/names/region/short/tiny/v1, zh/MO, -> yue-Hans/MO
-locale/names/script/medium/heavy/v1, <lookup>, 115567B, 16092 identifiers
+locale/names/script/medium/heavy/v1, <lookup>, 115472B, 16081 identifiers
 locale/names/script/medium/heavy/v1, <total>, 500350B, 226284B, 11916 unique payloads
 locale/names/script/medium/heavy/v1, af/Adlm, 29B, 6B, e451965d2eb44812
 locale/names/script/medium/heavy/v1, af/Aran, 32B, 9B, 6e280347c1003491
@@ -135078,17 +134921,6 @@ locale/names/script/medium/heavy/v1, zh-Hant/Zmth, -> yue/Zmth
 locale/names/script/medium/heavy/v1, zh-Hant/Zsye, -> yue/Zsye
 locale/names/script/medium/heavy/v1, zh-Hant/Zsym, -> yue/Zsym
 locale/names/script/medium/heavy/v1, zh-Hant/Zyyy, -> yue-Hans/Zyyy
-locale/names/script/medium/heavy/v1, zh-MO/Ethi, -> zh-HK/Ethi
-locale/names/script/medium/heavy/v1, zh-MO/Geor, -> zh-HK/Geor
-locale/names/script/medium/heavy/v1, zh-MO/Guru, -> zh-HK/Guru
-locale/names/script/medium/heavy/v1, zh-MO/Knda, -> zh-HK/Knda
-locale/names/script/medium/heavy/v1, zh-MO/Laoo, -> zh-HK/Laoo
-locale/names/script/medium/heavy/v1, zh-MO/Mlym, -> zh-HK/Mlym
-locale/names/script/medium/heavy/v1, zh-MO/Newa, -> zh-HK/Newa
-locale/names/script/medium/heavy/v1, zh-MO/Orya, -> zh-HK/Orya
-locale/names/script/medium/heavy/v1, zh-MO/Sinh, -> zh-HK/Sinh
-locale/names/script/medium/heavy/v1, zh-MO/Taml, -> zh-HK/Taml
-locale/names/script/medium/heavy/v1, zh-MO/Thaa, -> zh-HK/Thaa
 locale/names/script/medium/heavy/v1, zh/Adlm, -> yue-Hans/Adlm
 locale/names/script/medium/heavy/v1, zh/Afak, 36B, 13B, 84b138d4d3f4b3b1
 locale/names/script/medium/heavy/v1, zh/Aghb, -> yue-Hans/Aghb
@@ -136693,7 +136525,7 @@ locale/names/script/medium/light/v1, zu/Jpan, 36B, 13B, 2409b63538540ab6
 locale/names/script/medium/light/v1, zu/Kore, 34B, 11B, 8da50cb25eb5b70e
 locale/names/script/medium/light/v1, zu/Zxxx, 37B, 14B, cddc18d4d48c0e2e
 locale/names/script/medium/light/v1, zu/Zzzz, 44B, 21B, 1443c25a0bec95b3
-locale/names/script/medium/tiny/v1, <lookup>, 2356B, 245 identifiers
+locale/names/script/medium/tiny/v1, <lookup>, 2340B, 243 identifiers
 locale/names/script/medium/tiny/v1, <total>, 6721B, 2604B, 179 unique payloads
 locale/names/script/medium/tiny/v1, ady/Cyrl, 34B, 11B, ec045b490e426b4
 locale/names/script/medium/tiny/v1, af/Latn, 29B, 6B, d7b69d1c61776c88
@@ -136934,8 +136766,6 @@ locale/names/script/medium/tiny/v1, zh-HK/Hant, 33B, 10B, f6bb17a9c43fc86a
 locale/names/script/medium/tiny/v1, zh-Hant/Hans, -> yue/Hans
 locale/names/script/medium/tiny/v1, zh-Hant/Hant, -> yue/Hant
 locale/names/script/medium/tiny/v1, zh-Hant/Latn, 36B, 13B, 33644cf11da5505e
-locale/names/script/medium/tiny/v1, zh-MO/Hans, -> zh-HK/Hans
-locale/names/script/medium/tiny/v1, zh-MO/Hant, -> zh-HK/Hant
 locale/names/script/medium/tiny/v1, zh/Hans, -> yue-Hans/Hans
 locale/names/script/medium/tiny/v1, zh/Hant, -> yue-Hans/Hant
 locale/names/script/medium/tiny/v1, zh/Latn, 33B, 10B, e39544d05a814e9
@@ -136944,7 +136774,7 @@ locale/names/script/short/heavy/v1, <lookup>, 47B, 2 identifiers
 locale/names/script/short/heavy/v1, <total>, 65B, 19B, 2 unique payloads
 locale/names/script/short/heavy/v1, en/Cans, 28B, 5B, 4572064f8f126313
 locale/names/script/short/heavy/v1, en/Xsux, 37B, 14B, 5df113701d8cfc4c
-locale/names/variant/medium/heavy/v1, <lookup>, 39679B, 4173 identifiers
+locale/names/variant/medium/heavy/v1, <lookup>, 39636B, 4169 identifiers
 locale/names/variant/medium/heavy/v1, <total>, 180039B, 97365B, 3595 unique payloads
 locale/names/variant/medium/heavy/v1, ar/1901, 76B, 53B, 5bc0fe55fae9640c
 locale/names/variant/medium/heavy/v1, ar/1959acad, 38B, 15B, 358d44130049c6e
@@ -140906,10 +140736,6 @@ locale/names/variant/medium/heavy/v1, zh-Hant/vaidika, -> yue-Hans/vaidika
 locale/names/variant/medium/heavy/v1, zh-Hant/valencia, -> yue/valencia
 locale/names/variant/medium/heavy/v1, zh-Hant/vallader, -> yue-Hans/vallader
 locale/names/variant/medium/heavy/v1, zh-Hant/wadegile, -> yue/wadegile
-locale/names/variant/medium/heavy/v1, zh-MO/1901, -> zh-HK/1901
-locale/names/variant/medium/heavy/v1, zh-MO/1996, -> zh-HK/1996
-locale/names/variant/medium/heavy/v1, zh-MO/revised, -> zh-HK/revised
-locale/names/variant/medium/heavy/v1, zh-MO/scotland, -> yue/scotland
 locale/names/variant/medium/heavy/v1, zh/1606nict, 50B, 27B, 94aace74a9522c5b
 locale/names/variant/medium/heavy/v1, zh/1694acad, -> yue-Hans/1694acad
 locale/names/variant/medium/heavy/v1, zh/1901, 42B, 19B, 21e550bf49c70eac
