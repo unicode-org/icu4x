@@ -119,6 +119,8 @@ pub mod unstable {
     pub mod collator;
     #[cfg(feature = "properties")]
     pub mod collections_sets;
+    #[cfg(all(feature = "decimal", feature = "unstable"))]
+    pub mod compact_decimal;
     #[cfg(feature = "calendar")]
     pub mod date;
     #[cfg(feature = "datetime")]
