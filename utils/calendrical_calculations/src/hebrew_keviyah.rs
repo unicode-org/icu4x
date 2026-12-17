@@ -133,9 +133,11 @@ const REPEAT_YEARS: i64 = REPEAT_ḤALAKIM / METONIC_CYCLE_ḤALAKIM * 19;
 const REPEAT_WEEKS: i64 = REPEAT_ḤALAKIM / ḤALAKIM_IN_WEEK;
 
 /// The number of repeats (see [`REPEAT_ḤALAKIM`]) by which we shift years so that the number of
-/// elapsed years is never negative, even for [`HEBREW_MIN_YEAR`]. This lets the molad be computed
-/// with unsigned arithmetic, which is cheaper than Euclidean division of negative numbers.
-const SHIFT_REPEATS: i64 = (1u64 << 31).div_ceil(REPEAT_YEARS as u64) as i64;
+/// elapsed years, `h_year - 1`, is never negative, even for [`HEBREW_MIN_YEAR`]. This lets the
+/// molad be computed with unsigned arithmetic, which is cheaper than Euclidean division of
+/// negative numbers.
+const SHIFT_REPEATS: i64 =
+    ((1 - HEBREW_MIN_YEAR as i64) as u64).div_ceil(REPEAT_YEARS as u64) as i64;
 
 /// Calculate the number of months preceding the molad Tishrei for a given hebrew year
 /// (Tishrei is the first month), along with the Metonic cycle remainder `(235 * (h_year - 1) + 1) mod 19`.
@@ -148,8 +150,9 @@ fn months_preceding_molad(h_year: i32) -> (u64, u8) {
     // This math essentially comes from the Metonic cycle of 19 years containing
     // 235 months: 12 months per year, plus an extra month for each of the 7 leap years.
     //
-    // N cannot be negative because `SHIFT_REPEATS * REPEAT_YEARS` is at least 2^31. The shift
-    // leaves the remainder unchanged, because `REPEAT_YEARS` is a multiple of 19.
+    // N cannot be negative because `SHIFT_REPEATS * REPEAT_YEARS` is at least
+    // `1 - HEBREW_MIN_YEAR`. The shift leaves the remainder unchanged, because `REPEAT_YEARS` is
+    // a multiple of 19.
     let n = 235 * (i64::from(h_year) - 1 + SHIFT_REPEATS * REPEAT_YEARS) as u64 + 1;
     (n / 19, (n % 19) as u8)
 }
