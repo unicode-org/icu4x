@@ -19,7 +19,7 @@ pub mod parts {
     /// The [`Part`] used by [`FormattedRelativeTime`](crate::relativetime::FormattedRelativeTime) to mark the
     /// part of the string that is without a placeholder.
     pub const LITERAL: Part = Part {
-        category: "relativetime",
+        category: "datetimeRelative",
         value: "literal",
     };
 }
@@ -30,7 +30,7 @@ pub mod parts {
 pub struct FormattedRelativeTime<'a> {
     pub(crate) formatter: &'a RelativeTimeFormatter,
     pub(crate) options: &'a RelativeTimeFormatterOptions,
-    pub(crate) value: Decimal,
+    pub(crate) value: &'a Decimal,
     pub(crate) is_negative: bool,
 }
 
@@ -41,12 +41,13 @@ impl Writeable for FormattedRelativeTime<'_> {
         {
             // Can be cast without overflow as it is a single digit.
             let digit = self.value.absolute.digit_at(0) as i8;
-            // -0 is not handled by special relatives strings
-            if !(self.is_negative && digit == 0) {
-                let i8_value = if self.is_negative { -digit } else { digit };
-                if let Some(v) = self.formatter.rt.get().get_relative(i8_value) {
-                    return sink.with_part(parts::LITERAL, |s| s.write_str(v));
-                }
+            // Per ECMA-402 PartitionRelativeTimePattern, numeric: "auto" looks up
+            // the relative literal by ToString(value), where ToString(-0) is "0".
+            // Negating 0i8 yields 0i8, so -0 matches <relative type="0"> if present
+            // and otherwise falls through to the `past` pattern below.
+            let i8_value = if self.is_negative { -digit } else { digit };
+            if let Some(v) = self.formatter.rt.get().get_relative(i8_value) {
+                return sink.with_part(parts::LITERAL, |s| s.write_str(v));
             }
         }
 
@@ -55,8 +56,11 @@ impl Writeable for FormattedRelativeTime<'_> {
         } else {
             &self.formatter.rt.get().future
         }
-        .get((&self.value).into(), &self.formatter.plural_rules)
-        .interpolate((self.formatter.decimal_formatter.format(&self.value),))
+        .get(self.value.into(), &self.formatter.plural_rules)
+        .interpolate((self
+            .formatter
+            .decimal_formatter
+            .format_unsigned(&self.value.absolute),))
         .write_to_parts(sink)
     }
 }

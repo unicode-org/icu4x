@@ -32,6 +32,7 @@ icu_provider = { workspace = true }
 icu_time = { workspace = true, features = ["alloc"] }
 tinystr = { workspace = true, features = ["alloc", "zerovec"] }
 potential_utf = { workspace = true, features = ["alloc", "zerovec"] }
+utf8_iter = { workspace = true }
 writeable = { workspace = true }
 zerovec = { workspace = true, features = ["alloc", "yoke"] }
 
@@ -55,7 +56,6 @@ icu_calendar = { path = "../calendar", features = ["ixdtf", "unstable"] }
 icu_provider_adapters = { path = "../../provider/adapters" }
 icu_provider_blob = { path = "../../provider/blob", features = ["alloc"] }
 icu_time = { path = "../time", features = ["ixdtf", "alloc"] }
-ureq = { workspace = true }
 chrono-tz = { workspace = true }
 jiff = { workspace = true, features = ["std", "tzdb-bundle-always"] }
 itertools = { workspace = true }
@@ -67,6 +67,7 @@ bincode = { workspace = true }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
 criterion = { workspace = true }
+ureq = { workspace = true }
 
 [features]
 default = ["compiled_data", "ixdtf"]

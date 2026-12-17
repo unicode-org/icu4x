@@ -7,7 +7,7 @@
 //! Read more about data providers: [`icu_provider`]
 
 use alloc::borrow::Cow;
-use icu_pattern::{DoublePlaceholderPattern, SinglePlaceholderPattern};
+use icu_pattern::DoublePlaceholderPattern;
 use icu_provider::prelude::*;
 use zerovec::VarZeroCow;
 
@@ -16,6 +16,20 @@ icu_provider::data_marker!(
     DecimalPercentV1,
     PercentEssentials<'static>
 );
+
+/// Where the sign (minus, plus, or approximately) is placed relative to the
+/// unsigned percent pattern.
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+#[cfg_attr(feature = "datagen", derive(serde::Serialize, databake::Bake))]
+#[cfg_attr(feature = "datagen", databake(path = icu_experimental::dimension::provider::percent))]
+#[cfg_attr(feature = "serde", derive(serde::Deserialize))]
+#[non_exhaustive]
+pub enum SignPosition {
+    /// Before the entire unsigned pattern (e.g. `-12%`, `-%12`).
+    BeforePattern,
+    /// Immediately before the number inside the unsigned pattern (e.g. `%\u{a0}-12`).
+    BeforeNumber,
+}
 
 #[derive(Clone, PartialEq, Debug, yoke::Yokeable, zerofrom::ZeroFrom)]
 #[cfg_attr(feature = "datagen", derive(serde::Serialize, databake::Bake))]
@@ -27,15 +41,18 @@ icu_provider::data_marker!(
 /// <https://www.unicode.org/reports/tr35/tr35-numbers.html#approximate-number-formatting>
 /// <https://www.unicode.org/reports/tr35/tr35-numbers.html#explicit-plus-signs>
 pub struct PercentEssentials<'data> {
-    #[cfg_attr(feature = "serde", serde(borrow))]
-    /// Represents the standard pattern for signed percents.
-    /// NOTE: place holder 0 is the place of the percent value.
-    ///       place holder 1 is the place of the plus, minus, or approximate signs.
-    pub signed_pattern: VarZeroCow<'data, DoublePlaceholderPattern>,
+    /// Where the sign is placed when formatting signed, approximate, or explicit-plus percents.
+    pub sign_position: SignPosition,
 
     #[cfg_attr(feature = "serde", serde(borrow))]
     /// Represents the standard pattern for unsigned percents.
-    pub unsigned_pattern: VarZeroCow<'data, SinglePlaceholderPattern>,
+    /// NOTE: placeholder `{0}` is the place of the percent value,
+    ///       placeholder `{1}` is the place of the percent sign.
+    pub unsigned_pattern: VarZeroCow<'data, DoublePlaceholderPattern>,
+
+    #[cfg_attr(feature = "serde", serde(borrow))]
+    /// The localized percent sign.
+    pub percent_sign: Cow<'data, str>,
 
     #[cfg_attr(feature = "serde", serde(borrow))]
     /// The localize approximate sign.

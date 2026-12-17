@@ -66,21 +66,51 @@ pub mod provider {
         impl_currency_extended_data_v1!(Baked);
         impl_currency_fractions_v1!(Baked);
         impl_currency_patterns_no_currency_v1!(Baked);
-        impl_units_names_area_tiny_v1!(Baked);
-        impl_units_names_area_light_v1!(Baked);
-        impl_units_names_area_heavy_v1!(Baked);
-        impl_units_names_duration_tiny_v1!(Baked);
-        impl_units_names_duration_light_v1!(Baked);
-        impl_units_names_duration_heavy_v1!(Baked);
-        impl_units_names_length_tiny_v1!(Baked);
-        impl_units_names_length_light_v1!(Baked);
-        impl_units_names_length_heavy_v1!(Baked);
-        impl_units_names_mass_tiny_v1!(Baked);
-        impl_units_names_mass_light_v1!(Baked);
-        impl_units_names_mass_heavy_v1!(Baked);
-        impl_units_names_volume_tiny_v1!(Baked);
-        impl_units_names_volume_light_v1!(Baked);
-        impl_units_names_volume_heavy_v1!(Baked);
+        impl_units_names_area_long_tiny_v1!(Baked);
+        impl_units_names_area_long_light_v1!(Baked);
+        impl_units_names_area_long_heavy_v1!(Baked);
+        impl_units_names_area_short_tiny_v1!(Baked);
+        impl_units_names_area_short_light_v1!(Baked);
+        impl_units_names_area_short_heavy_v1!(Baked);
+        impl_units_names_area_narrow_tiny_v1!(Baked);
+        impl_units_names_area_narrow_light_v1!(Baked);
+        impl_units_names_area_narrow_heavy_v1!(Baked);
+        impl_units_names_duration_long_tiny_v1!(Baked);
+        impl_units_names_duration_long_light_v1!(Baked);
+        impl_units_names_duration_long_heavy_v1!(Baked);
+        impl_units_names_duration_short_tiny_v1!(Baked);
+        impl_units_names_duration_short_light_v1!(Baked);
+        impl_units_names_duration_short_heavy_v1!(Baked);
+        impl_units_names_duration_narrow_tiny_v1!(Baked);
+        impl_units_names_duration_narrow_light_v1!(Baked);
+        impl_units_names_duration_narrow_heavy_v1!(Baked);
+        impl_units_names_length_long_tiny_v1!(Baked);
+        impl_units_names_length_long_light_v1!(Baked);
+        impl_units_names_length_long_heavy_v1!(Baked);
+        impl_units_names_length_short_tiny_v1!(Baked);
+        impl_units_names_length_short_light_v1!(Baked);
+        impl_units_names_length_short_heavy_v1!(Baked);
+        impl_units_names_length_narrow_tiny_v1!(Baked);
+        impl_units_names_length_narrow_light_v1!(Baked);
+        impl_units_names_length_narrow_heavy_v1!(Baked);
+        impl_units_names_mass_long_tiny_v1!(Baked);
+        impl_units_names_mass_long_light_v1!(Baked);
+        impl_units_names_mass_long_heavy_v1!(Baked);
+        impl_units_names_mass_short_tiny_v1!(Baked);
+        impl_units_names_mass_short_light_v1!(Baked);
+        impl_units_names_mass_short_heavy_v1!(Baked);
+        impl_units_names_mass_narrow_tiny_v1!(Baked);
+        impl_units_names_mass_narrow_light_v1!(Baked);
+        impl_units_names_mass_narrow_heavy_v1!(Baked);
+        impl_units_names_volume_long_tiny_v1!(Baked);
+        impl_units_names_volume_long_light_v1!(Baked);
+        impl_units_names_volume_long_heavy_v1!(Baked);
+        impl_units_names_volume_short_tiny_v1!(Baked);
+        impl_units_names_volume_short_light_v1!(Baked);
+        impl_units_names_volume_short_heavy_v1!(Baked);
+        impl_units_names_volume_narrow_tiny_v1!(Baked);
+        impl_units_names_volume_narrow_light_v1!(Baked);
+        impl_units_names_volume_narrow_heavy_v1!(Baked);
         impl_units_essentials_v1!(Baked);
         impl_locale_names_language_v0!(Baked);
         impl_units_duration_digital_v1!(Baked);
@@ -90,30 +120,30 @@ pub mod provider {
         impl_locale_names_variant_v0!(Baked);
         impl_decimal_percent_v1!(Baked);
         impl_person_names_format_v1!(Baked);
-        impl_datetime_relative_day_long_v1!(Baked);
-        impl_datetime_relative_day_narrow_v1!(Baked);
-        impl_datetime_relative_day_short_v1!(Baked);
-        impl_datetime_relative_hour_long_v1!(Baked);
-        impl_datetime_relative_hour_narrow_v1!(Baked);
-        impl_datetime_relative_hour_short_v1!(Baked);
-        impl_datetime_relative_minute_long_v1!(Baked);
-        impl_datetime_relative_minute_narrow_v1!(Baked);
-        impl_datetime_relative_minute_short_v1!(Baked);
-        impl_datetime_relative_month_long_v1!(Baked);
-        impl_datetime_relative_month_narrow_v1!(Baked);
-        impl_datetime_relative_month_short_v1!(Baked);
-        impl_datetime_relative_quarter_long_v1!(Baked);
-        impl_datetime_relative_quarter_narrow_v1!(Baked);
-        impl_datetime_relative_quarter_short_v1!(Baked);
-        impl_datetime_relative_second_long_v1!(Baked);
-        impl_datetime_relative_second_narrow_v1!(Baked);
-        impl_datetime_relative_second_short_v1!(Baked);
-        impl_datetime_relative_week_long_v1!(Baked);
-        impl_datetime_relative_week_narrow_v1!(Baked);
-        impl_datetime_relative_week_short_v1!(Baked);
-        impl_datetime_relative_year_long_v1!(Baked);
-        impl_datetime_relative_year_narrow_v1!(Baked);
-        impl_datetime_relative_year_short_v1!(Baked);
+        impl_relativetime_day_long_v1!(Baked);
+        impl_relativetime_day_narrow_v1!(Baked);
+        impl_relativetime_day_short_v1!(Baked);
+        impl_relativetime_hour_long_v1!(Baked);
+        impl_relativetime_hour_narrow_v1!(Baked);
+        impl_relativetime_hour_short_v1!(Baked);
+        impl_relativetime_minute_long_v1!(Baked);
+        impl_relativetime_minute_narrow_v1!(Baked);
+        impl_relativetime_minute_short_v1!(Baked);
+        impl_relativetime_month_long_v1!(Baked);
+        impl_relativetime_month_narrow_v1!(Baked);
+        impl_relativetime_month_short_v1!(Baked);
+        impl_relativetime_quarter_long_v1!(Baked);
+        impl_relativetime_quarter_narrow_v1!(Baked);
+        impl_relativetime_quarter_short_v1!(Baked);
+        impl_relativetime_second_long_v1!(Baked);
+        impl_relativetime_second_narrow_v1!(Baked);
+        impl_relativetime_second_short_v1!(Baked);
+        impl_relativetime_week_long_v1!(Baked);
+        impl_relativetime_week_narrow_v1!(Baked);
+        impl_relativetime_week_short_v1!(Baked);
+        impl_relativetime_year_long_v1!(Baked);
+        impl_relativetime_year_narrow_v1!(Baked);
+        impl_relativetime_year_short_v1!(Baked);
         impl_transliterator_rules_v1!(Baked);
         impl_units_info_v1!(Baked);
         impl_units_id_v1!(Baked);
@@ -135,21 +165,51 @@ pub mod provider {
         super::dimension::provider::currency::no_currency::CurrencyPatternsNoCurrencyV1::INFO,
         super::dimension::provider::percent::DecimalPercentV1::INFO,
         super::dimension::provider::units::essentials::UnitsEssentialsV1::INFO,
-        super::dimension::provider::units::categorized_display_names::UnitsNamesAreaTinyV1::INFO,
-        super::dimension::provider::units::categorized_display_names::UnitsNamesAreaLightV1::INFO,
-        super::dimension::provider::units::categorized_display_names::UnitsNamesAreaHeavyV1::INFO,
-        super::dimension::provider::units::categorized_display_names::UnitsNamesDurationTinyV1::INFO,
-        super::dimension::provider::units::categorized_display_names::UnitsNamesDurationLightV1::INFO,
-        super::dimension::provider::units::categorized_display_names::UnitsNamesDurationHeavyV1::INFO,
-        super::dimension::provider::units::categorized_display_names::UnitsNamesLengthTinyV1::INFO,
-        super::dimension::provider::units::categorized_display_names::UnitsNamesLengthLightV1::INFO,
-        super::dimension::provider::units::categorized_display_names::UnitsNamesLengthHeavyV1::INFO,
-        super::dimension::provider::units::categorized_display_names::UnitsNamesMassTinyV1::INFO,
-        super::dimension::provider::units::categorized_display_names::UnitsNamesMassLightV1::INFO,
-        super::dimension::provider::units::categorized_display_names::UnitsNamesMassHeavyV1::INFO,
-        super::dimension::provider::units::categorized_display_names::UnitsNamesVolumeTinyV1::INFO,
-        super::dimension::provider::units::categorized_display_names::UnitsNamesVolumeLightV1::INFO,
-        super::dimension::provider::units::categorized_display_names::UnitsNamesVolumeHeavyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesAreaLongTinyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesAreaLongLightV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesAreaLongHeavyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesAreaShortTinyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesAreaShortLightV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesAreaShortHeavyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesAreaNarrowTinyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesAreaNarrowLightV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesAreaNarrowHeavyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesDurationLongTinyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesDurationLongLightV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesDurationLongHeavyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesDurationShortTinyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesDurationShortLightV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesDurationShortHeavyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesDurationNarrowTinyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesDurationNarrowLightV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesDurationNarrowHeavyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesLengthLongTinyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesLengthLongLightV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesLengthLongHeavyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesLengthShortTinyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesLengthShortLightV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesLengthShortHeavyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesLengthNarrowTinyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesLengthNarrowLightV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesLengthNarrowHeavyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesMassLongTinyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesMassLongLightV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesMassLongHeavyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesMassShortTinyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesMassShortLightV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesMassShortHeavyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesMassNarrowTinyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesMassNarrowLightV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesMassNarrowHeavyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesVolumeLongTinyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesVolumeLongLightV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesVolumeLongHeavyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesVolumeShortTinyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesVolumeShortLightV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesVolumeShortHeavyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesVolumeNarrowTinyV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesVolumeNarrowLightV1::INFO,
+        super::dimension::provider::units::categorized_display_names::UnitsNamesVolumeNarrowHeavyV1::INFO,
         super::displaynames::provider::LocaleNamesLanguageV0::INFO,
         super::duration::provider::UnitsDurationDigitalV1::INFO,
         super::displaynames::provider::LocaleNamesLocaleV0::INFO,
@@ -158,30 +218,30 @@ pub mod provider {
         super::displaynames::provider::LocaleNamesVariantV0::INFO,
         super::measure::provider::UnitsIdV1::INFO,
         super::personnames::provider::PersonNamesFormatV1::INFO,
-        super::relativetime::provider::DatetimeRelativeDayLongV1::INFO,
-        super::relativetime::provider::DatetimeRelativeHourLongV1::INFO,
-        super::relativetime::provider::DatetimeRelativeMinuteLongV1::INFO,
-        super::relativetime::provider::DatetimeRelativeMonthLongV1::INFO,
-        super::relativetime::provider::DatetimeRelativeQuarterLongV1::INFO,
-        super::relativetime::provider::DatetimeRelativeSecondLongV1::INFO,
-        super::relativetime::provider::DatetimeRelativeWeekLongV1::INFO,
-        super::relativetime::provider::DatetimeRelativeYearLongV1::INFO,
-        super::relativetime::provider::DatetimeRelativeDayNarrowV1::INFO,
-        super::relativetime::provider::DatetimeRelativeHourNarrowV1::INFO,
-        super::relativetime::provider::DatetimeRelativeMinuteNarrowV1::INFO,
-        super::relativetime::provider::DatetimeRelativeMonthNarrowV1::INFO,
-        super::relativetime::provider::DatetimeRelativeQuarterNarrowV1::INFO,
-        super::relativetime::provider::DatetimeRelativeSecondNarrowV1::INFO,
-        super::relativetime::provider::DatetimeRelativeWeekNarrowV1::INFO,
-        super::relativetime::provider::DatetimeRelativeYearNarrowV1::INFO,
-        super::relativetime::provider::DatetimeRelativeDayShortV1::INFO,
-        super::relativetime::provider::DatetimeRelativeHourShortV1::INFO,
-        super::relativetime::provider::DatetimeRelativeMinuteShortV1::INFO,
-        super::relativetime::provider::DatetimeRelativeMonthShortV1::INFO,
-        super::relativetime::provider::DatetimeRelativeQuarterShortV1::INFO,
-        super::relativetime::provider::DatetimeRelativeSecondShortV1::INFO,
-        super::relativetime::provider::DatetimeRelativeWeekShortV1::INFO,
-        super::relativetime::provider::DatetimeRelativeYearShortV1::INFO,
+        super::relativetime::provider::RelativetimeDayLongV1::INFO,
+        super::relativetime::provider::RelativetimeHourLongV1::INFO,
+        super::relativetime::provider::RelativetimeMinuteLongV1::INFO,
+        super::relativetime::provider::RelativetimeMonthLongV1::INFO,
+        super::relativetime::provider::RelativetimeQuarterLongV1::INFO,
+        super::relativetime::provider::RelativetimeSecondLongV1::INFO,
+        super::relativetime::provider::RelativetimeWeekLongV1::INFO,
+        super::relativetime::provider::RelativetimeYearLongV1::INFO,
+        super::relativetime::provider::RelativetimeDayNarrowV1::INFO,
+        super::relativetime::provider::RelativetimeHourNarrowV1::INFO,
+        super::relativetime::provider::RelativetimeMinuteNarrowV1::INFO,
+        super::relativetime::provider::RelativetimeMonthNarrowV1::INFO,
+        super::relativetime::provider::RelativetimeQuarterNarrowV1::INFO,
+        super::relativetime::provider::RelativetimeSecondNarrowV1::INFO,
+        super::relativetime::provider::RelativetimeWeekNarrowV1::INFO,
+        super::relativetime::provider::RelativetimeYearNarrowV1::INFO,
+        super::relativetime::provider::RelativetimeDayShortV1::INFO,
+        super::relativetime::provider::RelativetimeHourShortV1::INFO,
+        super::relativetime::provider::RelativetimeMinuteShortV1::INFO,
+        super::relativetime::provider::RelativetimeMonthShortV1::INFO,
+        super::relativetime::provider::RelativetimeQuarterShortV1::INFO,
+        super::relativetime::provider::RelativetimeSecondShortV1::INFO,
+        super::relativetime::provider::RelativetimeWeekShortV1::INFO,
+        super::relativetime::provider::RelativetimeYearShortV1::INFO,
         super::transliterate::provider::TransliteratorRulesV1::INFO,
         super::units::provider::UnitsInfoV1::INFO,
     ];

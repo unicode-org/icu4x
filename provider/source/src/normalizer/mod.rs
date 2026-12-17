@@ -1194,7 +1194,8 @@ impl NormalizerData {
     }
 
     /// Constructs an NFC normalizer from NFD data where all decompositions are marked as
-    /// not round-tripping, and where passthrough is disabled.
+    /// not round-tripping, and where passthrough is limited to ASCII, which is the minimum
+    /// that the normalizer accepts.
     fn bootstrap_nfc(
         nfd_mapping: &Mapping,
         ccc: CodePointMapDataBorrowed<CanonicalCombiningClass>,
@@ -1253,7 +1254,7 @@ impl NormalizerData {
             data: DecompositionTrieValues {
                 values,
                 surrogates_to_replacement_character: true,
-                passthrough_cap: 0,
+                passthrough_cap: 0x80,
             }
             .build(TrieType::Fast),
             tables: tables.nfd,

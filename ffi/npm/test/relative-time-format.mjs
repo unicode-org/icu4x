@@ -22,10 +22,17 @@ test('format relative time', t => {
   const minusOne = Decimal.fromNumber(-1);
   t.is(formatter.format(minusOne), 'yesterday');
 
-  // 2. Numeric::Auto with -0 -> "0 days ago"
+  // 2. Numeric::Auto with -0 -> "today", Numeric::Always with -0 -> "0 days ago"
   const negZero = Decimal.fromNumber(0);
   negZero.sign = DecimalSign.Negative;
-  t.is(formatter.format(negZero), '0 days ago');
+  t.is(formatter.format(negZero), 'today');
+  // Pass `numeric: Always` explicitly: Diplomat's JS runtime currently does not clear
+  // Option tag bytes in `FUNCTION_PARAM_ALLOC` when a field is omitted (`null`), so `{}`
+  // would reuse the previous call's `Auto` option from WASM memory.
+  const formatterAlways = RelativeTimeFormatter.createLongDay(locale, {
+    numeric: RelativeTimeNumeric.Always,
+  });
+  t.is(formatterAlways.format(negZero), '0 days ago');
 
   // 3. Grouped number (1234 -> "in 1,234 days")
   const thousand = Decimal.fromNumber(1234);

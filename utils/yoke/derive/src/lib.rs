@@ -21,7 +21,7 @@ mod lifetimes;
 mod visitor;
 
 use proc_macro::TokenStream;
-use proc_macro2::TokenStream as TokenStream2;
+use proc_macro2::{Span, TokenStream as TokenStream2};
 use quote::quote;
 use syn::ext::IdentExt as _;
 use syn::spanned::Spanned;
@@ -173,7 +173,11 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
 
     let structure = {
         let mut structure = Structure::new(input);
-        structure.bind_with(|_| synstructure::BindStyle::Move);
+        structure
+            .bind_with(|_| synstructure::BindStyle::RefMut)
+            .binding_name(|_, i| {
+                Ident::new(&format!("__yoke_derive_binding_{i}"), Span::mixed_site())
+            });
         structure
     };
 
@@ -279,12 +283,13 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
         // (listed at https://doc.rust-lang.org/reference/type-coercions.html)
         // do not apply, other than subtyping coercions and transitive coercions (which do
         // not add anything beyond subtyping coercions). In particular, there's nothing
-        // like a `DerefRaw` on `*const T`, and `&T` does not implement `Unsize`, so
-        // there cannot be an unsizing coercion from `*const &'a Self` to
-        // `*const &'a Self::Output`. Therefore, `transform` compiles if and only if
-        // a subtyping coercion is possible; this requires that `Self` must be a subtype
-        // of `Self::Output`, just as `&'static T` is a subtype of `&'a T` (for `T: 'static`).
-        // This ensures covariance.
+        // like a `DerefRaw` on `*const T`, and `&'a Self` does not implement
+        // `Unsize<&'a Self::Output>` (`Unsize` only targets slices, trait objects,
+        // or structs, never references), so there cannot be an unsizing coercion from
+        // `*const &'a Self` to `*const &'a Self::Output`. Therefore, `transform` compiles
+        // if and only if a subtyping coercion is possible; this requires that `Self` must
+        // be a subtype of `Self::Output`, just as `&'static T` is a subtype of `&'a T`
+        // (for `T: 'static`). This ensures covariance.
         //
         // This will not work for structs involving ZeroMap since
         // the compiler does not know that ZeroMap is covariant.
@@ -329,10 +334,22 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
         };
     }
 
+    let output_structure = {
+        let mut structure = Structure::new(input);
+        structure
+            .bind_with(|_| synstructure::BindStyle::RefMut)
+            .binding_name(|_, i| {
+                Ident::new(&format!("__yoke_derive_output_{i}"), Span::mixed_site())
+            });
+        structure
+    };
+    let is_multi_variant = structure.variants().len() > 1;
+    let self_ident = Ident::new("__self", Span::mixed_site());
+    let output_ident = Ident::new("__output", Span::mixed_site());
+
     // `prove_covariance_manually` requires additional bounds
     let mut manual_proof_bounds: Vec<WherePredicate> = Vec::new();
-    let mut yokeable_checks = TokenStream2::new();
-    let mut output_checks = TokenStream2::new();
+    let mut field_checks = TokenStream2::new();
     let mut field_info = field_info.into_iter();
 
     // See `synstructure::Structure::each` and `synstructure::VariantInfo::each`
@@ -340,13 +357,19 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
     // to `synstructure`, since we know that each check defines no local variables, items, etc.
 
     // We iterate over the fields of `structure` in the same way that `field_info` was created.
-    for variant_info in structure.variants() {
-        let mut yokeable_check_body = TokenStream2::new();
-        let mut output_check_body = TokenStream2::new();
+    for (variant_info, output_variant_info) in
+        structure.variants().iter().zip(output_structure.variants())
+    {
+        let mut variant_check_body = TokenStream2::new();
 
-        for field_binding_info in variant_info.bindings() {
+        for (field_binding_info, output_binding_info) in variant_info
+            .bindings()
+            .iter()
+            .zip(output_variant_info.bindings())
+        {
             let field = field_binding_info.ast();
             let field_binding = &field_binding_info.binding;
+            let output_binding = &output_binding_info.binding;
 
             // This invariant is somewhat complicated, but immutable variables, iteration order,
             // and creating/using one `FieldParamUsage per iteration ensure that `field_info`
@@ -358,12 +381,6 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
             let FieldParamUsage { uses_lt, uses_ty } = field_info
                 .next()
                 .expect("fields of an unmutated synstructure::Structure should remain the same");
-
-            // Note that this type could be a weird non-pure macro type. However, even though
-            // we evaluate it once or twice in where-bounds, we evaluate it exactly once
-            // in the soundness-critical checks, so it can't cause UB by unexpectedly evaluating
-            // to a different type. That can only cause a compile error at worst.
-            let fty_static = replace_lifetime(&lt_param, &field.ty, static_lt());
 
             // For field types that don't use type or lifetime parameters, we don't add `Yokeable`
             // or `'static` where-bounds, and the field is required to unconditionally meet a
@@ -389,9 +406,11 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
 
             // Note: if `field.ty` involves a non-pure macro type, each time it's evaluated, it
             // could be a different type. The where-bounds are relied on to make the impl compile
-            // in sane cases, *not* for soundness. Our `transform()` impl does not blindly assume
-            // that the fields' types implement `Yokeable` or `'static`, regardless of these bounds.
+            // in sane cases, *not* for soundness. Our `transform_mut()` impl does not blindly
+            // assume that the fields' types implement `Yokeable` or `'static`, regardless of
+            // these bounds.
             if uses_ty {
+                let fty_static = replace_lifetime(&lt_param, &field.ty, static_lt());
                 if uses_lt {
                     let fty_output = replace_lifetime(&lt_param, &field.ty, yoke_lt.clone());
 
@@ -403,80 +422,65 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
                 }
             }
             if uses_lt {
-                // This confirms that this `FieldTy` is a subtype of something which implements
-                // `Yokeable<'a>`, and since only `'static` types can be subtypes of a `'static`
-                // type (and all `Yokeable` implementors are `'static`), we have that either:
-                // - `FieldTy` is some `'static` type which does NOT implement `Yokeable`, but via
-                //   function pointer subtyping or something similar, is a subtype of something
-                //   implementing `Yokeable`, or
-                // - `FieldTy` is some type which does itself implement `Yokeable`.
-                // In either of those cases, it is sound to treat `FieldTy` as covariant in the `'a`
-                // parameter. (Using `'a` as shorthand for `#yoke_lt`.)
+                // `#field_binding` and `#output_binding` are `ref mut` bindings matched from
+                // `*#self_ident` (`Self`) and `*#output_ident` (`Self::Output`), giving invariant
+                // references `&'yoke mut FieldStatic` and `&'yoke mut FieldOutput`.
                 //
-                // Now, to justify that `FieldTy` (the field's actual type,
-                // not just `field.ty`, which may have a non-pure macro type)
-                // is a subtype of something which implements `Yokeable<'a>`:
+                // The operand of `&raw const` is not a coercion site, and passing
+                // `*const &'yoke mut Field` to `*const &'yoke mut T` allows no deref or unsizing
+                // coercion (`Unsize` targets only slices, trait objects, or structs, never a
+                // reference type `&'yoke mut T`). Because `&mut` is invariant over its pointee
+                // type, this pins `T` to `FieldStatic` and `U` to `FieldOutput` up to mutual
+                // subtyping.
                 //
-                // `#field_binding` has type `&'a FieldTy` (since it's a field of `&'a Self` matched
-                // as `self`). The operand of `&raw const` is not a location where implicit type
-                // coercion can occur. Therefore, `&raw const #field_binding` is guaranteed to be
-                // type `*const &'a FieldTy`. The argument to `__yoke_derive_require_yokeable`
-                // does allow type coercion.
-                // Looking at <https://doc.rust-lang.org/reference/type-coercions.html>,
-                // there are only three types of coercions that could plausibly apply:
-                // - subtyping coercions,
-                // - transitive coercions, and
-                // - unsizing coercions.
-                // (If some sort of `DerefRaw` trait gets added for `*const`, there could plausibly
-                // be problems with that. But there's no reason to think that such a trait will be
-                // added, since it'd mess with `unsafe` code, and Rust devs should recognize that.)
-                //
-                // Since `&'a _` does not implement `Unsize`, we have that `*const &'a _` does not
-                // allow an unsizing coercion to occur. Therefore, there are only subtyping
-                // coercions, since transitive coercions add nothing on top of subtyping coercions.
-                // Therefore, if this compiles, `*const &'a FieldTy` must be a subtype of
-                // `*const &'a T` where `T = #fty_static` is the generic parameter of
-                // `__yoke_derive_require_yokeable`.
-                // Looking at the signature of that function generated below, we have that
-                // `T: Yokeable<'a>` (if it compiles). Note that if `#fty_static` is incorrect,
-                // even if there is some other `T` which would work, this will just fail to compile.
-                // Since `*const _` and `&'a _` are covariant over their type parameters, we have
-                // that `FieldTy` must be a subtype of `T` in order for a subtyping coercion from
-                // `*const &'a FieldTy` to `*const &'a T` to occur.
-                //
-                // Therefore, `FieldTy` must be a subtype of something which implements
-                // `Yokeable<'a>` in order for this to compile. (Though that is not a _sufficient_
-                // condition to compile, as some weird macro type could break stuff.)
-                yokeable_check_body.extend(quote! {
-                    __yoke_derive_require_yokeable::<#yoke_lt, #fty_static>(&raw const #field_binding);
+                // By the same coercion rules (`*const &'yoke T::Output` cannot deref- or
+                // unsize-coerce to `*const &'yoke U`), `T: yoke::Yokeable<'yoke>` and `|x| x`
+                // (`fn(*const &'yoke T::Output) -> *const &'yoke U`) prove
+                // `<FieldStatic as Yokeable<'yoke>>::Output <: FieldOutput`, allowing covariant
+                // nested lifetimes while rejecting invariant or contravariant wrappers.
+                variant_check_body.extend(quote! {
+                    __yoke_derive_require_yokeable::<#yoke_lt, _, _>(
+                        &raw const #field_binding,
+                        &raw const #output_binding,
+                        |x| x,
+                    );
                 });
             } else {
-                // No visible nested lifetimes, so there should be nothing to be done in sane cases.
-                // However, in case a macro type does something strange and accesses the available
-                // `#yoke_lt` lifetime, we still need to check that the field's actual type is
-                // `'static` regardless of `#yoke_lt` (which we can check by ensuring that it
-                // be a subtype of a `'static` type).
-                // See reasoning in the `if` branch for why this works. The difference is that
-                // `FieldTy` is guaranteed to be a subtype of `T = #fty_static` where `T: 'static`
-                // (if this compiles). Since the field's type is a subtype of something which is
-                // `'static`, it must itself be `'static`, and therefore did not manage to use
-                // `#yoke_lt` via a macro.
-                // Note that creating and using `#fty_output` is not necessary here, since
-                // `field.ty == fty_static == fty_output` (no lifetime was visibly present which
-                // could be replaced).
-                output_check_body.extend(quote! {
-                    __yoke_derive_require_static::<#yoke_lt, #fty_static>(&raw const #field_binding);
+                // No visible nested lifetimes, so in normal cases `FieldStatic == FieldOutput` and
+                // the field is `'static`. Passing both `*const &'yoke mut` pointers for the same
+                // `T: 'static` requires `FieldStatic == FieldOutput` and `FieldOutput: 'static`
+                // (catching macro types referencing the input lifetime parameter and rejecting
+                // contravariant subtypes of `'static` types such as `fn(&'yoke str)`).
+                variant_check_body.extend(quote! {
+                    __yoke_derive_require_static::<#yoke_lt, _>(
+                        &raw const #field_binding,
+                        &raw const #output_binding,
+                    );
                 });
             }
         }
 
         let pat = variant_info.pat();
-        yokeable_checks.extend(quote! { #pat => { #yokeable_check_body }});
-        output_checks.extend(quote! { #pat => { #output_check_body }});
+        let output_pat = output_variant_info.pat();
+        let fallback = if is_multi_variant {
+            quote! { _ => {} }
+        } else {
+            quote! {}
+        };
+        field_checks.extend(quote! {
+            #pat => match *#output_ident {
+                #output_pat => { #variant_check_body }
+                #fallback
+            }
+        });
     }
 
     quote! {
-        // SAFETY: we assert covariance in `borrowed_checks`
+        // SAFETY: `#static_bounds` ensures `Self: 'static`, and `Output` replaces only
+        // `#name`'s lifetime parameter with `#yoke_lt`. The exhaustive match in
+        // `transform_mut()` verifies that every variant and field is either invariant-equal
+        // and `'static` or implements `Yokeable<#yoke_lt>` with `Output <: FieldOutput`,
+        // proving `#name` is covariant in its lifetime parameter.
         unsafe impl<#yoke_lt, #(#tybounds),*> yoke::Yokeable<#yoke_lt>
         for #name<'static, #(#typarams),*>
         where
@@ -491,54 +495,210 @@ fn yokeable_derive_impl(input: &DeriveInput) -> TokenStream2 {
             type Output = #name<#yoke_lt, #(#typarams),*>;
             #[inline]
             fn transform(&#yoke_lt self) -> &#yoke_lt Self::Output {
-                // These are just type asserts, we don't need to run them
-                if false {
-                    // This could, hypothetically, conflict with the name of one of the `FieldTy`s
-                    // we read (and cause a compilation error). However, such a conflict cannot
-                    // cause unsoundness, since this function is in scope no matter what.
-                    // (The problem is that attempting to refer to a type named
-                    // `__yoke_derive_require_yokeable` would instead refer to this function item
-                    // and therefore fail.)
-                    #[allow(dead_code)]
-                    fn __yoke_derive_require_yokeable<
-                        #yoke_lt: #yoke_lt,
-                        T: yoke::Yokeable<#yoke_lt>,
-                    >(_t: *const &#yoke_lt T) {}
-
-                    match self {
-                        #yokeable_checks
-                    }
-                }
-                let output = unsafe { ::core::mem::transmute::<&#yoke_lt Self, &#yoke_lt Self::Output>(self) };
-                if false {
-                    // Same deal as above.
-                    #[allow(dead_code)]
-                    fn __yoke_derive_require_static<
-                        #yoke_lt: #yoke_lt,
-                        T: 'static,
-                    >(_t: *const &#yoke_lt T) {}
-
-                    match output {
-                        #output_checks
-                    }
-                }
-                output
+                // SAFETY: `Self` and `Self::Output` are the same nominal type differing only in
+                // lifetime, so `&Self` and `&Self::Output` have identical layout. The field
+                // checks in `transform_mut()` prove covariance, so `*self` is a valid
+                // `Self::Output`.
+                unsafe { ::core::mem::transmute::<&#yoke_lt Self, &#yoke_lt Self::Output>(self) }
             }
             #[inline]
             fn transform_owned(self) -> Self::Output {
+                // SAFETY: `Self` and `Self::Output` are the same nominal type differing only in
+                // lifetime, so they share identical layout, size, alignment, and niches. The
+                // field checks in `transform_mut()` prove covariance, and `transmute` moves
+                // ownership once without running `Self`'s destructor.
                 unsafe { ::core::mem::transmute::<Self, Self::Output>(self) }
             }
             #[inline]
             unsafe fn make(from: Self::Output) -> Self {
+                // SAFETY: `Self::Output` and `Self` are the same nominal type differing only in
+                // lifetime, so they share identical layout, size, alignment, and niches.
+                // `transmute` moves ownership once without double-dropping `from`, and the
+                // caller's `Yokeable::make` safety contract guarantees the returned `Self` is
+                // destroyed before any data borrowed by `from` is destroyed.
                 unsafe { ::core::mem::transmute::<Self::Output, Self>(from) }
             }
             #[inline]
             fn transform_mut<F>(&#yoke_lt mut self, f: F)
             where
                 F: 'static + for<#bound_lt> FnOnce(&#bound_lt mut Self::Output) {
+                // These are just type asserts, we don't need to run them
+                if false {
+                    #[allow(dead_code)]
+                    fn __yoke_derive_require_yokeable<
+                        #yoke_lt: #yoke_lt,
+                        T: yoke::Yokeable<#yoke_lt>,
+                        U,
+                    >(
+                        _static: *const &#yoke_lt mut T,
+                        _output: *const &#yoke_lt mut U,
+                        _prove_subtype: fn(*const &#yoke_lt T::Output) -> *const &#yoke_lt U,
+                    ) {}
+                    #[allow(dead_code)]
+                    fn __yoke_derive_require_static<
+                        #yoke_lt: #yoke_lt,
+                        T: 'static,
+                    >(
+                        _static: *const &#yoke_lt mut T,
+                        _output: *const &#yoke_lt mut T,
+                    ) {}
+
+                    let _ = |#self_ident: &#yoke_lt mut Self,
+                             #output_ident: &#yoke_lt mut Self::Output| {
+                        match *#self_ident {
+                            #field_checks
+                        }
+                    };
+                }
+                // SAFETY: `self` is a valid, aligned, exclusive reference to an initialized
+                // `Self`, which shares identical layout with `Self::Output` and is covariant by
+                // the checks above. `self` is not accessed again after reborrowing `y`, and
+                // `F: 'static + for<'b> FnOnce(&'b mut Self::Output)` prevents `f` from storing
+                // references shorter than `#yoke_lt`, so `*self` remains a valid `Self` on return
+                // or unwind.
                 let y = unsafe { &mut *(self as *mut Self as *mut Self::Output) };
                 f(y)
             }
         }
     }
 }
+
+/// Regression tests for `#[yoke(prove_covariance_manually)]` soundness checks.
+///
+/// Invariant `Cell` inside a derived zero-lifetime `Yokeable` wrapper (GHSA-7h76-qh3x-xmgv):
+/// ```rust,compile_fail
+/// use core::cell::Cell;
+/// use yoke::Yokeable;
+///
+/// #[derive(Yokeable)]
+/// struct W<T>(T);
+///
+/// #[derive(Yokeable)]
+/// #[yoke(prove_covariance_manually)]
+/// struct S<'a>(W<Cell<&'a str>>);
+/// ```
+///
+/// Invariant `Cell` inside `Vec`:
+/// ```rust,compile_fail
+/// use core::cell::Cell;
+/// use yoke::Yokeable;
+///
+/// #[derive(Yokeable)]
+/// #[yoke(prove_covariance_manually)]
+/// struct S<'a>(Vec<Cell<&'a str>>);
+/// ```
+///
+/// Invariant `Cell` inside `PhantomData`:
+/// ```rust,compile_fail
+/// use core::cell::Cell;
+/// use core::marker::PhantomData;
+/// use yoke::Yokeable;
+///
+/// #[derive(Yokeable)]
+/// #[yoke(prove_covariance_manually)]
+/// struct S<'a>(PhantomData<Cell<&'a str>>);
+/// ```
+///
+/// Invariant lifetime in a generic parameter of a `Yokeable` type:
+/// ```rust,compile_fail
+/// use yoke::Yokeable;
+///
+/// #[derive(Yokeable)]
+/// struct Invariant<'a, T>(&'a mut T);
+///
+/// #[derive(Yokeable)]
+/// #[yoke(prove_covariance_manually)]
+/// struct S<'a>(Invariant<'a, &'a str>);
+/// ```
+///
+/// Contravariant function pointer inside a derived zero-lifetime `Yokeable` wrapper:
+/// ```rust,compile_fail
+/// use yoke::Yokeable;
+///
+/// #[derive(Yokeable)]
+/// struct W<T>(T);
+///
+/// #[derive(Yokeable)]
+/// #[yoke(prove_covariance_manually)]
+/// struct S<'a>(W<fn(&'a str)>);
+/// ```
+///
+/// Contravariant function pointer inside `Vec`:
+/// ```rust,compile_fail
+/// use yoke::Yokeable;
+///
+/// #[derive(Yokeable)]
+/// #[yoke(prove_covariance_manually)]
+/// struct S<'a>(Vec<fn(&'a str)>);
+/// ```
+///
+/// Contravariant function pointer inside `PhantomData`:
+/// ```rust,compile_fail
+/// use core::marker::PhantomData;
+/// use yoke::Yokeable;
+///
+/// #[derive(Yokeable)]
+/// #[yoke(prove_covariance_manually)]
+/// struct S<'a>(PhantomData<fn(&'a str)>);
+/// ```
+///
+/// Multi-variant enum with one non-covariant variant:
+/// ```rust,compile_fail
+/// use core::cell::Cell;
+/// use yoke::Yokeable;
+///
+/// #[derive(Yokeable)]
+/// struct W<T>(T);
+///
+/// #[derive(Yokeable)]
+/// #[yoke(prove_covariance_manually)]
+/// enum E<'a> {
+///     Good(&'a str),
+///     Bad(W<Cell<&'a str>>),
+/// }
+/// ```
+///
+/// Generic struct with `uses_ty && uses_lt` instantiated with a concrete type:
+/// ```rust,compile_fail
+/// use core::cell::Cell;
+/// use yoke::{Yoke, Yokeable};
+///
+/// #[derive(Yokeable)]
+/// struct W<T>(T);
+///
+/// #[derive(Yokeable)]
+/// #[yoke(prove_covariance_manually)]
+/// struct S<'a, T>(W<Cell<&'a T>>);
+///
+/// fn check(_: Yoke<S<'static, u8>, Box<[u8]>>) {}
+/// ```
+///
+/// Contravariant function pointer hidden behind a type macro (`!uses_lt` check):
+/// ```rust,compile_fail
+/// use yoke::Yokeable;
+///
+/// macro_rules! id {
+///     ($t:ty) => {
+///         $t
+///     };
+/// }
+///
+/// #[derive(Yokeable)]
+/// #[yoke(prove_covariance_manually)]
+/// struct S<'a>(id!(fn(&'a str)));
+/// ```
+///
+/// Call-site constants named `__binding_0` or `__output_0` do not shadow generated bindings:
+/// ```rust
+/// use yoke::Yokeable;
+///
+/// #[allow(non_upper_case_globals)]
+/// const __binding_0: u32 = 0;
+/// #[allow(non_upper_case_globals)]
+/// const __output_0: u32 = 0;
+///
+/// #[derive(Yokeable)]
+/// #[yoke(prove_covariance_manually)]
+/// struct S<'a>(&'a str);
+/// ```
+const _: () = ();

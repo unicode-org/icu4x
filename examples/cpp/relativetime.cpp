@@ -34,11 +34,19 @@ int main() {
         return 1;
     }
 
-    // 2. `Numeric::Auto` with -0 -> "0 days ago"
+    // 2. `Numeric::Auto` with -0 -> "today"
     std::unique_ptr<Decimal> neg_zero = Decimal::from(0);
     neg_zero->set_sign(DecimalSign::Negative);
-    if (fmt->format(*neg_zero) != "0 days ago") {
+    if (fmt->format(*neg_zero) != "today") {
         std::cout << "Unexpected format(-0): " << fmt->format(*neg_zero) << std::endl;
+        return 1;
+    }
+
+    // 2b. `Numeric::Always` with -0 -> "0 days ago"
+    std::unique_ptr<RelativeTimeFormatter> fmt_always =
+        RelativeTimeFormatter::create_long_day(*locale, {}).ok().value();
+    if (fmt_always->format(*neg_zero) != "0 days ago") {
+        std::cout << "Unexpected always format(-0): " << fmt_always->format(*neg_zero) << std::endl;
         return 1;
     }
 

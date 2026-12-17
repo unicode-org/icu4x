@@ -305,9 +305,13 @@ impl<E: DataExporter> DataExporter for StubExporter<E> {
         id: DataIdentifierBorrowed,
         payload: &DataPayload<ExportMarker>,
     ) -> Result<(), DataError> {
-        if (id.locale.is_unknown()
+        if ((id.locale.is_unknown()
             || marker == icu::segmenter::provider::SegmenterBreakLineOverrideV2::INFO)
-            && marker.expose_baked_consts
+            && marker.expose_baked_consts)
+            // Make every collation-related marker have data.
+            // Azeri has both tailoring and reordering data.
+            || (icu::collator::provider::MARKERS.contains(&marker)
+                && (*id.locale == icu::locale::data_locale!("az")))
         {
             self.0.put_payload(marker, id, payload)
         } else {

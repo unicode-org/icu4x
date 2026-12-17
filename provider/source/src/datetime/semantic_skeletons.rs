@@ -114,7 +114,7 @@ fn enforce_consistent_field_length(
 }
 
 pub(crate) struct SemanticSkeletonsContext<'a> {
-    skeleton_patterns: BTreeMap<Skeleton, PluralElements<runtime::Pattern<'a>>>,
+    skeleton_patterns: &'a BTreeMap<Skeleton, PluralElements<runtime::Pattern<'a>>>,
     length_combinations_v1: GenericLengthPatterns<'a>,
 }
 
@@ -142,7 +142,7 @@ impl<'a> PackedPatternItem for PatternsWithDistance<PluralElements<runtime::Patt
     ) -> Self {
         use icu::datetime::provider::pattern::{PatternItem, runtime};
         match create_best_pattern_for_fields(
-            &context.skeleton_patterns,
+            context.skeleton_patterns,
             &context.length_combinations_v1,
             fields,
             components_bag,
@@ -243,6 +243,24 @@ impl SourceDataProvider {
         self.check_req::<M>(req)?;
         // let neo_components = from_id_str(req.id.marker_attributes)
         //     .expect("Skeleton data provider called with unknown skeleton");
+        let ascii_pref = self.datetime_ascii_preference();
+        let cal_name = calendar
+            .map(DatagenCalendar::cldr_name)
+            .unwrap_or("generic");
+        // Note: SerdeCache::get_or_compute can race on concurrent cold-cache misses (see #8883).
+        let skeleton_patterns = self.cldr()?.serde_cache.get_or_compute(
+            &format!(
+                "datetime/available_formats/{cal_name}/{}/{ascii_pref:?}",
+                req.id.locale
+            ),
+            || {
+                let data = self.get_dates_resource(req.id.locale, calendar)?;
+                Ok(data
+                    .datetime_formats
+                    .available_formats
+                    .parse_skeletons(ascii_pref))
+            },
+        )?;
         let packed_skeleton_data = self.make_packed_skeleton_data::<PatternsWithDistance<
             PluralElements<runtime::Pattern<'data>>,
         >>(
@@ -251,14 +269,8 @@ impl SourceDataProvider {
             req.id.marker_attributes,
             |data| {
                 // Note: We default to atTime here (See https://github.com/unicode-org/conformance/issues/469)
-                let length_combinations_v1 = convert_length_patterns(
-                    &data.datetime_formats_at_time,
-                    self.datetime_ascii_preference(),
-                );
-                let skeleton_patterns = data
-                    .datetime_formats
-                    .available_formats
-                    .parse_skeletons(self.datetime_ascii_preference());
+                let length_combinations_v1 =
+                    convert_length_patterns(&data.datetime_formats_at_time, ascii_pref);
                 SemanticSkeletonsContext {
                     skeleton_patterns,
                     length_combinations_v1,
@@ -452,7 +464,7 @@ pub(crate) fn preferred_hour_cycle(
     ] {
         let Some(hour_cycle) = CoarseHourCycle::determine(
             &s.get_pattern()
-                .parse()
+                .parse_reference_pattern()
                 .expect("Failed to crate pattern from bytes"),
         ) else {
             continue;
@@ -478,8 +490,10 @@ pub(crate) fn convert_length_patterns<'data>(
     datetime_ascii_preference: DatetimeAsciiPreference,
 ) -> GenericLengthPatterns<'data> {
     let choose_pattern =
-        |std: &'data cldr_serde::ca::LengthPattern,
-         alt: &'data Option<cldr_serde::ca::LengthPattern>| {
+        |std: &'data cldr_serde::ca::LengthPattern<cldr_serde::ca::CldrGenericPatternString>,
+         alt: &'data Option<
+            cldr_serde::ca::LengthPattern<cldr_serde::ca::CldrGenericPatternString>,
+        >| {
             if datetime_ascii_preference == DatetimeAsciiPreference::PreferAscii {
                 alt.as_ref().unwrap_or(std)
             } else {
@@ -490,19 +504,19 @@ pub(crate) fn convert_length_patterns<'data>(
     GenericLengthPatterns {
         full: choose_pattern(&other.standard.full, &other.standard.full_alt_ascii)
             .get_pattern()
-            .parse()
+            .parse_generic_pattern()
             .expect("Failed to parse pattern"),
         long: choose_pattern(&other.standard.long, &other.standard.long_alt_ascii)
             .get_pattern()
-            .parse()
+            .parse_generic_pattern()
             .expect("Failed to parse pattern"),
         medium: choose_pattern(&other.standard.medium, &other.standard.medium_alt_ascii)
             .get_pattern()
-            .parse()
+            .parse_generic_pattern()
             .expect("Failed to parse pattern"),
         short: choose_pattern(&other.standard.short, &other.standard.short_alt_ascii)
             .get_pattern()
-            .parse()
+            .parse_generic_pattern()
             .expect("Failed to parse pattern"),
     }
 }
@@ -541,13 +555,15 @@ pub(crate) fn gen_date_components(
 ) -> components::Bag {
     // Pull the field lengths from the date length patterns, and then use
     // those lengths for classical skeleton datetime pattern generation.
-    let date_pattern: runtime::Pattern = match length {
-        Length::Long => data.date_skeletons.long.get_pattern().parse().unwrap(),
-        Length::Medium => data.date_skeletons.medium.get_pattern().parse().unwrap(),
-        Length::Short => data.date_skeletons.short.get_pattern().parse().unwrap(),
+    let date_pattern_ref = match length {
+        Length::Long => &data.date_skeletons.long,
+        Length::Medium => &data.date_skeletons.medium,
+        Length::Short => &data.date_skeletons.short,
         _ => unreachable!(),
-    };
-    let date_pattern_ref: reference::Pattern = (&date_pattern).into();
+    }
+    .get_pattern()
+    .parse_reference_pattern()
+    .unwrap();
     let date_bag = components::Bag::from(&date_pattern_ref);
     let mut filtered_components = components::Bag::empty();
     if check_for_field(attributes, "y") {
