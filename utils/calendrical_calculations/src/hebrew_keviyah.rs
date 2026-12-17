@@ -519,8 +519,29 @@ impl Keviyah {
     /// Get the number of days preceding this month
     #[inline]
     pub fn days_preceding(self, ordinal_month: u8) -> u16 {
-        /// [`Keviyah::days_preceding_uncached`] for every keviyah and ordinal month (where month
-        /// 13 or 14 is one past the end of the year)
+        /// The number of days preceding this month, computed from scratch
+        const fn days_preceding_uncached(keviyah: Keviyah, ordinal_month: u8) -> u16 {
+            let year_type = keviyah.year_type();
+            let is_leap = keviyah.is_leap();
+
+            // In a leap year, ordinals after Adar correspond to the previous month number.
+            let month_number = ordinal_month - (is_leap && ordinal_month > 6) as u8;
+
+            29 * (ordinal_month as u16 - 1)
+                + (
+                    // Months with odd month numbers are long.
+                    month_number / 2
+                    // Adar I is long
+                    + (is_leap && ordinal_month > 6) as u8
+                    // Ḥeshvan is long in complete years
+                    + (ordinal_month > 2 && matches!(year_type, YearType::Complete)) as u8
+                    // Kislev is short in deficient years
+                    - (ordinal_month > 3 && matches!(year_type, YearType::Deficient)) as u8
+                ) as u16
+        }
+
+        /// `days_preceding_uncached` for every keviyah and ordinal month (where month 13 or 14 is
+        /// one past the end of the year)
         const DAYS_PRECEDING: [[u16; 16]; 14] = {
             let mut table = [[0; 16]; 14];
             let mut keviyah = 0;
@@ -529,8 +550,10 @@ impl Keviyah {
                 while month < 16 {
                     #[allow(clippy::indexing_slicing)] // const evaluation
                     {
-                        table[keviyah][month] = Keviyah::from_integer(keviyah as u8)
-                            .days_preceding_uncached(month as u8);
+                        table[keviyah][month] = days_preceding_uncached(
+                            Keviyah::from_integer(keviyah as u8),
+                            month as u8,
+                        );
                     }
                     month += 1;
                 }
@@ -541,28 +564,6 @@ impl Keviyah {
         // There is no bounds check: a keviyah is below 14, and masking the month makes it below 16
         #[expect(clippy::indexing_slicing)]
         DAYS_PRECEDING[self as usize][usize::from(ordinal_month & 15)]
-    }
-
-    /// Like [`Keviyah::days_preceding`], but computed from scratch
-    // this function is branch-free
-    const fn days_preceding_uncached(self, ordinal_month: u8) -> u16 {
-        let year_type = self.year_type();
-        let is_leap = self.is_leap();
-
-        // In a leap year, ordinals after Adar correspond to the previous month number.
-        let month_number = ordinal_month - (is_leap && ordinal_month > 6) as u8;
-
-        29 * (ordinal_month as u16 - 1)
-            + (
-                // Months with odd month numbers are long.
-                month_number / 2
-                // Adar I is long
-                + (is_leap && ordinal_month > 6) as u8
-                // Ḥeshvan is long in complete years
-                + (ordinal_month > 2 && matches!(year_type, YearType::Complete)) as u8
-                // Kislev is short in deficient years
-                - (ordinal_month > 3 && matches!(year_type, YearType::Deficient)) as u8
-            ) as u16
     }
 
     /// Given a 1-indexed day of the year, return the ordinal month and day as (month, day).
@@ -676,6 +677,16 @@ impl MetonicCycleType {
     /// - `5..=11`: adding `7` lands in `12..=18`, so this precedes a leap year (`LPlusMinusOne` or `LMinusOne`).
     #[inline]
     fn from_metonic_remainder(rem: u8) -> Self {
+        /// The type for this remainder, computed from scratch
+        const fn classify(rem: u8) -> MetonicCycleType {
+            match rem {
+                0..=4 => MetonicCycleType::LPlusOne,
+                5..=6 => MetonicCycleType::LPlusMinusOne,
+                7..=11 => MetonicCycleType::LMinusOne,
+                _ => MetonicCycleType::Leap,
+            }
+        }
+
         // The position in the cycle is unpredictable, so look the type up instead of branching on it
         const BY_REMAINDER: [MetonicCycleType; 19] = {
             let mut table = [MetonicCycleType::Leap; 19];
@@ -683,7 +694,7 @@ impl MetonicCycleType {
             while rem < 19 {
                 #[allow(clippy::indexing_slicing)] // const evaluation
                 {
-                    table[rem] = MetonicCycleType::classify(rem as u8);
+                    table[rem] = classify(rem as u8);
                 }
                 rem += 1;
             }
@@ -694,16 +705,6 @@ impl MetonicCycleType {
             .get(usize::from(rem))
             .copied()
             .unwrap_or(Self::Leap)
-    }
-
-    /// [`MetonicCycleType::from_metonic_remainder`], computed from scratch
-    const fn classify(rem: u8) -> Self {
-        match rem {
-            0..=4 => Self::LPlusOne,
-            5..=6 => Self::LPlusMinusOne,
-            7..=11 => Self::LMinusOne,
-            _ => Self::Leap,
-        }
     }
 }
 
@@ -1159,7 +1160,10 @@ mod test {
                     day_of_year += 1;
                     // `month_day_for` relies on this guess being at most one month early
                     let guess = ((day_of_year - 1) / 30) as u8 + 1;
-                    assert!(guess == month || guess + 1 == month);
+                    assert!(
+                        guess == month || guess + 1 == month,
+                        "The guess {guess} for day {day_of_year} should be at most one month before {month} in {keviyah:?}"
+                    );
                     assert_eq!(
                         keviyah.month_day_for(day_of_year),
                         (month, day),
