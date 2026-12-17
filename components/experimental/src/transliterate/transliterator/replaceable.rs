@@ -89,6 +89,15 @@ impl<'a> Hide<'a> {
         self.raw.splice(adjusted_range, replace_with);
     }
 
+    fn is_entire_buffer(&self) -> bool {
+        self.hide_pre_len == 0 && self.hide_post_len == 0
+    }
+
+    fn replace_all(&mut self, replacement: Vec<u8>) {
+        debug_assert!(self.is_entire_buffer());
+        *self.raw = replacement;
+    }
+
     fn child(&mut self) -> Hide<'_> {
         Hide {
             raw: self.raw,
@@ -197,6 +206,21 @@ impl<'a> Replaceable<'a> {
     pub(crate) fn replace_modifiable_with_str(&mut self, s: &str) {
         // SAFETY: allowed_range() returns a valid UTF-8 range, and `s.bytes()` contains only valid UTF-8
         self.content.splice(self.allowed_range(), s.bytes());
+    }
+
+    /// Replaces the current modifiable range with an owned `String`, swapping the
+    /// backing buffer directly when the entire buffer is modifiable.
+    pub(crate) fn replace_modifiable_with_string(&mut self, s: String) {
+        // When no prefix or suffix is frozen or hidden (e.g., an unfiltered
+        // Normalizer/CaseMapper/Custom step), moving `s`'s allocation directly avoids
+        // `Vec::splice` copying all bytes into the existing buffer.
+        if self.freeze_pre_len == 0 && self.freeze_post_len == 0 && self.content.is_entire_buffer()
+        {
+            self.content.replace_all(s.into_bytes());
+            self.cursor = 0;
+            return;
+        }
+        self.replace_modifiable_with_str(&s);
     }
 
     /// Returns the full internal text as a `&str`.
@@ -1093,5 +1117,34 @@ mod tests {
         // With checked conversion: panics cleanly.
         // With unchecked conversion: silently produces an invalid String (UB).
         let _ = buffer.into_string();
+    }
+
+    #[test]
+    fn test_replace_modifiable_with_string_swaps_whole_buffer() {
+        let mut buffer = TransliteratorBuffer::from_string(String::from("hello"));
+        let replacement = String::from("world!");
+        let expected_ptr = replacement.as_ptr();
+        {
+            let mut rep = Replaceable::new(&mut buffer);
+            rep.replace_modifiable_with_string(replacement);
+        }
+        let result = buffer.into_string();
+        assert_eq!(result, "world!");
+        assert_eq!(result.as_ptr(), expected_ptr);
+    }
+
+    #[test]
+    fn test_replace_modifiable_with_string_partial_run_preserves_frozen_slices() {
+        let mut buffer = TransliteratorBuffer::from_string(String::from("123abc456"));
+        let filter = icu_collections::codepointinvlist::CodePointInversionList::from_iter(
+            core::iter::once(u32::from('a')..=u32::from('z')),
+        );
+        {
+            let mut rep = Replaceable::new(&mut buffer);
+            rep.for_each_run(&filter, |run| {
+                run.replace_modifiable_with_string(String::from("XYZ"));
+            });
+        }
+        assert_eq!(buffer.into_string(), "123XYZ456");
     }
 }
