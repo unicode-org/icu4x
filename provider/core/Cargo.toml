@@ -37,6 +37,7 @@ log = { workspace = true, optional = true }
 
 # serde
 bincode = { workspace = true, optional = true }
+postcard_1 = { workspace = true, optional = true }
 postcard = { workspace = true, optional = true }
 serde = { workspace = true, features = ["derive"], optional = true }
 serde_json = { workspace = true, optional = true }
@@ -67,13 +68,13 @@ serde = ["dep:serde", "yoke/serde"]
 # Features for specific serde formats
 deserialize_json = ["serde", "dep:serde_json"]
 deserialize_bincode_1 = ["serde", "dep:bincode", "std"]
-deserialize_postcard_1 = ["serde", "dep:postcard"]
+deserialize_postcard_1 = ["serde", "dep:postcard_1", "dep:postcard"]
 
 # Dependencies for baked provider scaffolding
 baked = ["dep:zerotrie", "dep:writeable"]
 
 # Dependencies for running data generation
-export = ["serde", "dep:erased-serde", "dep:databake", "std", "sync", "dep:postcard", "zerovec/databake"]
+export = ["baked", "serde", "dep:erased-serde", "dep:databake", "std", "sync", "dep:postcard", "postcard/alloc", "zerovec/databake"]
 
 # added by accident
 zerotrie = []

@@ -3,12 +3,12 @@
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
 use core::any::Any;
+use core::convert::Infallible;
 
 use crate::prelude::*;
 use crate::ule::MaybeEncodeAsVarULE;
 use crate::{dynutil::UpcastDataPayload, ule::MaybeAsVarULE};
 use alloc::sync::Arc;
-use databake::{Bake, BakeSize, CrateEnv, TokenStream};
 use yoke::*;
 use zerovec::VarZeroVec;
 use zerovec::vecs::Index32;
@@ -16,8 +16,8 @@ use zerovec::vecs::Index32;
 #[cfg(doc)]
 use zerovec::ule::VarULE;
 
-trait ExportableDataPayload {
-    fn bake_yoke(&self, ctx: &CrateEnv) -> TokenStream;
+pub(crate) trait ExportableDataPayload {
+    fn bake_yoke(&self, ctx: &databake::CrateEnv) -> databake::TokenStream;
     fn bake_size(&self) -> usize;
     fn serialize_yoke(
         &self,
@@ -26,8 +26,8 @@ trait ExportableDataPayload {
     fn maybe_bake_varule_encoded(
         &self,
         rest: &[&DataPayload<ExportMarker>],
-        ctx: &CrateEnv,
-    ) -> Option<TokenStream>;
+        ctx: &databake::CrateEnv,
+    ) -> Option<databake::TokenStream>;
     fn as_any(&self) -> &dyn Any;
     fn eq_dyn(&self, other: &dyn ExportableDataPayload) -> bool;
 }
@@ -35,13 +35,15 @@ trait ExportableDataPayload {
 impl<M: DynamicDataMarker> ExportableDataPayload for DataPayload<M>
 where
     for<'a> <M::DataStruct as Yokeable<'a>>::Output:
-        Bake + BakeSize + serde::Serialize + MaybeEncodeAsVarULE + PartialEq,
+        databake::Bake + databake::BakeSize + serde::Serialize + MaybeEncodeAsVarULE + PartialEq,
 {
-    fn bake_yoke(&self, ctx: &CrateEnv) -> TokenStream {
+    fn bake_yoke(&self, ctx: &databake::CrateEnv) -> databake::TokenStream {
+        use databake::Bake;
         self.get().bake(ctx)
     }
 
     fn bake_size(&self) -> usize {
+        use databake::BakeSize;
         size_of::<<M::DataStruct as Yokeable>::Output>() + self.get().borrows_size()
     }
 
@@ -59,8 +61,8 @@ where
     fn maybe_bake_varule_encoded(
         &self,
         rest: &[&DataPayload<ExportMarker>],
-        ctx: &CrateEnv,
-    ) -> Option<TokenStream> {
+        ctx: &databake::CrateEnv,
+    ) -> Option<databake::TokenStream> {
         let first_varule = self.get().maybe_as_encodeable()?;
         let recovered_vec: Vec<
             <<M::DataStruct as Yokeable<'_>>::Output as MaybeEncodeAsVarULE>::EncodeableStruct<'_>,
@@ -82,6 +84,7 @@ where
             Index32,
         > = VarZeroVec::from(&recovered_vec);
         let vzs = vzv.as_slice();
+        use databake::Bake;
         Some(vzs.bake(ctx))
     }
 
@@ -108,7 +111,7 @@ where
 #[derive(yoke::Yokeable, Clone)]
 #[allow(missing_docs)]
 pub struct ExportBox {
-    payload: Arc<dyn ExportableDataPayload + Sync + Send>,
+    pub(crate) payload: Arc<dyn ExportableDataPayload + Sync + Send>,
 }
 
 impl PartialEq for ExportBox {
@@ -127,157 +130,45 @@ impl core::fmt::Debug for ExportBox {
     }
 }
 
+impl core::hash::Hash for ExportBox {
+    fn hash<H: core::hash::Hasher>(&self, state: &mut H) {
+        struct HashFlavor<'a, H>(pub(crate) &'a mut H);
+        impl<H: core::hash::Hasher> postcard::ser_flavors::Flavor for HashFlavor<'_, H> {
+            type Output = ();
+            type PushError = Infallible;
+            type FinalizeError = Infallible;
+
+            fn try_push(&mut self, data: u8) -> Result<(), Self::PushError> {
+                self.0.write_u8(data);
+                Ok(())
+            }
+
+            fn finalize(self) -> Result<Self::Output, Self::FinalizeError> {
+                Ok(())
+            }
+        }
+
+        let _ = self
+            .payload
+            .serialize_yoke(&mut <dyn erased_serde::Serializer>::erase(
+                &mut postcard::Serializer {
+                    output: HashFlavor(state),
+                },
+            ));
+    }
+}
+
 impl<M> UpcastDataPayload<M> for ExportMarker
 where
     M: DynamicDataMarker,
     M::DataStruct: Sync + Send,
     for<'a> <M::DataStruct as Yokeable<'a>>::Output:
-        Bake + BakeSize + serde::Serialize + MaybeEncodeAsVarULE + PartialEq,
+        databake::Bake + databake::BakeSize + serde::Serialize + MaybeEncodeAsVarULE + PartialEq,
 {
     fn upcast(other: DataPayload<M>) -> DataPayload<ExportMarker> {
         DataPayload::from_owned(ExportBox {
             payload: Arc::new(other),
         })
-    }
-}
-
-impl DataPayload<ExportMarker> {
-    /// Serializes this [`DataPayload`] into a serializer using Serde.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use icu_provider::dynutil::UpcastDataPayload;
-    /// use icu_provider::export::*;
-    /// use icu_provider::hello_world::HelloWorldV1;
-    /// use icu_provider::prelude::*;
-    ///
-    /// // Create an example DataPayload
-    /// let payload: DataPayload<HelloWorldV1> = Default::default();
-    /// let export: DataPayload<ExportMarker> = UpcastDataPayload::upcast(payload);
-    ///
-    /// // Serialize the payload to a JSON string
-    /// let mut buffer: Vec<u8> = vec![];
-    /// export
-    ///     .serialize(&mut serde_json::Serializer::new(&mut buffer))
-    ///     .expect("Serialization should succeed");
-    /// assert_eq!(r#"{"message":"(und) Hello World"}"#.as_bytes(), buffer);
-    /// ```
-    pub fn serialize<S>(&self, serializer: S) -> Result<(), DataError>
-    where
-        S: serde::Serializer,
-        S::Ok: 'static, // erased_serde requirement, cannot return values in `Ok`
-    {
-        self.get()
-            .payload
-            .serialize_yoke(&mut <dyn erased_serde::Serializer>::erase(serializer))
-    }
-
-    /// Serializes this [`DataPayload`]'s value into a [`TokenStream`]
-    /// using its [`Bake`] implementations.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use icu_provider::dynutil::UpcastDataPayload;
-    /// use icu_provider::export::*;
-    /// use icu_provider::hello_world::HelloWorldV1;
-    /// use icu_provider::prelude::*;
-    /// # use databake::quote;
-    /// # use std::collections::BTreeSet;
-    ///
-    /// // Create an example DataPayload
-    /// let payload: DataPayload<HelloWorldV1> = Default::default();
-    /// let export: DataPayload<ExportMarker> = UpcastDataPayload::upcast(payload);
-    ///
-    /// let env = databake::CrateEnv::default();
-    /// let tokens = export.tokenize(&env);
-    /// assert_eq!(
-    ///     quote! {
-    ///         icu_provider::hello_world::HelloWorld {
-    ///             message: alloc::borrow::Cow::Borrowed("(und) Hello World"),
-    ///         }
-    ///     }
-    ///     .to_string(),
-    ///     tokens.to_string()
-    /// );
-    /// assert_eq!(
-    ///     env.into_iter().collect::<BTreeSet<_>>(),
-    ///     ["icu_provider", "alloc"]
-    ///         .into_iter()
-    ///         .collect::<BTreeSet<_>>()
-    /// );
-    /// ```
-    pub fn tokenize(&self, ctx: &CrateEnv) -> TokenStream {
-        self.get().payload.bake_yoke(ctx)
-    }
-
-    /// If this payload's struct can be dereferenced as a [`VarULE`],
-    /// returns a [`TokenStream`] of the slice encoded as a [`VarZeroVec`].
-    pub fn tokenize_encoded_seq(structs: &[&Self], ctx: &CrateEnv) -> Option<TokenStream> {
-        let (first, rest) = structs.split_first()?;
-        first.get().payload.maybe_bake_varule_encoded(rest, ctx)
-    }
-
-    /// Returns the data size using postcard encoding
-    pub fn postcard_size(&self) -> usize {
-        use postcard::ser_flavors::{Flavor, Size};
-        let mut serializer = postcard::Serializer {
-            output: Size::default(),
-        };
-        let _infallible = self
-            .get()
-            .payload
-            .serialize_yoke(&mut <dyn erased_serde::Serializer>::erase(&mut serializer));
-
-        serializer.output.finalize().unwrap_or_default()
-    }
-
-    /// Returns an estimate of the baked size, made up of the size of the struct itself,
-    /// as well as the sizes of all its static borrows.
-    ///
-    /// As static borrows are deduplicated by the linker, this is often overcounting.
-    pub fn baked_size(&self) -> usize {
-        self.get().payload.bake_size()
-    }
-}
-
-impl core::hash::Hash for DataPayload<ExportMarker> {
-    fn hash<H: core::hash::Hasher>(&self, state: &mut H) {
-        self.hash_and_postcard_size(state);
-    }
-}
-
-impl DataPayload<ExportMarker> {
-    /// Calculates a payload hash and the postcard size
-    pub fn hash_and_postcard_size<H: core::hash::Hasher>(&self, state: &mut H) -> usize {
-        use postcard::ser_flavors::Flavor;
-
-        struct HashFlavor<'a, H>(&'a mut H, usize);
-        impl<H: core::hash::Hasher> Flavor for HashFlavor<'_, H> {
-            type Output = usize;
-
-            fn try_push(&mut self, data: u8) -> postcard::Result<()> {
-                self.0.write_u8(data);
-                self.1 += 1;
-                Ok(())
-            }
-
-            fn finalize(self) -> postcard::Result<Self::Output> {
-                Ok(self.1)
-            }
-        }
-
-        let mut serializer = postcard::Serializer {
-            output: HashFlavor(state, 0),
-        };
-
-        let _infallible = self
-            .get()
-            .payload
-            .serialize_yoke(&mut <dyn erased_serde::Serializer>::erase(&mut serializer));
-
-        serializer.output.1
     }
 }
 

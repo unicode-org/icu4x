@@ -2,7 +2,6 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-use super::serializers::AbstractSerializer;
 use crate::datapath::marker_to_path;
 use crate::manifest::Manifest;
 use icu_provider::export::*;
@@ -12,6 +11,8 @@ use std::fmt::Write;
 use std::fs;
 use std::io::Write as _;
 use std::path::PathBuf;
+
+pub use icu_provider::buf::BufferFormat;
 
 /// Choices of what to do if [`FilesystemExporter`] tries to write to a pre-existing directory.
 #[non_exhaustive]
@@ -29,11 +30,14 @@ pub enum OverwriteOption {
 /// Options bag for initializing a [`FilesystemExporter`].
 #[non_exhaustive]
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Options {
     /// Directory in the filesystem to write output.
     pub root: PathBuf,
     /// Option for initializing the output directory.
     pub overwrite: OverwriteOption,
+    /// Whether to use pretty formatting for text formats
+    pub pretty: bool,
 }
 
 impl Default for Options {
@@ -41,6 +45,7 @@ impl Default for Options {
         Self {
             root: PathBuf::from("icu4x_data"),
             overwrite: Default::default(),
+            pretty: true,
         }
     }
 }
@@ -60,24 +65,39 @@ impl From<PathBuf> for Options {
 pub struct FilesystemExporter {
     root: PathBuf,
     manifest: Manifest,
-    serializer: Box<dyn AbstractSerializer + Sync>,
+    pretty: bool,
 }
 
 impl FilesystemExporter {
     /// Creates a new [`FilesystemExporter`] with a [serializer] and [options].
     ///
-    /// See the module-level docs for an example.
-    ///
     /// [serializer]: crate::export::serializers
     /// [options]: Options
+    #[deprecated(since = "2.5.0", note = "use try_new2")]
+    #[allow(deprecated)]
     pub fn try_new(
-        serializer: Box<dyn AbstractSerializer + Sync>,
+        serializer: Box<dyn super::serializers::AbstractSerializer + Sync>,
         options: Options,
     ) -> Result<Self, DataError> {
+        Self::try_new2(
+            super::serializers::AbstractSerializer::get_buffer_format(&*serializer),
+            Options {
+                pretty: serializer.is_pretty(),
+                ..options
+            },
+        )
+    }
+
+    /// Creates a new [`FilesystemExporter`] with a [`BufferFormat`] and [options].
+    ///
+    /// See the module-level docs for an example.
+    ///
+    /// [options]: Options
+    pub fn try_new2(format: BufferFormat, options: Options) -> Result<Self, DataError> {
         let result = FilesystemExporter {
             root: options.root,
-            manifest: Manifest::for_format(serializer.get_buffer_format())?,
-            serializer,
+            manifest: Manifest::for_format(format)?,
+            pretty: options.pretty,
         };
 
         match options.overwrite {
@@ -94,20 +114,20 @@ impl FilesystemExporter {
         Ok(result)
     }
 
-    fn setup_file(&self, mut path_buf: PathBuf) -> Result<Box<dyn std::io::Write>, DataError> {
+    fn create_file(&self, mut path_buf: PathBuf, content: &[u8]) -> Result<(), DataError> {
         path_buf.set_extension(self.manifest.file_extension);
-        let file: Box<dyn std::io::Write> = if self.serializer.is_text_format() {
-            Box::new(crlify::BufWriterWithLineEndingFix::new(
+        if self.manifest.is_text() {
+            let mut file = crlify::BufWriterWithLineEndingFix::new(
                 fs::File::create(&path_buf)
                     .map_err(|e| DataError::from(e).with_path_context(&path_buf))?,
-            ))
+            );
+            file.write_all(content)?;
+            file.write_all(b"\n")?;
         } else {
-            Box::new(std::io::BufWriter::new(
-                fs::File::create(&path_buf)
-                    .map_err(|e| DataError::from(e).with_path_context(&path_buf))?,
-            ))
-        };
-        Ok(file)
+            fs::write(&path_buf, content)
+                .map_err(|e| DataError::from(e).with_path_context(&path_buf))?
+        }
+        Ok(())
     }
 }
 
@@ -135,8 +155,12 @@ impl DataExporter for FilesystemExporter {
         write!(&mut string_path, "/{}", id.locale).expect("infallible");
         path_buf = PathBuf::from(string_path);
 
-        let mut file = self.setup_file(path_buf)?;
-        self.serializer.serialize(payload, &mut file)
+        self.create_file(
+            path_buf,
+            payload
+                .into_serialized(self.manifest.buffer_format, self.pretty)?
+                .get(),
+        )
     }
 
     fn flush(&self, marker: DataMarkerInfo, metadata: FlushMetadata) -> Result<(), DataError> {
@@ -177,8 +201,12 @@ impl DataExporter for FilesystemExporter {
             )
             .unwrap();
         }
-        let mut file = self.setup_file(path_buf)?;
 
-        self.serializer.serialize(payload, &mut file)
+        self.create_file(
+            path_buf,
+            payload
+                .into_serialized(self.manifest.buffer_format, self.pretty)?
+                .get(),
+        )
     }
 }

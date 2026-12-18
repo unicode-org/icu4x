@@ -18,29 +18,15 @@ pub use self::json::Serializer as Json;
 pub use self::postcard::Serializer as Postcard;
 
 use icu_provider::buf::BufferFormat;
-use icu_provider::export::*;
-use icu_provider::prelude::*;
-use std::io;
 
 /// A simple serializer trait that works on whole objects.
 ///
 /// This trait is not meant to be implemented by clients.
 pub trait AbstractSerializer: core::fmt::Debug + seal::Sealed {
-    /// Serializes an object to a sink.
-    #[doc(hidden)] // sealed trait
-    fn serialize(
-        &self,
-        obj: &DataPayload<ExportMarker>,
-        sink: &mut dyn io::Write,
-    ) -> Result<(), DataError>;
-
-    /// Gets the buffer format currently being serialized.
     #[doc(hidden)] // sealed trait
     fn get_buffer_format(&self) -> BufferFormat;
-
-    /// This can be set to get correct CRLF on Windows.
     #[doc(hidden)] // sealed trait
-    fn is_text_format(&self) -> bool {
+    fn is_pretty(&self) -> bool {
         false
     }
 }

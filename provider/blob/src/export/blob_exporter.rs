@@ -17,8 +17,6 @@ use zerovec::maps::MutableZeroVecLike;
 use zerovec::vecs::Index32;
 use zerovec::vecs::VarZeroVecOwned;
 
-use postcard::ser_flavors::{AllocVec, Flavor};
-
 /// A data exporter that writes data to a single-file blob.
 /// See the module-level docs for an example.
 pub struct BlobExporter<'w> {
@@ -28,7 +26,7 @@ pub struct BlobExporter<'w> {
     // All seen markers
     all_markers: Mutex<BTreeSet<DataMarkerIdHash>>,
     /// Map from blob to blob ID
-    unique_resources: Mutex<HashMap<Vec<u8>, usize>>,
+    unique_resources: Mutex<HashMap<DataPayload<BufferMarker>, usize>>,
     sink: Box<dyn std::io::Write + Sync + 'w>,
 }
 
@@ -66,14 +64,7 @@ impl DataExporter for BlobExporter<'_> {
         id: DataIdentifierBorrowed,
         payload: &DataPayload<ExportMarker>,
     ) -> Result<(), DataError> {
-        let mut serializer = postcard::Serializer {
-            output: AllocVec::new(),
-        };
-        payload.serialize(&mut serializer)?;
-        let output = serializer
-            .output
-            .finalize()
-            .expect("Failed to finalize serializer output");
+        let output = payload.into_serialized(icu_provider::buf::BufferFormat::Postcard1, false)?;
         let idx = {
             let mut unique_resources = self.unique_resources.lock().expect("poison");
             let len = unique_resources.len();
@@ -129,10 +120,10 @@ impl BlobExporter<'_> {
         // In order to make a canonical form, we sort them lexicographically now.
 
         // This is a sorted list of blob to old ID; the index in the vec is the new ID
-        let sorted: Vec<(Vec<u8>, usize)> = {
+        let sorted = {
             let mut unique_resources = self.unique_resources.lock().expect("poison");
-            let mut sorted: Vec<(Vec<u8>, usize)> = unique_resources.drain().collect();
-            sorted.sort();
+            let mut sorted: Vec<_> = unique_resources.drain().collect();
+            sorted.sort_by(|(a, _), (b, _)| a.get().cmp(b.get()));
             sorted
         };
 
@@ -145,7 +136,7 @@ impl BlobExporter<'_> {
 
         // Convert the sorted list to a VarZeroVec
         let vzv: VarZeroVec<[u8], Index32> = {
-            let buffers: Vec<Vec<u8>> = sorted.into_iter().map(|(blob, _)| blob).collect();
+            let buffers: Vec<_> = sorted.iter().map(|(blob, _)| *blob.get()).collect();
             buffers.as_slice().into()
         };
 
@@ -158,6 +149,10 @@ impl BlobExporter<'_> {
         let all_markers = self.all_markers.lock().expect("poison");
         let resources = self.resources.lock().expect("poison");
         let checksums = self.checksums.lock().expect("poison");
+
+        if all_markers.is_empty() {
+            return Ok(Default::default());
+        }
 
         let markers: ZeroVec<DataMarkerIdHash> = all_markers.iter().copied().collect();
 
@@ -186,35 +181,34 @@ impl BlobExporter<'_> {
             })
             .collect();
 
-        if !markers.is_empty() {
-            if let Ok(locales_vzv) =
-                VarZeroVecOwned::<[u8]>::try_from_elements(locales_vec.as_slice())
-            {
-                let blob = BlobSchema::V003(BlobSchemaV1 {
-                    markers: &markers,
-                    locales: &locales_vzv,
-                    buffers: &vzv,
-                });
-                log::info!("Serializing blob to output stream...");
+        log::info!("Serializing blob to output stream...");
 
-                let output = postcard::to_allocvec(&blob)?;
-                self.sink.write_all(&output)?;
-            } else {
-                log::info!("Upgrading to BlobSchema (bigger)...");
-                let locales_vzv =
-                    VarZeroVecOwned::<[u8], Index32>::try_from_elements(locales_vec.as_slice())
-                        .expect("Locales vector does not fit in Index32 buffer!");
-                let blob = BlobSchema::V003Bigger(BlobSchemaV1 {
-                    markers: &markers,
-                    locales: &locales_vzv,
-                    buffers: &vzv,
-                });
-                log::info!("Serializing blob to output stream...");
+        let serialized = if let Ok(locales_vzv) =
+            VarZeroVecOwned::<[u8]>::try_from_elements(locales_vec.as_slice())
+        {
+            postcard::to_vec(&BlobSchema::V003(BlobSchemaV1 {
+                markers: &markers,
+                locales: &locales_vzv,
+                buffers: &vzv,
+            }))
+        } else if let Ok(locales_vzv) =
+            VarZeroVecOwned::<[u8], Index32>::try_from_elements(locales_vec.as_slice())
+        {
+            log::info!("Upgrading to BlobSchema (bigger)...");
 
-                let output = postcard::to_allocvec(&blob)?;
-                self.sink.write_all(&output)?;
-            }
+            postcard::to_vec(&BlobSchema::V003Bigger(BlobSchemaV1 {
+                markers: &markers,
+                locales: &locales_vzv,
+                buffers: &vzv,
+            }))
+        } else {
+            return Err(DataError::custom(
+                "Locales vector does not fit in Index32 buffer!",
+            ));
         }
+        .map_err(|e| DataError::custom("blob serialize").with_display_context(&e))?;
+
+        self.sink.write_all(&serialized)?;
 
         Ok(Default::default())
     }

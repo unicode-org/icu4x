@@ -72,7 +72,11 @@ where
         #[cfg(feature = "deserialize_json")]
         BufferFormat::Json => {
             let mut d = serde_json::Deserializer::from_slice(bytes);
-            Ok(Deserialize::deserialize(&mut d)?)
+            Deserialize::deserialize(&mut d).map_err(|e| {
+                DataErrorKind::Deserialize
+                    .with_str_context("JSON")
+                    .with_display_context(&e)
+            })
         }
 
         #[cfg(feature = "deserialize_bincode_1")]
@@ -82,19 +86,178 @@ where
                 .with_fixint_encoding()
                 .allow_trailing_bytes();
             let mut d = bincode::de::Deserializer::from_slice(bytes, options);
-            Ok(Deserialize::deserialize(&mut d)?)
+            Deserialize::deserialize(&mut d).map_err(|e| {
+                DataErrorKind::Deserialize
+                    .with_str_context("bincode")
+                    .with_display_context(&e)
+            })
         }
 
         #[cfg(feature = "deserialize_postcard_1")]
         BufferFormat::Postcard1 => {
             let mut d = postcard::Deserializer::from_bytes(bytes);
-            Ok(Deserialize::deserialize(&mut d)?)
+            Deserialize::deserialize(&mut d).map_err(|e| {
+                DataErrorKind::Deserialize
+                    .with_str_context("postcard")
+                    .with_display_context(&e)
+            })
         }
 
         // Allowed for cases in which all features are enabled
         #[allow(unreachable_patterns)]
         _ => {
             buffer_format.check_available()?;
+            unreachable!()
+        }
+    }
+}
+
+#[cfg(feature = "export")]
+#[allow(unused_mut, unused_variables)]
+pub(crate) fn serialize_impl(
+    payload: &DataPayload<crate::export::ExportMarker>,
+    format: BufferFormat,
+    pretty: bool,
+    mut vec: &mut Vec<u8>,
+) -> Result<(), DataError> {
+    match format {
+        #[cfg(feature = "deserialize_json")]
+        BufferFormat::Json => if pretty {
+            payload
+                .get()
+                .payload
+                .serialize_yoke(&mut <dyn erased_serde::Serializer>::erase(
+                    &mut serde_json::Serializer::pretty(&mut vec),
+                ))
+        } else {
+            payload
+                .get()
+                .payload
+                .serialize_yoke(&mut <dyn erased_serde::Serializer>::erase(
+                    &mut serde_json::Serializer::new(&mut vec),
+                ))
+        }
+        .map_err(|e| DataError::custom("JSON serialize").with_display_context(&e)),
+
+        #[cfg(feature = "deserialize_bincode_1")]
+        BufferFormat::Bincode1 => {
+            use bincode::Options;
+
+            payload
+                .get()
+                .payload
+                .serialize_yoke(&mut <dyn erased_serde::Serializer>::erase(
+                    &mut bincode::Serializer::new(
+                        &mut vec,
+                        bincode::config::DefaultOptions::new().with_fixint_encoding(),
+                    ),
+                ))
+                .map_err(|e| DataError::custom("bincode serialize").with_display_context(&e))
+        }
+
+        #[cfg(feature = "deserialize_postcard_1")]
+        BufferFormat::Postcard1 => {
+            payload
+                .get()
+                .payload
+                .serialize_yoke(&mut <dyn erased_serde::Serializer>::erase(
+                    &mut postcard::Serializer { output: &mut vec },
+                ))
+                .map_err(|e| DataError::custom("postcard serialize").with_display_context(&e))?;
+            Ok(())
+        }
+
+        // Allowed for cases in which all features are enabled
+        #[allow(unreachable_patterns)]
+        _ => {
+            format.check_available()?;
+            unreachable!()
+        }
+    }
+}
+
+#[cfg(feature = "export")]
+#[allow(unused_variables)]
+pub(crate) fn serialized_size_impl(
+    payload: &DataPayload<crate::export::ExportMarker>,
+    format: BufferFormat,
+    pretty: bool,
+) -> Result<usize, DataError> {
+    #[cfg(any(feature = "deserialize_json", feature = "deserialize_bincode_1"))]
+    struct CountWrite<'a>(&'a mut usize);
+    #[cfg(any(feature = "deserialize_json", feature = "deserialize_bincode_1"))]
+    impl std::io::Write for CountWrite<'_> {
+        fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+            *self.0 += buf.len();
+            Ok(buf.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    match format {
+        #[cfg(feature = "deserialize_json")]
+        BufferFormat::Json => {
+            let mut count = 0;
+            if pretty {
+                payload
+                    .get()
+                    .payload
+                    .serialize_yoke(&mut <dyn erased_serde::Serializer>::erase(
+                        &mut serde_json::Serializer::pretty(&mut CountWrite(&mut count)),
+                    ))
+            } else {
+                payload
+                    .get()
+                    .payload
+                    .serialize_yoke(&mut <dyn erased_serde::Serializer>::erase(
+                        &mut serde_json::Serializer::new(&mut CountWrite(&mut count)),
+                    ))
+            }
+            .map_err(|e| DataError::custom("JSON serialize").with_display_context(&e))?;
+            Ok(count)
+        }
+
+        #[cfg(feature = "deserialize_bincode_1")]
+        BufferFormat::Bincode1 => {
+            let mut count = 0;
+            use bincode::Options;
+
+            payload
+                .get()
+                .payload
+                .serialize_yoke(&mut <dyn erased_serde::Serializer>::erase(
+                    &mut bincode::Serializer::new(
+                        CountWrite(&mut count),
+                        bincode::config::DefaultOptions::new().with_fixint_encoding(),
+                    ),
+                ))
+                .map_err(|e| DataError::custom("bincode serialize").with_display_context(&e))?;
+
+            Ok(count)
+        }
+
+        #[cfg(feature = "deserialize_postcard_1")]
+        BufferFormat::Postcard1 => {
+            use postcard::ser_flavors::Flavor;
+
+            let mut serializer = postcard::Serializer {
+                output: postcard::ser_flavors::Size::default(),
+            };
+            payload
+                .get()
+                .payload
+                .serialize_yoke(&mut <dyn erased_serde::Serializer>::erase(&mut serializer))
+                .map_err(|e| DataError::custom("postcard serialize").with_display_context(&e))?;
+            // Infallible
+            Ok(serializer.output.finalize().unwrap_or_default())
+        }
+
+        // Allowed for cases in which all features are enabled
+        #[allow(unreachable_patterns)]
+        _ => {
+            format.check_available()?;
             unreachable!()
         }
     }
@@ -143,6 +306,76 @@ impl DataPayload<BufferMarker> {
         for<'de> <M::DataStruct as Yokeable<'de>>::Output: Deserialize<'de>,
     {
         self.try_map_project(|bytes, _| deserialize_impl::<M>(bytes, buffer_format))
+    }
+}
+
+#[cfg(feature = "export")]
+impl DataPayload<crate::export::ExportMarker> {
+    /// Serializes this [`DataPayload`] into a [`DataPayload::<BufferMarker>`] in the given format.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use icu_provider::dynutil::UpcastDataPayload;
+    /// use icu_provider::export::*;
+    /// use icu_provider::hello_world::HelloWorldV1;
+    /// use icu_provider::prelude::*;
+    /// use icu_provider::buf::BufferFormat;
+    ///
+    /// // Create an example DataPayload
+    /// let payload: DataPayload<HelloWorldV1> = Default::default();
+    /// let export: DataPayload<ExportMarker> = UpcastDataPayload::upcast(payload);
+    ///
+    /// // Serialize the payload to JSON
+    /// let buf = export
+    ///     .into_serialized(BufferFormat::Json, false)
+    ///     .expect("Serialization should succeed");
+    /// assert_eq!(buf.get(), &r#"{"message":"(und) Hello World"}"#.as_bytes());
+    /// ```
+    pub fn into_serialized(
+        &self,
+        format: BufferFormat,
+        pretty: bool,
+    ) -> Result<DataPayload<BufferMarker>, DataError> {
+        let mut vec = vec![];
+
+        serialize_impl(self, format, pretty, &mut vec)?;
+
+        Ok(DataPayload::from_owned_buffer(vec.into_boxed_slice()))
+    }
+
+    /// Returns the data size in the given format.
+    pub fn serialized_size(&self, format: BufferFormat, pretty: bool) -> Result<usize, DataError> {
+        serialized_size_impl(self, format, pretty)
+    }
+
+    /// Serializes this [`DataPayload`] using a custom serde serializer.
+    #[deprecated(since = "2.5.0", note = "use into_serialized")]
+    pub fn serialize<S>(&self, serializer: S) -> Result<(), DataError>
+    where
+        S: serde::Serializer,
+        S::Ok: 'static, // erased_serde requirement, cannot return values in `Ok`
+    {
+        self.get()
+            .payload
+            .serialize_yoke(&mut <dyn erased_serde::Serializer>::erase(serializer))
+    }
+
+    /// Deprecated, use [`Self::serialized_size`]
+    #[deprecated(since = "2.5.0", note = "use serialized_size")]
+    pub fn postcard_size(&self) -> usize {
+        self.serialized_size(BufferFormat::Postcard1, false)
+            .unwrap_or_default()
+    }
+
+    /// Deprecated, use [`Self::serialized_size`] and [`core::hash::Hash`].
+    #[deprecated(since = "2.5.0", note = "use serialized_size/core::hash::Hash")]
+    pub fn hash_and_postcard_size<H: core::hash::Hasher>(&self, state: &mut H) -> usize {
+        use core::hash::Hash;
+
+        self.get().hash(state);
+        self.serialized_size(BufferFormat::Postcard1, false)
+            .unwrap_or_default()
     }
 }
 
@@ -230,6 +463,7 @@ where
     }
 }
 
+/// DEPRECATED
 #[cfg(feature = "deserialize_json")]
 impl From<serde_json::error::Error> for DataError {
     fn from(e: serde_json::error::Error) -> Self {
@@ -239,6 +473,7 @@ impl From<serde_json::error::Error> for DataError {
     }
 }
 
+/// DEPRECATED
 #[cfg(feature = "deserialize_bincode_1")]
 impl From<bincode::Error> for DataError {
     fn from(e: bincode::Error) -> Self {
@@ -248,9 +483,10 @@ impl From<bincode::Error> for DataError {
     }
 }
 
+/// DEPRECATED
 #[cfg(feature = "deserialize_postcard_1")]
-impl From<postcard::Error> for DataError {
-    fn from(e: postcard::Error) -> Self {
+impl From<postcard_1::Error> for DataError {
+    fn from(e: postcard_1::Error) -> Self {
         DataErrorKind::Deserialize
             .with_str_context("postcard")
             .with_display_context(&e)

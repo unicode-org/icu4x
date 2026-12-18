@@ -1107,7 +1107,7 @@ fn test_serde_singleton_roundtrip() {
     let plural_elements = PluralElements::new((FourBitMetadata::zero(), "abc"));
     let ule = zerovec::ule::encode_varule_to_box(&plural_elements);
 
-    let postcard_bytes = postcard::to_allocvec(&ule).unwrap();
+    let postcard_bytes = postcard::to_vec(&ule).unwrap();
     assert_eq!(
         postcard_bytes,
         &[
@@ -1140,7 +1140,7 @@ fn test_serde_nonsingleton_roundtrip() {
         .with_one_value(Some((FourBitMetadata::zero(), "defg")));
     let ule = zerovec::ule::encode_varule_to_box(&plural_elements);
 
-    let postcard_bytes = postcard::to_allocvec(&ule).unwrap();
+    let postcard_bytes = postcard::to_vec(&ule).unwrap();
     assert_eq!(
         postcard_bytes,
         &[

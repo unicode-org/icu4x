@@ -2,16 +2,12 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-//! Serializer configurations for [`postcard`].
+//! Serializer configurations for `postcard`.
 
 use super::AbstractSerializer;
 use icu_provider::buf::BufferFormat;
-use icu_provider::export::*;
-use icu_provider::prelude::*;
-use postcard::ser_flavors::{AllocVec, Flavor};
-use std::io;
 
-/// A serializer for [Postcard](postcard).
+/// A serializer for `postcard`.
 ///
 /// # Examples
 ///
@@ -34,7 +30,7 @@ use std::io;
 #[derive(Debug, Default)]
 pub struct Serializer;
 
-/// Options bag for initializing a [`postcard::Serializer`].
+/// Options bag for initializing a [`Serializer`].
 #[non_exhaustive]
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Options;
@@ -42,31 +38,13 @@ pub struct Options;
 impl super::seal::Sealed for Serializer {}
 
 impl AbstractSerializer for Serializer {
-    fn serialize(
-        &self,
-        obj: &DataPayload<ExportMarker>,
-        sink: &mut dyn io::Write,
-    ) -> Result<(), DataError> {
-        let mut serializer = postcard::Serializer {
-            output: AllocVec::new(),
-        };
-        obj.serialize(&mut serializer)
-            .map_err(|e| DataError::custom("Postcard serialize").with_display_context(&e))?;
-        let output = serializer
-            .output
-            .finalize()
-            .map_err(|_| DataError::custom("Postcard finalize"))?;
-        sink.write_all(&output)?;
-        Ok(())
-    }
-
     fn get_buffer_format(&self) -> BufferFormat {
         BufferFormat::Postcard1
     }
 }
 
 impl Serializer {
-    /// Creates a new serializer for [`postcard`].
+    /// Creates a new serializer for `postcard`.
     pub fn new(_options: Options) -> Self {
         Self {}
     }

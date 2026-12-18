@@ -80,7 +80,7 @@ const POSTCARD_ZEROHASHMAP: [u8; 404] = [
 #[allow(dead_code)]
 fn generate_zeromap() {
     let map = build_zeromap(false);
-    let buf = postcard::to_stdvec(&map).unwrap();
+    let buf = postcard::to_vec(&map).unwrap();
     println!("{buf:?}");
 }
 
@@ -89,7 +89,7 @@ fn generate_zeromap() {
 #[allow(dead_code)]
 fn generate_hashmap() {
     let map = build_hashmap(false);
-    let buf = postcard::to_stdvec(&map).unwrap();
+    let buf = postcard::to_vec(&map).unwrap();
     println!("{buf:?}");
 }
 
@@ -98,7 +98,7 @@ fn generate_hashmap() {
 #[allow(dead_code)]
 fn generate_zerohashmap() {
     let map = build_zerohashmap(false);
-    let buf = postcard::to_stdvec(&map).unwrap();
+    let buf = postcard::to_vec(&map).unwrap();
     println!("{buf:?}");
 }
 
@@ -191,7 +191,7 @@ fn bench_lookup_large(c: &mut Criterion) {
 }
 
 fn large_zeromap_postcard_bytes() -> Vec<u8> {
-    postcard::to_stdvec(&build_zeromap(true)).unwrap()
+    postcard::to_vec(&build_zeromap(true)).unwrap()
 }
 
 fn bench_hashmap(c: &mut Criterion) {
@@ -260,7 +260,7 @@ fn bench_lookup_large_hashmap(c: &mut Criterion) {
 }
 
 fn large_hashmap_postcard_bytes() -> Vec<u8> {
-    postcard::to_stdvec(&build_hashmap(true)).unwrap()
+    postcard::to_vec(&build_hashmap(true)).unwrap()
 }
 
 fn bench_zerohashmap(c: &mut Criterion) {
@@ -347,7 +347,7 @@ fn bench_zerohashmap_lookup_large(c: &mut Criterion) {
 }
 
 fn large_zerohashmap_postcard_bytes() -> Vec<u8> {
-    postcard::to_stdvec(&build_zerohashmap(true)).unwrap()
+    postcard::to_vec(&build_zerohashmap(true)).unwrap()
 }
 
 criterion_group!(benches, overview_bench);

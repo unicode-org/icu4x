@@ -144,6 +144,7 @@ pub const EXTRA_BLOB_DEPS: &[&str] = &[
     "cobs",
     "icu_provider_blob",
     "postcard",
+    "postcard-core",
     "thiserror",
     "thiserror-impl",
 ];
@@ -210,6 +211,7 @@ pub const EXTRA_EXPORT_DEPS: &[&str] = &[
     "databake-derive",
     "erased-serde",
     "postcard",
+    "postcard-core",
     "typeid",
     "thiserror",
     "thiserror-impl",
