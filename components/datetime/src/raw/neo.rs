@@ -197,9 +197,12 @@ impl DatePatternSelectionData {
         })
     }
 
-    /// Borrows a pattern containing all of the fields that need to be loaded.
+    /// Returns a slice containing all of the fields that need to be loaded.
+    ///
+    /// NOTE: These items should be streamed through `ItemsAndOptions` in order
+    /// to resolve runtime field overrides.
     #[inline]
-    pub(crate) fn pattern_items_for_data_loading(
+    fn pattern_items_for_data_loading(
         &self,
         options: RawOptions,
     ) -> &ZeroSlice<PatternItem> {
@@ -455,9 +458,12 @@ impl TimePatternSelectionData {
         })
     }
 
-    /// Borrows a pattern containing all of the fields that need to be loaded.
+    /// Returns a slice containing all of the fields that need to be loaded.
+    ///
+    /// NOTE: These items should be streamed through `ItemsAndOptions` in order
+    /// to resolve runtime field overrides.
     #[inline]
-    pub(crate) fn pattern_items_for_data_loading(
+    fn pattern_items_for_data_loading(
         &self,
         options: RawOptions,
     ) -> &ZeroSlice<PatternItem> {
@@ -608,9 +614,12 @@ impl ZonePatternSelectionData {
         Self::SinglePatternItem(field_set, pattern_item.to_unaligned())
     }
 
-    /// Borrows a pattern containing all of the fields that need to be loaded.
+    /// Returns a slice containing all of the fields that need to be loaded.
+    ///
+    /// NOTE: These items should be streamed through `ItemsAndOptions` in order
+    /// to resolve runtime field overrides.
     #[inline]
-    pub(crate) fn pattern_items_for_data_loading(&self) -> &ZeroSlice<PatternItem> {
+    fn pattern_items_for_data_loading(&self) -> &ZeroSlice<PatternItem> {
         let Self::SinglePatternItem(_, pattern_item) = self;
         ZeroSlice::from_ule_slice(core::slice::from_ref(pattern_item))
     }
