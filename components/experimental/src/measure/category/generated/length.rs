@@ -7,7 +7,7 @@
 
 use crate::dimension::provider::units::categorized_display_names::*;
 use crate::measure::{
-    category::{CategorizedMeasureUnit, MeasureUnitCategory},
+    category::{CategorizedMeasureUnit, MeasureUnitCategory, PrebuiltUnit},
     measureunit::MeasureUnit,
     provider::{
         si_prefix::{Base, SiPrefix},
@@ -25,6 +25,11 @@ impl MeasureUnitCategory for Length {
     type DataMarkerTiny = UnitsNamesLengthTinyV1;
     type DataMarkerLight = UnitsNamesLengthLightV1;
     type DataMarkerHeavy = UnitsNamesLengthHeavyV1;
+}
+
+impl Length {
+    /// The unit `meter`.
+    pub const METER: PrebuiltUnit<Self> = PrebuiltUnit::new(85);
 }
 
 impl Length {

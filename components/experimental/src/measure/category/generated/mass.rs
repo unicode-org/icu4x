@@ -7,7 +7,7 @@
 
 use crate::dimension::provider::units::categorized_display_names::*;
 use crate::measure::{
-    category::{CategorizedMeasureUnit, MeasureUnitCategory},
+    category::{CategorizedMeasureUnit, MeasureUnitCategory, PrebuiltUnit},
     measureunit::MeasureUnit,
     provider::{
         si_prefix::{Base, SiPrefix},
@@ -25,6 +25,14 @@ impl MeasureUnitCategory for Mass {
     type DataMarkerTiny = UnitsNamesMassTinyV1;
     type DataMarkerLight = UnitsNamesMassLightV1;
     type DataMarkerHeavy = UnitsNamesMassHeavyV1;
+}
+
+impl Mass {
+    /// The unit `gram`.
+    pub const GRAM: PrebuiltUnit<Self> = PrebuiltUnit::new(59);
+
+    /// The unit `kilogram`.
+    pub const KILOGRAM: PrebuiltUnit<Self> = PrebuiltUnit::new(75);
 }
 
 impl Mass {
