@@ -115,7 +115,7 @@ pub mod ffi {
             FnInStruct
         )]
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "{{ name }}")]
-        #[diplomat::attr(all(supports = non_exhaustive_structs, not(supports = named_constructors)), rename = "create_{{ name }}")]
+        #[diplomat::attr(all(supports = non_exhaustive_structs, any(not(supports = named_constructors), demo_gen)), rename = "create_{{ name }}")]
         {%- if ctor.is_default_demo() %}
         #[diplomat::demo(default_constructor)]
         {%- endif %}
@@ -151,7 +151,7 @@ pub mod ffi {
             hidden
         )]
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "{{ name }}_with_provider")]
-        #[diplomat::attr(all(supports = non_exhaustive_structs, not(supports = named_constructors)), rename = "create_{{ name }}_with_provider")]
+        #[diplomat::attr(all(supports = non_exhaustive_structs, any(not(supports = named_constructors), demo_gen)), rename = "create_{{ name }}_with_provider")]
         #[cfg(feature = "buffer_provider")]
         pub fn create_{{ name }}_v1_with_provider(
             provider: &DataProvider,

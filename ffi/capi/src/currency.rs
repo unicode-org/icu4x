@@ -112,7 +112,7 @@ pub mod ffi {
             FnInStruct
         )]
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "symbol")]
-        #[diplomat::attr(all(supports = non_exhaustive_structs, not(supports = named_constructors)), rename = "create_symbol")]
+        #[diplomat::attr(all(supports = non_exhaustive_structs, any(not(supports = named_constructors), demo_gen)), rename = "create_symbol")]
         #[diplomat::demo(default_constructor)]
         #[cfg(feature = "compiled_data")]
         pub fn create_symbol_v1(
@@ -146,7 +146,7 @@ pub mod ffi {
             hidden
         )]
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "symbol_with_provider")]
-        #[diplomat::attr(all(supports = non_exhaustive_structs, not(supports = named_constructors)), rename = "create_symbol_with_provider")]
+        #[diplomat::attr(all(supports = non_exhaustive_structs, any(not(supports = named_constructors), demo_gen)), rename = "create_symbol_with_provider")]
         #[cfg(feature = "buffer_provider")]
         pub fn create_symbol_v1_with_provider(
             provider: &DataProvider,
@@ -175,7 +175,7 @@ pub mod ffi {
             FnInStruct
         )]
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "symbol_narrow")]
-        #[diplomat::attr(all(supports = non_exhaustive_structs, not(supports = named_constructors)), rename = "create_symbol_narrow")]
+        #[diplomat::attr(all(supports = non_exhaustive_structs, any(not(supports = named_constructors), demo_gen)), rename = "create_symbol_narrow")]
         #[cfg(feature = "compiled_data")]
         pub fn create_symbol_narrow_v1(
             locale: &Locale,
@@ -208,7 +208,7 @@ pub mod ffi {
             hidden
         )]
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "symbol_narrow_with_provider")]
-        #[diplomat::attr(all(supports = non_exhaustive_structs, not(supports = named_constructors)), rename = "create_symbol_narrow_with_provider")]
+        #[diplomat::attr(all(supports = non_exhaustive_structs, any(not(supports = named_constructors), demo_gen)), rename = "create_symbol_narrow_with_provider")]
         #[cfg(feature = "buffer_provider")]
         pub fn create_symbol_narrow_v1_with_provider(
             provider: &DataProvider,
@@ -237,7 +237,7 @@ pub mod ffi {
             FnInStruct
         )]
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "code")]
-        #[diplomat::attr(all(supports = non_exhaustive_structs, not(supports = named_constructors)), rename = "create_code")]
+        #[diplomat::attr(all(supports = non_exhaustive_structs, any(not(supports = named_constructors), demo_gen)), rename = "create_code")]
         #[cfg(feature = "compiled_data")]
         pub fn create_code_v1(
             locale: &Locale,
@@ -270,7 +270,7 @@ pub mod ffi {
             hidden
         )]
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "code_with_provider")]
-        #[diplomat::attr(all(supports = non_exhaustive_structs, not(supports = named_constructors)), rename = "create_code_with_provider")]
+        #[diplomat::attr(all(supports = non_exhaustive_structs, any(not(supports = named_constructors), demo_gen)), rename = "create_code_with_provider")]
         #[cfg(feature = "buffer_provider")]
         pub fn create_code_v1_with_provider(
             provider: &DataProvider,
@@ -356,7 +356,7 @@ pub mod ffi {
             FnInStruct
         )]
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "no_currency")]
-        #[diplomat::attr(all(supports = non_exhaustive_structs, not(supports = named_constructors)), rename = "create_no_currency")]
+        #[diplomat::attr(all(supports = non_exhaustive_structs, any(not(supports = named_constructors), demo_gen)), rename = "create_no_currency")]
         #[cfg(feature = "compiled_data")]
         pub fn create_no_currency_v1(
             locale: &Locale,
@@ -389,7 +389,7 @@ pub mod ffi {
             hidden
         )]
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "no_currency_with_provider")]
-        #[diplomat::attr(all(supports = non_exhaustive_structs, not(supports = named_constructors)), rename = "create_no_currency_with_provider")]
+        #[diplomat::attr(all(supports = non_exhaustive_structs, any(not(supports = named_constructors), demo_gen)), rename = "create_no_currency_with_provider")]
         #[cfg(feature = "buffer_provider")]
         pub fn create_no_currency_v1_with_provider(
             provider: &DataProvider,
@@ -418,7 +418,7 @@ pub mod ffi {
             FnInStruct
         )]
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "compact_symbol")]
-        #[diplomat::attr(all(supports = non_exhaustive_structs, not(supports = named_constructors)), rename = "create_compact_symbol")]
+        #[diplomat::attr(all(supports = non_exhaustive_structs, any(not(supports = named_constructors), demo_gen)), rename = "create_compact_symbol")]
         #[cfg(feature = "compiled_data")]
         pub fn create_compact_symbol_v1(
             locale: &Locale,
@@ -451,7 +451,7 @@ pub mod ffi {
             hidden
         )]
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "compact_symbol_with_provider")]
-        #[diplomat::attr(all(supports = non_exhaustive_structs, not(supports = named_constructors)), rename = "create_compact_symbol_with_provider")]
+        #[diplomat::attr(all(supports = non_exhaustive_structs, any(not(supports = named_constructors), demo_gen)), rename = "create_compact_symbol_with_provider")]
         #[cfg(feature = "buffer_provider")]
         pub fn create_compact_symbol_v1_with_provider(
             provider: &DataProvider,
@@ -480,7 +480,7 @@ pub mod ffi {
             FnInStruct
         )]
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "compact_symbol_narrow")]
-        #[diplomat::attr(all(supports = non_exhaustive_structs, not(supports = named_constructors)), rename = "create_compact_symbol_narrow")]
+        #[diplomat::attr(all(supports = non_exhaustive_structs, any(not(supports = named_constructors), demo_gen)), rename = "create_compact_symbol_narrow")]
         #[cfg(feature = "compiled_data")]
         pub fn create_compact_symbol_narrow_v1(
             locale: &Locale,
@@ -513,7 +513,7 @@ pub mod ffi {
             hidden
         )]
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "compact_symbol_narrow_with_provider")]
-        #[diplomat::attr(all(supports = non_exhaustive_structs, not(supports = named_constructors)), rename = "create_compact_symbol_narrow_with_provider")]
+        #[diplomat::attr(all(supports = non_exhaustive_structs, any(not(supports = named_constructors), demo_gen)), rename = "create_compact_symbol_narrow_with_provider")]
         #[cfg(feature = "buffer_provider")]
         pub fn create_compact_symbol_narrow_v1_with_provider(
             provider: &DataProvider,
@@ -542,7 +542,7 @@ pub mod ffi {
             FnInStruct
         )]
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "compact_code")]
-        #[diplomat::attr(all(supports = non_exhaustive_structs, not(supports = named_constructors)), rename = "create_compact_code")]
+        #[diplomat::attr(all(supports = non_exhaustive_structs, any(not(supports = named_constructors), demo_gen)), rename = "create_compact_code")]
         #[cfg(feature = "compiled_data")]
         pub fn create_compact_code_v1(
             locale: &Locale,
@@ -575,7 +575,7 @@ pub mod ffi {
             hidden
         )]
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "compact_code_with_provider")]
-        #[diplomat::attr(all(supports = non_exhaustive_structs, not(supports = named_constructors)), rename = "create_compact_code_with_provider")]
+        #[diplomat::attr(all(supports = non_exhaustive_structs, any(not(supports = named_constructors), demo_gen)), rename = "create_compact_code_with_provider")]
         #[cfg(feature = "buffer_provider")]
         pub fn create_compact_code_v1_with_provider(
             provider: &DataProvider,
@@ -661,7 +661,7 @@ pub mod ffi {
             FnInStruct
         )]
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "compact_long_symbol")]
-        #[diplomat::attr(all(supports = non_exhaustive_structs, not(supports = named_constructors)), rename = "create_compact_long_symbol")]
+        #[diplomat::attr(all(supports = non_exhaustive_structs, any(not(supports = named_constructors), demo_gen)), rename = "create_compact_long_symbol")]
         #[cfg(feature = "compiled_data")]
         pub fn create_compact_long_symbol_v1(
             locale: &Locale,
@@ -694,7 +694,7 @@ pub mod ffi {
             hidden
         )]
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "compact_long_symbol_with_provider")]
-        #[diplomat::attr(all(supports = non_exhaustive_structs, not(supports = named_constructors)), rename = "create_compact_long_symbol_with_provider")]
+        #[diplomat::attr(all(supports = non_exhaustive_structs, any(not(supports = named_constructors), demo_gen)), rename = "create_compact_long_symbol_with_provider")]
         #[cfg(feature = "buffer_provider")]
         pub fn create_compact_long_symbol_v1_with_provider(
             provider: &DataProvider,
@@ -723,7 +723,7 @@ pub mod ffi {
             FnInStruct
         )]
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "compact_long_symbol_narrow")]
-        #[diplomat::attr(all(supports = non_exhaustive_structs, not(supports = named_constructors)), rename = "create_compact_long_symbol_narrow")]
+        #[diplomat::attr(all(supports = non_exhaustive_structs, any(not(supports = named_constructors), demo_gen)), rename = "create_compact_long_symbol_narrow")]
         #[cfg(feature = "compiled_data")]
         pub fn create_compact_long_symbol_narrow_v1(
             locale: &Locale,
@@ -756,7 +756,7 @@ pub mod ffi {
             hidden
         )]
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "compact_long_symbol_narrow_with_provider")]
-        #[diplomat::attr(all(supports = non_exhaustive_structs, not(supports = named_constructors)), rename = "create_compact_long_symbol_narrow_with_provider")]
+        #[diplomat::attr(all(supports = non_exhaustive_structs, any(not(supports = named_constructors), demo_gen)), rename = "create_compact_long_symbol_narrow_with_provider")]
         #[cfg(feature = "buffer_provider")]
         pub fn create_compact_long_symbol_narrow_v1_with_provider(
             provider: &DataProvider,
@@ -785,7 +785,7 @@ pub mod ffi {
             FnInStruct
         )]
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "compact_long_code")]
-        #[diplomat::attr(all(supports = non_exhaustive_structs, not(supports = named_constructors)), rename = "create_compact_long_code")]
+        #[diplomat::attr(all(supports = non_exhaustive_structs, any(not(supports = named_constructors), demo_gen)), rename = "create_compact_long_code")]
         #[cfg(feature = "compiled_data")]
         pub fn create_compact_long_code_v1(
             locale: &Locale,
@@ -818,7 +818,7 @@ pub mod ffi {
             hidden
         )]
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "compact_long_code_with_provider")]
-        #[diplomat::attr(all(supports = non_exhaustive_structs, not(supports = named_constructors)), rename = "create_compact_long_code_with_provider")]
+        #[diplomat::attr(all(supports = non_exhaustive_structs, any(not(supports = named_constructors), demo_gen)), rename = "create_compact_long_code_with_provider")]
         #[cfg(feature = "buffer_provider")]
         pub fn create_compact_long_code_v1_with_provider(
             provider: &DataProvider,

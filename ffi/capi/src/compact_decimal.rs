@@ -54,7 +54,7 @@ pub mod ffi {
         /// Creates a new short [`CompactDecimalFormatter`] from compiled locale data and an options bag.
         #[diplomat::rust_link(icu::decimal::CompactDecimalFormatter::try_new_short, FnInStruct)]
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "short")]
-        #[diplomat::attr(supports = non_exhaustive_structs, rename = "create_short")]
+        #[diplomat::attr(all(supports = non_exhaustive_structs, any(not(supports = named_constructors), demo_gen)), rename = "create_short")]
         #[diplomat::demo(default_constructor)]
         #[cfg(feature = "compiled_data")]
         pub fn create_short_v1(
@@ -74,7 +74,7 @@ pub mod ffi {
         /// Creates a new short [`CompactDecimalFormatter`] using a particular data source.
         #[diplomat::rust_link(icu::decimal::CompactDecimalFormatter::try_new_short, FnInStruct)]
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "short_with_provider")]
-        #[diplomat::attr(supports = non_exhaustive_structs, rename = "create_short_with_provider")]
+        #[diplomat::attr(all(supports = non_exhaustive_structs, any(not(supports = named_constructors), demo_gen)), rename = "create_short_with_provider")]
         #[cfg(feature = "buffer_provider")]
         pub fn create_short_v1_with_provider(
             provider: &DataProvider,
@@ -98,7 +98,7 @@ pub mod ffi {
         /// Creates a new long [`CompactDecimalFormatter`] from compiled locale data and an options bag.
         #[diplomat::rust_link(icu::decimal::CompactDecimalFormatter::try_new_long, FnInStruct)]
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "long")]
-        #[diplomat::attr(supports = non_exhaustive_structs, rename = "create_long")]
+        #[diplomat::attr(all(supports = non_exhaustive_structs, any(not(supports = named_constructors), demo_gen)), rename = "create_long")]
         #[cfg(feature = "compiled_data")]
         pub fn create_long_v1(
             locale: &Locale,
@@ -117,7 +117,7 @@ pub mod ffi {
         /// Creates a new long [`CompactDecimalFormatter`] using a particular data source.
         #[diplomat::rust_link(icu::decimal::CompactDecimalFormatter::try_new_long, FnInStruct)]
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "long_with_provider")]
-        #[diplomat::attr(supports = non_exhaustive_structs, rename = "create_long_with_provider")]
+        #[diplomat::attr(all(supports = non_exhaustive_structs, any(not(supports = named_constructors), demo_gen)), rename = "create_long_with_provider")]
         #[cfg(feature = "buffer_provider")]
         pub fn create_long_v1_with_provider(
             provider: &DataProvider,
