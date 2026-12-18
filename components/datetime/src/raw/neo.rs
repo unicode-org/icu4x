@@ -1034,7 +1034,11 @@ impl<'a> ItemsAndOptions<'a> {
                     {
                         field.symbol = FieldSymbol::from_subsecond_digits(subsecond_digits);
                     }
-                    todo!("Overwrite weekday length here")
+                    if let Some(weekday_length) = self.weekday_length
+                        && let FieldSymbol::Weekday(_) = field.symbol
+                    {
+                        field.length = weekday_length;
+                    }
                 }
                 _ => (),
             }
