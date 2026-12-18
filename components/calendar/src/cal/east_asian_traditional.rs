@@ -624,6 +624,16 @@ impl<R: Rules> DateFieldsResolver for EastAsianTraditional<R> {
     }
 
     #[inline]
+    fn balance_month(
+        &self,
+        _year: Self::YearInfo,
+        _ordinal_month: i32,
+    ) -> Option<(Self::YearInfo, u8)> {
+        // Which years have leap months is only known year by year
+        None
+    }
+
+    #[inline]
     fn min_months_from(_start: Self::YearInfo, years: i32) -> i32 {
         // By Rules invariant
         12 * years + (years / 3)
@@ -707,6 +717,10 @@ impl<R: Rules> DateFieldsResolver for EastAsianTraditional<R> {
 
     fn to_rata_die_inner(year: Self::YearInfo, month: u8, day: u8) -> RataDie {
         year.new_year() + year.packed.days_before_month(month) as i64 + (day - 1) as i64
+    }
+
+    fn date_from_rata_die(&self, rd: RataDie) -> ArithmeticDate<Self> {
+        self.from_rata_die(rd).0
     }
 }
 
