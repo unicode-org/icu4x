@@ -305,6 +305,30 @@ pub fn tzdb_data() -> AbstractFs {{
         .unwrap();
     }
 
+    // Download CLDR JSON files for the units codegen
+    for (cldr_json_path, repo_path) in [
+        (
+            "cldr-core/supplemental/units.json",
+            "components/experimental/data/units/supplemental/units.json",
+        ),
+        (
+            "cldr-units-full/main/en/units.json",
+            "components/experimental/data/units/main/en/units.json",
+        ),
+    ] {
+        std::fs::write(
+            crate_root.join("../..").join(repo_path),
+            provider
+                .cldr()
+                .unwrap()
+                .serde_cache
+                .root
+                .read_to_buf(cldr_json_path)
+                .expect(cldr_json_path),
+        )
+        .unwrap();
+    }
+
     #[allow(clippy::single_element_loop)]
     for (icu_path, repo_path) in [
         (
