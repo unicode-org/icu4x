@@ -48,7 +48,6 @@ use core::ops::{Deref, DerefMut};
 /// an [`Original`](Self::Original) buffer is only constructed from a `&'buf str`
 /// via [`Self::from_str`] and is promoted to [`Modified`](Self::Modified) before any mutation.
 pub(crate) enum TransliteratorBuffer<'buf> {
-    #[allow(dead_code)] // Constructed once `transliterate_cow` is wired up.
     Original(&'buf str),
     Modified(Vec<u8>),
 }
@@ -58,7 +57,6 @@ impl<'buf> TransliteratorBuffer<'buf> {
         Self::Modified(s.into_bytes())
     }
 
-    #[allow(dead_code)] // Called once `transliterate_cow` is wired up.
     pub(crate) fn from_str(s: &'buf str) -> Self {
         Self::Original(s)
     }
