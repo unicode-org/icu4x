@@ -883,3 +883,51 @@ fn test_collation_filtering() {
         assert_eq!(resolved_locales, expected_locales, "{cas:?}");
     }
 }
+
+#[test]
+fn test_topological_export_waves() {
+    use icu_provider::hello_world::HelloWorld;
+
+    icu_provider::data_marker!(WaveMarkerAV1, HelloWorld<'static>);
+    icu_provider::data_marker!(WaveMarkerBV1, HelloWorld<'static>);
+    icu_provider::data_marker!(WaveMarkerCV1, HelloWorld<'static>);
+    icu_provider::data_marker!(WaveMarkerDV1, HelloWorld<'static>);
+
+    // 3-marker chain (C -> B -> A) plus standalone D produces 3 ordered waves.
+    let markers = BTreeSet::from([
+        WaveMarkerAV1::INFO,
+        WaveMarkerBV1::INFO,
+        WaveMarkerCV1::INFO,
+        WaveMarkerDV1::INFO,
+    ]);
+    let overlays = HashMap::from([
+        (WaveMarkerBV1::INFO, WaveMarkerAV1::INFO),
+        (WaveMarkerCV1::INFO, WaveMarkerBV1::INFO),
+    ]);
+    let waves: Vec<BTreeSet<DataMarkerInfo>> = topological_export_waves(markers, &overlays)
+        .unwrap()
+        .into_iter()
+        .map(|wave| wave.into_iter().collect())
+        .collect();
+    assert_eq!(
+        waves,
+        vec![
+            BTreeSet::from([WaveMarkerAV1::INFO, WaveMarkerDV1::INFO]),
+            BTreeSet::from([WaveMarkerBV1::INFO]),
+            BTreeSet::from([WaveMarkerCV1::INFO]),
+        ]
+    );
+
+    // 2-marker cycle (A -> B, B -> A) returns an error.
+    let cycle_markers = BTreeSet::from([WaveMarkerAV1::INFO, WaveMarkerBV1::INFO]);
+    let two_cycle = HashMap::from([
+        (WaveMarkerAV1::INFO, WaveMarkerBV1::INFO),
+        (WaveMarkerBV1::INFO, WaveMarkerAV1::INFO),
+    ]);
+    assert!(topological_export_waves(cycle_markers, &two_cycle).is_err());
+
+    // Self-cycle (A -> A) returns an error.
+    let self_cycle_markers = BTreeSet::from([WaveMarkerAV1::INFO]);
+    let self_cycle = HashMap::from([(WaveMarkerAV1::INFO, WaveMarkerAV1::INFO)]);
+    assert!(topological_export_waves(self_cycle_markers, &self_cycle).is_err());
+}
