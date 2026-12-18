@@ -437,12 +437,12 @@ let termini = Object.assign({
     },
 
     "CurrencyFormatter.format": {
-        func: (selfLocaleName, selfCurrencyCode, selfOptionsUsage, valueV) => icu.CurrencyFormatter.createSymbolV1(icu.Locale.fromString(selfLocaleName), selfCurrencyCode, icu.CurrencyFormatterOptions.fromFields({
+        func: (selfLocaleName, selfCurrencyCode, selfOptionsUsage, valueV) => icu.CurrencyFormatter.createSymbol(icu.Locale.fromString(selfLocaleName), selfCurrencyCode, icu.CurrencyFormatterOptions.fromFields({
             usage: selfOptionsUsage
         })).format(icu.Decimal.fromString(valueV)),
         // For avoiding webpacking minifying issues:
         funcName: "CurrencyFormatter.format",
-        expr: (selfLocaleName, selfCurrencyCode, selfOptionsUsage, valueV) => "icu.CurrencyFormatter.createSymbolV1(icu.Locale.fromString(selfLocaleName), selfCurrencyCode, icu.CurrencyFormatterOptions.fromFields({\n    usage: selfOptionsUsage\n})).format(icu.Decimal.fromString(valueV))".replace(/([\( ])selfLocaleName([,\) \n])/, '$1' + selfLocaleName + '$2').replace(/([\( ])selfCurrencyCode([,\) \n])/, '$1' + selfCurrencyCode + '$2').replace(/([\( ])selfOptionsUsage([,\) \n])/, '$1' + selfOptionsUsage + '$2').replace(/([\( ])valueV([,\) \n])/, '$1' + valueV + '$2'),
+        expr: (selfLocaleName, selfCurrencyCode, selfOptionsUsage, valueV) => "icu.CurrencyFormatter.createSymbol(icu.Locale.fromString(selfLocaleName), selfCurrencyCode, icu.CurrencyFormatterOptions.fromFields({\n    usage: selfOptionsUsage\n})).format(icu.Decimal.fromString(valueV))".replace(/([\( ])selfLocaleName([,\) \n])/, '$1' + selfLocaleName + '$2').replace(/([\( ])selfCurrencyCode([,\) \n])/, '$1' + selfCurrencyCode + '$2').replace(/([\( ])selfOptionsUsage([,\) \n])/, '$1' + selfOptionsUsage + '$2').replace(/([\( ])valueV([,\) \n])/, '$1' + valueV + '$2'),
         parameters: [
             
             {

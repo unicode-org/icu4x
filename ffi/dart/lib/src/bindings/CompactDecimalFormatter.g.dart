@@ -38,7 +38,7 @@ final class CompactDecimalFormatter implements ffi.Finalizable {
   ///
   /// Throws [DataError] on failure.
   @meta.experimental
-  factory CompactDecimalFormatter.createShort(Locale locale, CompactDecimalFormatterOptions options) {
+  factory CompactDecimalFormatter.short(Locale locale, CompactDecimalFormatterOptions options) {
     final temp = _FinalizedArena();
     final result = _icu4x_CompactDecimalFormatter_create_short_v1_mv1(locale._ffi, options._toFfi(temp.arena));
     if (!result.isOk) {
@@ -53,7 +53,7 @@ final class CompactDecimalFormatter implements ffi.Finalizable {
   ///
   /// Throws [DataError] on failure.
   @meta.experimental
-  factory CompactDecimalFormatter.createShortWithProvider(DataProvider provider, Locale locale, CompactDecimalFormatterOptions options) {
+  factory CompactDecimalFormatter.shortWithProvider(DataProvider provider, Locale locale, CompactDecimalFormatterOptions options) {
     final temp = _FinalizedArena();
     final result = _icu4x_CompactDecimalFormatter_create_short_v1_with_provider_mv1(provider._ffi, locale._ffi, options._toFfi(temp.arena));
     if (!result.isOk) {
@@ -68,7 +68,7 @@ final class CompactDecimalFormatter implements ffi.Finalizable {
   ///
   /// Throws [DataError] on failure.
   @meta.experimental
-  factory CompactDecimalFormatter.createLong(Locale locale, CompactDecimalFormatterOptions options) {
+  factory CompactDecimalFormatter.long(Locale locale, CompactDecimalFormatterOptions options) {
     final temp = _FinalizedArena();
     final result = _icu4x_CompactDecimalFormatter_create_long_v1_mv1(locale._ffi, options._toFfi(temp.arena));
     if (!result.isOk) {
@@ -83,7 +83,7 @@ final class CompactDecimalFormatter implements ffi.Finalizable {
   ///
   /// Throws [DataError] on failure.
   @meta.experimental
-  factory CompactDecimalFormatter.createLongWithProvider(DataProvider provider, Locale locale, CompactDecimalFormatterOptions options) {
+  factory CompactDecimalFormatter.longWithProvider(DataProvider provider, Locale locale, CompactDecimalFormatterOptions options) {
     final temp = _FinalizedArena();
     final result = _icu4x_CompactDecimalFormatter_create_long_v1_with_provider_mv1(provider._ffi, locale._ffi, options._toFfi(temp.arena));
     if (!result.isOk) {
