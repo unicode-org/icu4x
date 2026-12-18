@@ -60,23 +60,39 @@ impl TransliteratorBuffer {
         String::from_utf8(self.0)
             .expect("TransliteratorBuffer must contain valid UTF-8 after transliteration")
     }
+
+    fn as_bytes(&self) -> &[u8] {
+        &self.0
+    }
+
+    fn to_mut(&mut self) -> &mut Vec<u8> {
+        &mut self.0
+    }
+
+    fn is_original(&self) -> bool {
+        false
+    }
+
+    fn replace_all(&mut self, replacement: Vec<u8>) {
+        self.0 = replacement;
+    }
 }
 
-/// A wrapper over `Vec<u8>` that only allows access (and modification) to a certain range.
+/// A wrapper over [`TransliteratorBuffer`] that only allows access (and modification) to a certain range.
 ///
-/// This is useful for other types that might only need a part of a `Vec<u8>` to be of a certain
+/// This is useful for other types that might only need a part of a buffer to be of a certain
 /// structure, such as UTF-8. With this wrapper, they can assert their invariants only for the
 /// accessible portion.
 ///
 /// All methods that take indices as arguments expect them to be relative to the *visible* part.
 struct Hide<'a> {
-    raw: &'a mut Vec<u8>,
+    raw: &'a mut TransliteratorBuffer,
     hide_pre_len: usize,
     hide_post_len: usize,
 }
 
 impl<'a> Hide<'a> {
-    fn new(raw: &'a mut Vec<u8>) -> Self {
+    fn new(raw: &'a mut TransliteratorBuffer) -> Self {
         Self {
             raw,
             hide_pre_len: 0,
@@ -84,9 +100,13 @@ impl<'a> Hide<'a> {
         }
     }
 
+    fn is_original(&self) -> bool {
+        self.raw.is_original()
+    }
+
     fn splice(&mut self, range: Range<usize>, replace_with: impl IntoIterator<Item = u8>) {
         let adjusted_range = range.start + self.hide_pre_len..range.end + self.hide_pre_len;
-        self.raw.splice(adjusted_range, replace_with);
+        self.raw.to_mut().splice(adjusted_range, replace_with);
     }
 
     fn is_entire_buffer(&self) -> bool {
@@ -95,7 +115,7 @@ impl<'a> Hide<'a> {
 
     fn replace_all(&mut self, replacement: Vec<u8>) {
         debug_assert!(self.is_entire_buffer());
-        *self.raw = replacement;
+        self.raw.replace_all(replacement);
     }
 
     fn child(&mut self) -> Hide<'_> {
@@ -121,25 +141,28 @@ impl<'a> Hide<'a> {
     }
 
     fn hidden_prefix(&self) -> &[u8] {
-        &self.raw[..self.hide_pre_len]
+        &self.raw.as_bytes()[..self.hide_pre_len]
     }
 
     fn hidden_suffix(&self) -> &[u8] {
-        &self.raw[self.raw.len() - self.hide_post_len..]
+        let bytes = self.raw.as_bytes();
+        &bytes[bytes.len() - self.hide_post_len..]
     }
 }
 
 impl Deref for Hide<'_> {
     type Target = [u8];
     fn deref(&self) -> &Self::Target {
-        &self.raw[self.hide_pre_len..self.raw.len() - self.hide_post_len]
+        let bytes = self.raw.as_bytes();
+        &bytes[self.hide_pre_len..bytes.len() - self.hide_post_len]
     }
 }
 
 impl DerefMut for Hide<'_> {
     fn deref_mut(&mut self) -> &mut Self::Target {
-        let len = self.raw.len();
-        &mut self.raw[self.hide_pre_len..len - self.hide_post_len]
+        let bytes = self.raw.to_mut();
+        let len = bytes.len();
+        &mut bytes[self.hide_pre_len..len - self.hide_post_len]
     }
 }
 
@@ -187,7 +210,7 @@ pub(crate) struct Replaceable<'a> {
 impl<'a> Replaceable<'a> {
     pub(crate) fn new(buf: &'a mut TransliteratorBuffer) -> Self {
         // SAFETY: we have exclusive access to the buffer, so it must contain valid UTF-8
-        unsafe { Replaceable::from_hide(Hide::new(&mut buf.0)) }
+        unsafe { Replaceable::from_hide(Hide::new(buf)) }
     }
 
     /// # Safety
@@ -783,8 +806,13 @@ impl<'a, 'b> Insertable<'a, 'b> {
     /// The caller must ensure that `code_units` is valid UTF-8.
     unsafe fn push_utf8(&mut self, code_units: &[u8]) {
         if self.free_range().len() >= code_units.len() {
-            // SAFETY: The caller guarantees these are valid UTF-8
-            self._rep.content[self.curr..self.curr + code_units.len()].copy_from_slice(code_units);
+            let range = self.curr..self.curr + code_units.len();
+            // Avoid promoting an Original buffer to Modified when a rule writes back identical bytes;
+            // once already Modified, skip the slice comparison.
+            if !self._rep.content.is_original() || &self._rep.content[range.clone()] != code_units {
+                // SAFETY: The caller guarantees these are valid UTF-8
+                self._rep.content[range].copy_from_slice(code_units);
+            }
             self.curr += code_units.len();
             return;
         }
