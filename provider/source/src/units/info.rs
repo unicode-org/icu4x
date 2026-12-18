@@ -5,6 +5,7 @@
 use std::collections::HashSet;
 
 use crate::SourceDataProvider;
+use crate::units::PREFIXED_UNITS;
 use crate::{cldr_serde, units::helpers::ScientificNumber};
 use icu::experimental::measure::provider::single_unit::UnitId;
 use icu::experimental::units::provider::{ConversionInfo, UnitsInfo, UnitsInfoV1};
@@ -43,6 +44,11 @@ impl DataProvider<UnitsInfoV1> for SourceDataProvider {
             let base_unit = convert_unit.base_unit.as_str();
             let factor = convert_unit.factor.as_deref().unwrap_or("1");
             let offset = convert_unit.offset.as_deref().unwrap_or("0");
+
+            // The prefixed units have no conversion data of their own; see `PREFIXED_UNITS`.
+            if PREFIXED_UNITS.contains(&unit_name.as_str()) {
+                continue;
+            }
 
             let Some(unit_id) = icu::experimental::measure::parser::ids::unit_id(unit_name) else {
                 continue;
@@ -191,5 +197,30 @@ fn test_basic() {
             offset_den: ZeroVec::from(big_one.to_bytes_le()),
             exactness: Exactness::Exact,
         }
+    );
+
+    // `kilogram` is kilo and `gram` in ICU4X, so it has no conversion data of its own, and the
+    // base unit of `gram` is kilo and `gram` too.
+    assert_eq!(unit_id("kilogram"), None);
+    let gram_index = unit_id("gram").unwrap();
+    let gram_convert: ConversionInfo =
+        ZeroFrom::zero_from(units_info.conversion_info_by_unit_id(gram_index).unwrap());
+    assert_eq!(
+        gram_convert.basic_units.to_vec(),
+        vec![SingleUnit {
+            power: 1,
+            si_prefix: SiPrefix {
+                power: 3,
+                base: Base::Decimal,
+            },
+            unit_id: gram_index,
+        }]
+    );
+    assert_eq!(
+        Ratio::new(
+            BigUint::from_bytes_le(&gram_convert.factor_num.to_vec()),
+            BigUint::from_bytes_le(&gram_convert.factor_den.to_vec())
+        ),
+        Ratio::new(BigUint::from(1u32), BigUint::from(1000u32))
     );
 }

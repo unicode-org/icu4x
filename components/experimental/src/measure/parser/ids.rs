@@ -24,7 +24,7 @@ fn all_ids_u16() {
 // The IDs come from `simple_units` in the units tracker
 // NOTE: These identifiers are tied to the units data generation. After adding a new unit,
 // remember to regenerate the units data to reflect changes.
-pub(crate) const CLDR_IDS_TRIE: ZeroTrieSimpleAscii<[u8; 1346]> =
+pub(crate) const CLDR_IDS_TRIE: ZeroTrieSimpleAscii<[u8; 1344]> =
     ZeroTrieSimpleAscii::from_sorted_str_tuples(&[
         ("acre", 1_usize),
         ("ampere", 2_usize),
@@ -103,7 +103,6 @@ pub(crate) const CLDR_IDS_TRIE: ZeroTrieSimpleAscii<[u8; 1346]> =
         ("katal", 72_usize),
         ("kelvin", 73_usize),
         ("ken", 74_usize),
-        ("kilogram", 75_usize),
         ("kilogram-force", 76_usize),
         ("knot", 77_usize),
         ("koku", 78_usize),
