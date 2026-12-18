@@ -974,9 +974,9 @@ fn test_step_5_subsecond_collapse() {
     use icu_datetime::range::NoCalendarRangeFormatter;
 
     #[track_caller]
-    fn check_time(fs: fieldsets::T, start: &Time, end: &Time, expected: &str) {
+    fn check_time(fs: fieldsets::T, start: Time, end: Time, expected: &str) {
         let fmt = NoCalendarRangeFormatter::try_new(locale!("en").into(), fs).unwrap();
-        assert_writeable_eq!(fmt.format(start, end), expected);
+        assert_writeable_eq!(fmt.format(&start, &end), expected);
     }
 
     #[track_caller]
@@ -1024,37 +1024,37 @@ fn test_step_5_subsecond_collapse() {
     // and formats as a range once displayed digits differ.
     check_time(
         fieldsets::T::hmss(SubsecondDigits::S1),
-        &t_234,
-        &t_235,
+        t_234,
+        t_235,
         "1:02:03.2\u{202f}AM",
     );
     check_time(
         fieldsets::T::hmss(SubsecondDigits::S2),
-        &t_234,
-        &t_235,
+        t_234,
+        t_235,
         "1:02:03.23\u{202f}AM",
     );
     check_time(
         fieldsets::T::hmss(SubsecondDigits::S3),
-        &t_234,
-        &t_235,
+        t_234,
+        t_235,
         "1:02:03.234\u{202f}AM\u{2009}–\u{2009}1:02:03.235\u{202f}AM",
     );
     check_time(
         fieldsets::T::hmss(SubsecondDigits::S4),
-        &t_234,
-        &t_235,
+        t_234,
+        t_235,
         "1:02:03.2340\u{202f}AM\u{2009}–\u{2009}1:02:03.2350\u{202f}AM",
     );
 
     // 3. Truncation boundary (.199_999_999 vs .200_000_000): differs at S1, collapses at Second.
     let t_199 = Time::try_new(1, 2, 3, 199_999_999).unwrap();
     let t_200 = Time::try_new(1, 2, 3, 200_000_000).unwrap();
-    check_time(fieldsets::T::hms(), &t_199, &t_200, "1:02:03\u{202f}AM");
+    check_time(fieldsets::T::hms(), t_199, t_200, "1:02:03\u{202f}AM");
     check_time(
         fieldsets::T::hmss(SubsecondDigits::S1),
-        &t_199,
-        &t_200,
+        t_199,
+        t_200,
         "1:02:03.1\u{202f}AM\u{2009}–\u{2009}1:02:03.2\u{202f}AM",
     );
 
@@ -1063,14 +1063,14 @@ fn test_step_5_subsecond_collapse() {
     let t_1ns = Time::try_new(1, 2, 3, 1).unwrap();
     check_time(
         fieldsets::T::hmss(SubsecondDigits::S8),
-        &t_0ns,
-        &t_1ns,
+        t_0ns,
+        t_1ns,
         "1:02:03.00000000\u{202f}AM",
     );
     check_time(
         fieldsets::T::hmss(SubsecondDigits::S9),
-        &t_0ns,
-        &t_1ns,
+        t_0ns,
+        t_1ns,
         "1:02:03.000000000\u{202f}AM\u{2009}–\u{2009}1:02:03.000000001\u{202f}AM",
     );
 
