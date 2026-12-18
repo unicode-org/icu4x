@@ -103,6 +103,7 @@ use super::CodePointTrieHeader;
 use super::TrieType;
 use super::TrieValue;
 use alloc::{vec, vec::Vec};
+use core::marker::PhantomData;
 use core::ops::RangeInclusive;
 use zerovec::ZeroVec;
 
@@ -112,7 +113,7 @@ use zerovec::ZeroVec;
 pub struct CodePointTrieBuilder<T: TrieValue> {
     inner: MutableCodePointTrie,
     trie_type: TrieType,
-    default_value: T,
+    _marker: PhantomData<T>,
 }
 
 impl<T: TrieValue> CodePointTrieBuilder<T> {
@@ -124,23 +125,25 @@ impl<T: TrieValue> CodePointTrieBuilder<T> {
         Self {
             inner: MutableCodePointTrie::new(default_value.to_u32(), error_value.to_u32()),
             trie_type,
-            default_value,
+            _marker: PhantomData,
         }
     }
 
-    /// Sets a value for a codepoint.
+    /// Sets a value for a codepoint. It replaces a value that was set before.
     pub fn set_value(&mut self, cp: u32, value: T) {
-        if value == self.default_value || cp > char::MAX as u32 {
+        if cp > char::MAX as u32 {
             return;
         }
-        self.inner.set(cp, value.to_u32());
+        let value = value.to_u32();
+        // A write that changes nothing is skipped, so that a code point that keeps
+        // the default value does not get a data block.
+        if self.inner.get(cp) != value {
+            self.inner.set(cp, value);
+        }
     }
 
-    /// Adds a set of codepoints with the same value.
+    /// Adds a set of codepoints with the same value. It replaces values that were set before.
     pub fn set_range_value(&mut self, cps: RangeInclusive<u32>, value: T) {
-        if value == self.default_value {
-            return;
-        }
         self.inner.set_range(
             (*cps.start()).min(char::MAX as u32),
             (*cps.end()).min(char::MAX as u32),

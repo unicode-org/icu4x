@@ -230,6 +230,35 @@ fn small0_in_fast_small16() {
     run_deserialize_test_from_test_data(include_str!("data/cpt/small0-in-fast.small16.toml"));
 }
 
+#[test]
+fn builder_default_value_replaces_earlier_value() {
+    let mut builder = CodePointTrieBuilder::new(0u8, 0xFF, TrieType::Fast);
+    builder.set_range_value(0x41..=0x5A, 1);
+    builder.set_value(0x45, 0);
+    builder.set_range_value(0x50..=0x52, 0);
+    let trie = builder.build();
+
+    assert_eq!(trie.get32(0x44), 1);
+    assert_eq!(trie.get32(0x45), 0);
+    assert_eq!(trie.get32(0x46), 1);
+    assert_eq!(trie.get32(0x4F), 1);
+    assert_eq!(trie.get32(0x50), 0);
+    assert_eq!(trie.get32(0x52), 0);
+    assert_eq!(trie.get32(0x53), 1);
+}
+
+#[test]
+fn builder_default_value_on_unset_code_points_changes_nothing() {
+    let mut builder = CodePointTrieBuilder::new(0u8, 0xFF, TrieType::Small);
+    builder.set_value(0x45, 0);
+    builder.set_range_value(0x1F05..=0x2F0F3, 0);
+
+    assert_eq!(
+        builder.build(),
+        CodePointTrieBuilder::new(0u8, 0xFF, TrieType::Small).build()
+    );
+}
+
 /// The width of the elements in the data array of a [`CodePointTrie`].
 /// See [`UCPTrieValueWidth`](https://unicode-org.github.io/icu-docs/apidoc/dev/icu4c/ucptrie_8h.html) in ICU4C.
 #[derive(Clone, Copy, PartialEq)]
