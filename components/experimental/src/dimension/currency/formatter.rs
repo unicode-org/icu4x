@@ -26,7 +26,7 @@ use icu_provider::prelude::*;
 use tinystr::TinyAsciiStr;
 use writeable::Writeable;
 
-use super::options::{CurrencyFormatterOptions, CurrencyUsage};
+use super::options::{CurrencyFormatterOptions, CurrencySign};
 
 extern crate alloc;
 
@@ -103,7 +103,7 @@ pub(crate) enum EmptySymbolFallback {
 pub struct CurrencyFormatter<V: AbstractFormatter> {
     value_formatter: V,
     currency_data: CurrencyFormatterData,
-    usage: CurrencyUsage,
+    sign: CurrencySign,
     fraction_info: FractionInfo,
 }
 
@@ -198,7 +198,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
         Ok(Self {
             value_formatter,
             currency_data,
-            usage: options.usage,
+            sign: options.sign,
             fraction_info,
         })
     }
@@ -229,7 +229,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
                 essential,
                 iso_code: currency.iso_code(),
             },
-            usage: options.usage,
+            sign: options.sign,
             fraction_info,
         })
     }
@@ -261,7 +261,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
                 essential,
                 iso_code: currency.iso_code(),
             },
-            usage: options.usage,
+            sign: options.sign,
             fraction_info,
         })
     }
@@ -316,7 +316,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
         Ok(Self {
             value_formatter,
             currency_data,
-            usage: CurrencyUsage::default(),
+            sign: CurrencySign::default(),
             fraction_info,
         })
     }
@@ -379,7 +379,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
         Ok(Self {
             value_formatter,
             currency_data,
-            usage: CurrencyUsage::default(),
+            sign: CurrencySign::default(),
             fraction_info,
         })
     }
@@ -407,7 +407,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
         Ok(Self {
             value_formatter,
             currency_data: CurrencyFormatterData::NoCurrency { patterns },
-            usage: options.usage,
+            sign: options.sign,
             fraction_info,
         })
     }
@@ -436,7 +436,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
         Ok(Self {
             value_formatter,
             currency_data: CurrencyFormatterData::NoCurrency { patterns },
-            usage: options.usage,
+            sign: options.sign,
             fraction_info,
         })
     }
@@ -1602,7 +1602,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
             } => {
                 let (pattern, sign) = select_essentials_pattern(
                     essential.get(),
-                    self.usage,
+                    self.sign,
                     rounded_value.sign,
                     SymbolEdgeLetters::Both,
                 );
@@ -1616,7 +1616,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
                 let symbol = symbol.get();
                 let (pattern, sign) = select_essentials_pattern(
                     essential.get(),
-                    self.usage,
+                    self.sign,
                     rounded_value.sign,
                     symbol.edge_letters(),
                 );
@@ -1634,7 +1634,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
             }
             CurrencyFormatterData::NoCurrency { patterns } => {
                 let (pattern, sign) =
-                    select_no_currency_pattern(patterns.get(), self.usage, rounded_value.sign);
+                    select_no_currency_pattern(patterns.get(), self.sign, rounded_value.sign);
                 (pattern, "", sign)
             }
         };
@@ -1656,10 +1656,10 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
 /// Returns [`Sign::None`] if an explicit negative pattern is matched (which already encodes the sign).
 fn select_no_currency_pattern<'a>(
     patterns: &'a CurrencyPatternsNoCurrency<'_>,
-    usage: CurrencyUsage,
+    currency_sign: CurrencySign,
     sign: Sign,
 ) -> (&'a icu_pattern::DoublePlaceholderPattern, Sign) {
-    if usage == CurrencyUsage::Accounting {
+    if currency_sign == CurrencySign::Accounting {
         if sign == Sign::Negative
             && let Some(pattern) = patterns.get_negative_accounting()
         {
@@ -1687,11 +1687,11 @@ fn select_no_currency_pattern<'a>(
 /// rendered by the value formatter.
 fn select_essentials_pattern<'a>(
     essentials: &'a super::super::provider::currency::essentials::CurrencyEssentials<'_>,
-    usage: CurrencyUsage,
+    currency_sign: CurrencySign,
     sign: Sign,
     letters: SymbolEdgeLetters,
 ) -> (&'a icu_pattern::DoublePlaceholderPattern, Sign) {
-    let accounting = usage == CurrencyUsage::Accounting;
+    let accounting = currency_sign == CurrencySign::Accounting;
     if sign == Sign::Negative {
         let negative_pattern = if accounting {
             essentials.get_negative_accounting(letters)
