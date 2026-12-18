@@ -540,7 +540,9 @@ macro_rules! impl_date_or_calendar_period_marker {
         }
         impl<C: CldrCalendar> TypedDateDataMarkers<C> for $type {
             type DateSkeletonPatternsV1 = datetime_marker_helper!(@dates/typed, yes);
+            type DateSkeletonPatternsBaseV1 = datetime_marker_helper!(@dates/base/typed, yes);
             type DateRangeSkeletonPatternsV1 = datetime_marker_helper!(@dates/range/typed, yes);
+            type DateRangeSkeletonPatternsBaseV1 = datetime_marker_helper!(@dates/range/base/typed, yes);
             type YearNamesV1 = datetime_marker_helper!(@years/typed, $($years_yes)?);
             type MonthNamesV1 = datetime_marker_helper!(@months/typed, $($months_yes)?);
             type WeekdayNamesV1 = datetime_marker_helper!(@weekdays, $($weekdays_yes)?);
@@ -706,7 +708,9 @@ macro_rules! impl_date_marker {
         }
         impl<C: CldrCalendar> TypedDateDataMarkers<C> for $type_time {
             type DateSkeletonPatternsV1 = datetime_marker_helper!(@dates/typed, yes);
+            type DateSkeletonPatternsBaseV1 = datetime_marker_helper!(@dates/base/typed, yes);
             type DateRangeSkeletonPatternsV1 = datetime_marker_helper!(@dates/range/typed, yes);
+            type DateRangeSkeletonPatternsBaseV1 = datetime_marker_helper!(@dates/range/base/typed, yes);
             type YearNamesV1 = datetime_marker_helper!(@years/typed, $($years_yes)?);
             type MonthNamesV1 = datetime_marker_helper!(@months/typed, $($months_yes)?);
             type WeekdayNamesV1 = datetime_marker_helper!(@weekdays, $($weekdays_yes)?);

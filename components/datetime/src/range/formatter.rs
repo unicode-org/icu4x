@@ -22,8 +22,9 @@ use crate::scaffold::{
     AllAnyCalendarRangePatternDataMarkers, AllFixedCalendarExternalDataMarkers,
     AllFixedCalendarFormattingDataMarkers, AllFixedCalendarRangePatternDataMarkers,
     AllInputMarkers, CldrCalendar, ConvertCalendar, DateDataMarkers, DateInputMarkers,
-    DateTimeMarkers, DateTimeNamesFrom, DateTimeNamesMarker, FormattableAnyCalendarNamesLoader,
-    GetField, InFixedCalendar, TimeMarkers, TypedDateDataMarkers, ZoneMarkers,
+    DateTimeMarkers, DateTimeNamesFrom, DateTimeNamesMarker, FormattableAnyCalendarPatternsLoader,
+    GetField, InFixedCalendar, OverlayBoundDataProvider, TimeMarkers, TypedDateDataMarkers,
+    ZoneMarkers,
 };
 use icu_provider::prelude::*;
 
@@ -90,7 +91,7 @@ where
             DateTimeFormatter::try_new_internal(provider, external_loader, prefs, field)?;
 
         let range_selection = DateTimeZoneRangePatternSelectionData::try_new_with_skeleton(
-            &FormattableAnyCalendarNamesLoader::<<FSet::D as DateDataMarkers>::RangeSkel, _>::new(
+            &FormattableAnyCalendarPatternsLoader::<<FSet::D as DateDataMarkers>::RangeSkel, _>::new(
                 provider,
                 &datetime_formatter.calendar,
             ),
@@ -285,7 +286,11 @@ where
         )?;
 
         let range_selection = DateTimeZoneRangePatternSelectionData::try_new_with_skeleton(
-            &<FSet::D as TypedDateDataMarkers<C>>::DateRangeSkeletonPatternsV1::bind(provider),
+            &OverlayBoundDataProvider::<
+                <FSet::D as TypedDateDataMarkers<C>>::DateRangeSkeletonPatternsV1,
+                <FSet::D as TypedDateDataMarkers<C>>::DateRangeSkeletonPatternsBaseV1,
+                _,
+            >::new(provider),
             &<FSet::T as TimeMarkers>::TimeRangeSkeletonPatternsV1::bind(provider),
             &DatetimePatternsRangeGlueV1::bind(provider),
             prefs,

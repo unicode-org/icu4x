@@ -188,6 +188,7 @@ fn assert_fixture_element<C>(
     icu_datetime::provider::Baked: DataProvider<<C as CldrCalendar>::YearNamesV1>,
     icu_datetime::provider::Baked: DataProvider<<C as CldrCalendar>::MonthNamesV1>,
     icu_datetime::provider::Baked: DataProvider<<C as CldrCalendar>::SkeletaV1>,
+    icu_datetime::provider::Baked: DataProvider<<C as CldrCalendar>::SkeletaBaseV1>,
 {
     let iso_input = DateTime::try_from_str(input, Iso).unwrap();
     let input = DateTime::try_from_str(input, calendar).unwrap();

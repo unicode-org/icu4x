@@ -103,6 +103,8 @@ const _: () = {
     impl_datetime_patterns_date_japanese_v1!(Baked);
     impl_datetime_patterns_date_persian_v1!(Baked);
     impl_datetime_patterns_date_roc_v1!(Baked);
+    impl_datetime_patterns_date_shared_era_v1!(Baked);
+    impl_datetime_patterns_date_shared_cyclic_v1!(Baked);
 
     #[cfg(feature = "unstable")]
     impl_datetime_patterns_range_glue_v1!(Baked);
@@ -132,6 +134,10 @@ const _: () = {
     impl_datetime_patterns_range_date_persian_v1!(Baked);
     #[cfg(feature = "unstable")]
     impl_datetime_patterns_range_date_roc_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_patterns_range_date_shared_era_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_patterns_range_date_shared_cyclic_v1!(Baked);
 };
 
 #[cfg(feature = "compiled_data")]

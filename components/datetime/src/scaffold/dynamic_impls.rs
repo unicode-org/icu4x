@@ -46,7 +46,9 @@ impl DateInputMarkers for DateFieldSet {
 
 impl<C: CldrCalendar> TypedDateDataMarkers<C> for DateFieldSet {
     type DateSkeletonPatternsV1 = datetime_marker_helper!(@dates/typed, yes);
+    type DateSkeletonPatternsBaseV1 = datetime_marker_helper!(@dates/base/typed, yes);
     type DateRangeSkeletonPatternsV1 = datetime_marker_helper!(@dates/range/typed, yes);
+    type DateRangeSkeletonPatternsBaseV1 = datetime_marker_helper!(@dates/range/base/typed, yes);
     type YearNamesV1 = datetime_marker_helper!(@years/typed, yes);
     type MonthNamesV1 = datetime_marker_helper!(@months/typed, yes);
     type WeekdayNamesV1 = datetime_marker_helper!(@weekdays, yes);
@@ -98,7 +100,9 @@ impl DateInputMarkers for CalendarPeriodFieldSet {
 
 impl<C: CldrCalendar> TypedDateDataMarkers<C> for CalendarPeriodFieldSet {
     type DateSkeletonPatternsV1 = datetime_marker_helper!(@dates/typed, yes);
+    type DateSkeletonPatternsBaseV1 = datetime_marker_helper!(@dates/base/typed, yes);
     type DateRangeSkeletonPatternsV1 = datetime_marker_helper!(@dates/range/typed, yes);
+    type DateRangeSkeletonPatternsBaseV1 = datetime_marker_helper!(@dates/range/base/typed, yes);
     type YearNamesV1 = datetime_marker_helper!(@years/typed, yes);
     type MonthNamesV1 = datetime_marker_helper!(@months/typed, yes);
     type WeekdayNamesV1 = datetime_marker_helper!(@weekdays,);
