@@ -18,6 +18,9 @@ Several crates have had patch releases in the 2.4 stream:
   - (2.4.1) `icu_provider_source`
     - Normalize week-based year (`Y`) to calendar year (`y`) in CLDR date/time patterns with `source_issue!` warnings (CLDR-19873). (unicode-org#8842)
     - Backfill `und-<region>` → `en-Latn-<region>` expansions from CLDR `territoryContainment.json` in likely subtags datagen. (unicode-org#8946)
+- FFI
+  - (2.4.1) `icu_capi`
+    - Update to diplomat 0.18.0 (in preparation of an upgrade to `diplomat-runtime 1.0.0`)
 
 ## icu4x 2.4
 
