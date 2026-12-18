@@ -37,6 +37,7 @@ use super::Filter;
 use alloc::string::String;
 use alloc::vec::Vec;
 use core::fmt::{Debug, Formatter};
+use core::marker::PhantomData;
 use core::mem::ManuallyDrop;
 use core::ops::Range;
 use core::ops::{Deref, DerefMut};
@@ -45,11 +46,11 @@ use core::ops::{Deref, DerefMut};
 ///
 /// # Safety
 /// Exclusive access to a buffer implies it contains valid UTF-8.
-pub(crate) struct TransliteratorBuffer(Vec<u8>);
+pub(crate) struct TransliteratorBuffer<'buf>(Vec<u8>, PhantomData<&'buf str>);
 
-impl TransliteratorBuffer {
+impl<'buf> TransliteratorBuffer<'buf> {
     pub(crate) fn from_string(s: String) -> Self {
-        Self(s.into_bytes())
+        Self(s.into_bytes(), PhantomData)
     }
 
     #[allow(clippy::expect_used)] // panic is strictly better than UB from from_utf8_unchecked
@@ -81,14 +82,14 @@ impl TransliteratorBuffer {
 /// accessible portion.
 ///
 /// All methods that take indices as arguments expect them to be relative to the *visible* part.
-struct Hide<'a> {
-    raw: &'a mut TransliteratorBuffer,
+struct Hide<'a, 'buf> {
+    raw: &'a mut TransliteratorBuffer<'buf>,
     hide_pre_len: usize,
     hide_post_len: usize,
 }
 
-impl<'a> Hide<'a> {
-    fn new(raw: &'a mut TransliteratorBuffer) -> Self {
+impl<'a, 'buf> Hide<'a, 'buf> {
+    fn new(raw: &'a mut TransliteratorBuffer<'buf>) -> Self {
         Self {
             raw,
             hide_pre_len: 0,
@@ -105,7 +106,7 @@ impl<'a> Hide<'a> {
         self.raw.to_mut().splice(adjusted_range, replace_with);
     }
 
-    fn child(&mut self) -> Hide<'_> {
+    fn child(&mut self) -> Hide<'_, 'buf> {
         Hide {
             raw: self.raw,
             hide_pre_len: self.hide_pre_len,
@@ -114,7 +115,7 @@ impl<'a> Hide<'a> {
     }
 
     /// Borrows into a child `Hide` with its visible part restricted to the given range.
-    fn tighten(&mut self, visible_range: Range<usize>) -> Hide<'_> {
+    fn tighten(&mut self, visible_range: Range<usize>) -> Hide<'_, 'buf> {
         debug_assert!(visible_range.start <= self.len());
         debug_assert!(visible_range.end <= self.len());
 
@@ -137,7 +138,7 @@ impl<'a> Hide<'a> {
     }
 }
 
-impl Deref for Hide<'_> {
+impl Deref for Hide<'_, '_> {
     type Target = [u8];
     fn deref(&self) -> &Self::Target {
         let bytes = self.raw.as_bytes();
@@ -145,7 +146,7 @@ impl Deref for Hide<'_> {
     }
 }
 
-impl DerefMut for Hide<'_> {
+impl DerefMut for Hide<'_, '_> {
     fn deref_mut(&mut self) -> &mut Self::Target {
         let bytes = self.raw.to_mut();
         let len = bytes.len();
@@ -187,22 +188,22 @@ impl DerefMut for Hide<'_> {
 /// - `cursor` must be a valid UTF-8 index into the visible part of `content`.
 /// - `run_range()` (as defined by `freeze_pre_len` and `freeze_post_len`), must always be a valid
 ///   UTF-8 range into `content`.
-pub(crate) struct Replaceable<'a> {
-    content: Hide<'a>,
+pub(crate) struct Replaceable<'a, 'buf> {
+    content: Hide<'a, 'buf>,
     freeze_pre_len: usize,
     freeze_post_len: usize,
     cursor: usize,
 }
 
-impl<'a> Replaceable<'a> {
-    pub(crate) fn new(buf: &'a mut TransliteratorBuffer) -> Self {
+impl<'a, 'buf> Replaceable<'a, 'buf> {
+    pub(crate) fn new(buf: &'a mut TransliteratorBuffer<'buf>) -> Self {
         // SAFETY: we have exclusive access to the buffer, so it must contain valid UTF-8
         unsafe { Replaceable::from_hide(Hide::new(buf)) }
     }
 
     /// # Safety
     /// The caller must ensure the visible portion of `content` is valid UTF-8.
-    unsafe fn from_hide(content: Hide<'a>) -> Self {
+    unsafe fn from_hide(content: Hide<'a, 'buf>) -> Self {
         debug_assert!(str::from_utf8(&content).is_ok());
         Self {
             content,
@@ -293,7 +294,7 @@ impl<'a> Replaceable<'a> {
     /// Returns a `Replaceable` with the same content as the current one.
     ///
     /// This is useful for repeated transliterations of the same modifiable range.
-    pub(crate) fn child(&mut self) -> Replaceable<'_> {
+    pub(crate) fn child(&mut self) -> Replaceable<'_, 'buf> {
         Replaceable {
             content: self.content.child(),
             freeze_pre_len: self.freeze_pre_len,
@@ -306,7 +307,7 @@ impl<'a> Replaceable<'a> {
     /// Applies `f` to each sub-run as defined by `filter` of the current `Replaceable`'s run.
     pub(crate) fn for_each_run<F>(&mut self, filter: &Filter, mut f: F)
     where
-        F: FnMut(&mut Replaceable),
+        F: FnMut(&mut Replaceable<'_, 'buf>),
     {
         // sub-runs must be part of *self*'s run, so we can only start in our modifiable range.
         let mut start = self.freeze_pre_len;
@@ -318,7 +319,7 @@ impl<'a> Replaceable<'a> {
     }
 
     /// Initiate the matching process for a single rule, starting at the current cursor.
-    pub(super) fn start_match(&mut self) -> RepMatcher<'a, '_, false> {
+    pub(super) fn start_match(&mut self) -> RepMatcher<'a, '_, 'buf, false> {
         let cursor = self.cursor;
         RepMatcher {
             rep: self,
@@ -338,7 +339,7 @@ impl<'a> Replaceable<'a> {
         &mut self,
         start: usize,
         filter: &Filter,
-    ) -> Option<Replaceable<'_>> {
+    ) -> Option<Replaceable<'_, 'buf>> {
         if start == self.allowed_upper_bound() {
             // we have reached the end, there are no more runs
             return None;
@@ -401,7 +402,7 @@ impl<'a> Replaceable<'a> {
     }
 }
 
-impl Debug for Replaceable<'_> {
+impl Debug for Replaceable<'_, '_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         write!(f, "{:?}", self.content.hidden_prefix())?;
         write!(f, "[[[")?;
@@ -443,8 +444,8 @@ impl Debug for Replaceable<'_> {
 ///
 /// The `RepMatcher` does not modify the contained `Replaceable`.
 #[derive(Debug)]
-pub(super) struct RepMatcher<'a, 'b, const KEY_FINISHED: bool> {
-    rep: &'b mut Replaceable<'a>,
+pub(super) struct RepMatcher<'a, 'b, 'buf, const KEY_FINISHED: bool> {
+    rep: &'b mut Replaceable<'a, 'buf>,
     key_match_len: usize,  // relative to rep.cursor
     ante_match_len: usize, // relative to rep.cursor
     post_match_len: usize, // relative to rep.cursor + key_match_len
@@ -452,8 +453,8 @@ pub(super) struct RepMatcher<'a, 'b, const KEY_FINISHED: bool> {
 }
 
 // we can only finish a KEY_FINISHED = true matcher
-impl<'a, 'b> RepMatcher<'a, 'b, true> {
-    pub(super) fn finish_match(self) -> Insertable<'a, 'b> {
+impl<'a, 'b, 'buf> RepMatcher<'a, 'b, 'buf, true> {
+    pub(super) fn finish_match(self) -> Insertable<'a, 'b, 'buf> {
         Insertable::from_matcher(self)
     }
 
@@ -467,12 +468,12 @@ impl<'a, 'b> RepMatcher<'a, 'b, true> {
 }
 
 // we can only finish matching the key once
-impl<'a, 'b> RepMatcher<'a, 'b, false> {
-    pub(super) fn finish_match(self) -> Insertable<'a, 'b> {
+impl<'a, 'b, 'buf> RepMatcher<'a, 'b, 'buf, false> {
+    pub(super) fn finish_match(self) -> Insertable<'a, 'b, 'buf> {
         Insertable::from_matcher(self.finish_key())
     }
 
-    pub(super) fn finish_key(self) -> RepMatcher<'a, 'b, true> {
+    pub(super) fn finish_key(self) -> RepMatcher<'a, 'b, 'buf, true> {
         RepMatcher {
             rep: self.rep,
             key_match_len: self.key_match_len,
@@ -483,7 +484,7 @@ impl<'a, 'b> RepMatcher<'a, 'b, false> {
     }
 }
 
-impl<const KEY_FINISHED: bool> RepMatcher<'_, '_, KEY_FINISHED> {
+impl<const KEY_FINISHED: bool> RepMatcher<'_, '_, '_, KEY_FINISHED> {
     fn remaining(&self) -> usize {
         if KEY_FINISHED {
             self.rep.content.len() - self.forward_cursor
@@ -511,7 +512,7 @@ impl<const KEY_FINISHED: bool> RepMatcher<'_, '_, KEY_FINISHED> {
     }
 }
 
-impl<const KEY_FINISHED: bool> Utf8Matcher<Forward> for RepMatcher<'_, '_, KEY_FINISHED> {
+impl<const KEY_FINISHED: bool> Utf8Matcher<Forward> for RepMatcher<'_, '_, '_, KEY_FINISHED> {
     fn cursor(&self) -> usize {
         self.forward_cursor
     }
@@ -559,7 +560,7 @@ impl<const KEY_FINISHED: bool> Utf8Matcher<Forward> for RepMatcher<'_, '_, KEY_F
 }
 
 // we can always reverse match, no matter if the key has finished matching or not
-impl<const KEY_FINISHED: bool> Utf8Matcher<Reverse> for RepMatcher<'_, '_, KEY_FINISHED> {
+impl<const KEY_FINISHED: bool> Utf8Matcher<Reverse> for RepMatcher<'_, '_, '_, KEY_FINISHED> {
     fn cursor(&self) -> usize {
         self.ante_cursor()
     }
@@ -713,9 +714,9 @@ struct MatchLengths {
 /// *not yet replaced*, is allowed to be invalid UTF-8.
 ///
 /// We fix the `Replaceable`'s invariants in the `Drop` impl using [`Insertable::cleanup`].
-pub(crate) struct Insertable<'a, 'b> {
+pub(crate) struct Insertable<'a, 'b, 'buf> {
     // Replaceable's invariants may temporarily be broken while this Insertable is alive
-    _rep: &'b mut Replaceable<'a>,
+    _rep: &'b mut Replaceable<'a, 'buf>,
     start: usize,
     end_len: usize,
     curr: usize,
@@ -723,8 +724,8 @@ pub(crate) struct Insertable<'a, 'b> {
     cursor_offset: CursorOffset,
 }
 
-impl<'a, 'b> Insertable<'a, 'b> {
-    fn from_matcher(matcher: RepMatcher<'a, 'b, true>) -> Insertable<'a, 'b> {
+impl<'a, 'b, 'buf> Insertable<'a, 'b, 'buf> {
+    fn from_matcher(matcher: RepMatcher<'a, 'b, 'buf, true>) -> Insertable<'a, 'b, 'buf> {
         let match_lens = matcher.match_lens();
         // SAFETY: RepMatcher does not modify the `Replaceable`.
         // This is the start of the range we want to replace.
@@ -941,7 +942,7 @@ impl<'a, 'b> Insertable<'a, 'b> {
     /// ```
     pub(super) fn start_replaceable_adapter(
         &mut self,
-    ) -> InsertableToReplaceableAdapter<'a, '_, impl FnMut(usize) + use<'_>> {
+    ) -> InsertableToReplaceableAdapter<'a, '_, 'buf, impl FnMut(usize) + use<'_>> {
         let range_start = self.curr;
         let child_insertable = Insertable {
             _rep: self._rep,
@@ -968,36 +969,38 @@ impl<'a, 'b> Insertable<'a, 'b> {
     }
 }
 
-impl Drop for Insertable<'_, '_> {
+impl Drop for Insertable<'_, '_, '_> {
     fn drop(&mut self) {
         self.cleanup();
     }
 }
 
-impl Debug for Insertable<'_, '_> {
+impl Debug for Insertable<'_, '_, '_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         write!(f, "{}|{}", self.curr_replacement(), self.free_range().len())
     }
 }
 
 /// See [`Insertable::start_replaceable_adapter`].
-pub(super) struct InsertableToReplaceableAdapter<'a, 'b, F>
+pub(super) struct InsertableToReplaceableAdapter<'a, 'b, 'buf, F>
 where
     F: FnMut(usize),
 {
     // this is ManuallyDrop because we don't want the child's cleanup function to run.
-    child: ManuallyDrop<Insertable<'a, 'b>>,
+    child: ManuallyDrop<Insertable<'a, 'b, 'buf>>,
     range_start: usize,
     on_drop: F,
 }
 
-impl<F> InsertableToReplaceableAdapter<'_, '_, F>
+impl<'buf, F> InsertableToReplaceableAdapter<'_, '_, 'buf, F>
 where
     F: FnMut(usize),
 {
     /// Returns a type that allows getting a `Replaceable` from it. The replaceable will
     /// transliterate everything since `self` was created with [`Insertable::start_replaceable_adapter`].
-    pub(super) fn as_replaceable(&mut self) -> InsertableGuard<'_, impl FnMut(&[u8]) + use<'_, F>> {
+    pub(super) fn as_replaceable(
+        &mut self,
+    ) -> InsertableGuard<'_, 'buf, impl FnMut(&[u8]) + use<'_, F>> {
         // Thought: we don't need to make the Insertable contiguous because the visible length hides
         //  the invalid UTF-8 tail. However, we do not gain anything from that empty buffer at the
         //  moment, because the child Replaceable's Insertable will not know about it. can we
@@ -1032,7 +1035,7 @@ where
     }
 }
 
-impl<F> Drop for InsertableToReplaceableAdapter<'_, '_, F>
+impl<F> Drop for InsertableToReplaceableAdapter<'_, '_, '_, F>
 where
     F: FnMut(usize),
 {
@@ -1041,17 +1044,17 @@ where
     }
 }
 
-impl<'a, 'b, F> Deref for InsertableToReplaceableAdapter<'a, 'b, F>
+impl<'a, 'b, 'buf, F> Deref for InsertableToReplaceableAdapter<'a, 'b, 'buf, F>
 where
     F: FnMut(usize),
 {
-    type Target = Insertable<'a, 'b>;
+    type Target = Insertable<'a, 'b, 'buf>;
     fn deref(&self) -> &Self::Target {
         self.child.deref()
     }
 }
 
-impl<F> DerefMut for InsertableToReplaceableAdapter<'_, '_, F>
+impl<F> DerefMut for InsertableToReplaceableAdapter<'_, '_, '_, F>
 where
     F: FnMut(usize),
 {
@@ -1060,28 +1063,28 @@ where
     }
 }
 
-pub(super) struct InsertableGuard<'a, F>
+pub(super) struct InsertableGuard<'a, 'buf, F>
 where
     F: FnMut(&[u8]),
 {
-    rep: Replaceable<'a>,
+    rep: Replaceable<'a, 'buf>,
     on_drop: F,
 }
 
-impl<'a, F> InsertableGuard<'a, F>
+impl<'a, 'buf, F> InsertableGuard<'a, 'buf, F>
 where
     F: FnMut(&[u8]),
 {
-    fn new(rep: Replaceable<'a>, on_drop: F) -> Self {
+    fn new(rep: Replaceable<'a, 'buf>, on_drop: F) -> Self {
         Self { rep, on_drop }
     }
 
-    pub(crate) fn child(&mut self) -> Replaceable<'_> {
+    pub(crate) fn child(&mut self) -> Replaceable<'_, 'buf> {
         self.rep.child()
     }
 }
 
-impl<F> Drop for InsertableGuard<'_, F>
+impl<F> Drop for InsertableGuard<'_, '_, F>
 where
     F: FnMut(&[u8]),
 {
@@ -1113,7 +1116,7 @@ mod tests {
     fn test_into_string_rejects_invalid_utf8() {
         // Simulate what would happen if a panic during transliteration
         // left the buffer with invalid UTF-8.
-        let buffer = TransliteratorBuffer(vec![0xFF, 0xFE, 0xFD]);
+        let buffer = TransliteratorBuffer(vec![0xFF, 0xFE, 0xFD], PhantomData);
         // With checked conversion: panics cleanly.
         // With unchecked conversion: silently produces an invalid String (UB).
         let _ = buffer.into_string();

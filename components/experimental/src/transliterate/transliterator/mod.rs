@@ -74,7 +74,7 @@ impl IndexedRuleBasedTransliterator {
         Self { data, indices }
     }
 
-    fn transliterate(&self, rep: Replaceable, env: &Env) {
+    fn transliterate(&self, rep: Replaceable<'_, '_>, env: &Env) {
         self.data.get().transliterate(rep, env, &self.indices);
     }
 }
@@ -93,7 +93,7 @@ enum InternalTransliterator {
 }
 
 impl InternalTransliterator {
-    fn transliterate(&self, mut rep: Replaceable, env: &Env) {
+    fn transliterate(&self, mut rep: Replaceable<'_, '_>, env: &Env) {
         match self {
             Self::RuleBased(rbt) => rbt.transliterate(rep, env),
             // TODO(#3910): internal hardcoded transliterators
@@ -853,7 +853,7 @@ impl RuleBasedTransliterator<'_> {
     /// 1. Split the input modifiable range of the Replaceable according into runs according to self.filter
     /// 2. Transliterate each run in sequence
     ///     1. Transliterate the first `id_group`, then the first `rule_group`, then the second `id_group`, etc.
-    fn transliterate(&self, mut rep: Replaceable, env: &Env, indices: &[RuleGroupIndex]) {
+    fn transliterate(&self, mut rep: Replaceable<'_, '_>, env: &Env, indices: &[RuleGroupIndex]) {
         // assumes the cursor is at the right position.
 
         rep.for_each_run(&self.filter, |run| {
@@ -880,7 +880,7 @@ impl RuleBasedTransliterator<'_> {
 }
 
 impl SimpleId<'_> {
-    fn transliterate(&self, mut rep: Replaceable, env: &Env) {
+    fn transliterate(&self, mut rep: Replaceable<'_, '_>, env: &Env) {
         // eprintln!("transliterating SimpleId: {self:?}");
         // definitely loaded in the constructor
         let inner = env.get(self.id.as_ref()).unwrap();
@@ -902,7 +902,7 @@ impl<'a> RuleGroup<'a> {
 
     fn transliterate(
         &self,
-        mut rep: Replaceable,
+        mut rep: Replaceable<'_, '_>,
         vt: &VarTable,
         env: &Env,
         index: &RuleGroupIndex,
@@ -938,7 +938,7 @@ impl<'a> RuleGroup<'a> {
 impl Rule<'_> {
     /// Applies this rule's replacement using the given [`MatchData`]. Updates the cursor of the
     /// current run.
-    fn apply(&self, mut dest: Insertable, data: MatchData, vt: &VarTable, env: &Env) {
+    fn apply(&self, mut dest: Insertable<'_, '_, '_>, data: MatchData, vt: &VarTable, env: &Env) {
         // note: this could be precomputed ignoring segments and function calls.
         // A `rule.used_segments` ZeroVec<u16> could be added at compile time,
         // which would make it easier to take segments into account at runtime.
@@ -954,11 +954,11 @@ impl Rule<'_> {
     /// Returns `None` if there is no match. If there is a match, returns the associated
     /// [`MatchData`] and [`RepMatcher`].
     // Thought: RepMatcher<true> could be "FinishedRepMatcher"? but we can still match post..
-    fn matches<'r1, 'r2>(
+    fn matches<'r1, 'r2, 'buf>(
         &self,
-        mut matcher: RepMatcher<'r1, 'r2, false>,
+        mut matcher: RepMatcher<'r1, 'r2, 'buf, false>,
         vt: &VarTable,
-    ) -> Option<(MatchData, RepMatcher<'r1, 'r2, true>)> {
+    ) -> Option<(MatchData, RepMatcher<'r1, 'r2, 'buf, true>)> {
         let mut match_data = MatchData::new();
 
         if !self.ante_matches(&mut matcher, &mut match_data, vt) {
@@ -1087,7 +1087,7 @@ fn estimate_replacement_size(replacement: &str, data: &MatchData, vt: &VarTable)
 /// including non-default cursor updates.
 fn replace_str_with_specials(
     replacement: &str,
-    dest: &mut Insertable,
+    dest: &mut Insertable<'_, '_, '_>,
     data: &MatchData,
     vt: &VarTable,
     env: &Env,
@@ -1498,7 +1498,13 @@ impl SpecialReplacer<'_> {
     }
 
     /// Applies the replacement from this replacer to `dest`. Also applies any updates to the cursor.
-    fn replace(&self, dest: &mut Insertable, data: &MatchData, vt: &VarTable, env: &Env) {
+    fn replace(
+        &self,
+        dest: &mut Insertable<'_, '_, '_>,
+        data: &MatchData,
+        vt: &VarTable,
+        env: &Env,
+    ) {
         match self {
             Self::Compound(replacer) => replace_str_with_specials(replacer, dest, data, vt, env),
             Self::PureCursor => dest.set_offset_to_here(),
