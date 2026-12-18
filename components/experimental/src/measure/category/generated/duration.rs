@@ -6,14 +6,12 @@
 // To change this file, edit provider/source/data/units/units_tracker.toml and run `cargo make codegen`.
 
 use crate::dimension::provider::units::categorized_display_names::*;
-use crate::measure::category::MeasureUnitCategory;
-#[cfg(feature = "compiled_data")]
 use crate::measure::{
-    category::CategorizedMeasureUnit,
+    category::{CategorizedMeasureUnit, MeasureUnitCategory},
     measureunit::MeasureUnit,
     provider::{
         si_prefix::{Base, SiPrefix},
-        single_unit::SingleUnit,
+        single_unit::{SingleUnit, UnitId},
     },
     single_unit_vec::SingleUnitVec,
 };
@@ -29,7 +27,6 @@ impl MeasureUnitCategory for Duration {
     type DataMarkerHeavy = UnitsNamesDurationHeavyV1;
 }
 
-#[cfg(feature = "compiled_data")]
 impl Duration {
     /// Returns the unit `day`.
     pub fn day() -> CategorizedMeasureUnit<Duration> {
@@ -43,7 +40,7 @@ impl Duration {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_DAY,
+                    unit_id: UnitId::from_u16(30), // day
                 }),
                 constant_denominator: 0,
             },
@@ -62,7 +59,7 @@ impl Duration {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_HOUR,
+                    unit_id: UnitId::from_u16(65), // hour
                 }),
                 constant_denominator: 0,
             },
@@ -81,7 +78,7 @@ impl Duration {
                         power: -6,
                         base: Base::Decimal,
                     },
-                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_SECOND,
+                    unit_id: UnitId::from_u16(127), // second
                 }),
                 constant_denominator: 0,
             },
@@ -100,7 +97,7 @@ impl Duration {
                         power: -3,
                         base: Base::Decimal,
                     },
-                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_SECOND,
+                    unit_id: UnitId::from_u16(127), // second
                 }),
                 constant_denominator: 0,
             },
@@ -119,7 +116,7 @@ impl Duration {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_MINUTE,
+                    unit_id: UnitId::from_u16(88), // minute
                 }),
                 constant_denominator: 0,
             },
@@ -138,7 +135,7 @@ impl Duration {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_MONTH,
+                    unit_id: UnitId::from_u16(90), // month
                 }),
                 constant_denominator: 0,
             },
@@ -157,7 +154,7 @@ impl Duration {
                         power: -9,
                         base: Base::Decimal,
                     },
-                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_SECOND,
+                    unit_id: UnitId::from_u16(127), // second
                 }),
                 constant_denominator: 0,
             },
@@ -176,7 +173,7 @@ impl Duration {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_SECOND,
+                    unit_id: UnitId::from_u16(127), // second
                 }),
                 constant_denominator: 0,
             },
@@ -195,7 +192,7 @@ impl Duration {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_WEEK,
+                    unit_id: UnitId::from_u16(150), // week
                 }),
                 constant_denominator: 0,
             },
@@ -214,7 +211,7 @@ impl Duration {
                         power: 0,
                         base: Base::Decimal,
                     },
-                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_YEAR,
+                    unit_id: UnitId::from_u16(153), // year
                 }),
                 constant_denominator: 0,
             },
@@ -222,7 +219,7 @@ impl Duration {
     }
 }
 
-#[cfg(all(test, feature = "compiled_data"))]
+#[cfg(test)]
 mod tests {
     use super::*;
 

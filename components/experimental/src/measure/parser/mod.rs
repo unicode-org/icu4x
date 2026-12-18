@@ -16,7 +16,7 @@ use power::get_power;
 use si_prefix::get_si_prefix;
 
 use super::provider::si_prefix::{Base, SiPrefix};
-use super::provider::single_unit::SingleUnit;
+use super::provider::single_unit::{SingleUnit, UnitId};
 use super::single_unit_vec::SingleUnitVec;
 
 #[derive(Display, Debug, Copy, Clone, PartialEq)]
@@ -149,7 +149,7 @@ impl MeasureUnit {
     /// # Returns
     /// - `Ok((unit_id, remaining_part))`: If the unit id is successfully found, where `unit_id` is the identifier and `remaining_part` is the slice without the unit name and any leading `-` if present.
     /// - `Err(InvalidUnitError)`: If the unit id is not found in the provided slice.
-    fn unit_id(part: &[u8]) -> Result<(u16, &[u8]), InvalidUnitError> {
+    fn unit_id(part: &[u8]) -> Result<(UnitId, &[u8]), InvalidUnitError> {
         let mut cursor = CLDR_IDS_TRIE.cursor();
         let mut longest_match = Err(InvalidUnitError);
 
@@ -159,7 +159,7 @@ impl MeasureUnit {
                 break;
             }
             if let Some(value) = cursor.take_value() {
-                longest_match = Ok((value as u16, &part[i + 1..]));
+                longest_match = Ok((UnitId(value as u16), &part[i + 1..]));
             }
         }
         longest_match

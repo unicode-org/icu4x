@@ -21,7 +21,8 @@ impl DataProvider<UnitsIdV1> for SourceDataProvider {
         self.check_req::<UnitsIdV1>(req)?;
 
         let unit = unit_id(req.id.marker_attributes.as_str())
-            .ok_or_else(|| DataErrorKind::IdentifierNotFound.with_req(UnitsIdV1::INFO, req))?;
+            .ok_or_else(|| DataErrorKind::IdentifierNotFound.with_req(UnitsIdV1::INFO, req))?
+            .to_u16();
 
         Ok(DataResponse {
             payload: DataPayload::from_owned(unit),
