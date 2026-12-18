@@ -103,6 +103,8 @@ const _: () = {
     impl_datetime_patterns_date_japanese_v1!(Baked);
     impl_datetime_patterns_date_persian_v1!(Baked);
     impl_datetime_patterns_date_roc_v1!(Baked);
+    impl_datetime_patterns_date_shared_era_v1!(Baked);
+    impl_datetime_patterns_date_shared_cyclic_v1!(Baked);
 
     #[cfg(feature = "unstable")]
     impl_datetime_patterns_range_glue_v1!(Baked);
@@ -132,6 +134,10 @@ const _: () = {
     impl_datetime_patterns_range_date_persian_v1!(Baked);
     #[cfg(feature = "unstable")]
     impl_datetime_patterns_range_date_roc_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_patterns_range_date_shared_era_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_patterns_range_date_shared_cyclic_v1!(Baked);
 };
 
 #[cfg(feature = "compiled_data")]
@@ -201,6 +207,8 @@ pub const MARKERS: &[DataMarkerInfo] = &[
     semantic_skeletons::DatetimePatternsDateJapaneseV1::INFO,
     semantic_skeletons::DatetimePatternsDatePersianV1::INFO,
     semantic_skeletons::DatetimePatternsDateRocV1::INFO,
+    semantic_skeletons::DatetimePatternsDateSharedEraV1::INFO,
+    semantic_skeletons::DatetimePatternsDateSharedCyclicV1::INFO,
     #[cfg(feature = "unstable")]
     range_patterns::DatetimePatternsRangeGlueV1::INFO,
     #[cfg(feature = "unstable")]
@@ -229,4 +237,8 @@ pub const MARKERS: &[DataMarkerInfo] = &[
     range_patterns::DatetimePatternsRangeDatePersianV1::INFO,
     #[cfg(feature = "unstable")]
     range_patterns::DatetimePatternsRangeDateRocV1::INFO,
+    #[cfg(feature = "unstable")]
+    range_patterns::DatetimePatternsRangeDateSharedEraV1::INFO,
+    #[cfg(feature = "unstable")]
+    range_patterns::DatetimePatternsRangeDateSharedCyclicV1::INFO,
 ];

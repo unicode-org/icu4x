@@ -427,11 +427,11 @@ impl SourceDataProvider {
     /// Returns the set of supported locales for date range skeletons for a given calendar.
     fn date_range_skeleton_supported_locales(
         &self,
-        calendar: DatagenCalendar,
+        calendar: Option<DatagenCalendar>,
     ) -> Result<HashSet<DataIdentifierCow<'static>>, DataError> {
         super::iter_skeleton_supported_locales(
             self,
-            Some(calendar),
+            calendar,
             &[
                 DateFieldSet::ALL_DATA_MARKER_ATTRIBUTES,
                 CalendarPeriodFieldSet::ALL_DATA_MARKER_ATTRIBUTES,
@@ -510,7 +510,7 @@ macro_rules! impl_datetime_range_skeleton_datagen {
                 self.check_req::<$marker>(req)?;
                 let packed_data = self.make_packed_range_data(
                     req.id.locale,
-                    Some($calendar),
+                    $calendar,
                     req.id.marker_attributes,
                     ComponentsType::Date,
                 )?;
@@ -531,25 +531,51 @@ macro_rules! impl_datetime_range_skeleton_datagen {
 
 impl_datetime_range_skeleton_datagen!(
     DatetimePatternsRangeDateBuddhistV1,
-    DatagenCalendar::Buddhist
+    Some(DatagenCalendar::Buddhist)
 );
-impl_datetime_range_skeleton_datagen!(DatetimePatternsRangeDateChineseV1, DatagenCalendar::Chinese);
-impl_datetime_range_skeleton_datagen!(DatetimePatternsRangeDateCopticV1, DatagenCalendar::Coptic);
-impl_datetime_range_skeleton_datagen!(DatetimePatternsRangeDateDangiV1, DatagenCalendar::Dangi);
+impl_datetime_range_skeleton_datagen!(
+    DatetimePatternsRangeDateChineseV1,
+    Some(DatagenCalendar::Chinese)
+);
+impl_datetime_range_skeleton_datagen!(
+    DatetimePatternsRangeDateCopticV1,
+    Some(DatagenCalendar::Coptic)
+);
+impl_datetime_range_skeleton_datagen!(
+    DatetimePatternsRangeDateDangiV1,
+    Some(DatagenCalendar::Dangi)
+);
 impl_datetime_range_skeleton_datagen!(
     DatetimePatternsRangeDateEthiopianV1,
-    DatagenCalendar::Ethiopic
+    Some(DatagenCalendar::Ethiopic)
 );
 impl_datetime_range_skeleton_datagen!(
     DatetimePatternsRangeDateGregorianV1,
-    DatagenCalendar::Gregorian
+    Some(DatagenCalendar::Gregorian)
 );
-impl_datetime_range_skeleton_datagen!(DatetimePatternsRangeDateHebrewV1, DatagenCalendar::Hebrew);
-impl_datetime_range_skeleton_datagen!(DatetimePatternsRangeDateIndianV1, DatagenCalendar::Indian);
-impl_datetime_range_skeleton_datagen!(DatetimePatternsRangeDateHijriV1, DatagenCalendar::Hijri);
+impl_datetime_range_skeleton_datagen!(
+    DatetimePatternsRangeDateHebrewV1,
+    Some(DatagenCalendar::Hebrew)
+);
+impl_datetime_range_skeleton_datagen!(
+    DatetimePatternsRangeDateIndianV1,
+    Some(DatagenCalendar::Indian)
+);
+impl_datetime_range_skeleton_datagen!(
+    DatetimePatternsRangeDateHijriV1,
+    Some(DatagenCalendar::Hijri)
+);
 impl_datetime_range_skeleton_datagen!(
     DatetimePatternsRangeDateJapaneseV1,
-    DatagenCalendar::Japanese
+    Some(DatagenCalendar::Japanese)
 );
-impl_datetime_range_skeleton_datagen!(DatetimePatternsRangeDatePersianV1, DatagenCalendar::Persian);
-impl_datetime_range_skeleton_datagen!(DatetimePatternsRangeDateRocV1, DatagenCalendar::Roc);
+impl_datetime_range_skeleton_datagen!(
+    DatetimePatternsRangeDatePersianV1,
+    Some(DatagenCalendar::Persian)
+);
+impl_datetime_range_skeleton_datagen!(DatetimePatternsRangeDateRocV1, Some(DatagenCalendar::Roc));
+impl_datetime_range_skeleton_datagen!(DatetimePatternsRangeDateSharedEraV1, None);
+impl_datetime_range_skeleton_datagen!(
+    DatetimePatternsRangeDateSharedCyclicV1,
+    Some(DatagenCalendar::Chinese)
+);

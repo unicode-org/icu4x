@@ -27,6 +27,8 @@ mod names;
 mod range_patterns;
 mod semantic_skeletons;
 use semantic_skeletons::Trio;
+#[cfg(test)]
+mod overlay_tests;
 mod week_data;
 
 /// These are the calendars that datetime needs names for. They are roughly the

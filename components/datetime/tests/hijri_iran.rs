@@ -110,8 +110,12 @@ impl icu_datetime::scaffold::FormattableHijriRules for IranSighting {
         <hijri::TabularAlgorithm as icu_datetime::scaffold::FormattableHijriRules>::YearNamesV1;
     type SkeletaV1 =
         <hijri::TabularAlgorithm as icu_datetime::scaffold::FormattableHijriRules>::SkeletaV1;
+    type SkeletaBaseV1 =
+        <hijri::TabularAlgorithm as icu_datetime::scaffold::FormattableHijriRules>::SkeletaBaseV1;
     type RangeSkeletaV1 =
         <hijri::TabularAlgorithm as icu_datetime::scaffold::FormattableHijriRules>::RangeSkeletaV1;
+    type RangeSkeletaBaseV1 =
+        <hijri::TabularAlgorithm as icu_datetime::scaffold::FormattableHijriRules>::RangeSkeletaBaseV1;
 }
 
 #[test]

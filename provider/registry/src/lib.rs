@@ -276,6 +276,8 @@ macro_rules! registry(
             icu::datetime::provider::semantic_skeletons::DatetimePatternsDateJapaneseV1: DatetimePatternsDateJapaneseV1,
             icu::datetime::provider::semantic_skeletons::DatetimePatternsDatePersianV1: DatetimePatternsDatePersianV1,
             icu::datetime::provider::semantic_skeletons::DatetimePatternsDateRocV1: DatetimePatternsDateRocV1,
+            icu::datetime::provider::semantic_skeletons::DatetimePatternsDateSharedEraV1: DatetimePatternsDateSharedEraV1,
+            icu::datetime::provider::semantic_skeletons::DatetimePatternsDateSharedCyclicV1: DatetimePatternsDateSharedCyclicV1,
             icu::datetime::provider::semantic_skeletons::DatetimePatternsTimeV1: DatetimePatternsTimeV1,
             #[unstable]
             icu::datetime::provider::range_patterns::DatetimePatternsRangeGlueV1: DatetimePatternsRangeGlueV1,
@@ -292,6 +294,8 @@ macro_rules! registry(
             icu::datetime::provider::range_patterns::DatetimePatternsRangeDateJapaneseV1: DatetimePatternsRangeDateJapaneseV1,
             icu::datetime::provider::range_patterns::DatetimePatternsRangeDatePersianV1: DatetimePatternsRangeDatePersianV1,
             icu::datetime::provider::range_patterns::DatetimePatternsRangeDateRocV1: DatetimePatternsRangeDateRocV1,
+            icu::datetime::provider::range_patterns::DatetimePatternsRangeDateSharedEraV1: DatetimePatternsRangeDateSharedEraV1,
+            icu::datetime::provider::range_patterns::DatetimePatternsRangeDateSharedCyclicV1: DatetimePatternsRangeDateSharedCyclicV1,
             icu::decimal::provider::DecimalCompactLongV1: DecimalCompactLongV1,
             icu::decimal::provider::DecimalCompactShortV1: DecimalCompactShortV1,
             icu::experimental::dimension::provider::currency::displayname::CurrencyDisplaynameV1: CurrencyDisplaynameV1,

@@ -53,8 +53,12 @@ pub trait DateInputMarkers: UnstableSealed {
 pub trait TypedDateDataMarkers<C>: UnstableSealed {
     /// Marker for loading date skeleton patterns.
     type DateSkeletonPatternsV1: DataMarker<DataStruct = PackedPatterns<'static>>;
+    /// Base fallback marker for loading date skeleton patterns.
+    type DateSkeletonPatternsBaseV1: DataMarker<DataStruct = PackedPatterns<'static>>;
     /// Marker for loading date range skeleton patterns.
     type DateRangeSkeletonPatternsV1: DataMarker<DataStruct = PackedRangePatterns<'static>>;
+    /// Base fallback marker for loading date range skeleton patterns.
+    type DateRangeSkeletonPatternsBaseV1: DataMarker<DataStruct = PackedRangePatterns<'static>>;
     /// Marker for loading year names.
     type YearNamesV1: DataMarker<DataStruct = YearNames<'static>>;
     /// Marker for loading month names.
@@ -74,9 +78,9 @@ pub trait TypedDateDataMarkers<C>: UnstableSealed {
 /// </div>
 pub trait DateDataMarkers: UnstableSealed {
     /// Cross-calendar data markers for date skeleta.
-    type Skel: CalMarkers<ErasedPackedPatterns>;
+    type Skel: PatternCalMarkers<ErasedPackedPatterns>;
     /// Cross-calendar data markers for date range skeleta.
-    type RangeSkel: CalMarkers<ErasedPackedRangePatterns>;
+    type RangeSkel: PatternCalMarkers<ErasedPackedRangePatterns>;
     /// Cross-calendar data markers for year names.
     type Year: CalMarkers<YearNamesV1>;
     /// Cross-calendar data markers for month names.
@@ -248,6 +252,7 @@ where
 #[rustfmt::skip]
 pub trait AllFixedCalendarPatternDataMarkers<C: CldrCalendar, FSet: DateTimeMarkers>:
 DataProvider<<FSet::D as TypedDateDataMarkers<C>>::DateSkeletonPatternsV1>
+    + DataProvider<<FSet::D as TypedDateDataMarkers<C>>::DateSkeletonPatternsBaseV1>
     + DataProvider<<FSet::T as TimeMarkers>::TimeSkeletonPatternsV1>
     + DataProvider<FSet::GluePatternV1>
 where
@@ -267,6 +272,7 @@ where
     FSet::Z: ZoneMarkers,
     T: ?Sized
         + DataProvider<<FSet::D as TypedDateDataMarkers<C>>::DateSkeletonPatternsV1>
+        + DataProvider<<FSet::D as TypedDateDataMarkers<C>>::DateSkeletonPatternsBaseV1>
         + DataProvider<<FSet::T as TimeMarkers>::TimeSkeletonPatternsV1>
         + DataProvider<FSet::GluePatternV1>,
 {
@@ -278,6 +284,7 @@ where
 #[allow(dead_code)]
 pub trait AllFixedCalendarRangePatternDataMarkers<C: CldrCalendar, FSet: DateTimeMarkers>:
     DataProvider<<FSet::D as TypedDateDataMarkers<C>>::DateRangeSkeletonPatternsV1>
+    + DataProvider<<FSet::D as TypedDateDataMarkers<C>>::DateRangeSkeletonPatternsBaseV1>
     + DataProvider<<FSet::T as TimeMarkers>::TimeRangeSkeletonPatternsV1>
     + DataProvider<DatetimePatternsRangeGlueV1>
 where
@@ -297,6 +304,7 @@ where
     FSet::Z: ZoneMarkers,
     T: ?Sized
         + DataProvider<<FSet::D as TypedDateDataMarkers<C>>::DateRangeSkeletonPatternsV1>
+        + DataProvider<<FSet::D as TypedDateDataMarkers<C>>::DateRangeSkeletonPatternsBaseV1>
         + DataProvider<<FSet::T as TimeMarkers>::TimeRangeSkeletonPatternsV1>
         + DataProvider<DatetimePatternsRangeGlueV1>,
 {
@@ -345,6 +353,7 @@ where
         + DataProvider<<FSet::D as TypedDateDataMarkers<C>>::YearNamesV1>
         + DataProvider<<FSet::D as TypedDateDataMarkers<C>>::MonthNamesV1>
         + DataProvider<<FSet::D as TypedDateDataMarkers<C>>::DateSkeletonPatternsV1>
+        + DataProvider<<FSet::D as TypedDateDataMarkers<C>>::DateSkeletonPatternsBaseV1>
         + DataProvider<<FSet::D as TypedDateDataMarkers<C>>::WeekdayNamesV1>
         + DataProvider<<FSet::T as TimeMarkers>::DayPeriodNamesV1>
         + DataProvider<<FSet::T as TimeMarkers>::TimeSkeletonPatternsV1>
@@ -384,6 +393,8 @@ pub trait AllAnyCalendarPatternDataMarkers<FSet: DateTimeMarkers>:
     + DataProvider<<<FSet::D as DateDataMarkers>::Skel as CalMarkers<ErasedPackedPatterns>>::Japanese>
     + DataProvider<<<FSet::D as DateDataMarkers>::Skel as CalMarkers<ErasedPackedPatterns>>::Persian>
     + DataProvider<<<FSet::D as DateDataMarkers>::Skel as CalMarkers<ErasedPackedPatterns>>::Roc>
+    + DataProvider<<<FSet::D as DateDataMarkers>::Skel as PatternCalMarkers<ErasedPackedPatterns>>::SharedEra>
+    + DataProvider<<<FSet::D as DateDataMarkers>::Skel as PatternCalMarkers<ErasedPackedPatterns>>::SharedCyclic>
     + DataProvider<<FSet::T as TimeMarkers>::TimeSkeletonPatternsV1>
     + DataProvider<FSet::GluePatternV1>
 where
@@ -413,6 +424,8 @@ where
         + DataProvider<<<FSet::D as DateDataMarkers>::Skel as CalMarkers<ErasedPackedPatterns>>::Japanese>
         + DataProvider<<<FSet::D as DateDataMarkers>::Skel as CalMarkers<ErasedPackedPatterns>>::Persian>
         + DataProvider<<<FSet::D as DateDataMarkers>::Skel as CalMarkers<ErasedPackedPatterns>>::Roc>
+        + DataProvider<<<FSet::D as DateDataMarkers>::Skel as PatternCalMarkers<ErasedPackedPatterns>>::SharedEra>
+        + DataProvider<<<FSet::D as DateDataMarkers>::Skel as PatternCalMarkers<ErasedPackedPatterns>>::SharedCyclic>
         + DataProvider<<FSet::T as TimeMarkers>::TimeSkeletonPatternsV1>
         + DataProvider<FSet::GluePatternV1>
 {
@@ -435,6 +448,8 @@ pub trait AllAnyCalendarRangePatternDataMarkers<FSet: DateTimeMarkers>:
     + DataProvider<<<FSet::D as DateDataMarkers>::RangeSkel as CalMarkers<ErasedPackedRangePatterns>>::Japanese>
     + DataProvider<<<FSet::D as DateDataMarkers>::RangeSkel as CalMarkers<ErasedPackedRangePatterns>>::Persian>
     + DataProvider<<<FSet::D as DateDataMarkers>::RangeSkel as CalMarkers<ErasedPackedRangePatterns>>::Roc>
+    + DataProvider<<<FSet::D as DateDataMarkers>::RangeSkel as PatternCalMarkers<ErasedPackedRangePatterns>>::SharedEra>
+    + DataProvider<<<FSet::D as DateDataMarkers>::RangeSkel as PatternCalMarkers<ErasedPackedRangePatterns>>::SharedCyclic>
     + DataProvider<<FSet::T as TimeMarkers>::TimeRangeSkeletonPatternsV1>
     + DataProvider<DatetimePatternsRangeGlueV1>
 where
@@ -464,6 +479,8 @@ where
         + DataProvider<<<FSet::D as DateDataMarkers>::RangeSkel as CalMarkers<ErasedPackedRangePatterns>>::Japanese>
         + DataProvider<<<FSet::D as DateDataMarkers>::RangeSkel as CalMarkers<ErasedPackedRangePatterns>>::Persian>
         + DataProvider<<<FSet::D as DateDataMarkers>::RangeSkel as CalMarkers<ErasedPackedRangePatterns>>::Roc>
+        + DataProvider<<<FSet::D as DateDataMarkers>::RangeSkel as PatternCalMarkers<ErasedPackedRangePatterns>>::SharedEra>
+        + DataProvider<<<FSet::D as DateDataMarkers>::RangeSkel as PatternCalMarkers<ErasedPackedRangePatterns>>::SharedCyclic>
         + DataProvider<<FSet::T as TimeMarkers>::TimeRangeSkeletonPatternsV1>
         + DataProvider<DatetimePatternsRangeGlueV1>,
 {
@@ -615,7 +632,9 @@ impl DateInputMarkers for () {
 
 impl<C> TypedDateDataMarkers<C> for () {
     type DateSkeletonPatternsV1 = NeverMarker<PackedPatterns<'static>>;
+    type DateSkeletonPatternsBaseV1 = NeverMarker<PackedPatterns<'static>>;
     type DateRangeSkeletonPatternsV1 = NeverMarker<PackedRangePatterns<'static>>;
+    type DateRangeSkeletonPatternsBaseV1 = NeverMarker<PackedRangePatterns<'static>>;
     type YearNamesV1 = NeverMarker<YearNames<'static>>;
     type MonthNamesV1 = NeverMarker<MonthNames<'static>>;
     type WeekdayNamesV1 = NeverMarker<WeekdayNames<'static>>;
@@ -672,8 +691,14 @@ macro_rules! datetime_marker_helper {
     (@dates/typed, yes) => {
         C::SkeletaV1
     };
+    (@dates/base/typed, yes) => {
+        C::SkeletaBaseV1
+    };
     (@dates/range/typed, yes) => {
         C::RangeSkeletaV1
+    };
+    (@dates/range/base/typed, yes) => {
+        C::RangeSkeletaBaseV1
     };
     (@calmarkers, yes) => {
         FullDataCalMarkers

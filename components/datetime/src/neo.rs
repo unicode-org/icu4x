@@ -323,7 +323,11 @@ where
         L: DecimalFormatterLoader,
     {
         let selection = DateTimeZonePatternSelectionData::try_new_with_skeleton(
-            &<FSet::D as TypedDateDataMarkers<C>>::DateSkeletonPatternsV1::bind(provider_p),
+            &OverlayBoundDataProvider::<
+                <FSet::D as TypedDateDataMarkers<C>>::DateSkeletonPatternsV1,
+                <FSet::D as TypedDateDataMarkers<C>>::DateSkeletonPatternsBaseV1,
+                _,
+            >::new(provider_p),
             &<FSet::T as TimeMarkers>::TimeSkeletonPatternsV1::bind(provider_p),
             &FSet::GluePatternV1::bind(provider_p),
             prefs,
@@ -551,7 +555,7 @@ where
         L: DecimalFormatterLoader,
     {
         let selection = DateTimeZonePatternSelectionData::try_new_with_skeleton(
-            &FormattableAnyCalendarNamesLoader::<<FSet::D as DateDataMarkers>::Skel, _>::new(
+            &FormattableAnyCalendarPatternsLoader::<<FSet::D as DateDataMarkers>::Skel, _>::new(
                 provider_p, &calendar,
             ),
             &<FSet::T as TimeMarkers>::TimeSkeletonPatternsV1::bind(provider_p),
