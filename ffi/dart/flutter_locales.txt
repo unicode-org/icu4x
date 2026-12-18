@@ -1,0 +1,132 @@
+# This file is part of ICU4X. For terms of use, please see the file
+# called LICENSE at the top level of the ICU4X source tree
+# (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
+#
+# Locale list for the smaller `with_flutter_data` prebuilt FFI binaries,
+# matching the 116 locales supported by Flutter's `flutter_localizations`
+# package.
+#
+# Source:
+#   https://github.com/flutter/flutter/tree/d704f3a67ea/packages/flutter_localizations/lib/src/l10n
+#
+# Generated from the `material_*.arb` files in a flutter/flutter checkout:
+#   ls packages/flutter_localizations/lib/src/l10n/material_*.arb \
+#     | sed -E 's|.*/material_([^.]+)\.arb|\1|; s|_|-|g' \
+#     | sort
+
+af
+am
+ar
+as
+az
+be
+bg
+bn
+bo
+bs
+ca
+cs
+cy
+da
+de
+de-CH
+el
+en
+en-AU
+en-CA
+en-GB
+en-IE
+en-IN
+en-NZ
+en-SG
+en-ZA
+es
+es-419
+es-AR
+es-BO
+es-CL
+es-CO
+es-CR
+es-DO
+es-EC
+es-GT
+es-HN
+es-MX
+es-NI
+es-PA
+es-PE
+es-PR
+es-PY
+es-SV
+es-US
+es-UY
+es-VE
+et
+eu
+fa
+fi
+fil
+fr
+fr-CA
+ga
+gl
+gsw
+gu
+he
+hi
+hr
+hu
+hy
+id
+is
+it
+ja
+ka
+kk
+km
+kn
+ko
+ky
+lo
+lt
+lv
+mk
+ml
+mn
+mr
+ms
+my
+nb
+ne
+nl
+no
+or
+pa
+pl
+ps
+pt
+pt-PT
+ro
+ru
+si
+sk
+sl
+sq
+sr
+sr-Latn
+sv
+sw
+ta
+te
+th
+tl
+tr
+ug
+uk
+ur
+uz
+vi
+zh
+zh-HK
+zh-TW
+zu
