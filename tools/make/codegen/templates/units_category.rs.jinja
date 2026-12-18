@@ -1,0 +1,108 @@
+// This file is part of ICU4X. For terms of use, please see the file
+// called LICENSE at the top level of the ICU4X source tree
+// (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
+
+// {{ crate::units::GENERATED_BY }}
+// To change this file, edit {{ crate::units::TRACKER_PATH }} and run `cargo make codegen`.
+
+use crate::dimension::provider::units::categorized_display_names::*;
+use crate::measure::category::MeasureUnitCategory;
+#[cfg(feature = "compiled_data")]
+use crate::measure::{
+    category::CategorizedMeasureUnit,
+    measureunit::MeasureUnit,
+    {%- if category.has_single_units() %}
+    provider::{
+        si_prefix::{Base, SiPrefix},
+        single_unit::SingleUnit,
+    },
+    {%- endif %}
+    single_unit_vec::SingleUnitVec,
+};
+
+/// The {{ category.words() }} category of units.
+#[derive(Debug)]
+#[non_exhaustive]
+pub struct {{ category.type_name() }};
+
+impl MeasureUnitCategory for {{ category.type_name() }} {
+    {%- for tier in tiers %}
+    type DataMarker{{ tier.name }} = {{ category.marker(tier) }};
+    {%- endfor %}
+}
+
+#[cfg(feature = "compiled_data")]
+impl {{ category.type_name() }} {
+    {%- for unit in category.units %}
+    {%- if !loop.first %}
+    {{- "\n" }}
+    {%- endif %}
+    /// Returns the unit `{{ unit.name }}`.
+    pub fn {{ unit.constructor() }}() -> CategorizedMeasureUnit<{{ category.type_name() }}> {
+        CategorizedMeasureUnit {
+            _category: core::marker::PhantomData,
+            unit: MeasureUnit {
+                id: Some("{{ unit.name }}"),
+                {%- if unit.single_units.is_empty() %}
+                single_units: SingleUnitVec::Empty,
+                {%- else if unit.single_units.len() == 1 %}
+                {%- let su = unit.single_units[0] %}
+                single_units: SingleUnitVec::One(SingleUnit {
+                    power: {{ su.power }},
+                    si_prefix: SiPrefix {
+                        power: {{ su.si_prefix.power }},
+                        base: Base::{{ su.si_prefix.base.rust_variant() }},
+                    },
+                    unit_id: *crate::provider::Baked::{{ su.baked_unit_id() }},
+                }),
+                {%- else if unit.single_units.len() == 2 %}
+                single_units: SingleUnitVec::Two([
+                    {%- for su in unit.single_units %}
+                    SingleUnit {
+                        power: {{ su.power }},
+                        si_prefix: SiPrefix {
+                            power: {{ su.si_prefix.power }},
+                            base: Base::{{ su.si_prefix.base.rust_variant() }},
+                        },
+                        unit_id: *crate::provider::Baked::{{ su.baked_unit_id() }},
+                    },
+                    {%- endfor %}
+                ]),
+                {%- else %}
+                single_units: SingleUnitVec::Multi(alloc::vec![
+                    {%- for su in unit.single_units %}
+                    SingleUnit {
+                        power: {{ su.power }},
+                        si_prefix: SiPrefix {
+                            power: {{ su.si_prefix.power }},
+                            base: Base::{{ su.si_prefix.base.rust_variant() }},
+                        },
+                        unit_id: *crate::provider::Baked::{{ su.baked_unit_id() }},
+                    },
+                    {%- endfor %}
+                ]),
+                {%- endif %}
+                constant_denominator: {{ unit.constant_denominator }},
+            },
+        }
+    }
+    {%- endfor %}
+}
+
+#[cfg(all(test, feature = "compiled_data"))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_{{ category.module() }}_category() {
+        let units = [
+            {%- for unit in category.units %}
+            {{ category.type_name() }}::{{ unit.constructor() }}(),
+            {%- endfor %}
+        ];
+        for unit in units {
+            let parsed = MeasureUnit::try_from_str(unit.cldr_id()).unwrap();
+            assert_eq!(unit.unit, parsed, "{}", unit.cldr_id());
+        }
+    }
+}

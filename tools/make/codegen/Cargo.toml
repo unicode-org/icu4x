@@ -12,6 +12,8 @@ edition.workspace = true
 askama = { workspace = true }
 icu = { workspace = true }
 heck = "0.4"
+serde = { workspace = true, features = ["derive"] }
+toml = { workspace = true }
 
 [package.metadata.cargo-all-features]
 # Unpublished internal tool; skip
