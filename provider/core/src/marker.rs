@@ -443,7 +443,19 @@ pub struct DataMarkerInfo {
     /// Whether to create constants for each data struct in baked data.
     #[cfg(feature = "export")]
     pub expose_baked_consts: bool,
+    /// Replacement marker(s) that supersede this legacy marker, along with the ICU4X
+    /// version in which each replacement took effect. Empty for current markers.
+    #[cfg(feature = "export")]
+    pub superseded: &'static [crate::export::SupersededMarker],
 }
+
+#[cfg(feature = "export")]
+#[doc(hidden)]
+pub type __SupersededEntry = crate::export::SupersededMarker;
+
+#[cfg(not(feature = "export"))]
+#[doc(hidden)]
+pub type __SupersededEntry = ();
 
 impl PartialOrd for DataMarkerInfo {
     fn partial_cmp(&self, other: &Self) -> Option<core::cmp::Ordering> {
@@ -475,6 +487,8 @@ impl DataMarkerInfo {
             attributes_domain: "",
             #[cfg(feature = "export")]
             expose_baked_consts: false,
+            #[cfg(feature = "export")]
+            superseded: &[],
         }
     }
 
@@ -530,6 +544,61 @@ impl DataMarkerInfo {
             locale.to_data_locale_language_priority()
         }
     }
+
+    /// Returns whether this marker should be included by default when exporting data
+    /// compatible with `compatible_with` (or the current ICU4X version if `None`).
+    ///
+    /// Non-superseded markers always return `true`. Superseded markers return `true`
+    /// only when `compatible_with` is strictly older than the version in which a
+    /// replacement marker superseded them.
+    #[cfg(feature = "export")]
+    pub const fn is_needed_for(self, compatible_with: Option<crate::export::Icu4xVersion>) -> bool {
+        if self.superseded.is_empty() {
+            return true;
+        }
+        let mut entries = self.superseded;
+        while let [entry, rest @ ..] = entries {
+            if entry.is_needed_for(compatible_with) {
+                return true;
+            }
+            entries = rest;
+        }
+        false
+    }
+
+    #[cfg(feature = "export")]
+    #[doc(hidden)]
+    #[allow(clippy::panic)] // const-eval validation in data_marker!
+    pub const fn __make_superseded_entry(
+        since: &'static str,
+        by: DataMarkerId,
+    ) -> __SupersededEntry {
+        match crate::export::Icu4xVersion::try_from_str_macro(since) {
+            Ok(version) => crate::export::SupersededMarker::new(version, by),
+            Err(_) => panic!("Invalid version in `superseded = [...]`"),
+        }
+    }
+
+    #[cfg(not(feature = "export"))]
+    #[doc(hidden)]
+    pub const fn __make_superseded_entry(
+        _since: &'static str,
+        _by: DataMarkerId,
+    ) -> __SupersededEntry {
+    }
+
+    #[cfg(feature = "export")]
+    #[doc(hidden)]
+    pub const fn __with_superseded(mut self, superseded: &'static [__SupersededEntry]) -> Self {
+        self.superseded = superseded;
+        self
+    }
+
+    #[cfg(not(feature = "export"))]
+    #[doc(hidden)]
+    pub const fn __with_superseded(self, _superseded: &'static [__SupersededEntry]) -> Self {
+        self
+    }
 }
 
 /// Creates a data marker.
@@ -538,6 +607,14 @@ impl DataMarkerInfo {
 ///
 /// ```
 /// icu_provider::data_marker!(DummyV1, &'static str);
+/// ```
+///
+/// Legacy markers that have been superseded by newer marker(s) can annotate that metadata
+/// using `superseded = [version -> ReplacementV2]`:
+///
+/// ```
+/// icu_provider::data_marker!(DummyV2, &'static str);
+/// icu_provider::data_marker!(DummyLegacyV1, &'static str, superseded = [2.5 -> DummyV2]);
 /// ```
 ///
 /// The identifier needs to end with a `V` followed by one or more digits (the version number).
@@ -549,7 +626,7 @@ impl DataMarkerInfo {
 /// ```
 #[macro_export] // canonical location is crate root
 macro_rules! data_marker {
-    ($(#[$doc:meta])* $name:ident, $($debug:literal,)? $struct:ty $(, $(#[$meta:meta])* $info_field:ident = $info_val:expr)* $(,)?) => {
+    ($(#[$doc:meta])* $name:ident, $($debug:literal,)? $struct:ty $(, $($rest:tt)*)?) => {
         $(#[$doc])*
         #[non_exhaustive]
         pub struct $name;
@@ -584,13 +661,38 @@ macro_rules! data_marker {
                         Err(_) => panic!(concat!("Invalid marker name: ", stringify!($name))),
                 })};
                 $(
-                    $(#[$meta])*
-                    {info.$info_field = $info_val;}
-                )*
+                    $crate::data_marker!(@fields info, $($rest)*);
+                )?
                 info
             };
         }
-    }
+    };
+    (@fields $info:ident, $(,)?) => {};
+    (@fields $info:ident, $(#[$meta:meta])* superseded = [$($($since:literal).+ -> $by:path),* $(,)?] $(, $($rest:tt)*)?) => {
+        $(#[$meta])*
+        {
+            $info = $info.__with_superseded(const {
+                &[$(
+                    $crate::DataMarkerInfo::__make_superseded_entry(
+                        $crate::data_marker!(@ver $($since).+),
+                        <$by as $crate::DataMarker>::INFO.id,
+                    )
+                ),*]
+            });
+        }
+        $($crate::data_marker!(@fields $info, $($rest)*);)?
+    };
+    (@fields $info:ident, $(#[$meta:meta])* $info_field:ident = $info_val:expr $(, $($rest:tt)*)?) => {
+        $(#[$meta])*
+        { $info.$info_field = $info_val; }
+        $($crate::data_marker!(@fields $info, $($rest)*);)?
+    };
+    (@ver $a:literal) => {
+        stringify!($a)
+    };
+    (@ver $a:literal . $b:literal) => {
+        concat!(stringify!($a), ".", stringify!($b))
+    };
 }
 
 impl fmt::Debug for DataMarkerInfo {
