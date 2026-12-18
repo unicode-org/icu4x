@@ -202,17 +202,13 @@ impl DatePatternSelectionData {
     pub(crate) fn pattern_items_for_data_loading(
         &self,
         options: RawOptions,
-    ) -> Option<impl Iterator<Item = PatternItem> + '_> {
-        let payload = self.payload.get_option()?;
-        todo!(
-            "fix this and other fn pattern_items_for_data_loading to use ItemsAndOptions (which rewrites things)"
-        );
-        Some(
-            payload
-                .get(options.length(), PackedSkeletonVariant::Variant1)
-                .items
-                .iter(),
-        )
+    ) -> &ZeroSlice<PatternItem> {
+        let Some(payload) = self.payload.get_option() else {
+            return ZeroSlice::new_empty();
+        };
+        payload
+            .get(options.length(), PackedSkeletonVariant::Variant1)
+            .items
     }
 
     /// Borrows a resolved pattern based on the given datetime
@@ -464,14 +460,13 @@ impl TimePatternSelectionData {
     pub(crate) fn pattern_items_for_data_loading(
         &self,
         options: RawOptions,
-    ) -> Option<impl Iterator<Item = PatternItem> + '_> {
-        let payload = self.payload.get_option()?;
-        Some(
-            payload
-                .get(options.length(), PackedSkeletonVariant::Variant1)
-                .items
-                .iter(),
-        )
+    ) -> &ZeroSlice<PatternItem> {
+        let Some(payload) = self.payload.get_option() else {
+            return ZeroSlice::new_empty();
+        };
+        payload
+            .get(options.length(), PackedSkeletonVariant::Variant1)
+            .items
     }
 
     /// Borrows a resolved pattern based on the given datetime
@@ -615,10 +610,9 @@ impl ZonePatternSelectionData {
 
     /// Borrows a pattern containing all of the fields that need to be loaded.
     #[inline]
-    pub(crate) fn pattern_items_for_data_loading(&self) -> impl Iterator<Item = PatternItem> + '_ {
+    pub(crate) fn pattern_items_for_data_loading(&self) -> &ZeroSlice<PatternItem> {
         let Self::SinglePatternItem(_, pattern_item) = self;
-        let pattern_item = PatternItem::from_unaligned(*pattern_item);
-        [pattern_item].into_iter()
+        ZeroSlice::from_ule_slice(core::slice::from_ref(pattern_item))
     }
 
     /// Borrows a resolved pattern based on the given datetime
@@ -814,16 +808,29 @@ impl DateTimeZonePatternSelectionData {
         let Self {
             date, time, zone, ..
         } = self;
-        let date_items = date
-            .pattern_items_for_data_loading(self.options)
+        let date_items = date.pattern_items_for_data_loading(self.options);
+        let time_items = time.pattern_items_for_data_loading(self.options);
+        let zone_items = zone
+            .as_ref()
+            .map(|x| x.pattern_items_for_data_loading())
+            .unwrap_or(ZeroSlice::new_empty());
+        // Only `weekday_length` can change which name data must be loaded:
+        // - `alignment` only widens numeric `FieldLength::One` to `Two` (same numeric names/digits).
+        // - `hour_cycle` only swaps between numeric hour symbols (all load decimal digits).
+        // - `subsecond_digits` only swaps `Second` to `DecimalSecond` (both load decimal digits).
+        // Keeping those options statically `None` here lets the compiler dead-code-eliminate
+        // their rewrite branches from `RawDateTimeNames::load_for_pattern`.
+        let weekday_length = self.options.weekday_length;
+        [date_items, time_items, zone_items]
             .into_iter()
-            .flatten();
-        let time_items = time
-            .pattern_items_for_data_loading(self.options)
-            .into_iter()
-            .flatten();
-        let zone_items = zone.iter().flat_map(|x| x.pattern_items_for_data_loading());
-        date_items.chain(time_items).chain(zone_items)
+            .flat_map(move |items| {
+                ItemsAndOptions {
+                    items,
+                    weekday_length,
+                    ..ItemsAndOptions::new_empty()
+                }
+                .iter_items()
+            })
     }
 
     /// Borrows a resolved pattern based on the given datetime
