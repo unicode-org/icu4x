@@ -48,16 +48,10 @@ impl ExportDriver {
             self = self.with_additional_collations([]);
         }
 
-        let Self {
-            markers,
-            requested_families,
-            include_full,
-            fallbacker,
-            deduplication_strategy,
-            attributes_filters,
-        } = self;
-
-        let markers = markers.unwrap_or_else(|| provider.supported_markers());
+        let markers = self
+            .markers
+            .take()
+            .unwrap_or_else(|| provider.supported_markers());
 
         if markers.is_empty() {
             log::warn!("No markers selected");
@@ -65,16 +59,17 @@ impl ExportDriver {
 
         log::info!(
             "Datagen configured with {}, and these locales: {:?}",
-            match deduplication_strategy {
+            match self.deduplication_strategy {
                 DeduplicationStrategy::Maximal => "maximal deduplication",
                 DeduplicationStrategy::RetainBaseLanguages =>
                     "deduplication retaining base languages",
                 DeduplicationStrategy::None => "no deduplication",
             },
-            if include_full {
+            if self.include_full {
                 vec!["<all>".to_string()]
             } else {
-                let mut sorted_locale_strs = requested_families
+                let mut sorted_locale_strs = self
+                    .requested_families
                     .iter()
                     .map(|(l, a)| {
                         let mut s = String::new();
@@ -88,198 +83,215 @@ impl ExportDriver {
             }
         );
 
-        let load_with_fallback = |marker, id: DataIdentifierBorrowed<'_>| {
-            log::trace!("Generating marker/locale: {marker:?}/{id}");
-            let mut metadata = DataRequestMetadata::default();
-            metadata.silent = true;
-            // Lazy-compute the fallback iterator so that we don't always require CLDR data
-            let mut locale_iter: Option<LocaleFallbackIterator> = None;
-            loop {
-                let req = DataRequest {
-                    id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                        id.marker_attributes,
-                        locale_iter.as_ref().map(|i| i.get()).unwrap_or(id.locale),
-                    ),
-                    metadata,
-                };
-                match provider.load_data(marker, req).allow_identifier_not_found() {
-                    Ok(Some(data_response)) => {
-                        if let Some(iter) = locale_iter.as_ref()
-                            && iter.get().is_unknown()
-                            && !id.locale.is_unknown()
-                        {
-                            log::debug!("Falling back to und: {marker:?}/{id}");
-                        }
-                        return Some(Ok(data_response));
+        let sink_ref = &*sink;
+        markers
+            .into_par_iter()
+            .try_for_each(|marker| self.export_marker(marker, provider, sink_ref))?;
+
+        let exporter = sink.close()?;
+
+        Ok(ExportMetadata { exporter })
+    }
+
+    fn load_with_fallback(
+        &self,
+        provider: &dyn ExportableProvider,
+        marker: DataMarkerInfo,
+        id: DataIdentifierBorrowed<'_>,
+    ) -> Option<Result<DataResponse<ExportMarker>, DataError>> {
+        log::trace!("Generating marker/locale: {marker:?}/{id}");
+        let mut metadata = DataRequestMetadata::default();
+        metadata.silent = true;
+        // Lazy-compute the fallback iterator so that we don't always require CLDR data
+        let mut locale_iter: Option<LocaleFallbackIterator> = None;
+        loop {
+            let req = DataRequest {
+                id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
+                    id.marker_attributes,
+                    locale_iter.as_ref().map(|i| i.get()).unwrap_or(id.locale),
+                ),
+                metadata,
+            };
+            match provider.load_data(marker, req).allow_identifier_not_found() {
+                Ok(Some(data_response)) => {
+                    if let Some(iter) = locale_iter.as_ref()
+                        && iter.get().is_unknown()
+                        && !id.locale.is_unknown()
+                    {
+                        log::debug!("Falling back to und: {marker:?}/{id}");
                     }
-                    Ok(None) => {
-                        if let Some(iter) = locale_iter.as_mut() {
-                            if iter.get().is_unknown() {
-                                log::debug!("Could not find data for: {marker:?}/{id}");
-                                return None;
-                            }
-                            iter.step();
-                        } else {
-                            locale_iter = Some(
-                                fallbacker
-                                    .for_config(marker.fallback_config)
-                                    .fallback_for(*id.locale),
-                            )
-                        }
-                    }
-                    Err(e) => return Some(Err(e.with_req(marker, req))),
+                    return Some(Ok(data_response));
                 }
+                Ok(None) => {
+                    if let Some(iter) = locale_iter.as_mut() {
+                        if iter.get().is_unknown() {
+                            log::debug!("Could not find data for: {marker:?}/{id}");
+                            return None;
+                        }
+                        iter.step();
+                    } else {
+                        locale_iter = Some(
+                            self.fallbacker
+                                .for_config(marker.fallback_config)
+                                .fallback_for(*id.locale),
+                        )
+                    }
+                }
+                Err(e) => return Some(Err(e.with_req(marker, req))),
             }
-        };
+        }
+    }
 
-        markers.clone().into_par_iter().try_for_each(|marker| {
-            log::trace!("Generating marker {marker:?}");
-            let instant1 = Instant::now();
-
-            let mut flush_metadata = FlushMetadata::default();
-            flush_metadata.supports_dry_provider = matches!(
-                deduplication_strategy,
-                DeduplicationStrategy::RetainBaseLanguages | DeduplicationStrategy::None
+    fn export_singleton_marker(
+        &self,
+        marker: DataMarkerInfo,
+        provider: &dyn ExportableProvider,
+        sink: &dyn DataExporter,
+        instant1: Instant,
+        mut flush_metadata: FlushMetadata,
+    ) -> Result<(), DataError> {
+        let supported = provider.iter_ids_for_marker(marker)?;
+        if supported.len() != 1 || !supported.first().unwrap().is_unknown() {
+            return Err(
+                DataError::custom("Invalid supported locales for singleton marker")
+                    .with_marker(marker),
             );
+        }
 
-            if marker.is_singleton {
-                let supported = provider.iter_ids_for_marker(marker)?;
-                if supported.len() != 1 || !supported.first().unwrap().is_unknown() {
-                    return Err(DataError::custom(
-                        "Invalid supported locales for singleton marker",
-                    )
-                    .with_marker(marker));
-                }
+        let response = provider
+            .load_data(marker, Default::default())
+            .map_err(|e| e.with_req(marker, Default::default()))?;
 
-                let response = provider
-                    .load_data(marker, Default::default())
-                    .map_err(|e| e.with_req(marker, Default::default()))?;
+        let transform_duration = instant1.elapsed();
 
-                let transform_duration = instant1.elapsed();
+        if marker.has_checksum {
+            flush_metadata.checksum = response.metadata.checksum;
+        } else if response.metadata.checksum.is_some() {
+            log::warn!("{marker:?} returns a checksum, but it's not configured to");
+        }
 
-                if marker.has_checksum {
-                    flush_metadata.checksum = response.metadata.checksum;
-                } else if response.metadata.checksum.is_some() {
-                    log::warn!("{marker:?} returns a checksum, but it's not configured to");
-                }
+        sink.flush_singleton(marker, &response.payload, flush_metadata)
+            .map_err(|e| e.with_req(marker, Default::default()))?;
 
-                sink.flush_singleton(marker, &response.payload, flush_metadata)
-                    .map_err(|e| e.with_req(marker, Default::default()))?;
+        let final_duration = instant1.elapsed();
+        let flush_duration = final_duration - transform_duration;
 
-                let final_duration = instant1.elapsed();
-                let flush_duration = final_duration - transform_duration;
+        if final_duration > Duration::new(0, 500_000_000) {
+            // Print durations if the marker took longer than 500 ms
+            log::info!(
+                "Generated marker {marker:?} ({}, flushed in {})",
+                DisplayDuration(final_duration),
+                DisplayDuration(flush_duration)
+            );
+        } else {
+            log::info!("Generated marker {marker:?}");
+        }
+        Ok(())
+    }
 
-                if final_duration > Duration::new(0, 500_000_000) {
-                    // Print durations if the marker took longer than 500 ms
-                    log::info!(
-                        "Generated marker {marker:?} ({}, flushed in {})",
-                        DisplayDuration(final_duration),
-                        DisplayDuration(flush_duration)
-                    );
-                } else {
-                    log::info!("Generated marker {marker:?}");
-                }
-                return Ok(());
-            }
+    fn export_marker(
+        &self,
+        marker: DataMarkerInfo,
+        provider: &dyn ExportableProvider,
+        sink: &dyn DataExporter,
+    ) -> Result<(), DataError> {
+        log::trace!("Generating marker {marker:?}");
+        let instant1 = Instant::now();
 
-            let locales_to_export = select_locales_for_marker(
-                provider,
-                marker,
-                &requested_families,
-                &attributes_filters,
-                include_full,
-                &fallbacker,
-            )?;
+        let mut flush_metadata = FlushMetadata::default();
+        flush_metadata.supports_dry_provider = matches!(
+            self.deduplication_strategy,
+            DeduplicationStrategy::RetainBaseLanguages | DeduplicationStrategy::None
+        );
 
-            let responses = locales_to_export
-                .into_par_iter()
-                .filter_map(|id| {
-                    let instant2 = Instant::now();
-                    load_with_fallback(marker, id.as_borrowed())
-                        .map(|r| r.map(move |payload| (id, (payload, instant2.elapsed()))))
-                })
-                .collect::<Result<HashMap<_, _>, _>>()?;
+        if marker.is_singleton {
+            return self.export_singleton_marker(marker, provider, sink, instant1, flush_metadata);
+        }
 
-            if marker.has_checksum {
-                flush_metadata.checksum =
-                    responses
-                        .iter()
-                        .try_fold(None, |acc, (id, (response, _))| {
-                            match (acc, response.metadata.checksum) {
-                                (Some(a), Some(b)) if a != b => {
-                                    Err(DataError::custom("Mismatched checksums").with_req(
-                                        marker,
-                                        DataRequest {
-                                            id: id.as_borrowed(),
-                                            ..Default::default()
-                                        },
-                                    ))
-                                }
-                                (a, b) => Ok(a.or(b)),
-                            }
-                        })?;
-            } else if responses.iter().any(|r| r.1.0.metadata.checksum.is_some()) {
-                log::warn!("{marker:?} returns a checksum, but it's not configured to");
-            }
+        let locales_to_export = select_locales_for_marker(
+            provider,
+            marker,
+            &self.requested_families,
+            &self.attributes_filters,
+            self.include_full,
+            &self.fallbacker,
+        )?;
 
-            let (slowest_duration, slowest_id) = match deduplication_strategy {
-                DeduplicationStrategy::Maximal | DeduplicationStrategy::RetainBaseLanguages => {
-                    deduplicate_responses(
-                        deduplication_strategy == DeduplicationStrategy::Maximal,
-                        marker,
-                        responses,
-                        &fallbacker,
-                        sink,
-                    )?
-                }
-                DeduplicationStrategy::None => responses
-                    .into_iter()
-                    .map(|(id, (response, time))| {
-                        sink.put_payload(marker, id.as_borrowed(), &response.payload)
-                            .map_err(|e| {
-                                e.with_req(
+        let responses = locales_to_export
+            .into_par_iter()
+            .filter_map(|id| {
+                let instant2 = Instant::now();
+                self.load_with_fallback(provider, marker, id.as_borrowed())
+                    .map(|r| r.map(move |payload| (id, (payload, instant2.elapsed()))))
+            })
+            .collect::<Result<HashMap<_, _>, _>>()?;
+
+        if marker.has_checksum {
+            flush_metadata.checksum =
+                responses
+                    .iter()
+                    .try_fold(None, |acc, (id, (response, _))| {
+                        match (acc, response.metadata.checksum) {
+                            (Some(a), Some(b)) if a != b => {
+                                Err(DataError::custom("Mismatched checksums").with_req(
                                     marker,
                                     DataRequest {
                                         id: id.as_borrowed(),
                                         ..Default::default()
                                     },
-                                )
-                            })
-                            .map(|()| (time, id))
-                    })
-                    .collect::<Result<Vec<_>, DataError>>()?
-                    .into_iter()
-                    .max(),
+                                ))
+                            }
+                            (a, b) => Ok(a.or(b)),
+                        }
+                    })?;
+        } else if responses.iter().any(|r| r.1.0.metadata.checksum.is_some()) {
+            log::warn!("{marker:?} returns a checksum, but it's not configured to");
+        }
+
+        let (slowest_duration, slowest_id) = match self.deduplication_strategy {
+            DeduplicationStrategy::Maximal | DeduplicationStrategy::RetainBaseLanguages => {
+                deduplicate_responses(
+                    self.deduplication_strategy == DeduplicationStrategy::Maximal,
+                    marker,
+                    responses,
+                    &self.fallbacker,
+                    sink,
+                )?
             }
-            .unwrap_or_default();
+            DeduplicationStrategy::None => responses
+                .into_iter()
+                .map(|(id, (response, time))| {
+                    put_payload_with_req(sink, marker, id.as_borrowed(), &response.payload)
+                        .map(|()| (time, id))
+                })
+                .collect::<Result<Vec<_>, DataError>>()?
+                .into_iter()
+                .max(),
+        }
+        .unwrap_or_default();
 
-            let transform_duration = instant1.elapsed();
+        let transform_duration = instant1.elapsed();
 
-            sink.flush(marker, flush_metadata)
-                .map_err(|e| e.with_marker(marker))?;
+        sink.flush(marker, flush_metadata)
+            .map_err(|e| e.with_marker(marker))?;
 
-            let final_duration = instant1.elapsed();
-            let flush_duration = final_duration - transform_duration;
+        let final_duration = instant1.elapsed();
+        let flush_duration = final_duration - transform_duration;
 
-            if final_duration > Duration::new(0, 500_000_000) {
-                // Print durations if the marker took longer than 500 ms
-                log::info!(
-                    "Generated marker {marker:?} ({}, '{}/{}' in {}, flushed in {})",
-                    DisplayDuration(final_duration),
-                    slowest_id.locale,
-                    slowest_id.marker_attributes.as_str(),
-                    DisplayDuration(slowest_duration),
-                    DisplayDuration(flush_duration)
-                );
-            } else {
-                log::info!("Generated marker {marker:?}");
-            }
-            Ok(())
-        })?;
-
-        let exporter = sink.close()?;
-
-        Ok(ExportMetadata { exporter })
+        if final_duration > Duration::new(0, 500_000_000) {
+            // Print durations if the marker took longer than 500 ms
+            log::info!(
+                "Generated marker {marker:?} ({}, '{}/{}' in {}, flushed in {})",
+                DisplayDuration(final_duration),
+                slowest_id.locale,
+                slowest_id.marker_attributes.as_str(),
+                DisplayDuration(slowest_duration),
+                DisplayDuration(flush_duration)
+            );
+        } else {
+            log::info!("Generated marker {marker:?}");
+        }
+        Ok(())
     }
 }
 
@@ -415,17 +427,7 @@ fn deduplicate_responses<'a>(
         .try_for_each(|(id, (response, _duration))| {
             // Always export `und`. This prevents calling `step` on an empty locale.
             if id.locale.is_unknown() {
-                return sink
-                    .put_payload(marker, id.as_borrowed(), &response.payload)
-                    .map_err(|e| {
-                        e.with_req(
-                            marker,
-                            DataRequest {
-                                id: id.as_borrowed(),
-                                ..Default::default()
-                            },
-                        )
-                    });
+                return put_payload_with_req(sink, marker, id.as_borrowed(), &response.payload);
             }
             let mut iter = fallbacker_with_config.fallback_for(id.locale);
             loop {
@@ -460,16 +462,7 @@ fn deduplicate_responses<'a>(
                 }
             }
             // Did not find a match: export this payload
-            sink.put_payload(marker, id.as_borrowed(), &response.payload)
-                .map_err(|e| {
-                    e.with_req(
-                        marker,
-                        DataRequest {
-                            id: id.as_borrowed(),
-                            ..Default::default()
-                        },
-                    )
-                })
+            put_payload_with_req(sink, marker, id.as_borrowed(), &response.payload)
         })?;
 
     // Slowest locale calculation:
@@ -477,6 +470,23 @@ fn deduplicate_responses<'a>(
         .into_iter()
         .map(|(id, (_response, duration))| (duration, id))
         .max())
+}
+
+fn put_payload_with_req(
+    sink: &dyn DataExporter,
+    marker: DataMarkerInfo,
+    id: DataIdentifierBorrowed,
+    payload: &DataPayload<ExportMarker>,
+) -> Result<(), DataError> {
+    sink.put_payload(marker, id, payload).map_err(|e| {
+        e.with_req(
+            marker,
+            DataRequest {
+                id,
+                ..Default::default()
+            },
+        )
+    })
 }
 
 struct DisplayDuration(pub Duration);
