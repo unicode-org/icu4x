@@ -52,8 +52,15 @@ pub(crate) struct RawOptions {
 
 impl RawOptions {
     #[inline]
-    pub(crate) fn new_empty() -> Self {
-        todo!("implement")
+    pub(crate) const fn new_empty() -> Self {
+        Self {
+            length: None,
+            date_fields: None,
+            alignment: None,
+            year_style: None,
+            time_precision: None,
+            weekday_length: None,
+        }
     }
 
     #[inline]
