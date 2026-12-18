@@ -140,16 +140,49 @@ impl<'data, T: VarULE + ?Sized> GenericPackedPatterns<'data, T> {
     }
 }
 
+/// [`VarULE`] representation of [`GenericPackedPatterns`] for compact baked storage.
+pub type GenericPackedPatternsULE<T> =
+    zerovec::ule::vartuple::VarTupleULE<u32, zerovec::VarZeroSlice<T>>;
+
+impl<T: VarULE + ?Sized + 'static> icu_provider::ule::MaybeAsVarULE
+    for GenericPackedPatterns<'_, T>
+{
+    type EncodedStruct = GenericPackedPatternsULE<T>;
+}
+
+#[cfg(feature = "datagen")]
+impl<T: VarULE + ?Sized + 'static> icu_provider::ule::MaybeEncodeAsVarULE
+    for GenericPackedPatterns<'_, T>
+{
+    type EncodeableStruct<'a>
+        = zerovec::ule::vartuple::VarTuple<u32, &'a zerovec::VarZeroSlice<T>>
+    where
+        Self: 'a;
+
+    fn maybe_as_encodeable<'a>(&'a self) -> Option<Self::EncodeableStruct<'a>> {
+        Some(zerovec::ule::vartuple::VarTuple {
+            sized: self.header,
+            variable: self.elements.as_slice(),
+        })
+    }
+}
+
+impl<'a, T: VarULE + ?Sized + 'static> zerofrom::ZeroFrom<'a, GenericPackedPatternsULE<T>>
+    for GenericPackedPatterns<'a, T>
+{
+    fn zero_from(other: &'a GenericPackedPatternsULE<T>) -> Self {
+        Self {
+            header: zerovec::ule::AsULE::from_unaligned(other.sized),
+            elements: VarZeroVec::from(&other.variable),
+        }
+    }
+}
+
 /// The main data structure for packed datetime patterns.
 ///
 /// For detailed information, see [`GenericPackedPatterns`].
 pub type PackedPatterns<'data> =
     GenericPackedPatterns<'data, PluralElementsPackedULE<ZeroSlice<PatternItem>>>;
-
-icu_provider::data_struct!(
-    PackedPatterns<'_>,
-    #[cfg(feature = "datagen")]
-);
 
 pub(crate) type ErasedPackedPatterns = icu_provider::marker::ErasedMarker<PackedPatterns<'static>>;
 
@@ -969,5 +1002,51 @@ mod tests {
         );
         let json_recovered = serde_json::from_str::<PackedPatterns>(&json_str).unwrap();
         assert_eq!(builder, json_recovered.to_builder());
+    }
+
+    #[cfg(feature = "datagen")]
+    #[test]
+    fn test_varule_roundtrip() {
+        use icu_provider::ule::{MaybeAsVarULE, MaybeEncodeAsVarULE};
+        use zerofrom::ZeroFrom;
+        use zerovec::vecs::{VarZeroSlice32, VarZeroVec32};
+
+        let patterns = get_patterns();
+        let p0 = PackedPatternsBuilder {
+            standard: LengthPluralElements {
+                long: PluralElements::new(patterns[0].clone()),
+                medium: PluralElements::new(patterns[0].clone()),
+                short: PluralElements::new(patterns[1].clone()),
+            },
+            variant0: None,
+            variant1: None,
+        }
+        .build();
+        let p1 = PackedPatternsBuilder {
+            standard: LengthPluralElements {
+                long: PluralElements::new(patterns[2].clone()),
+                medium: PluralElements::new(patterns[3].clone()),
+                short: PluralElements::new(patterns[4].clone()),
+            },
+            variant0: Some(LengthPluralElements {
+                long: PluralElements::new(patterns[5].clone()),
+                medium: PluralElements::new(patterns[5].clone()),
+                short: PluralElements::new(patterns[5].clone()),
+            }),
+            variant1: None,
+        }
+        .build();
+
+        let encoded = [
+            p0.maybe_as_encodeable().unwrap(),
+            p1.maybe_as_encodeable().unwrap(),
+        ];
+        let vzv: VarZeroVec32<<PackedPatterns<'static> as MaybeAsVarULE>::EncodedStruct> =
+            VarZeroVec::from(&encoded[..]);
+        let slice: &VarZeroSlice32<_> = vzv.as_slice();
+        let decoded0 = PackedPatterns::zero_from(slice.get(0).unwrap());
+        let decoded1 = PackedPatterns::zero_from(slice.get(1).unwrap());
+        assert_eq!(decoded0, p0);
+        assert_eq!(decoded1, p1);
     }
 }
