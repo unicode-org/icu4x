@@ -815,3 +815,168 @@ fn explicit_preresolved_empty() {
     // Should return the exact explicit locales set.
     assert_eq!(exported.keys().collect::<Vec<_>>(), locales);
 }
+
+#[test]
+fn compatible_with_superseded_markers() {
+    use std::sync::Mutex;
+
+    icu_provider::data_marker!(
+        DummyCompatV3,
+        "dummy/compat/v3",
+        HelloWorld<'static>,
+        is_singleton = true
+    );
+    icu_provider::data_marker!(
+        DummyCompatV2,
+        "dummy/compat/v2",
+        HelloWorld<'static>,
+        is_singleton = true,
+        superseded = [2.5 -> DummyCompatV3]
+    );
+    icu_provider::data_marker!(
+        DummyCompatV1,
+        "dummy/compat/v1",
+        HelloWorld<'static>,
+        is_singleton = true,
+        superseded = [2.2 -> DummyCompatV2]
+    );
+
+    struct MultiMarkerProvider;
+
+    macro_rules! impl_dummy {
+        ($marker:ty) => {
+            impl DataProvider<$marker> for MultiMarkerProvider {
+                fn load(&self, _req: DataRequest) -> Result<DataResponse<$marker>, DataError> {
+                    Ok(DataResponse {
+                        metadata: Default::default(),
+                        payload: DataPayload::from_owned(HelloWorld {
+                            message: "test".into(),
+                        }),
+                    })
+                }
+            }
+
+            impl IterableDataProvider<$marker> for MultiMarkerProvider {
+                fn iter_ids(&self) -> Result<BTreeSet<DataIdentifierCow<'_>>, DataError> {
+                    Ok(BTreeSet::from_iter([Default::default()]))
+                }
+            }
+        };
+    }
+
+    impl_dummy!(DummyCompatV1);
+    impl_dummy!(DummyCompatV2);
+    impl_dummy!(DummyCompatV3);
+
+    extern crate alloc;
+    make_exportable_provider!(
+        MultiMarkerProvider,
+        [DummyCompatV1, DummyCompatV2, DummyCompatV3,]
+    );
+
+    #[derive(Default)]
+    struct MarkerTrackingExporter(Mutex<BTreeSet<DataMarkerInfo>>);
+
+    impl DataExporter for &mut MarkerTrackingExporter {
+        fn put_payload(
+            &self,
+            marker: DataMarkerInfo,
+            _id: DataIdentifierBorrowed,
+            _payload: &DataPayload<ExportMarker>,
+        ) -> Result<(), DataError> {
+            self.0.lock().unwrap().insert(marker);
+            Ok(())
+        }
+
+        fn flush(&self, marker: DataMarkerInfo, _metadata: FlushMetadata) -> Result<(), DataError> {
+            self.0.lock().unwrap().insert(marker);
+            Ok(())
+        }
+    }
+
+    let run_export = |markers: Option<&[DataMarkerInfo]>, compat: Option<Icu4xVersion>| {
+        let mut driver = ExportDriver::new(
+            [DataLocaleFamily::FULL],
+            DeduplicationStrategy::None.into(),
+            LocaleFallbacker::new().static_to_owned(),
+        );
+        if let Some(markers) = markers {
+            driver = driver.with_markers(markers.iter().copied());
+        }
+        if let Some(version) = compat {
+            driver = driver.compatible_with(version);
+        }
+        let mut exporter = MarkerTrackingExporter::default();
+        driver.export(&MultiMarkerProvider, &mut exporter).unwrap();
+        exporter.0.into_inner().unwrap()
+    };
+
+    // Default: omits superseded V1 and V2.
+    assert_eq!(
+        run_export(None, None),
+        BTreeSet::from_iter([DummyCompatV3::INFO])
+    );
+    assert_eq!(
+        run_export(None, Some(Icu4xVersion::new(2, 5, 0))),
+        BTreeSet::from_iter([DummyCompatV3::INFO])
+    );
+
+    // Compatible with 2.4.0 or 2.2.0: includes V2 and V3, omits V1.
+    assert_eq!(
+        run_export(None, Some(Icu4xVersion::new(2, 4, 0))),
+        BTreeSet::from_iter([DummyCompatV2::INFO, DummyCompatV3::INFO])
+    );
+    assert_eq!(
+        run_export(None, Some(Icu4xVersion::new(2, 2, 0))),
+        BTreeSet::from_iter([DummyCompatV2::INFO, DummyCompatV3::INFO])
+    );
+
+    // Compatible with 2.1.0: includes V1, V2, and V3.
+    assert_eq!(
+        run_export(None, Some(Icu4xVersion::new(2, 1, 0))),
+        BTreeSet::from_iter([
+            DummyCompatV1::INFO,
+            DummyCompatV2::INFO,
+            DummyCompatV3::INFO,
+        ])
+    );
+
+    // Explicit with_markers([V3]) + compatible_with expands transitively.
+    assert_eq!(
+        run_export(
+            Some(&[DummyCompatV3::INFO]),
+            Some(Icu4xVersion::new(2, 5, 0))
+        ),
+        BTreeSet::from_iter([DummyCompatV3::INFO])
+    );
+    assert_eq!(
+        run_export(
+            Some(&[DummyCompatV3::INFO]),
+            Some(Icu4xVersion::new(2, 4, 0))
+        ),
+        BTreeSet::from_iter([DummyCompatV2::INFO, DummyCompatV3::INFO])
+    );
+    assert_eq!(
+        run_export(
+            Some(&[DummyCompatV3::INFO]),
+            Some(Icu4xVersion::new(2, 1, 0))
+        ),
+        BTreeSet::from_iter([
+            DummyCompatV1::INFO,
+            DummyCompatV2::INFO,
+            DummyCompatV3::INFO,
+        ])
+    );
+
+    // Explicitly requested legacy marker is preserved even without compatible_with.
+    assert_eq!(
+        run_export(Some(&[DummyCompatV1::INFO]), None),
+        BTreeSet::from_iter([DummyCompatV1::INFO])
+    );
+
+    // Empty explicit marker list exports nothing even with compatible_with.
+    assert_eq!(
+        run_export(Some(&[]), Some(Icu4xVersion::new(2, 0, 0))),
+        BTreeSet::new()
+    );
+}

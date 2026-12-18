@@ -268,6 +268,14 @@ struct Cli {
     #[arg(help = "Analyzes the binary and only includes markers that are used by the binary.")]
     markers_for_bin: Option<PathBuf>,
 
+    #[arg(long, value_name = "VERSION")]
+    #[arg(
+        help = "Include legacy superseded data markers needed for compatibility with the given minimum ICU4X version \
+                (e.g. '2.4' or '2.4.0').\n\
+                By default, legacy markers superseded in newer ICU4X versions are omitted."
+    )]
+    compatible_with: Option<Icu4xVersion>,
+
     #[arg(long, value_name = "FILTER")]
     #[arg(help = "Filter attributes on markers for a domain. Accepts form `domain=/regex/`.")]
     attribute_filter: Vec<Filter>,
@@ -419,6 +427,9 @@ fn run(cli: Cli) -> eyre::Result<()> {
                     "The icu4x-datagen crate has been built without the `unstable` feature, so `--markers all` does not include unstable markers"
                 );
                 all_markers()
+                    .into_iter()
+                    .filter(|m| m.is_needed_for(cli.compatible_with))
+                    .collect::<Vec<_>>()
             }
             markers => markers
                 .iter()
@@ -668,6 +679,16 @@ fn run(cli: Cli) -> eyre::Result<()> {
 
     driver = driver.with_markers(markers);
 
+    if let Some(compatible_with) = cli.compatible_with {
+        if cli.format == Format::Baked {
+            log::warn!(
+                "`--compatible-with` is intended for `--format=blob` and `--format=fs`; \
+                 baked data is only guaranteed to work with the matching ICU4X version"
+            );
+        }
+        driver = driver.compatible_with(compatible_with);
+    }
+
     driver = driver.with_additional_collations(
         cli.include_collations
             .iter()
@@ -915,6 +936,234 @@ fn test_attributes_regex() {
 
     assert!(std::fs::exists(out.join("hello/world/v1/uppercase")).unwrap());
     assert!(!std::fs::exists(out.join("hello/world/v1/lowercase")).unwrap());
+}
+
+#[test]
+fn test_compatible_with_cli_and_all_markers() {
+    use icu::collator::provider::{
+        CollationRootV1, CollationRootV2, CollationTailoringV1, CollationTailoringV2,
+    };
+    use icu::normalizer::provider::{NormalizerNfcV1, NormalizerNfcV2};
+
+    let cli_24 = Cli::try_parse_from([
+        "bin",
+        "--markers",
+        "all",
+        "--format",
+        "blob",
+        "--compatible-with",
+        "2.4",
+    ])
+    .unwrap();
+    assert_eq!(cli_24.compatible_with, Some(Icu4xVersion::new(2, 4, 0)));
+
+    let cli_240 = Cli::try_parse_from([
+        "bin",
+        "--markers",
+        "all",
+        "--format",
+        "blob",
+        "--compatible-with",
+        "2.4.0",
+    ])
+    .unwrap();
+    assert_eq!(cli_240.compatible_with, Some(Icu4xVersion::new(2, 4, 0)));
+
+    assert!(
+        Cli::try_parse_from([
+            "bin",
+            "--markers",
+            "all",
+            "--format",
+            "blob",
+            "--compatible-with",
+            "foo",
+        ])
+        .is_err()
+    );
+    assert!(
+        Cli::try_parse_from([
+            "bin",
+            "--markers",
+            "all",
+            "--format",
+            "blob",
+            "--compatible-with",
+            "2",
+        ])
+        .is_err()
+    );
+
+    let all = all_markers();
+    let default_markers: Vec<_> = all
+        .iter()
+        .copied()
+        .filter(|m| m.is_needed_for(None))
+        .collect();
+    assert!(!default_markers.contains(&CollationRootV1::INFO));
+    assert!(!default_markers.contains(&CollationTailoringV1::INFO));
+    assert!(!default_markers.contains(&NormalizerNfcV1::INFO));
+    assert!(default_markers.contains(&CollationRootV2::INFO));
+    assert!(default_markers.contains(&CollationTailoringV2::INFO));
+    assert!(default_markers.contains(&NormalizerNfcV2::INFO));
+
+    let markers_25: Vec<_> = all
+        .iter()
+        .copied()
+        .filter(|m| m.is_needed_for(Some(Icu4xVersion::new(2, 5, 0))))
+        .collect();
+    assert_eq!(markers_25, default_markers);
+
+    let markers_24: Vec<_> = all
+        .iter()
+        .copied()
+        .filter(|m| m.is_needed_for(Some(Icu4xVersion::new(2, 4, 0))))
+        .collect();
+    assert!(markers_24.contains(&CollationRootV1::INFO));
+    assert!(markers_24.contains(&CollationTailoringV1::INFO));
+    assert!(markers_24.contains(&NormalizerNfcV1::INFO));
+    assert!(markers_24.contains(&CollationRootV2::INFO));
+    assert!(markers_24.contains(&CollationTailoringV2::INFO));
+    assert!(markers_24.contains(&NormalizerNfcV2::INFO));
+}
+
+#[cfg(all(feature = "provider", feature = "fs_exporter"))]
+#[test]
+fn test_compatible_with_fs_end_to_end() {
+    use icu::normalizer::provider::{NormalizerNfcV1, NormalizerNfcV2};
+
+    let cldr_root =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../source/tests/data/cldr");
+    let rscd_root =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../source/tests/data/rscd");
+    let base_tmp = std::env::temp_dir().join("icu4x_datagen_test_compatible_with");
+    let _ = std::fs::remove_dir_all(&base_tmp);
+    std::fs::create_dir_all(&base_tmp).unwrap();
+
+    let cldr_str = cldr_root.to_str().unwrap();
+    let rscd_str = rscd_root.to_str().unwrap();
+
+    // 1. --markers NormalizerNfcV2 without --compatible-with -> only v2.json
+    let out_v2_only = base_tmp.join("v2_only");
+    let mut args = Cli::parse_from([
+        "bin",
+        "--cldr-root",
+        cldr_str,
+        "--unicode-rscd-root",
+        rscd_str,
+        "--markers",
+        "NormalizerNfcV2",
+        "--locales",
+        "none",
+        "--format",
+        "fs",
+    ]);
+    args.output = Some(out_v2_only.clone());
+    run(args).unwrap();
+    assert!(out_v2_only.join("normalizer/nfc/v2.json").exists());
+    assert!(!out_v2_only.join("normalizer/nfc/v1.json").exists());
+
+    // 2. --markers NormalizerNfcV2 --compatible-with 2.4 -> both v1.json and v2.json
+    let out_v2_compat = base_tmp.join("v2_compat_24");
+    let mut args = Cli::parse_from([
+        "bin",
+        "--cldr-root",
+        cldr_str,
+        "--unicode-rscd-root",
+        rscd_str,
+        "--markers",
+        "NormalizerNfcV2",
+        "--compatible-with",
+        "2.4",
+        "--locales",
+        "none",
+        "--format",
+        "fs",
+    ]);
+    args.output = Some(out_v2_compat.clone());
+    run(args).unwrap();
+    assert!(out_v2_compat.join("normalizer/nfc/v2.json").exists());
+    assert!(out_v2_compat.join("normalizer/nfc/v1.json").exists());
+
+    // Synthetic binary containing both NormalizerNfcV1 and NormalizerNfcV2 hashes.
+    let bin_both = base_tmp.join("bin_both.bin");
+    let mut bin_bytes = Vec::new();
+    for info in [NormalizerNfcV1::INFO, NormalizerNfcV2::INFO] {
+        bin_bytes.extend_from_slice(icu_provider::marker::DataMarkerIdHash::LEADING_TAG);
+        bin_bytes.extend_from_slice(&info.id.hashed().to_bytes());
+    }
+    std::fs::write(&bin_both, &bin_bytes).unwrap();
+    let bin_both_str = bin_both.to_str().unwrap();
+
+    // 3. --markers-for-bin (V1+V2) without --compatible-with -> only v2.json
+    let out_bin_default = base_tmp.join("bin_default");
+    let mut args = Cli::parse_from([
+        "bin",
+        "--cldr-root",
+        cldr_str,
+        "--unicode-rscd-root",
+        rscd_str,
+        "--markers-for-bin",
+        bin_both_str,
+        "--locales",
+        "none",
+        "--format",
+        "fs",
+    ]);
+    args.output = Some(out_bin_default.clone());
+    run(args).unwrap();
+    assert!(out_bin_default.join("normalizer/nfc/v2.json").exists());
+    assert!(!out_bin_default.join("normalizer/nfc/v1.json").exists());
+
+    // 4. --markers-for-bin (V1+V2) with --compatible-with 2.4 -> both v1.json and v2.json
+    let out_bin_compat = base_tmp.join("bin_compat_24");
+    let mut args = Cli::parse_from([
+        "bin",
+        "--cldr-root",
+        cldr_str,
+        "--unicode-rscd-root",
+        rscd_str,
+        "--markers-for-bin",
+        bin_both_str,
+        "--compatible-with",
+        "2.4",
+        "--locales",
+        "none",
+        "--format",
+        "fs",
+    ]);
+    args.output = Some(out_bin_compat.clone());
+    run(args).unwrap();
+    assert!(out_bin_compat.join("normalizer/nfc/v2.json").exists());
+    assert!(out_bin_compat.join("normalizer/nfc/v1.json").exists());
+
+    // 5. --markers-for-bin (V1 only, older binary) without --compatible-with -> v1.json
+    let bin_v1_only = base_tmp.join("bin_v1_only.bin");
+    let mut v1_bytes = Vec::new();
+    v1_bytes.extend_from_slice(icu_provider::marker::DataMarkerIdHash::LEADING_TAG);
+    v1_bytes.extend_from_slice(&NormalizerNfcV1::INFO.id.hashed().to_bytes());
+    std::fs::write(&bin_v1_only, &v1_bytes).unwrap();
+
+    let out_bin_v1 = base_tmp.join("bin_v1_only");
+    let mut args = Cli::parse_from([
+        "bin",
+        "--cldr-root",
+        cldr_str,
+        "--unicode-rscd-root",
+        rscd_str,
+        "--markers-for-bin",
+        bin_v1_only.to_str().unwrap(),
+        "--locales",
+        "none",
+        "--format",
+        "fs",
+    ]);
+    args.output = Some(out_bin_v1.clone());
+    run(args).unwrap();
+    assert!(out_bin_v1.join("normalizer/nfc/v1.json").exists());
+    assert!(!out_bin_v1.join("normalizer/nfc/v2.json").exists());
+
+    let _ = std::fs::remove_dir_all(&base_tmp);
 }
 
 #[cfg(test)]
