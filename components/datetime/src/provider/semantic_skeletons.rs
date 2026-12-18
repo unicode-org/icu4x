@@ -337,29 +337,59 @@ icu_provider::data_marker!(
 );
 
 icu_provider::data_marker!(
+    /// `DatetimePatternsDateSharedEraV1`
+    DatetimePatternsDateSharedEraV1,
+    PackedPatterns<'static>
+);
+icu_provider::data_marker!(
+    /// `DatetimePatternsDateSharedCyclicV1`
+    DatetimePatternsDateSharedCyclicV1,
+    PackedPatterns<'static>
+);
+icu_provider::data_marker!(
     /// `DatetimePatternsDateBuddhistV1`
     DatetimePatternsDateBuddhistV1,
-    PackedPatterns<'static>
+    PackedPatterns<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::exact_version_only(
+        &DatetimePatternsDateSharedEraV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `DatetimePatternsDateChineseV1`
     DatetimePatternsDateChineseV1,
-    PackedPatterns<'static>
+    PackedPatterns<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::exact_version_only(
+        &DatetimePatternsDateSharedCyclicV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `DatetimePatternsDateCopticV1`
     DatetimePatternsDateCopticV1,
-    PackedPatterns<'static>
+    PackedPatterns<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::exact_version_only(
+        &DatetimePatternsDateSharedEraV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `DatetimePatternsDateDangiV1`
     DatetimePatternsDateDangiV1,
-    PackedPatterns<'static>
+    PackedPatterns<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::exact_version_only(
+        &DatetimePatternsDateSharedCyclicV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `DatetimePatternsDateEthiopianV1`
     DatetimePatternsDateEthiopianV1,
-    PackedPatterns<'static>
+    PackedPatterns<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::exact_version_only(
+        &DatetimePatternsDateSharedEraV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `DatetimePatternsDateGregorianV1`
@@ -369,32 +399,56 @@ icu_provider::data_marker!(
 icu_provider::data_marker!(
     /// `DatetimePatternsDateHebrewV1`
     DatetimePatternsDateHebrewV1,
-    PackedPatterns<'static>
+    PackedPatterns<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::exact_version_only(
+        &DatetimePatternsDateSharedEraV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `DatetimePatternsDateIndianV1`
     DatetimePatternsDateIndianV1,
-    PackedPatterns<'static>
+    PackedPatterns<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::exact_version_only(
+        &DatetimePatternsDateSharedEraV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `DatetimePatternsDateHijriV1`
     DatetimePatternsDateHijriV1,
-    PackedPatterns<'static>
+    PackedPatterns<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::exact_version_only(
+        &DatetimePatternsDateSharedEraV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `DatetimePatternsDateJapaneseV1`
     DatetimePatternsDateJapaneseV1,
-    PackedPatterns<'static>
+    PackedPatterns<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::exact_version_only(
+        &DatetimePatternsDateSharedEraV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `DatetimePatternsDatePersianV1`
     DatetimePatternsDatePersianV1,
-    PackedPatterns<'static>
+    PackedPatterns<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::exact_version_only(
+        &DatetimePatternsDateSharedEraV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `DatetimePatternsDateRocV1`
     DatetimePatternsDateRocV1,
-    PackedPatterns<'static>
+    PackedPatterns<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::exact_version_only(
+        &DatetimePatternsDateSharedEraV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `DatetimePatternsTimeV1`

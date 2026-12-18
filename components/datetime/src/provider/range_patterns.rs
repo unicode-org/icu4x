@@ -495,29 +495,59 @@ icu_provider::data_marker!(
 );
 
 icu_provider::data_marker!(
+    /// `DatetimePatternsRangeDateSharedEraV1`
+    DatetimePatternsRangeDateSharedEraV1,
+    PackedRangePatterns<'static>
+);
+icu_provider::data_marker!(
+    /// `DatetimePatternsRangeDateSharedCyclicV1`
+    DatetimePatternsRangeDateSharedCyclicV1,
+    PackedRangePatterns<'static>
+);
+icu_provider::data_marker!(
     /// `DatetimePatternsRangeDateBuddhistV1`
     DatetimePatternsRangeDateBuddhistV1,
-    PackedRangePatterns<'static>
+    PackedRangePatterns<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::always(
+        &DatetimePatternsRangeDateSharedEraV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `DatetimePatternsRangeDateChineseV1`
     DatetimePatternsRangeDateChineseV1,
-    PackedRangePatterns<'static>
+    PackedRangePatterns<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::always(
+        &DatetimePatternsRangeDateSharedCyclicV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `DatetimePatternsRangeDateCopticV1`
     DatetimePatternsRangeDateCopticV1,
-    PackedRangePatterns<'static>
+    PackedRangePatterns<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::always(
+        &DatetimePatternsRangeDateSharedEraV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `DatetimePatternsRangeDateDangiV1`
     DatetimePatternsRangeDateDangiV1,
-    PackedRangePatterns<'static>
+    PackedRangePatterns<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::always(
+        &DatetimePatternsRangeDateSharedCyclicV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `DatetimePatternsRangeDateEthiopianV1`
     DatetimePatternsRangeDateEthiopianV1,
-    PackedRangePatterns<'static>
+    PackedRangePatterns<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::always(
+        &DatetimePatternsRangeDateSharedEraV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `DatetimePatternsRangeDateGregorianV1`
@@ -527,32 +557,56 @@ icu_provider::data_marker!(
 icu_provider::data_marker!(
     /// `DatetimePatternsRangeDateHebrewV1`
     DatetimePatternsRangeDateHebrewV1,
-    PackedRangePatterns<'static>
+    PackedRangePatterns<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::always(
+        &DatetimePatternsRangeDateSharedEraV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `DatetimePatternsRangeDateIndianV1`
     DatetimePatternsRangeDateIndianV1,
-    PackedRangePatterns<'static>
+    PackedRangePatterns<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::always(
+        &DatetimePatternsRangeDateSharedEraV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `DatetimePatternsRangeDateHijriV1`
     DatetimePatternsRangeDateHijriV1,
-    PackedRangePatterns<'static>
+    PackedRangePatterns<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::always(
+        &DatetimePatternsRangeDateSharedEraV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `DatetimePatternsRangeDateJapaneseV1`
     DatetimePatternsRangeDateJapaneseV1,
-    PackedRangePatterns<'static>
+    PackedRangePatterns<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::always(
+        &DatetimePatternsRangeDateSharedEraV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `DatetimePatternsRangeDatePersianV1`
     DatetimePatternsRangeDatePersianV1,
-    PackedRangePatterns<'static>
+    PackedRangePatterns<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::always(
+        &DatetimePatternsRangeDateSharedEraV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `DatetimePatternsRangeDateRocV1`
     DatetimePatternsRangeDateRocV1,
-    PackedRangePatterns<'static>
+    PackedRangePatterns<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::always(
+        &DatetimePatternsRangeDateSharedEraV1::INFO,
+    )),
 );
 
 #[cfg(test)]

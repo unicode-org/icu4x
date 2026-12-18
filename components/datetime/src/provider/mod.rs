@@ -201,6 +201,8 @@ pub const MARKERS: &[DataMarkerInfo] = &[
     semantic_skeletons::DatetimePatternsDateJapaneseV1::INFO,
     semantic_skeletons::DatetimePatternsDatePersianV1::INFO,
     semantic_skeletons::DatetimePatternsDateRocV1::INFO,
+    semantic_skeletons::DatetimePatternsDateSharedEraV1::INFO,
+    semantic_skeletons::DatetimePatternsDateSharedCyclicV1::INFO,
     #[cfg(feature = "unstable")]
     range_patterns::DatetimePatternsRangeGlueV1::INFO,
     #[cfg(feature = "unstable")]
@@ -229,4 +231,8 @@ pub const MARKERS: &[DataMarkerInfo] = &[
     range_patterns::DatetimePatternsRangeDatePersianV1::INFO,
     #[cfg(feature = "unstable")]
     range_patterns::DatetimePatternsRangeDateRocV1::INFO,
+    #[cfg(feature = "unstable")]
+    range_patterns::DatetimePatternsRangeDateSharedEraV1::INFO,
+    #[cfg(feature = "unstable")]
+    range_patterns::DatetimePatternsRangeDateSharedCyclicV1::INFO,
 ];
