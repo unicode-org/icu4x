@@ -654,13 +654,7 @@ impl CompositeFieldSet {
             CompositeFieldSet::DateZone(combo) => combo.dt().to_raw_options(),
             CompositeFieldSet::TimeZone(combo) => combo.dt().to_raw_options(),
             CompositeFieldSet::DateTimeZone(combo) => combo.dt().to_raw_options(),
-            CompositeFieldSet::Zone(_) => RawOptions {
-                length: None,
-                date_fields: None,
-                year_style: None,
-                alignment: None,
-                time_precision: None,
-            },
+            CompositeFieldSet::Zone(_) => RawOptions::new_empty(),
         }
     }
 
