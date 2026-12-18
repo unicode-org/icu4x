@@ -190,7 +190,7 @@ fn weekday_convert(
 
 /// Checks if the locale needs flexible day periods.
 /// A locale needs them if any of its supported calendars has standard time formats
-/// or available formats containing 'B' (flexible day periods) for non-B skeletons.
+/// or available formats containing flexible day-period fields for non-B skeletons.
 pub(super) fn needs_flexible_day_periods(
     datagen: &SourceDataProvider,
     locale: &DataLocale,
@@ -211,10 +211,10 @@ pub(super) fn needs_flexible_day_periods(
     ];
 
     fn time_format_has_b(formats: &ca::LengthPatterns) -> bool {
-        formats.full.get_pattern().contains_char('B')
-            || formats.long.get_pattern().contains_char('B')
-            || formats.medium.get_pattern().contains_char('B')
-            || formats.short.get_pattern().contains_char('B')
+        formats.full.get_pattern().has_flexible_day_period()
+            || formats.long.get_pattern().has_flexible_day_period()
+            || formats.medium.get_pattern().has_flexible_day_period()
+            || formats.short.get_pattern().has_flexible_day_period()
     }
 
     for &calendar in ALL_CALENDARS {
@@ -226,7 +226,7 @@ pub(super) fn needs_flexible_day_periods(
                 return true;
             }
             for (skeleton, pattern) in &data.datetime_formats.available_formats.0 {
-                if pattern.contains_char('B') && !skeleton.contains('B') {
+                if !skeleton.contains('B') && pattern.has_flexible_day_period() {
                     return true;
                 }
             }
