@@ -2,12 +2,15 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-use crate::{DataLocaleFamilyAnnotations, DeduplicationStrategy, ExportDriver, ExportMetadata};
-use icu_locale_fallback::{LocaleFallbackIterator, LocaleFallbacker};
+use crate::{
+    DataLocaleFamilyAnnotations, DeduplicationStrategy, ExportDriver, ExportMetadata,
+    OverlayDeduplicationStrategy,
+};
+use icu_locale_fallback::{LocaleFallbackIterator, LocaleFallbacker, LocaleFallbackerWithConfig};
 use icu_provider::export::*;
 use icu_provider::prelude::*;
-use std::collections::HashMap;
-use std::collections::HashSet;
+use std::borrow::Borrow;
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fmt;
 use std::sync::Arc;
 use std::time::Duration;
@@ -85,10 +88,41 @@ impl ExportDriver {
             }
         );
 
+        let active_overlays = resolve_active_overlays(
+            &markers,
+            self.overlay_deduplication_strategy,
+            sink.is_exact_version_only(),
+        );
+        let referenced_bases: HashSet<DataMarkerInfo> = active_overlays.values().copied().collect();
+        let waves = topological_export_waves(markers, &active_overlays)?;
+
         let sink_ref = &*sink;
-        markers
-            .into_par_iter()
-            .try_for_each(|marker| self.export_marker(marker, provider, sink_ref))?;
+        let mut base_payloads: HashMap<DataMarkerInfo, PayloadMap<'_>> = HashMap::new();
+        for wave in waves {
+            let wave_bases: Vec<(DataMarkerInfo, Option<PayloadMap<'_>>)> = wave
+                .into_par_iter()
+                .map(|marker| {
+                    let overlay_base = active_overlays
+                        .get(&marker)
+                        .map(|&base_marker| (base_marker, &base_payloads[&base_marker]));
+                    let capture_payloads = referenced_bases.contains(&marker);
+                    let captured = self.export_marker(
+                        marker,
+                        provider,
+                        sink_ref,
+                        overlay_base,
+                        capture_payloads,
+                    )?;
+                    Ok((marker, captured))
+                })
+                .collect::<Result<_, DataError>>()?;
+
+            for (marker, captured) in wave_bases {
+                if let Some(payloads) = captured {
+                    base_payloads.insert(marker, payloads);
+                }
+            }
+        }
 
         let exporter = sink.close()?;
 
@@ -191,12 +225,14 @@ impl ExportDriver {
         Ok(())
     }
 
-    fn export_marker(
+    fn export_marker<'a>(
         &self,
         marker: DataMarkerInfo,
-        provider: &dyn ExportableProvider,
+        provider: &'a dyn ExportableProvider,
         sink: &dyn DataExporter,
-    ) -> Result<(), DataError> {
+        overlay_base: Option<(DataMarkerInfo, &PayloadMap<'a>)>,
+        capture_payloads: bool,
+    ) -> Result<Option<PayloadMap<'a>>, DataError> {
         log::trace!("Generating marker {marker:?}");
         let instant1 = Instant::now();
 
@@ -207,7 +243,8 @@ impl ExportDriver {
         );
 
         if marker.is_singleton {
-            return self.export_singleton_marker(marker, provider, sink, instant1, flush_metadata);
+            self.export_singleton_marker(marker, provider, sink, instant1, flush_metadata)?;
+            return Ok(None);
         }
 
         let locales_to_export = select_locales_for_marker(
@@ -263,19 +300,31 @@ impl ExportDriver {
             .collect();
         let (slowest_duration, slowest_id) = slowest.unwrap_or_default();
 
-        match self.deduplication_strategy {
-            DeduplicationStrategy::Maximal | DeduplicationStrategy::RetainBaseLanguages => {
-                deduplicate_responses(
-                    self.deduplication_strategy == DeduplicationStrategy::Maximal,
-                    marker,
-                    &payloads,
-                    &self.fallbacker,
-                    sink,
-                )?;
-            }
-            DeduplicationStrategy::None => {
-                for (id, payload) in &payloads {
-                    put_payload_with_req(sink, marker, id.as_borrowed(), payload)?;
+        if let Some((base_marker, base_map)) = overlay_base {
+            deduplicate_overlay_responses(
+                self.deduplication_strategy,
+                marker,
+                base_marker,
+                &payloads,
+                base_map,
+                &self.fallbacker,
+                sink,
+            )?;
+        } else {
+            match self.deduplication_strategy {
+                DeduplicationStrategy::Maximal | DeduplicationStrategy::RetainBaseLanguages => {
+                    deduplicate_responses(
+                        self.deduplication_strategy == DeduplicationStrategy::Maximal,
+                        marker,
+                        &payloads,
+                        &self.fallbacker,
+                        sink,
+                    )?;
+                }
+                DeduplicationStrategy::None => {
+                    for (id, payload) in &payloads {
+                        put_payload_with_req(sink, marker, id.as_borrowed(), payload)?;
+                    }
                 }
             }
         }
@@ -301,7 +350,7 @@ impl ExportDriver {
         } else {
             log::info!("Generated marker {marker:?}");
         }
-        Ok(())
+        Ok(capture_payloads.then_some(payloads))
     }
 }
 
@@ -489,6 +538,204 @@ fn put_payload_with_req(
             },
         )
     })
+}
+
+/// Determines which exported markers actively deduplicate against an [`OverlayBase`](icu_provider::marker::OverlayBase).
+///
+/// An overlay relationship `(marker, base)` is active only when all of the following hold:
+/// 1. `strategy` is [`OverlayDeduplicationStrategy::Auto`];
+/// 2. neither `marker` nor `base` is a singleton;
+/// 3. `base` is also present in `markers`;
+/// 4. `overlay.exact_version_only` does not exceed `exact_version_only`; and
+/// 5. both markers use the same `fallback_config`.
+fn resolve_active_overlays(
+    markers: &BTreeSet<DataMarkerInfo>,
+    strategy: OverlayDeduplicationStrategy,
+    exact_version_only: bool,
+) -> HashMap<DataMarkerInfo, DataMarkerInfo> {
+    if strategy != OverlayDeduplicationStrategy::Auto {
+        return HashMap::new();
+    }
+    markers
+        .iter()
+        .filter_map(|&marker| {
+            let overlay = marker.overlay_base?;
+            if marker.is_singleton || overlay.base.is_singleton {
+                return None;
+            }
+            if !markers.contains(overlay.base) {
+                return None;
+            }
+            if overlay.exact_version_only && !exact_version_only {
+                return None;
+            }
+            if marker.fallback_config != overlay.base.fallback_config {
+                log::warn!(
+                    "Skipping overlay deduplication for {marker:?} -> {:?}: mismatched fallback_config",
+                    overlay.base
+                );
+                return None;
+            }
+            Some((marker, *overlay.base))
+        })
+        .collect()
+}
+
+/// Partitions `remaining` markers into parallel export waves so every active overlay's
+/// base marker completes in an earlier wave than its dependents.
+///
+/// Returns an error if `active_overlays` contains a dependency cycle.
+fn topological_export_waves(
+    mut remaining: BTreeSet<DataMarkerInfo>,
+    active_overlays: &HashMap<DataMarkerInfo, DataMarkerInfo>,
+) -> Result<Vec<Vec<DataMarkerInfo>>, DataError> {
+    let mut waves = Vec::new();
+    while !remaining.is_empty() {
+        let ready: Vec<DataMarkerInfo> = remaining
+            .iter()
+            .copied()
+            .filter(|marker| {
+                active_overlays
+                    .get(marker)
+                    .is_none_or(|base| !remaining.contains(base))
+            })
+            .collect();
+
+        if ready.is_empty() {
+            return Err(DataError::custom(
+                "Circular overlay_base dependency detected during export",
+            ));
+        }
+
+        for marker in &ready {
+            remaining.remove(marker);
+        }
+        waves.push(ready);
+    }
+    Ok(waves)
+}
+
+/// Returns the number of fallback steps from `locale` to `und` (`0` for `und`).
+fn fallback_chain_depth(locale: DataLocale, fallbacker: LocaleFallbackerWithConfig<'_>) -> usize {
+    let mut depth = 0;
+    if !locale.is_unknown() {
+        let mut iter = fallbacker.fallback_for(locale);
+        while !iter.get().is_unknown() {
+            iter.step();
+            depth += 1;
+        }
+    }
+    depth
+}
+
+/// Walks `id`'s locale fallback chain in `map`, returning the first matching locale and payload.
+///
+/// When `include_self` is `false`, starts from `id`'s parent instead of checking `id` itself.
+fn lookup_along_fallback_chain<'a, 'b, V: Borrow<DataPayload<ExportMarker>>>(
+    map: &'b HashMap<DataIdentifierCow<'a>, V>,
+    id: DataIdentifierBorrowed<'_>,
+    fallbacker: LocaleFallbackerWithConfig<'_>,
+    include_self: bool,
+) -> Option<(DataLocale, &'b DataPayload<ExportMarker>)> {
+    if !include_self && id.locale.is_unknown() {
+        return None;
+    }
+    let mut iter = fallbacker.fallback_for(*id.locale);
+    if !include_self {
+        iter.step();
+    }
+    loop {
+        let candidate = DataIdentifierBorrowed::for_marker_attributes_and_locale(
+            id.marker_attributes,
+            iter.get(),
+        )
+        .into_owned();
+        if let Some(payload) = map.get(&candidate) {
+            return Some((*iter.get(), payload.borrow()));
+        }
+        if iter.get().is_unknown() {
+            return None;
+        }
+        iter.step();
+    }
+}
+
+/// Deduplicates `marker`'s resolved payloads against `base_map` and previously kept ancestors.
+///
+/// Processing entries shallowest-first prevents an overridden ancestor in the overlay from
+/// shadowing a child locale inherited from `base_marker`.
+fn deduplicate_overlay_responses<'a>(
+    deduplication_strategy: DeduplicationStrategy,
+    marker: DataMarkerInfo,
+    base_marker: DataMarkerInfo,
+    payloads: &PayloadMap<'a>,
+    base_map: &PayloadMap<'a>,
+    fallbacker: &LocaleFallbacker,
+    sink: &dyn DataExporter,
+) -> Result<(), DataError> {
+    if deduplication_strategy == DeduplicationStrategy::None {
+        for (id, payload) in payloads {
+            if base_map.get(id) == Some(payload) {
+                log::trace!("Omitting overlay {marker:?}/{id} (matches {base_marker:?})");
+            } else {
+                put_payload_with_req(sink, marker, id.as_borrowed(), payload)?;
+            }
+        }
+        return Ok(());
+    }
+
+    let retain_base_languages =
+        deduplication_strategy == DeduplicationStrategy::RetainBaseLanguages;
+    let fallbacker_with_config = fallbacker.for_config(marker.fallback_config);
+
+    let mut entries: Vec<(usize, &DataIdentifierCow<'a>, &DataPayload<ExportMarker>)> = payloads
+        .iter()
+        .map(|(id, payload)| {
+            (
+                fallback_chain_depth(id.locale, fallbacker_with_config),
+                id,
+                payload,
+            )
+        })
+        .collect();
+
+    // Process shallowest locales first so every kept ancestor precedes all descendants.
+    entries.sort_unstable_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(b.1)));
+
+    let mut kept: HashMap<DataIdentifierCow<'a>, &DataPayload<ExportMarker>> = HashMap::new();
+
+    for (_depth, id, payload) in entries {
+        let fallback_target =
+            lookup_along_fallback_chain(&kept, id.as_borrowed(), fallbacker_with_config, false)
+                .or_else(|| {
+                    lookup_along_fallback_chain(
+                        base_map,
+                        id.as_borrowed(),
+                        fallbacker_with_config,
+                        true,
+                    )
+                });
+
+        let can_omit = match fallback_target {
+            Some((resolved_loc, resolved_payload)) => {
+                let crosses_to_und =
+                    retain_base_languages && resolved_loc.is_unknown() && !id.locale.is_unknown();
+                !crosses_to_und && resolved_payload == payload
+            }
+            None => false,
+        };
+
+        if can_omit {
+            log::trace!(
+                "Omitting overlay {marker:?}/{id} (resolved identically via ancestor or {base_marker:?})"
+            );
+        } else {
+            put_payload_with_req(sink, marker, id.as_borrowed(), payload)?;
+            kept.insert(id.clone(), payload);
+        }
+    }
+
+    Ok(())
 }
 
 struct DisplayDuration(pub Duration);

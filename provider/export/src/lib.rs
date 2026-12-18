@@ -74,6 +74,7 @@ pub mod prelude {
     #[doc(no_inline)]
     pub use crate::{
         DataLocaleFamily, DeduplicationStrategy, ExportDriver, FallbackOptions, NoFallbackOptions,
+        OverlayDeduplicationStrategy,
     };
     #[doc(no_inline)]
     pub use icu_locale_core::{data_locale, locale};
@@ -129,6 +130,7 @@ pub struct ExportDriver {
     fallbacker: LocaleFallbacker,
     include_full: bool,
     deduplication_strategy: DeduplicationStrategy,
+    overlay_deduplication_strategy: OverlayDeduplicationStrategy,
 }
 
 impl core::fmt::Debug for ExportDriver {
@@ -140,6 +142,10 @@ impl core::fmt::Debug for ExportDriver {
             .field("fallbacker", &self.fallbacker)
             .field("include_full", &self.include_full)
             .field("deduplication_strategy", &self.deduplication_strategy)
+            .field(
+                "overlay_deduplication_strategy",
+                &self.overlay_deduplication_strategy,
+            )
             .finish()
     }
 }
@@ -180,7 +186,17 @@ impl ExportDriver {
             include_full,
             fallbacker,
             deduplication_strategy: options.deduplication_strategy,
+            overlay_deduplication_strategy: Default::default(),
         }
+    }
+
+    /// Configures cross-marker overlay deduplication for markers that declare
+    /// [`DataMarkerInfo::overlay_base`](icu_provider::DataMarkerInfo::overlay_base).
+    ///
+    /// Defaults to [`OverlayDeduplicationStrategy::Auto`].
+    pub fn with_overlay_deduplication(mut self, strategy: OverlayDeduplicationStrategy) -> Self {
+        self.overlay_deduplication_strategy = strategy;
+        self
     }
 
     /// Sets the filter on a particular `domain` of [`DataMarkerAttributes`].
@@ -303,6 +319,24 @@ pub struct ExportMetadata {
 #[non_exhaustive]
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Default)]
 pub struct NoFallbackOptions {}
+
+/// Choices for cross-marker overlay deduplication during export.
+///
+/// When a marker declares an [`OverlayBase`](icu_provider::marker::OverlayBase),
+/// entries that resolve identically through the base marker can be omitted from
+/// the overlay marker, relying on runtime fallback on
+/// [`DataErrorKind::IdentifierNotFound`](icu_provider::DataErrorKind::IdentifierNotFound).
+#[non_exhaustive]
+#[derive(Debug, Default, Copy, Clone, PartialEq, Eq, Hash)]
+pub enum OverlayDeduplicationStrategy {
+    /// Deduplicate overlay markers whose base marker is also being exported and
+    /// whose compatibility policy matches the target [`DataExporter`].
+    #[default]
+    Auto,
+    /// Do not perform cross-marker overlay deduplication; export full payloads
+    /// for every marker.
+    None,
+}
 
 /// Choices for determining the deduplication of locales for exported data payloads.
 ///
