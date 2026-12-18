@@ -652,6 +652,121 @@ mod tests {
     }
 
     #[test]
+    fn test_week_of_year_unsupported() {
+        use crate::fieldsets::enums::DateFieldSet;
+        use crate::parts;
+        use crate::pattern::{DateTimePattern, FixedCalendarDateTimeNames, PatternLoadError};
+        use crate::provider::fields::{Field, FieldLength, FieldSymbol, Year};
+        use icu_calendar::Date;
+        use icu_calendar::cal::Gregorian;
+        use icu_locale_core::locale;
+        use icu_provider_adapters::empty::EmptyDataProvider;
+        use writeable::{Part, assert_try_writeable_parts_eq};
+
+        let locale = locale!("en").into();
+        let pattern: DateTimePattern = "Y".parse().unwrap();
+        let date = Date::try_new_gregorian(2025, 6, 8).unwrap();
+
+        let mut names: FixedCalendarDateTimeNames<Gregorian, DateFieldSet> =
+            FixedCalendarDateTimeNames::try_new(locale).unwrap();
+        let expected_field = ErrorField(Field {
+            symbol: FieldSymbol::Year(Year::WeekOf),
+            length: FieldLength::One,
+        });
+
+        assert_eq!(
+            names
+                .load_for_pattern(&EmptyDataProvider::new(), &pattern)
+                .err(),
+            Some(PatternLoadError::UnsupportedLength(expected_field)),
+        );
+
+        assert_try_writeable_parts_eq!(
+            names.with_pattern_unchecked(&pattern).format(&date),
+            "2025",
+            Err(FormattedDateTimePatternError::UnsupportedField(
+                expected_field
+            )),
+            [
+                (0, 4, icu_decimal::parts::INTEGER),
+                (0, 4, Part::ERROR),
+                (0, 4, parts::YEAR),
+            ]
+        );
+
+        let names_no_num: FixedCalendarDateTimeNames<Gregorian, DateFieldSet> =
+            FixedCalendarDateTimeNames::new_without_number_formatting(locale);
+        assert_try_writeable_parts_eq!(
+            names_no_num.with_pattern_unchecked(&pattern).format(&date),
+            "2025",
+            Err(FormattedDateTimePatternError::UnsupportedField(
+                expected_field
+            )),
+            [
+                (0, 4, Part::ERROR),
+                (0, 4, Part::ERROR),
+                (0, 4, parts::YEAR),
+            ]
+        );
+
+        let pattern_two: DateTimePattern = "YY".parse().unwrap();
+        let expected_field_two = ErrorField(Field {
+            symbol: FieldSymbol::Year(Year::WeekOf),
+            length: FieldLength::Two,
+        });
+        assert_eq!(
+            names
+                .load_for_pattern(&EmptyDataProvider::new(), &pattern_two)
+                .err(),
+            Some(PatternLoadError::UnsupportedLength(expected_field_two)),
+        );
+        assert_try_writeable_parts_eq!(
+            names.with_pattern_unchecked(&pattern_two).format(&date),
+            "25",
+            Err(FormattedDateTimePatternError::UnsupportedField(
+                expected_field_two
+            )),
+            [
+                (0, 2, icu_decimal::parts::INTEGER),
+                (0, 2, Part::ERROR),
+                (0, 2, parts::YEAR),
+            ]
+        );
+
+        let field_override = Field {
+            symbol: FieldSymbol::Year(Year::WeekOf),
+            length: FieldLength::NumericOverride(
+                crate::provider::fields::FieldNumericOverrides::Hebr,
+            ),
+        };
+        let pattern_override =
+            DateTimePattern::from(crate::provider::pattern::runtime::Pattern::from(vec![
+                crate::provider::pattern::PatternItem::Field(field_override),
+            ]));
+        let expected_field_override = ErrorField(field_override);
+        assert_eq!(
+            names
+                .load_for_pattern(&EmptyDataProvider::new(), &pattern_override)
+                .err(),
+            Some(PatternLoadError::UnsupportedLength(expected_field_override)),
+        );
+        assert_try_writeable_parts_eq!(
+            names
+                .with_pattern_unchecked(&pattern_override)
+                .format(&date),
+            "2025",
+            Err(FormattedDateTimePatternError::UnsupportedField(
+                expected_field_override
+            )),
+            [
+                (0, 4, icu_decimal::parts::INTEGER),
+                (0, 4, Part::ERROR),
+                (0, 4, parts::YEAR),
+            ]
+        );
+    }
+
+    #[test]
     fn test_hebrew_numeric_override() {
         use crate::provider::fields::{
             Day, Field, FieldLength, FieldNumericOverrides, FieldSymbol,

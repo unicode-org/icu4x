@@ -15,6 +15,7 @@
 #include "DateTimeWriteError.d.h"
 #include "IsoDate.d.h"
 #include "Locale.d.h"
+#include "Parts.d.h"
 #include "Time.d.h"
 #include "TimeZoneInfo.d.h"
 
@@ -24,6 +25,12 @@
 
 
 
+
+typedef struct icu4x_ZonedDateTimeFormatterGregorian_create_from_skeleton_mv1_result {union {ZonedDateTimeFormatterGregorian* ok; DateTimeFormatterLoadError err;}; bool is_ok;} icu4x_ZonedDateTimeFormatterGregorian_create_from_skeleton_mv1_result;
+icu4x_ZonedDateTimeFormatterGregorian_create_from_skeleton_mv1_result icu4x_ZonedDateTimeFormatterGregorian_create_from_skeleton_mv1(const Locale* locale, DiplomatStringView skeleton);
+
+typedef struct icu4x_ZonedDateTimeFormatterGregorian_create_from_skeleton_with_provider_mv1_result {union {ZonedDateTimeFormatterGregorian* ok; DateTimeFormatterLoadError err;}; bool is_ok;} icu4x_ZonedDateTimeFormatterGregorian_create_from_skeleton_with_provider_mv1_result;
+icu4x_ZonedDateTimeFormatterGregorian_create_from_skeleton_with_provider_mv1_result icu4x_ZonedDateTimeFormatterGregorian_create_from_skeleton_with_provider_mv1(const DataProvider* provider, const Locale* locale, DiplomatStringView skeleton);
 
 typedef struct icu4x_ZonedDateTimeFormatterGregorian_create_specific_long_mv1_result {union {ZonedDateTimeFormatterGregorian* ok; DateTimeFormatterLoadError err;}; bool is_ok;} icu4x_ZonedDateTimeFormatterGregorian_create_specific_long_mv1_result;
 icu4x_ZonedDateTimeFormatterGregorian_create_specific_long_mv1_result icu4x_ZonedDateTimeFormatterGregorian_create_specific_long_mv1(const Locale* locale, const DateTimeFormatterGregorian* formatter);
@@ -76,8 +83,20 @@ icu4x_ZonedDateTimeFormatterGregorian_create_exemplar_city_with_provider_mv1_res
 typedef struct icu4x_ZonedDateTimeFormatterGregorian_format_iso_mv1_result {union { DateTimeWriteError err;}; bool is_ok;} icu4x_ZonedDateTimeFormatterGregorian_format_iso_mv1_result;
 icu4x_ZonedDateTimeFormatterGregorian_format_iso_mv1_result icu4x_ZonedDateTimeFormatterGregorian_format_iso_mv1(const ZonedDateTimeFormatterGregorian* self, const IsoDate* iso_date, const Time* time, const TimeZoneInfo* zone, DiplomatWrite* write);
 
+typedef struct icu4x_ZonedDateTimeFormatterGregorian_format_iso_to_parts_mv1_result {union { DateTimeWriteError err;}; bool is_ok;} icu4x_ZonedDateTimeFormatterGregorian_format_iso_to_parts_mv1_result;
+icu4x_ZonedDateTimeFormatterGregorian_format_iso_to_parts_mv1_result icu4x_ZonedDateTimeFormatterGregorian_format_iso_to_parts_mv1(const ZonedDateTimeFormatterGregorian* self, const IsoDate* iso_date, const Time* time, const TimeZoneInfo* zone, Parts* parts, DiplomatWrite* write);
+
+typedef struct icu4x_ZonedDateTimeFormatterGregorian_format_iso_to_parts_utf16_mv1_result {union { DateTimeWriteError err;}; bool is_ok;} icu4x_ZonedDateTimeFormatterGregorian_format_iso_to_parts_utf16_mv1_result;
+icu4x_ZonedDateTimeFormatterGregorian_format_iso_to_parts_utf16_mv1_result icu4x_ZonedDateTimeFormatterGregorian_format_iso_to_parts_utf16_mv1(const ZonedDateTimeFormatterGregorian* self, const IsoDate* iso_date, const Time* time, const TimeZoneInfo* zone, Parts* parts, DiplomatWrite* write);
+
 typedef struct icu4x_ZonedDateTimeFormatterGregorian_format_same_calendar_mv1_result {union { DateTimeMismatchedCalendarError err;}; bool is_ok;} icu4x_ZonedDateTimeFormatterGregorian_format_same_calendar_mv1_result;
 icu4x_ZonedDateTimeFormatterGregorian_format_same_calendar_mv1_result icu4x_ZonedDateTimeFormatterGregorian_format_same_calendar_mv1(const ZonedDateTimeFormatterGregorian* self, const Date* date, const Time* time, const TimeZoneInfo* zone, DiplomatWrite* write);
+
+typedef struct icu4x_ZonedDateTimeFormatterGregorian_format_same_calendar_to_parts_mv1_result {union { DateTimeMismatchedCalendarError err;}; bool is_ok;} icu4x_ZonedDateTimeFormatterGregorian_format_same_calendar_to_parts_mv1_result;
+icu4x_ZonedDateTimeFormatterGregorian_format_same_calendar_to_parts_mv1_result icu4x_ZonedDateTimeFormatterGregorian_format_same_calendar_to_parts_mv1(const ZonedDateTimeFormatterGregorian* self, const Date* date, const Time* time, const TimeZoneInfo* zone, Parts* parts, DiplomatWrite* write);
+
+typedef struct icu4x_ZonedDateTimeFormatterGregorian_format_same_calendar_to_parts_utf16_mv1_result {union { DateTimeMismatchedCalendarError err;}; bool is_ok;} icu4x_ZonedDateTimeFormatterGregorian_format_same_calendar_to_parts_utf16_mv1_result;
+icu4x_ZonedDateTimeFormatterGregorian_format_same_calendar_to_parts_utf16_mv1_result icu4x_ZonedDateTimeFormatterGregorian_format_same_calendar_to_parts_utf16_mv1(const ZonedDateTimeFormatterGregorian* self, const Date* date, const Time* time, const TimeZoneInfo* zone, Parts* parts, DiplomatWrite* write);
 
 void icu4x_ZonedDateTimeFormatterGregorian_destroy_mv1(ZonedDateTimeFormatterGregorian* self);
 

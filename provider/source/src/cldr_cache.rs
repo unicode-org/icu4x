@@ -184,7 +184,10 @@ impl CldrCache {
     /// ICU4X does not store locales with their script
     /// if the script is the default for the language.
     /// Perform that normalization mapping here.
-    fn remove_script_extended(&self, locale: &DataLocale) -> Result<Option<DataLocale>, DataError> {
+    pub(crate) fn remove_script_extended(
+        &self,
+        locale: &DataLocale,
+    ) -> Result<Option<DataLocale>, DataError> {
         if locale.language.is_unknown() || locale.script.is_none() {
             return Ok(None);
         }

@@ -12,7 +12,9 @@ use icu_provider::prelude::*;
 use zerovec::VarZeroCow;
 
 icu_provider::data_marker!(
-    /// `DecimalPercentV1`
+    /// Provides the pattern and the symbols for percent formatting.
+    ///
+    /// This data is keyed by locale, with an optional numbering system marker attribute.
     DecimalPercentV1,
     PercentEssentials<'static>
 );

@@ -32,6 +32,44 @@ impl Length {
             },
         }
     }
+
+    /// Returns a [`MeasureUnit`] representing length in yards.
+    pub fn yard() -> CategorizedMeasureUnit<Length> {
+        CategorizedMeasureUnit {
+            _category: core::marker::PhantomData,
+            unit: MeasureUnit {
+                id: Some("yard"),
+                single_units: SingleUnitVec::One(SingleUnit {
+                    power: 1,
+                    si_prefix: SiPrefix {
+                        power: 0,
+                        base: Base::Decimal,
+                    },
+                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_YARD,
+                }),
+                constant_denominator: 0,
+            },
+        }
+    }
+
+    /// Returns a [`MeasureUnit`] representing length in furlongs.
+    pub fn furlong() -> CategorizedMeasureUnit<Length> {
+        CategorizedMeasureUnit {
+            _category: core::marker::PhantomData,
+            unit: MeasureUnit {
+                id: Some("furlong"),
+                single_units: SingleUnitVec::One(SingleUnit {
+                    power: 1,
+                    si_prefix: SiPrefix {
+                        power: 0,
+                        base: Base::Decimal,
+                    },
+                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_FURLONG,
+                }),
+                constant_denominator: 0,
+            },
+        }
+    }
 }
 
 #[cfg(test)]
@@ -44,5 +82,13 @@ mod tests {
         let meter = Length::meter();
         let meter_parsed = MeasureUnit::try_from_str("meter").unwrap();
         assert_eq!(meter.unit, meter_parsed);
+
+        let yard = Length::yard();
+        let yard_parsed = MeasureUnit::try_from_str("yard").unwrap();
+        assert_eq!(yard.unit, yard_parsed);
+
+        let furlong = Length::furlong();
+        let furlong_parsed = MeasureUnit::try_from_str("furlong").unwrap();
+        assert_eq!(furlong.unit, furlong_parsed);
     }
 }
