@@ -618,6 +618,9 @@ impl SourceDataProvider {
     /// Returns whether the primary and fallback values loaded by `load_pair` differ
     /// for `locale` or any of its fallback ancestors under `fallbacker`.
     ///
+    /// Returns `Ok(false)` immediately if `load_pair` returns `None` for the primary
+    /// value on the initial `locale` (as there is no entry to emit for that locale).
+    ///
     /// Used for CLDR JSON files (such as `dateFields.json` and `units.json`) whose
     /// width aliases in `root` are resolved into every locale. A locale whose value
     /// equals its fallback still needs an entry whenever an ancestor differs, so
@@ -630,12 +633,17 @@ impl SourceDataProvider {
         mut load_pair: impl FnMut(&DataLocale) -> Result<(Option<T>, Option<T>), DataError>,
     ) -> Result<bool, DataError> {
         let mut iter = fallbacker.fallback_for(locale);
+        let mut is_initial = true;
         loop {
             let loc = iter.get();
             let (primary, fallback) = load_pair(loc)?;
             if primary.is_some() && primary != fallback {
                 return Ok(true);
             }
+            if is_initial && primary.is_none() {
+                return Ok(false);
+            }
+            is_initial = false;
             if loc.is_unknown() {
                 return Ok(false);
             }
@@ -661,6 +669,26 @@ fn test_differs_in_fallback_chain() {
     // `und` where primary == fallback -> false.
     assert!(!differs(data_locale!("und"), &|_| (Some(1), Some(1))));
 
+    // Missing `primary` on initial locale -> false even if an ancestor differs.
+    assert!(!differs(data_locale!("en-001"), &|loc| {
+        if *loc == data_locale!("en-001") {
+            (None, Some(1))
+        } else if *loc == data_locale!("en") {
+            (Some(2), Some(1))
+        } else {
+            (Some(1), Some(1))
+        }
+    }));
+    assert!(!differs(data_locale!("en-001"), &|loc| {
+        if *loc == data_locale!("en-001") {
+            (None, None)
+        } else if *loc == data_locale!("en") {
+            (Some(2), Some(1))
+        } else {
+            (Some(1), Some(1))
+        }
+    }));
+
     // Leaf locale differing from fallback -> true.
     assert!(differs(data_locale!("en"), &|loc| {
         if *loc == data_locale!("en") {
@@ -682,8 +710,8 @@ fn test_differs_in_fallback_chain() {
     // Child (`en-001`), parent (`en`), and `und` all equal -> false.
     assert!(!differs(data_locale!("en-001"), &|_| (Some(1), Some(1))));
 
-    // Missing intermediate locale `(None, None)` skips cleanly to parent.
-    assert!(differs(data_locale!("en-001"), &|loc| {
+    // Missing intermediate locale (`en-GB` -> `en-001` -> `en`) skips cleanly to parent.
+    assert!(differs(data_locale!("en-GB"), &|loc| {
         if *loc == data_locale!("en-001") {
             (None, None)
         } else if *loc == data_locale!("en") {
