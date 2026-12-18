@@ -100,13 +100,13 @@ impl InternalTransliterator {
             Self::Composing(normalizer) => {
                 if let Cow::Owned(buf) = normalizer.as_borrowed().normalize(rep.as_str_modifiable())
                 {
-                    rep.replace_modifiable_with_str(&buf);
+                    rep.replace_modifiable_with_string(buf);
                 }
             }
             Self::Decomposing(normalizer) => {
                 if let Cow::Owned(buf) = normalizer.as_borrowed().normalize(rep.as_str_modifiable())
                 {
-                    rep.replace_modifiable_with_str(&buf);
+                    rep.replace_modifiable_with_string(buf);
                 }
             }
             Self::Lower(casemap) => {
@@ -114,7 +114,7 @@ impl InternalTransliterator {
                     .as_borrowed()
                     .lowercase_to_string(rep.as_str_modifiable(), &LanguageIdentifier::UNKNOWN)
                 {
-                    rep.replace_modifiable_with_str(&buf);
+                    rep.replace_modifiable_with_string(buf);
                 }
             }
             Self::Upper(casemap) => {
@@ -122,7 +122,7 @@ impl InternalTransliterator {
                     .as_borrowed()
                     .uppercase_to_string(rep.as_str_modifiable(), &LanguageIdentifier::UNKNOWN)
                 {
-                    rep.replace_modifiable_with_str(&buf);
+                    rep.replace_modifiable_with_string(buf);
                 }
             }
             Self::Hex(t) => t.transliterate(rep),
@@ -130,7 +130,7 @@ impl InternalTransliterator {
             Self::Remove => rep.replace_modifiable_with_str(""),
             Self::Dyn(custom) => {
                 let replacement = custom.transliterate(rep.as_str(), rep.allowed_range());
-                rep.replace_modifiable_with_str(&replacement)
+                rep.replace_modifiable_with_string(replacement)
             }
         }
     }
