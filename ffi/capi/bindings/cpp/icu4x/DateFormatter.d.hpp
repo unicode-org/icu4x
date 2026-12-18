@@ -21,6 +21,8 @@ namespace capi { struct IsoDate; }
 class IsoDate;
 namespace capi { struct Locale; }
 class Locale;
+namespace capi { struct Parts; }
+class Parts;
 struct DateTimeMismatchedCalendarError;
 class DateTimeAlignment;
 class DateTimeFormatterLoadError;
@@ -42,6 +44,24 @@ namespace icu4x {
  */
 class DateFormatter {
 public:
+
+  /**
+   * Creates a formatter from a UTS #35 skeleton string.
+   *
+   * See the [Rust documentation for `from_skeleton`](https://docs.rs/icu/2.4.0/icu/datetime/fieldbag/struct.DateTimeFieldBag.html#method.from_skeleton) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline static icu4x::diplomat::result<std::unique_ptr<icu4x::DateFormatter>, icu4x::DateTimeFormatterLoadError> create_from_skeleton(const icu4x::Locale& locale, std::string_view skeleton);
+
+  /**
+   * Creates a formatter from a UTS #35 skeleton string.
+   *
+   * See the [Rust documentation for `from_skeleton`](https://docs.rs/icu/2.4.0/icu/datetime/fieldbag/struct.DateTimeFieldBag.html#method.from_skeleton) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline static icu4x::diplomat::result<std::unique_ptr<icu4x::DateFormatter>, icu4x::DateTimeFormatterLoadError> create_from_skeleton_with_provider(const icu4x::DataProvider& provider, const icu4x::Locale& locale, std::string_view skeleton);
 
   /**
    * See the [Rust documentation for `try_new`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.try_new) for more information.
@@ -231,11 +251,47 @@ public:
   inline void format_iso_write(const icu4x::IsoDate& iso_date, W& writeable_output) const;
 
   /**
+   * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.format) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline std::string format_iso_to_parts(const icu4x::IsoDate& iso_date, icu4x::Parts& parts) const;
+  template<typename W>
+  inline void format_iso_to_parts_write(const icu4x::IsoDate& iso_date, icu4x::Parts& parts, W& writeable_output) const;
+
+  /**
+   * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.format) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline std::u16string format_iso_to_parts16(const icu4x::IsoDate& iso_date, icu4x::Parts& parts) const;
+  template<typename W>
+  inline void format_iso_to_parts16_write(const icu4x::IsoDate& iso_date, icu4x::Parts& parts, W& writeable_output) const;
+
+  /**
    * See the [Rust documentation for `format_same_calendar`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.format_same_calendar) for more information.
    */
   inline icu4x::diplomat::result<std::string, icu4x::DateTimeMismatchedCalendarError> format_same_calendar(const icu4x::Date& date) const;
   template<typename W>
   inline icu4x::diplomat::result<std::monostate, icu4x::DateTimeMismatchedCalendarError> format_same_calendar_write(const icu4x::Date& date, W& writeable_output) const;
+
+  /**
+   * See the [Rust documentation for `format_same_calendar`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.format_same_calendar) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline icu4x::diplomat::result<std::string, icu4x::DateTimeMismatchedCalendarError> format_same_calendar_to_parts(const icu4x::Date& date, icu4x::Parts& parts) const;
+  template<typename W>
+  inline icu4x::diplomat::result<std::monostate, icu4x::DateTimeMismatchedCalendarError> format_same_calendar_to_parts_write(const icu4x::Date& date, icu4x::Parts& parts, W& writeable_output) const;
+
+  /**
+   * See the [Rust documentation for `format_same_calendar`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.format_same_calendar) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline icu4x::diplomat::result<std::u16string, icu4x::DateTimeMismatchedCalendarError> format_same_calendar_to_parts16(const icu4x::Date& date, icu4x::Parts& parts) const;
+  template<typename W>
+  inline icu4x::diplomat::result<std::monostate, icu4x::DateTimeMismatchedCalendarError> format_same_calendar_to_parts16_write(const icu4x::Date& date, icu4x::Parts& parts, W& writeable_output) const;
 
     inline const icu4x::capi::DateFormatter* AsFFI() const;
     inline icu4x::capi::DateFormatter* AsFFI();

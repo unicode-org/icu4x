@@ -69,6 +69,14 @@ final class TimeRangeFormatter implements ffi.Finalizable {
     return write.finalize();
   }
 
+  /// See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/range/type.NoCalendarRangeFormatter.html#method.format) for more information.
+  @meta.experimental
+  String formatToParts(Time startTime, Time endTime, Parts parts) {
+    final write = _Write();
+    _icu4x_TimeRangeFormatter_format_to_parts_utf16_mv1(_ffi, startTime._ffi, endTime._ffi, parts._ffi, write._ffi);
+    return write.finalize16();
+  }
+
 }
 
 // ignore: experimental_member_use
@@ -94,5 +102,11 @@ external _ResultOpaqueInt32 _icu4x_TimeRangeFormatter_create_with_provider_mv1(f
 @ffi.Native<ffi.Void Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_TimeRangeFormatter_format_mv1')
 // ignore: non_constant_identifier_names
 external void _icu4x_TimeRangeFormatter_format_mv1(ffi.Pointer<ffi.Opaque> self, ffi.Pointer<ffi.Opaque> startTime, ffi.Pointer<ffi.Opaque> endTime, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
+@ffi.Native<ffi.Void Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_TimeRangeFormatter_format_to_parts_utf16_mv1')
+// ignore: non_constant_identifier_names
+external void _icu4x_TimeRangeFormatter_format_to_parts_utf16_mv1(ffi.Pointer<ffi.Opaque> self, ffi.Pointer<ffi.Opaque> startTime, ffi.Pointer<ffi.Opaque> endTime, ffi.Pointer<ffi.Opaque> parts, ffi.Pointer<ffi.Opaque> write);
 
 // dart format on

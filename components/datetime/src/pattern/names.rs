@@ -3736,6 +3736,11 @@ impl<FSet: DateTimeNamesMarker> RawDateTimeNames<FSet> {
 
                 ///// Numeric symbols /////
 
+                // Y+ (TODO(#5643): week-of-year formatting not yet implemented)
+                (FS::Year(Year::WeekOf), _) => {
+                    return Err(PatternLoadError::UnsupportedLength(error_field));
+                }
+
                 // Don't need data for numeric overrides
                 (_, NumericOverride(_)) => (),
 

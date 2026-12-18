@@ -11,7 +11,7 @@ use icu::locale::fallback::provider::*;
 use icu::locale::provider::*;
 use icu::locale::subtags::{Language, Region, Script, region, script};
 use icu_provider::prelude::*;
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 impl DataProvider<LocaleLikelySubtagsExtendedV1> for SourceDataProvider {
     fn load(
@@ -72,6 +72,9 @@ impl LikelySubtagsResources {
         let likely_subtags: &cldr_serde::likely_subtags::Resource = cache
             .core()
             .read_and_parse("supplemental/likelySubtags.json")?;
+        let territory_containment: &cldr_serde::territory_containment::Resource = cache
+            .core()
+            .read_and_parse("supplemental/territoryContainment.json")?;
         let core_languages = cache
             .locales([
                 CoverageLevel::Basic,
@@ -84,9 +87,27 @@ impl LikelySubtagsResources {
             .collect();
         Ok(transform(
             likely_subtags.supplemental.likely_subtags.iter(),
+            regions(territory_containment),
             core_languages,
         ))
     }
+}
+
+/// All regular regions in CLDR, i.e. no macroregions or deprecated regions.
+fn regions(
+    territory_containment: &cldr_serde::territory_containment::Resource,
+) -> BTreeSet<Region> {
+    let mut regions = BTreeSet::new();
+    let mut containers = BTreeSet::new();
+    for (key, containment) in &territory_containment.supplemental.territory_containment {
+        if key.ends_with("-status-deprecated") {
+            continue;
+        }
+        // Keys with a status suffix don't parse
+        containers.extend(key.parse::<Region>().ok());
+        regions.extend(containment.contains.iter().copied());
+    }
+    &regions - &containers
 }
 
 pub(crate) struct LikelySubtagsResources {
@@ -268,6 +289,7 @@ impl DataProvider<LocaleLikelySubtagsExtendedV1> for LikelySubtagsResources {
 
 pub(crate) fn transform<'x>(
     it: impl Iterator<Item = (&'x LanguageIdentifier, &'x LanguageIdentifier)> + 'x,
+    regions: impl IntoIterator<Item = Region>,
     core_languages: HashSet<Language>,
 ) -> LikelySubtagsResources {
     let mut language_script = BTreeMap::new();
@@ -336,7 +358,6 @@ pub(crate) fn transform<'x>(
                 script_region.insert((s, r), l);
                 script.insert(s, (l, r));
                 region.insert(r, (l, s));
-
             });
         }
     }
@@ -371,6 +392,15 @@ pub(crate) fn transform<'x>(
                 format!("no mapping for und-{und_s}")
             }
         );
+    }
+
+    // CLDR (<= 49) has no und-R expansions for regions that are covered by its und->LSR
+    // expansion (e.g. und-GB->en-Latn-GB). We don't use that as a fallback (CLDR-14524),
+    // so backfill these from `und`.
+    for r in regions {
+        if r != und_r {
+            region.entry(r).or_insert((und_l, und_s));
+        }
     }
 
     LikelySubtagsResources {
@@ -437,6 +467,12 @@ fn test_exhaustive() {
             (langid!("tlh-Latn"), langid!("tlh-Latn")),
             (langid!("tlh-US"), langid!("tlh-US")),
             (langid!("tlh-SA"), langid!("tlh-SA")),
+            // Regions without und-R expansion use the und expansion
+            (langid!("und-GB"), langid!("en-Latn-GB")),
+            // ... but macroregions don't
+            (langid!("und-001"), langid!("und-001")),
+            // ... and it has lower priority than und-R expansions
+            (langid!("und-Latn-AT"), langid!("de-Latn-AT")),
         ])
     {
         if source.is_unknown() {

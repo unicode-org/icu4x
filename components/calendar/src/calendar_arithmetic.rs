@@ -933,9 +933,11 @@ impl<C: DateFieldsResolver> ArithmeticDate<C> {
     ) -> DateDuration {
         // Non-spec optimization: fast path for day/week diffs
         // Avoids quadratic behavior in surpasses() for days/weeks
+        //
+        // No largest unit means days (see `DateDifferenceOptions::largest_unit`).
         if matches!(
             options.largest_unit,
-            Some(DateDurationUnit::Days) | Some(DateDurationUnit::Weeks)
+            None | Some(DateDurationUnit::Days) | Some(DateDurationUnit::Weeks)
         ) {
             let from = self.to_rata_die();
             let to = other.to_rata_die();

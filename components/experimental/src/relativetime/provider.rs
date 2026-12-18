@@ -18,6 +18,9 @@ use zerovec::VarZeroVec;
 
 icu_provider::data_marker!(
     /// `RelativetimeSecondLongV1`
+    ///
+    /// Sparse relative to [`RelativetimeSecondShortV1`]: entries identical
+    /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeSecondLongV1,
     RelativeTimePatternData<'static>,
 );
@@ -28,11 +31,17 @@ icu_provider::data_marker!(
 );
 icu_provider::data_marker!(
     /// `RelativetimeSecondNarrowV1`
+    ///
+    /// Sparse relative to [`RelativetimeSecondShortV1`]: entries identical
+    /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeSecondNarrowV1,
     RelativeTimePatternData<'static>,
 );
 icu_provider::data_marker!(
     /// `RelativetimeMinuteLongV1`
+    ///
+    /// Sparse relative to [`RelativetimeMinuteShortV1`]: entries identical
+    /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeMinuteLongV1,
     RelativeTimePatternData<'static>,
 );
@@ -43,11 +52,17 @@ icu_provider::data_marker!(
 );
 icu_provider::data_marker!(
     /// `RelativetimeMinuteNarrowV1`
+    ///
+    /// Sparse relative to [`RelativetimeMinuteShortV1`]: entries identical
+    /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeMinuteNarrowV1,
     RelativeTimePatternData<'static>,
 );
 icu_provider::data_marker!(
     /// `RelativetimeHourLongV1`
+    ///
+    /// Sparse relative to [`RelativetimeHourShortV1`]: entries identical
+    /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeHourLongV1,
     RelativeTimePatternData<'static>,
 );
@@ -58,11 +73,17 @@ icu_provider::data_marker!(
 );
 icu_provider::data_marker!(
     /// `RelativetimeHourNarrowV1`
+    ///
+    /// Sparse relative to [`RelativetimeHourShortV1`]: entries identical
+    /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeHourNarrowV1,
     RelativeTimePatternData<'static>,
 );
 icu_provider::data_marker!(
     /// `RelativetimeDayLongV1`
+    ///
+    /// Sparse relative to [`RelativetimeDayShortV1`]: entries identical
+    /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeDayLongV1,
     RelativeTimePatternData<'static>,
 );
@@ -73,11 +94,17 @@ icu_provider::data_marker!(
 );
 icu_provider::data_marker!(
     /// `RelativetimeDayNarrowV1`
+    ///
+    /// Sparse relative to [`RelativetimeDayShortV1`]: entries identical
+    /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeDayNarrowV1,
     RelativeTimePatternData<'static>,
 );
 icu_provider::data_marker!(
     /// `RelativetimeWeekLongV1`
+    ///
+    /// Sparse relative to [`RelativetimeWeekShortV1`]: entries identical
+    /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeWeekLongV1,
     RelativeTimePatternData<'static>,
 );
@@ -88,11 +115,17 @@ icu_provider::data_marker!(
 );
 icu_provider::data_marker!(
     /// `RelativetimeWeekNarrowV1`
+    ///
+    /// Sparse relative to [`RelativetimeWeekShortV1`]: entries identical
+    /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeWeekNarrowV1,
     RelativeTimePatternData<'static>,
 );
 icu_provider::data_marker!(
     /// `RelativetimeMonthLongV1`
+    ///
+    /// Sparse relative to [`RelativetimeMonthShortV1`]: entries identical
+    /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeMonthLongV1,
     RelativeTimePatternData<'static>,
 );
@@ -103,11 +136,17 @@ icu_provider::data_marker!(
 );
 icu_provider::data_marker!(
     /// `RelativetimeMonthNarrowV1`
+    ///
+    /// Sparse relative to [`RelativetimeMonthShortV1`]: entries identical
+    /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeMonthNarrowV1,
     RelativeTimePatternData<'static>,
 );
 icu_provider::data_marker!(
     /// `RelativetimeQuarterLongV1`
+    ///
+    /// Sparse relative to [`RelativetimeQuarterShortV1`]: entries identical
+    /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeQuarterLongV1,
     RelativeTimePatternData<'static>,
 );
@@ -118,11 +157,17 @@ icu_provider::data_marker!(
 );
 icu_provider::data_marker!(
     /// `RelativetimeQuarterNarrowV1`
+    ///
+    /// Sparse relative to [`RelativetimeQuarterShortV1`]: entries identical
+    /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeQuarterNarrowV1,
     RelativeTimePatternData<'static>,
 );
 icu_provider::data_marker!(
     /// `RelativetimeYearLongV1`
+    ///
+    /// Sparse relative to [`RelativetimeYearShortV1`]: entries identical
+    /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeYearLongV1,
     RelativeTimePatternData<'static>,
 );
@@ -133,6 +178,9 @@ icu_provider::data_marker!(
 );
 icu_provider::data_marker!(
     /// `RelativetimeYearNarrowV1`
+    ///
+    /// Sparse relative to [`RelativetimeYearShortV1`]: entries identical
+    /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeYearNarrowV1,
     RelativeTimePatternData<'static>,
 );

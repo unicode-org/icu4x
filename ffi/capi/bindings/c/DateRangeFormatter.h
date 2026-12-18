@@ -14,6 +14,7 @@
 #include "DateTimeLength.d.h"
 #include "IsoDate.d.h"
 #include "Locale.d.h"
+#include "Parts.d.h"
 #include "YearStyle.d.h"
 
 #include "DateRangeFormatter.d.h"
@@ -85,7 +86,15 @@ icu4x_DateRangeFormatter_create_y_with_provider_mv1_result icu4x_DateRangeFormat
 
 void icu4x_DateRangeFormatter_format_iso_mv1(const DateRangeFormatter* self, const IsoDate* start_iso_date, const IsoDate* end_iso_date, DiplomatWrite* write);
 
+void icu4x_DateRangeFormatter_format_iso_to_parts_mv1(const DateRangeFormatter* self, const IsoDate* start_iso_date, const IsoDate* end_iso_date, Parts* parts, DiplomatWrite* write);
+
+void icu4x_DateRangeFormatter_format_iso_to_parts_utf16_mv1(const DateRangeFormatter* self, const IsoDate* start_iso_date, const IsoDate* end_iso_date, Parts* parts, DiplomatWrite* write);
+
 void icu4x_DateRangeFormatter_format_same_calendar_mv1(const DateRangeFormatter* self, const Date* start_date, const Date* end_date, DiplomatWrite* write);
+
+void icu4x_DateRangeFormatter_format_same_calendar_to_parts_mv1(const DateRangeFormatter* self, const Date* start_date, const Date* end_date, Parts* parts, DiplomatWrite* write);
+
+void icu4x_DateRangeFormatter_format_same_calendar_to_parts_utf16_mv1(const DateRangeFormatter* self, const Date* start_date, const Date* end_date, Parts* parts, DiplomatWrite* write);
 
 void icu4x_DateRangeFormatter_destroy_mv1(DateRangeFormatter* self);
 

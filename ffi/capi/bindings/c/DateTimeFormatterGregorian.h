@@ -13,6 +13,7 @@
 #include "DateTimeLength.d.h"
 #include "IsoDate.d.h"
 #include "Locale.d.h"
+#include "Parts.d.h"
 #include "Time.d.h"
 #include "TimePrecision.d.h"
 #include "YearStyle.d.h"
@@ -23,6 +24,12 @@
 
 
 
+
+typedef struct icu4x_DateTimeFormatterGregorian_create_from_skeleton_mv1_result {union {DateTimeFormatterGregorian* ok; DateTimeFormatterLoadError err;}; bool is_ok;} icu4x_DateTimeFormatterGregorian_create_from_skeleton_mv1_result;
+icu4x_DateTimeFormatterGregorian_create_from_skeleton_mv1_result icu4x_DateTimeFormatterGregorian_create_from_skeleton_mv1(const Locale* locale, DiplomatStringView skeleton);
+
+typedef struct icu4x_DateTimeFormatterGregorian_create_from_skeleton_with_provider_mv1_result {union {DateTimeFormatterGregorian* ok; DateTimeFormatterLoadError err;}; bool is_ok;} icu4x_DateTimeFormatterGregorian_create_from_skeleton_with_provider_mv1_result;
+icu4x_DateTimeFormatterGregorian_create_from_skeleton_with_provider_mv1_result icu4x_DateTimeFormatterGregorian_create_from_skeleton_with_provider_mv1(const DataProvider* provider, const Locale* locale, DiplomatStringView skeleton);
 
 typedef struct icu4x_DateTimeFormatterGregorian_create_dt_mv1_result {union {DateTimeFormatterGregorian* ok; DateTimeFormatterLoadError err;}; bool is_ok;} icu4x_DateTimeFormatterGregorian_create_dt_mv1_result;
 icu4x_DateTimeFormatterGregorian_create_dt_mv1_result icu4x_DateTimeFormatterGregorian_create_dt_mv1(const Locale* locale, DateTimeLength_option length, TimePrecision_option time_precision, DateTimeAlignment_option alignment);
@@ -67,6 +74,10 @@ typedef struct icu4x_DateTimeFormatterGregorian_create_et_with_provider_mv1_resu
 icu4x_DateTimeFormatterGregorian_create_et_with_provider_mv1_result icu4x_DateTimeFormatterGregorian_create_et_with_provider_mv1(const DataProvider* provider, const Locale* locale, DateTimeLength_option length, TimePrecision_option time_precision, DateTimeAlignment_option alignment);
 
 void icu4x_DateTimeFormatterGregorian_format_iso_mv1(const DateTimeFormatterGregorian* self, const IsoDate* iso_date, const Time* time, DiplomatWrite* write);
+
+void icu4x_DateTimeFormatterGregorian_format_iso_to_parts_mv1(const DateTimeFormatterGregorian* self, const IsoDate* iso_date, const Time* time, Parts* parts, DiplomatWrite* write);
+
+void icu4x_DateTimeFormatterGregorian_format_iso_to_parts_utf16_mv1(const DateTimeFormatterGregorian* self, const IsoDate* iso_date, const Time* time, Parts* parts, DiplomatWrite* write);
 
 void icu4x_DateTimeFormatterGregorian_destroy_mv1(DateTimeFormatterGregorian* self);
 

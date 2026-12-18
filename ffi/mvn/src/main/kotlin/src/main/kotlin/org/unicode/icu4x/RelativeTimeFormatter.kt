@@ -56,6 +56,7 @@ internal interface RelativeTimeFormatterLib: Library {
     fun icu4x_RelativeTimeFormatter_create_narrow_year_mv1(locale: Pointer, options: RelativeTimeFormatterOptionsNative): ResultPointerInt
     fun icu4x_RelativeTimeFormatter_create_narrow_year_with_provider_mv1(provider: Pointer, locale: Pointer, options: RelativeTimeFormatterOptionsNative): ResultPointerInt
     fun icu4x_RelativeTimeFormatter_format_mv1(handle: Pointer, value: Pointer, write: Pointer): Unit
+    fun icu4x_RelativeTimeFormatter_format_to_parts_utf16_mv1(handle: Pointer, value: Pointer, parts: Pointer, write: Pointer): Unit
 }
 /**
  * An ICU4X `RelativeTimeFormatter` object capable of formatting a [Decimal] into a
@@ -1161,6 +1162,21 @@ class RelativeTimeFormatter internal constructor (
         val returnVal = lib.icu4x_RelativeTimeFormatter_format_mv1(handle, value.handle, write);
         
         val returnString = DW.writeToString(write)
+        return returnString
+    }
+    
+    /**
+     * Formats a [Decimal] to a UTF-16 string, recording part spans into [Parts].
+     *
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/experimental/relativetime/struct.RelativeTimeFormatter.html#method.format) for more information.
+     *
+     * 🚧 This API is unstable and may experience breaking changes outside major releases.
+     */
+    fun formatToParts(value: Decimal, parts: Parts): String {
+        val write = DW.lib.diplomat_buffer_write_create(0)
+        val returnVal = lib.icu4x_RelativeTimeFormatter_format_to_parts_utf16_mv1(handle, value.handle, parts.handle /* note this is a mutable reference. Think carefully about using, especially concurrently */, write);
+        
+        val returnString = DW.writeToString16(write)
         return returnString
     }
 
