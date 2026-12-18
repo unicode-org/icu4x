@@ -834,13 +834,39 @@ impl Transliterator {
         }
     }
 
+    /// Transliterates `input` and returns its transliteration.
+    ///
+    /// If transliteration leaves `input` unchanged, this avoids allocating and returns [`Cow::Borrowed`].
+    ///
+    /// # Examples
+    /// ```
+    /// use icu::experimental::transliterate::Transliterator;
+    /// use std::borrow::Cow;
+    ///
+    /// let locale = "de-t-de-d0-ascii".parse().unwrap();
+    /// let t = Transliterator::try_new(&locale).unwrap();
+    ///
+    /// assert!(matches!(
+    ///     t.transliterate_cow("Hello world"),
+    ///     Cow::Borrowed("Hello world")
+    /// ));
+    /// assert!(matches!(
+    ///     t.transliterate_cow("Über"),
+    ///     Cow::Owned(ref s) if s == "Ueber"
+    /// ));
+    /// ```
+    pub fn transliterate_cow<'a>(&self, input: &'a str) -> Cow<'a, str> {
+        let mut buffer = TransliteratorBuffer::from_str(input);
+        let rep = Replaceable::new(&mut buffer);
+        self.transliterator.transliterate(rep, &self.env);
+        buffer.into_cow()
+    }
+
     // Before stabilization, consider the input type we want to accept here. We might want to
     // use a data structure internally that works nicely with a &str, but if we don't, a String
     // is good to accept because the user might already have one.
     /// Transliterates `input` and returns its transliteration.
     pub fn transliterate(&self, input: String) -> String {
-        // Thought: Seems too much work for the benefits, but maybe have a Cow buffer instead?
-        //  Insertable would only actually to_owned if the replaced bytes differ from the ones already there
         let mut buffer = TransliteratorBuffer::from_string(input);
         let rep = Replaceable::new(&mut buffer);
         self.transliterator.transliterate(rep, &self.env);
