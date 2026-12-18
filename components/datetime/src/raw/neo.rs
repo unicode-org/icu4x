@@ -721,10 +721,7 @@ impl DateTimeZonePatternSelectionData {
             }
         }
 
-        let options = skeleton.to_raw_options();
-        todo!(
-            "Somewhere in this fn where it makes sense, set options.weekday_length to handle the ET and EZ cases"
-        );
+        let mut options = skeleton.to_raw_options();
         let zone = skeleton
             .to_zone()
             .map(ZonePatternSelectionData::new_with_skeleton);
@@ -756,6 +753,28 @@ impl DateTimeZonePatternSelectionData {
         let has_time = time_opt.is_some();
         let date = date_opt.unwrap_or_else(DatePatternSelectionData::none);
         let time = time_opt.unwrap_or_else(TimePatternSelectionData::none);
+
+        // Standalone weekday patterns ("e") use narrow width at Length::Short,
+        // but when glued with time or zone (ET, EZ, ETZ), use the weekday length
+        // from the Medium pattern instead.
+        if glue_type.is_some()
+            && options.date_fields == Some(builder::DateFields::E)
+            && options.length == Some(Length::Short)
+            && options.weekday_length.is_none()
+            && let Some(payload) = date.payload.get_option()
+        {
+            options.weekday_length = payload
+                .get(Length::Medium, PackedSkeletonVariant::Standard)
+                .items
+                .iter()
+                .find_map(|item| match item {
+                    PatternItem::Field(Field {
+                        symbol: FieldSymbol::Weekday(_),
+                        length,
+                    }) => Some(length.numeric_to_abbr()),
+                    _ => None,
+                });
+        }
 
         let prefs = if has_time {
             RawPreferences::from_prefs(prefs)
