@@ -98,6 +98,11 @@ icu_provider::data_marker!(
     "collation/root/v1",
     CollationData<'static>,
     is_singleton = true,
+    #[cfg(feature = "datagen")]
+    superseded = Some(icu_provider::export::SupersededMarker::new(
+        icu_provider::export::Icu4xVersion::new(2, 5, 0),
+        &[CollationRootV2::INFO.id],
+    )),
 );
 icu_provider::data_marker!(
     /// Data marker for collation tailorings.
@@ -107,6 +112,11 @@ icu_provider::data_marker!(
     fallback_config = SCRIPT_FALLBACK,
     #[cfg(feature = "datagen")]
     attributes_domain = "collator",
+    #[cfg(feature = "datagen")]
+    superseded = Some(icu_provider::export::SupersededMarker::new(
+        icu_provider::export::Icu4xVersion::new(2, 5, 0),
+        &[CollationTailoringV2::INFO.id],
+    )),
 );
 icu_provider::data_marker!(
     /// Data marker for singleton root collation data, v2.

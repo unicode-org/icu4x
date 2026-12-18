@@ -94,7 +94,12 @@ icu_provider::data_marker!(
     NormalizerNfcV1,
     "normalizer/nfc/v1",
     CanonicalCompositions<'static>,
-    is_singleton = true
+    is_singleton = true,
+    #[cfg(feature = "datagen")]
+    superseded = Some(icu_provider::export::SupersededMarker::new(
+        icu_provider::export::Icu4xVersion::new(2, 5, 0),
+        &[NormalizerNfcV2::INFO.id],
+    )),
 );
 icu_provider::data_marker!(
     /// Marker for data for composition.
