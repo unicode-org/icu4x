@@ -1775,9 +1775,12 @@ pub(crate) fn apply_precision(
         Rounding::R1 => (-precision, RoundingIncrement::MultiplesOf1),
     };
 
-    value.rounded_with_mode_and_increment(
+    let mut rounded = value.rounded_with_mode_and_increment(
         magnitude,
         SignedRoundingMode::Unsigned(UnsignedRoundingMode::HalfExpand),
         increment,
-    )
+    );
+    // Rounding to 20 or 50 happens one digit higher, which drops the last fraction digit.
+    rounded.pad_end(-precision);
+    rounded
 }
