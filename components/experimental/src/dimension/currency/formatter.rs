@@ -170,11 +170,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
                 essential,
                 iso_code: currency.iso_code(),
             },
-            // An empty symbol (CLDR's U+200B ZERO WIDTH SPACE, stored as `""` by datagen)
-            // means the locale intentionally has no symbol for this currency; see
-            // `EmptySymbolFallback`. This is different from a missing entry (`None`),
-            // which falls back to the ISO code.
-            Some(res) if res.payload.get().as_str().is_empty() => match empty_symbol_fallback {
+            Some(res) if res.payload.get().is_no_currency() => match empty_symbol_fallback {
                 EmptySymbolFallback::NoCurrency => {
                     let patterns =
                         load_with_fallback::<CurrencyPatternsNoCurrencyV1>(provider, ids)?.payload;

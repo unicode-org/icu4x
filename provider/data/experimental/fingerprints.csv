@@ -64536,7 +64536,7 @@ currency/symbols/v1, <lookup>, 16972B, 3036 identifiers
 currency/symbols/v1, <total>, 26449B, 7405B, 828 unique payloads
 currency/symbols/v1, af-NA/NAD, 26B, 3B, 8f758e12daad89e7
 currency/symbols/v1, af/BYNn, 28B, 5B, a21564eab881e652
-currency/symbols/v1, af/CAD, 25B, 2B, 97cd4030daf680b8
+currency/symbols/v1, af/CAD, 25B, 2B, dd8897bbb3cd45d2
 currency/symbols/v1, af/CHFn, 27B, 4B, e941b759e850df12
 currency/symbols/v1, af/MXN, -> af/CAD
 currency/symbols/v1, af/PHP, -> af/CAD
