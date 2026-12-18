@@ -6,6 +6,7 @@ import type { DurationFormatterOptions } from "./DurationFormatterOptions"
 import type { DurationFormatterOptions_obj } from "./DurationFormatterOptions"
 import type { Duration_obj } from "./Duration"
 import type { Locale } from "./Locale"
+import type { Parts } from "./Parts"
 import type { pointer, codepoint } from "./diplomat-runtime.d.ts";
 
 
@@ -37,6 +38,15 @@ export class DurationFormatter {
      * @experimental
      */
     format(duration: Duration_obj): string;
+
+    /**
+     * Formats a {@link Duration} to a UTF-16 string, recording part spans into {@link Parts}.
+     *
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/experimental/duration/struct.DurationFormatter.html#method.format) for more information.
+     *
+     * @experimental
+     */
+    formatToParts(duration: Duration_obj, parts: Parts): string;
 
     /**
      * Creates a new {@link DurationFormatter} from locale data and an options bag using compiled data.

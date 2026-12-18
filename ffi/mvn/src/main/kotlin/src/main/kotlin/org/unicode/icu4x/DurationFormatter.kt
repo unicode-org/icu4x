@@ -10,6 +10,7 @@ internal interface DurationFormatterLib: Library {
     fun icu4x_DurationFormatter_create_v1_mv1(locale: Pointer, options: DurationFormatterOptionsNative): ResultPointerInt
     fun icu4x_DurationFormatter_create_v1_with_provider_mv1(provider: Pointer, locale: Pointer, options: DurationFormatterOptionsNative): ResultPointerInt
     fun icu4x_DurationFormatter_format_mv1(handle: Pointer, duration: DurationNative, write: Pointer): Unit
+    fun icu4x_DurationFormatter_format_to_parts_utf16_mv1(handle: Pointer, duration: DurationNative, parts: Pointer, write: Pointer): Unit
 }
 /**
  * See the [Rust documentation for `DurationFormatter`](https://docs.rs/icu/2.4.0/icu/experimental/duration/struct.DurationFormatter.html) for more information.
@@ -100,6 +101,21 @@ class DurationFormatter internal constructor (
         val returnVal = lib.icu4x_DurationFormatter_format_mv1(handle, duration.toNative(), write);
         
         val returnString = DW.writeToString(write)
+        return returnString
+    }
+    
+    /**
+     * Formats a [Duration] to a UTF-16 string, recording part spans into [Parts].
+     *
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/experimental/duration/struct.DurationFormatter.html#method.format) for more information.
+     *
+     * 🚧 This API is unstable and may experience breaking changes outside major releases.
+     */
+    fun formatToParts(duration: Duration, parts: Parts): String {
+        val write = DW.lib.diplomat_buffer_write_create(0)
+        val returnVal = lib.icu4x_DurationFormatter_format_to_parts_utf16_mv1(handle, duration.toNative(), parts.handle /* note this is a mutable reference. Think carefully about using, especially concurrently */, write);
+        
+        val returnString = DW.writeToString16(write)
         return returnString
     }
 

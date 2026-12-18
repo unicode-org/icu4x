@@ -26,6 +26,7 @@ pub mod ffi {
         errors::ffi::DateTimeFormatterLoadError,
         errors::ffi::DateTimeMismatchedCalendarError,
         locale_core::ffi::Locale,
+        parts::ffi::Parts,
         time::ffi::Time,
     };
 
@@ -208,6 +209,94 @@ pub mod ffi {
             {%- endif %}
             let _infallible = self.0.format(&start_value, &end_value).write_to(write);
         }
+        #[diplomat::rust_link(icu::datetime::range::{{ formatter_kind.rustlink_range() }}::format, {{ formatter_kind.rustlink_doctype_fn() }})]
+        #[diplomat::rust_link(icu::datetime::range::FormattedDateRange, Struct, hidden)]
+        #[diplomat::attr(not(supports = utf8_strings), disable)]
+        pub fn format{% if flavor.has_date() %}_iso{% endif %}_to_parts(
+            &self,
+            {%- if flavor.has_date() %}
+            start_iso_date: &IsoDate,
+            {%- endif %}
+            {%- if flavor.has_time() %}
+            start_time: &Time,
+            {%- endif %}
+            {%- if flavor.has_date() %}
+            end_iso_date: &IsoDate,
+            {%- endif %}
+            {%- if flavor.has_time() %}
+            end_time: &Time,
+            {%- endif %}
+            parts: &mut Parts,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) {
+            {%- if flavor.has_date() %}
+            let start_date = start_iso_date.0{% if formatter_kind.is_gregorian %}.to_calendar(Gregorian){% endif %};
+            let end_date = end_iso_date.0{% if formatter_kind.is_gregorian %}.to_calendar(Gregorian){% endif %};
+            {%- if flavor.has_time() %}
+            let start_value = icu_time::DateTime {
+                date: start_date,
+                time: start_time.0,
+            };
+            let end_value = icu_time::DateTime {
+                date: end_date,
+                time: end_time.0,
+            };
+            {%- else %}
+            let start_value = start_date;
+            let end_value = end_date;
+            {%- endif %}
+            {%- else %}
+            let start_value = start_time.0;
+            let end_value = end_time.0;
+            {%- endif %}
+            let _infallible = crate::unstable::parts::write_to_parts(&self.0.format(&start_value, &end_value), parts, write);
+        }
+        #[diplomat::rust_link(icu::datetime::range::{{ formatter_kind.rustlink_range() }}::format, {{ formatter_kind.rustlink_doctype_fn() }})]
+        #[diplomat::rust_link(icu::datetime::range::FormattedDateRange, Struct, hidden)]
+        #[diplomat::attr(not(any(supports = utf8_strings, kotlin)), rename = "format{% if flavor.has_date() %}_iso{% endif %}_to_parts")]
+        #[diplomat::attr(kotlin, rename = "format{% if flavor.has_date() %}Iso{% endif %}ToParts")]
+        #[diplomat::attr(supports = utf8_strings, rename = "format{% if flavor.has_date() %}_iso{% endif %}_to_parts16")]
+        #[diplomat::cfg(supports = utf16_writeables)]
+        #[diplomat::attr(demo_gen, disable)]
+        pub fn format{% if flavor.has_date() %}_iso{% endif %}_to_parts_utf16(
+            &self,
+            {%- if flavor.has_date() %}
+            start_iso_date: &IsoDate,
+            {%- endif %}
+            {%- if flavor.has_time() %}
+            start_time: &Time,
+            {%- endif %}
+            {%- if flavor.has_date() %}
+            end_iso_date: &IsoDate,
+            {%- endif %}
+            {%- if flavor.has_time() %}
+            end_time: &Time,
+            {%- endif %}
+            parts: &mut Parts,
+            write: &mut diplomat_runtime::DiplomatWrite16,
+        ) {
+            {%- if flavor.has_date() %}
+            let start_date = start_iso_date.0{% if formatter_kind.is_gregorian %}.to_calendar(Gregorian){% endif %};
+            let end_date = end_iso_date.0{% if formatter_kind.is_gregorian %}.to_calendar(Gregorian){% endif %};
+            {%- if flavor.has_time() %}
+            let start_value = icu_time::DateTime {
+                date: start_date,
+                time: start_time.0,
+            };
+            let end_value = icu_time::DateTime {
+                date: end_date,
+                time: end_time.0,
+            };
+            {%- else %}
+            let start_value = start_date;
+            let end_value = end_date;
+            {%- endif %}
+            {%- else %}
+            let start_value = start_time.0;
+            let end_value = end_time.0;
+            {%- endif %}
+            let _infallible = crate::unstable::parts::write_to_parts_utf16(&self.0.format(&start_value, &end_value), parts, write);
+        }
         {% if !formatter_kind.is_fixed_calendar %}
         #[diplomat::rust_link(icu::datetime::range::{{ formatter_kind.rustlink_range() }}::format, {{ formatter_kind.rustlink_doctype_fn() }})]
         #[diplomat::rust_link(icu::datetime::range::FormattedDateRange, Struct, hidden)]
@@ -245,6 +334,84 @@ pub mod ffi {
             let end_value = end_d;
             {%- endif %}
             let _infallible = self.0.format(&start_value, &end_value).write_to(write);
+        }
+        #[diplomat::rust_link(icu::datetime::range::{{ formatter_kind.rustlink_range() }}::format, {{ formatter_kind.rustlink_doctype_fn() }})]
+        #[diplomat::rust_link(icu::datetime::range::FormattedDateRange, Struct, hidden)]
+        #[diplomat::attr(not(supports = utf8_strings), disable)]
+        pub fn format_same_calendar_to_parts(
+            &self,
+            {%- if flavor.has_date() %}
+            start_date: &Date,
+            {%- endif %}
+            {%- if flavor.has_time() %}
+            start_time: &Time,
+            {%- endif %}
+            {%- if flavor.has_date() %}
+            end_date: &Date,
+            {%- endif %}
+            {%- if flavor.has_time() %}
+            end_time: &Time,
+            {%- endif %}
+            parts: &mut Parts,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) {
+            let start_d = start_date.0.as_borrowed();
+            let end_d = end_date.0.as_borrowed();
+            {%- if flavor.has_time() %}
+            let start_value = icu_time::DateTime {
+                date: start_d,
+                time: start_time.0,
+            };
+            let end_value = icu_time::DateTime {
+                date: end_d,
+                time: end_time.0,
+            };
+            {%- else %}
+            let start_value = start_d;
+            let end_value = end_d;
+            {%- endif %}
+            let _infallible = crate::unstable::parts::write_to_parts(&self.0.format(&start_value, &end_value), parts, write);
+        }
+        #[diplomat::rust_link(icu::datetime::range::{{ formatter_kind.rustlink_range() }}::format, {{ formatter_kind.rustlink_doctype_fn() }})]
+        #[diplomat::rust_link(icu::datetime::range::FormattedDateRange, Struct, hidden)]
+        #[diplomat::attr(not(any(supports = utf8_strings, kotlin)), rename = "format_same_calendar_to_parts")]
+        #[diplomat::attr(kotlin, rename = "formatSameCalendarToParts")]
+        #[diplomat::attr(supports = utf8_strings, rename = "format_same_calendar_to_parts16")]
+        #[diplomat::cfg(supports = utf16_writeables)]
+        #[diplomat::attr(demo_gen, disable)]
+        pub fn format_same_calendar_to_parts_utf16(
+            &self,
+            {%- if flavor.has_date() %}
+            start_date: &Date,
+            {%- endif %}
+            {%- if flavor.has_time() %}
+            start_time: &Time,
+            {%- endif %}
+            {%- if flavor.has_date() %}
+            end_date: &Date,
+            {%- endif %}
+            {%- if flavor.has_time() %}
+            end_time: &Time,
+            {%- endif %}
+            parts: &mut Parts,
+            write: &mut diplomat_runtime::DiplomatWrite16,
+        ) {
+            let start_d = start_date.0.as_borrowed();
+            let end_d = end_date.0.as_borrowed();
+            {%- if flavor.has_time() %}
+            let start_value = icu_time::DateTime {
+                date: start_d,
+                time: start_time.0,
+            };
+            let end_value = icu_time::DateTime {
+                date: end_d,
+                time: end_time.0,
+            };
+            {%- else %}
+            let start_value = start_d;
+            let end_value = end_d;
+            {%- endif %}
+            let _infallible = crate::unstable::parts::write_to_parts_utf16(&self.0.format(&start_value, &end_value), parts, write);
         }
         {%- endif %}
     }

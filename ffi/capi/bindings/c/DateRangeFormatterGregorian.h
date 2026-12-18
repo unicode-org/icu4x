@@ -13,6 +13,7 @@
 #include "DateTimeLength.d.h"
 #include "IsoDate.d.h"
 #include "Locale.d.h"
+#include "Parts.d.h"
 #include "YearStyle.d.h"
 
 #include "DateRangeFormatterGregorian.d.h"
@@ -83,6 +84,10 @@ typedef struct icu4x_DateRangeFormatterGregorian_create_y_with_provider_mv1_resu
 icu4x_DateRangeFormatterGregorian_create_y_with_provider_mv1_result icu4x_DateRangeFormatterGregorian_create_y_with_provider_mv1(const DataProvider* provider, const Locale* locale, DateTimeLength_option length, DateTimeAlignment_option alignment, YearStyle_option year_style);
 
 void icu4x_DateRangeFormatterGregorian_format_iso_mv1(const DateRangeFormatterGregorian* self, const IsoDate* start_iso_date, const IsoDate* end_iso_date, DiplomatWrite* write);
+
+void icu4x_DateRangeFormatterGregorian_format_iso_to_parts_mv1(const DateRangeFormatterGregorian* self, const IsoDate* start_iso_date, const IsoDate* end_iso_date, Parts* parts, DiplomatWrite* write);
+
+void icu4x_DateRangeFormatterGregorian_format_iso_to_parts_utf16_mv1(const DateRangeFormatterGregorian* self, const IsoDate* start_iso_date, const IsoDate* end_iso_date, Parts* parts, DiplomatWrite* write);
 
 void icu4x_DateRangeFormatterGregorian_destroy_mv1(DateRangeFormatterGregorian* self);
 

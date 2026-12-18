@@ -28,6 +28,36 @@ final class DateFormatter implements ffi.Finalizable {
 
   static final _finalizer = ffi.NativeFinalizer(ffi.Native.addressOf(_internal_icu4x_DateFormatter_destroy_mv1));
 
+  /// Creates a formatter from a UTS #35 skeleton string.
+  ///
+  /// See the [Rust documentation for `from_skeleton`](https://docs.rs/icu/2.4.0/icu/datetime/fieldbag/struct.DateTimeFieldBag.html#method.from_skeleton) for more information.
+  ///
+  /// Throws [DateTimeFormatterLoadError] on failure.
+  @meta.experimental
+  factory DateFormatter.fromSkeleton(Locale locale, String skeleton) {
+    final temp = _FinalizedArena();
+    final result = _icu4x_DateFormatter_create_from_skeleton_mv1(locale._ffi, skeleton._utf8AllocIn(temp.arena));
+    if (!result.isOk) {
+      throw DateTimeFormatterLoadError.values.firstWhere((v) => v._ffi == result.union.err);
+    }
+    return DateFormatter._fromFfi(result.union.ok, []);
+  }
+
+  /// Creates a formatter from a UTS #35 skeleton string.
+  ///
+  /// See the [Rust documentation for `from_skeleton`](https://docs.rs/icu/2.4.0/icu/datetime/fieldbag/struct.DateTimeFieldBag.html#method.from_skeleton) for more information.
+  ///
+  /// Throws [DateTimeFormatterLoadError] on failure.
+  @meta.experimental
+  factory DateFormatter.fromSkeletonWithProvider(DataProvider provider, Locale locale, String skeleton) {
+    final temp = _FinalizedArena();
+    final result = _icu4x_DateFormatter_create_from_skeleton_with_provider_mv1(provider._ffi, locale._ffi, skeleton._utf8AllocIn(temp.arena));
+    if (!result.isOk) {
+      throw DateTimeFormatterLoadError.values.firstWhere((v) => v._ffi == result.union.err);
+    }
+    return DateFormatter._fromFfi(result.union.ok, []);
+  }
+
   /// See the [Rust documentation for `try_new`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.try_new) for more information.
   ///
   /// See the [Rust documentation for `D`](https://docs.rs/icu/2.4.0/icu/datetime/fieldsets/struct.D.html) for more information.
@@ -335,6 +365,14 @@ final class DateFormatter implements ffi.Finalizable {
     return write.finalize();
   }
 
+  /// See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.format) for more information.
+  @meta.experimental
+  String formatIsoToParts(IsoDate isoDate, Parts parts) {
+    final write = _Write();
+    _icu4x_DateFormatter_format_iso_to_parts_utf16_mv1(_ffi, isoDate._ffi, parts._ffi, write._ffi);
+    return write.finalize16();
+  }
+
   /// See the [Rust documentation for `format_same_calendar`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.format_same_calendar) for more information.
   ///
   /// Throws [DateTimeMismatchedCalendarError] on failure.
@@ -347,6 +385,19 @@ final class DateFormatter implements ffi.Finalizable {
     return write.finalize();
   }
 
+  /// See the [Rust documentation for `format_same_calendar`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.format_same_calendar) for more information.
+  ///
+  /// Throws [DateTimeMismatchedCalendarError] on failure.
+  @meta.experimental
+  String formatSameCalendarToParts(Date date, Parts parts) {
+    final write = _Write();
+    final result = _icu4x_DateFormatter_format_same_calendar_to_parts_utf16_mv1(_ffi, date._ffi, parts._ffi, write._ffi);
+    if (!result.isOk) {
+      throw DateTimeMismatchedCalendarError._fromFfi(result.union.err);
+    }
+    return write.finalize16();
+  }
+
 }
 
 // ignore: experimental_member_use
@@ -354,6 +405,18 @@ final class DateFormatter implements ffi.Finalizable {
 @ffi.Native<ffi.Void Function(ffi.Pointer<ffi.Void>)>(isLeaf: true, symbol: 'icu4x_DateFormatter_destroy_mv1')
 // ignore: non_constant_identifier_names
 external void _internal_icu4x_DateFormatter_destroy_mv1(ffi.Pointer<ffi.Void> self);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
+@ffi.Native<_ResultOpaqueInt32 Function(ffi.Pointer<ffi.Opaque>, _SliceUtf8)>(isLeaf: true, symbol: 'icu4x_DateFormatter_create_from_skeleton_mv1')
+// ignore: non_constant_identifier_names
+external _ResultOpaqueInt32 _icu4x_DateFormatter_create_from_skeleton_mv1(ffi.Pointer<ffi.Opaque> locale, _SliceUtf8 skeleton);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
+@ffi.Native<_ResultOpaqueInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, _SliceUtf8)>(isLeaf: true, symbol: 'icu4x_DateFormatter_create_from_skeleton_with_provider_mv1')
+// ignore: non_constant_identifier_names
+external _ResultOpaqueInt32 _icu4x_DateFormatter_create_from_skeleton_with_provider_mv1(ffi.Pointer<ffi.Opaque> provider, ffi.Pointer<ffi.Opaque> locale, _SliceUtf8 skeleton);
 
 // ignore: experimental_member_use
 @meta.RecordUse()
@@ -483,8 +546,20 @@ external void _icu4x_DateFormatter_format_iso_mv1(ffi.Pointer<ffi.Opaque> self, 
 
 // ignore: experimental_member_use
 @meta.RecordUse()
+@ffi.Native<ffi.Void Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_DateFormatter_format_iso_to_parts_utf16_mv1')
+// ignore: non_constant_identifier_names
+external void _icu4x_DateFormatter_format_iso_to_parts_utf16_mv1(ffi.Pointer<ffi.Opaque> self, ffi.Pointer<ffi.Opaque> isoDate, ffi.Pointer<ffi.Opaque> parts, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
 @ffi.Native<_ResultVoidDateTimeMismatchedCalendarErrorFfi Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_DateFormatter_format_same_calendar_mv1')
 // ignore: non_constant_identifier_names
 external _ResultVoidDateTimeMismatchedCalendarErrorFfi _icu4x_DateFormatter_format_same_calendar_mv1(ffi.Pointer<ffi.Opaque> self, ffi.Pointer<ffi.Opaque> date, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
+@ffi.Native<_ResultVoidDateTimeMismatchedCalendarErrorFfi Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_DateFormatter_format_same_calendar_to_parts_utf16_mv1')
+// ignore: non_constant_identifier_names
+external _ResultVoidDateTimeMismatchedCalendarErrorFfi _icu4x_DateFormatter_format_same_calendar_to_parts_utf16_mv1(ffi.Pointer<ffi.Opaque> self, ffi.Pointer<ffi.Opaque> date, ffi.Pointer<ffi.Opaque> parts, ffi.Pointer<ffi.Opaque> write);
 
 // dart format on

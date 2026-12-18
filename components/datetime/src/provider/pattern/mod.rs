@@ -77,6 +77,11 @@ impl TimeGranularity {
     }
 
     #[inline]
+    pub(crate) fn from_iter_items(iter_items: impl Iterator<Item = PatternItem>) -> Self {
+        iter_items.map(Into::into).max().unwrap_or_default()
+    }
+
+    #[inline]
     pub(crate) fn from_ordinal(ordinal: u8) -> TimeGranularity {
         use TimeGranularity::*;
         match ordinal {

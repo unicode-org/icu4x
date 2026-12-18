@@ -138,7 +138,18 @@ pub struct RelativeTimeFormatter {
 }
 
 macro_rules! constructor {
-    ($unstable: ident, $baked: ident, $buffer: ident, $marker: ty) => {
+    (@load $provider:expr, $locale:expr, $marker:ty) => {
+        $provider
+            .load(DataRequest {
+                id: DataIdentifierBorrowed::for_locale($locale),
+                ..Default::default()
+            })
+            .map(|res: DataResponse<$marker>| res.payload.cast())
+    };
+    (@load $provider:expr, $locale:expr, $marker:ty, $fallback_marker:ty) => {
+        RelativeTimeFormatter::load_with_fallback::<_, $marker, $fallback_marker>($provider, $locale)
+    };
+    ($unstable: ident, $baked: ident, $buffer: ident, $marker: ty $(, $fallback_marker: ty)?) => {
 
         /// Create a new [`RelativeTimeFormatter`] from compiled data.
         ///
@@ -156,12 +167,7 @@ macro_rules! constructor {
                 (&prefs).into(),
                 options.into(),
             )?;
-            let rt: DataResponse<$marker> = crate::provider::Baked
-                .load(DataRequest {
-                    id: DataIdentifierBorrowed::for_locale(&locale),
-                    ..Default::default()
-                })?;
-            let rt = rt.payload.cast();
+            let rt = constructor!(@load &crate::provider::Baked, &locale, $marker $(, $fallback_marker)?)?;
             Ok(RelativeTimeFormatter {
                 plural_rules,
                 options,
@@ -190,6 +196,7 @@ macro_rules! constructor {
         where
             D: DataProvider<PluralsCardinalV1>
                 + DataProvider<$marker>
+                $(+ DataProvider<$fallback_marker>)?
                 + DataProvider<DecimalSymbolsV1> + DataProvider<DecimalDigitsV1>
                 + ?Sized,
         {
@@ -200,12 +207,7 @@ macro_rules! constructor {
                 (&prefs).into(),
                 options.into(),
             )?;
-            let rt: DataResponse<$marker> = provider
-                .load(DataRequest {
-                id: DataIdentifierBorrowed::for_locale(&locale),
-                    ..Default::default()
-                })?;
-            let rt = rt.payload.cast();
+            let rt = constructor!(@load provider, &locale, $marker $(, $fallback_marker)?)?;
             Ok(RelativeTimeFormatter {
                 plural_rules,
                 options,
@@ -217,149 +219,193 @@ macro_rules! constructor {
 }
 
 impl RelativeTimeFormatter {
+    /// Loads a `Long` or `Narrow` marker, falling back to the `Short` marker
+    /// when the primary marker does not contain an entry for the locale.
+    fn load_with_fallback<D, M, F>(
+        provider: &D,
+        locale: &DataLocale,
+    ) -> Result<DataPayload<ErasedMarker<RelativeTimePatternData<'static>>>, DataError>
+    where
+        D: DataProvider<M> + DataProvider<F> + ?Sized,
+        M: DataMarker<DataStruct = RelativeTimePatternData<'static>>,
+        F: DataMarker<DataStruct = RelativeTimePatternData<'static>>,
+    {
+        let mut metadata = DataRequestMetadata::default();
+        metadata.silent = true;
+        let req = DataRequest {
+            id: DataIdentifierBorrowed::for_locale(locale),
+            metadata,
+        };
+        let res: Result<DataResponse<M>, DataError> = provider.load(req);
+        if let Some(res) = res.allow_identifier_not_found()? {
+            return Ok(res.payload.cast());
+        }
+        let res: DataResponse<F> = provider.load(DataRequest {
+            id: DataIdentifierBorrowed::for_locale(locale),
+            ..Default::default()
+        })?;
+        Ok(res.payload.cast())
+    }
+
     constructor!(
         try_new_long_second_unstable,
         try_new_long_second,
         try_new_long_second_with_buffer_provider,
-        DatetimeRelativeSecondLongV1
+        RelativetimeSecondLongV1,
+        RelativetimeSecondShortV1
     );
     constructor!(
         try_new_long_minute_unstable,
         try_new_long_minute,
         try_new_long_minute_with_buffer_provider,
-        DatetimeRelativeMinuteLongV1
+        RelativetimeMinuteLongV1,
+        RelativetimeMinuteShortV1
     );
     constructor!(
         try_new_long_hour_unstable,
         try_new_long_hour,
         try_new_long_hour_with_buffer_provider,
-        DatetimeRelativeHourLongV1
+        RelativetimeHourLongV1,
+        RelativetimeHourShortV1
     );
     constructor!(
         try_new_long_day_unstable,
         try_new_long_day,
         try_new_long_day_with_buffer_provider,
-        DatetimeRelativeDayLongV1
+        RelativetimeDayLongV1,
+        RelativetimeDayShortV1
     );
     constructor!(
         try_new_long_week_unstable,
         try_new_long_week,
         try_new_long_week_with_buffer_provider,
-        DatetimeRelativeWeekLongV1
+        RelativetimeWeekLongV1,
+        RelativetimeWeekShortV1
     );
     constructor!(
         try_new_long_month_unstable,
         try_new_long_month,
         try_new_long_month_with_buffer_provider,
-        DatetimeRelativeMonthLongV1
+        RelativetimeMonthLongV1,
+        RelativetimeMonthShortV1
     );
     constructor!(
         try_new_long_quarter_unstable,
         try_new_long_quarter,
         try_new_long_quarter_with_buffer_provider,
-        DatetimeRelativeQuarterLongV1
+        RelativetimeQuarterLongV1,
+        RelativetimeQuarterShortV1
     );
     constructor!(
         try_new_long_year_unstable,
         try_new_long_year,
         try_new_long_year_with_buffer_provider,
-        DatetimeRelativeYearLongV1
+        RelativetimeYearLongV1,
+        RelativetimeYearShortV1
     );
     constructor!(
         try_new_short_second_unstable,
         try_new_short_second,
         try_new_short_second_with_buffer_provider,
-        DatetimeRelativeSecondShortV1
+        RelativetimeSecondShortV1
     );
     constructor!(
         try_new_short_minute_unstable,
         try_new_short_minute,
         try_new_short_minute_with_buffer_provider,
-        DatetimeRelativeMinuteShortV1
+        RelativetimeMinuteShortV1
     );
     constructor!(
         try_new_short_hour_unstable,
         try_new_short_hour,
         try_new_short_hour_with_buffer_provider,
-        DatetimeRelativeHourShortV1
+        RelativetimeHourShortV1
     );
     constructor!(
         try_new_short_day_unstable,
         try_new_short_day,
         try_new_short_day_with_buffer_provider,
-        DatetimeRelativeDayShortV1
+        RelativetimeDayShortV1
     );
     constructor!(
         try_new_short_week_unstable,
         try_new_short_week,
         try_new_short_week_with_buffer_provider,
-        DatetimeRelativeWeekShortV1
+        RelativetimeWeekShortV1
     );
     constructor!(
         try_new_short_month_unstable,
         try_new_short_month,
         try_new_short_month_with_buffer_provider,
-        DatetimeRelativeMonthShortV1
+        RelativetimeMonthShortV1
     );
     constructor!(
         try_new_short_quarter_unstable,
         try_new_short_quarter,
         try_new_short_quarter_with_buffer_provider,
-        DatetimeRelativeQuarterShortV1
+        RelativetimeQuarterShortV1
     );
     constructor!(
         try_new_short_year_unstable,
         try_new_short_year,
         try_new_short_year_with_buffer_provider,
-        DatetimeRelativeYearShortV1
+        RelativetimeYearShortV1
     );
     constructor!(
         try_new_narrow_second_unstable,
         try_new_narrow_second,
         try_new_narrow_second_with_buffer_provider,
-        DatetimeRelativeSecondNarrowV1
+        RelativetimeSecondNarrowV1,
+        RelativetimeSecondShortV1
     );
     constructor!(
         try_new_narrow_minute_unstable,
         try_new_narrow_minute,
         try_new_narrow_minute_with_buffer_provider,
-        DatetimeRelativeMinuteNarrowV1
+        RelativetimeMinuteNarrowV1,
+        RelativetimeMinuteShortV1
     );
     constructor!(
         try_new_narrow_hour_unstable,
         try_new_narrow_hour,
         try_new_narrow_hour_with_buffer_provider,
-        DatetimeRelativeHourNarrowV1
+        RelativetimeHourNarrowV1,
+        RelativetimeHourShortV1
     );
     constructor!(
         try_new_narrow_day_unstable,
         try_new_narrow_day,
         try_new_narrow_day_with_buffer_provider,
-        DatetimeRelativeDayNarrowV1
+        RelativetimeDayNarrowV1,
+        RelativetimeDayShortV1
     );
     constructor!(
         try_new_narrow_week_unstable,
         try_new_narrow_week,
         try_new_narrow_week_with_buffer_provider,
-        DatetimeRelativeWeekNarrowV1
+        RelativetimeWeekNarrowV1,
+        RelativetimeWeekShortV1
     );
     constructor!(
         try_new_narrow_month_unstable,
         try_new_narrow_month,
         try_new_narrow_month_with_buffer_provider,
-        DatetimeRelativeMonthNarrowV1
+        RelativetimeMonthNarrowV1,
+        RelativetimeMonthShortV1
     );
     constructor!(
         try_new_narrow_quarter_unstable,
         try_new_narrow_quarter,
         try_new_narrow_quarter_with_buffer_provider,
-        DatetimeRelativeQuarterNarrowV1
+        RelativetimeQuarterNarrowV1,
+        RelativetimeQuarterShortV1
     );
     constructor!(
         try_new_narrow_year_unstable,
         try_new_narrow_year,
         try_new_narrow_year_with_buffer_provider,
-        DatetimeRelativeYearNarrowV1
+        RelativetimeYearNarrowV1,
+        RelativetimeYearShortV1
     );
 
     /// Format a `value` according to the locale and formatting options of

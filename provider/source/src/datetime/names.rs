@@ -211,10 +211,10 @@ pub(super) fn needs_flexible_day_periods(
     ];
 
     fn time_format_has_b(formats: &ca::LengthPatterns) -> bool {
-        formats.full.get_pattern().contains('B')
-            || formats.long.get_pattern().contains('B')
-            || formats.medium.get_pattern().contains('B')
-            || formats.short.get_pattern().contains('B')
+        formats.full.get_pattern().contains_char('B')
+            || formats.long.get_pattern().contains_char('B')
+            || formats.medium.get_pattern().contains_char('B')
+            || formats.short.get_pattern().contains_char('B')
     }
 
     for &calendar in ALL_CALENDARS {
@@ -226,7 +226,7 @@ pub(super) fn needs_flexible_day_periods(
                 return true;
             }
             for (skeleton, pattern) in &data.datetime_formats.available_formats.0 {
-                if pattern.contains('B') && !skeleton.contains('B') {
+                if pattern.contains_char('B') && !skeleton.contains('B') {
                     return true;
                 }
             }
@@ -621,12 +621,13 @@ fn datetimepattern_convert(
         .get_pattern();
 
     let pattern = match glue_type {
-        GlueType::DateTime => at_time.parse(),
+        GlueType::DateTime => at_time.parse_generic_pattern(),
         GlueType::DateZone => append_tz.interpolate_to_string(["{1}", "{2}"]).parse(),
         GlueType::TimeZone => append_tz.interpolate_to_string(["{0}", "{2}"]).parse(),
-        GlueType::DateTimeZone => at_time
-            .replace("{0}", &append_tz.interpolate_to_string(["{0}", "{2}"]))
-            .parse(),
+        GlueType::DateTimeZone => at_time.replace_and_parse_generic_pattern(
+            "{0}",
+            &append_tz.interpolate_to_string(["{0}", "{2}"]),
+        ),
     }
     .expect("failed to parse pattern");
     Ok(GluePattern { pattern })

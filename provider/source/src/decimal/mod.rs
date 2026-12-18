@@ -98,28 +98,7 @@ impl SourceDataProvider {
             .collect())
     }
 
-    /// Produce `DataIdentifier`'s for all *used* numbering systems in the form und/<numsys>
-    fn iter_ids_for_used_numbers(&self) -> Result<HashSet<DataIdentifierCow<'static>>, DataError> {
-        Ok(self
-            .cldr()?
-            .numbers()
-            .list_locales()?
-            .flat_map(|locale| {
-                self.get_supported_numsys_for_langid(&locale, false)
-                    .expect("All languages from list_locales should be present")
-                    .into_iter()
-                    .map(move |nsname| {
-                        DataIdentifierBorrowed::for_marker_attributes(
-                            DataMarkerAttributes::try_from_str(&nsname).unwrap(),
-                        )
-                        .into_owned()
-                    })
-            })
-            .collect())
-    }
-
     /// Produce `DataIdentifier`'s for all digit-based numbering systems in the form und/<numsys>
-    #[allow(unused)] // TODO(#5824): Support user-specified numbering systems
     fn iter_all_number_ids(&self) -> Result<HashSet<DataIdentifierCow<'static>>, DataError> {
         use cldr_serde::numbering_systems::NumberingSystemType;
         let resource: &cldr_serde::numbering_systems::Resource = self

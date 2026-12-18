@@ -19,6 +19,7 @@
 #include "DateTimeWriteError.hpp"
 #include "IsoDate.hpp"
 #include "Locale.hpp"
+#include "Parts.hpp"
 #include "TimeZoneInfo.hpp"
 #include "diplomat_runtime.hpp"
 
@@ -26,6 +27,12 @@
 namespace icu4x {
 namespace capi {
     extern "C" {
+
+    typedef struct icu4x_ZonedDateFormatterGregorian_create_from_skeleton_mv1_result {union {icu4x::capi::ZonedDateFormatterGregorian* ok; icu4x::capi::DateTimeFormatterLoadError err;}; bool is_ok;} icu4x_ZonedDateFormatterGregorian_create_from_skeleton_mv1_result;
+    icu4x_ZonedDateFormatterGregorian_create_from_skeleton_mv1_result icu4x_ZonedDateFormatterGregorian_create_from_skeleton_mv1(const icu4x::capi::Locale* locale, icu4x::diplomat::capi::DiplomatStringView skeleton);
+
+    typedef struct icu4x_ZonedDateFormatterGregorian_create_from_skeleton_with_provider_mv1_result {union {icu4x::capi::ZonedDateFormatterGregorian* ok; icu4x::capi::DateTimeFormatterLoadError err;}; bool is_ok;} icu4x_ZonedDateFormatterGregorian_create_from_skeleton_with_provider_mv1_result;
+    icu4x_ZonedDateFormatterGregorian_create_from_skeleton_with_provider_mv1_result icu4x_ZonedDateFormatterGregorian_create_from_skeleton_with_provider_mv1(const icu4x::capi::DataProvider* provider, const icu4x::capi::Locale* locale, icu4x::diplomat::capi::DiplomatStringView skeleton);
 
     typedef struct icu4x_ZonedDateFormatterGregorian_create_specific_long_mv1_result {union {icu4x::capi::ZonedDateFormatterGregorian* ok; icu4x::capi::DateTimeFormatterLoadError err;}; bool is_ok;} icu4x_ZonedDateFormatterGregorian_create_specific_long_mv1_result;
     icu4x_ZonedDateFormatterGregorian_create_specific_long_mv1_result icu4x_ZonedDateFormatterGregorian_create_specific_long_mv1(const icu4x::capi::Locale* locale, const icu4x::capi::DateFormatterGregorian* formatter);
@@ -78,14 +85,39 @@ namespace capi {
     typedef struct icu4x_ZonedDateFormatterGregorian_format_iso_mv1_result {union { icu4x::capi::DateTimeWriteError err;}; bool is_ok;} icu4x_ZonedDateFormatterGregorian_format_iso_mv1_result;
     icu4x_ZonedDateFormatterGregorian_format_iso_mv1_result icu4x_ZonedDateFormatterGregorian_format_iso_mv1(const icu4x::capi::ZonedDateFormatterGregorian* self, const icu4x::capi::IsoDate* iso_date, const icu4x::capi::TimeZoneInfo* zone, icu4x::diplomat::capi::DiplomatWrite* write);
 
+    typedef struct icu4x_ZonedDateFormatterGregorian_format_iso_to_parts_mv1_result {union { icu4x::capi::DateTimeWriteError err;}; bool is_ok;} icu4x_ZonedDateFormatterGregorian_format_iso_to_parts_mv1_result;
+    icu4x_ZonedDateFormatterGregorian_format_iso_to_parts_mv1_result icu4x_ZonedDateFormatterGregorian_format_iso_to_parts_mv1(const icu4x::capi::ZonedDateFormatterGregorian* self, const icu4x::capi::IsoDate* iso_date, const icu4x::capi::TimeZoneInfo* zone, icu4x::capi::Parts* parts, icu4x::diplomat::capi::DiplomatWrite* write);
+
+    typedef struct icu4x_ZonedDateFormatterGregorian_format_iso_to_parts_utf16_mv1_result {union { icu4x::capi::DateTimeWriteError err;}; bool is_ok;} icu4x_ZonedDateFormatterGregorian_format_iso_to_parts_utf16_mv1_result;
+    icu4x_ZonedDateFormatterGregorian_format_iso_to_parts_utf16_mv1_result icu4x_ZonedDateFormatterGregorian_format_iso_to_parts_utf16_mv1(const icu4x::capi::ZonedDateFormatterGregorian* self, const icu4x::capi::IsoDate* iso_date, const icu4x::capi::TimeZoneInfo* zone, icu4x::capi::Parts* parts, icu4x::diplomat::capi::DiplomatWrite* write);
+
     typedef struct icu4x_ZonedDateFormatterGregorian_format_same_calendar_mv1_result {union { icu4x::capi::DateTimeMismatchedCalendarError err;}; bool is_ok;} icu4x_ZonedDateFormatterGregorian_format_same_calendar_mv1_result;
     icu4x_ZonedDateFormatterGregorian_format_same_calendar_mv1_result icu4x_ZonedDateFormatterGregorian_format_same_calendar_mv1(const icu4x::capi::ZonedDateFormatterGregorian* self, const icu4x::capi::Date* date, const icu4x::capi::TimeZoneInfo* zone, icu4x::diplomat::capi::DiplomatWrite* write);
+
+    typedef struct icu4x_ZonedDateFormatterGregorian_format_same_calendar_to_parts_mv1_result {union { icu4x::capi::DateTimeMismatchedCalendarError err;}; bool is_ok;} icu4x_ZonedDateFormatterGregorian_format_same_calendar_to_parts_mv1_result;
+    icu4x_ZonedDateFormatterGregorian_format_same_calendar_to_parts_mv1_result icu4x_ZonedDateFormatterGregorian_format_same_calendar_to_parts_mv1(const icu4x::capi::ZonedDateFormatterGregorian* self, const icu4x::capi::Date* date, const icu4x::capi::TimeZoneInfo* zone, icu4x::capi::Parts* parts, icu4x::diplomat::capi::DiplomatWrite* write);
+
+    typedef struct icu4x_ZonedDateFormatterGregorian_format_same_calendar_to_parts_utf16_mv1_result {union { icu4x::capi::DateTimeMismatchedCalendarError err;}; bool is_ok;} icu4x_ZonedDateFormatterGregorian_format_same_calendar_to_parts_utf16_mv1_result;
+    icu4x_ZonedDateFormatterGregorian_format_same_calendar_to_parts_utf16_mv1_result icu4x_ZonedDateFormatterGregorian_format_same_calendar_to_parts_utf16_mv1(const icu4x::capi::ZonedDateFormatterGregorian* self, const icu4x::capi::Date* date, const icu4x::capi::TimeZoneInfo* zone, icu4x::capi::Parts* parts, icu4x::diplomat::capi::DiplomatWrite* write);
 
     void icu4x_ZonedDateFormatterGregorian_destroy_mv1(ZonedDateFormatterGregorian* self);
 
     } // extern "C"
 } // namespace capi
 } // namespace
+
+inline icu4x::diplomat::result<std::unique_ptr<icu4x::ZonedDateFormatterGregorian>, icu4x::DateTimeFormatterLoadError> icu4x::ZonedDateFormatterGregorian::create_from_skeleton(const icu4x::Locale& locale, std::string_view skeleton) {
+    auto result = icu4x::capi::icu4x_ZonedDateFormatterGregorian_create_from_skeleton_mv1(locale.AsFFI(),
+        {skeleton.data(), skeleton.size()});
+    return result.is_ok ? icu4x::diplomat::result<std::unique_ptr<icu4x::ZonedDateFormatterGregorian>, icu4x::DateTimeFormatterLoadError>(icu4x::diplomat::Ok<std::unique_ptr<icu4x::ZonedDateFormatterGregorian>>(std::unique_ptr<icu4x::ZonedDateFormatterGregorian>(icu4x::ZonedDateFormatterGregorian::FromFFI(result.ok)))) : icu4x::diplomat::result<std::unique_ptr<icu4x::ZonedDateFormatterGregorian>, icu4x::DateTimeFormatterLoadError>(icu4x::diplomat::Err<icu4x::DateTimeFormatterLoadError>(icu4x::DateTimeFormatterLoadError::FromFFI(result.err)));
+}
+
+inline icu4x::diplomat::result<std::unique_ptr<icu4x::ZonedDateFormatterGregorian>, icu4x::DateTimeFormatterLoadError> icu4x::ZonedDateFormatterGregorian::create_from_skeleton_with_provider(const icu4x::DataProvider& provider, const icu4x::Locale& locale, std::string_view skeleton) {
+    auto result = icu4x::capi::icu4x_ZonedDateFormatterGregorian_create_from_skeleton_with_provider_mv1(provider.AsFFI(),
+        locale.AsFFI(),
+        {skeleton.data(), skeleton.size()});
+    return result.is_ok ? icu4x::diplomat::result<std::unique_ptr<icu4x::ZonedDateFormatterGregorian>, icu4x::DateTimeFormatterLoadError>(icu4x::diplomat::Ok<std::unique_ptr<icu4x::ZonedDateFormatterGregorian>>(std::unique_ptr<icu4x::ZonedDateFormatterGregorian>(icu4x::ZonedDateFormatterGregorian::FromFFI(result.ok)))) : icu4x::diplomat::result<std::unique_ptr<icu4x::ZonedDateFormatterGregorian>, icu4x::DateTimeFormatterLoadError>(icu4x::diplomat::Err<icu4x::DateTimeFormatterLoadError>(icu4x::DateTimeFormatterLoadError::FromFFI(result.err)));
+}
 
 inline icu4x::diplomat::result<std::unique_ptr<icu4x::ZonedDateFormatterGregorian>, icu4x::DateTimeFormatterLoadError> icu4x::ZonedDateFormatterGregorian::create_specific_long(const icu4x::Locale& locale, const icu4x::DateFormatterGregorian& formatter) {
     auto result = icu4x::capi::icu4x_ZonedDateFormatterGregorian_create_specific_long_mv1(locale.AsFFI(),
@@ -210,6 +242,48 @@ inline icu4x::diplomat::result<std::monostate, icu4x::DateTimeWriteError> icu4x:
     return result.is_ok ? icu4x::diplomat::result<std::monostate, icu4x::DateTimeWriteError>(icu4x::diplomat::Ok<std::monostate>()) : icu4x::diplomat::result<std::monostate, icu4x::DateTimeWriteError>(icu4x::diplomat::Err<icu4x::DateTimeWriteError>(icu4x::DateTimeWriteError::FromFFI(result.err)));
 }
 
+inline icu4x::diplomat::result<std::string, icu4x::DateTimeWriteError> icu4x::ZonedDateFormatterGregorian::format_iso_to_parts(const icu4x::IsoDate& iso_date, const icu4x::TimeZoneInfo& zone, icu4x::Parts& parts) const {
+    std::string output;
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString(output);
+    auto result = icu4x::capi::icu4x_ZonedDateFormatterGregorian_format_iso_to_parts_mv1(this->AsFFI(),
+        iso_date.AsFFI(),
+        zone.AsFFI(),
+        parts.AsFFI(),
+        &write);
+    return result.is_ok ? icu4x::diplomat::result<std::string, icu4x::DateTimeWriteError>(icu4x::diplomat::Ok<std::string>(std::move(output))) : icu4x::diplomat::result<std::string, icu4x::DateTimeWriteError>(icu4x::diplomat::Err<icu4x::DateTimeWriteError>(icu4x::DateTimeWriteError::FromFFI(result.err)));
+}
+template<typename W>
+inline icu4x::diplomat::result<std::monostate, icu4x::DateTimeWriteError> icu4x::ZonedDateFormatterGregorian::format_iso_to_parts_write(const icu4x::IsoDate& iso_date, const icu4x::TimeZoneInfo& zone, icu4x::Parts& parts, W& writeable) const {
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
+    auto result = icu4x::capi::icu4x_ZonedDateFormatterGregorian_format_iso_to_parts_mv1(this->AsFFI(),
+        iso_date.AsFFI(),
+        zone.AsFFI(),
+        parts.AsFFI(),
+        &write);
+    return result.is_ok ? icu4x::diplomat::result<std::monostate, icu4x::DateTimeWriteError>(icu4x::diplomat::Ok<std::monostate>()) : icu4x::diplomat::result<std::monostate, icu4x::DateTimeWriteError>(icu4x::diplomat::Err<icu4x::DateTimeWriteError>(icu4x::DateTimeWriteError::FromFFI(result.err)));
+}
+
+inline icu4x::diplomat::result<std::u16string, icu4x::DateTimeWriteError> icu4x::ZonedDateFormatterGregorian::format_iso_to_parts16(const icu4x::IsoDate& iso_date, const icu4x::TimeZoneInfo& zone, icu4x::Parts& parts) const {
+    std::u16string output;
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString16(output);
+    auto result = icu4x::capi::icu4x_ZonedDateFormatterGregorian_format_iso_to_parts_utf16_mv1(this->AsFFI(),
+        iso_date.AsFFI(),
+        zone.AsFFI(),
+        parts.AsFFI(),
+        &write);
+    return result.is_ok ? icu4x::diplomat::result<std::u16string, icu4x::DateTimeWriteError>(icu4x::diplomat::Ok<std::u16string>(std::move(output))) : icu4x::diplomat::result<std::u16string, icu4x::DateTimeWriteError>(icu4x::diplomat::Err<icu4x::DateTimeWriteError>(icu4x::DateTimeWriteError::FromFFI(result.err)));
+}
+template<typename W>
+inline icu4x::diplomat::result<std::monostate, icu4x::DateTimeWriteError> icu4x::ZonedDateFormatterGregorian::format_iso_to_parts16_write(const icu4x::IsoDate& iso_date, const icu4x::TimeZoneInfo& zone, icu4x::Parts& parts, W& writeable) const {
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
+    auto result = icu4x::capi::icu4x_ZonedDateFormatterGregorian_format_iso_to_parts_utf16_mv1(this->AsFFI(),
+        iso_date.AsFFI(),
+        zone.AsFFI(),
+        parts.AsFFI(),
+        &write);
+    return result.is_ok ? icu4x::diplomat::result<std::monostate, icu4x::DateTimeWriteError>(icu4x::diplomat::Ok<std::monostate>()) : icu4x::diplomat::result<std::monostate, icu4x::DateTimeWriteError>(icu4x::diplomat::Err<icu4x::DateTimeWriteError>(icu4x::DateTimeWriteError::FromFFI(result.err)));
+}
+
 inline icu4x::diplomat::result<std::string, icu4x::DateTimeMismatchedCalendarError> icu4x::ZonedDateFormatterGregorian::format_same_calendar(const icu4x::Date& date, const icu4x::TimeZoneInfo& zone) const {
     std::string output;
     icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString(output);
@@ -225,6 +299,48 @@ inline icu4x::diplomat::result<std::monostate, icu4x::DateTimeMismatchedCalendar
     auto result = icu4x::capi::icu4x_ZonedDateFormatterGregorian_format_same_calendar_mv1(this->AsFFI(),
         date.AsFFI(),
         zone.AsFFI(),
+        &write);
+    return result.is_ok ? icu4x::diplomat::result<std::monostate, icu4x::DateTimeMismatchedCalendarError>(icu4x::diplomat::Ok<std::monostate>()) : icu4x::diplomat::result<std::monostate, icu4x::DateTimeMismatchedCalendarError>(icu4x::diplomat::Err<icu4x::DateTimeMismatchedCalendarError>(icu4x::DateTimeMismatchedCalendarError::FromFFI(result.err)));
+}
+
+inline icu4x::diplomat::result<std::string, icu4x::DateTimeMismatchedCalendarError> icu4x::ZonedDateFormatterGregorian::format_same_calendar_to_parts(const icu4x::Date& date, const icu4x::TimeZoneInfo& zone, icu4x::Parts& parts) const {
+    std::string output;
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString(output);
+    auto result = icu4x::capi::icu4x_ZonedDateFormatterGregorian_format_same_calendar_to_parts_mv1(this->AsFFI(),
+        date.AsFFI(),
+        zone.AsFFI(),
+        parts.AsFFI(),
+        &write);
+    return result.is_ok ? icu4x::diplomat::result<std::string, icu4x::DateTimeMismatchedCalendarError>(icu4x::diplomat::Ok<std::string>(std::move(output))) : icu4x::diplomat::result<std::string, icu4x::DateTimeMismatchedCalendarError>(icu4x::diplomat::Err<icu4x::DateTimeMismatchedCalendarError>(icu4x::DateTimeMismatchedCalendarError::FromFFI(result.err)));
+}
+template<typename W>
+inline icu4x::diplomat::result<std::monostate, icu4x::DateTimeMismatchedCalendarError> icu4x::ZonedDateFormatterGregorian::format_same_calendar_to_parts_write(const icu4x::Date& date, const icu4x::TimeZoneInfo& zone, icu4x::Parts& parts, W& writeable) const {
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
+    auto result = icu4x::capi::icu4x_ZonedDateFormatterGregorian_format_same_calendar_to_parts_mv1(this->AsFFI(),
+        date.AsFFI(),
+        zone.AsFFI(),
+        parts.AsFFI(),
+        &write);
+    return result.is_ok ? icu4x::diplomat::result<std::monostate, icu4x::DateTimeMismatchedCalendarError>(icu4x::diplomat::Ok<std::monostate>()) : icu4x::diplomat::result<std::monostate, icu4x::DateTimeMismatchedCalendarError>(icu4x::diplomat::Err<icu4x::DateTimeMismatchedCalendarError>(icu4x::DateTimeMismatchedCalendarError::FromFFI(result.err)));
+}
+
+inline icu4x::diplomat::result<std::u16string, icu4x::DateTimeMismatchedCalendarError> icu4x::ZonedDateFormatterGregorian::format_same_calendar_to_parts16(const icu4x::Date& date, const icu4x::TimeZoneInfo& zone, icu4x::Parts& parts) const {
+    std::u16string output;
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString16(output);
+    auto result = icu4x::capi::icu4x_ZonedDateFormatterGregorian_format_same_calendar_to_parts_utf16_mv1(this->AsFFI(),
+        date.AsFFI(),
+        zone.AsFFI(),
+        parts.AsFFI(),
+        &write);
+    return result.is_ok ? icu4x::diplomat::result<std::u16string, icu4x::DateTimeMismatchedCalendarError>(icu4x::diplomat::Ok<std::u16string>(std::move(output))) : icu4x::diplomat::result<std::u16string, icu4x::DateTimeMismatchedCalendarError>(icu4x::diplomat::Err<icu4x::DateTimeMismatchedCalendarError>(icu4x::DateTimeMismatchedCalendarError::FromFFI(result.err)));
+}
+template<typename W>
+inline icu4x::diplomat::result<std::monostate, icu4x::DateTimeMismatchedCalendarError> icu4x::ZonedDateFormatterGregorian::format_same_calendar_to_parts16_write(const icu4x::Date& date, const icu4x::TimeZoneInfo& zone, icu4x::Parts& parts, W& writeable) const {
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
+    auto result = icu4x::capi::icu4x_ZonedDateFormatterGregorian_format_same_calendar_to_parts_utf16_mv1(this->AsFFI(),
+        date.AsFFI(),
+        zone.AsFFI(),
+        parts.AsFFI(),
         &write);
     return result.is_ok ? icu4x::diplomat::result<std::monostate, icu4x::DateTimeMismatchedCalendarError>(icu4x::diplomat::Ok<std::monostate>()) : icu4x::diplomat::result<std::monostate, icu4x::DateTimeMismatchedCalendarError>(icu4x::diplomat::Err<icu4x::DateTimeMismatchedCalendarError>(icu4x::DateTimeMismatchedCalendarError::FromFFI(result.err)));
 }

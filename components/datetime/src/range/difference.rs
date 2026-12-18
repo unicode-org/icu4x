@@ -118,7 +118,7 @@ pub(crate) fn resolve_difference(
         return Difference::Month;
     }
 
-    if input1.day_of_month != input2.day_of_month {
+    if input1.day_of_month != input2.day_of_month || input1.weekday != input2.weekday {
         return Difference::Day;
     }
 
@@ -361,6 +361,92 @@ mod tests {
         assert_eq!(
             resolve_difference(&input1, &input2, None, None),
             Difference::Incomparable
+        );
+    }
+
+    #[test]
+    fn test_weekday_only_diff() {
+        use icu_calendar::types::Weekday;
+        let input1 = DateTimeInputUnchecked {
+            weekday: Some(Weekday::Friday),
+            ..Default::default()
+        };
+        let input2 = DateTimeInputUnchecked {
+            weekday: Some(Weekday::Saturday),
+            ..Default::default()
+        };
+        assert_eq!(
+            resolve_difference(&input1, &input2, None, None),
+            Difference::Day
+        );
+    }
+
+    #[test]
+    fn test_weekday_only_same() {
+        use icu_calendar::types::Weekday;
+        let input1 = DateTimeInputUnchecked {
+            weekday: Some(Weekday::Friday),
+            ..Default::default()
+        };
+        let input2 = DateTimeInputUnchecked {
+            weekday: Some(Weekday::Friday),
+            ..Default::default()
+        };
+        assert_eq!(
+            resolve_difference(&input1, &input2, None, None),
+            Difference::None
+        );
+    }
+
+    #[test]
+    fn test_weekday_only_with_time_diff() {
+        use icu_calendar::types::Weekday;
+        let mut input1 = DateTimeInputUnchecked {
+            weekday: Some(Weekday::Friday),
+            ..Default::default()
+        };
+        input1.set_time_fields(Time::try_new(20, 40, 0, 0).unwrap());
+        let mut input2 = DateTimeInputUnchecked {
+            weekday: Some(Weekday::Saturday),
+            ..Default::default()
+        };
+        input2.set_time_fields(Time::try_new(21, 50, 0, 0).unwrap());
+        assert_eq!(
+            resolve_difference(&input1, &input2, None, None),
+            Difference::Day
+        );
+    }
+
+    #[test]
+    fn test_weekday_some_none_mismatch() {
+        use icu_calendar::types::Weekday;
+        let input1 = DateTimeInputUnchecked {
+            weekday: Some(Weekday::Friday),
+            ..Default::default()
+        };
+        let input2 = DateTimeInputUnchecked::default();
+        assert_eq!(
+            resolve_difference(&input1, &input2, None, None),
+            Difference::Day
+        );
+    }
+
+    #[test]
+    fn test_same_day_of_month_different_weekday() {
+        use icu_calendar::types::{DayOfMonth, Weekday};
+        let input1 = DateTimeInputUnchecked {
+            day_of_month: Some(DayOfMonth(9)),
+            weekday: Some(Weekday::Friday),
+            ..Default::default()
+        };
+        let input2 = DateTimeInputUnchecked {
+            day_of_month: Some(DayOfMonth(9)),
+            weekday: Some(Weekday::Monday),
+            ..Default::default()
+        };
+        assert_eq!(
+            resolve_difference(&input1, &input2, None, None),
+            Difference::Day
         );
     }
 }

@@ -7,6 +7,7 @@ import type { DateTimeLength } from "./DateTimeLength"
 import type { DateTimeMismatchedCalendarError } from "./DateTimeMismatchedCalendarError"
 import type { IsoDate } from "./IsoDate"
 import type { Locale } from "./Locale"
+import type { Parts } from "./Parts"
 import type { Time } from "./Time"
 import type { TimePrecision } from "./TimePrecision"
 import type { YearStyle } from "./YearStyle"
@@ -23,6 +24,24 @@ export class DateTimeFormatter {
     /** @internal */
     constructor();
 
+
+    /**
+     * Creates a formatter from a UTS #35 skeleton string.
+     *
+     * See the [Rust documentation for `from_skeleton`](https://docs.rs/icu/2.4.0/icu/datetime/fieldbag/struct.DateTimeFieldBag.html#method.from_skeleton) for more information.
+     *
+     * @experimental
+     */
+    static createFromSkeleton(locale: Locale, skeleton: string): DateTimeFormatter;
+
+    /**
+     * Creates a formatter from a UTS #35 skeleton string.
+     *
+     * See the [Rust documentation for `from_skeleton`](https://docs.rs/icu/2.4.0/icu/datetime/fieldbag/struct.DateTimeFieldBag.html#method.from_skeleton) for more information.
+     *
+     * @experimental
+     */
+    static createFromSkeletonWithProvider(provider: DataProvider, locale: Locale, skeleton: string): DateTimeFormatter;
 
     /**
      * See the [Rust documentation for `try_new`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.try_new) for more information.
@@ -156,7 +175,21 @@ export class DateTimeFormatter {
     formatIso(isoDate: IsoDate, time: Time): string;
 
     /**
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.format) for more information.
+     *
+     * @experimental
+     */
+    formatIsoToParts(isoDate: IsoDate, time: Time, parts: Parts): string;
+
+    /**
      * See the [Rust documentation for `format_same_calendar`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.format_same_calendar) for more information.
      */
     formatSameCalendar(date: Date, time: Time): string;
+
+    /**
+     * See the [Rust documentation for `format_same_calendar`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.format_same_calendar) for more information.
+     *
+     * @experimental
+     */
+    formatSameCalendarToParts(date: Date, time: Time, parts: Parts): string;
 }

@@ -239,6 +239,9 @@ fn parse_date_month<T: EncodingType>(cursor: &mut Cursor<T>) -> ParserResult<u8>
 fn parse_date_day<T: EncodingType>(cursor: &mut Cursor<T>) -> ParserResult<u8> {
     let first = cursor.next_digit()?.ok_or(ParseError::DateDay)?;
     let day_value = first * 10 + cursor.next_digit()?.ok_or(ParseError::DateDay)?;
+    if !(1..=31).contains(&day_value) {
+        return Err(ParseError::InvalidDayRange);
+    }
     Ok(day_value)
 }
 

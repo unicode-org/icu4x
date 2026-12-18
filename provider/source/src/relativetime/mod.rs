@@ -6,47 +6,98 @@ use crate::IterableDataProviderCached;
 use crate::SourceDataProvider;
 use crate::cldr_serde;
 use icu::experimental::relativetime::provider::*;
+use icu::locale::fallback::LocaleFallbacker;
 use icu::plurals::PluralElements;
 use icu::plurals::provider::PluralElementsPackedCow;
 use icu_pattern::SinglePlaceholderPattern;
 use icu_provider::prelude::*;
 use std::collections::HashSet;
 
+impl SourceDataProvider {
+    fn relativetime_load_field(
+        &self,
+        locale: &DataLocale,
+        field: &str,
+    ) -> Result<RelativeTimePatternData<'static>, DataError> {
+        let resource: &cldr_serde::date_fields::Resource = self
+            .cldr()?
+            .dates(None)
+            .read_and_parse(locale, "dateFields.json")?;
+        let data = resource
+            .main
+            .value
+            .dates
+            .fields
+            .0
+            .get(field)
+            .ok_or_else(|| DataError::custom("Field not found in relative time format data."))?;
+
+        let min_count = data.relatives.keys().next().copied().unwrap_or(0).min(0);
+        let max_count = data.relatives.keys().next_back().copied().unwrap_or(-1);
+        let relatives_vec: Vec<&str> = (min_count..=max_count)
+            .map(|c| data.relatives.get(&c).map(String::as_str).unwrap_or(""))
+            .collect();
+
+        Ok(RelativeTimePatternData {
+            zero_index: min_count.unsigned_abs(),
+            relatives: zerovec::VarZeroVec::from(&relatives_vec),
+            past: (&data.past).into(),
+            future: (&data.future).into(),
+        })
+    }
+
+    fn relativetime_iter_ids_cached<M: DataMarker>(
+        &self,
+        field: &str,
+        short_field: &str,
+    ) -> Result<HashSet<DataIdentifierCow<'static>>, DataError> {
+        let fallbacker = LocaleFallbacker::try_new_unstable(self)?;
+        let fallbacker = fallbacker.for_config(M::INFO.fallback_config);
+        let dates = self.cldr()?.dates(None);
+
+        let mut ids = HashSet::new();
+        for locale in dates.list_locales()? {
+            if Self::differs_in_fallback_chain(&fallbacker, locale, |loc| {
+                if !dates.file_exists(loc, "dateFields.json")? {
+                    return Ok((None, None));
+                }
+                let resource: &cldr_serde::date_fields::Resource =
+                    dates.read_and_parse(loc, "dateFields.json")?;
+                let fields = &resource.main.value.dates.fields.0;
+                Ok((fields.get(field), fields.get(short_field)))
+            })? {
+                ids.insert(DataIdentifierCow::from_locale(locale));
+            }
+        }
+        Ok(ids)
+    }
+}
+
 macro_rules! make_data_provider {
-    ($(($marker: ident, $field: literal)),+ $(,)?) => {
+    (@load $marker:ident, $field:expr) => {
+        impl DataProvider<$marker> for SourceDataProvider {
+            fn load(&self, req: DataRequest) -> Result<DataResponse<$marker>, DataError> {
+                self.check_req::<$marker>(req)?;
+                Ok(DataResponse {
+                    metadata: Default::default(),
+                    payload: DataPayload::from_owned(
+                        self.relativetime_load_field(req.id.locale, $field)?,
+                    ),
+                })
+            }
+        }
+    };
+    ($(($unit:literal, $long:ident, $short:ident, $narrow:ident)),+ $(,)?) => {
         $(
-            impl DataProvider<$marker> for SourceDataProvider {
-                fn load(&self, req: DataRequest) -> Result<DataResponse<$marker>, DataError> {
-                    self.check_req::<$marker>(req)?;
-                    let resource: &cldr_serde::date_fields::Resource = self
-                        .cldr()?
-                        .dates(None)
-                        .read_and_parse(req.id.locale, "dateFields.json")?;
-                    let fields = &resource.main.value.dates.fields;
-
-                    let data = fields.0.get($field).ok_or(DataError::custom(
-                        "Field not found in relative time format data.",
-                    ))?;
-
-                    let min_count = data.relatives.keys().next().copied().unwrap_or(0).min(0);
-                    let max_count = data.relatives.keys().next_back().copied().unwrap_or(-1);
-                    let relatives_vec: Vec<&str> = (min_count..=max_count)
-                        .map(|c| data.relatives.get(&c).map(String::as_str).unwrap_or(""))
-                        .collect();
-
-                    Ok(DataResponse {
-                        metadata: Default::default(),
-                        payload: DataPayload::from_owned(RelativeTimePatternData {
-                            zero_index: min_count.unsigned_abs(),
-                            relatives: zerovec::VarZeroVec::from(&relatives_vec),
-                            past: (&data.past).into(),
-                            future: (&data.future).into(),
-                        }),
-                    })
+            make_data_provider!(@load $long, $unit);
+            impl IterableDataProviderCached<$long> for SourceDataProvider {
+                fn iter_ids_cached(&self) -> Result<HashSet<DataIdentifierCow<'static>>, DataError> {
+                    self.relativetime_iter_ids_cached::<$long>($unit, concat!($unit, "-short"))
                 }
             }
 
-            impl IterableDataProviderCached<$marker> for SourceDataProvider {
+            make_data_provider!(@load $short, concat!($unit, "-short"));
+            impl IterableDataProviderCached<$short> for SourceDataProvider {
                 fn iter_ids_cached(&self) -> Result<HashSet<DataIdentifierCow<'static>>, DataError> {
                     Ok(self
                         .cldr()?
@@ -54,6 +105,16 @@ macro_rules! make_data_provider {
                         .list_locales()?
                         .map(DataIdentifierCow::from_locale)
                         .collect())
+                }
+            }
+
+            make_data_provider!(@load $narrow, concat!($unit, "-narrow"));
+            impl IterableDataProviderCached<$narrow> for SourceDataProvider {
+                fn iter_ids_cached(&self) -> Result<HashSet<DataIdentifierCow<'static>>, DataError> {
+                    self.relativetime_iter_ids_cached::<$narrow>(
+                        concat!($unit, "-narrow"),
+                        concat!($unit, "-short"),
+                    )
                 }
             }
         )+
@@ -77,30 +138,54 @@ impl From<&cldr_serde::date_fields::PluralRulesPattern>
 }
 
 make_data_provider!(
-    (DatetimeRelativeSecondLongV1, "second"),
-    (DatetimeRelativeSecondShortV1, "second-short"),
-    (DatetimeRelativeSecondNarrowV1, "second-narrow"),
-    (DatetimeRelativeMinuteLongV1, "minute"),
-    (DatetimeRelativeMinuteShortV1, "minute-short"),
-    (DatetimeRelativeMinuteNarrowV1, "minute-narrow"),
-    (DatetimeRelativeHourLongV1, "hour"),
-    (DatetimeRelativeHourShortV1, "hour-short"),
-    (DatetimeRelativeHourNarrowV1, "hour-narrow"),
-    (DatetimeRelativeDayLongV1, "day"),
-    (DatetimeRelativeDayShortV1, "day-short"),
-    (DatetimeRelativeDayNarrowV1, "day-narrow"),
-    (DatetimeRelativeWeekLongV1, "week"),
-    (DatetimeRelativeWeekShortV1, "week-short"),
-    (DatetimeRelativeWeekNarrowV1, "week-narrow"),
-    (DatetimeRelativeMonthLongV1, "month"),
-    (DatetimeRelativeMonthShortV1, "month-short"),
-    (DatetimeRelativeMonthNarrowV1, "month-narrow"),
-    (DatetimeRelativeQuarterLongV1, "quarter"),
-    (DatetimeRelativeQuarterShortV1, "quarter-short"),
-    (DatetimeRelativeQuarterNarrowV1, "quarter-narrow"),
-    (DatetimeRelativeYearLongV1, "year"),
-    (DatetimeRelativeYearShortV1, "year-short"),
-    (DatetimeRelativeYearNarrowV1, "year-narrow"),
+    (
+        "second",
+        RelativetimeSecondLongV1,
+        RelativetimeSecondShortV1,
+        RelativetimeSecondNarrowV1
+    ),
+    (
+        "minute",
+        RelativetimeMinuteLongV1,
+        RelativetimeMinuteShortV1,
+        RelativetimeMinuteNarrowV1
+    ),
+    (
+        "hour",
+        RelativetimeHourLongV1,
+        RelativetimeHourShortV1,
+        RelativetimeHourNarrowV1
+    ),
+    (
+        "day",
+        RelativetimeDayLongV1,
+        RelativetimeDayShortV1,
+        RelativetimeDayNarrowV1
+    ),
+    (
+        "week",
+        RelativetimeWeekLongV1,
+        RelativetimeWeekShortV1,
+        RelativetimeWeekNarrowV1
+    ),
+    (
+        "month",
+        RelativetimeMonthLongV1,
+        RelativetimeMonthShortV1,
+        RelativetimeMonthNarrowV1
+    ),
+    (
+        "quarter",
+        RelativetimeQuarterLongV1,
+        RelativetimeQuarterShortV1,
+        RelativetimeQuarterNarrowV1
+    ),
+    (
+        "year",
+        RelativetimeYearLongV1,
+        RelativetimeYearShortV1,
+        RelativetimeYearNarrowV1
+    ),
 );
 
 #[cfg(test)]
@@ -113,7 +198,7 @@ mod tests {
     #[test]
     fn test_basic() {
         let provider = SourceDataProvider::new_testing();
-        let data: DataPayload<DatetimeRelativeQuarterShortV1> = provider
+        let data: DataPayload<RelativetimeQuarterShortV1> = provider
             .load(DataRequest {
                 id: DataIdentifierBorrowed::for_locale(&data_locale!("en")),
                 ..Default::default()
@@ -140,7 +225,7 @@ mod tests {
     #[test]
     fn test_singular_sub_pattern() {
         let provider = SourceDataProvider::new_testing();
-        let data: DataPayload<DatetimeRelativeYearLongV1> = provider
+        let data: DataPayload<RelativetimeYearShortV1> = provider
             .load(DataRequest {
                 id: DataIdentifierBorrowed::for_locale(&data_locale!("ar")),
                 ..Default::default()
@@ -169,5 +254,49 @@ mod tests {
             data.get().future.get(100.into(), &rules).interpolate([100]),
             "خلال 100 سنة"
         );
+    }
+
+    #[test]
+    fn test_long_and_narrow_differ_from_short() {
+        fn load<M>(provider: &SourceDataProvider, locale: DataLocale) -> Option<DataPayload<M>>
+        where
+            M: DataMarker,
+            SourceDataProvider: DataProvider<M>,
+        {
+            provider
+                .load(DataRequest {
+                    id: DataIdentifierBorrowed::for_locale(&locale),
+                    ..Default::default()
+                })
+                .allow_identifier_not_found()
+                .unwrap()
+                .map(|response| response.payload)
+        }
+
+        let provider = SourceDataProvider::new_testing();
+
+        // Root (`und`): long and narrow patterns equal short across all fields.
+        assert!(load::<RelativetimeDayShortV1>(&provider, data_locale!("und")).is_some());
+        assert!(load::<RelativetimeDayLongV1>(&provider, data_locale!("und")).is_none());
+        assert!(load::<RelativetimeDayNarrowV1>(&provider, data_locale!("und")).is_none());
+
+        // English: `day` long matches short, while `day` narrow differs (`in {0}d`).
+        assert!(load::<RelativetimeDayShortV1>(&provider, data_locale!("en")).is_some());
+        assert!(load::<RelativetimeDayLongV1>(&provider, data_locale!("en")).is_none());
+        assert!(load::<RelativetimeDayNarrowV1>(&provider, data_locale!("en")).is_some());
+
+        // `en-001` narrow `day` equals `en-001` short (`in {0} days`), while parent `en`
+        // narrow differs (`in {0}d`), so `en-001` retains its narrow entry.
+        let en_001_narrow =
+            load::<RelativetimeDayNarrowV1>(&provider, data_locale!("en-001")).unwrap();
+        let en_001_short =
+            load::<RelativetimeDayShortV1>(&provider, data_locale!("en-001")).unwrap();
+        let en_narrow = load::<RelativetimeDayNarrowV1>(&provider, data_locale!("en")).unwrap();
+        assert_eq!(en_001_narrow.get(), en_001_short.get());
+        assert_ne!(en_001_narrow.get(), en_narrow.get());
+
+        // Arabic `year`: long matches short in CLDR and is omitted.
+        assert!(load::<RelativetimeYearShortV1>(&provider, data_locale!("ar")).is_some());
+        assert!(load::<RelativetimeYearLongV1>(&provider, data_locale!("ar")).is_none());
     }
 }

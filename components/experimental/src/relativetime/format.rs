@@ -41,12 +41,13 @@ impl Writeable for FormattedRelativeTime<'_> {
         {
             // Can be cast without overflow as it is a single digit.
             let digit = self.value.absolute.digit_at(0) as i8;
-            // -0 is not handled by special relatives strings
-            if !(self.is_negative && digit == 0) {
-                let i8_value = if self.is_negative { -digit } else { digit };
-                if let Some(v) = self.formatter.rt.get().get_relative(i8_value) {
-                    return sink.with_part(parts::LITERAL, |s| s.write_str(v));
-                }
+            // Per ECMA-402 PartitionRelativeTimePattern, numeric: "auto" looks up
+            // the relative literal by ToString(value), where ToString(-0) is "0".
+            // Negating 0i8 yields 0i8, so -0 matches <relative type="0"> if present
+            // and otherwise falls through to the `past` pattern below.
+            let i8_value = if self.is_negative { -digit } else { digit };
+            if let Some(v) = self.formatter.rt.get().get_relative(i8_value) {
+                return sink.with_part(parts::LITERAL, |s| s.write_str(v));
             }
         }
 

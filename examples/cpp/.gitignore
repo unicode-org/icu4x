@@ -4,6 +4,7 @@ collator
 datetime
 decimal
 duration
+list
 locale
 normalizer
 pluralrules
