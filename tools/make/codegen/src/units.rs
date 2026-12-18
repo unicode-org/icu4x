@@ -2,7 +2,7 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-//! Generates the code of the unit categories from the units tracker.
+//! Generates the code of the unit categories and the ID trie of the unit parser from the units tracker.
 
 use askama::Template;
 use heck::{ToShoutySnakeCase, ToSnakeCase, ToUpperCamelCase};
@@ -214,6 +214,50 @@ struct NamesDatagenTemplate<'a> {
     tiers: &'a [Tier],
 }
 
+/// The ID trie of the unit parser, with every simple unit of the tracker.
+#[derive(Template)]
+#[template(path = "units_parser_ids.rs.jinja", escape = "none")]
+struct ParserIdsTemplate<'a> {
+    simple_units: &'a [TrieUnit<'a>],
+    /// The length of the trie in bytes, which is part of its type.
+    trie_len: usize,
+}
+
+/// A simple unit in the ID trie of the unit parser.
+struct TrieUnit<'a> {
+    name: &'a str,
+    id: u16,
+    /// The first simple unit (in name order) with the same ID, when this unit is an alias of it.
+    alias_of: Option<&'a str>,
+}
+
+/// The simple units in name order, with the alias that each one is, if any.
+fn trie_units(simple_units: &BTreeMap<String, u16>) -> Vec<TrieUnit<'_>> {
+    let mut first_name_of_id = BTreeMap::<u16, &str>::new();
+    simple_units
+        .iter()
+        .map(|(name, &id)| {
+            let first = *first_name_of_id.entry(id).or_insert(name);
+            TrieUnit {
+                name,
+                id,
+                alias_of: (first != name).then_some(first),
+            }
+        })
+        .collect()
+}
+
+/// The length in bytes of the trie of the simple units.
+fn trie_len(simple_units: &BTreeMap<String, u16>) -> usize {
+    let ids: BTreeMap<&str, usize> = simple_units
+        .iter()
+        .map(|(name, &id)| (name.as_str(), usize::from(id)))
+        .collect();
+    zerotrie::ZeroTrieSimpleAscii::try_from_btree_map_str(&ids)
+        .unwrap_or_else(|e| panic!("{TRACKER_PATH}: the simple units do not make a trie: {e}"))
+        .byte_len()
+}
+
 fn write(path: &Path, template: impl Template) {
     let mut code = template.render().unwrap();
     if !code.ends_with('\n') {
@@ -231,6 +275,14 @@ pub fn main() {
     let tiers = TIERS;
 
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+
+    write(
+        &root.join("components/experimental/src/measure/parser/ids.rs"),
+        ParserIdsTemplate {
+            simple_units: &trie_units(&tracker.simple_units),
+            trie_len: trie_len(&tracker.simple_units),
+        },
+    );
 
     // The directory starts empty, so that a category that left the tracker leaves no file behind.
     let categories_dir = root.join("components/experimental/src/measure/category/generated");

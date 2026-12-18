@@ -124,7 +124,7 @@ need to run in order to recreate them.  These files may be run in more comprehen
 - `cargo make generate-readmes` - generates README files according to Rust docs. Output files must be committed in git for check to pass.
 - `cargo make diplomat-gen` - recreates the Diplomat generated files in the `ffi/capi/bindings` directory.
 - `cargo make codegen` - recreates certain Askama generated files in the `ffi/capi/src` directory based on templates in `tools/make/codegen/templates`.
-    - It also generates the unit categories from the units tracker, `provider/source/data/units/units_tracker.toml`.
+    - It also generates the unit categories and the ID trie of the unit parser from the units tracker, `provider/source/data/units/units_tracker.toml`.
 
 ### Testing
 
