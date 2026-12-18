@@ -295,10 +295,6 @@ lazy_static::lazy_static! {
         // We should occasionally review these
         // =========================
 
-        "icu::decimal::CompactDecimalFormatter",
-        "icu::decimal::error::CompactExponentError",
-        "icu::decimal::options::CompactDecimalFormatterOptions",
-
         "icu::experimental",
 
         "icu::pattern",

@@ -119,6 +119,10 @@ pub mod unstable {
     pub mod collator;
     #[cfg(feature = "properties")]
     pub mod collections_sets;
+    #[cfg(all(feature = "decimal", feature = "unstable"))]
+    pub mod compact_decimal;
+    #[cfg(feature = "experimental")]
+    pub mod currency;
     #[cfg(feature = "calendar")]
     pub mod date;
     #[cfg(feature = "datetime")]
@@ -159,6 +163,8 @@ pub mod unstable {
     pub mod normalizer;
     #[cfg(feature = "normalizer")]
     pub mod normalizer_properties;
+    #[cfg(feature = "experimental")]
+    pub mod percent;
     #[cfg(feature = "plurals")]
     pub mod pluralrules;
     #[cfg(feature = "properties")]

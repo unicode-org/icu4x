@@ -25,7 +25,8 @@ export class PartCategory {
         ["Datetime", 5],
         ["DatetimeRange", 6],
         ["Relativetime", 7],
-        ["Duration", 8]
+        ["Duration", 8],
+        ["Percent", 9]
     ]);
 
     static getAllEntries() {
@@ -80,6 +81,7 @@ export class PartCategory {
         new PartCategory(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 6),
         new PartCategory(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 7),
         new PartCategory(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 8),
+        new PartCategory(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 9),
     ];
 
     /**
@@ -152,6 +154,14 @@ export class PartCategory {
      * @experimental
      */
     static Duration = PartCategory.#objectValues[8];
+    /**
+     * The `"percent"` category (`icu_experimental::dimension::percent::parts`).
+     *
+     * See the [Rust documentation for `parts`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/percent/parts/index.html) for more information.
+     *
+     * @experimental
+     */
+    static Percent = PartCategory.#objectValues[9];
 
 
     /**
