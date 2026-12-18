@@ -8,6 +8,9 @@ Several crates have had patch releases in the 2.4 stream:
   - (2.4.1) `icu_collator`
     - Fix handling of primary ignorables and identical level after identical prefix. (unicode-org#8830)
     - Correctly normalize input when the identical prefix optimization has examined a sequence of multiple reorderable characters. (unicode-org#8759)
+- FFI
+  - (2.4.1) `icu_capi`
+    - Update to diplomat 0.18.0 (in preparation of an upgrade to `diplomat-runtime 1.0.0`)
 
 ## icu4x 2.4
 
