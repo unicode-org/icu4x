@@ -8,10 +8,12 @@
 //! This module is enabled with the `export` Cargo feature.
 
 mod payload;
+mod version;
 
 #[doc(hidden)] // macro
 pub use payload::ExportBox;
 pub use payload::ExportMarker;
+pub use version::{Icu4xVersion, Icu4xVersionParseError, SupersededMarker};
 
 use crate::prelude::*;
 use alloc::collections::BTreeSet;

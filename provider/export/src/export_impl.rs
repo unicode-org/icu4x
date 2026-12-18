@@ -55,9 +55,47 @@ impl ExportDriver {
             fallbacker,
             deduplication_strategy,
             attributes_filters,
+            compatible_with,
         } = self;
 
-        let markers = markers.unwrap_or_else(|| provider.supported_markers());
+        let markers = match markers {
+            None => provider
+                .supported_markers()
+                .into_iter()
+                .filter(|m| m.is_needed_for(compatible_with))
+                .collect(),
+            Some(mut requested) => {
+                if let Some(version) = compatible_with {
+                    let supported = provider.supported_markers();
+                    loop {
+                        let mut added = false;
+                        for candidate in &supported {
+                            if requested.contains(candidate) {
+                                continue;
+                            }
+                            if let Some(sup) = candidate.superseded
+                                && version.is_older_than(sup.since)
+                                && sup
+                                    .by
+                                    .iter()
+                                    .any(|id| requested.iter().any(|m| m.id == *id))
+                            {
+                                requested.insert(*candidate);
+                                added = true;
+                            }
+                        }
+                        if !added {
+                            break;
+                        }
+                    }
+                }
+                requested
+            }
+        };
+
+        if let Some(version) = compatible_with {
+            log::info!("Datagen configured for compatibility with ICU4X >= {version}");
+        }
 
         if markers.is_empty() {
             log::warn!("No markers selected");

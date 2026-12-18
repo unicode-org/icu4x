@@ -443,6 +443,10 @@ pub struct DataMarkerInfo {
     /// Whether to create constants for each data struct in baked data.
     #[cfg(feature = "export")]
     pub expose_baked_consts: bool,
+    /// If this is a legacy data marker superseded by newer marker(s), records the
+    /// version in which it was superseded and its replacement marker ID(s).
+    #[cfg(feature = "export")]
+    pub superseded: Option<crate::export::SupersededMarker>,
 }
 
 impl PartialOrd for DataMarkerInfo {
@@ -475,6 +479,8 @@ impl DataMarkerInfo {
             attributes_domain: "",
             #[cfg(feature = "export")]
             expose_baked_consts: false,
+            #[cfg(feature = "export")]
+            superseded: None,
         }
     }
 
@@ -528,6 +534,20 @@ impl DataMarkerInfo {
             locale.to_data_locale_region_priority()
         } else {
             locale.to_data_locale_language_priority()
+        }
+    }
+
+    /// Returns whether this marker should be included by default when exporting data
+    /// compatible with `compatible_with` (or the current ICU4X version if `None`).
+    ///
+    /// Non-superseded markers always return `true`. Superseded markers return `true`
+    /// only when `compatible_with` is strictly older than the version in which the
+    /// marker was superseded.
+    #[cfg(feature = "export")]
+    pub const fn is_needed_for(self, compatible_with: Option<crate::export::Icu4xVersion>) -> bool {
+        match self.superseded {
+            Some(sup) => sup.is_needed_for(compatible_with),
+            None => true,
         }
     }
 }
