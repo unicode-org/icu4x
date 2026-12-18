@@ -30,52 +30,81 @@
 
 // NOTE: Panics (e.g., from CustomTransliterator impls) during transliteration could unwind through
 //  Drop impls (Insertable, InsertableGuard, etc.) that may not fully restore UTF-8 validity.
-//  As a mitigation, TransliteratorBuffer::into_string() uses checked UTF-8 conversion so that
-//  any such corruption results in a clean panic rather than undefined behavior.
+//  As a mitigation, TransliteratorBuffer::into_cow() uses checked UTF-8 conversion for owned
+//  buffers so that any such corruption results in a clean panic rather than undefined behavior.
 
 use super::Filter;
+use alloc::borrow::Cow;
 use alloc::string::String;
 use alloc::vec::Vec;
 use core::fmt::{Debug, Formatter};
-use core::marker::PhantomData;
 use core::mem::ManuallyDrop;
 use core::ops::Range;
 use core::ops::{Deref, DerefMut};
 
 /// The backing buffer for the API provided by this module.
 ///
-/// # Safety
-/// Exclusive access to a buffer implies it contains valid UTF-8.
-pub(crate) struct TransliteratorBuffer<'buf>(Vec<u8>, PhantomData<&'buf str>);
+/// Exclusive access to a buffer implies it contains valid UTF-8:
+/// an [`Original`](Self::Original) buffer is only constructed from a `&'buf str`
+/// via [`Self::from_str`] and is promoted to [`Modified`](Self::Modified) before any mutation.
+pub(crate) enum TransliteratorBuffer<'buf> {
+    #[allow(dead_code)] // Constructed once `transliterate_cow` is wired up.
+    Original(&'buf str),
+    Modified(Vec<u8>),
+}
 
 impl<'buf> TransliteratorBuffer<'buf> {
     pub(crate) fn from_string(s: String) -> Self {
-        Self(s.into_bytes(), PhantomData)
+        Self::Modified(s.into_bytes())
+    }
+
+    #[allow(dead_code)] // Called once `transliterate_cow` is wired up.
+    pub(crate) fn from_str(s: &'buf str) -> Self {
+        Self::Original(s)
+    }
+
+    pub(crate) fn into_string(self) -> String {
+        self.into_cow().into_owned()
     }
 
     #[allow(clippy::expect_used)] // panic is strictly better than UB from from_utf8_unchecked
-    pub(crate) fn into_string(self) -> String {
-        // Using checked conversion: if a panic during transliteration unwinds through
-        // Drop impls that fail to fully restore UTF-8 validity, this will panic cleanly
-        // instead of producing undefined behavior.
-        String::from_utf8(self.0)
-            .expect("TransliteratorBuffer must contain valid UTF-8 after transliteration")
+    pub(crate) fn into_cow(self) -> Cow<'buf, str> {
+        match self {
+            Self::Original(s) => Cow::Borrowed(s),
+            Self::Modified(bytes) => Cow::Owned(
+                // Using checked conversion: if a panic during transliteration unwinds through
+                // Drop impls that fail to fully restore UTF-8 validity, this will panic cleanly
+                // instead of producing undefined behavior.
+                String::from_utf8(bytes)
+                    .expect("TransliteratorBuffer must contain valid UTF-8 after transliteration"),
+            ),
+        }
     }
 
     fn as_bytes(&self) -> &[u8] {
-        &self.0
+        match self {
+            Self::Original(s) => s.as_bytes(),
+            Self::Modified(bytes) => bytes,
+        }
     }
 
+    #[allow(clippy::unreachable)]
     fn to_mut(&mut self) -> &mut Vec<u8> {
-        &mut self.0
+        if let Self::Original(s) = *self {
+            *self = Self::Modified(s.as_bytes().to_vec());
+        }
+        match self {
+            Self::Modified(bytes) => bytes,
+            Self::Original(_) => unreachable!(),
+        }
     }
 
     fn is_original(&self) -> bool {
-        false
+        matches!(self, Self::Original(_))
     }
 }
 
-/// A wrapper over [`TransliteratorBuffer`] that only allows access (and modification) to a certain range.
+/// A wrapper over [`TransliteratorBuffer<'buf>`] that only allows access (and modification) to a certain range.
 ///
 /// This is useful for other types that might only need a part of a buffer to be of a certain
 /// structure, such as UTF-8. With this wrapper, they can assert their invariants only for the
@@ -1116,7 +1145,7 @@ mod tests {
     fn test_into_string_rejects_invalid_utf8() {
         // Simulate what would happen if a panic during transliteration
         // left the buffer with invalid UTF-8.
-        let buffer = TransliteratorBuffer(vec![0xFF, 0xFE, 0xFD], PhantomData);
+        let buffer = TransliteratorBuffer::Modified(vec![0xFF, 0xFE, 0xFD]);
         // With checked conversion: panics cleanly.
         // With unchecked conversion: silently produces an invalid String (UB).
         let _ = buffer.into_string();
