@@ -94,7 +94,8 @@ icu_provider::data_marker!(
     NormalizerNfcV1,
     "normalizer/nfc/v1",
     CanonicalCompositions<'static>,
-    is_singleton = true
+    is_singleton = true,
+    superseded = [2.5 -> NormalizerNfcV2],
 );
 icu_provider::data_marker!(
     /// Marker for data for composition.
