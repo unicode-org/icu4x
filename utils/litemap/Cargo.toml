@@ -25,6 +25,7 @@ all-features = true
 [dependencies]
 databake = { workspace = true, optional = true }
 serde_core = { workspace = true, optional = true, features = ["alloc"]}
+smallvec = { workspace = true, optional = true, features = ["const_new"] }
 yoke = { workspace = true, features = ["derive"], optional = true }
 
 [dev-dependencies]
@@ -45,6 +46,7 @@ default = ["alloc"]
 alloc = []
 databake = ["dep:databake"]
 serde = ["dep:serde_core", "alloc"]
+smallvec = ["dep:smallvec", "alloc"]
 yoke = ["dep:yoke"]
 
 # Enables the `testing` module with tools for testing custom stores.
