@@ -143,12 +143,15 @@ impl<T: TrieValue> CodePointTrieBuilder<T> {
     }
 
     /// Adds a set of codepoints with the same value. It replaces values that were set before.
+    ///
+    /// The part of the range above U+10FFFF is ignored.
     pub fn set_range_value(&mut self, cps: RangeInclusive<u32>, value: T) {
-        self.inner.set_range(
-            (*cps.start()).min(char::MAX as u32),
-            (*cps.end()).min(char::MAX as u32),
-            value.to_u32(),
-        );
+        let start = *cps.start();
+        if start > char::MAX as u32 {
+            return;
+        }
+        let end = (*cps.end()).min(char::MAX as u32);
+        self.inner.set_range(start, end, value.to_u32());
     }
 
     /// Build the [`CodePointTrie`].

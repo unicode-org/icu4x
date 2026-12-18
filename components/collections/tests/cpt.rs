@@ -259,6 +259,22 @@ fn builder_default_value_on_unset_code_points_changes_nothing() {
     );
 }
 
+#[test]
+fn builder_ignores_range_that_starts_above_unicode() {
+    let mut builder = CodePointTrieBuilder::new(0u8, 0xFF, TrieType::Fast);
+    builder.set_range_value(0x110000..=0x110010, 7);
+    builder.set_range_value(u32::MAX..=u32::MAX, 7);
+    assert_eq!(builder.build().get32(0x10FFFF), 0);
+
+    // A range that starts in Unicode still ends at U+10FFFF
+    let mut builder = CodePointTrieBuilder::new(0u8, 0xFF, TrieType::Fast);
+    builder.set_range_value(0x10FFF0..=0x110010, 7);
+    let trie = builder.build();
+    assert_eq!(trie.get32(0x10FFEF), 0);
+    assert_eq!(trie.get32(0x10FFF0), 7);
+    assert_eq!(trie.get32(0x10FFFF), 7);
+}
+
 /// The width of the elements in the data array of a [`CodePointTrie`].
 /// See [`UCPTrieValueWidth`](https://unicode-org.github.io/icu-docs/apidoc/dev/icu4c/ucptrie_8h.html) in ICU4C.
 #[derive(Clone, Copy, PartialEq)]
