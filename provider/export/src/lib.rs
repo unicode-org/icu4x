@@ -69,11 +69,14 @@ pub use icu_provider_blob::export as blob_exporter;
 #[cfg(feature = "fs_exporter")]
 pub use icu_provider_fs::export as fs_exporter;
 
+pub use icu_provider::export::{Icu4xVersion, Icu4xVersionParseError};
+
 /// A prelude for using the datagen API
 pub mod prelude {
     #[doc(no_inline)]
     pub use crate::{
-        DataLocaleFamily, DeduplicationStrategy, ExportDriver, FallbackOptions, NoFallbackOptions,
+        DataLocaleFamily, DeduplicationStrategy, ExportDriver, FallbackOptions, Icu4xVersion,
+        NoFallbackOptions,
     };
     #[doc(no_inline)]
     pub use icu_locale_core::{data_locale, locale};
@@ -129,6 +132,7 @@ pub struct ExportDriver {
     fallbacker: LocaleFallbacker,
     include_full: bool,
     deduplication_strategy: DeduplicationStrategy,
+    compatible_with: Option<Icu4xVersion>,
 }
 
 impl core::fmt::Debug for ExportDriver {
@@ -140,6 +144,7 @@ impl core::fmt::Debug for ExportDriver {
             .field("fallbacker", &self.fallbacker)
             .field("include_full", &self.include_full)
             .field("deduplication_strategy", &self.deduplication_strategy)
+            .field("compatible_with", &self.compatible_with)
             .finish()
     }
 }
@@ -180,6 +185,7 @@ impl ExportDriver {
             include_full,
             fallbacker,
             deduplication_strategy: options.deduplication_strategy,
+            compatible_with: None,
         }
     }
 
@@ -205,10 +211,33 @@ impl ExportDriver {
 
     /// Sets this driver to generate the given data markers.
     ///
-    /// If this is not called, all markers supported by the provider will be exported.
+    /// If this is not called, all markers supported by the provider will be exported
+    /// (excluding legacy superseded markers unless [`Self::compatible_with`] is set).
     pub fn with_markers(self, markers: impl IntoIterator<Item = DataMarkerInfo>) -> Self {
         Self {
             markers: Some(markers.into_iter().collect()),
+            ..self
+        }
+    }
+
+    /// Sets the minimum ICU4X version that the exported data must be compatible with.
+    ///
+    /// By default, legacy data markers that have been superseded by newer markers in
+    /// the current ICU4X version are omitted unless explicitly requested. Setting this
+    /// option includes legacy markers superseded after `version`:
+    ///
+    /// - When [`Self::with_markers`] is not called, superseded markers needed by
+    ///   `version` are retained from the provider's supported markers.
+    /// - When [`Self::with_markers`] is called, any requested marker whose legacy
+    ///   predecessor is supported by the provider and was superseded after `version`
+    ///   also pulls in that predecessor.
+    ///
+    /// Note: this option currently only controls legacy marker inclusion/omission. It does not
+    /// currently alter per-marker payload data or enum variants, though it may in the future;
+    /// see <https://github.com/unicode-org/icu4x/issues/8657>.
+    pub fn compatible_with(self, version: Icu4xVersion) -> Self {
+        Self {
+            compatible_with: Some(version),
             ..self
         }
     }
