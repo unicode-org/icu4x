@@ -727,9 +727,9 @@ dependencies = [
 
 [[package]]
 name = "diplomat"
-version = "0.18.0"
+version = "0.18.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1acf4af5187676b40c82d3b6a799c1ed4d4ad46bd625446074356f66ad06ac64"
+checksum = "98977bdcba38d25c665f8cef85606fd6c35a9832da67b489aeee8824e0a5ba59"
 dependencies = [
  "diplomat_core",
  "proc-macro2",
@@ -759,9 +759,9 @@ dependencies = [
 
 [[package]]
 name = "diplomat-runtime"
-version = "0.16.2"
+version = "0.16.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9c8f53456d7992f0e8eb58a9bfaf1ee584c635cdaa6685c691b5eeb572f00f92"
+checksum = "d08cb8fd0996105e431abf959bccefc4d4c56626ccfcfb9f254f9e92dc10ebe6"
 dependencies = [
  "log",
 ]
