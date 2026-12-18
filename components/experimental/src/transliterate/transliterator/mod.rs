@@ -1914,4 +1914,139 @@ mod tests {
         let output = "うぃきぺでぃあへようこそ";
         assert_eq!(t.transliterate(input.to_string()), output);
     }
+
+    fn transliterator_from_rules(rules: &str) -> Transliterator {
+        let mut collection = RuleCollection::default();
+        collection.register_source(&"und-x-test".parse().unwrap(), rules, [], false, true);
+        Transliterator::try_new_unstable(
+            &collection.as_provider(),
+            &icu_normalizer::provider::Baked,
+            &icu_casemap::provider::Baked,
+            &"und-x-test".parse().unwrap(),
+        )
+        .unwrap()
+    }
+
+    fn assert_cow_borrowed(t: &Transliterator, input: &str) {
+        let res = t.transliterate_cow(input);
+        assert!(
+            matches!(res, Cow::Borrowed(_)),
+            "expected Cow::Borrowed for {input:?}, got Cow::Owned({res:?})"
+        );
+        assert_eq!(res.as_ref(), input);
+        assert!(core::ptr::eq(res.as_ptr(), input.as_ptr()));
+        assert_eq!(t.transliterate(input.to_string()), input);
+    }
+
+    fn assert_cow_owned(t: &Transliterator, input: &str, expected: &str) {
+        let res = t.transliterate_cow(input);
+        assert!(
+            matches!(res, Cow::Owned(_)),
+            "expected Cow::Owned({expected:?}) for {input:?}, got {res:?}"
+        );
+        assert_eq!(res.as_ref(), expected);
+        assert_eq!(t.transliterate(input.to_string()), expected);
+    }
+
+    #[test]
+    fn test_transliterate_cow_borrowed_unchanged() {
+        // Rule-based transliterators on unaffected text
+        let latin_ascii =
+            Transliterator::try_new(&"und-t-und-latn-d0-ascii".parse().unwrap()).unwrap();
+        assert_cow_borrowed(&latin_ascii, "");
+        assert_cow_borrowed(&latin_ascii, "Hello, ASCII world 123!");
+
+        let kata_hira = Transliterator::try_new(&"und-Hira-t-und-kana".parse().unwrap()).unwrap();
+        assert_cow_borrowed(&kata_hira, "");
+        assert_cow_borrowed(&kata_hira, "ASCII and ひらがな");
+
+        // Hardcoded single-step transliterators on already-normalized / unchanged inputs
+        let lower = transliterator_from_rules("::Lower;");
+        assert_cow_borrowed(&lower, "already lowercase 123");
+
+        let upper = transliterator_from_rules("::Upper;");
+        assert_cow_borrowed(&upper, "ALREADY UPPERCASE 123");
+
+        let nfc = transliterator_from_rules("::NFC;");
+        assert_cow_borrowed(&nfc, "café résumé");
+
+        let nfd = transliterator_from_rules("::NFD;");
+        assert_cow_borrowed(&nfd, "cafe\u{0301} re\u{0301}sume\u{0301}");
+
+        let null = transliterator_from_rules("::Null;");
+        assert_cow_borrowed(&null, "anything goes here: äöü");
+
+        let filtered_remove = transliterator_from_rules("::[a-z] Remove;");
+        assert_cow_borrowed(&filtered_remove, "12345 ÄÖÜ");
+
+        let hex_rust = transliterator_from_rules("::Hex/Rust;");
+        assert_cow_borrowed(&hex_rust, "");
+
+        // Identity rules and recursive function calls that produce identical bytes
+        let identity = transliterator_from_rules("a > a; bcd > b c d; (x) > &Lower($1);");
+        assert_cow_borrowed(&identity, "a bcd x");
+    }
+
+    #[test]
+    fn test_transliterate_cow_owned_mutated() {
+        // Expanding
+        let de_ascii = Transliterator::try_new(&"de-t-de-d0-ascii".parse().unwrap()).unwrap();
+        assert_cow_owned(&de_ascii, "über", "ueber");
+
+        // Shrinking via NFD + Remove
+        let strip_marks = transliterator_from_rules("::NFD; ::[:Nonspacing_Mark:] Remove; ::NFC;");
+        assert_cow_owned(&strip_marks, "café", "cafe");
+
+        // Plain shrinking rule & Remove
+        let shrink = transliterator_from_rules("ä > a;");
+        assert_cow_owned(&shrink, "bäc", "bac");
+        let remove = transliterator_from_rules("::Remove;");
+        assert_cow_owned(&remove, "abc", "");
+
+        // Recursive function call that mutates
+        let fn_call = transliterator_from_rules("([A-Z]) > &Lower($1);");
+        assert_cow_owned(&fn_call, "aBc", "abc");
+        assert_cow_borrowed(&fn_call, "abc");
+
+        // HexTransliterator
+        let hex_rust = transliterator_from_rules("::Hex/Rust;");
+        assert_cow_owned(&hex_rust, "a", r"\u{61}");
+    }
+
+    #[test]
+    fn test_transliterate_cow_custom_dyn() {
+        #[derive(Debug)]
+        struct EchoOrUpper;
+        impl CustomTransliterator for EchoOrUpper {
+            fn transliterate(&self, input: &str, range: Range<usize>) -> String {
+                input[range].to_ascii_uppercase()
+            }
+        }
+
+        let mut collection = RuleCollection::default();
+        collection.register_source(
+            &"und-x-root".parse().unwrap(),
+            "::Any-EchoOrUpper;",
+            [],
+            false,
+            true,
+        );
+        collection.register_aliases(&"und-x-dep".parse().unwrap(), ["Any-EchoOrUpper"]);
+
+        let want_locale = "und-x-dep".parse().unwrap();
+        let provider = collection.as_provider();
+        let t = Transliterator::try_new_with_override_unstable(
+            &provider,
+            &icu_normalizer::provider::Baked,
+            &icu_casemap::provider::Baked,
+            &"und-x-root".parse().unwrap(),
+            |locale| locale.eq(&want_locale).then_some(Ok(Box::new(EchoOrUpper))),
+        )
+        .unwrap();
+
+        // CustomTransliterator returns an owned String unconditionally, so replace_modifiable_with_string
+        // promotes the buffer to Cow::Owned without an O(N) equality scan.
+        assert_cow_owned(&t, "ALREADY UPPER 123", "ALREADY UPPER 123");
+        assert_cow_owned(&t, "needs upper", "NEEDS UPPER");
+    }
 }

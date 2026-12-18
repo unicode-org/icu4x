@@ -1176,7 +1176,6 @@ mod tests {
         // With unchecked conversion: silently produces an invalid String (UB).
         let _ = buffer.into_string();
     }
-
     #[test]
     fn test_replace_modifiable_with_string_swaps_whole_buffer() {
         let mut buffer = TransliteratorBuffer::from_string(String::from("hello"));
@@ -1204,5 +1203,30 @@ mod tests {
             });
         }
         assert_eq!(buffer.into_string(), "123XYZ456");
+    }
+
+    #[test]
+    fn test_into_cow_borrowed_zero_alloc() {
+        let input = "hello world";
+        let mut buffer = TransliteratorBuffer::from_str(input);
+        {
+            let mut rep = Replaceable::new(&mut buffer);
+            // Reading and no-op Insertable writes should keep the buffer Original / borrowed.
+            assert_eq!(rep.as_str(), input);
+            let mut matcher = rep.start_match();
+            assert!(
+                <RepMatcher<'_, '_, '_, false> as Utf8Matcher<Forward>>::match_str(
+                    &matcher, "hello"
+                )
+            );
+            assert!(
+                <RepMatcher<'_, '_, '_, false> as Utf8Matcher<Forward>>::consume(&mut matcher, 5)
+            );
+            let mut ins = matcher.finish_match();
+            ins.push_str("hello");
+        }
+        let out = buffer.into_cow();
+        assert!(matches!(out, Cow::Borrowed(_)));
+        assert!(core::ptr::eq(out.as_ptr(), input.as_ptr()));
     }
 }
