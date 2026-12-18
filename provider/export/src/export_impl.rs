@@ -25,6 +25,8 @@ impl<T: IntoIterator> IntoParallelIterator for T {}
 #[cfg(feature = "rayon")]
 use rayon::prelude::*;
 
+type PayloadMap<'a> = HashMap<DataIdentifierCow<'a>, DataPayload<ExportMarker>>;
+
 impl ExportDriver {
     pub(crate) fn export_dyn(
         mut self,
@@ -248,27 +250,35 @@ impl ExportDriver {
             log::warn!("{marker:?} returns a checksum, but it's not configured to");
         }
 
-        let (slowest_duration, slowest_id) = match self.deduplication_strategy {
+        let mut slowest: Option<(Duration, DataIdentifierCow<'_>)> = None;
+        let payloads: PayloadMap<'_> = responses
+            .into_iter()
+            .map(|(id, (response, duration))| {
+                let entry = (duration, id.clone());
+                if slowest.as_ref().is_none_or(|cur| entry > *cur) {
+                    slowest = Some(entry);
+                }
+                (id, response.payload)
+            })
+            .collect();
+        let (slowest_duration, slowest_id) = slowest.unwrap_or_default();
+
+        match self.deduplication_strategy {
             DeduplicationStrategy::Maximal | DeduplicationStrategy::RetainBaseLanguages => {
                 deduplicate_responses(
                     self.deduplication_strategy == DeduplicationStrategy::Maximal,
                     marker,
-                    responses,
+                    &payloads,
                     &self.fallbacker,
                     sink,
-                )?
+                )?;
             }
-            DeduplicationStrategy::None => responses
-                .into_iter()
-                .map(|(id, (response, time))| {
-                    put_payload_with_req(sink, marker, id.as_borrowed(), &response.payload)
-                        .map(|()| (time, id))
-                })
-                .collect::<Result<Vec<_>, DataError>>()?
-                .into_iter()
-                .max(),
+            DeduplicationStrategy::None => {
+                for (id, payload) in &payloads {
+                    put_payload_with_req(sink, marker, id.as_borrowed(), payload)?;
+                }
+            }
         }
-        .unwrap_or_default();
 
         let transform_duration = instant1.elapsed();
 
@@ -414,62 +424,54 @@ fn select_locales_for_marker<'a>(
     Ok(selected_locales)
 }
 
-fn deduplicate_responses<'a>(
+fn deduplicate_responses(
     maximal: bool,
     marker: DataMarkerInfo,
-    responses: HashMap<DataIdentifierCow<'a>, (DataResponse<ExportMarker>, Duration)>,
+    payloads: &PayloadMap<'_>,
     fallbacker: &LocaleFallbacker,
     sink: &dyn DataExporter,
-) -> Result<Option<(Duration, DataIdentifierCow<'a>)>, DataError> {
+) -> Result<(), DataError> {
     let fallbacker_with_config = fallbacker.for_config(marker.fallback_config);
-    responses
-        .iter()
-        .try_for_each(|(id, (response, _duration))| {
-            // Always export `und`. This prevents calling `step` on an empty locale.
-            if id.locale.is_unknown() {
-                return put_payload_with_req(sink, marker, id.as_borrowed(), &response.payload);
+    payloads.iter().try_for_each(|(id, payload)| {
+        // Always export `und`. This prevents calling `step` on an empty locale.
+        if id.locale.is_unknown() {
+            return put_payload_with_req(sink, marker, id.as_borrowed(), payload);
+        }
+        let mut iter = fallbacker_with_config.fallback_for(id.locale);
+        loop {
+            if !maximal {
+                // To retain base languages, preemptively step to the
+                // parent locale. This should retain the locale if
+                // the next parent is `und`.
+                iter.step();
             }
-            let mut iter = fallbacker_with_config.fallback_for(id.locale);
-            loop {
-                if !maximal {
-                    // To retain base languages, preemptively step to the
-                    // parent locale. This should retain the locale if
-                    // the next parent is `und`.
-                    iter.step();
-                }
-                if iter.get().is_unknown() {
+            if iter.get().is_unknown() {
+                break;
+            }
+            if maximal {
+                iter.step();
+            }
+
+            if let Some(inherited_payload) = payloads.get(
+                &DataIdentifierBorrowed::for_marker_attributes_and_locale(
+                    &id.marker_attributes,
+                    iter.get(),
+                )
+                .as_cow(),
+            ) {
+                if inherited_payload == payload {
+                    // Found a match: don't need to write anything
+                    log::trace!("Deduplicating {id} (inherits from {})", iter.get());
+                    return Ok(());
+                } else {
+                    // Not a match: we must include this
                     break;
                 }
-                if maximal {
-                    iter.step();
-                }
-
-                if let Some((inherited_response, _duration)) = responses.get(
-                    &DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                        &id.marker_attributes,
-                        iter.get(),
-                    )
-                    .as_cow(),
-                ) {
-                    if inherited_response.payload == response.payload {
-                        // Found a match: don't need to write anything
-                        log::trace!("Deduplicating {id} (inherits from {})", iter.get());
-                        return Ok(());
-                    } else {
-                        // Not a match: we must include this
-                        break;
-                    }
-                }
             }
-            // Did not find a match: export this payload
-            put_payload_with_req(sink, marker, id.as_borrowed(), &response.payload)
-        })?;
-
-    // Slowest locale calculation:
-    Ok(responses
-        .into_iter()
-        .map(|(id, (_response, duration))| (duration, id))
-        .max())
+        }
+        // Did not find a match: export this payload
+        put_payload_with_req(sink, marker, id.as_borrowed(), payload)
+    })
 }
 
 fn put_payload_with_req(
