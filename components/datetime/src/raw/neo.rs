@@ -202,10 +202,7 @@ impl DatePatternSelectionData {
     /// NOTE: These items should be streamed through `ItemsAndOptions` in order
     /// to resolve runtime field overrides.
     #[inline]
-    fn pattern_items_for_data_loading(
-        &self,
-        options: RawOptions,
-    ) -> &ZeroSlice<PatternItem> {
+    fn pattern_items_for_data_loading(&self, options: RawOptions) -> &ZeroSlice<PatternItem> {
         let Some(payload) = self.payload.get_option() else {
             return ZeroSlice::new_empty();
         };
@@ -463,10 +460,7 @@ impl TimePatternSelectionData {
     /// NOTE: These items should be streamed through `ItemsAndOptions` in order
     /// to resolve runtime field overrides.
     #[inline]
-    fn pattern_items_for_data_loading(
-        &self,
-        options: RawOptions,
-    ) -> &ZeroSlice<PatternItem> {
+    fn pattern_items_for_data_loading(&self, options: RawOptions) -> &ZeroSlice<PatternItem> {
         let Some(payload) = self.payload.get_option() else {
             return ZeroSlice::new_empty();
         };

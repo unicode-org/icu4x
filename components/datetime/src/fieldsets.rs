@@ -1051,6 +1051,31 @@ impl_date_marker!(
     ///
     /// assert_writeable_eq!(formatter.format(&Weekday::Monday), "lundi");
     /// ```
+    ///
+    /// Load short standalone weekday names useful for calendar layouts:
+    ///
+    /// ```
+    /// use icu::calendar::Gregorian;
+    /// use icu::calendar::types::Weekday;
+    /// use icu::datetime::FixedCalendarDateTimeFormatter;
+    /// use icu::datetime::fieldsets;
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// let formatter = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+    ///     locale!("en").into(),
+    ///     fieldsets::E::short(),
+    /// )
+    /// .unwrap();
+    ///
+    /// assert_writeable_eq!(formatter.format(&Weekday::Monday), "M");
+    /// assert_writeable_eq!(formatter.format(&Weekday::Tuesday), "T");
+    /// assert_writeable_eq!(formatter.format(&Weekday::Wednesday), "W");
+    /// assert_writeable_eq!(formatter.format(&Weekday::Thursday), "T");
+    /// assert_writeable_eq!(formatter.format(&Weekday::Friday), "F");
+    /// assert_writeable_eq!(formatter.format(&Weekday::Saturday), "S");
+    /// assert_writeable_eq!(formatter.format(&Weekday::Sunday), "S");
+    /// ```
     E,
     ET,
     description = "weekday (standalone)",
