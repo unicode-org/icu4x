@@ -474,11 +474,6 @@ impl<'data> GenericPackedPatterns<'data, PatternsByGreatestDifferenceULE> {
 /// The main data structure for packed range/interval patterns.
 pub type PackedRangePatterns<'data> = GenericPackedPatterns<'data, PatternsByGreatestDifferenceULE>;
 
-icu_provider::data_struct!(
-    PackedRangePatterns<'_>,
-    #[cfg(feature = "datagen")]
-);
-
 pub(crate) type ErasedPackedRangePatterns =
     icu_provider::marker::ErasedMarker<PackedRangePatterns<'static>>;
 
@@ -979,5 +974,63 @@ mod try_from_patterns_tests {
         // 7. Out of bound keys -> error
         let input = vec![(4, info_a)];
         assert!(PatternsByGreatestDifference::try_from_patterns(input).is_err());
+    }
+
+    #[cfg(feature = "datagen")]
+    #[test]
+    fn test_packed_range_patterns_varule_roundtrip() {
+        use crate::provider::packed_pattern::{
+            GenericLengthElements, GenericPackedPatternsBuilder,
+        };
+        use icu_provider::ule::{MaybeAsVarULE, MaybeEncodeAsVarULE};
+        use zerovec::vecs::{VarZeroSlice32, VarZeroVec32};
+
+        let pgd0 = PatternsByGreatestDifference::try_from_patterns(vec![(
+            DateGreatestDifferenceField::Day as u8,
+            RangePatternInfo::Symmetric(Pattern::from_str("d").unwrap()),
+        )])
+        .unwrap();
+        let pgd1 = PatternsByGreatestDifference::try_from_patterns(vec![
+            (
+                DateGreatestDifferenceField::Day as u8,
+                RangePatternInfo::FullRange(Pattern::from_str("y M d – d").unwrap()),
+            ),
+            (
+                DateGreatestDifferenceField::Month as u8,
+                RangePatternInfo::FullRange(Pattern::from_str("y M d – M d").unwrap()),
+            ),
+        ])
+        .unwrap();
+
+        let p0 = GenericPackedPatternsBuilder {
+            standard: GenericLengthElements {
+                long: pgd0.clone(),
+                medium: pgd0.clone(),
+                short: pgd1.clone(),
+            },
+            variant0: None,
+            variant1: None,
+        }
+        .build();
+        let p1 = GenericPackedPatternsBuilder {
+            standard: GenericLengthElements {
+                long: pgd1.clone(),
+                medium: pgd0,
+                short: pgd1,
+            },
+            variant0: None,
+            variant1: None,
+        }
+        .build();
+
+        let encoded = [
+            p0.maybe_as_encodeable().unwrap(),
+            p1.maybe_as_encodeable().unwrap(),
+        ];
+        let vzv: VarZeroVec32<<PackedRangePatterns<'static> as MaybeAsVarULE>::EncodedStruct> =
+            VarZeroVec::from(&encoded[..]);
+        let slice: &VarZeroSlice32<_> = vzv.as_slice();
+        assert_eq!(PackedRangePatterns::zero_from(slice.get(0).unwrap()), p0);
+        assert_eq!(PackedRangePatterns::zero_from(slice.get(1).unwrap()), p1);
     }
 }
