@@ -136,7 +136,7 @@ where
 {
     fn upcast(other: DataPayload<M>) -> DataPayload<ExportMarker> {
         DataPayload::from_owned(ExportBox {
-            payload: Arc::new(other),
+            payload: Arc::new(other.cast::<crate::marker::ErasedMarker<M::DataStruct>>()),
         })
     }
 }

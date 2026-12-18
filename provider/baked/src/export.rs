@@ -428,6 +428,10 @@ impl BakedExporter {
 }
 
 impl DataExporter for BakedExporter {
+    fn is_exact_version_only(&self) -> bool {
+        true
+    }
+
     fn put_payload(
         &self,
         marker: DataMarkerInfo,

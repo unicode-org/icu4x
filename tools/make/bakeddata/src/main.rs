@@ -335,6 +335,10 @@ impl<E: DataExporter> DataExporter for StubExporter<E> {
     fn close(&mut self) -> Result<ExporterCloseMetadata, DataError> {
         self.0.close()
     }
+
+    fn is_exact_version_only(&self) -> bool {
+        self.0.is_exact_version_only()
+    }
 }
 
 #[derive(Default)]
@@ -382,6 +386,10 @@ impl DataExporter for StatisticsExporter {
             self.data.get_mut().expect("poison"),
         )))))
     }
+
+    fn is_exact_version_only(&self) -> bool {
+        true
+    }
 }
 
 #[derive(Default)]
@@ -393,6 +401,10 @@ struct ZeroCopyCheckExporter {
 }
 
 impl DataExporter for &'_ ZeroCopyCheckExporter {
+    fn is_exact_version_only(&self) -> bool {
+        true
+    }
+
     fn put_payload(
         &self,
         marker: DataMarkerInfo,
