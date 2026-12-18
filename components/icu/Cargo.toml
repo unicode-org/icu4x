@@ -106,6 +106,7 @@ compiled_data = [
 datagen = [
     "dep:icu_provider_registry",
     "dep:memchr",
+    "icu_provider/export",
     "icu_calendar/datagen",
     "icu_casemap/datagen",
     "icu_collator/datagen",
