@@ -727,8 +727,9 @@ dependencies = [
 
 [[package]]
 name = "diplomat"
-version = "0.17.0"
-source = "git+https://github.com/rust-diplomat/diplomat?rev=3970cac666a3f0159d670239b40b51586cb3d664#3970cac666a3f0159d670239b40b51586cb3d664"
+version = "0.18.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1acf4af5187676b40c82d3b6a799c1ed4d4ad46bd625446074356f66ad06ac64"
 dependencies = [
  "diplomat_core",
  "proc-macro2",
@@ -758,16 +759,18 @@ dependencies = [
 
 [[package]]
 name = "diplomat-runtime"
-version = "0.16.1"
-source = "git+https://github.com/rust-diplomat/diplomat?rev=3970cac666a3f0159d670239b40b51586cb3d664#3970cac666a3f0159d670239b40b51586cb3d664"
+version = "0.16.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9c8f53456d7992f0e8eb58a9bfaf1ee584c635cdaa6685c691b5eeb572f00f92"
 dependencies = [
  "log",
 ]
 
 [[package]]
 name = "diplomat-tool"
-version = "0.17.0"
-source = "git+https://github.com/rust-diplomat/diplomat?rev=3970cac666a3f0159d670239b40b51586cb3d664#3970cac666a3f0159d670239b40b51586cb3d664"
+version = "0.18.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ec2647381363be08eb07b070576bca57e7d20e564d018b1752ac33df5eb9aa02"
 dependencies = [
  "askama",
  "clap",
@@ -785,8 +788,9 @@ dependencies = [
 
 [[package]]
 name = "diplomat_core"
-version = "0.17.0"
-source = "git+https://github.com/rust-diplomat/diplomat?rev=3970cac666a3f0159d670239b40b51586cb3d664#3970cac666a3f0159d670239b40b51586cb3d664"
+version = "0.18.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4b2c0db35ce37f85f5bc2f3a0b82d467ea8efc0ee0361561e434bdbeb81927db"
 dependencies = [
  "annotate-snippets",
  "either",
@@ -1380,7 +1384,7 @@ version = "2.4.0"
 
 [[package]]
 name = "icu_capi"
-version = "2.4.0"
+version = "2.4.1"
 dependencies = [
  "diplomat",
  "diplomat-runtime",
