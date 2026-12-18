@@ -611,7 +611,7 @@ pub(crate) fn gen_date_components(
         filtered_components.weekday = match length {
             Length::Long => Some(components::Text::Long),
             Length::Medium => Some(components::Text::Short),
-            // Short standalone weekday should produce a narrow pattern
+            // Short standalone weekday should request narrow
             Length::Short if is_standalone(attributes) => Some(components::Text::Narrow),
             Length::Short => Some(components::Text::Short),
             _ => unreachable!(),
