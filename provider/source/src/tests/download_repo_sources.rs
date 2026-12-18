@@ -313,11 +313,11 @@ pub fn tzdb_data() -> AbstractFs {{
     for (cldr_json_path, repo_path) in [
         (
             "cldr-core/supplemental/units.json",
-            "components/experimental/data/units/supplemental/units.json",
+            "components/experimental/data/dimension/supplemental/units.json",
         ),
         (
             "cldr-units-full/main/en/units.json",
-            "components/experimental/data/units/main/en/units.json",
+            "components/experimental/data/dimension/en/units.json",
         ),
     ] {
         std::fs::write(
