@@ -766,8 +766,26 @@ fn test_step_5_single_date_fallback() {
 /// and `formatRangeToParts/date-same-returns-single-date.js`).
 #[test]
 fn test_step_5_subsecond_collapse() {
+    use icu_calendar::Gregorian;
     use icu_datetime::options::SubsecondDigits;
     use icu_datetime::range::NoCalendarRangeFormatter;
+
+    #[track_caller]
+    fn check_time(fs: fieldsets::T, start: &Time, end: &Time, expected: &str) {
+        let fmt = NoCalendarRangeFormatter::try_new(locale!("en").into(), fs).unwrap();
+        assert_writeable_eq!(fmt.format(start, end), expected);
+    }
+
+    #[track_caller]
+    fn check_ymdt(
+        fs: fieldsets::YMDT,
+        start: &DateTime<Gregorian>,
+        end: &DateTime<Gregorian>,
+        expected: &str,
+    ) {
+        let fmt = FixedCalendarDateRangeFormatter::try_new(locale!("en").into(), fs).unwrap();
+        assert_writeable_eq!(fmt.format(start, end), expected);
+    }
 
     let date = Date::try_new_gregorian(2019, 8, 10).unwrap();
     let t_234 = Time::try_new(1, 2, 3, 234_000_000).unwrap();
@@ -792,101 +810,78 @@ fn test_step_5_subsecond_collapse() {
         ]
     );
 
-    let fmt_ymdt_hms = FixedCalendarDateRangeFormatter::try_new(
-        locale!("en").into(),
+    check_ymdt(
         fieldsets::YMD::medium().with_time_hms(),
-    )
-    .unwrap();
-    assert_writeable_eq!(
-        fmt_ymdt_hms.format(&dt_234, &dt_235),
-        "Aug 10, 2019, 1:02:03\u{202f}AM"
+        &dt_234,
+        &dt_235,
+        "Aug 10, 2019, 1:02:03\u{202f}AM",
     );
 
     // 2. TimePrecision::Subsecond collapses when differing digits are truncated away,
     // and formats as a range once displayed digits differ.
-    let fmt_t_s1 = NoCalendarRangeFormatter::try_new(
-        locale!("en").into(),
+    check_time(
         fieldsets::T::hmss(SubsecondDigits::S1),
-    )
-    .unwrap();
-    assert_writeable_eq!(fmt_t_s1.format(&t_234, &t_235), "1:02:03.2\u{202f}AM");
-
-    let fmt_t_s2 = NoCalendarRangeFormatter::try_new(
-        locale!("en").into(),
-        fieldsets::T::hmss(SubsecondDigits::S2),
-    )
-    .unwrap();
-    assert_writeable_eq!(fmt_t_s2.format(&t_234, &t_235), "1:02:03.23\u{202f}AM");
-
-    let fmt_t_s3 = NoCalendarRangeFormatter::try_new(
-        locale!("en").into(),
-        fieldsets::T::hmss(SubsecondDigits::S3),
-    )
-    .unwrap();
-    assert_writeable_eq!(
-        fmt_t_s3.format(&t_234, &t_235),
-        "1:02:03.234\u{202f}AM\u{2009}–\u{2009}1:02:03.235\u{202f}AM"
+        &t_234,
+        &t_235,
+        "1:02:03.2\u{202f}AM",
     );
-
-    let fmt_t_s4 = NoCalendarRangeFormatter::try_new(
-        locale!("en").into(),
+    check_time(
+        fieldsets::T::hmss(SubsecondDigits::S2),
+        &t_234,
+        &t_235,
+        "1:02:03.23\u{202f}AM",
+    );
+    check_time(
+        fieldsets::T::hmss(SubsecondDigits::S3),
+        &t_234,
+        &t_235,
+        "1:02:03.234\u{202f}AM\u{2009}–\u{2009}1:02:03.235\u{202f}AM",
+    );
+    check_time(
         fieldsets::T::hmss(SubsecondDigits::S4),
-    )
-    .unwrap();
-    assert_writeable_eq!(
-        fmt_t_s4.format(&t_234, &t_235),
-        "1:02:03.2340\u{202f}AM\u{2009}–\u{2009}1:02:03.2350\u{202f}AM"
+        &t_234,
+        &t_235,
+        "1:02:03.2340\u{202f}AM\u{2009}–\u{2009}1:02:03.2350\u{202f}AM",
     );
 
     // 3. Truncation boundary (.199_999_999 vs .200_000_000): differs at S1, collapses at Second.
     let t_199 = Time::try_new(1, 2, 3, 199_999_999).unwrap();
     let t_200 = Time::try_new(1, 2, 3, 200_000_000).unwrap();
-    assert_writeable_eq!(fmt_t_hms.format(&t_199, &t_200), "1:02:03\u{202f}AM");
-    assert_writeable_eq!(
-        fmt_t_s1.format(&t_199, &t_200),
-        "1:02:03.1\u{202f}AM\u{2009}–\u{2009}1:02:03.2\u{202f}AM"
+    check_time(fieldsets::T::hms(), &t_199, &t_200, "1:02:03\u{202f}AM");
+    check_time(
+        fieldsets::T::hmss(SubsecondDigits::S1),
+        &t_199,
+        &t_200,
+        "1:02:03.1\u{202f}AM\u{2009}–\u{2009}1:02:03.2\u{202f}AM",
     );
 
     // 4. Nanosecond boundary (0 vs 1 ns): collapses at S8, formats as range at S9.
     let t_0ns = Time::try_new(1, 2, 3, 0).unwrap();
     let t_1ns = Time::try_new(1, 2, 3, 1).unwrap();
-    let fmt_t_s8 = NoCalendarRangeFormatter::try_new(
-        locale!("en").into(),
+    check_time(
         fieldsets::T::hmss(SubsecondDigits::S8),
-    )
-    .unwrap();
-    let fmt_t_s9 = NoCalendarRangeFormatter::try_new(
-        locale!("en").into(),
-        fieldsets::T::hmss(SubsecondDigits::S9),
-    )
-    .unwrap();
-    assert_writeable_eq!(
-        fmt_t_s8.format(&t_0ns, &t_1ns),
-        "1:02:03.00000000\u{202f}AM"
+        &t_0ns,
+        &t_1ns,
+        "1:02:03.00000000\u{202f}AM",
     );
-    assert_writeable_eq!(
-        fmt_t_s9.format(&t_0ns, &t_1ns),
-        "1:02:03.000000000\u{202f}AM\u{2009}–\u{2009}1:02:03.000000001\u{202f}AM"
+    check_time(
+        fieldsets::T::hmss(SubsecondDigits::S9),
+        &t_0ns,
+        &t_1ns,
+        "1:02:03.000000000\u{202f}AM\u{2009}–\u{2009}1:02:03.000000001\u{202f}AM",
     );
 
     // 5. Mixed YMDT with subseconds.
-    let fmt_ymdt_s2 = FixedCalendarDateRangeFormatter::try_new(
-        locale!("en").into(),
+    check_ymdt(
         fieldsets::YMD::medium().with_time_hmss(SubsecondDigits::S2),
-    )
-    .unwrap();
-    assert_writeable_eq!(
-        fmt_ymdt_s2.format(&dt_234, &dt_235),
-        "Aug 10, 2019, 1:02:03.23\u{202f}AM"
+        &dt_234,
+        &dt_235,
+        "Aug 10, 2019, 1:02:03.23\u{202f}AM",
     );
-
-    let fmt_ymdt_s3 = FixedCalendarDateRangeFormatter::try_new(
-        locale!("en").into(),
+    check_ymdt(
         fieldsets::YMD::medium().with_time_hmss(SubsecondDigits::S3),
-    )
-    .unwrap();
-    assert_writeable_eq!(
-        fmt_ymdt_s3.format(&dt_234, &dt_235),
-        "Aug 10, 2019, 1:02:03.234\u{202f}AM\u{2009}–\u{2009}Aug 10, 2019, 1:02:03.235\u{202f}AM"
+        &dt_234,
+        &dt_235,
+        "Aug 10, 2019, 1:02:03.234\u{202f}AM\u{2009}–\u{2009}Aug 10, 2019, 1:02:03.235\u{202f}AM",
     );
 }
