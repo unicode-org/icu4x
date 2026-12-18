@@ -17,7 +17,7 @@ fi
 # Explanation of flags:
 # -Zunstable-options: enables other unstable flags
 # -Cpanic=immediate-abort: removes unwind machinery and associated Debug impls
-# -Cforce-unwind-tables=no: drops .eh_frame unwind tables unused with immediate-abort
+# -Cforce-unwind-tables=no: drops .eh_frame unwind tables unused with immediate-abort (skipped on targets that require unwind tables)
 # -Zlocation-detail=none -Zfmt-debug=none: drops panic file/line strings and Debug impls
 # --config=profile.release.opt-level="z": optimize for binary size
 # --config=profile.release.lto=true: enable full LTO for cross-crate size optimization
@@ -25,7 +25,13 @@ fi
 # -Zbuild-std=std,panic_abort: rebuild the standard library with panic-abort behavior and our RUSTFLAGS
 
 if [[ "$TYPE" = "static" ]] || [[ $NO_STD == 1 ]]; then
-    export RUSTFLAGS="-Zunstable-options -Cpanic=immediate-abort -Cforce-unwind-tables=no -Zlocation-detail=none -Zfmt-debug=none ${RUSTFLAGS:-}"
+    EXTRA_RUSTFLAGS="-Zunstable-options -Cpanic=immediate-abort -Zlocation-detail=none -Zfmt-debug=none"
+    # Windows and Cygwin targets require unwind tables (`requires-uwtable`).
+    case $TARGET in
+        *-windows-* | *-cygwin) ;;
+        *) EXTRA_RUSTFLAGS="$EXTRA_RUSTFLAGS -Cforce-unwind-tables=no" ;;
+    esac
+    export RUSTFLAGS="$EXTRA_RUSTFLAGS${RUSTFLAGS:+ $RUSTFLAGS}"
 fi
 
 cargo \

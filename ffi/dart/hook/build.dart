@@ -257,6 +257,16 @@ final class CheckoutMode extends BuildMode {
     ], workingDirectory: workingDirectory);
 
     final existingRustflags = Platform.environment['RUSTFLAGS'];
+    final rustflags = [
+      '-Zunstable-options',
+      '-Cpanic=immediate-abort',
+      // Windows targets require unwind tables (`requires-uwtable`).
+      if (input.config.code.targetOS != OS.windows) '-Cforce-unwind-tables=no',
+      '-Zlocation-detail=none',
+      '-Zfmt-debug=none',
+      if (existingRustflags != null && existingRustflags.isNotEmpty)
+        existingRustflags,
+    ];
     final additionalFeatures = isNoStd
         ? ['libc_alloc', 'looping_panic_handler']
         : ['simple_logger'];
@@ -286,12 +296,7 @@ final class CheckoutMode extends BuildMode {
       ],
       workingDirectory: workingDirectory,
       environment: {
-        if (buildStatic || isNoStd)
-          'RUSTFLAGS':
-              '-Zunstable-options -Cpanic=immediate-abort '
-              '-Cforce-unwind-tables=no -Zlocation-detail=none '
-              '-Zfmt-debug=none'
-              '${existingRustflags != null ? ' $existingRustflags' : ''}',
+        if (buildStatic || isNoStd) 'RUSTFLAGS': rustflags.join(' '),
       },
     );
     return out;
