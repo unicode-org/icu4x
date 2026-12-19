@@ -45,6 +45,53 @@ fn test_check_for_field() {
         DataMarkerAttributes::from_str_or_panic("eh0"),
         "h"
     ));
+    assert!(check_for_field(
+        DataMarkerAttributes::from_str_or_panic("e"),
+        "e"
+    ));
+    assert!(!check_for_field(
+        DataMarkerAttributes::from_str_or_panic("m0"),
+        "m"
+    ));
+    assert!(!check_for_field(DataMarkerAttributes::empty(), "e"));
+}
+
+#[test]
+fn test_is_standalone() {
+    for attr in ["d", "e", "y", "j", "h", "m0", "h0"] {
+        assert!(
+            is_standalone(DataMarkerAttributes::from_str_or_panic(attr)),
+            "expected {attr:?} to be standalone"
+        );
+    }
+    for attr in ["", "de", "ej", "m0d", "ym0", "ym0d", "m0de", "ym0de", "eh0"] {
+        assert!(
+            !is_standalone(DataMarkerAttributes::from_str_or_panic(attr)),
+            "expected {attr:?} not to be standalone"
+        );
+    }
+
+    let standalone_attrs = |attrs: &[&'static DataMarkerAttributes]| -> Vec<&'static str> {
+        attrs
+            .iter()
+            .copied()
+            .filter(|a| is_standalone(a))
+            .map(DataMarkerAttributes::as_str)
+            .collect()
+    };
+    assert_eq!(
+        standalone_attrs(DateFieldSet::ALL_DATA_MARKER_ATTRIBUTES),
+        ["d", "e"]
+    );
+    assert_eq!(
+        standalone_attrs(CalendarPeriodFieldSet::ALL_DATA_MARKER_ATTRIBUTES),
+        ["m0", "y"]
+    );
+    assert_eq!(
+        standalone_attrs(TimeFieldSet::ALL_DATA_MARKER_ATTRIBUTES),
+        ["j", "h", "h0"]
+    );
+    assert!(standalone_attrs(DateAndTimeFieldSet::ALL_DATA_MARKER_ATTRIBUTES).is_empty());
 }
 
 #[test]

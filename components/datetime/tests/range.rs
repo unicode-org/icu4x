@@ -1119,3 +1119,50 @@ fn test_week_year_cldr_19873_range_regression() {
     let day_range = fmt_ymde.format(&day_start, &day_end);
     assert_writeable_eq!(day_range, "आयतार, 8-6-7 R – सोमार-9-6-7");
 }
+
+#[test]
+fn test_narrow_weekday_range() {
+    let friday = Date::try_new_gregorian(2024, 8, 9).unwrap();
+
+    // Standalone E::short() formats narrow weekday.
+    let fmt_e_en =
+        FixedCalendarDateRangeFormatter::try_new(locale!("en-US").into(), fieldsets::E::short())
+            .unwrap();
+    assert_writeable_eq!(fmt_e_en.format(&friday, &friday), "F");
+
+    let fmt_e_zh =
+        DateRangeFormatter::try_new(locale!("zh").into(), fieldsets::E::short()).unwrap();
+    assert_writeable_eq!(fmt_e_zh.format(&friday, &friday), "五");
+
+    // Glued ET::short() with custom hour cycle uses abbreviated weekdays (from Medium),
+    // not narrow, in both single-datetime and TimeRangeMixed paths.
+    let start = DateTime {
+        date: friday,
+        time: Time::try_new(20, 40, 0, 0).unwrap(),
+    };
+    let end_same_day = DateTime {
+        date: friday,
+        time: Time::try_new(21, 50, 0, 0).unwrap(),
+    };
+    let fmt_et_en_h23 = FixedCalendarDateRangeFormatter::try_new(
+        locale!("en-US-u-hc-h23").into(),
+        fieldsets::E::short().with_time_hm(),
+    )
+    .unwrap();
+    assert_writeable_eq!(fmt_et_en_h23.format(&start, &start), "Fri, 20:40");
+    assert_writeable_eq!(
+        fmt_et_en_h23.format(&start, &end_same_day),
+        "Fri, 20:40\u{2009}–\u{2009}21:50"
+    );
+
+    let fmt_et_fr_h23 = FixedCalendarDateRangeFormatter::try_new(
+        locale!("fr-u-hc-h23").into(),
+        fieldsets::E::short().with_time_hm(),
+    )
+    .unwrap();
+    assert_writeable_eq!(fmt_et_fr_h23.format(&start, &start), "ven. 20:40");
+    assert_writeable_eq!(
+        fmt_et_fr_h23.format(&start, &end_same_day),
+        "ven. 20:40\u{2009}–\u{2009}21:50"
+    );
+}
