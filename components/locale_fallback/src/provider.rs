@@ -90,6 +90,7 @@ type UnvalidatedRegion = UnvalidatedTinyAsciiStr<3>;
 /// region.
 ///
 /// This struct contains mappings when the input contains a language subtag.
+/// Also see `icu_locale::provider::LikelySubtagsForScriptRegion`.
 ///
 /// <div class="stab unstable">
 /// 🚧 This code is considered unstable; it may change at any time, in breaking or non-breaking ways,
