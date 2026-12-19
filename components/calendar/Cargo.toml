@@ -30,6 +30,7 @@ icu_provider = { workspace = true }
 icu_locale_core = { workspace = true }
 ixdtf = { workspace = true, optional = true }
 tinystr = { workspace = true, features = ["zerovec"] }
+writeable = { workspace = true, optional = true }
 zerovec = { workspace = true, features = ["derive"] }
 
 databake = { workspace = true, features = ["derive"], optional = true }
@@ -65,12 +66,12 @@ logging = ["calendrical_calculations/logging"]
 serde = ["dep:serde", "zerovec/serde", "tinystr/serde", "icu_provider/serde", "icu_locale_core/serde"]
 datagen = ["serde", "dep:databake", "zerovec/databake", "tinystr/databake", "alloc", "icu_provider/export", "icu_locale_core/databake"]
 compiled_data = ["dep:icu_calendar_data", "dep:icu_locale_fallback", "icu_locale_fallback?/compiled_data", "icu_provider/baked"]
-unstable = []
+unstable = ["dep:writeable", "zerovec/yoke"]
 unstable_jiff_0_2 = ["dep:jiff"]
 unstable_chrono_0_4 = ["dep:chrono"]
 unstable_time_0_3 = ["dep:time"]
 
-alloc = ["icu_locale_core/alloc", "tinystr/alloc", "serde?/alloc"]
+alloc = ["icu_locale_core/alloc", "tinystr/alloc", "serde?/alloc", "writeable?/alloc"]
 
 [[bench]]
 name = "until"
