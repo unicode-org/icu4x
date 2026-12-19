@@ -14,12 +14,12 @@ use serde::{Deserialize, Serialize};
 #[non_exhaustive]
 pub struct CurrencyFormatterOptions {
     /// Whether to use standard or accounting currency patterns.
-    pub usage: CurrencyUsage,
+    pub sign: CurrencySign,
 }
 
-impl From<CurrencyUsage> for CurrencyFormatterOptions {
-    fn from(usage: CurrencyUsage) -> Self {
-        Self { usage }
+impl From<CurrencySign> for CurrencyFormatterOptions {
+    fn from(sign: CurrencySign) -> Self {
+        Self { sign }
     }
 }
 
@@ -29,7 +29,7 @@ impl From<CurrencyUsage> for CurrencyFormatterOptions {
 #[derive(Copy, Debug, Eq, PartialEq, Clone, Default, Hash)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[non_exhaustive]
-pub enum CurrencyUsage {
+pub enum CurrencySign {
     /// Standard currency formatting (default).
     ///
     /// Negative values typically use a leading minus sign, e.g. `-$1,234.56`.
