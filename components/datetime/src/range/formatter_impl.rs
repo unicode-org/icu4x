@@ -4,6 +4,7 @@
 
 use crate::FormattedDateTime;
 use crate::format::DateTimeInputUnchecked;
+use crate::options::SubsecondDigits;
 use crate::pattern::RawDateTimeNamesBorrowed;
 use crate::provider::range_patterns::RangePatternInfoBorrowed;
 use crate::range::difference::{Difference, resolve_difference};
@@ -75,6 +76,7 @@ impl<'a> RangeFormatterCore<'a> {
         start: FormattedDateTime<'a>,
         end: FormattedDateTime<'a>,
         pattern_info: RangePatternInfoBorrowed<'a>,
+        subsecond_digits: Option<SubsecondDigits>,
     ) -> FormattedGreatestDifference<'a> {
         FormattedGreatestDifference {
             start,
@@ -82,6 +84,9 @@ impl<'a> RangeFormatterCore<'a> {
             pattern_info,
             glue: self.range_selection.range_glue.get(),
             alignment: self.selection.options.alignment,
+            hour_cycle: self.selection.prefs.hour_cycle,
+            subsecond_digits,
+            weekday_length: self.selection.options.weekday_length,
         }
     }
 
@@ -97,20 +102,24 @@ impl<'a> RangeFormatterCore<'a> {
         diff: Difference,
         use_time: bool,
     ) -> Option<FormattedDateRangeInner<'a>> {
-        let pattern_info = if use_time {
+        let (pattern_info, subsecond_digits) = if use_time {
             self.range_selection
                 .time_range
                 .select(start, end, self.selection.options, diff)?
         } else {
-            self.range_selection
-                .date_range
-                .select(start, self.selection.options, diff)?
+            (
+                self.range_selection
+                    .date_range
+                    .select(start, end, self.selection.options, diff)?,
+                None,
+            )
         };
 
         let formatted = self.make_greatest_difference(
             self.format_datetime(start),
             self.format_datetime(end),
             pattern_info,
+            subsecond_digits,
         );
         Some(FormattedDateRangeInner::GreatestDifference(formatted))
     }
@@ -176,11 +185,12 @@ impl<'a> RangeFormatterCore<'a> {
                         .range_selection
                         .time_range
                         .select(start, end, self.selection.options, diff)
-                        .map(|pattern_info| {
+                        .map(|(pattern_info, subsecond_digits)| {
                             self.make_greatest_difference(
                                 self.format_time_only(start),
                                 self.format_time_only(end),
                                 pattern_info,
+                                subsecond_digits,
                             )
                         });
 

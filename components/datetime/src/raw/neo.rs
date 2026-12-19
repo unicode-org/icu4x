@@ -269,11 +269,16 @@ impl DateRangePatternSelectionData {
     pub(crate) fn select<'a>(
         &'a self,
         input: &DateTimeInputUnchecked,
+        input2: &DateTimeInputUnchecked,
         options: RawOptions,
         diff: Difference,
     ) -> Option<RangePatternInfoBorrowed<'a>> {
         let payload = self.payload.get_option()?;
-        let variant = input.resolve_date_variant(options);
+        // Use the stricter variant across both endpoints so an out-of-century or
+        // out-of-era end date is not truncated (e.g., `2025..2055` must not use `yy`).
+        let variant = input
+            .resolve_date_variant(options)
+            .max(input2.resolve_date_variant(options));
         let ule = payload.get_element(options.length(), variant)?;
 
         let field = match diff {
@@ -578,7 +583,7 @@ impl TimeRangePatternSelectionData {
         input2: &DateTimeInputUnchecked,
         options: RawOptions,
         diff: Difference,
-    ) -> Option<RangePatternInfoBorrowed<'a>> {
+    ) -> Option<(RangePatternInfoBorrowed<'a>, Option<SubsecondDigits>)> {
         let payload = self.payload.get_option()?;
         let field = match diff {
             Difference::DayPeriodB => TimeGreatestDifferenceField::DayPeriodB,
@@ -590,11 +595,11 @@ impl TimeRangePatternSelectionData {
 
         let coarse_hour_cycle = payload.get_coarse_hour_cycle(options.length());
         let time_precision = options.time_precision.unwrap_or_default();
-        let (variant, _) =
+        let (variant, subsecond_digits) =
             input.resolve_time_precision(time_precision, coarse_hour_cycle, Some(input2));
         let ule = payload.get_element(options.length(), variant)?;
 
-        ule.get_time_pattern(field)
+        Some((ule.get_time_pattern(field)?, subsecond_digits))
     }
 }
 
