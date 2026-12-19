@@ -234,7 +234,7 @@ macro_rules! impl_marker_with_options {
                     alignment: ternary!(self.alignment, None, $($alignment_yes)?),
                     year_style: ternary!(self.year_style, None, $($yearstyle_yes)?),
                     time_precision: ternary!(self.time_precision, None, $($timeprecision_yes)?),
-                    // In the future, we could plumb a weekday length hint in here
+                    // TODO(#9008): In the future, we could plumb a weekday length hint in here
                     weekday_length: None,
                 }
             }

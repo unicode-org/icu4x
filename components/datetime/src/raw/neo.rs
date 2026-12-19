@@ -40,10 +40,10 @@ pub(crate) struct RawOptions {
     pub(crate) alignment: Option<Alignment>,
     pub(crate) year_style: Option<YearStyle>,
     pub(crate) time_precision: Option<TimePrecision>,
-    /// Currently this field is only used for ET and EZ glue patterns,
+    /// Currently this field is only used for ET, EZ, and ETZ glue patterns,
     /// but it might be useful for future weekday-specific length hints.
     ///
-    /// DESIGN QUESTION: What type of Length should this option contain?
+    /// TODO(#9008): What type of Length should this option contain?
     /// For now, we're using `FieldLength` since that's what we need later,
     /// but we should consider other types. This should probably mirror
     /// the user-facing API.
