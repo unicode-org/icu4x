@@ -467,6 +467,7 @@ impl<'a> GenericPackedPatternsBuilder<PluralElements<Pattern<'a>>> {
 }
 
 /// Which pattern to select. For details, see [`PackedPatterns`].
+#[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum PackedSkeletonVariant {
     /// Default-precision year OR hours only
     Standard,

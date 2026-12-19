@@ -3,13 +3,14 @@
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
 use crate::FormattedDateTime;
-use crate::options::Alignment;
+use crate::options::{Alignment, SubsecondDigits};
 use crate::parts;
 use crate::provider::fields;
 use crate::provider::pattern::PatternItem;
 use crate::provider::pattern::runtime;
 use crate::provider::range_patterns::RangePatternInfoBorrowed;
 use crate::provider::semantic_skeletons::GluePattern;
+use crate::raw::neo::ItemsAndOptions;
 use core::fmt;
 use writeable::adapters::WithPart;
 use writeable::{PartsWrite, Writeable};
@@ -64,6 +65,9 @@ pub(crate) struct FormattedGreatestDifference<'l> {
     pub(crate) pattern_info: RangePatternInfoBorrowed<'l>,
     pub(crate) glue: &'l GluePattern<'l>,
     pub(crate) alignment: Option<Alignment>,
+    pub(crate) hour_cycle: Option<fields::Hour>,
+    pub(crate) subsecond_digits: Option<SubsecondDigits>,
+    pub(crate) weekday_length: Option<fields::FieldLength>,
 }
 
 impl Writeable for FormattedGreatestDifference<'_> {
@@ -77,6 +81,9 @@ impl Writeable for FormattedGreatestDifference<'_> {
                         datetime: &self.start,
                         pattern: start_pattern,
                         alignment: self.alignment,
+                        hour_cycle: self.hour_cycle,
+                        subsecond_digits: self.subsecond_digits,
+                        weekday_length: self.weekday_length,
                     },
                 };
                 let end_side = WithPart {
@@ -85,6 +92,9 @@ impl Writeable for FormattedGreatestDifference<'_> {
                         datetime: &self.end,
                         pattern: end_pattern,
                         alignment: self.alignment,
+                        hour_cycle: self.hour_cycle,
+                        subsecond_digits: self.subsecond_digits,
+                        weekday_length: self.weekday_length,
                     },
                 };
                 start_side.write_to_parts(sink)?;
@@ -97,6 +107,9 @@ impl Writeable for FormattedGreatestDifference<'_> {
                         datetime: &self.start,
                         pattern: *pattern,
                         alignment: self.alignment,
+                        hour_cycle: self.hour_cycle,
+                        subsecond_digits: self.subsecond_digits,
+                        weekday_length: self.weekday_length,
                     },
                 };
                 let end_side = WithPart {
@@ -105,6 +118,9 @@ impl Writeable for FormattedGreatestDifference<'_> {
                         datetime: &self.end,
                         pattern: *pattern,
                         alignment: self.alignment,
+                        hour_cycle: self.hour_cycle,
+                        subsecond_digits: self.subsecond_digits,
+                        weekday_length: self.weekday_length,
                     },
                 };
                 write_glue_pattern(sink, self.glue, &start_side, &end_side)
@@ -118,32 +134,27 @@ struct FormattedSingleSide<'a, 'l> {
     datetime: &'a FormattedDateTime<'l>,
     pattern: runtime::PatternBorrowed<'l>,
     alignment: Option<Alignment>,
+    hour_cycle: Option<fields::Hour>,
+    subsecond_digits: Option<SubsecondDigits>,
+    weekday_length: Option<fields::FieldLength>,
 }
 
 impl Writeable for FormattedSingleSide<'_, '_> {
     fn write_to_parts<S: PartsWrite + ?Sized>(&self, sink: &mut S) -> Result<(), fmt::Error> {
         let metadata = self.pattern.metadata;
         let decimal_formatter = self.datetime.names.decimal_formatter;
+        let items_and_options = ItemsAndOptions {
+            items: self.pattern.items,
+            alignment: self.alignment,
+            hour_cycle: self.hour_cycle,
+            subsecond_digits: self.subsecond_digits,
+            weekday_length: self.weekday_length,
+        };
 
-        for item in self.pattern.items.iter() {
+        for item in items_and_options.iter_items() {
             match item {
                 PatternItem::Literal(ch) => sink.write_char(ch)?,
                 PatternItem::Field(field) => {
-                    let mut field = field;
-                    let alignment = self.alignment.unwrap_or_default();
-                    if matches!(alignment, Alignment::Column)
-                        && field.length == fields::FieldLength::One
-                        && matches!(
-                            field.symbol,
-                            fields::FieldSymbol::Month(_)
-                                | fields::FieldSymbol::Day(_)
-                                | fields::FieldSymbol::Week(_)
-                                | fields::FieldSymbol::Hour(_)
-                        )
-                    {
-                        field.length = fields::FieldLength::Two;
-                    }
-
                     let r = crate::format::datetime::try_write_field(
                         field,
                         metadata,
