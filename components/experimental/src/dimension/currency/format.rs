@@ -11,7 +11,7 @@ mod tests {
 
     use crate::dimension::currency::{
         formatter::{CurrencyFormatter, CurrencyFormatterPreferences},
-        options::{CurrencyFormatterOptions, CurrencySign},
+        options::{CurrencyFormatterOptions, CurrencySign, CurrencyUsage},
     };
 
     /// Formats `value` with `formatter` and checks the result.
@@ -493,5 +493,53 @@ mod tests {
 
         // `de-CH` uses "EUR" for EUR, while `de` uses "€".
         check("de-CH", "EUR", "EUR 12'345.67", "EUR 12'345.67");
+    }
+
+    #[test]
+    pub fn test_cash() {
+        /// Formats `value` in `en` with the standard and with the cash usage.
+        #[track_caller]
+        fn check_cash(currency: &str, value: &str, standard: &str, cash: &str) {
+            let prefs = locale!("en").into();
+            let currency = currency.parse().unwrap();
+            let value = value.parse().unwrap();
+
+            let fmt_standard =
+                CurrencyFormatter::try_new_symbol(prefs, currency, Default::default()).unwrap();
+            assert_writeable_eq!(fmt_standard.format_fixed_decimal(&value), standard);
+
+            let fmt_cash =
+                CurrencyFormatter::try_new_symbol(prefs, currency, CurrencyUsage::Cash.into())
+                    .unwrap();
+            assert_writeable_eq!(fmt_cash.format_fixed_decimal(&value), cash);
+        }
+
+        // CHF: cash amounts are multiples of 0.05.
+        check_cash("CHF", "0.97", "CHF 0.97", "CHF 0.95");
+        check_cash("CHF", "0.98", "CHF 0.98", "CHF 1.00");
+        check_cash("CHF", "1234.56", "CHF 1,234.56", "CHF 1,234.55");
+
+        // DKK and MRU: cash amounts are multiples of 0.50 and of 0.20.
+        check_cash("DKK", "12.34", "DKK 12.34", "DKK 12.5");
+        check_cash("MRU", "12.34", "MRU 12.34", "MRU 12.4");
+
+        // HUF has no fraction digits: cash amounts are multiples of 5.
+        check_cash("HUF", "123", "HUF 123", "HUF 125");
+
+        // SEK: cash amounts have no fraction digits.
+        check_cash("SEK", "12.34", "SEK 12.34", "SEK 12");
+
+        // USD has no cash values in CLDR, so the standard ones apply.
+        check_cash("USD", "0.97", "$0.97", "$0.97");
+
+        // The cash usage and the accounting sign are independent options.
+        let options = CurrencyFormatterOptions {
+            sign: CurrencySign::Accounting,
+            usage: CurrencyUsage::Cash,
+        };
+        let fmt =
+            CurrencyFormatter::try_new_symbol(locale!("en").into(), currency!("CHF"), options)
+                .unwrap();
+        check(&fmt, "-0.97", "(CHF 0.95)");
     }
 }
