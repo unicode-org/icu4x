@@ -9,7 +9,7 @@ import * as diplomatRuntime from "./diplomat-runtime.mjs";
 /**
  * A bag of options for defining how to format time using {@link RelativeTimeFormatter}.
  *
- * See the [Rust documentation for `RelativeTimeFormatterOptions`](https://docs.rs/icu/2.4.0/icu/experimental/relativetime/struct.RelativeTimeFormatterOptions.html) for more information.
+ * See the [Rust documentation for `RelativeTimeFormatterOptions`](https://docs.rs/icu/2.4.0/icu/experimental/relativetime/options/struct.RelativeTimeFormatterOptions.html) for more information.
  *
  * @experimental
  */

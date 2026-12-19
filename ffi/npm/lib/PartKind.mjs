@@ -46,6 +46,7 @@ export class PartKind {
         ["DatetimeRangeStart", 1536],
         ["DatetimeRangeEnd", 1537],
         ["RelativetimeLiteral", 1792],
+        ["RelativetimeNumber", 1793],
         ["DurationLiteral", 2048],
         ["DurationYear", 2049],
         ["DurationMonth", 2050],
@@ -133,6 +134,7 @@ export class PartKind {
         [1536]: new PartKind(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 1536),
         [1537]: new PartKind(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 1537),
         [1792]: new PartKind(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 1792),
+        [1793]: new PartKind(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 1793),
         [2048]: new PartKind(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 2048),
         [2049]: new PartKind(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 2049),
         [2050]: new PartKind(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 2050),
@@ -360,6 +362,14 @@ export class PartKind {
      * @experimental
      */
     static RelativetimeLiteral = PartKind.#objectValues[1792];
+    /**
+     * The `"number"` part in category `"datetimeRelative"`.
+     *
+     * See the [Rust documentation for `NUMBER`](https://docs.rs/icu/2.4.0/icu/experimental/relativetime/parts/constant.NUMBER.html) for more information.
+     *
+     * @experimental
+     */
+    static RelativetimeNumber = PartKind.#objectValues[1793];
     /**
      * The `"literal"` part in category `"duration"`.
      *

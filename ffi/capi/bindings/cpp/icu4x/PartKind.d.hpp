@@ -46,6 +46,7 @@ namespace capi {
       PartKind_DatetimeRangeStart = 1536,
       PartKind_DatetimeRangeEnd = 1537,
       PartKind_RelativetimeLiteral = 1792,
+      PartKind_RelativetimeNumber = 1793,
       PartKind_DurationLiteral = 2048,
       PartKind_DurationYear = 2049,
       PartKind_DurationMonth = 2050,
@@ -291,6 +292,14 @@ public:
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
          */
         RelativetimeLiteral = 1792,
+        /**
+         * The `"number"` part in category `"datetimeRelative"`.
+         *
+         * See the [Rust documentation for `NUMBER`](https://docs.rs/icu/2.4.0/icu/experimental/relativetime/parts/constant.NUMBER.html) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        RelativetimeNumber = 1793,
         /**
          * The `"literal"` part in category `"duration"`.
          *
