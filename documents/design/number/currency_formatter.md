@@ -4,13 +4,12 @@
 |---|---|
 | Author | Younies Mahmoud ([@younies](https://github.com/younies)) |
 | Status | Implemented in `icu_experimental`; graduation is tracked in [#8159] |
-| Code | [`components/experimental/src/dimension/currency`](../../../components/experimental/src/dimension/currency) |
+| Implementation | [Currency formatter and tests][code] at `0b53a2a1cb` (December 19, 2026) |
 
-`CurrencyFormatter` formats an amount of money for a locale and a currency. It
-follows [UTS #35 Part 3][uts35] and covers what `Intl.NumberFormat` needs for
-`style: "currency"`. It puts a number, formatted by `DecimalFormatter` or
-`CompactDecimalFormatter`, into a currency pattern. The constructor chooses the
-display style, so a formatter loads only the data that style needs.
+`CurrencyFormatter` formats amounts in one currency for one locale. The currency
+sets the default precision. The locale determines how to write the number and
+where to put the currency. Formatting `12345.67` in `en-US` gives `$12,345.67`
+for USD but `¥12,346` for JPY. It does not convert between currencies.
 
 ```rust
 use icu::experimental::dimension::currency::formatter::CurrencyFormatter;
@@ -28,211 +27,218 @@ let value = "12345.67".parse().unwrap();
 assert_writeable_eq!(fmt.format_fixed_decimal(&value), "$12,345.67");
 ```
 
-## Goals
-
-- Every currency format in UTS #35: standard and accounting patterns, symbol,
-  narrow symbol, ISO code, plural display names, no currency, compact short and
-  long forms, and currency-specific separators.
-- What `Intl.NumberFormat` needs for currencies.
-- Pay for what you use: a formatter for one currency loads data for that
-  currency only.
-- No heap allocation while formatting.
-
-Not covered yet: scientific and engineering notation, parsing, conversion
-between currencies, and currencies outside ISO 4217 ([#8327]).
-
-## What the formatter handles
-
-The examples format `12345.67` or `-12345.67`. They come from the tests in
-`format.rs` and `compact_format.rs`.
-
-| Case | Example |
-|---|---|
-| The locale decides placement and spacing | `en-US` USD: `$12,345.67`; `fr-FR` EUR: `12 345,67 €` |
-| Negative amounts | `-$12,345.67`; accounting: `($12,345.67)` |
-| A locale's own negative pattern | `de-CH` CHF: `CHF-12'345.67` |
-| Display style | `en-US` USD: `$12,345.67`, `USD 12,345.67`, `12,345.67 US dollars` |
-| Narrow symbol | `en-US` CAD: `CA$12,345.67`, narrow `$12,345.67` |
-| Letters never touch digits | `USD 12,345.67` has a space; `CA$12,345.67` doesn't |
-| The currency decides the fraction digits | JPY: `¥12,346`; BHD, no currency: `12,345.670` |
-| A locale can give one currency its own separators | `pt-PT` PTE: `12,345$67`; `pt-PT` EUR: `12 345,67 €` |
-| Compact forms | `$12K`, `$12 thousand`; `fr-FR` EUR: `12 k €` |
-| No currency | `12,345.67`; accounting: `(12,345.67)` |
-
-The spaces are the no-break spaces that CLDR uses: U+202F and U+00A0 in
-`fr-FR`, and U+00A0 after `USD`.
-
 ## Design
 
-### A currency pattern around a number
+### The constructor chooses the currency and display style
+
+An app that displays USD prices with a symbol can reuse one formatter without
+loading other symbols or any currency names. An app that displays several
+currencies uses one formatter per currency.
+
+`CurrencyFormatter<V>` wraps a number formatter. `V` is `DecimalFormatter` for
+full numbers or `CompactDecimalFormatter` for compact short and long forms.
+The constructor determines which data the provider must supply. For example,
+the ISO code constructors require neither currency names nor symbols.
+
+| Display style | Full number | Compact short | Compact long |
+|---|---|---|---|
+| Symbol | `try_new_symbol` | `try_new_compact_symbol` | `try_new_compact_long_symbol` |
+| Narrow symbol | `try_new_symbol_narrow` | `try_new_compact_symbol_narrow` | `try_new_compact_long_symbol_narrow` |
+| ISO code | `try_new_code` | `try_new_compact_code` | `try_new_compact_long_code` |
+| Name | `try_new_name` | `try_new_compact_name` | `try_new_compact_long_name` |
+| No currency | `try_new_no_currency` | Not available | Not available |
+
+Each constructor has compiled-data, `_unstable`, and `_with_buffer_provider`
+versions. All take `CurrencyFormatterPreferences` (locale and numbering system,
+`-u-nu`) and a `CurrencyType`. Even `try_new_no_currency` needs the currency
+for rounding and separators.
+
+`CurrencyFormatterOptions::usage` selects `Standard` or `Accounting`. Name
+constructors take no options: CLDR has no separate accounting pattern for names.
+
+In `en-US`, the same CAD amount can appear as `CA$12,345.67` (symbol) or
+`$12,345.67` (narrow symbol). Compact short and long refer to the **number**,
+not the symbol: `$12K` and `$12 thousand` for `12345.67` USD.
+
+### Formatting an amount
+
+Full and compact formatters share one method:
+`format_fixed_decimal(&self, value: &Decimal) -> impl Writeable + Display`.
+It accepts a borrowed `Decimal`, not a primitive integer or float. `Writeable`
+lets callers write the result without allocating an intermediate string. The
+formatter still clones the amount to round it without changing the input.
+That copy can allocate for large amounts.
 
 ```mermaid
 flowchart LR
-    A[Amount] --> R["Round to the currency's digits"]
+    accTitle: Formatting a currency amount
+    accDescr: The pattern combines the rounded number and the currency.
+    A[Amount] --> R[Currency rounding]
     R --> N[Number formatter]
     N -->|"{0}"| P[Currency pattern]
     C[Currency data] -->|"{1}"| P
     P --> O[Output]
 ```
 
-`CurrencyFormatter<V>` holds a number formatter `V` (`DecimalFormatter` or
-`CompactDecimalFormatter`), the currency data, the usage (standard or
-accounting), and the currency's fraction rules. `format_fixed_decimal` works in
-four steps:
+The number formatter handles the absolute value. The currency formatter fills
+`{0}` with the number and `{1}` with the currency, where present:
 
-1. Round the amount to the currency's fraction digits and rounding increment.
-2. Format the absolute value with `V`.
-3. Pick the pattern from the sign, the usage, and whether the symbol starts or
-   ends with a letter.
-4. Fill the pattern: `{0}` is the number and `{1}` is the currency.
+- **Symbol or code:** If a letter would touch the number, the formatter looks
+  for the `alphaNextToNumber` pattern. In `en-US`, compare `USD 12,345.67` with
+  `CA$12,345.67`. Data generation records which ends of the symbol are letters
+  so the formatter need not classify characters at runtime.
+- **Name:** The formatted number, not the raw input, determines the plural
+  form of the name and the pattern that joins it to the number, as in
+  `12,345.67 US dollars`.
+- **No currency:** The formatter uses CLDR's `noCurrency` pattern rather than
+  deleting the symbol from a regular pattern and leaving its spacing behind.
 
-If the locale has an explicit negative pattern, such as accounting
-parentheses, that pattern carries the sign. Otherwise the minus sign goes in
-front of the whole result, as UTS #35 says, which gives `-$12,345.67`.
+An explicit negative pattern carries the sign, as in `($12,345.67)` for
+accounting in `en-US` or `CHF-12'345.67` in `de-CH`. Otherwise the formatter
+applies the localized sign to the whole result, as in `-$12,345.67`.
 
-The number style (decimal, compact short, compact long) and the currency style
-(symbol, narrow symbol, code, name, none) vary independently, so composing them
-gives every combination from one implementation.
+### Precision and compact notation
 
-### The constructor chooses the display style
+The constructor looks up the currency's fraction digits and rounding increment
+in CLDR's supplemental data. The default is two fraction digits. JPY uses
+none, and BHD uses three: `12345.67` becomes `12,345.670` without a symbol in
+`en-US`. Currency rounding breaks ties away from zero (half-expand), the
+ECMA-402 default. [UTS #35 Part 3][uts35] defaults to half-even.
 
-| Display style | `CurrencyFormatter<DecimalFormatter>` | `CurrencyFormatter<CompactDecimalFormatter>` |
+Compact formatting currently applies currency precision **before** compact
+rounding. The first step can lose information: for `0.00831765` USD in `en`,
+ICU4X produces `$0.01`. Applying only the compact rule, as ICU4J does, gives
+`$0.0083`. The compact formatter also combines decimal compact patterns with
+ordinary currency patterns instead of using CLDR's short currency patterns.
+This can change spacing, sign placement, or the position of the symbol.
+
+### Decimal and grouping separators
+
+A provider wrapper supplies `DecimalSymbols` to the number formatter. This
+keeps currency rules out of the decimal formatting API. For each separator,
+the order of precedence is:
+
+1. The currency's override in the locale. In `pt-PT`, PTE uses `$` as the
+   decimal separator: `12,345$67`.
+2. The locale's override for all currencies. `fr-CH` uses `.` for the decimal
+   separator (`1.20 €`), and `de-AT` uses `.` for grouping (`-€ 1.230,05`).
+3. The locale's ordinary decimal or grouping separator.
+
+Compact formatting skips step 1 ([#8454], [CLDR-19798]) but uses steps 2 and 3.
+For example, `fr-CH` keeps the decimal point in `1.2 M €`. See [#8300] for the
+provider design.
+
+### Symbol and name fallback
+
+Data generation resolves a missing narrow symbol to the standard symbol
+([#8486]). The formatter makes one symbol request for the selected width.
+It distinguishes a missing entry from two explicit CLDR values:
+
+| Symbol lookup | Full number | Compact number |
 |---|---|---|
-| Symbol | `try_new_symbol` | `try_new_compact_symbol`, `try_new_compact_long_symbol` |
-| Narrow symbol | `try_new_symbol_narrow` | `try_new_compact_symbol_narrow`, `try_new_compact_long_symbol_narrow` |
-| ISO code | `try_new_code` | `try_new_compact_code`, `try_new_compact_long_code` |
-| Name | `try_new_name` | `try_new_compact_name`, `try_new_compact_long_name` |
-| No currency | `try_new_no_currency` | |
+| No entry after locale fallback | ISO code | ISO code |
+| Symbol equals the ISO code | ISO code | ISO code |
+| Explicitly no symbol (U+200B) | `noCurrency` pattern | ISO code ([#8489]) |
 
-Each comes in the usual three versions: compiled data, `_unstable`, and
-`_with_buffer_provider`. All of them take preferences (the locale and `-u-nu`)
-and a `CurrencyType`. All except the name constructors also take
-`CurrencyFormatterOptions`, whose only field is `usage` (`Standard` or
-`Accounting`), because UTS #35 has no accounting form for names.
+Why keep an entry when the symbol equals the code? In `en-AU`, dropping the
+`USD` entry would let lookup reach `en-001` and return `US$` instead. A shared
+payload with an ISO-code flag stops that fallback ([#8652]).
 
-[#7785] asks for the display style as an option. We use one constructor per
-style instead, because an option would make every formatter load symbols,
-display names, and plural rules. This way, a code formatter never loads
-symbols, and a symbol formatter never loads names or plural rules. A
-constructor that takes the style as an option can still be added later for
-callers who want the ECMA-402 shape and accept the extra data.
+Both the ISO-code payload and the explicit no-symbol entry have empty text,
+so the formatter checks the flag first. In `pt-PT`, the `$` separator already
+identifies PTE in `12,345$67`. Compact formatting skips that separator, so it
+shows the code instead: `1,3 mil PTE` for `1299`.
 
-| Constructor | Data it needs |
-|---|---|
-| Symbol, narrow symbol | Patterns, one symbol, no-currency patterns, fractions, number symbols |
-| Code | Patterns, fractions, number symbols |
-| Name | One display name, plural unit patterns, plural rules, fractions, number symbols |
-| No currency | No-currency patterns, fractions, number symbols |
+A missing **name** uses the name pattern, not the symbol pattern. In `en-US`,
+XYZ gives `12,345.67 XYZ` as a name and `XYZ 12,345.67` as a symbol.
 
-The compact constructors also load the compact number patterns.
+### Data layout and size
 
-### Data
+The formatter uses seven currency markers. Standard and accounting formats
+share an index when their patterns match. Marker attributes select a currency
+and, for symbols, a width. The name style needs plural rules; compact numbers
+also need plural rules and compact patterns.
 
-| Marker | Keyed by | Holds | Size |
-|---|---|---|---|
-| `CurrencyEssentialsV1` | Locale | Standard and accounting patterns, each stored once | 1.3 KB + 2.0 KB |
-| `CurrencySymbolsV1` | Locale and `USD`, or `USDn` for narrow | One symbol and two flags | 12 KB + 26 KB |
-| `CurrencyExtendedDataV1` | Locale and `USD` | Display names by plural category | 200 KB + 2.1 MB |
-| `CurrencyPatternsDataV1` | Locale | Unit patterns by plural category, such as `{0} {1}` | 0.1 KB + 0.2 KB |
-| `CurrencyPatternsNoCurrencyV1` | Locale | Patterns without the currency | 0.9 KB + 0.3 KB |
-| `CurrencyFractionsV1` | Nothing: one payload | Fraction digits and rounding, also for cash | One payload |
-| `CurrencyDecimalSymbolsV1` | Locale and `PTE`, or `arab/PTE` | Separators for currencies a locale singles out | 0.1 KB + 0.5 KB |
+| Marker | Key | Contents | Baked bytes |
+|---|---|---|---:|
+| `CurrencyEssentialsV1` | Locale, optional numbering system | Standard and accounting patterns | 3,287 |
+| `CurrencySymbolsV1` | Locale and `USD` (short) or `USDn` (narrow) | Symbol, letter flags and ISO-code flag | 43,408 |
+| `CurrencyExtendedDataV1` | Locale and currency | Names by plural category | 2,285,745 |
+| `CurrencyPatternsDataV1` | Locale | Patterns joining numbers and names | 310 |
+| `CurrencyPatternsNoCurrencyV1` | Locale, optional numbering system | Patterns without a currency | 1,286 |
+| `CurrencyFractionsV1` | Singleton | Standard and cash precision by currency | 411 |
+| `CurrencyDecimalSymbolsV1` | Locale, optional numbering system and currency | Decimal symbols with separator overrides | 654 |
 
-Sizes cover all locales in the baked data, as lookup table plus payloads. They
-come from `provider/data/experimental/fingerprints.csv` at `ddec72453a`
-(October 15, 2026).
-
-The decisions behind this data:
-
-- Per-currency data is keyed by marker attributes. A formatter loads one
-  symbol, one name, or one set of separators, and a data slice can hold only
-  the currencies an app uses. This matters most for display names, which take
-  2.1 MB for all currencies.
-- Each pattern is stored once per locale and referenced by a 1-byte index, so
-  a locale whose standard and accounting patterns are the same stores one
-  pattern.
-- The `alphaNextToNumber` patterns are their own entries. Datagen records
-  whether each symbol starts or ends with a letter, so the formatter never
-  classifies characters while formatting.
-- Fraction data doesn't depend on the locale, so it is a singleton. It lists
-  only the currencies that differ from the default of 2 digits.
-- Currency-specific separators are a separate marker that holds a full
-  `DecimalSymbols`. The currency formatter wraps its data provider, so
-  `DecimalFormatter` asks for the currency's separators first and falls back to
-  the locale's. `DecimalFormatter`'s API doesn't change, and currencies without
-  their own separators cost nothing. The baked data has 11 such entries, such
-  as `pt-PT` PTE and `ca` ESP. The design discussion is in [#8300].
-
-### Fallbacks
-
-- A missing narrow symbol falls back to the standard symbol in datagen (UTS #35
-  lateral inheritance, [#8486]), so the formatter makes one request.
-- If the locale has no symbol for the currency, the formatter writes the ISO
-  code in the symbol pattern: `XYZ 12,345.67`.
-- If CLDR says the currency has no symbol, the formatter uses the no-currency
-  pattern. CLDR marks this with U+200B, as for PTE in `pt-PT`, where `$` is the
-  decimal separator. Datagen stores an empty string instead, and the formatter
-  checks for it, because formatting U+200B would leave a trailing space
-  ([CLDR-19771]).
-- If there is no display name, the formatter writes the ISO code in the unit
-  pattern, as UTS #35 says: `12,345.67 XYZ`.
+The [baked sizes][sizes] count lookup tables and unique payloads across all
+shipped locales, not memory per formatter. For example, 3,034 symbol
+identifiers share 828 payloads. Equal short and narrow symbols share storage
+but still have separate keys. The separator marker has 13 identifiers: 11
+currency overrides and two locale-wide overrides.
 
 ## ECMA-402
 
+The Rust API covers part of `Intl.NumberFormat` with `style: "currency"`:
+
 | `Intl.NumberFormat` | ICU4X |
 |---|---|
-| `currencyDisplay` | One constructor per style (see [#7785]) |
-| `currencySign` | `CurrencyFormatterOptions::usage` (see [#7786]) |
-| `notation: "compact"` and `compactDisplay` | The `try_new_compact_*` and `try_new_compact_long_*` constructors |
-| Digit and rounding options, `signDisplay` | Not yet: the formatter always rounds to the currency's digits |
-| `formatToParts` | Not yet ([#8455]) |
-| `notation: "scientific"` and `"engineering"` | Not planned yet |
+| `currencyDisplay` | Constructor choice, not a runtime option ([#7785]) |
+| `currencySign` | `CurrencyFormatterOptions::usage` except for names ([#7786]) |
+| `notation: "compact"` and `compactDisplay` | Compact short and long constructors |
+| Digit and rounding options, `signDisplay` | No caller overrides |
+| `formatToParts` | No currency part yet ([#8455], [#8743]) |
+| `notation: "scientific"` and `"engineering"` | Not supported |
 
-## FFI
+## Conformance testing
 
-There are no FFI bindings for currency formatting yet, and graduation needs
-them ([#8159]). The plan is to mirror Rust: one `create_*` constructor per
-display style that takes a `Locale` and a currency code string, plus a
-`format(&Decimal, &mut DiplomatWrite)` method. Two questions are open:
+Conformance testing needs two kinds of coverage:
 
-- An invalid currency code string needs a defined error.
-- Thirteen constructors may be too many for the bindings. One constructor with
-  a style parameter would be smaller, but it would load all the data.
+- **Broad coverage:** The [proposed ICU4X runner][runner] compares results
+  against the [CLDR currency tests][cldr-tests] across locales, currencies,
+  amounts, and styles. A mismatch with ICU4J, which supplies the expected
+  strings, does not always mean an ICU4X bug. In the [German example][report]
+  for `0` USD, ICU4J leaves a trailing no-break space. ICU4X follows CLDR's
+  `noCurrency` pattern and returns `0,00`.
+- **Feature-based coverage:** Each small test file targets a specific rule in
+  UTS #35. The broad suite omits `fr-CH` and `de-AT`, so it cannot catch
+  regressions in their currency separators. Draft CLDR tests cover
+  [decimal separators][currency-decimal], [grouping separators][currency-group],
+  and [compact symbol spacing][compact-spacing]. The runner does not yet
+  include these tests.
 
-## Size and performance
+## Limitations and work in progress
 
-- `format_fixed_decimal` writes straight to the output through `Writeable`.
-  It copies the input `Decimal` to round it, and `Decimal` keeps only 8 digits
-  inline, so longer amounts allocate. No test checks allocations yet.
-- There are no benchmarks yet; `components/experimental/benches` only covers
-  transliteration.
-- `CurrencyFormatter` has no `size_test!` yet.
+- **Input:** `Decimal` carries a precision that the currency formatter may
+  override. [#8146] discusses other input types. The formatter applies the
+  currency's rounding rules internally but does not expose them to callers
+  ([#8971]).
+- **Cash:** The data includes cash digits and increments, but the formatter
+  uses the standard values ([#8153]). [#9003] and [#9004] propose separate
+  options for the sign pattern and cash rounding.
+- **Names:** The constructors load the root name pattern instead of the
+  locale's. This adds a space in `ja`, for example. The ISO-code fallback for a
+  missing name always uses the `other` pattern.
+- **Patterns:** Name patterns use the default numbering system ([#3838]).
+  Per-currency patterns such as EUR in `en-150` are ignored ([#5480]).
+- **Currencies:** Support for non-ISO currencies and digital tokens is tracked
+  in [#8327].
+- **FFI:** [#8973] proposes experimental bindings. They are not on `main` yet.
 
-## Known gaps
+## Related CLDR discussions
 
-- Rounding uses half-expand, but UTS #35 says half-even. Cash digits and cash
-  rounding are in the data but not used ([#8153], [#8214]).
-- `fixed_decimal::Decimal` may not be the right input type for money
-  ([#8146]).
-- The name constructors load the root locale's unit patterns instead of the
-  requested locale's, which is wrong for locales such as `ja` and `ro`.
-- When there is no display name, the ISO code fallback always uses the `other`
-  unit pattern instead of the plural rules.
-- Compact forms don't use currency-specific separators yet ([#8454], [#8489]).
-- Patterns that vary by numbering system aren't supported ([#3838]).
-- Per-currency patterns from CLDR, such as EUR in `en-150`, are ignored
-  ([#5480]).
+- ISO codes and `alphaNextToNumber` ([CLDR-19649]).
+- Symbols that double as decimal separators ([CLDR-19771]).
+- Which formats use currency separators ([CLDR-19825]).
+- The `0` pattern in compact currency formats ([CLDR-19633]).
 
-## Spec questions found while building this
-
-- ISO codes use the `alphaNextToNumber` pattern ([CLDR-19649]).
-- A symbol that is also the decimal separator leaves a trailing space
-  ([CLDR-19771]).
-- Compact forms for currencies with their own separators ([CLDR-19798]).
-- Which formats use the currency separators ([CLDR-19825]).
-- The "0" pattern in compact currency formats ([CLDR-19633]).
-
+[code]: https://github.com/unicode-org/icu4x/tree/0b53a2a1cbe7214c9b170e24e5157e0966c67bb0/components/experimental/src/dimension/currency
 [uts35]: https://www.unicode.org/reports/tr35/tr35-numbers.html#Currencies
+[sizes]: https://github.com/unicode-org/icu4x/blob/0b53a2a1cbe7214c9b170e24e5157e0966c67bb0/provider/data/experimental/fingerprints.csv
+[cldr-tests]: https://github.com/unicode-org/cldr/tree/main/common/testData/currency
+[runner]: https://github.com/unicode-org/conformance/pull/567
+[report]: https://github.com/unicode-org/conformance/blob/eeae7e710811a1b9d9f371882d3373740aea153f/docs/currency_fmt_icu4x.md#one-example-per-cause
+[currency-decimal]: https://github.com/unicode-org/cldr/pull/6258
+[currency-group]: https://github.com/unicode-org/cldr/pull/6259
+[compact-spacing]: https://github.com/unicode-org/cldr/pull/6261
 [#3838]: https://github.com/unicode-org/icu4x/issues/3838
 [#5480]: https://github.com/unicode-org/icu4x/issues/5480
 [#7785]: https://github.com/unicode-org/icu4x/issues/7785
@@ -240,13 +246,18 @@ display style that takes a `Locale` and a currency code string, plus a
 [#8146]: https://github.com/unicode-org/icu4x/issues/8146
 [#8153]: https://github.com/unicode-org/icu4x/issues/8153
 [#8159]: https://github.com/unicode-org/icu4x/issues/8159
-[#8214]: https://github.com/unicode-org/icu4x/issues/8214
 [#8300]: https://github.com/unicode-org/icu4x/issues/8300
 [#8327]: https://github.com/unicode-org/icu4x/issues/8327
 [#8454]: https://github.com/unicode-org/icu4x/issues/8454
 [#8455]: https://github.com/unicode-org/icu4x/issues/8455
 [#8486]: https://github.com/unicode-org/icu4x/issues/8486
 [#8489]: https://github.com/unicode-org/icu4x/pull/8489
+[#8652]: https://github.com/unicode-org/icu4x/pull/8652
+[#8743]: https://github.com/unicode-org/icu4x/issues/8743
+[#8971]: https://github.com/unicode-org/icu4x/issues/8971
+[#8973]: https://github.com/unicode-org/icu4x/pull/8973
+[#9003]: https://github.com/unicode-org/icu4x/pull/9003
+[#9004]: https://github.com/unicode-org/icu4x/pull/9004
 [CLDR-19633]: https://unicode-org.atlassian.net/browse/CLDR-19633
 [CLDR-19649]: https://unicode-org.atlassian.net/browse/CLDR-19649
 [CLDR-19771]: https://unicode-org.atlassian.net/browse/CLDR-19771
