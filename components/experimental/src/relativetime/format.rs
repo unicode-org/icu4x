@@ -15,8 +15,9 @@ use crate::relativetime::{
 
 /// [`Part`](writeable::Part)s used by [`FormattedRelativeTime`].
 ///
-/// [`FormattedRelativeTime`] emits [`parts::LITERAL`] for non-numeric relative strings
-/// and [`parts::NUMBER`] around the inner [`icu::decimal::parts`](icu_decimal::parts) parts.
+/// [`FormattedRelativeTime`] emits [`parts::LITERAL`] for [`Numeric::Auto`] special
+/// relative phrases (such as `"yesterday"` or `"today"`) and [`parts::NUMBER`] around
+/// the inner [`icu::decimal::parts`](icu_decimal::parts) parts.
 ///
 /// # Examples
 ///
@@ -58,7 +59,8 @@ pub mod parts {
     use writeable::Part;
 
     /// The [`Part`] used by [`FormattedRelativeTime`](crate::relativetime::FormattedRelativeTime) to mark
-    /// a non-numeric relative string (such as `"yesterday"` or `"today"`).
+    /// a [`Numeric::Auto`](crate::relativetime::options::Numeric::Auto) special relative phrase
+    /// (such as `"yesterday"` or `"today"`).
     ///
     /// * `category`: `"datetimeRelative"`
     /// * `value`: `"literal"`
