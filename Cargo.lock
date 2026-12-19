@@ -210,7 +210,6 @@ dependencies = [
  "icu_provider_registry",
  "icu_provider_source",
  "log",
- "postcard",
  "simple_logger",
 ]
 
@@ -828,7 +827,6 @@ dependencies = [
  "icu_provider",
  "icu_provider_registry",
  "icu_provider_source",
- "serde_json",
 ]
 
 [[package]]
@@ -1916,7 +1914,6 @@ dependencies = [
  "icu_provider_fs",
  "icu_provider_source",
  "log",
- "postcard",
  "rayon",
  "simple_logger",
  "writeable",
@@ -1926,13 +1923,12 @@ dependencies = [
 name = "icu_provider_fs"
 version = "2.4.0"
 dependencies = [
- "bincode",
  "criterion",
  "crlify",
  "icu_locale_core",
+ "icu_locale_fallback",
  "icu_provider",
  "icu_provider_export",
- "postcard",
  "serde",
  "serde-json-core",
  "serde_json",
