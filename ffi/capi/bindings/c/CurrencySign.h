@@ -1,5 +1,5 @@
-#ifndef CurrencyUsage_H
-#define CurrencyUsage_H
+#ifndef CurrencySign_H
+#define CurrencySign_H
 
 #include <stdio.h>
 #include <stdint.h>
@@ -8,7 +8,7 @@
 #include "diplomat_runtime.h"
 
 
-#include "CurrencyUsage.d.h"
+#include "CurrencySign.d.h"
 
 
 
@@ -19,4 +19,4 @@
 
 
 
-#endif // CurrencyUsage_H
+#endif // CurrencySign_H

@@ -9,11 +9,11 @@ import * as diplomatRuntime from "./diplomat-runtime.mjs";
  *
  * Corresponds to ECMA-402 `currencySign`.
  *
- * See the [Rust documentation for `CurrencyUsage`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/currency/options/enum.CurrencyUsage.html) for more information.
+ * See the [Rust documentation for `CurrencySign`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/currency/options/enum.CurrencySign.html) for more information.
  *
  * @experimental
  */
-export class CurrencyUsage {
+export class CurrencySign {
     #value = undefined;
 
     static #values = new Map([
@@ -22,7 +22,7 @@ export class CurrencyUsage {
     ]);
 
     static getAllEntries() {
-        return CurrencyUsage.#values.entries();
+        return CurrencySign.#values.entries();
     }
 
     #internalConstructor(value) {
@@ -33,30 +33,30 @@ export class CurrencyUsage {
                 this.#value = arguments[2];
                 return this;
             }
-            return CurrencyUsage.#objectValues[arguments[1]];
+            return CurrencySign.#objectValues[arguments[1]];
         }
 
-        if (value instanceof CurrencyUsage) {
+        if (value instanceof CurrencySign) {
             return value;
         }
 
-        let intVal = CurrencyUsage.#values.get(value);
+        let intVal = CurrencySign.#values.get(value);
 
         // Nullish check, checks for null or undefined
         if (intVal != null) {
-            return CurrencyUsage.#objectValues[intVal];
+            return CurrencySign.#objectValues[intVal];
         }
 
-        throw TypeError(value + " is not a CurrencyUsage and does not correspond to any of its enumerator values.");
+        throw TypeError(value + " is not a CurrencySign and does not correspond to any of its enumerator values.");
     }
 
     /** @internal */
     static fromValue(value) {
-        return new CurrencyUsage(value);
+        return new CurrencySign(value);
     }
 
     get value(){
-        return [...CurrencyUsage.#values.keys()][this.#value];
+        return [...CurrencySign.#values.keys()][this.#value];
     }
 
     /** @internal */
@@ -64,8 +64,8 @@ export class CurrencyUsage {
         return this.#value;
     }
     static #objectValues = [
-        new CurrencyUsage(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 0),
-        new CurrencyUsage(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 1),
+        new CurrencySign(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 0),
+        new CurrencySign(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 1),
     ];
 
     /**
@@ -73,13 +73,13 @@ export class CurrencyUsage {
      *
      * @experimental
      */
-    static Standard = CurrencyUsage.#objectValues[0];
+    static Standard = CurrencySign.#objectValues[0];
     /**
      * Accounting currency formatting (e.g. `($1,234.56)` in `en-US`).
      *
      * @experimental
      */
-    static Accounting = CurrencyUsage.#objectValues[1];
+    static Accounting = CurrencySign.#objectValues[1];
 
 
     constructor(value) {

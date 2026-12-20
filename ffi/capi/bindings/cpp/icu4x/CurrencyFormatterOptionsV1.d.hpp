@@ -9,10 +9,10 @@
 #include <functional>
 #include <optional>
 #include <cstdlib>
-#include "CurrencyUsage.d.hpp"
+#include "CurrencySign.d.hpp"
 #include "diplomat_runtime.hpp"
 namespace icu4x {
-class CurrencyUsage;
+class CurrencySign;
 } // namespace icu4x
 
 
@@ -20,7 +20,7 @@ class CurrencyUsage;
 namespace icu4x {
 namespace capi {
     struct CurrencyFormatterOptionsV1 {
-      icu4x::capi::CurrencyUsage_option usage;
+      icu4x::capi::CurrencySign_option sign;
     };
 
     typedef struct CurrencyFormatterOptionsV1_option {union { CurrencyFormatterOptionsV1 ok; }; bool is_ok; } CurrencyFormatterOptionsV1_option;
@@ -37,7 +37,7 @@ namespace icu4x {
  * 🚧 This API is unstable and may experience breaking changes outside major releases.
  */
 struct CurrencyFormatterOptionsV1 {
-    std::optional<icu4x::CurrencyUsage> usage;
+    std::optional<icu4x::CurrencySign> sign;
 
     inline icu4x::capi::CurrencyFormatterOptionsV1 AsFFI() const;
     inline static icu4x::CurrencyFormatterOptionsV1 FromFFI(icu4x::capi::CurrencyFormatterOptionsV1 c_struct);

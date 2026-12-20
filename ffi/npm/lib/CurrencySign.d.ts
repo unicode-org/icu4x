@@ -8,14 +8,14 @@ import type { pointer, codepoint } from "./diplomat-runtime.d.ts";
  *
  * Corresponds to ECMA-402 `currencySign`.
  *
- * See the [Rust documentation for `CurrencyUsage`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/currency/options/enum.CurrencyUsage.html) for more information.
+ * See the [Rust documentation for `CurrencySign`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/currency/options/enum.CurrencySign.html) for more information.
  *
  * @experimental
  */
-export class CurrencyUsage {
+export class CurrencySign {
 
     /** @internal */
-    static fromValue(value: CurrencyUsage | string): CurrencyUsage;
+    static fromValue(value: CurrencySign | string): CurrencySign;
 
     get value(): string;
 
@@ -27,14 +27,14 @@ export class CurrencyUsage {
      *
      * @experimental
      */
-    static Standard : CurrencyUsage;
+    static Standard : CurrencySign;
     /**
      * Accounting currency formatting (e.g. `($1,234.56)` in `en-US`).
      *
      * @experimental
      */
-    static Accounting : CurrencyUsage;
+    static Accounting : CurrencySign;
 
 
-    constructor(value: CurrencyUsage | string );
+    constructor(value: CurrencySign | string );
 }

@@ -7,9 +7,9 @@ part of 'lib.g.dart';
 ///
 /// Corresponds to ECMA-402 `currencySign`.
 ///
-/// See the [Rust documentation for `CurrencyUsage`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/currency/options/enum.CurrencyUsage.html) for more information.
+/// See the [Rust documentation for `CurrencySign`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/currency/options/enum.CurrencySign.html) for more information.
 @meta.experimental
-enum CurrencyUsage {
+enum CurrencySign {
   /// Standard currency formatting (e.g. `-$1,234.56`).
   standard,
   /// Accounting currency formatting (e.g. `($1,234.56)` in `en-US`).

@@ -53,7 +53,7 @@ part 'ComposingNormalizer.g.dart';
 part 'CurrencyFormatter.g.dart';
 part 'CurrencyFormatterError.g.dart';
 part 'CurrencyFormatterOptions.g.dart';
-part 'CurrencyUsage.g.dart';
+part 'CurrencySign.g.dart';
 part 'DataError.g.dart';
 part 'DataProvider.g.dart';
 part 'Date.g.dart';
