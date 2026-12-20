@@ -47,7 +47,7 @@ pub mod ffi {
         #[diplomat::rust_link(icu::experimental::duration::parts, Mod)]
         Duration = 0x8,
         /// The `"percent"` category (`icu_experimental::dimension::percent::parts`).
-        #[diplomat::rust_link(icu::experimental::dimension::percent::parts, Mod)]
+        #[diplomat::rust_link(icu::experimental::dimension::percent::format::parts, Mod)]
         Percent = 0x9,
     }
 
@@ -242,11 +242,14 @@ pub mod ffi {
 
         // Category: "percent" (`icu_experimental::dimension::percent::parts`)
         /// The `"percentSign"` part in category `"percent"`.
-        #[diplomat::rust_link(icu::experimental::dimension::percent::parts::PERCENT_SIGN, Constant)]
+        #[diplomat::rust_link(
+            icu::experimental::dimension::percent::format::parts::PERCENT_SIGN,
+            Constant
+        )]
         PercentPercentSign = 0x9_00,
         /// The `"approximatelySign"` part in category `"percent"`.
         #[diplomat::rust_link(
-            icu::experimental::dimension::percent::parts::APPROXIMATELY_SIGN,
+            icu::experimental::dimension::percent::format::parts::APPROXIMATELY_SIGN,
             Constant
         )]
         PercentApproximatelySign = 0x9_01,
