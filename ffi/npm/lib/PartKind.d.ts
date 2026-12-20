@@ -326,6 +326,22 @@ export class PartKind {
      * @experimental
      */
     static DurationNanosecond : PartKind;
+    /**
+     * The `"percentSign"` part in category `"percent"`.
+     *
+     * See the [Rust documentation for `PERCENT_SIGN`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/percent/parts/constant.PERCENT_SIGN.html) for more information.
+     *
+     * @experimental
+     */
+    static PercentPercentSign : PartKind;
+    /**
+     * The `"approximatelySign"` part in category `"percent"`.
+     *
+     * See the [Rust documentation for `APPROXIMATELY_SIGN`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/percent/parts/constant.APPROXIMATELY_SIGN.html) for more information.
+     *
+     * @experimental
+     */
+    static PercentApproximatelySign : PartKind;
 
 
     /**

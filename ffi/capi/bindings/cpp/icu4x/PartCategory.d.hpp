@@ -24,6 +24,7 @@ namespace capi {
       PartCategory_DatetimeRange = 6,
       PartCategory_Relativetime = 7,
       PartCategory_Duration = 8,
+      PartCategory_Percent = 9,
     };
 
     typedef struct PartCategory_option {union { PartCategory ok; }; bool is_ok; } PartCategory_option;
@@ -113,6 +114,14 @@ public:
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
          */
         Duration = 8,
+        /**
+         * The `"percent"` category (`icu_experimental::dimension::percent::parts`).
+         *
+         * See the [Rust documentation for `parts`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/percent/parts/index.html) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        Percent = 9,
     };
 
     PartCategory(): value(Value::Unknown) {}

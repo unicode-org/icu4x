@@ -57,6 +57,8 @@ namespace capi {
       PartKind_DurationMillisecond = 2056,
       PartKind_DurationMicrosecond = 2057,
       PartKind_DurationNanosecond = 2058,
+      PartKind_PercentPercentSign = 2304,
+      PartKind_PercentApproximatelySign = 2305,
     };
 
     typedef struct PartKind_option {union { PartKind ok; }; bool is_ok; } PartKind_option;
@@ -379,6 +381,22 @@ public:
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
          */
         DurationNanosecond = 2058,
+        /**
+         * The `"percentSign"` part in category `"percent"`.
+         *
+         * See the [Rust documentation for `PERCENT_SIGN`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/percent/parts/constant.PERCENT_SIGN.html) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        PercentPercentSign = 2304,
+        /**
+         * The `"approximatelySign"` part in category `"percent"`.
+         *
+         * See the [Rust documentation for `APPROXIMATELY_SIGN`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/percent/parts/constant.APPROXIMATELY_SIGN.html) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        PercentApproximatelySign = 2305,
     };
 
     PartKind(): value(Value::Unknown) {}

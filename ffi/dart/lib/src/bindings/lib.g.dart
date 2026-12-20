@@ -46,7 +46,14 @@ part 'CollatorNumericOrdering.g.dart';
 part 'CollatorOptions.g.dart';
 part 'CollatorResolvedOptions.g.dart';
 part 'CollatorStrength.g.dart';
+part 'CompactDecimalFormatter.g.dart';
+part 'CompactDecimalFormatterOptions.g.dart';
+part 'CompactExponentError.g.dart';
 part 'ComposingNormalizer.g.dart';
+part 'CurrencyFormatter.g.dart';
+part 'CurrencyFormatterError.g.dart';
+part 'CurrencyFormatterOptions.g.dart';
+part 'CurrencyUsage.g.dart';
 part 'DataError.g.dart';
 part 'DataProvider.g.dart';
 part 'Date.g.dart';
@@ -148,6 +155,9 @@ part 'PartCategory.g.dart';
 part 'PartKind.g.dart';
 part 'PartSpan.g.dart';
 part 'Parts.g.dart';
+part 'PercentDisplay.g.dart';
+part 'PercentFormatter.g.dart';
+part 'PercentFormatterOptions.g.dart';
 part 'PluralCategories.g.dart';
 part 'PluralCategory.g.dart';
 part 'PluralOperands.g.dart';
@@ -721,6 +731,25 @@ final class _ResultUint8Void extends ffi.Struct {
   // ignore: unused_element
   factory _ResultUint8Void.err() {
     final struct = ffi.Struct.create<_ResultUint8Void>();
+    struct.isOk = false;
+    return struct;
+  }
+}
+
+final class _ResultVoidCompactExponentErrorFfi extends ffi.Struct {
+
+  @ffi.Bool()
+  external bool isOk;
+
+  // ignore: unused_element
+  factory _ResultVoidCompactExponentErrorFfi.ok() {
+    final struct = ffi.Struct.create<_ResultVoidCompactExponentErrorFfi>();
+    struct.isOk = true;
+    return struct;
+  }
+  // ignore: unused_element
+  factory _ResultVoidCompactExponentErrorFfi.err() {
+    final struct = ffi.Struct.create<_ResultVoidCompactExponentErrorFfi>();
     struct.isOk = false;
     return struct;
   }

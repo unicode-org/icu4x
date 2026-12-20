@@ -40,6 +40,7 @@ inline icu4x::PartCategory icu4x::PartCategory::FromFFI(icu4x::capi::PartCategor
         case icu4x::capi::PartCategory_DatetimeRange:
         case icu4x::capi::PartCategory_Relativetime:
         case icu4x::capi::PartCategory_Duration:
+        case icu4x::capi::PartCategory_Percent:
             return static_cast<icu4x::PartCategory::Value>(c_enum);
         default:
             std::abort();
