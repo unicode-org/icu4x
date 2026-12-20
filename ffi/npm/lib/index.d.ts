@@ -294,6 +294,8 @@ export { CurrencyFormatterError } from "./CurrencyFormatterError"
 
 export { CurrencySign } from "./CurrencySign"
 
+export { CurrencyUsage } from "./CurrencyUsage"
+
 export { DateDurationUnit } from "./DateDurationUnit"
 
 export { DateMissingFieldsStrategy } from "./DateMissingFieldsStrategy"

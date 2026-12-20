@@ -8,12 +8,14 @@
 #include "diplomat_runtime.h"
 
 #include "CurrencySign.d.h"
+#include "CurrencyUsage.d.h"
 
 
 
 
 typedef struct CurrencyFormatterOptionsV1 {
   CurrencySign_option sign;
+  CurrencyUsage_option usage;
 } CurrencyFormatterOptionsV1;
 
 typedef struct CurrencyFormatterOptionsV1_option {union { CurrencyFormatterOptionsV1 ok; }; bool is_ok; } CurrencyFormatterOptionsV1_option;

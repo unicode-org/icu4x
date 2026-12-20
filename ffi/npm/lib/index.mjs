@@ -292,6 +292,8 @@ export { CurrencyFormatterError } from "./CurrencyFormatterError.mjs"
 
 export { CurrencySign } from "./CurrencySign.mjs"
 
+export { CurrencyUsage } from "./CurrencyUsage.mjs"
+
 export { DateDurationUnit } from "./DateDurationUnit.mjs"
 
 export { DateMissingFieldsStrategy } from "./DateMissingFieldsStrategy.mjs"
