@@ -284,11 +284,13 @@ final class CheckoutMode extends BuildMode {
         '--config=profile.release.codegen-units=1',
         '--no-default-features',
         '--features=${{
-          ...['default_components', 'experimental', 'buffer_provider', 'compiled_data'],
+          ...['default_components', 'experimental', 'unstable', 'buffer_provider', 'compiled_data'],
           ...additionalFeatures,
         }.join(',')}',
-        if (isNoStd) '-Zbuild-std=core,alloc',
-        if (buildStatic || isNoStd) ...['-Zbuild-std=std,panic_abort'],
+        if (isNoStd)
+          '-Zbuild-std=core,alloc'
+        else if (buildStatic)
+          '-Zbuild-std=std,panic_abort',
         '--target=$rustTarget',
         '--',
         '--emit',
