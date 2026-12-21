@@ -19,9 +19,8 @@ use icu_provider::prelude::*;
 /// `pt-PT`, where the cifrão ('$') is the decimal separator instead (CLDR-19771).
 ///
 /// CLDR needs a non-empty value there to block locale inheritance. Datagen already
-/// resolves inheritance, so we store the empty string instead: an empty symbol means
-/// "use the no-currency pattern". This is different from a missing entry, which falls
-/// back to the ISO code.
+/// resolves inheritance, so we store [`CurrencySymbol::no_currency`] instead. This is
+/// different from a missing entry, which falls back to the ISO code.
 const CLDR_NO_SYMBOL_MARKER: &str = "\u{200B}";
 
 impl DataProvider<CurrencySymbolsV1> for SourceDataProvider {
@@ -37,46 +36,38 @@ impl DataProvider<CurrencySymbolsV1> for SourceDataProvider {
             .and_then(|patterns| symbol_for_width(patterns, width))
             .ok_or_else(not_found)?;
 
-        // When a locale's symbol equals the currency's ISO code (e.g. `USD` in `en-AU`),
-        // we still emit an entry so locale fallback does not pick up a parent locale's
-        // symbol (`US$` from `en-001`), but store a shared marker payload instead of
-        // repeating each 3-letter code string in the data.
-        if symbol == currency.iso_code().as_str() {
-            return Ok(DataResponse {
-                metadata: Default::default(),
-                payload: DataPayload::from_owned(CurrencySymbol::use_iso_code()),
-            });
-        }
-
-        let gc = CodePointMapData::<GeneralCategory>::try_new_unstable(self)?;
-        let gc = gc.as_borrowed();
-
         let symbol = match symbol {
-            CLDR_NO_SYMBOL_MARKER => "",
-            // If CLDR starts marking "no symbol" in another way (e.g. a different invisible
-            // character, or an empty string), it would end up being formatted as a visible
-            // symbol, or as the no-currency pattern by accident. Warn so that datagen can
-            // be updated.
-            symbol if is_invisible(symbol, gc) => {
-                log::warn!(
-                    "Unexpected invisible currency symbol for {currency} in {}: {symbol:?}; \
-                     only {CLDR_NO_SYMBOL_MARKER:?} is mapped to the no-currency pattern",
-                    req.id.locale,
-                );
-                symbol
-            }
-            symbol => symbol,
-        };
+            // When a locale's symbol equals the currency's ISO code (e.g. `USD` in `en-AU`),
+            // we still emit an entry so locale fallback does not pick up a parent locale's
+            // symbol (`US$` from `en-001`), but store a shared marker payload instead of
+            // repeating each 3-letter code string in the data.
+            symbol if symbol == currency.iso_code().as_str() => CurrencySymbol::use_iso_code(),
+            CLDR_NO_SYMBOL_MARKER => CurrencySymbol::no_currency(),
+            symbol => {
+                let gc = CodePointMapData::<GeneralCategory>::try_new_unstable(self)?;
+                let gc = gc.as_borrowed();
 
-        let (starts_with_letter, ends_with_letter) = starts_and_ends_with_letter(symbol, gc);
+                // If CLDR starts marking "no symbol" in another way (e.g. a different
+                // invisible character, or an empty string), it would end up being formatted
+                // as a visible symbol, or as the no-currency pattern by accident. Warn so
+                // that datagen can be updated.
+                if is_invisible(symbol, gc) {
+                    log::warn!(
+                        "Unexpected invisible currency symbol for {currency} in {}: {symbol:?}; \
+                         only {CLDR_NO_SYMBOL_MARKER:?} is mapped to the no-currency pattern",
+                        req.id.locale,
+                    );
+                }
+
+                let (starts_with_letter, ends_with_letter) =
+                    starts_and_ends_with_letter(symbol, gc);
+                CurrencySymbol::new(symbol, starts_with_letter, ends_with_letter)
+            }
+        };
 
         Ok(DataResponse {
             metadata: Default::default(),
-            payload: DataPayload::from_owned(CurrencySymbol::new(
-                symbol,
-                starts_with_letter,
-                ends_with_letter,
-            )),
+            payload: DataPayload::from_owned(symbol),
         })
     }
 }
@@ -253,8 +244,8 @@ fn test_symbols() {
     check("fr", "PTE", NARROW, None);
 
     // `pt-PT` has no symbol for `PTE`: CLDR marks this with U+200B, which datagen
-    // stores as the empty string (= use the no-currency pattern). If this fails, CLDR
-    // has changed how it marks "no symbol" (CLDR-19771), and datagen needs updating.
-    check("pt-PT", "PTE", SHORT, Some(("", false, false)));
-    check("pt-PT", "PTE", NARROW, Some(("", false, false)));
+    // stores as the no-currency marker. If this fails, CLDR has changed how it marks
+    // "no symbol" (CLDR-19771), and datagen needs updating.
+    check_payload("pt-PT", "PTE", SHORT, Some(CurrencySymbol::no_currency()));
+    check_payload("pt-PT", "PTE", NARROW, Some(CurrencySymbol::no_currency()));
 }
