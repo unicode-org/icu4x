@@ -52,6 +52,24 @@ hooks:
       localPath: path/to/dylib.so
 ```
 
+To override only specific targets without affecting the default behavior on other platforms, add a `targets` map keyed by `<os>-<arch>` (or `ios-<arch>-simulator` for iOS simulators). Each entry replaces the top-level options for that target and supports `local`, `checkout`, or `fetch` with optional `url` and `sha256` fields (`{version}` expands to the pinned ICU4X release tag, e.g. `icu@2.4.0`):
+
+```yaml
+hooks:
+  user_defines:
+    icu4x:
+      targets:
+        tizen-arm64:
+          buildMode: local
+          localPath: prebuilt/tizen/libicu4x.so
+        webos-arm64:
+          buildMode: fetch
+          url: https://example.com/icu4x/{version}/libicu4x.so
+          sha256: <64-character-hex-sha256>
+```
+
+Entries using `local` or a custom `url` are bundled as-is without link-hook tree-shaking.
+
 ## Licensing and Copyright
 
 Copyright © 2020-2024 Unicode, Inc. Unicode and the Unicode Logo are registered trademarks of Unicode, Inc. in the United States and other countries.
