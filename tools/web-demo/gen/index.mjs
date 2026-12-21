@@ -437,12 +437,13 @@ let termini = Object.assign({
     },
 
     "CurrencyFormatter.format": {
-        func: (selfLocaleName, selfCurrencyCode, selfOptionsSign, valueV) => icu.CurrencyFormatter.createSymbol(icu.Locale.fromString(selfLocaleName), selfCurrencyCode, icu.CurrencyFormatterOptions.fromFields({
-            sign: selfOptionsSign
+        func: (selfLocaleName, selfCurrencyCode, selfOptionsSign, selfOptionsUsage, valueV) => icu.CurrencyFormatter.createSymbol(icu.Locale.fromString(selfLocaleName), selfCurrencyCode, icu.CurrencyFormatterOptions.fromFields({
+            sign: selfOptionsSign,
+            usage: selfOptionsUsage
         })).format(icu.Decimal.fromString(valueV)),
         // For avoiding webpacking minifying issues:
         funcName: "CurrencyFormatter.format",
-        expr: (selfLocaleName, selfCurrencyCode, selfOptionsSign, valueV) => "icu.CurrencyFormatter.createSymbol(icu.Locale.fromString(selfLocaleName), selfCurrencyCode, icu.CurrencyFormatterOptions.fromFields({\n    sign: selfOptionsSign\n})).format(icu.Decimal.fromString(valueV))".replace(/([\( ])selfLocaleName([,\) \n])/, '$1' + selfLocaleName + '$2').replace(/([\( ])selfCurrencyCode([,\) \n])/, '$1' + selfCurrencyCode + '$2').replace(/([\( ])selfOptionsSign([,\) \n])/, '$1' + selfOptionsSign + '$2').replace(/([\( ])valueV([,\) \n])/, '$1' + valueV + '$2'),
+        expr: (selfLocaleName, selfCurrencyCode, selfOptionsSign, selfOptionsUsage, valueV) => "icu.CurrencyFormatter.createSymbol(icu.Locale.fromString(selfLocaleName), selfCurrencyCode, icu.CurrencyFormatterOptions.fromFields({\n    sign: selfOptionsSign,\n    usage: selfOptionsUsage\n})).format(icu.Decimal.fromString(valueV))".replace(/([\( ])selfLocaleName([,\) \n])/, '$1' + selfLocaleName + '$2').replace(/([\( ])selfCurrencyCode([,\) \n])/, '$1' + selfCurrencyCode + '$2').replace(/([\( ])selfOptionsSign([,\) \n])/, '$1' + selfOptionsSign + '$2').replace(/([\( ])selfOptionsUsage([,\) \n])/, '$1' + selfOptionsUsage + '$2').replace(/([\( ])valueV([,\) \n])/, '$1' + valueV + '$2'),
         parameters: [
             
             {
@@ -462,6 +463,13 @@ let termini = Object.assign({
                 type: "CurrencySign",
                 typeUse: "enumerator",
                 values: ["Standard", "Accounting"]
+            },
+            
+            {
+                name: "self_options_usage",
+                type: "CurrencyUsage",
+                typeUse: "enumerator",
+                values: ["Standard", "Cash"]
             },
             
             {

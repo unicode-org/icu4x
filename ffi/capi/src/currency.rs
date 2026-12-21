@@ -55,6 +55,24 @@ pub mod ffi {
         Accounting,
     }
 
+    /// Controls the number of fraction digits and the rounding increment of the amount.
+    ///
+    /// Corresponds to `CurrencyUsage` in ICU.
+    #[diplomat::rust_link(icu::experimental::dimension::currency::options::CurrencyUsage, Enum)]
+    #[diplomat::enum_convert(
+        icu_experimental::dimension::currency::options::CurrencyUsage,
+        needs_wildcard
+    )]
+    #[non_exhaustive]
+    pub enum CurrencyUsage {
+        /// The fraction digits and the rounding increment of the currency (e.g. `CHF 0.97`).
+        #[diplomat::attr(auto, default)]
+        Standard,
+        /// The fraction digits and the rounding increment of the currency for cash
+        /// payments, where they differ (e.g. `CHF 0.95` for 0.97 Swiss francs).
+        Cash,
+    }
+
     /// Errors returned when constructing a [`CurrencyFormatter`].
     #[diplomat::rust_link(icu_provider::DataError, Struct, compact)]
     #[diplomat::rust_link(icu_provider::DataErrorKind, Enum, compact)]
@@ -94,6 +112,10 @@ pub mod ffi {
         ///
         /// Default is [`CurrencySign::Standard`].
         pub sign: DiplomatOption<CurrencySign>,
+        /// Whether to round the amount for standard or cash use.
+        ///
+        /// Default is [`CurrencyUsage::Standard`].
+        pub usage: DiplomatOption<CurrencyUsage>,
     }
 
     /// An ICU4X `CurrencyFormatter` object capable of formatting a [`Decimal`] as a
@@ -943,6 +965,9 @@ impl From<ffi::CurrencyFormatterOptionsV1>
         let mut options = Self::default();
         if let Some(sign) = other.sign.into_option() {
             options.sign = sign.into();
+        }
+        if let Some(usage) = other.usage.into_option() {
+            options.usage = usage.into();
         }
         options
     }

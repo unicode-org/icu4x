@@ -17,10 +17,17 @@ internal class CurrencyFormatterOptionsNative: Structure(), Structure.ByValue {
      */
     @JvmField
     internal var sign: OptionInt = OptionInt.none();
+    /**
+     * Whether to round the amount for standard or cash use.
+     *
+     * Default is [CurrencyUsage::Standard].
+     */
+    @JvmField
+    internal var usage: OptionInt = OptionInt.none();
 
     // Define the fields of the struct
     override fun getFieldOrder(): List<String> {
-        return listOf("sign")
+        return listOf("sign", "usage")
     }
 }
 
@@ -72,7 +79,7 @@ internal class OptionCurrencyFormatterOptionsNative constructor(): Structure(), 
  *
  * 🚧 This API is unstable and may experience breaking changes outside major releases.
  */
-class CurrencyFormatterOptions (var sign: CurrencySign?) {
+class CurrencyFormatterOptions (var sign: CurrencySign?, var usage: CurrencyUsage?) {
     companion object {
 
         internal val libClass: Class<CurrencyFormatterOptionsLib> = CurrencyFormatterOptionsLib::class.java
@@ -81,14 +88,16 @@ class CurrencyFormatterOptions (var sign: CurrencySign?) {
 
         internal fun fromNative(nativeStruct: CurrencyFormatterOptionsNative): CurrencyFormatterOptions {
             val sign: CurrencySign? = nativeStruct.sign.option()?.let { CurrencySign.fromNative(it) }
+            val usage: CurrencyUsage? = nativeStruct.usage.option()?.let { CurrencyUsage.fromNative(it) }
 
-            return CurrencyFormatterOptions(sign)
+            return CurrencyFormatterOptions(sign, usage)
         }
 
     }
     internal fun toNative(): CurrencyFormatterOptionsNative {
         var native = CurrencyFormatterOptionsNative()
         native.sign = this.sign?.let { OptionInt.some(it.toNative()) } ?: OptionInt.none()
+        native.usage = this.usage?.let { OptionInt.some(it.toNative()) } ?: OptionInt.none()
         return native
     }
 

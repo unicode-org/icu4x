@@ -26,7 +26,7 @@ use icu_provider::prelude::*;
 use tinystr::TinyAsciiStr;
 use writeable::Writeable;
 
-use super::options::{CurrencyFormatterOptions, CurrencySign};
+use super::options::{CurrencyFormatterOptions, CurrencySign, CurrencyUsage};
 
 extern crate alloc;
 
@@ -103,7 +103,7 @@ pub(crate) enum EmptySymbolFallback {
 pub struct CurrencyFormatter<V: AbstractFormatter> {
     value_formatter: V,
     currency_data: CurrencyFormatterData,
-    sign: CurrencySign,
+    options: CurrencyFormatterOptions,
     fraction_info: FractionInfo,
 }
 
@@ -197,7 +197,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
         Ok(Self {
             value_formatter,
             currency_data,
-            sign: options.sign,
+            options,
             fraction_info,
         })
     }
@@ -228,7 +228,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
                 essential,
                 iso_code: currency.iso_code(),
             },
-            sign: options.sign,
+            options,
             fraction_info,
         })
     }
@@ -260,7 +260,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
                 essential,
                 iso_code: currency.iso_code(),
             },
-            sign: options.sign,
+            options,
             fraction_info,
         })
     }
@@ -315,7 +315,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
         Ok(Self {
             value_formatter,
             currency_data,
-            sign: CurrencySign::default(),
+            options: Default::default(),
             fraction_info,
         })
     }
@@ -378,7 +378,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
         Ok(Self {
             value_formatter,
             currency_data,
-            sign: CurrencySign::default(),
+            options: Default::default(),
             fraction_info,
         })
     }
@@ -406,7 +406,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
         Ok(Self {
             value_formatter,
             currency_data: CurrencyFormatterData::NoCurrency { patterns },
-            sign: options.sign,
+            options,
             fraction_info,
         })
     }
@@ -435,7 +435,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
         Ok(Self {
             value_formatter,
             currency_data: CurrencyFormatterData::NoCurrency { patterns },
-            sign: options.sign,
+            options,
             fraction_info,
         })
     }
@@ -1591,7 +1591,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
         //   (rendering e.g. "$12" instead of "$12.00").
         // * Currency fraction precision is applied uniformly without type-level switches, relying on the underlying
         //   formatter (such as `CompactDecimalFormatter`) to handle magnitude-based trailing zero trimming.
-        let rounded_value = apply_precision(value.clone(), self.fraction_info);
+        let rounded_value = apply_precision(value.clone(), self.fraction_info, self.options.usage);
         let formatted_value = V::format_unsigned(&self.value_formatter, rounded_value.absolute);
 
         let (pattern, currency_str, sign) = match &self.currency_data {
@@ -1601,7 +1601,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
             } => {
                 let (pattern, sign) = select_essentials_pattern(
                     essential.get(),
-                    self.sign,
+                    self.options.sign,
                     rounded_value.sign,
                     SymbolEdgeLetters::Both,
                 );
@@ -1615,7 +1615,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
                 let symbol = symbol.get();
                 let (pattern, sign) = select_essentials_pattern(
                     essential.get(),
-                    self.sign,
+                    self.options.sign,
                     rounded_value.sign,
                     symbol.edge_letters(),
                 );
@@ -1632,8 +1632,11 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
                 (pattern, currency_str, rounded_value.sign)
             }
             CurrencyFormatterData::NoCurrency { patterns } => {
-                let (pattern, sign) =
-                    select_no_currency_pattern(patterns.get(), self.sign, rounded_value.sign);
+                let (pattern, sign) = select_no_currency_pattern(
+                    patterns.get(),
+                    self.options.sign,
+                    rounded_value.sign,
+                );
                 (pattern, "", sign)
             }
         };
@@ -1744,9 +1747,20 @@ pub(crate) fn load_with_fallback<'a, M: DataMarker>(
     Err(DataErrorKind::InvalidRequest.into_error())
 }
 
-pub(crate) fn apply_precision(value: FixedDecimal, fraction_info: FractionInfo) -> FixedDecimal {
-    let precision = fraction_info.digits as i16;
-    let rounding = fraction_info.rounding;
+pub(crate) fn apply_precision(
+    value: FixedDecimal,
+    info: FractionInfo,
+    usage: CurrencyUsage,
+) -> FixedDecimal {
+    let (digits, rounding) = match usage {
+        CurrencyUsage::Standard => (info.digits, info.rounding),
+        // UTS #35: the cash values default to the standard ones.
+        CurrencyUsage::Cash => (
+            info.cash_digits.unwrap_or(info.digits),
+            info.cash_rounding.unwrap_or(info.rounding),
+        ),
+    };
+    let precision = digits as i16;
 
     let (magnitude, increment) = match rounding {
         Rounding::R50 => (-precision + 1, RoundingIncrement::MultiplesOf5),

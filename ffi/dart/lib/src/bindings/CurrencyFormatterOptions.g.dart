@@ -5,6 +5,7 @@ part of 'lib.g.dart';
 
 final class _CurrencyFormatterOptionsFfi extends ffi.Struct {
   external _ResultInt32Void sign;
+  external _ResultInt32Void usage;
 }
 
 /// A bag of options defining how monetary amounts will be formatted by [CurrencyFormatter].
@@ -14,9 +15,11 @@ final class _CurrencyFormatterOptionsFfi extends ffi.Struct {
 final class CurrencyFormatterOptions {
   // ignore: public_member_api_docs
   CurrencySign? sign;
+  // ignore: public_member_api_docs
+  CurrencyUsage? usage;
 
   // ignore: public_member_api_docs
-  CurrencyFormatterOptions({this.sign});
+  CurrencyFormatterOptions({this.sign, this.usage});
 
   // This struct contains borrowed fields, so this takes in a list of
   // "edges" corresponding to where each lifetime's data may have been borrowed from
@@ -25,13 +28,16 @@ final class CurrencyFormatterOptions {
   // should handle this when constructing edge arrays.
   // ignore: unused_element
   CurrencyFormatterOptions._fromFfi(_CurrencyFormatterOptionsFfi ffi) :
-    sign = ffi.sign.isOk ? CurrencySign.values[ffi.sign.union.ok] : null;
+    sign = ffi.sign.isOk ? CurrencySign.values[ffi.sign.union.ok] : null,
+    usage = ffi.usage.isOk ? CurrencyUsage.values[ffi.usage.union.ok] : null;
 
   // ignore: unused_element
   _CurrencyFormatterOptionsFfi _toFfi(ffi.Allocator temp) {
     final struct = ffi.Struct.create<_CurrencyFormatterOptionsFfi>();
     final sign = this.sign;
     struct.sign = sign != null ? _ResultInt32Void.ok(sign.index) : _ResultInt32Void.err();
+    final usage = this.usage;
+    struct.usage = usage != null ? _ResultInt32Void.ok(usage.index) : _ResultInt32Void.err();
     return struct;
   }
 
@@ -39,11 +45,13 @@ final class CurrencyFormatterOptions {
   @override
   bool operator ==(Object other) =>
       other is CurrencyFormatterOptions &&
-      other.sign == sign;
+      other.sign == sign &&
+      other.usage == usage;
 
   @override
   int get hashCode => Object.hashAll([
         sign,
+        usage,
       ]);
 }
 

@@ -11,7 +11,7 @@ mod tests {
 
     use crate::dimension::currency::{
         formatter::CurrencyFormatter,
-        options::{CurrencyFormatterOptions, CurrencySign},
+        options::{CurrencyFormatterOptions, CurrencySign, CurrencyUsage},
     };
 
     /// Formats `value` with `formatter` and checks the result.
@@ -300,5 +300,19 @@ mod tests {
             CurrencyFormatter::try_new_compact_long_symbol_narrow(prefs, usd, Default::default())
                 .unwrap();
         assert_writeable_eq!(fmt_long_narrow.format_fixed_decimal(&value), "$12 thousand");
+    }
+
+    #[test]
+    pub fn test_cash() {
+        let fmt = CurrencyFormatter::try_new_compact_symbol(
+            locale!("en").into(),
+            currency!("CHF"),
+            CurrencyUsage::Cash.into(),
+        )
+        .unwrap();
+        // The compact form shows fraction digits for small values only, so the cash
+        // rounding to 0.05 shows there.
+        check(&fmt, "0.97", "CHF 0.95");
+        check(&fmt, "12345.67", "CHF 12K");
     }
 }

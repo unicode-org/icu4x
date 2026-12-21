@@ -6,6 +6,7 @@
 #include <icu4x/CurrencyFormatterError.hpp>
 #include <icu4x/CurrencyFormatterOptionsV1.hpp>
 #include <icu4x/CurrencySign.hpp>
+#include <icu4x/CurrencyUsage.hpp>
 #include <icu4x/Decimal.hpp>
 #include <icu4x/Locale.hpp>
 #include <icu4x/Logger.hpp>
@@ -143,6 +144,23 @@ int main() {
         if (res.is_ok() ||
             std::move(res).err().value() != CurrencyFormatterError::InvalidCurrencyCode) {
             std::cout << "Expected InvalidCurrencyCode error" << std::endl;
+            return 1;
+        }
+    }
+
+    // 7. Cash usage: cash amounts in CAD are multiples of 0.05
+    {
+        std::unique_ptr<Locale> en_ca = Locale::from_string("en-CA").ok().value();
+        CurrencyFormatterOptionsV1 options = {};
+        options.usage = CurrencyUsage::Cash;
+        std::unique_ptr<CurrencyFormatter> fmt =
+            CurrencyFormatter::create_symbol_v1(*en_ca, "CAD", options).ok().value();
+
+        std::unique_ptr<Decimal> value = Decimal::from_string("1.03").ok().value();
+        std::string out = fmt->format(*value);
+        std::cout << "Currency (cash): " << out << std::endl;
+        if (out != "$1.05") {
+            std::cout << "Unexpected cash output: " << out << std::endl;
             return 1;
         }
     }
