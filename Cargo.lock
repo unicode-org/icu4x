@@ -1375,7 +1375,7 @@ version = "2.4.0"
 
 [[package]]
 name = "icu_capi"
-version = "2.4.0"
+version = "2.4.1"
 dependencies = [
  "diplomat",
  "diplomat-runtime",
