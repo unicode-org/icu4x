@@ -279,7 +279,6 @@ final class CheckoutMode extends BuildMode {
         '--crate-type=${buildStatic ? 'staticlib' : 'cdylib'}',
         '--release',
         '--config=profile.release.panic="abort"',
-        '--config=profile.release.opt-level="z"',
         '--config=profile.release.lto=true',
         '--config=profile.release.codegen-units=1',
         '--no-default-features',

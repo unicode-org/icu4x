@@ -19,7 +19,6 @@ fi
 # -Cpanic=immediate-abort: removes unwind machinery and associated Debug impls
 # -Cforce-unwind-tables=no: drops .eh_frame unwind tables unused with immediate-abort (skipped on targets that require unwind tables)
 # -Zlocation-detail=none -Zfmt-debug=none: drops panic file/line strings and Debug impls
-# --config=profile.release.opt-level="z": optimize for binary size
 # --config=profile.release.lto=true: enable full LTO for cross-crate size optimization
 # --config=profile.release.codegen-units=1: generate the code in a single process to enable more opportunities for optimization
 # -Zbuild-std=core,alloc: rebuild core and alloc for no_std targets with our RUSTFLAGS
@@ -50,7 +49,6 @@ cargo \
     "--crate-type=$( [[ "$TYPE" == "static" ]] && echo "staticlib" || echo "cdylib" )" \
     "--release" \
     "--config=profile.release.panic=\"abort\"" \
-    "--config=profile.release.opt-level=\"z\"" \
     "--config=profile.release.lto=true" \
     "--config=profile.release.codegen-units=1" \
     "--no-default-features" \
