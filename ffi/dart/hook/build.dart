@@ -260,7 +260,7 @@ final class CheckoutMode extends BuildMode {
     final rustflags = [
       '-Zunstable-options',
       '-Cpanic=immediate-abort',
-      // Windows targets require unwind tables (`requires-uwtable`).
+      // Windows targets require unwind tables, so rustc rejects -Cforce-unwind-tables=no.
       if (input.config.code.targetOS != OS.windows) '-Cforce-unwind-tables=no',
       '-Zlocation-detail=none',
       '-Zfmt-debug=none',

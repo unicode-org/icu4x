@@ -27,7 +27,7 @@ fi
 
 if [[ "$TYPE" = "static" ]] || [[ $NO_STD == 1 ]]; then
     EXTRA_RUSTFLAGS="-Zunstable-options -Cpanic=immediate-abort -Zlocation-detail=none -Zfmt-debug=none"
-    # Windows and Cygwin targets require unwind tables (`requires-uwtable`).
+    # Windows and Cygwin targets require unwind tables, so rustc rejects -Cforce-unwind-tables=no.
     case $TARGET in
         *-windows-* | *-cygwin) ;;
         *) EXTRA_RUSTFLAGS="$EXTRA_RUSTFLAGS -Cforce-unwind-tables=no" ;;
