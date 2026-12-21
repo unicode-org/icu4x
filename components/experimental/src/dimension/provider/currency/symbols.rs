@@ -162,13 +162,35 @@ impl CurrencySymbol<'_> {
         }
     }
 
+    /// Returns what this entry is: a symbol, or one of the two markers.
+    pub fn kind(&self) -> CurrencySymbolKind<'_> {
+        if self.is_iso_code() {
+            CurrencySymbolKind::IsoCode
+        } else if self.is_no_currency() {
+            CurrencySymbolKind::NoCurrency
+        } else {
+            CurrencySymbolKind::Symbol(&self.0.variable)
+        }
+    }
+
     /// Returns the symbol as a string slice.
     ///
-    /// Returns `""` for the ISO-code and no-currency markers, so check
-    /// [`Self::is_iso_code`] and [`Self::is_no_currency`] first.
-    pub fn as_str(&self) -> &str {
+    /// Returns `""` for the ISO-code and no-currency markers, so this is only for an
+    /// entry whose [`Self::kind`] is known to be [`CurrencySymbolKind::Symbol`].
+    pub(crate) fn as_str(&self) -> &str {
         &self.0.variable
     }
+}
+
+/// What a [`CurrencySymbol`] is: a symbol, or one of the two markers.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum CurrencySymbolKind<'a> {
+    /// The locale's symbol for the currency (e.g. `"$"` or `"CA$"`).
+    Symbol(&'a str),
+    /// The currency's ISO code is the symbol (see [`CurrencySymbol::use_iso_code`]).
+    IsoCode,
+    /// The locale has no symbol for the currency (see [`CurrencySymbol::no_currency`]).
+    NoCurrency,
 }
 
 /// The width of a currency symbol.
@@ -293,4 +315,8 @@ fn test_currency_symbol_markers() {
     assert!(iso_code.is_iso_code() && !iso_code.is_no_currency());
     assert!(no_currency.is_no_currency() && !no_currency.is_iso_code());
     assert!(!symbol.is_iso_code() && !symbol.is_no_currency());
+
+    assert_eq!(iso_code.kind(), CurrencySymbolKind::IsoCode);
+    assert_eq!(no_currency.kind(), CurrencySymbolKind::NoCurrency);
+    assert_eq!(symbol.kind(), CurrencySymbolKind::Symbol("$"));
 }

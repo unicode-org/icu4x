@@ -10,7 +10,9 @@ use super::super::provider::currency::{
     fractions::{CurrencyFractionsV1, FractionInfo, Rounding},
     no_currency::{CurrencyPatternsNoCurrency, CurrencyPatternsNoCurrencyV1},
     patterns::CurrencyPatternsDataV1,
-    symbols::{CurrencyDecimalSymbolsV1, CurrencySymbolWidth, CurrencySymbolsV1},
+    symbols::{
+        CurrencyDecimalSymbolsV1, CurrencySymbolKind, CurrencySymbolWidth, CurrencySymbolsV1,
+    },
 };
 use super::CurrencyType;
 use fixed_decimal::{
@@ -165,28 +167,31 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
             },
         )
         .allow_identifier_not_found()?
+        .map(|res| res.payload)
         {
-            Some(res) if res.payload.get().is_iso_code() => CurrencyFormatterData::IsoCodeSymbol {
-                essential,
-                iso_code: currency.iso_code(),
-            },
-            // The locale intentionally has no symbol for this currency (CLDR's U+200B
-            // ZERO WIDTH SPACE); see `EmptySymbolFallback`. This is different from a
-            // missing entry (`None`), which falls back to the ISO code.
-            Some(res) if res.payload.get().is_no_currency() => match empty_symbol_fallback {
-                EmptySymbolFallback::NoCurrency => {
-                    let patterns =
-                        load_with_fallback::<CurrencyPatternsNoCurrencyV1>(provider, ids)?.payload;
-                    CurrencyFormatterData::NoCurrency { patterns }
+            Some(symbol) => match symbol.get().kind() {
+                CurrencySymbolKind::Symbol(_) => {
+                    CurrencyFormatterData::Symbol { essential, symbol }
                 }
-                EmptySymbolFallback::IsoCode => CurrencyFormatterData::IsoCodeSymbol {
+                CurrencySymbolKind::IsoCode => CurrencyFormatterData::IsoCodeSymbol {
                     essential,
                     iso_code: currency.iso_code(),
                 },
-            },
-            Some(res) => CurrencyFormatterData::Symbol {
-                essential,
-                symbol: res.payload,
+                // The locale intentionally has no symbol for this currency (CLDR's U+200B
+                // ZERO WIDTH SPACE); see `EmptySymbolFallback`. This is different from a
+                // missing entry (`None`), which falls back to the ISO code.
+                CurrencySymbolKind::NoCurrency => match empty_symbol_fallback {
+                    EmptySymbolFallback::NoCurrency => {
+                        let patterns =
+                            load_with_fallback::<CurrencyPatternsNoCurrencyV1>(provider, ids)?
+                                .payload;
+                        CurrencyFormatterData::NoCurrency { patterns }
+                    }
+                    EmptySymbolFallback::IsoCode => CurrencyFormatterData::IsoCodeSymbol {
+                        essential,
+                        iso_code: currency.iso_code(),
+                    },
+                },
             },
             None => CurrencyFormatterData::IsoCodeSymbol {
                 essential,
