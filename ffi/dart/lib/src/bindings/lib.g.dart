@@ -46,7 +46,14 @@ part 'CollatorNumericOrdering.g.dart';
 part 'CollatorOptions.g.dart';
 part 'CollatorResolvedOptions.g.dart';
 part 'CollatorStrength.g.dart';
+part 'CompactDecimalFormatter.g.dart';
+part 'CompactDecimalFormatterOptions.g.dart';
+part 'CompactExponentError.g.dart';
 part 'ComposingNormalizer.g.dart';
+part 'CurrencyFormatter.g.dart';
+part 'CurrencyFormatterError.g.dart';
+part 'CurrencyFormatterOptions.g.dart';
+part 'CurrencySign.g.dart';
 part 'DataError.g.dart';
 part 'DataProvider.g.dart';
 part 'Date.g.dart';
@@ -144,6 +151,13 @@ part 'LocaleNamesUnstable.g.dart';
 part 'LocaleParseError.g.dart';
 part 'Logger.g.dart';
 part 'NumericType.g.dart';
+part 'PartCategory.g.dart';
+part 'PartKind.g.dart';
+part 'PartSpan.g.dart';
+part 'Parts.g.dart';
+part 'PercentDisplay.g.dart';
+part 'PercentFormatter.g.dart';
+part 'PercentFormatterOptions.g.dart';
 part 'PluralCategories.g.dart';
 part 'PluralCategory.g.dart';
 part 'PluralOperands.g.dart';
@@ -564,6 +578,32 @@ final class _ResultOpaqueTimeZoneInvalidOffsetErrorFfi extends ffi.Struct {
   }
 }
 
+final class _ResultPartSpanFfiVoidUnion extends ffi.Union {
+  external _PartSpanFfi ok;
+
+}
+
+final class _ResultPartSpanFfiVoid extends ffi.Struct {
+  external _ResultPartSpanFfiVoidUnion union;
+
+  @ffi.Bool()
+  external bool isOk;
+
+  // ignore: unused_element
+  factory _ResultPartSpanFfiVoid.ok(_PartSpanFfi val) {
+    final struct = ffi.Struct.create<_ResultPartSpanFfiVoid>();
+    struct.isOk = true;
+    struct.union.ok = val;
+    return struct;
+  }
+  // ignore: unused_element
+  factory _ResultPartSpanFfiVoid.err() {
+    final struct = ffi.Struct.create<_ResultPartSpanFfiVoid>();
+    struct.isOk = false;
+    return struct;
+  }
+}
+
 final class _ResultSliceUtf8VoidUnion extends ffi.Union {
   external _SliceUtf8 ok;
 
@@ -691,6 +731,25 @@ final class _ResultUint8Void extends ffi.Struct {
   // ignore: unused_element
   factory _ResultUint8Void.err() {
     final struct = ffi.Struct.create<_ResultUint8Void>();
+    struct.isOk = false;
+    return struct;
+  }
+}
+
+final class _ResultVoidCompactExponentErrorFfi extends ffi.Struct {
+
+  @ffi.Bool()
+  external bool isOk;
+
+  // ignore: unused_element
+  factory _ResultVoidCompactExponentErrorFfi.ok() {
+    final struct = ffi.Struct.create<_ResultVoidCompactExponentErrorFfi>();
+    struct.isOk = true;
+    return struct;
+  }
+  // ignore: unused_element
+  factory _ResultVoidCompactExponentErrorFfi.err() {
+    final struct = ffi.Struct.create<_ResultVoidCompactExponentErrorFfi>();
     struct.isOk = false;
     return struct;
   }

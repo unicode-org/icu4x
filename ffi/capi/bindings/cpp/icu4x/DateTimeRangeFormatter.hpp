@@ -18,6 +18,7 @@
 #include "DateTimeLength.hpp"
 #include "IsoDate.hpp"
 #include "Locale.hpp"
+#include "Parts.hpp"
 #include "Time.hpp"
 #include "TimePrecision.hpp"
 #include "YearStyle.hpp"
@@ -72,7 +73,15 @@ namespace capi {
 
     void icu4x_DateTimeRangeFormatter_format_iso_mv1(const icu4x::capi::DateTimeRangeFormatter* self, const icu4x::capi::IsoDate* start_iso_date, const icu4x::capi::Time* start_time, const icu4x::capi::IsoDate* end_iso_date, const icu4x::capi::Time* end_time, icu4x::diplomat::capi::DiplomatWrite* write);
 
+    void icu4x_DateTimeRangeFormatter_format_iso_to_parts_mv1(const icu4x::capi::DateTimeRangeFormatter* self, const icu4x::capi::IsoDate* start_iso_date, const icu4x::capi::Time* start_time, const icu4x::capi::IsoDate* end_iso_date, const icu4x::capi::Time* end_time, icu4x::capi::Parts* parts, icu4x::diplomat::capi::DiplomatWrite* write);
+
+    void icu4x_DateTimeRangeFormatter_format_iso_to_parts_utf16_mv1(const icu4x::capi::DateTimeRangeFormatter* self, const icu4x::capi::IsoDate* start_iso_date, const icu4x::capi::Time* start_time, const icu4x::capi::IsoDate* end_iso_date, const icu4x::capi::Time* end_time, icu4x::capi::Parts* parts, icu4x::diplomat::capi::DiplomatWrite* write);
+
     void icu4x_DateTimeRangeFormatter_format_same_calendar_mv1(const icu4x::capi::DateTimeRangeFormatter* self, const icu4x::capi::Date* start_date, const icu4x::capi::Time* start_time, const icu4x::capi::Date* end_date, const icu4x::capi::Time* end_time, icu4x::diplomat::capi::DiplomatWrite* write);
+
+    void icu4x_DateTimeRangeFormatter_format_same_calendar_to_parts_mv1(const icu4x::capi::DateTimeRangeFormatter* self, const icu4x::capi::Date* start_date, const icu4x::capi::Time* start_time, const icu4x::capi::Date* end_date, const icu4x::capi::Time* end_time, icu4x::capi::Parts* parts, icu4x::diplomat::capi::DiplomatWrite* write);
+
+    void icu4x_DateTimeRangeFormatter_format_same_calendar_to_parts_utf16_mv1(const icu4x::capi::DateTimeRangeFormatter* self, const icu4x::capi::Date* start_date, const icu4x::capi::Time* start_time, const icu4x::capi::Date* end_date, const icu4x::capi::Time* end_time, icu4x::capi::Parts* parts, icu4x::diplomat::capi::DiplomatWrite* write);
 
     void icu4x_DateTimeRangeFormatter_destroy_mv1(DateTimeRangeFormatter* self);
 
@@ -225,6 +234,54 @@ inline void icu4x::DateTimeRangeFormatter::format_iso_write(const icu4x::IsoDate
         &write);
 }
 
+inline std::string icu4x::DateTimeRangeFormatter::format_iso_to_parts(const icu4x::IsoDate& start_iso_date, const icu4x::Time& start_time, const icu4x::IsoDate& end_iso_date, const icu4x::Time& end_time, icu4x::Parts& parts) const {
+    std::string output;
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString(output);
+    icu4x::capi::icu4x_DateTimeRangeFormatter_format_iso_to_parts_mv1(this->AsFFI(),
+        start_iso_date.AsFFI(),
+        start_time.AsFFI(),
+        end_iso_date.AsFFI(),
+        end_time.AsFFI(),
+        parts.AsFFI(),
+        &write);
+    return output;
+}
+template<typename W>
+inline void icu4x::DateTimeRangeFormatter::format_iso_to_parts_write(const icu4x::IsoDate& start_iso_date, const icu4x::Time& start_time, const icu4x::IsoDate& end_iso_date, const icu4x::Time& end_time, icu4x::Parts& parts, W& writeable) const {
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
+    icu4x::capi::icu4x_DateTimeRangeFormatter_format_iso_to_parts_mv1(this->AsFFI(),
+        start_iso_date.AsFFI(),
+        start_time.AsFFI(),
+        end_iso_date.AsFFI(),
+        end_time.AsFFI(),
+        parts.AsFFI(),
+        &write);
+}
+
+inline std::u16string icu4x::DateTimeRangeFormatter::format_iso_to_parts16(const icu4x::IsoDate& start_iso_date, const icu4x::Time& start_time, const icu4x::IsoDate& end_iso_date, const icu4x::Time& end_time, icu4x::Parts& parts) const {
+    std::u16string output;
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString16(output);
+    icu4x::capi::icu4x_DateTimeRangeFormatter_format_iso_to_parts_utf16_mv1(this->AsFFI(),
+        start_iso_date.AsFFI(),
+        start_time.AsFFI(),
+        end_iso_date.AsFFI(),
+        end_time.AsFFI(),
+        parts.AsFFI(),
+        &write);
+    return output;
+}
+template<typename W>
+inline void icu4x::DateTimeRangeFormatter::format_iso_to_parts16_write(const icu4x::IsoDate& start_iso_date, const icu4x::Time& start_time, const icu4x::IsoDate& end_iso_date, const icu4x::Time& end_time, icu4x::Parts& parts, W& writeable) const {
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
+    icu4x::capi::icu4x_DateTimeRangeFormatter_format_iso_to_parts_utf16_mv1(this->AsFFI(),
+        start_iso_date.AsFFI(),
+        start_time.AsFFI(),
+        end_iso_date.AsFFI(),
+        end_time.AsFFI(),
+        parts.AsFFI(),
+        &write);
+}
+
 inline std::string icu4x::DateTimeRangeFormatter::format_same_calendar(const icu4x::Date& start_date, const icu4x::Time& start_time, const icu4x::Date& end_date, const icu4x::Time& end_time) const {
     std::string output;
     icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString(output);
@@ -244,6 +301,54 @@ inline void icu4x::DateTimeRangeFormatter::format_same_calendar_write(const icu4
         start_time.AsFFI(),
         end_date.AsFFI(),
         end_time.AsFFI(),
+        &write);
+}
+
+inline std::string icu4x::DateTimeRangeFormatter::format_same_calendar_to_parts(const icu4x::Date& start_date, const icu4x::Time& start_time, const icu4x::Date& end_date, const icu4x::Time& end_time, icu4x::Parts& parts) const {
+    std::string output;
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString(output);
+    icu4x::capi::icu4x_DateTimeRangeFormatter_format_same_calendar_to_parts_mv1(this->AsFFI(),
+        start_date.AsFFI(),
+        start_time.AsFFI(),
+        end_date.AsFFI(),
+        end_time.AsFFI(),
+        parts.AsFFI(),
+        &write);
+    return output;
+}
+template<typename W>
+inline void icu4x::DateTimeRangeFormatter::format_same_calendar_to_parts_write(const icu4x::Date& start_date, const icu4x::Time& start_time, const icu4x::Date& end_date, const icu4x::Time& end_time, icu4x::Parts& parts, W& writeable) const {
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
+    icu4x::capi::icu4x_DateTimeRangeFormatter_format_same_calendar_to_parts_mv1(this->AsFFI(),
+        start_date.AsFFI(),
+        start_time.AsFFI(),
+        end_date.AsFFI(),
+        end_time.AsFFI(),
+        parts.AsFFI(),
+        &write);
+}
+
+inline std::u16string icu4x::DateTimeRangeFormatter::format_same_calendar_to_parts16(const icu4x::Date& start_date, const icu4x::Time& start_time, const icu4x::Date& end_date, const icu4x::Time& end_time, icu4x::Parts& parts) const {
+    std::u16string output;
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString16(output);
+    icu4x::capi::icu4x_DateTimeRangeFormatter_format_same_calendar_to_parts_utf16_mv1(this->AsFFI(),
+        start_date.AsFFI(),
+        start_time.AsFFI(),
+        end_date.AsFFI(),
+        end_time.AsFFI(),
+        parts.AsFFI(),
+        &write);
+    return output;
+}
+template<typename W>
+inline void icu4x::DateTimeRangeFormatter::format_same_calendar_to_parts16_write(const icu4x::Date& start_date, const icu4x::Time& start_time, const icu4x::Date& end_date, const icu4x::Time& end_time, icu4x::Parts& parts, W& writeable) const {
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
+    icu4x::capi::icu4x_DateTimeRangeFormatter_format_same_calendar_to_parts_utf16_mv1(this->AsFFI(),
+        start_date.AsFFI(),
+        start_time.AsFFI(),
+        end_date.AsFFI(),
+        end_time.AsFFI(),
+        parts.AsFFI(),
         &write);
 }
 

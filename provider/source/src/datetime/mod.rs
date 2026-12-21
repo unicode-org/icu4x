@@ -10,7 +10,7 @@ use icu::datetime::provider::fields::{Field, components};
 use icu::datetime::provider::packed_pattern::{
     GenericLengthElements, GenericPackedPatternsBuilder,
 };
-use icu::datetime::provider::pattern::CoarseHourCycle;
+use icu::datetime::provider::pattern::{CoarseHourCycle, reference};
 use icu::datetime::provider::skeleton::SkeletonError;
 use icu::datetime::provider::skeleton::reference::Skeleton;
 use icu_locale_core::preferences::extensions::unicode::keywords::HourCycle;
@@ -289,6 +289,35 @@ where
     result
 }
 
+/// Workaround for a CLDR bug (<https://unicode-org.atlassian.net/browse/CLDR-19873>)
+/// where non-week date patterns erroneously use week-based year `Y` instead of calendar
+/// year `y`.
+///
+/// Normalizes [`Year::WeekOf`](icu::datetime::provider::fields::Year::WeekOf) (`Y`) to
+/// [`Year::Calendar`](icu::datetime::provider::fields::Year::Calendar) (`y`) in place.
+///
+/// Returns `true` if any year field was rewritten.
+pub(crate) fn normalize_year_field(pattern: &mut reference::Pattern) -> bool {
+    use icu::datetime::provider::fields::{Field, FieldSymbol, Year};
+    use icu::datetime::provider::pattern::PatternItem;
+
+    // TODO(#5643): Once `Week::WeekOfYear` (`w`) is supported, check whether the pattern
+    // contains a `w` field and normalize in the other direction (`Year::Calendar` `y` ->
+    // `Year::WeekOf` `Y`) when present, keeping `Y` -> `y` when absent.
+    pattern.maybe_replace(|item| match item {
+        PatternItem::Field(
+            field @ Field {
+                symbol: FieldSymbol::Year(Year::WeekOf),
+                ..
+            },
+        ) => Some(PatternItem::Field(Field {
+            symbol: FieldSymbol::Year(Year::Calendar),
+            ..*field
+        })),
+        _ => None,
+    })
+}
+
 /// Transposes a length-major structure of pattern trios into a variant-major builder structure,
 /// performing fallback using `to_builder_item` to avoid cloning.
 ///
@@ -433,6 +462,32 @@ mod test {
         datetime::provider::skeleton::reference::Skeleton, locale::data_locale,
         plurals::PluralElements,
     };
+
+    #[test]
+    fn test_normalize_year_field() {
+        use icu::datetime::provider::pattern::{reference, runtime};
+
+        for (input, expected, expected_rewritten) in [
+            ("d MMMM Y G, E", "d MMMM y G, E", true),
+            ("MMMM 'de' Y G", "MMMM 'de' y G", true),
+            ("dd-MM-YYYY\u{2009}E", "dd-MM-yyyy\u{2009}E", true),
+            ("'Ymd'", "'Ymd'", false),
+            ("'o''clock' Y", "'o\\'clock' y", true),
+            ("d. MMMM y G", "d. MMMM y G", false),
+        ] {
+            let mut pattern: reference::Pattern = input.parse().unwrap();
+            assert_eq!(
+                normalize_year_field(&mut pattern),
+                expected_rewritten,
+                "input={input}"
+            );
+            assert_eq!(
+                runtime::Pattern::from(&pattern).to_string(),
+                expected,
+                "input={input}"
+            );
+        }
+    }
 
     #[test]
     #[ignore] // TODO(#5643)

@@ -114,7 +114,7 @@ fn enforce_consistent_field_length(
 }
 
 pub(crate) struct SemanticSkeletonsContext<'a> {
-    skeleton_patterns: BTreeMap<Skeleton, PluralElements<runtime::Pattern<'a>>>,
+    skeleton_patterns: &'a BTreeMap<Skeleton, PluralElements<runtime::Pattern<'a>>>,
     length_combinations_v1: GenericLengthPatterns<'a>,
 }
 
@@ -142,7 +142,7 @@ impl<'a> PackedPatternItem for PatternsWithDistance<PluralElements<runtime::Patt
     ) -> Self {
         use icu::datetime::provider::pattern::{PatternItem, runtime};
         match create_best_pattern_for_fields(
-            &context.skeleton_patterns,
+            context.skeleton_patterns,
             &context.length_combinations_v1,
             fields,
             components_bag,
@@ -243,6 +243,24 @@ impl SourceDataProvider {
         self.check_req::<M>(req)?;
         // let neo_components = from_id_str(req.id.marker_attributes)
         //     .expect("Skeleton data provider called with unknown skeleton");
+        let ascii_pref = self.datetime_ascii_preference();
+        let cal_name = calendar
+            .map(DatagenCalendar::cldr_name)
+            .unwrap_or("generic");
+        // Note: SerdeCache::get_or_compute can race on concurrent cold-cache misses (see #8883).
+        let skeleton_patterns = self.cldr()?.serde_cache.get_or_compute(
+            &format!(
+                "datetime/available_formats/{cal_name}/{}/{ascii_pref:?}",
+                req.id.locale
+            ),
+            || {
+                let data = self.get_dates_resource(req.id.locale, calendar)?;
+                Ok(data
+                    .datetime_formats
+                    .available_formats
+                    .parse_skeletons(ascii_pref))
+            },
+        )?;
         let packed_skeleton_data = self.make_packed_skeleton_data::<PatternsWithDistance<
             PluralElements<runtime::Pattern<'data>>,
         >>(
@@ -251,14 +269,8 @@ impl SourceDataProvider {
             req.id.marker_attributes,
             |data| {
                 // Note: We default to atTime here (See https://github.com/unicode-org/conformance/issues/469)
-                let length_combinations_v1 = convert_length_patterns(
-                    &data.datetime_formats_at_time,
-                    self.datetime_ascii_preference(),
-                );
-                let skeleton_patterns = data
-                    .datetime_formats
-                    .available_formats
-                    .parse_skeletons(self.datetime_ascii_preference());
+                let length_combinations_v1 =
+                    convert_length_patterns(&data.datetime_formats_at_time, ascii_pref);
                 SemanticSkeletonsContext {
                     skeleton_patterns,
                     length_combinations_v1,
@@ -413,30 +425,33 @@ impl SourceDataProvider {
 
 /// An internal function that checks if the attributes contain a field.
 fn check_for_field(attributes: &DataMarkerAttributes, field: &str) -> bool {
-    let f0 = field.as_bytes().first().unwrap();
-    let f1 = field.as_bytes().get(1);
-    let mut it = attributes.as_bytes().iter().peekable();
-    while let Some(b) = it.next() {
-        if b == f0 {
-            let p = it.peek();
-            if p == f1.as_ref() {
-                return true;
-            }
-            if field.len() != 1 {
-                return false;
-            }
-            let Some(q) = p else {
-                // end of string
-                return true;
-            };
-            if q.is_ascii_alphabetic() {
-                return true;
-            }
-            // "m" != "m0"
-            return false;
-        }
+    let Some(idx) = attributes.find(field) else {
+        return false;
+    };
+    // "m" != "m0"
+    if field.len() == 1
+        && attributes
+            .as_bytes()
+            .get(idx + 1)
+            .map(|b| b.is_ascii_digit())
+            == Some(true)
+    {
+        return false;
     }
-    false
+    true
+}
+
+/// An internal function that determines whether the attributes contain only a single field.
+fn is_standalone(attributes: &DataMarkerAttributes) -> bool {
+    match attributes.len() {
+        1 => true,
+        2 => attributes
+            .as_bytes()
+            .get(1)
+            .map(|b| b.is_ascii_digit())
+            .unwrap_or(false),
+        _ => false,
+    }
 }
 
 pub(crate) fn preferred_hour_cycle(
@@ -596,6 +611,8 @@ pub(crate) fn gen_date_components(
         filtered_components.weekday = match length {
             Length::Long => Some(components::Text::Long),
             Length::Medium => Some(components::Text::Short),
+            // Short standalone weekday should request narrow
+            Length::Short if is_standalone(attributes) => Some(components::Text::Narrow),
             Length::Short => Some(components::Text::Short),
             _ => unreachable!(),
         };

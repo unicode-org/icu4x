@@ -15,6 +15,8 @@ namespace capi { struct DataProvider; }
 class DataProvider;
 namespace capi { struct Locale; }
 class Locale;
+namespace capi { struct Parts; }
+class Parts;
 namespace capi { struct TimeZoneFormatter; }
 class TimeZoneFormatter;
 namespace capi { struct TimeZoneInfo; }
@@ -37,6 +39,24 @@ namespace icu4x {
  */
 class TimeZoneFormatter {
 public:
+
+  /**
+   * Creates a zoned formatter from a UTS #35 skeleton string.
+   *
+   * See the [Rust documentation for `from_skeleton`](https://docs.rs/icu/2.4.0/icu/datetime/fieldbag/struct.DateTimeFieldBag.html#method.from_skeleton) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline static icu4x::diplomat::result<std::unique_ptr<icu4x::TimeZoneFormatter>, icu4x::DateTimeFormatterLoadError> create_from_skeleton(const icu4x::Locale& locale, std::string_view skeleton);
+
+  /**
+   * Creates a zoned formatter from a UTS #35 skeleton string.
+   *
+   * See the [Rust documentation for `from_skeleton`](https://docs.rs/icu/2.4.0/icu/datetime/fieldbag/struct.DateTimeFieldBag.html#method.from_skeleton) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline static icu4x::diplomat::result<std::unique_ptr<icu4x::TimeZoneFormatter>, icu4x::DateTimeFormatterLoadError> create_from_skeleton_with_provider(const icu4x::DataProvider& provider, const icu4x::Locale& locale, std::string_view skeleton);
 
   /**
    * Creates a zoned formatter based on a non-zoned formatter.
@@ -204,6 +224,24 @@ public:
   inline icu4x::diplomat::result<std::string, icu4x::DateTimeWriteError> format(const icu4x::TimeZoneInfo& zone) const;
   template<typename W>
   inline icu4x::diplomat::result<std::monostate, icu4x::DateTimeWriteError> format_write(const icu4x::TimeZoneInfo& zone, W& writeable_output) const;
+
+  /**
+   * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/struct.FixedCalendarDateTimeFormatter.html#method.format) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline icu4x::diplomat::result<std::string, icu4x::DateTimeWriteError> format_to_parts(const icu4x::TimeZoneInfo& zone, icu4x::Parts& parts) const;
+  template<typename W>
+  inline icu4x::diplomat::result<std::monostate, icu4x::DateTimeWriteError> format_to_parts_write(const icu4x::TimeZoneInfo& zone, icu4x::Parts& parts, W& writeable_output) const;
+
+  /**
+   * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/struct.FixedCalendarDateTimeFormatter.html#method.format) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline icu4x::diplomat::result<std::u16string, icu4x::DateTimeWriteError> format_to_parts16(const icu4x::TimeZoneInfo& zone, icu4x::Parts& parts) const;
+  template<typename W>
+  inline icu4x::diplomat::result<std::monostate, icu4x::DateTimeWriteError> format_to_parts16_write(const icu4x::TimeZoneInfo& zone, icu4x::Parts& parts, W& writeable_output) const;
 
     inline const icu4x::capi::TimeZoneFormatter* AsFFI() const;
     inline icu4x::capi::TimeZoneFormatter* AsFFI();

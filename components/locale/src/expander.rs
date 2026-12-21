@@ -418,10 +418,7 @@ impl LocaleExpander {
             {
                 return update_langid(language, None, None, langid);
             }
-            if let Some((language, region)) = data
-                .get_s(script)
-                .or_else(|| (script == und_s).then_some((und_l, und_r)))
-            {
+            if let Some((language, region)) = data.get_s(script) {
                 return update_langid(language, None, Some(region), langid);
             }
         }
@@ -431,6 +428,11 @@ impl LocaleExpander {
                 .or_else(|| (region == und_r).then_some((und_l, und_s)))
         {
             return update_langid(language, Some(script), None, langid);
+        }
+        // The und-S expansion is checked after the und-R table: it comes from CLDR's
+        // `und` expansion, which is the last fallback (`und-Latn-AT` -> `de-Latn-AT`).
+        if langid.script == Some(und_s) {
+            return update_langid(und_l, None, Some(und_r), langid);
         }
 
         // We failed to find anything in the und-SR, und-S, or und-R tables,

@@ -1,0 +1,15 @@
+{
+  "sign_position": "BeforePattern",
+  "unsigned_pattern": [
+    {
+      "Placeholder": "Place0"
+    },
+    {
+      "Placeholder": "Place1"
+    }
+  ],
+  "percent_sign": "%",
+  "approximately_sign": "~",
+  "minus_sign": "-",
+  "plus_sign": "+"
+}

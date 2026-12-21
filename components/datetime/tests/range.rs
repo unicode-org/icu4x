@@ -370,6 +370,209 @@ fn test_date_range_ej() {
     );
 }
 
+#[test]
+fn test_date_range_weekday() {
+    use icu_calendar::types::Weekday;
+    use icu_time::ZonedDateTime;
+    use icu_time::zone::{TimeZone, UtcOffset};
+
+    let friday = Date::try_new_gregorian(2024, 8, 9).unwrap();
+    let saturday = Date::try_new_gregorian(2024, 8, 10).unwrap();
+    let next_friday = Date::try_new_gregorian(2024, 8, 16).unwrap();
+
+    // 1. Standalone fieldsets::E (medium & long, FixedCalendar & AnyCalendar, Date & Weekday)
+    {
+        let fmt_med = FixedCalendarDateRangeFormatter::try_new(
+            locale!("en-US").into(),
+            fieldsets::E::medium(),
+        )
+        .unwrap();
+        let any_fmt_med =
+            DateRangeFormatter::try_new(locale!("en-US").into(), fieldsets::E::medium()).unwrap();
+
+        assert_writeable_eq!(
+            fmt_med.format(&friday, &saturday),
+            "Fri\u{2009}–\u{2009}Sat"
+        );
+        assert_writeable_eq!(
+            any_fmt_med.format(&friday, &saturday),
+            "Fri\u{2009}–\u{2009}Sat"
+        );
+        assert_writeable_eq!(fmt_med.format(&friday, &friday), "Fri");
+        assert_writeable_eq!(any_fmt_med.format(&friday, &friday), "Fri");
+        assert_writeable_eq!(fmt_med.format(&friday, &next_friday), "Fri");
+        assert_writeable_eq!(any_fmt_med.format(&friday, &next_friday), "Fri");
+        assert_writeable_eq!(
+            fmt_med.format(&Weekday::Friday, &Weekday::Saturday),
+            "Fri\u{2009}–\u{2009}Sat"
+        );
+        assert_writeable_eq!(fmt_med.format(&Weekday::Friday, &Weekday::Friday), "Fri");
+        assert_writeable_eq!(
+            any_fmt_med.format(&Weekday::Friday, &Weekday::Saturday),
+            "Fri\u{2009}–\u{2009}Sat"
+        );
+        assert_writeable_eq!(
+            any_fmt_med.format(&Weekday::Friday, &Weekday::Friday),
+            "Fri"
+        );
+
+        let fmt_long =
+            FixedCalendarDateRangeFormatter::try_new(locale!("en-US").into(), fieldsets::E::long())
+                .unwrap();
+        let any_fmt_long =
+            DateRangeFormatter::try_new(locale!("en-US").into(), fieldsets::E::long()).unwrap();
+
+        assert_writeable_eq!(
+            fmt_long.format(&friday, &saturday),
+            "Friday\u{2009}–\u{2009}Saturday"
+        );
+        assert_writeable_eq!(
+            any_fmt_long.format(&friday, &saturday),
+            "Friday\u{2009}–\u{2009}Saturday"
+        );
+        assert_writeable_eq!(fmt_long.format(&friday, &friday), "Friday");
+        assert_writeable_eq!(any_fmt_long.format(&friday, &friday), "Friday");
+    }
+
+    let fri_2040 = DateTime {
+        date: friday,
+        time: Time::try_new(20, 40, 0, 0).unwrap(),
+    };
+    let fri_2150 = DateTime {
+        date: friday,
+        time: Time::try_new(21, 50, 0, 0).unwrap(),
+    };
+    let sat_2040 = DateTime {
+        date: saturday,
+        time: Time::try_new(20, 40, 0, 0).unwrap(),
+    };
+    let sat_2150 = DateTime {
+        date: saturday,
+        time: Time::try_new(21, 50, 0, 0).unwrap(),
+    };
+
+    // 2. Overlap fieldsets::ET (en-US)
+    {
+        let fs = fieldsets::E::short().with_time_hm();
+        let fmt = FixedCalendarDateRangeFormatter::try_new(locale!("en-US").into(), fs).unwrap();
+        let any_fmt = DateRangeFormatter::try_new(locale!("en-US").into(), fs).unwrap();
+
+        assert_writeable_eq!(
+            fmt.format(&fri_2040, &sat_2040),
+            "Fri 8:40\u{202f}PM\u{2009}–\u{2009}Sat 8:40\u{202f}PM"
+        );
+        assert_writeable_eq!(
+            any_fmt.format(&fri_2040, &sat_2040),
+            "Fri 8:40\u{202f}PM\u{2009}–\u{2009}Sat 8:40\u{202f}PM"
+        );
+        assert_writeable_eq!(fmt.format(&fri_2040, &fri_2040), "Fri 8:40\u{202f}PM");
+        assert_writeable_eq!(any_fmt.format(&fri_2040, &fri_2040), "Fri 8:40\u{202f}PM");
+    }
+
+    // 3. Glued fieldsets::ET (en-US-u-hc-h23)
+    {
+        let fs = fieldsets::E::short().with_time_hm();
+        let fmt =
+            FixedCalendarDateRangeFormatter::try_new(locale!("en-US-u-hc-h23").into(), fs).unwrap();
+        let any_fmt = DateRangeFormatter::try_new(locale!("en-US-u-hc-h23").into(), fs).unwrap();
+
+        assert_writeable_eq!(fmt.format(&fri_2040, &fri_2040), "Fri, 20:40");
+        assert_writeable_eq!(
+            fmt.format(&fri_2040, &fri_2150),
+            "Fri, 20:40\u{2009}–\u{2009}21:50"
+        );
+        assert_writeable_eq!(
+            fmt.format(&fri_2040, &sat_2040),
+            "Fri, 20:40\u{2009}–\u{2009}Sat, 20:40"
+        );
+        assert_writeable_eq!(
+            fmt.format(&fri_2040, &sat_2150),
+            "Fri, 20:40\u{2009}–\u{2009}Sat, 21:50"
+        );
+
+        assert_writeable_eq!(any_fmt.format(&fri_2040, &fri_2040), "Fri, 20:40");
+        assert_writeable_eq!(
+            any_fmt.format(&fri_2040, &fri_2150),
+            "Fri, 20:40\u{2009}–\u{2009}21:50"
+        );
+        assert_writeable_eq!(
+            any_fmt.format(&fri_2040, &sat_2040),
+            "Fri, 20:40\u{2009}–\u{2009}Sat, 20:40"
+        );
+        assert_writeable_eq!(
+            any_fmt.format(&fri_2040, &sat_2150),
+            "Fri, 20:40\u{2009}–\u{2009}Sat, 21:50"
+        );
+    }
+
+    // 4. Zone combos: Combo<E, Zone> and Combo<ET, Zone>
+    {
+        let zone = TimeZone::from_iana_id("Europe/Paris")
+            .with_offset(Some(UtcOffset::try_from_seconds(3600).unwrap()));
+        let z_fri_2040 = ZonedDateTime {
+            date: fri_2040.date,
+            time: fri_2040.time,
+            zone,
+        };
+        let z_sat_2040 = ZonedDateTime {
+            date: sat_2040.date,
+            time: sat_2040.time,
+            zone,
+        };
+        let z_sat_2150 = ZonedDateTime {
+            date: sat_2150.date,
+            time: sat_2150.time,
+            zone,
+        };
+
+        let fmt_ez = FixedCalendarDateRangeFormatter::try_new(
+            locale!("en-US").into(),
+            fieldsets::E::medium().with_zone(fieldsets::zone::LocalizedOffsetShort),
+        )
+        .unwrap();
+        assert_writeable_eq!(
+            fmt_ez.format(&z_fri_2040, &z_sat_2040),
+            "Fri GMT+1\u{2009}–\u{2009}Sat GMT+1"
+        );
+        assert_writeable_eq!(fmt_ez.format(&z_fri_2040, &z_fri_2040), "Fri GMT+1");
+
+        let fmt_etz = FixedCalendarDateRangeFormatter::try_new(
+            locale!("en-US").into(),
+            fieldsets::E::medium()
+                .with_time_hm()
+                .with_zone(fieldsets::zone::LocalizedOffsetShort),
+        )
+        .unwrap();
+        assert_writeable_eq!(
+            fmt_etz.format(&z_fri_2040, &z_sat_2040),
+            "Fri, 8:40\u{202f}PM GMT+1\u{2009}–\u{2009}Sat, 8:40\u{202f}PM GMT+1"
+        );
+        assert_writeable_eq!(
+            fmt_etz.format(&z_fri_2040, &z_sat_2150),
+            "Fri, 8:40\u{202f}PM GMT+1\u{2009}–\u{2009}Sat, 9:50\u{202f}PM GMT+1"
+        );
+        assert_writeable_eq!(
+            fmt_etz.format(&z_fri_2040, &z_fri_2040),
+            "Fri, 8:40\u{202f}PM GMT+1"
+        );
+    }
+
+    // 5. Same month and day-of-month, different weekday (MDE)
+    {
+        let fri_aug_9_2024 = Date::try_new_gregorian(2024, 8, 9).unwrap();
+        let sat_aug_9_2025 = Date::try_new_gregorian(2025, 8, 9).unwrap();
+        let fmt_mde = FixedCalendarDateRangeFormatter::try_new(
+            locale!("en-US").into(),
+            fieldsets::MDE::medium(),
+        )
+        .unwrap();
+        assert_writeable_eq!(
+            fmt_mde.format(&fri_aug_9_2024, &sat_aug_9_2025),
+            "Fri, Aug 9\u{2009}–\u{2009}Sat, Aug 9"
+        );
+    }
+}
+
 // Tests documenting issues when date range formatting falls back to `root` (`und`).
 //
 // TODO(#8359): Implement a fix and enable these tests.
@@ -758,5 +961,208 @@ fn test_step_5_single_date_fallback() {
     assert_writeable_eq!(
         fmt_ymdt_hm.format(&dt_1, &dt_3),
         "Dec 1, 2023, 9:30\u{202f}AM\u{2009}–\u{2009}5:30\u{202f}PM"
+    );
+}
+
+/// Regression tests for collapsing ranges that differ only in undisplayed subsecond digits
+/// (e.g. test262 `intl402/DateTimeFormat/prototype/formatRange/date-same-returns-single-date.js`
+/// and `formatRangeToParts/date-same-returns-single-date.js`).
+#[test]
+fn test_step_5_subsecond_collapse() {
+    use icu_calendar::Gregorian;
+    use icu_datetime::options::SubsecondDigits;
+    use icu_datetime::range::NoCalendarRangeFormatter;
+
+    #[track_caller]
+    fn check_time(fs: fieldsets::T, start: Time, end: Time, expected: &str) {
+        let fmt = NoCalendarRangeFormatter::try_new(locale!("en").into(), fs).unwrap();
+        assert_writeable_eq!(fmt.format(&start, &end), expected);
+    }
+
+    #[track_caller]
+    fn check_ymdt(
+        fs: fieldsets::YMDT,
+        start: &DateTime<Gregorian>,
+        end: &DateTime<Gregorian>,
+        expected: &str,
+    ) {
+        let fmt = FixedCalendarDateRangeFormatter::try_new(locale!("en").into(), fs).unwrap();
+        assert_writeable_eq!(fmt.format(start, end), expected);
+    }
+
+    let date = Date::try_new_gregorian(2019, 8, 10).unwrap();
+    let t_234 = Time::try_new(1, 2, 3, 234_000_000).unwrap();
+    let t_235 = Time::try_new(1, 2, 3, 235_000_000).unwrap();
+    let dt_234 = DateTime { date, time: t_234 };
+    let dt_235 = DateTime { date, time: t_235 };
+
+    // 1. TimePrecision::Second collapses when only subseconds differ (no RANGE_START/RANGE_END parts).
+    let fmt_t_hms =
+        NoCalendarRangeFormatter::try_new(locale!("en").into(), fieldsets::T::hms()).unwrap();
+    assert_writeable_parts_eq!(
+        fmt_t_hms.format(&t_234, &t_235),
+        "1:02:03\u{202f}AM",
+        [
+            (0, 1, decimal_parts::INTEGER),
+            (0, 1, datetime_parts::HOUR),
+            (2, 4, decimal_parts::INTEGER),
+            (2, 4, datetime_parts::MINUTE),
+            (5, 7, decimal_parts::INTEGER),
+            (5, 7, datetime_parts::SECOND),
+            (10, 12, datetime_parts::DAY_PERIOD),
+        ]
+    );
+
+    check_ymdt(
+        fieldsets::YMD::medium().with_time_hms(),
+        &dt_234,
+        &dt_235,
+        "Aug 10, 2019, 1:02:03\u{202f}AM",
+    );
+
+    // 2. TimePrecision::Subsecond collapses when differing digits are truncated away,
+    // and formats as a range once displayed digits differ.
+    check_time(
+        fieldsets::T::hmss(SubsecondDigits::S1),
+        t_234,
+        t_235,
+        "1:02:03.2\u{202f}AM",
+    );
+    check_time(
+        fieldsets::T::hmss(SubsecondDigits::S2),
+        t_234,
+        t_235,
+        "1:02:03.23\u{202f}AM",
+    );
+    check_time(
+        fieldsets::T::hmss(SubsecondDigits::S3),
+        t_234,
+        t_235,
+        "1:02:03.234\u{202f}AM\u{2009}–\u{2009}1:02:03.235\u{202f}AM",
+    );
+    check_time(
+        fieldsets::T::hmss(SubsecondDigits::S4),
+        t_234,
+        t_235,
+        "1:02:03.2340\u{202f}AM\u{2009}–\u{2009}1:02:03.2350\u{202f}AM",
+    );
+
+    // 3. Truncation boundary (.199_999_999 vs .200_000_000): differs at S1, collapses at Second.
+    let t_199 = Time::try_new(1, 2, 3, 199_999_999).unwrap();
+    let t_200 = Time::try_new(1, 2, 3, 200_000_000).unwrap();
+    check_time(fieldsets::T::hms(), t_199, t_200, "1:02:03\u{202f}AM");
+    check_time(
+        fieldsets::T::hmss(SubsecondDigits::S1),
+        t_199,
+        t_200,
+        "1:02:03.1\u{202f}AM\u{2009}–\u{2009}1:02:03.2\u{202f}AM",
+    );
+
+    // 4. Nanosecond boundary (0 vs 1 ns): collapses at S8, formats as range at S9.
+    let t_0ns = Time::try_new(1, 2, 3, 0).unwrap();
+    let t_1ns = Time::try_new(1, 2, 3, 1).unwrap();
+    check_time(
+        fieldsets::T::hmss(SubsecondDigits::S8),
+        t_0ns,
+        t_1ns,
+        "1:02:03.00000000\u{202f}AM",
+    );
+    check_time(
+        fieldsets::T::hmss(SubsecondDigits::S9),
+        t_0ns,
+        t_1ns,
+        "1:02:03.000000000\u{202f}AM\u{2009}–\u{2009}1:02:03.000000001\u{202f}AM",
+    );
+
+    // 5. Mixed YMDT with subseconds.
+    check_ymdt(
+        fieldsets::YMD::medium().with_time_hmss(SubsecondDigits::S2),
+        &dt_234,
+        &dt_235,
+        "Aug 10, 2019, 1:02:03.23\u{202f}AM",
+    );
+    check_ymdt(
+        fieldsets::YMD::medium().with_time_hmss(SubsecondDigits::S3),
+        &dt_234,
+        &dt_235,
+        "Aug 10, 2019, 1:02:03.234\u{202f}AM\u{2009}–\u{2009}Aug 10, 2019, 1:02:03.235\u{202f}AM",
+    );
+}
+
+/// Regression test for <https://github.com/unicode-org/icu4x/issues/8816>
+/// and <https://unicode-org.atlassian.net/browse/CLDR-19873>:
+/// Konkani (`kok`) non-Gregorian interval patterns (`GyMd[G]` and `GyMEd[d]`)
+/// use week-based year `Y` in CLDR 49; datagen normalizes `Y` to `y`.
+#[test]
+fn test_week_year_cldr_19873_range_regression() {
+    use icu_datetime::options::YearStyle;
+
+    // GyMd[G]: `d-M-y GGGGG – d-M-Y GGGGG` -> symmetric `d-M-y GGGGG – d-M-y GGGGG`
+    let heisei_end = Date::try_new_gregorian(2019, 4, 30).unwrap();
+    let reiwa_start = Date::try_new_gregorian(2019, 5, 1).unwrap();
+    let fmt_ymd = DateRangeFormatter::try_new(
+        locale!("kok-u-ca-japanese").into(),
+        fieldsets::YMD::short().with_year_style(YearStyle::WithEra),
+    )
+    .unwrap();
+    let era_range = fmt_ymd.format(&heisei_end, &reiwa_start);
+    assert_writeable_eq!(era_range, "30-4-31 H\u{2009}–\u{2009}1-5-1 R");
+
+    // GyMEd[d]: `E, d-M-Y GGGGG – E-d-M-y` -> `E, d-M-y GGGGG – E-d-M-y`
+    let day_start = Date::try_new_gregorian(2025, 6, 8).unwrap();
+    let day_end = Date::try_new_gregorian(2025, 6, 9).unwrap();
+    let fmt_ymde = DateRangeFormatter::try_new(
+        locale!("kok-u-ca-japanese").into(),
+        fieldsets::YMDE::short().with_year_style(YearStyle::WithEra),
+    )
+    .unwrap();
+    let day_range = fmt_ymde.format(&day_start, &day_end);
+    assert_writeable_eq!(day_range, "आयतार, 8-6-7 R – सोमार-9-6-7");
+}
+
+#[test]
+fn test_narrow_weekday_range() {
+    let friday = Date::try_new_gregorian(2024, 8, 9).unwrap();
+
+    // Standalone E::short() formats narrow weekday.
+    let fmt_e_en =
+        FixedCalendarDateRangeFormatter::try_new(locale!("en-US").into(), fieldsets::E::short())
+            .unwrap();
+    assert_writeable_eq!(fmt_e_en.format(&friday, &friday), "F");
+
+    let fmt_e_zh =
+        DateRangeFormatter::try_new(locale!("zh").into(), fieldsets::E::short()).unwrap();
+    assert_writeable_eq!(fmt_e_zh.format(&friday, &friday), "五");
+
+    // Glued ET::short() with custom hour cycle uses abbreviated weekdays (from Medium),
+    // not narrow, in both single-datetime and TimeRangeMixed paths.
+    let start = DateTime {
+        date: friday,
+        time: Time::try_new(20, 40, 0, 0).unwrap(),
+    };
+    let end_same_day = DateTime {
+        date: friday,
+        time: Time::try_new(21, 50, 0, 0).unwrap(),
+    };
+    let fmt_et_en_h23 = FixedCalendarDateRangeFormatter::try_new(
+        locale!("en-US-u-hc-h23").into(),
+        fieldsets::E::short().with_time_hm(),
+    )
+    .unwrap();
+    assert_writeable_eq!(fmt_et_en_h23.format(&start, &start), "Fri, 20:40");
+    assert_writeable_eq!(
+        fmt_et_en_h23.format(&start, &end_same_day),
+        "Fri, 20:40\u{2009}–\u{2009}21:50"
+    );
+
+    let fmt_et_fr_h23 = FixedCalendarDateRangeFormatter::try_new(
+        locale!("fr-u-hc-h23").into(),
+        fieldsets::E::short().with_time_hm(),
+    )
+    .unwrap();
+    assert_writeable_eq!(fmt_et_fr_h23.format(&start, &start), "ven. 20:40");
+    assert_writeable_eq!(
+        fmt_et_fr_h23.format(&start, &end_same_day),
+        "ven. 20:40\u{2009}–\u{2009}21:50"
     );
 }

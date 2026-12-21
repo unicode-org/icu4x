@@ -548,3 +548,247 @@ fn test_minute_optional_hour_cycle() {
     assert_writeable_eq!(fmt_fr_c12.format(&time_zero), "7\u{202f}AM");
     assert_writeable_eq!(fmt_fr_c12.format(&time_nonzero), "7:12\u{202f}AM");
 }
+
+/// Regression test for <https://github.com/unicode-org/icu4x/issues/8816>
+/// and <https://unicode-org.atlassian.net/browse/CLDR-19873>:
+/// CLDR 49 contains week-based year `Y` instead of calendar year `y` in several
+/// non-week date patterns; datagen normalizes `Y` to `y` rather than emitting literal `'Y'`.
+#[test]
+fn test_week_year_cldr_19873_regression() {
+    use icu_calendar::cal::Gregorian;
+    use icu_datetime::options::YearStyle;
+
+    let date = Date::try_new_gregorian(2025, 6, 8).unwrap();
+
+    // de: GyMMMMEd (`d MMMM Y G, E` -> `d MMMM y G, E`)
+    let fmt_de = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+        locale!("de").into(),
+        fieldsets::YMDE::long().with_year_style(YearStyle::WithEra),
+    )
+    .unwrap();
+    assert_writeable_eq!(fmt_de.format(&date), "8 Juni 2025 n. Chr., Sonntag");
+
+    // de-CH: GyMEd (`E, MM.dd.Y G` -> `E, MM.dd.y G`)
+    let fmt_de_ch = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+        locale!("de-CH").into(),
+        fieldsets::YMDE::short().with_year_style(YearStyle::WithEra),
+    )
+    .unwrap();
+    assert_writeable_eq!(fmt_de_ch.format(&date), "So., 06.08.2025 n. Chr.");
+
+    // pt: GyMMMM (`MMMM 'de' Y G` -> `MMMM 'de' y G`)
+    let fmt_pt = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+        locale!("pt").into(),
+        fieldsets::YM::long().with_year_style(YearStyle::WithEra),
+    )
+    .unwrap();
+    assert_writeable_eq!(fmt_pt.format(&date), "junho de 2025 d.C.");
+
+    // gd: yMMM (`LLL Y` -> `LLL y`)
+    let fmt_gd = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+        locale!("gd").into(),
+        fieldsets::YM::medium(),
+    )
+    .unwrap();
+    assert_writeable_eq!(fmt_gd.format(&date), "Ògmh 2025");
+
+    // sc: yM (`MM/Y` -> `MM/y`)
+    let fmt_sc = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+        locale!("sc").into(),
+        fieldsets::YM::short(),
+    )
+    .unwrap();
+    assert_writeable_eq!(fmt_sc.format(&date), "06/2025");
+
+    // ksh: yM (`Y-MM` -> `y-MM`)
+    let fmt_ksh = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+        locale!("ksh").into(),
+        fieldsets::YM::short(),
+    )
+    .unwrap();
+    assert_writeable_eq!(fmt_ksh.format(&date), "2025-06");
+
+    // ki: yMMMd / yMMMMd (`dd-MM-YYYY` -> `dd-MM-yyyy`), yMMMMEd (`dd-MM-YYYY\u{2009}E` -> `dd-MM-yyyy\u{2009}E`)
+    let fmt_ki_med = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+        locale!("ki").into(),
+        fieldsets::YMD::medium(),
+    )
+    .unwrap();
+    assert_writeable_eq!(fmt_ki_med.format(&date), "08-06-2025");
+
+    let fmt_ki_long = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+        locale!("ki").into(),
+        fieldsets::YMD::long(),
+    )
+    .unwrap();
+    assert_writeable_eq!(fmt_ki_long.format(&date), "08-06-2025");
+
+    let fmt_ki_ymde = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+        locale!("ki").into(),
+        fieldsets::YMDE::long(),
+    )
+    .unwrap();
+    assert_writeable_eq!(fmt_ki_ymde.format(&date), "8-06-2025\u{2009}Kiumia");
+}
+
+#[test]
+fn test_narrow_standalone_weekday() {
+    use icu_calendar::Gregorian;
+    use icu_datetime::fieldsets::enums::CompositeFieldSet;
+
+    let friday = Date::try_new_gregorian(2024, 8, 9).unwrap();
+    let sunday = Date::try_new_gregorian(2024, 8, 11).unwrap();
+    let time = Time::try_new(20, 40, 7, 0).unwrap();
+    let offset = UtcOffset::from_seconds_unchecked(-7 * 3600);
+    let zone = TimeZone::from_iana_id("America/Los_Angeles")
+        .with_offset(Some(offset))
+        .at_date_time(DateTime { date: friday, time });
+    let zdt = ZonedDateTime {
+        date: friday,
+        time,
+        zone,
+    };
+
+    // Standalone E::short() produces narrow weekday; medium/long are abbreviated/wide.
+    let standalone_cases = [
+        (locale!("en-US"), friday, fieldsets::E::short(), "F"),
+        (locale!("en-US"), sunday, fieldsets::E::short(), "S"),
+        (locale!("en-US"), friday, fieldsets::E::medium(), "Fri"),
+        (locale!("en-US"), friday, fieldsets::E::long(), "Friday"),
+        // fr uses Format weekday symbols (EEEE / E / EEEEE)
+        (locale!("fr"), friday, fieldsets::E::short(), "V"),
+        (locale!("fr"), friday, fieldsets::E::medium(), "ven."),
+        (locale!("fr"), friday, fieldsets::E::long(), "vendredi"),
+        // sr uses Format weekday symbols (EEEE / E / EEEEE)
+        (locale!("sr"), friday, fieldsets::E::short(), "п"),
+        (locale!("sr"), friday, fieldsets::E::medium(), "пет"),
+        (locale!("sr"), friday, fieldsets::E::long(), "петак"),
+        // ru preserves StandAlone casing ("П" uppercase)
+        (locale!("ru"), friday, fieldsets::E::short(), "П"),
+        (locale!("ru"), friday, fieldsets::E::medium(), "пт"),
+        (locale!("ru"), friday, fieldsets::E::long(), "пятница"),
+        // zh produces "日" (not "周") for Sunday
+        (locale!("zh"), sunday, fieldsets::E::short(), "日"),
+        (locale!("zh"), friday, fieldsets::E::short(), "五"),
+        (locale!("zh"), sunday, fieldsets::E::medium(), "周日"),
+        (locale!("zh"), sunday, fieldsets::E::long(), "星期日"),
+        // fi
+        (locale!("fi"), friday, fieldsets::E::short(), "P"),
+        (locale!("fi"), friday, fieldsets::E::medium(), "pe"),
+        (locale!("fi"), friday, fieldsets::E::long(), "perjantai"),
+    ];
+    for (loc, date, fs, expected) in standalone_cases {
+        let fmt =
+            FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new((&loc).into(), fs).unwrap();
+        assert_writeable_eq!(fmt.format(&date), expected, "{loc} {fs:?}");
+    }
+
+    // Glued ET, EZ, and ETZ at Length::Short must use abbreviated (from Medium), not narrow,
+    // while Long stays wide.
+    let glued_cases: &[(Locale, CompositeFieldSet, &str)] = &[
+        // ET overlap path (default hour cycle)
+        (
+            locale!("en-US"),
+            CompositeFieldSet::DateTime(DateAndTimeFieldSet::ET(fieldsets::ET::short())),
+            "Fri 8:40:07\u{202f}PM",
+        ),
+        // ET glued path (explicit hour cycle bypasses overlap)
+        (
+            locale!("en-US-u-hc-h23"),
+            CompositeFieldSet::DateTime(DateAndTimeFieldSet::ET(fieldsets::ET::short())),
+            "Fri, 20:40:07",
+        ),
+        (
+            locale!("en-US-u-hc-h12"),
+            CompositeFieldSet::DateTime(DateAndTimeFieldSet::ET(fieldsets::ET::short())),
+            "Fri, 8:40:07\u{202f}PM",
+        ),
+        (
+            locale!("en-US-u-hc-h23"),
+            CompositeFieldSet::DateTime(DateAndTimeFieldSet::ET(fieldsets::ET::long())),
+            "Friday at 20:40:07",
+        ),
+        (
+            locale!("fr-u-hc-h23"),
+            CompositeFieldSet::DateTime(DateAndTimeFieldSet::ET(fieldsets::ET::short())),
+            "ven. 20:40:07",
+        ),
+        (
+            locale!("ru-u-hc-h12"),
+            CompositeFieldSet::DateTime(DateAndTimeFieldSet::ET(fieldsets::ET::short())),
+            "пт, 8:40:07\u{202f}PM",
+        ),
+        // EZ glued path
+        (
+            locale!("en-US"),
+            CompositeFieldSet::DateZone(
+                fieldsets::E::short()
+                    .with_zone(fieldsets::zone::GenericShort)
+                    .into_enums(),
+            ),
+            "Fri PT",
+        ),
+        (
+            locale!("en-US"),
+            CompositeFieldSet::DateZone(
+                fieldsets::E::medium()
+                    .with_zone(fieldsets::zone::GenericShort)
+                    .into_enums(),
+            ),
+            "Fri PT",
+        ),
+        (
+            locale!("en-US"),
+            CompositeFieldSet::DateZone(
+                fieldsets::E::long()
+                    .with_zone(fieldsets::zone::GenericShort)
+                    .into_enums(),
+            ),
+            "Friday PT",
+        ),
+        (
+            locale!("fr"),
+            CompositeFieldSet::DateZone(
+                fieldsets::E::short()
+                    .with_zone(fieldsets::zone::GenericShort)
+                    .into_enums(),
+            ),
+            "ven. heure : Los Angeles",
+        ),
+        // ETZ glued path
+        (
+            locale!("en-US"),
+            CompositeFieldSet::DateTimeZone(
+                fieldsets::E::short()
+                    .with_time_hm()
+                    .with_zone(fieldsets::zone::GenericShort)
+                    .into_enums(),
+            ),
+            "Fri, 8:40\u{202f}PM PT",
+        ),
+        (
+            locale!("en-US"),
+            CompositeFieldSet::DateTimeZone(
+                fieldsets::E::long()
+                    .with_time_hm()
+                    .with_zone(fieldsets::zone::GenericShort)
+                    .into_enums(),
+            ),
+            "Friday at 8:40\u{202f}PM PT",
+        ),
+        (
+            locale!("fr"),
+            CompositeFieldSet::DateTimeZone(
+                fieldsets::E::short()
+                    .with_time_hm()
+                    .with_zone(fieldsets::zone::GenericShort)
+                    .into_enums(),
+            ),
+            "ven. 20:40 heure : Los Angeles",
+        ),
+    ];
+    for (loc, fs, expected) in glued_cases {
+        let fmt = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(loc.into(), *fs).unwrap();
+        assert_writeable_eq!(fmt.format(&zdt), *expected, "{loc} {fs:?}");
+    }
+}

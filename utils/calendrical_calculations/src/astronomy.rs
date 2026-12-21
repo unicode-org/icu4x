@@ -223,9 +223,11 @@ impl Astronomical {
         let y1820 = ((year_int - 1820) as f64) / 100.0;
 
         if (2051..=2150).contains(&year_int) {
-            (-20.0
-                + 32.0 * (((year_int - 1820) * (year_int - 1820)) as f64 / 10000.0)
-                + 0.5628 * (2150 - year_int) as f64)
+            // The last term subtracts the gap the polynomial leaves at 2050; NASA introduces
+            // it to remove that discontinuity (https://eclipse.gsfc.nasa.gov/SEcat5/deltatpoly.html).
+            // The reference lisp code has `+` here, which doubles the gap instead (#8790).
+            (-20.0 + 32.0 * (((year_int - 1820) * (year_int - 1820)) as f64 / 10000.0)
+                - 0.5628 * (2150 - year_int) as f64)
                 / 86400.0
         } else if (2006..=2050).contains(&year_int) {
             (62.92 + 0.32217 * y2000 + 0.005589 * y2000 * y2000) / 86400.0
@@ -1946,6 +1948,32 @@ mod tests {
     }
 
     #[test]
+    // The 2051-2150 branch subtracts its last term so that it continues from the 2006-2050 branch at
+    // 2050, instead of jumping by twice that term (#8790). Check both ends of the branch: the step
+    // at 2050/2051 stays near the polynomial's, and the branch rejoins the after-2150 polynomial at
+    // 2150/2151, where the term vanishes.
+    fn check_ephemeris_correction_is_continuous() {
+        let seconds = |year: i32| {
+            let mid_year = crate::gregorian::fixed_from_gregorian(year, 7, 1);
+            Astronomical::ephemeris_correction(Moment::new(mid_year.to_i64_date() as f64)) * 86400.0
+        };
+
+        // 93.0 s at 2050 and 95.0 s at 2051: a 2 s step, not the 113 s jump the `+` sign produced.
+        let step_2050 = seconds(2051) - seconds(2050);
+        assert!(
+            (step_2050 - 2.04).abs() < 0.05,
+            "2050/2051 step should continue the 2006-2050 polynomial, got {step_2050} s"
+        );
+
+        // 328.5 s at 2150 and 330.6 s at 2151: the same slope the after-2150 polynomial has.
+        let step_2150 = seconds(2151) - seconds(2150);
+        assert!(
+            (step_2150 - 2.12).abs() < 0.05,
+            "2150/2151 step should meet the after-2150 polynomial, got {step_2150} s"
+        );
+    }
+
+    #[test]
     // Checks that ephemeris_correction gives the same values as the lisp reference code for the given RD test cases
     // (See function definition for lisp reference)
     fn check_ephemeris_correction() {
@@ -1987,7 +2015,7 @@ mod tests {
             6.75088347496296E-4,
             7.128242445629627E-4,
             9.633446296296293E-4,
-            0.0029138888888888877,
+            0.0021843333333333333,
         ];
         for (rd, expected_ephemeris) in rd_vals.iter().zip(expected_ephemeris.iter()) {
             let moment: Moment = Moment::new(*rd as f64);
@@ -2040,7 +2068,7 @@ mod tests {
             357.15125499424175,
             336.1706924761211,
             228.18487947607719,
-            116.43935225951282,
+            116.43865607647604,
         ];
         for (rd, expected_solar_long) in rd_vals.iter().zip(expected_solar_long.iter()) {
             let moment: Moment = Moment::new(*rd as f64);
@@ -2096,7 +2124,7 @@ mod tests {
             -4.167774638752936,
             -2.873757531859998,
             -4.667251128743298,
-            5.138562328560728,
+            5.1383981672706,
         ];
 
         for (rd, expected_lunar_lat) in rd_vals.iter().zip(expected_lunar_lat.iter()) {
@@ -2150,7 +2178,7 @@ mod tests {
             152.3390442635215,
             51.66226507971774,
             26.68206023138705,
-            175.5008226195208,
+            175.49213091206902,
         ];
         for (rd, expected_lunar_long) in rd_vals.iter().zip(expected_lunar_long.iter()) {
             let moment: Moment = Moment::new(*rd as f64);
@@ -2202,7 +2230,7 @@ mod tests {
             28.6478092363985,
             -38.95055354031621,
             27.601977078963245,
-            -54.85468160086816,
+            -54.85683333903091,
         ];
 
         for (rd, expected_alt) in rd_vals.iter().zip(expected_altitude_deg.iter()) {
@@ -2255,7 +2283,7 @@ mod tests {
             362461692.8996066,
             394214466.3812425,
             405787977.04490376,
-            404202826.42484397,
+            404204201.39148283,
         ];
 
         for (rd, expected_distance) in rd_vals.iter().zip(expected_distances.iter()) {
@@ -2308,7 +2336,7 @@ mod tests {
             0.8848306274359499,
             0.720943806048675,
             0.7980998225232075,
-            0.5204553405568378,
+            0.5204258050470978,
         ];
 
         for (rd, parallax) in rd_vals.iter().zip(expected_parallax.iter()) {
