@@ -292,7 +292,7 @@ export { CollatorStrength } from "./CollatorStrength"
 
 export { CurrencyFormatterError } from "./CurrencyFormatterError"
 
-export { CurrencyUsage } from "./CurrencyUsage"
+export { CurrencySign } from "./CurrencySign"
 
 export { DateDurationUnit } from "./DateDurationUnit"
 

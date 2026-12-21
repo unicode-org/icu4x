@@ -5,7 +5,7 @@
 #include <icu4x/CurrencyFormatter.hpp>
 #include <icu4x/CurrencyFormatterError.hpp>
 #include <icu4x/CurrencyFormatterOptionsV1.hpp>
-#include <icu4x/CurrencyUsage.hpp>
+#include <icu4x/CurrencySign.hpp>
 #include <icu4x/Decimal.hpp>
 #include <icu4x/Locale.hpp>
 #include <icu4x/Logger.hpp>
@@ -87,10 +87,10 @@ int main() {
         }
     }
 
-    // 4. Accounting usage for negative values
+    // 4. Accounting sign for negative values
     {
         CurrencyFormatterOptionsV1 options = {};
-        options.usage = CurrencyUsage::Accounting;
+        options.sign = CurrencySign::Accounting;
         std::unique_ptr<CurrencyFormatter> fmt =
             CurrencyFormatter::create_symbol_v1(*en_us, "USD", options).ok().value();
 

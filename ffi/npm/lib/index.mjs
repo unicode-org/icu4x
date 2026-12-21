@@ -290,7 +290,7 @@ export { CollatorStrength } from "./CollatorStrength.mjs"
 
 export { CurrencyFormatterError } from "./CurrencyFormatterError.mjs"
 
-export { CurrencyUsage } from "./CurrencyUsage.mjs"
+export { CurrencySign } from "./CurrencySign.mjs"
 
 export { DateDurationUnit } from "./DateDurationUnit.mjs"
 

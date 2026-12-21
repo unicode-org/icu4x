@@ -41,13 +41,13 @@ pub mod ffi {
     /// Controls whether currency formatting uses standard or accounting patterns.
     ///
     /// Corresponds to ECMA-402 `currencySign`.
-    #[diplomat::rust_link(icu::experimental::dimension::currency::options::CurrencyUsage, Enum)]
+    #[diplomat::rust_link(icu::experimental::dimension::currency::options::CurrencySign, Enum)]
     #[diplomat::enum_convert(
-        icu_experimental::dimension::currency::options::CurrencyUsage,
+        icu_experimental::dimension::currency::options::CurrencySign,
         needs_wildcard
     )]
     #[non_exhaustive]
-    pub enum CurrencyUsage {
+    pub enum CurrencySign {
         /// Standard currency formatting (e.g. `-$1,234.56`).
         #[diplomat::attr(auto, default)]
         Standard,
@@ -92,8 +92,8 @@ pub mod ffi {
     pub struct CurrencyFormatterOptionsV1 {
         /// Whether to use standard or accounting currency patterns.
         ///
-        /// Default is [`CurrencyUsage::Standard`].
-        pub usage: DiplomatOption<CurrencyUsage>,
+        /// Default is [`CurrencySign::Standard`].
+        pub sign: DiplomatOption<CurrencySign>,
     }
 
     /// An ICU4X `CurrencyFormatter` object capable of formatting a [`Decimal`] as a
@@ -941,8 +941,8 @@ impl From<ffi::CurrencyFormatterOptionsV1>
 {
     fn from(other: ffi::CurrencyFormatterOptionsV1) -> Self {
         let mut options = Self::default();
-        if let Some(usage) = other.usage.into_option() {
-            options.usage = usage.into();
+        if let Some(sign) = other.sign.into_option() {
+            options.sign = sign.into();
         }
         options
     }

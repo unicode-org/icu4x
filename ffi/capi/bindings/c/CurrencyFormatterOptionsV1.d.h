@@ -7,13 +7,13 @@
 #include <stdbool.h>
 #include "diplomat_runtime.h"
 
-#include "CurrencyUsage.d.h"
+#include "CurrencySign.d.h"
 
 
 
 
 typedef struct CurrencyFormatterOptionsV1 {
-  CurrencyUsage_option usage;
+  CurrencySign_option sign;
 } CurrencyFormatterOptionsV1;
 
 typedef struct CurrencyFormatterOptionsV1_option {union { CurrencyFormatterOptionsV1 ok; }; bool is_ok; } CurrencyFormatterOptionsV1_option;
