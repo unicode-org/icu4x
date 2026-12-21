@@ -384,7 +384,7 @@ public:
         /**
          * The `"percentSign"` part in category `"percent"`.
          *
-         * See the [Rust documentation for `PERCENT_SIGN`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/percent/parts/constant.PERCENT_SIGN.html) for more information.
+         * See the [Rust documentation for `PERCENT_SIGN`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/percent/format/parts/constant.PERCENT_SIGN.html) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
          */
@@ -392,7 +392,7 @@ public:
         /**
          * The `"approximatelySign"` part in category `"percent"`.
          *
-         * See the [Rust documentation for `APPROXIMATELY_SIGN`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/percent/parts/constant.APPROXIMATELY_SIGN.html) for more information.
+         * See the [Rust documentation for `APPROXIMATELY_SIGN`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/percent/format/parts/constant.APPROXIMATELY_SIGN.html) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
          */
