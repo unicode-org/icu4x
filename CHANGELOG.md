@@ -8,6 +8,16 @@ Several crates have had patch releases in the 2.4 stream:
   - (2.4.1) `icu_collator`
     - Fix handling of primary ignorables and identical level after identical prefix. (unicode-org#8830)
     - Correctly normalize input when the identical prefix optimization has examined a sequence of multiple reorderable characters. (unicode-org#8759)
+  - (2.4.1) `icu_datetime_data`
+    - Fix literal `'Y'` emitted in formatted dates for locales with CLDR 49 week-based year patterns (`de`, `de-CH`, `pt`, `gd`, `sc`, `ksh`, `ki`, and `kok` non-Gregorian ranges). (unicode-org#8842)
+  - (2.4.1) `icu_locale`
+    - Fix `LocaleExpander::maximize` priority for `und-Latn-<region>` expansions (e.g. `und-Latn-AT` → `de-Latn-AT`). (unicode-org#8946)
+  - (2.4.1) `icu_locale_data`
+    - Backfill `und-<region>` → `en-Latn-<region>` likely subtags expansions (e.g. `und-GB` → `en-Latn-GB`). (unicode-org#8946)
+- Data model and providers
+  - (2.4.1) `icu_provider_source`
+    - Normalize week-based year (`Y`) to calendar year (`y`) in CLDR date/time patterns with `source_issue!` warnings (CLDR-19873). (unicode-org#8842)
+    - Backfill `und-<region>` → `en-Latn-<region>` expansions from CLDR `territoryContainment.json` in likely subtags datagen. (unicode-org#8946)
 
 ## icu4x 2.4
 

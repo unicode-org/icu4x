@@ -11,7 +11,7 @@ mod tests {
 
     use crate::dimension::currency::{
         formatter::CurrencyFormatter,
-        options::{CurrencyFormatterOptions, CurrencyUsage},
+        options::{CurrencyFormatterOptions, CurrencySign},
     };
 
     /// Formats `value` with `formatter` and checks the result.
@@ -23,7 +23,7 @@ mod tests {
 
     fn accounting() -> CurrencyFormatterOptions {
         CurrencyFormatterOptions {
-            usage: CurrencyUsage::Accounting,
+            sign: CurrencySign::Accounting,
             ..Default::default()
         }
     }

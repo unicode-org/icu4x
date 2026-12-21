@@ -950,6 +950,34 @@ class ResultPointerTimeZoneInvalidOffsetErrorNative: Structure(), Structure.ByVa
     }
 
 }
+internal class ResultUnitCompactExponentErrorNativeUnion: Union() {
+}
+
+class ResultUnitCompactExponentErrorNative: Structure(), Structure.ByValue  {
+    @JvmField
+    internal var union: ResultUnitCompactExponentErrorNativeUnion = ResultUnitCompactExponentErrorNativeUnion()
+
+    @JvmField
+    internal var isOk: Byte = 0
+
+    // Define the fields of the struct
+    override fun getFieldOrder(): List<String> {
+        return listOf("union", "isOk")
+    }
+    internal fun getNativeOk(): Unit? {
+        if (isOk == 1.toByte()) {
+            return Unit
+        }
+        return null
+    }
+    internal fun getNativeErr(): Unit? {
+        if (isOk == 0.toByte()) {
+            return Unit
+        }
+        return null
+    }
+
+}
 internal class ResultUnitDateTimeMismatchedCalendarErrorNativeUnion: Union() {
     @JvmField
     internal var err: DateTimeMismatchedCalendarErrorNative = DateTimeMismatchedCalendarErrorNative()

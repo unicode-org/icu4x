@@ -6,6 +6,12 @@ export { TitlecaseOptions, TitlecaseOptions_obj } from "./TitlecaseOptions"
 
 export { CollatorOptions, CollatorOptions_obj } from "./CollatorOptions"
 
+export { CompactDecimalFormatterOptions, CompactDecimalFormatterOptions_obj } from "./CompactDecimalFormatterOptions"
+
+export { CompactExponentError } from "./CompactExponentError"
+
+export { CurrencyFormatterOptions, CurrencyFormatterOptions_obj } from "./CurrencyFormatterOptions"
+
 export { DateAddOptions, DateAddOptions_obj } from "./DateAddOptions"
 
 export { DateDifferenceOptions, DateDifferenceOptions_obj } from "./DateDifferenceOptions"
@@ -35,6 +41,8 @@ export { TimeZoneInvalidOffsetError } from "./TimeZoneInvalidOffsetError"
 export { LocaleFallbackConfig, LocaleFallbackConfig_obj } from "./LocaleFallbackConfig"
 
 export { PartSpan, PartSpan_obj } from "./PartSpan"
+
+export { PercentFormatterOptions, PercentFormatterOptions_obj } from "./PercentFormatterOptions"
 
 export { BidiMirroringGlyph, BidiMirroringGlyph_obj } from "./BidiMirroringGlyph"
 
@@ -87,6 +95,10 @@ export { TitlecaseMapper } from "./TitlecaseMapper"
 export { Collator } from "./Collator"
 
 export { CodePointSetBuilder } from "./CodePointSetBuilder"
+
+export { CompactDecimalFormatter } from "./CompactDecimalFormatter"
+
+export { CurrencyFormatter } from "./CurrencyFormatter"
 
 export { Date } from "./Date"
 
@@ -161,6 +173,8 @@ export { CanonicalComposition } from "./CanonicalComposition"
 export { CanonicalDecomposition } from "./CanonicalDecomposition"
 
 export { Parts } from "./Parts"
+
+export { PercentFormatter } from "./PercentFormatter"
 
 export { PluralOperands } from "./PluralOperands"
 
@@ -276,6 +290,10 @@ export { CollatorNumericOrdering } from "./CollatorNumericOrdering"
 
 export { CollatorStrength } from "./CollatorStrength"
 
+export { CurrencyFormatterError } from "./CurrencyFormatterError"
+
+export { CurrencySign } from "./CurrencySign"
+
 export { DateDurationUnit } from "./DateDurationUnit"
 
 export { DateMissingFieldsStrategy } from "./DateMissingFieldsStrategy"
@@ -351,6 +369,8 @@ export { LanguageDisplayUnstable } from "./LanguageDisplayUnstable"
 export { PartCategory } from "./PartCategory"
 
 export { PartKind } from "./PartKind"
+
+export { PercentDisplay } from "./PercentDisplay"
 
 export { PluralCategory } from "./PluralCategory"
 

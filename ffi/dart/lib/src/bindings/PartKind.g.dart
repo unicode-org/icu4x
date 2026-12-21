@@ -164,7 +164,15 @@ enum PartKind {
   /// The `"nanosecond"` part in category `"duration"`.
   ///
   /// See the [Rust documentation for `NANOSECOND`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.NANOSECOND.html) for more information.
-  durationNanosecond;
+  durationNanosecond,
+  /// The `"percentSign"` part in category `"percent"`.
+  ///
+  /// See the [Rust documentation for `PERCENT_SIGN`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/percent/format/parts/constant.PERCENT_SIGN.html) for more information.
+  percentPercentSign,
+  /// The `"approximatelySign"` part in category `"percent"`.
+  ///
+  /// See the [Rust documentation for `APPROXIMATELY_SIGN`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/percent/format/parts/constant.APPROXIMATELY_SIGN.html) for more information.
+  percentApproximatelySign;
 
   int get _ffi {
     switch (this) {
@@ -246,6 +254,10 @@ enum PartKind {
         return 2057;
       case durationNanosecond:
         return 2058;
+      case percentPercentSign:
+        return 2304;
+      case percentApproximatelySign:
+        return 2305;
     }
   }
 

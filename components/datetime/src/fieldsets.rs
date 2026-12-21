@@ -234,6 +234,8 @@ macro_rules! impl_marker_with_options {
                     alignment: ternary!(self.alignment, None, $($alignment_yes)?),
                     year_style: ternary!(self.year_style, None, $($yearstyle_yes)?),
                     time_precision: ternary!(self.time_precision, None, $($timeprecision_yes)?),
+                    // TODO(#9008): In the future, we could plumb a weekday length hint in here
+                    weekday_length: None,
                 }
             }
             /// Builds this field set, removing the needed options from the builder.
@@ -572,6 +574,7 @@ macro_rules! impl_date_marker {
     (
         $(#[$attr:meta])*
         $type:ident,
+        $(#[$attr_time:meta])*
         $type_time:ident,
         description = $description:literal,
         sample_length = $sample_length:ident,
@@ -663,7 +666,7 @@ macro_rules! impl_date_marker {
             #[doc = concat!("    \"", $sample_time, "\"")]
             /// );
             /// ```
-            $(#[$attr])*
+            $(#[$attr_time])*
             $type_time,
             sample_length: $sample_length,
             date_fields: Some(builder::DateFields::$type),
@@ -1020,6 +1023,8 @@ impl_date_marker!(
     /// This format may use ordinal formatting, such as "the 17th",
     /// in the future. See CLDR-18040.
     D,
+    /// This format may use ordinal formatting, such as "the 17th, 3:47:50 PM",
+    /// in the future. See CLDR-18040.
     DT,
     description = "day of month (standalone)",
     sample_length = short,
@@ -1049,6 +1054,31 @@ impl_date_marker!(
     ///
     /// assert_writeable_eq!(formatter.format(&Weekday::Monday), "lundi");
     /// ```
+    ///
+    /// Load short standalone weekday names useful for calendar layouts:
+    ///
+    /// ```
+    /// use icu::calendar::Gregorian;
+    /// use icu::calendar::types::Weekday;
+    /// use icu::datetime::FixedCalendarDateTimeFormatter;
+    /// use icu::datetime::fieldsets;
+    /// use icu::locale::locale;
+    /// use writeable::assert_writeable_eq;
+    ///
+    /// let formatter = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+    ///     locale!("en").into(),
+    ///     fieldsets::E::short(),
+    /// )
+    /// .unwrap();
+    ///
+    /// assert_writeable_eq!(formatter.format(&Weekday::Monday), "M");
+    /// assert_writeable_eq!(formatter.format(&Weekday::Tuesday), "T");
+    /// assert_writeable_eq!(formatter.format(&Weekday::Wednesday), "W");
+    /// assert_writeable_eq!(formatter.format(&Weekday::Thursday), "T");
+    /// assert_writeable_eq!(formatter.format(&Weekday::Friday), "F");
+    /// assert_writeable_eq!(formatter.format(&Weekday::Saturday), "S");
+    /// assert_writeable_eq!(formatter.format(&Weekday::Sunday), "S");
+    /// ```
     E,
     ET,
     description = "weekday (standalone)",
@@ -1063,6 +1093,8 @@ impl_date_marker!(
     /// This format may use ordinal formatting, such as "Friday the 17th",
     /// in the future. See CLDR-18040.
     DE,
+    /// This format may use ordinal formatting, such as "Friday the 17th at 3:47:50 PM",
+    /// in the future. See CLDR-18040.
     DET,
     description = "day of month and weekday",
     sample_length = long,
@@ -1091,6 +1123,7 @@ impl_date_marker!(
 impl_date_marker!(
     /// See CLDR-18040 for progress on improving this format.
     MDE,
+    /// See CLDR-18040 for progress on improving this format.
     MDET,
     description = "month, day, and weekday",
     sample_length = medium,

@@ -46,6 +46,9 @@ pub mod ffi {
         /// The `"duration"` category (`icu_experimental::duration::parts`).
         #[diplomat::rust_link(icu::experimental::duration::parts, Mod)]
         Duration = 0x8,
+        /// The `"percent"` category (`icu_experimental::dimension::percent::parts`).
+        #[diplomat::rust_link(icu::experimental::dimension::percent::format::parts, Mod)]
+        Percent = 0x9,
     }
 
     impl PartCategory {
@@ -79,6 +82,10 @@ pub mod ffi {
                 }
                 #[cfg(feature = "experimental")]
                 PartCategory::Duration => Some(icu_experimental::duration::parts::LITERAL.category),
+                #[cfg(feature = "experimental")]
+                PartCategory::Percent => {
+                    Some(icu_experimental::dimension::percent::parts::PERCENT_SIGN.category)
+                }
                 #[cfg(not(all(
                     feature = "list",
                     feature = "decimal",
@@ -235,6 +242,20 @@ pub mod ffi {
         /// The `"nanosecond"` part in category `"duration"`.
         #[diplomat::rust_link(icu::experimental::duration::parts::NANOSECOND, Constant)]
         DurationNanosecond = 0x8_0A,
+
+        // Category: "percent" (`icu_experimental::dimension::percent::parts`)
+        /// The `"percentSign"` part in category `"percent"`.
+        #[diplomat::rust_link(
+            icu::experimental::dimension::percent::format::parts::PERCENT_SIGN,
+            Constant
+        )]
+        PercentPercentSign = 0x9_00,
+        /// The `"approximatelySign"` part in category `"percent"`.
+        #[diplomat::rust_link(
+            icu::experimental::dimension::percent::format::parts::APPROXIMATELY_SIGN,
+            Constant
+        )]
+        PercentApproximatelySign = 0x9_01,
     }
 
     impl PartKind {
@@ -284,6 +305,9 @@ pub mod ffi {
                 | PartKind::DurationMillisecond
                 | PartKind::DurationMicrosecond
                 | PartKind::DurationNanosecond => PartCategory::Duration,
+                PartKind::PercentPercentSign | PartKind::PercentApproximatelySign => {
+                    PartCategory::Percent
+                }
             }
         }
 
@@ -386,6 +410,15 @@ pub mod ffi {
                 #[cfg(feature = "experimental")]
                 PartKind::DurationNanosecond => {
                     Some(icu_experimental::duration::parts::NANOSECOND.value)
+                }
+
+                #[cfg(feature = "experimental")]
+                PartKind::PercentPercentSign => {
+                    Some(icu_experimental::dimension::percent::parts::PERCENT_SIGN.value)
+                }
+                #[cfg(feature = "experimental")]
+                PartKind::PercentApproximatelySign => {
+                    Some(icu_experimental::dimension::percent::parts::APPROXIMATELY_SIGN.value)
                 }
 
                 #[cfg(not(all(
@@ -581,6 +614,15 @@ pub(crate) fn writeable_part_to_ffi(part: writeable::Part) -> (ffi::PartCategory
         #[cfg(feature = "experimental")]
         p if p == icu_experimental::duration::parts::NANOSECOND => {
             ffi::PartKind::DurationNanosecond
+        }
+
+        #[cfg(feature = "experimental")]
+        p if p == icu_experimental::dimension::percent::parts::PERCENT_SIGN => {
+            ffi::PartKind::PercentPercentSign
+        }
+        #[cfg(feature = "experimental")]
+        p if p == icu_experimental::dimension::percent::parts::APPROXIMATELY_SIGN => {
+            ffi::PartKind::PercentApproximatelySign
         }
 
         _ => ffi::PartKind::Unknown,

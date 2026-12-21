@@ -57,7 +57,9 @@ export class PartKind {
         ["DurationSecond", 2055],
         ["DurationMillisecond", 2056],
         ["DurationMicrosecond", 2057],
-        ["DurationNanosecond", 2058]
+        ["DurationNanosecond", 2058],
+        ["PercentPercentSign", 2304],
+        ["PercentApproximatelySign", 2305]
     ]);
 
     static getAllEntries() {
@@ -146,6 +148,8 @@ export class PartKind {
         [2056]: new PartKind(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 2056),
         [2057]: new PartKind(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 2057),
         [2058]: new PartKind(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 2058),
+        [2304]: new PartKind(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 2304),
+        [2305]: new PartKind(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 2305),
     };
 
     /**
@@ -458,6 +462,22 @@ export class PartKind {
      * @experimental
      */
     static DurationNanosecond = PartKind.#objectValues[2058];
+    /**
+     * The `"percentSign"` part in category `"percent"`.
+     *
+     * See the [Rust documentation for `PERCENT_SIGN`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/percent/format/parts/constant.PERCENT_SIGN.html) for more information.
+     *
+     * @experimental
+     */
+    static PercentPercentSign = PartKind.#objectValues[2304];
+    /**
+     * The `"approximatelySign"` part in category `"percent"`.
+     *
+     * See the [Rust documentation for `APPROXIMATELY_SIGN`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/percent/format/parts/constant.APPROXIMATELY_SIGN.html) for more information.
+     *
+     * @experimental
+     */
+    static PercentApproximatelySign = PartKind.#objectValues[2305];
 
 
     /**

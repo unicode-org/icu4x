@@ -59,7 +59,9 @@ enum class PartKind(val inner: Int) {
     DurationSecond(2055),
     DurationMillisecond(2056),
     DurationMicrosecond(2057),
-    DurationNanosecond(2058);
+    DurationNanosecond(2058),
+    PercentPercentSign(2304),
+    PercentApproximatelySign(2305);
 
     fun toNative(): Int {
         return this.inner
@@ -110,6 +112,8 @@ enum class PartKind(val inner: Int) {
                 2056 -> DurationMillisecond
                 2057 -> DurationMicrosecond
                 2058 -> DurationNanosecond
+                2304 -> PercentPercentSign
+                2305 -> PercentApproximatelySign
                 else -> throw RuntimeException("Failed to find variant ${native} of type PartKind")
             }
         }

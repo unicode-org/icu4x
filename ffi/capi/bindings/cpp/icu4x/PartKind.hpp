@@ -73,6 +73,8 @@ inline icu4x::PartKind icu4x::PartKind::FromFFI(icu4x::capi::PartKind c_enum) {
         case icu4x::capi::PartKind_DurationMillisecond:
         case icu4x::capi::PartKind_DurationMicrosecond:
         case icu4x::capi::PartKind_DurationNanosecond:
+        case icu4x::capi::PartKind_PercentPercentSign:
+        case icu4x::capi::PartKind_PercentApproximatelySign:
             return static_cast<icu4x::PartKind::Value>(c_enum);
         default:
             std::abort();

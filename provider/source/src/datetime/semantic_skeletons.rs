@@ -425,30 +425,33 @@ impl SourceDataProvider {
 
 /// An internal function that checks if the attributes contain a field.
 fn check_for_field(attributes: &DataMarkerAttributes, field: &str) -> bool {
-    let f0 = field.as_bytes().first().unwrap();
-    let f1 = field.as_bytes().get(1);
-    let mut it = attributes.as_bytes().iter().peekable();
-    while let Some(b) = it.next() {
-        if b == f0 {
-            let p = it.peek();
-            if p == f1.as_ref() {
-                return true;
-            }
-            if field.len() != 1 {
-                return false;
-            }
-            let Some(q) = p else {
-                // end of string
-                return true;
-            };
-            if q.is_ascii_alphabetic() {
-                return true;
-            }
-            // "m" != "m0"
-            return false;
-        }
+    let Some(idx) = attributes.find(field) else {
+        return false;
+    };
+    // "m" != "m0"
+    if field.len() == 1
+        && attributes
+            .as_bytes()
+            .get(idx + 1)
+            .map(|b| b.is_ascii_digit())
+            == Some(true)
+    {
+        return false;
     }
-    false
+    true
+}
+
+/// An internal function that determines whether the attributes contain only a single field.
+fn is_standalone(attributes: &DataMarkerAttributes) -> bool {
+    match attributes.len() {
+        1 => true,
+        2 => attributes
+            .as_bytes()
+            .get(1)
+            .map(|b| b.is_ascii_digit())
+            .unwrap_or(false),
+        _ => false,
+    }
 }
 
 pub(crate) fn preferred_hour_cycle(
@@ -608,6 +611,8 @@ pub(crate) fn gen_date_components(
         filtered_components.weekday = match length {
             Length::Long => Some(components::Text::Long),
             Length::Medium => Some(components::Text::Short),
+            // Short standalone weekday should request narrow
+            Length::Short if is_standalone(attributes) => Some(components::Text::Narrow),
             Length::Short => Some(components::Text::Short),
             _ => unreachable!(),
         };
