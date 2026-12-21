@@ -67,7 +67,7 @@ jobs:
     - name: Install cargo-all-features
       uses: taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
       with:
-        tool: cargo-all-features@1.12.0
+        tool: cargo-all-features@1.12.1
       
     - name: Set MSRV toolchain
       run: rustup override set 1.88
