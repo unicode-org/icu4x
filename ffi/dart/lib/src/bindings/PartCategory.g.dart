@@ -46,7 +46,7 @@ enum PartCategory {
   duration,
   /// The `"percent"` category (`icu_experimental::dimension::percent::parts`).
   ///
-  /// See the [Rust documentation for `parts`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/percent/parts/index.html) for more information.
+  /// See the [Rust documentation for `parts`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/percent/format/parts/index.html) for more information.
   percent;
 
   /// Returns the string name of this [PartCategory], corresponding to
