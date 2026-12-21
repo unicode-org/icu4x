@@ -29,6 +29,9 @@ pub trait RuleBreakType: crate::private::Sealed + Sized {
     const CAN_CONTAIN_SA: bool;
 
     #[doc(hidden)]
+    const CAN_CONTAIN_CJ: bool;
+
+    #[doc(hidden)]
     fn char_len(ch: Self::CharType) -> usize;
 
     #[doc(hidden)]
@@ -74,6 +77,7 @@ impl RuleBreakType for Utf8 {
     type CharType = char;
 
     const CAN_CONTAIN_SA: bool = true;
+    const CAN_CONTAIN_CJ: bool = true;
 
     #[cfg(feature = "unstable")]
     type ComplexPayloads<'data> = ComplexPayloadsBorrowed<'data>;
@@ -130,6 +134,7 @@ impl RuleBreakType for PotentiallyIllFormedUtf8 {
     type CharType = char;
 
     const CAN_CONTAIN_SA: bool = true;
+    const CAN_CONTAIN_CJ: bool = true;
 
     #[cfg(feature = "unstable")]
     type ComplexPayloads<'data> = ComplexPayloadsBorrowed<'data>;
@@ -186,6 +191,7 @@ impl RuleBreakType for Latin1 {
     type CharType = u8;
 
     const CAN_CONTAIN_SA: bool = false;
+    const CAN_CONTAIN_CJ: bool = false;
 
     #[cfg(feature = "unstable")]
     type ComplexPayloads<'data> = core::convert::Infallible;
@@ -236,6 +242,7 @@ impl RuleBreakType for Utf16 {
     type CharType = u32;
 
     const CAN_CONTAIN_SA: bool = true;
+    const CAN_CONTAIN_CJ: bool = true;
 
     #[cfg(feature = "unstable")]
     type ComplexPayloads<'data> = ComplexPayloadsBorrowed<'data>;

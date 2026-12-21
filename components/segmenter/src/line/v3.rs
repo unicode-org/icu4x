@@ -885,6 +885,22 @@ impl<Y: RuleBreakType> LineBreakIteratorV3<'_, '_, Y> {
     }
 
     fn get_linebreak_property(&self, codepoint: Y::CharType) -> u8 {
+        if !Y::CAN_CONTAIN_CJ && !Y::CAN_CONTAIN_SA {
+            // No CJ or SA (e.g. on Latin1), so only `BreakAll` remaps properties
+            return match (
+                self.options.word_option,
+                self.data.property_table.get32(codepoint.into()),
+            ) {
+                (
+                    LineBreakWordOption::BreakAll,
+                    RuleBreakData::LINE_V3_PROPERTY_AL
+                    | RuleBreakData::LINE_V3_PROPERTY_AL_DOTTED_CIRCLE
+                    | RuleBreakData::LINE_V3_PROPERTY_AL_EASTASIAN
+                    | RuleBreakData::LINE_V3_PROPERTY_NU,
+                ) => RuleBreakData::LINE_V3_PROPERTY_ID,
+                (_, prop) => prop,
+            };
+        }
         match (
             (self.options.word_option, self.options.strictness),
             self.data.property_table.get32(codepoint.into()),
