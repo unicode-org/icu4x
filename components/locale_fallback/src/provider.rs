@@ -108,8 +108,6 @@ pub struct LikelySubtagsForLanguage<'data> {
     /// Just language.
     #[cfg_attr(feature = "serde", serde(borrow))]
     pub language: ZeroMap<'data, UnvalidatedLanguage, (Script, Region)>,
-    /// Undefined.
-    ///
     /// This entry is treated as the following expansions:
     /// * und-S-R->LSR
     /// * und-R->LSR
