@@ -307,3 +307,47 @@ fn linebreak_anywhere() {
         &[".", ".", "\u{200B}", ".", ".", ".", "X"],
     );
 }
+
+#[track_caller]
+fn combined(
+    strictness: LineBreakStrictness,
+    word_option: LineBreakWordOption,
+    ja_zh: bool,
+    s: &str,
+    expected: &[&str],
+) {
+    let mut options = LineBreakOptions::default();
+    options.strictness = Some(strictness);
+    options.word_option = Some(word_option);
+    options.content_locale = ja_zh.then_some(&JA);
+    check_line(s, expected, LineSegmenter::new_dictionary(options));
+    check_line(s, expected, {
+        let mut s = LineSegmenter::new_17_for_non_complex_scripts(options);
+        s.load_dictionary();
+        s
+    });
+    check_line(s, expected, {
+        let mut s = LineSegmenter::new_neo_for_non_complex_scripts(options);
+        s.load_dictionary();
+        s
+    });
+}
+
+#[test]
+fn linebreak_anywhere_overrides_word_break() {
+    use LineBreakStrictness::Anywhere;
+    use LineBreakWordOption::{BreakAll, KeepAll, Normal};
+
+    for word_option in [Normal, BreakAll, KeepAll] {
+        for ja_zh in [false, true] {
+            combined(Anywhere, word_option, ja_zh, "日本語", &["日", "本", "語"]);
+            combined(
+                Anywhere,
+                word_option,
+                ja_zh,
+                "ab cd",
+                &["a", "b", " ", "c", "d"],
+            );
+        }
+    }
+}
