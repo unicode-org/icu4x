@@ -5,6 +5,18 @@
 /// Internal macro used by `enum_keyword` for nesting.
 #[macro_export]
 #[doc(hidden)]
+macro_rules! __enum_keyword_none {
+    ($name:ident, $variant:ident) => {
+        $name::$variant
+    };
+    ($name:ident, $variant:ident, $v2:ident) => {
+        $name::$variant(None)
+    };
+}
+
+/// Internal macro used by `enum_keyword` for nesting.
+#[macro_export]
+#[doc(hidden)]
 macro_rules! __enum_keyword_inner {
     ($key:expr, $name:ident, $variant:ident, $value:ident) => {{
         if $value.get_subtag(1).is_some() {
@@ -215,6 +227,46 @@ macro_rules! __enum_keyword {
                     )*
                 }
             }
+
+            /// Parses a value from a `&str`, ASCII case-insensitively (the inverse of [`Self::as_str`]).
+            pub const fn try_from_str(
+                s: &str,
+            ) -> Result<Self, $crate::preferences::extensions::unicode::errors::PreferencesParseError> {
+                Self::try_from_utf8(s.as_bytes())
+            }
+
+            /// See [`Self::try_from_str`].
+            pub const fn try_from_utf8(
+                code_units: &[u8],
+            ) -> Result<Self, $crate::preferences::extensions::unicode::errors::PreferencesParseError> {
+                // TODO(MSRV 1.89): use `[u8]::eq_ignore_ascii_case` directly.
+                const fn eq_ignore_ascii_case(mut a: &[u8], mut b: &[u8]) -> bool {
+                    if a.len() != b.len() {
+                        return false;
+                    }
+                    while let ([x, a_rest @ ..], [y, b_rest @ ..]) = (a, b) {
+                        if !x.eq_ignore_ascii_case(y) {
+                            return false;
+                        }
+                        a = a_rest;
+                        b = b_rest;
+                    }
+                    true
+                }
+                $(
+                    if eq_ignore_ascii_case(code_units, $key.as_bytes()) {
+                        return Ok($crate::__enum_keyword_none!($name, $variant $(, $v2)?));
+                    }
+                    $(
+                        $(
+                            if eq_ignore_ascii_case(code_units, concat!($key, '-', $subk).as_bytes()) {
+                                return Ok($name::$variant(Some($v2::$subv)));
+                            }
+                        )*
+                    )?
+                )*
+                Err($crate::preferences::extensions::unicode::errors::PreferencesParseError::InvalidKeywordValue)
+            }
         }
     };
 }
@@ -263,6 +315,21 @@ mod tests {
         dk.unwrap_err();
 
         assert_eq!(DummyKeyword::Standard.as_str(), "standard");
+        assert_eq!(
+            const { DummyKeyword::try_from_str("standard") }.unwrap(),
+            DummyKeyword::Standard
+        );
+        assert_eq!(
+            const { DummyKeyword::try_from_str("StAnDaRd") }.unwrap(),
+            DummyKeyword::Standard
+        );
+        assert_eq!(
+            const { DummyKeyword::try_from_utf8(b"STANDARD") }.unwrap(),
+            DummyKeyword::Standard
+        );
+        assert!(DummyKeyword::try_from_str("invalid").is_err());
+        assert!(DummyKeyword::try_from_utf8(b"\xff").is_err());
+        assert!(DummyKeyword::try_from_str("").is_err());
     }
 
     #[test]
@@ -292,6 +359,21 @@ mod tests {
         dk.unwrap_err();
 
         assert_eq!(DummyKeyword::Standard.as_str(), "standard");
+        assert_eq!(
+            const { DummyKeyword::try_from_str("standard") }.unwrap(),
+            DummyKeyword::Standard
+        );
+        assert_eq!(
+            const { DummyKeyword::try_from_str("StAnDaRd") }.unwrap(),
+            DummyKeyword::Standard
+        );
+        assert_eq!(
+            const { DummyKeyword::try_from_utf8(b"STANDARD") }.unwrap(),
+            DummyKeyword::Standard
+        );
+        assert!(DummyKeyword::try_from_str("invalid").is_err());
+        assert!(DummyKeyword::try_from_utf8(b"\xff").is_err());
+        assert!(DummyKeyword::try_from_str("").is_err());
     }
 
     #[test]
@@ -338,5 +420,18 @@ mod tests {
             DummyKeyword::Sub(Some(DummySubKeyword::Rare)).as_str(),
             "sub-rare"
         );
+        assert_eq!(
+            DummyKeyword::try_from_str("sub").unwrap(),
+            DummyKeyword::Sub(None)
+        );
+        assert_eq!(
+            DummyKeyword::try_from_str("sub-rare").unwrap(),
+            DummyKeyword::Sub(Some(DummySubKeyword::Rare))
+        );
+        assert_eq!(
+            DummyKeyword::try_from_str("SUB-Rare").unwrap(),
+            DummyKeyword::Sub(Some(DummySubKeyword::Rare))
+        );
+        assert!(DummyKeyword::try_from_str("sub-foo").is_err());
     }
 }
