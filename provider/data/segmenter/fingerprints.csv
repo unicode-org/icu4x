@@ -5,18 +5,34 @@ segmenter/adaboost/v1, und/Japanese_adaboost, 12693B, 12114B, 33b893bea84c0372
 segmenter/adaboost/v1, und/Thai_adaboost, 41787B, 41205B, 667406aab48af102
 segmenter/break/grapheme/cluster/v1, <singleton>, 10452B, 10346B, 648dd52b775f2e5d
 segmenter/break/grapheme/cluster/v2, <singleton>, 12422B, 12282B, 9e4c88aa734afc15
-segmenter/break/line/override/v2, <lookup>, 195B, 10 identifiers
-segmenter/break/line/override/v2, <total>, 686B, 525B, 7 unique payloads
+segmenter/break/line/override/v2, <lookup>, 357B, 26 identifiers
+segmenter/break/line/override/v2, <total>, 1470B, 1125B, 15 unique payloads
+segmenter/break/line/override/v2, und-Hani/loose/breakall, 98B, 75B, 2d06c6456abf87d1
+segmenter/break/line/override/v2, und-Hani/loose/keepall, 98B, 75B, f170170f158ccff
 segmenter/break/line/override/v2, und-Hani/loose/normal, 98B, 75B, 1f3fe5efff5174f1
+segmenter/break/line/override/v2, und-Hani/normal/breakall, 98B, 75B, 64b5168d1b320f6f
+segmenter/break/line/override/v2, und-Hani/normal/keepall, 98B, 75B, 43be9e90cd04664c
 segmenter/break/line/override/v2, und-Hani/normal/normal, 98B, 75B, e26297e87dc13aec
+segmenter/break/line/override/v2, und-Hani/strict/breakall, 98B, 75B, cbb518949c9c1a8c
+segmenter/break/line/override/v2, und-Hani/strict/keepall, 98B, 75B, d1b3fe3aaccbc98
 segmenter/break/line/override/v2, und-Hani/strict/normal, 98B, 75B, dfb445677ae76b63
+segmenter/break/line/override/v2, und-Jpan/loose/breakall, -> und-Hani/loose/breakall
+segmenter/break/line/override/v2, und-Jpan/loose/keepall, -> und-Hani/loose/keepall
 segmenter/break/line/override/v2, und-Jpan/loose/normal, -> und-Hani/loose/normal
+segmenter/break/line/override/v2, und-Jpan/normal/breakall, -> und-Hani/normal/breakall
+segmenter/break/line/override/v2, und-Jpan/normal/keepall, -> und-Hani/normal/keepall
 segmenter/break/line/override/v2, und-Jpan/normal/normal, -> und-Hani/normal/normal
+segmenter/break/line/override/v2, und-Jpan/strict/breakall, -> und-Hani/strict/breakall
+segmenter/break/line/override/v2, und-Jpan/strict/keepall, -> und-Hani/strict/keepall
 segmenter/break/line/override/v2, und-Jpan/strict/normal, -> und-Hani/strict/normal
+segmenter/break/line/override/v2, und/loose/breakall, 98B, 75B, 20d5bb446f8e15aa
+segmenter/break/line/override/v2, und/loose/keepall, 98B, 75B, fe4b8a1c81678027
 segmenter/break/line/override/v2, und/loose/normal, 98B, 75B, 1f5b6a8d5ea3593c
+segmenter/break/line/override/v2, und/normal/breakall, 98B, 75B, 3b96fda060aa1f8
+segmenter/break/line/override/v2, und/normal/keepall, 98B, 75B, fee46a3d80739373
 segmenter/break/line/override/v2, und/normal/normal, 98B, 75B, 981c3e1a5e936a2e
-segmenter/break/line/override/v2, und/strict/breakall, 98B, 75B, 3b96fda060aa1f8
-segmenter/break/line/override/v2, und/strict/keepall, 98B, 75B, fee46a3d80739373
+segmenter/break/line/override/v2, und/strict/breakall, -> und/normal/breakall
+segmenter/break/line/override/v2, und/strict/keepall, -> und/normal/keepall
 segmenter/break/line/v1, <singleton>, 19860B, 19755B, 1abae346855fbab9
 segmenter/break/line/v2, <singleton>, 30610B, 30472B, d865843e2b58b1d7
 segmenter/break/line/v3, <singleton>, 26577B, 26472B, 26b643f90a8de4

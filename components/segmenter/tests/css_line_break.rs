@@ -353,6 +353,47 @@ fn linebreak_anywhere_overrides_word_break() {
 }
 
 #[test]
+fn linebreak_combined_with_word_break() {
+    use LineBreakStrictness::{Loose, Normal, Strict};
+    use LineBreakWordOption::{BreakAll, KeepAll};
+
+    // Issue #8724: loose breaks between IN characters even with keep-all.
+    combined(Loose, KeepAll, false, "東京‥‥大阪", &["東京‥", "‥", "大阪"]);
+    combined(Loose, KeepAll, true, "東京‥‥大阪", &["東京‥", "‥", "大阪"]);
+    combined(
+        Loose,
+        BreakAll,
+        false,
+        "ab‥‥cd",
+        &["a", "b‥", "‥", "c", "d"],
+    );
+    combined(Loose, BreakAll, true, "ab‥‥cd", &["a", "b‥", "‥", "c", "d"]);
+
+    // keep-all still keeps CJ glued to adjacent letters in normal/loose.
+    for strictness in [Strict, Normal, Loose] {
+        for ja_zh in [false, true] {
+            combined(strictness, KeepAll, ja_zh, "サぁサ", &["サぁサ"]);
+        }
+    }
+
+    // ja-normal / ja-loose rules apply alongside keep-all and break-all.
+    combined(Normal, KeepAll, false, "東京〜大阪", &["東京〜", "大阪"]);
+    combined(Normal, KeepAll, true, "東京〜大阪", &["東京", "〜", "大阪"]);
+    combined(Normal, BreakAll, false, "ab〜cd", &["a", "b〜", "c", "d"]);
+    combined(
+        Normal,
+        BreakAll,
+        true,
+        "ab〜cd",
+        &["a", "b", "〜", "c", "d"],
+    );
+    combined(Loose, KeepAll, false, "東京・大阪", &["東京・", "大阪"]);
+    combined(Loose, KeepAll, true, "東京・大阪", &["東京", "・", "大阪"]);
+    combined(Loose, BreakAll, false, "ab・cd", &["a", "b・", "c", "d"]);
+    combined(Loose, BreakAll, true, "ab・cd", &["a", "b", "・", "c", "d"]);
+}
+
+#[test]
 fn linebreak_neo_script_fallback() {
     let check_locale = |locale: Option<&LanguageIdentifier>, expected: &[&str]| {
         let mut options = LineBreakOptions::default();

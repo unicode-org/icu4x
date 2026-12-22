@@ -143,29 +143,20 @@ impl LineBreakOptions<'_> {
     // Error means ::Anywhere (i.e. not actually line breaking), None means no tailoring
     #[cfg(feature = "unstable")]
     pub(crate) fn resolve_neo(self) -> Result<Option<DataIdentifierCow<'static>>, ()> {
-        let strictness = match self.strictness {
-            Some(LineBreakStrictness::Strict) | None => LineBreakStyle::Strict,
-            Some(LineBreakStrictness::Normal) => LineBreakStyle::Normal,
-            Some(LineBreakStrictness::Loose) => LineBreakStyle::Loose,
-            Some(LineBreakStrictness::Anywhere) => return Err(()),
-        };
-        Ok(match self.word_option {
-            Some(LineBreakWordOption::BreakAll) => SegmenterBreakLineOverrideV2::make_id(
-                &LanguageIdentifier::UNKNOWN,
-                LineBreakStyle::Strict,
-                LineBreakWordHandling::BreakAll,
-            ),
-            Some(LineBreakWordOption::KeepAll) => SegmenterBreakLineOverrideV2::make_id(
-                &LanguageIdentifier::UNKNOWN,
-                LineBreakStyle::Strict,
-                LineBreakWordHandling::KeepAll,
-            ),
-            Some(LineBreakWordOption::Normal) | None => SegmenterBreakLineOverrideV2::make_id(
-                self.content_locale.unwrap_or(&LanguageIdentifier::UNKNOWN),
-                strictness,
-                LineBreakWordHandling::Normal,
-            ),
-        })
+        Ok(SegmenterBreakLineOverrideV2::make_id(
+            self.content_locale.unwrap_or(&LanguageIdentifier::UNKNOWN),
+            match self.strictness {
+                Some(LineBreakStrictness::Strict) | None => LineBreakStyle::Strict,
+                Some(LineBreakStrictness::Normal) => LineBreakStyle::Normal,
+                Some(LineBreakStrictness::Loose) => LineBreakStyle::Loose,
+                Some(LineBreakStrictness::Anywhere) => return Err(()),
+            },
+            match self.word_option {
+                Some(LineBreakWordOption::BreakAll) => LineBreakWordHandling::BreakAll,
+                Some(LineBreakWordOption::KeepAll) => LineBreakWordHandling::KeepAll,
+                Some(LineBreakWordOption::Normal) | None => LineBreakWordHandling::Normal,
+            },
+        ))
     }
 
     #[cfg(feature = "unstable")]
