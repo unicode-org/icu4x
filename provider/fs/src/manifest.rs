@@ -44,6 +44,11 @@ impl Manifest {
         })
     }
 
+    #[cfg(feature = "export")]
+    pub(crate) fn is_text(&self) -> bool {
+        matches!(self.buffer_format, BufferFormat::Json)
+    }
+
     pub fn parse(root: &Path) -> Result<Self, DataError> {
         let path = root.join(Self::NAME);
         let result: JsonManifest = serde_json_core::from_str(

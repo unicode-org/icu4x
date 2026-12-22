@@ -21,8 +21,7 @@
 //! // Set up the exporter
 //! let mut options = Options::default();
 //! options.root = demo_path.clone();
-//! let serializer = Box::new(serializers::Json::default());
-//! let mut exporter = FilesystemExporter::try_new(serializer, options)
+//! let mut exporter = FilesystemExporter::try_new2(BufferFormat::Json, options)
 //!     .expect("Should successfully initialize data output directory");
 //!
 //! // Export something. Make sure to use the same fallback data at runtime!
@@ -68,6 +67,7 @@
 )]
 
 mod fs_exporter;
+#[deprecated]
 pub mod serializers;
 
 pub use fs_exporter::*;
