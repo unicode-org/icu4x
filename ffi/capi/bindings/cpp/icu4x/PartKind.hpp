@@ -61,6 +61,7 @@ inline icu4x::PartKind icu4x::PartKind::FromFFI(icu4x::capi::PartKind c_enum) {
         case icu4x::capi::PartKind_DatetimeRangeStart:
         case icu4x::capi::PartKind_DatetimeRangeEnd:
         case icu4x::capi::PartKind_RelativetimeLiteral:
+        case icu4x::capi::PartKind_RelativetimeNumber:
         case icu4x::capi::PartKind_DurationLiteral:
         case icu4x::capi::PartKind_DurationYear:
         case icu4x::capi::PartKind_DurationMonth:
