@@ -305,56 +305,57 @@ fn fieldbag_to_year_style(bag: &DateTimeFieldBag) -> Option<options::YearStyle> 
     }
 }
 
-/// Converts a [`DateTimeFieldBag`] into a [`builder::FieldSetBuilder`] by combining the
-/// per-field conversions and applying cross-field special cases and defaults.
 pub(crate) fn fieldbag_to_fieldset(bag: &DateTimeFieldBag) -> builder::FieldSetBuilder {
-    let mut builder = builder::FieldSetBuilder {
-        length: fieldbag_to_length(bag),
-        date_fields: fieldbag_to_date_fields(bag),
-        time_precision: fieldbag_to_time_precision(bag),
-        zone_style: fieldbag_to_zone_style(bag),
-        alignment: fieldbag_to_alignment(bag),
-        year_style: fieldbag_to_year_style(bag),
-    };
-    match &builder {
-        builder::FieldSetBuilder {
-            date_fields: Some(df),
-            time_precision: Some(_),
-            ..
-        }
-        | builder::FieldSetBuilder {
-            date_fields: Some(df),
-            zone_style: Some(_),
-            ..
-        } if df.is_calendar_period() => {
+    let time_precision = fieldbag_to_time_precision(bag);
+    let zone_style = fieldbag_to_zone_style(bag);
+    let date_fields = match (fieldbag_to_date_fields(bag), time_precision, zone_style) {
+        (Some(df), Some(_), _) | (Some(df), _, Some(_)) if df.is_calendar_period() => {
             // TODO(#8531): CalendarPeriod field sets (Y, M, YM) cannot currently be combined
             // with time or time zone in FieldSetBuilder (neither CalendarPeriod + Time nor
             // CalendarPeriod + Zone exists in CompositeFieldSet). Promote to YMD as interim
             // behavior so conversion to CompositeFieldSet remains infallible.
-            builder.date_fields = Some(builder::DateFields::YMD);
+            Some(builder::DateFields::YMD)
         }
+        (None, None, None) => {
+            // When a DateTimeFieldBag has no date, time, or zone fields, default to
+            // `DateFields::YMD` (matching ECMA-402's `Intl.DateTimeFormat` default and
+            // ensuring `build_composite()` succeeds consistently with `to_composite_field_set`).
+            Some(builder::DateFields::YMD)
+        }
+        (df, _, _) => df,
+    };
+    builder::FieldSetBuilder {
+        length: fieldbag_to_length(bag),
+        date_fields,
+        time_precision,
+        zone_style,
+        alignment: fieldbag_to_alignment(bag),
+        year_style: fieldbag_to_year_style(bag),
+    }
+}
+
+/// Converts a [`builder::FieldSetBuilder`] into a canonical [`DateTimeFieldBag`].
+///
+/// Includes special-case mappings such as standalone `E::short()` → `Weekday::Narrow`.
+pub(crate) fn fieldset_to_fieldbag(fieldset: &builder::FieldSetBuilder) -> DateTimeFieldBag {
+    // Standalone `E::short()` formats a narrow weekday.
+    if matches!(
+        fieldset,
         builder::FieldSetBuilder {
-            length: None,
-            date_fields: None,
+            length: Some(options::Length::Short),
+            date_fields: Some(builder::DateFields::E),
             time_precision: None,
             zone_style: None,
             alignment: None,
             year_style: None,
-        } => {
-            // When a DateTimeFieldBag has no date, time, or zone fields, default to
-            // `DateFields::YMD` (matching ECMA-402's `Intl.DateTimeFormat` default and
-            // ensuring `build_composite()` succeeds consistently with `to_composite_field_set`).
-            builder.date_fields = Some(builder::DateFields::YMD);
         }
-        _ => {}
+    ) {
+        return DateTimeFieldBag {
+            weekday: Some(Weekday::Narrow),
+            ..DateTimeFieldBag::new()
+        };
     }
-    builder
-}
-
-/// Converts a [`builder::FieldSetBuilder`] into a canonical [`DateTimeFieldBag`] by
-/// combining the per-field projections and applying cross-field special cases.
-pub(crate) fn fieldset_to_fieldbag(fieldset: &builder::FieldSetBuilder) -> DateTimeFieldBag {
-    let mut bag = DateTimeFieldBag {
+    DateTimeFieldBag {
         era: match fieldset.year_style {
             Some(options::YearStyle::WithEra) => Some(Era::Short),
             _ => None,
@@ -441,20 +442,5 @@ pub(crate) fn fieldset_to_fieldbag(fieldset: &builder::FieldSetBuilder) -> DateT
             Some(builder::ZoneStyle::ExemplarCity) => Some(TimeZoneName::ExemplarCity),
             None => None,
         },
-    };
-    // Standalone `E::short()` formats a narrow weekday.
-    if matches!(
-        fieldset,
-        builder::FieldSetBuilder {
-            length: Some(options::Length::Short),
-            date_fields: Some(builder::DateFields::E),
-            time_precision: None,
-            zone_style: None,
-            alignment: None,
-            year_style: None,
-        }
-    ) {
-        bag.weekday = Some(Weekday::Narrow);
     }
-    bag
 }
