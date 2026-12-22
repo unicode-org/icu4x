@@ -483,8 +483,14 @@ where
 {
     #[inline]
     fn eq(&self, other: &VarZeroSlice<T, F>) -> bool {
-        // VarULE has an API guarantee that this is equivalent
-        // to `T::VarULE::eq()`
+        // VZV::from_elements used to produce a non-canonical representation of the
+        // empty VZV, so we cannot use byte equality for empty slices.
+        if self.is_empty() || other.is_empty() {
+            return self.is_empty() && other.is_empty();
+        }
+        // VarULE has an API guarantee that byte equality is semantic equality.
+        // For non-empty VZSs, there's only a single metadata representation,
+        // so this guarantee extends to the whole VZS representation.
         self.entire_slice.eq(&other.entire_slice)
     }
 }
