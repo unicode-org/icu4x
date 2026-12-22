@@ -582,6 +582,11 @@ impl LineSegmenter {
         LineSegmenterBorrowed(LineSegmenterBorrowedInner::V2 {
             data: Baked::SINGLETON_SEGMENTER_BREAK_LINE_V2,
             tailoring: match (options.ja_zh, options.strictness, options.word_option) {
+                (_, LineBreakStrictness::Anywhere, _) => {
+                    return LineSegmenterBorrowed(LineSegmenterBorrowedInner::BreakAll {
+                        grapheme: crate::GraphemeClusterSegmenter::new_neo(),
+                    });
+                }
                 (_, _, LineBreakWordOption::BreakAll) => {
                     Some(Baked::SEGMENTER_BREAK_LINE_OVERRIDE_V2_UND_BREAKALL)
                 }
@@ -604,11 +609,6 @@ impl LineSegmenter {
                     Some(Baked::SEGMENTER_BREAK_LINE_OVERRIDE_V2_UND_JA)
                 }
                 (false, LineBreakStrictness::Strict, LineBreakWordOption::Normal) => None,
-                (_, LineBreakStrictness::Anywhere, _) => {
-                    return LineSegmenterBorrowed(LineSegmenterBorrowedInner::BreakAll {
-                        grapheme: crate::GraphemeClusterSegmenter::new_neo(),
-                    });
-                }
             },
             complex: ComplexPayloadsBorrowed::new_neo(),
         })
@@ -628,9 +628,12 @@ impl LineSegmenter {
     {
         let options = options.resolve();
 
-        let data = provider.load(Default::default())?;
-
         let id = match (options.ja_zh, options.strictness, options.word_option) {
+            (_, LineBreakStrictness::Anywhere, _) => {
+                return Ok(Self(LineSegmenterInner::BreakAll {
+                    grapheme: crate::GraphemeClusterSegmenter::try_new_neo_unstable(provider)?,
+                }));
+            }
             (_, _, LineBreakWordOption::BreakAll) => Some(data_marker_attributes!("breakall")),
             (_, _, LineBreakWordOption::KeepAll) => Some(data_marker_attributes!("keepall")),
             (true, LineBreakStrictness::Loose, LineBreakWordOption::Normal) => {
@@ -649,12 +652,9 @@ impl LineSegmenter {
                 Some(data_marker_attributes!("ja"))
             }
             (false, LineBreakStrictness::Strict, LineBreakWordOption::Normal) => None,
-            (_, LineBreakStrictness::Anywhere, _) => {
-                return Ok(Self(LineSegmenterInner::BreakAll {
-                    grapheme: crate::GraphemeClusterSegmenter::try_new_neo_unstable(provider)?,
-                }));
-            }
         };
+
+        let data = provider.load(Default::default())?;
 
         let tailoring = id
             .map(|id| {
