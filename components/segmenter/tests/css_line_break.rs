@@ -351,3 +351,50 @@ fn linebreak_anywhere_overrides_word_break() {
         }
     }
 }
+
+#[test]
+fn linebreak_neo_script_fallback() {
+    let check_locale = |locale: Option<&LanguageIdentifier>, expected: &[&str]| {
+        let mut options = LineBreakOptions::default();
+        options.strictness = Some(LineBreakStrictness::Loose);
+        options.content_locale = locale;
+        check_line(
+            "東京・大阪",
+            expected,
+            LineSegmenter::new_neo_for_non_complex_scripts(options),
+        );
+        let seg =
+            LineSegmenter::try_new_neo_for_non_complex_scripts_unstable(&provider::Baked, options)
+                .unwrap();
+        check_line("東京・大阪", expected, seg.as_borrowed());
+    };
+
+    for loc in [
+        langid!("ja"),
+        langid!("zh"),
+        langid!("zh-TW"),
+        langid!("yue"),
+        langid!("yue-CN"),
+    ] {
+        check_locale(Some(&loc), &["東", "京", "・", "大", "阪"]);
+    }
+    for loc in [langid!("en"), langid!("ko"), langid!("ja-Latn")] {
+        check_locale(Some(&loc), &["東", "京・", "大", "阪"]);
+    }
+    check_locale(None, &["東", "京・", "大", "阪"]);
+
+    // Default (Strict, Normal) works for both `None` (no load) and `en` (falls back to missing `und`).
+    for loc in [None, Some(langid!("en"))] {
+        let mut options = LineBreakOptions::default();
+        options.content_locale = loc.as_ref();
+        check_line(
+            "東京・大阪",
+            &["東", "京・", "大", "阪"],
+            LineSegmenter::new_neo_for_non_complex_scripts(options),
+        );
+        let seg =
+            LineSegmenter::try_new_neo_for_non_complex_scripts_unstable(&provider::Baked, options)
+                .unwrap();
+        check_line("東京・大阪", &["東", "京・", "大", "阪"], seg.as_borrowed());
+    }
+}

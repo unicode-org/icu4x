@@ -4,6 +4,10 @@
 
 use super::ComplexScript;
 use icu_collections::codepointtrie::CodePointTrie;
+use icu_locale_core::LanguageIdentifier;
+use icu_locale_core::preferences::extensions::unicode::keywords::{
+    LineBreakStyle, LineBreakWordHandling,
+};
 use icu_provider::prelude::*;
 use zerovec::ZeroVec;
 
@@ -52,10 +56,115 @@ icu_provider::data_marker!(
     SegmenterBreakLineOverrideV2,
     "segmenter/break/line/override/v2",
     SegmenterStateMachineOverride<'static>,
+    fallback_config = {
+        let mut c = icu_provider::fallback::LocaleFallbackConfig::default();
+        c.priority = icu_provider::fallback::LocaleFallbackPriority::Script;
+        c
+    },
     #[cfg(feature = "datagen")]
-    expose_baked_consts = true,
     has_checksum = true,
 );
+
+impl SegmenterBreakLineOverrideV2 {
+    /// Creates a data identifier for this marker from parts, or `None` if no override is needed
+    /// (the default `und` / `strict` / `normal` rules).
+    #[rustfmt::skip]
+    pub fn make_id(
+        content_locale: &LanguageIdentifier,
+        strictness: LineBreakStyle,
+        word_option: LineBreakWordHandling,
+    ) -> Option<DataIdentifierCow<'static>> {
+        use LineBreakStyle as S;
+        use LineBreakWordHandling as W;
+        use data_marker_attributes as dma;
+        let attributes = match (strictness, word_option) {
+            (S::Strict, W::Normal) if content_locale.is_unknown() => return None,
+            (S::Strict, W::Normal) => dma!(S::Strict.as_str(), "/", W::Normal.as_str()),
+            (S::Strict, W::BreakAll) => dma!(S::Strict.as_str(), "/", W::BreakAll.as_str()),
+            (S::Strict, W::KeepAll) => dma!(S::Strict.as_str(), "/", W::KeepAll.as_str()),
+            (S::Normal, W::Normal) => dma!(S::Normal.as_str(), "/", W::Normal.as_str()),
+            (S::Normal, W::BreakAll) => dma!(S::Normal.as_str(), "/", W::BreakAll.as_str()),
+            (S::Normal, W::KeepAll) => dma!(S::Normal.as_str(), "/", W::KeepAll.as_str()),
+            (S::Loose, W::Normal) => dma!(S::Loose.as_str(), "/", W::Normal.as_str()),
+            (S::Loose, W::BreakAll) => dma!(S::Loose.as_str(), "/", W::BreakAll.as_str()),
+            (S::Loose, W::KeepAll) => dma!(S::Loose.as_str(), "/", W::KeepAll.as_str()),
+            _ => unreachable!(),
+        };
+
+        Some(DataIdentifierCow::from_borrowed_and_owned(
+            attributes,
+            content_locale.into(),
+        ))
+    }
+
+    /// Parses attributes for this marker into `(strictness, word_option)`.
+    pub fn parse_attributes(
+        attrs: &DataMarkerAttributes,
+    ) -> Option<(LineBreakStyle, LineBreakWordHandling)> {
+        let mut parts = attrs.as_str().split('/');
+        let strictness = LineBreakStyle::try_from_str(parts.next()?).ok()?;
+        let word_option = LineBreakWordHandling::try_from_str(parts.next()?).ok()?;
+        if parts.next().is_some() {
+            return None;
+        }
+        Some((strictness, word_option))
+    }
+}
+
+#[test]
+fn test_line_override_attributes_roundtrip() {
+    use LineBreakStyle as S;
+    use LineBreakWordHandling as W;
+
+    let ja = icu_locale_core::langid!("ja");
+    for (locale, is_und) in [(&LanguageIdentifier::UNKNOWN, true), (&ja, false)] {
+        for strictness in [S::Strict, S::Normal, S::Loose] {
+            for word_option in [W::Normal, W::BreakAll, W::KeepAll] {
+                let id = SegmenterBreakLineOverrideV2::make_id(locale, strictness, word_option);
+                if is_und && strictness == S::Strict && word_option == W::Normal {
+                    assert_eq!(id, None);
+                } else {
+                    let id = id.unwrap();
+                    assert_eq!(
+                        SegmenterBreakLineOverrideV2::parse_attributes(&id.marker_attributes),
+                        Some((strictness, word_option))
+                    );
+                }
+            }
+        }
+    }
+
+    assert_eq!(
+        SegmenterBreakLineOverrideV2::make_id(&LanguageIdentifier::UNKNOWN, S::Strict, W::BreakAll)
+            .unwrap()
+            .marker_attributes
+            .as_str(),
+        "strict/breakall"
+    );
+    assert_eq!(
+        SegmenterBreakLineOverrideV2::make_id(&ja, S::Loose, W::KeepAll)
+            .unwrap()
+            .marker_attributes
+            .as_str(),
+        "loose/keepall"
+    );
+
+    for invalid in [
+        "",
+        "strict",
+        "strict/normal/extra",
+        "ja/loose/keepall",
+        "loose-keepall",
+    ] {
+        if let Ok(attrs) = DataMarkerAttributes::try_from_str(invalid) {
+            assert_eq!(
+                SegmenterBreakLineOverrideV2::parse_attributes(attrs),
+                None,
+                "{invalid}"
+            );
+        }
+    }
+}
 
 icu_provider::data_marker!(
     /// `SegmenterBreakSentenceOverrideV2`

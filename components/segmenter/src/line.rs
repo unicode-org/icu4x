@@ -7,6 +7,10 @@ use crate::indices::*;
 use crate::provider::*;
 use crate::scaffold::*;
 use icu_locale_core::LanguageIdentifier;
+#[cfg(feature = "unstable")]
+use icu_locale_core::preferences::extensions::unicode::keywords::{
+    LineBreakStyle, LineBreakWordHandling,
+};
 use icu_locale_core::subtags::{Language, language};
 use icu_provider::prelude::*;
 
@@ -133,6 +137,60 @@ impl LineBreakOptions<'_> {
             } else {
                 false
             },
+        }
+    }
+
+    // Error means ::Anywhere (i.e. not actually line breaking), None means no tailoring
+    #[cfg(feature = "unstable")]
+    pub(crate) fn resolve_neo(self) -> Result<Option<DataIdentifierCow<'static>>, ()> {
+        let strictness = match self.strictness {
+            Some(LineBreakStrictness::Strict) | None => LineBreakStyle::Strict,
+            Some(LineBreakStrictness::Normal) => LineBreakStyle::Normal,
+            Some(LineBreakStrictness::Loose) => LineBreakStyle::Loose,
+            Some(LineBreakStrictness::Anywhere) => return Err(()),
+        };
+        Ok(match self.word_option {
+            Some(LineBreakWordOption::BreakAll) => SegmenterBreakLineOverrideV2::make_id(
+                &LanguageIdentifier::UNKNOWN,
+                LineBreakStyle::Strict,
+                LineBreakWordHandling::BreakAll,
+            ),
+            Some(LineBreakWordOption::KeepAll) => SegmenterBreakLineOverrideV2::make_id(
+                &LanguageIdentifier::UNKNOWN,
+                LineBreakStyle::Strict,
+                LineBreakWordHandling::KeepAll,
+            ),
+            Some(LineBreakWordOption::Normal) | None => SegmenterBreakLineOverrideV2::make_id(
+                self.content_locale.unwrap_or(&LanguageIdentifier::UNKNOWN),
+                strictness,
+                LineBreakWordHandling::Normal,
+            ),
+        })
+    }
+
+    #[cfg(feature = "unstable")]
+    pub(crate) fn load_neo_tailoring<D>(
+        self,
+        provider: &D,
+        id: DataIdentifierBorrowed<'_>,
+    ) -> Result<Option<DataResponse<SegmenterBreakLineOverrideV2>>, DataError>
+    where
+        D: DataProvider<SegmenterBreakLineOverrideV2> + ?Sized,
+    {
+        let allow_missing = matches!(
+            (self.strictness, self.word_option),
+            (
+                None | Some(LineBreakStrictness::Strict),
+                None | Some(LineBreakWordOption::Normal)
+            )
+        );
+        let mut metadata = DataRequestMetadata::default();
+        metadata.silent = allow_missing;
+        let res = provider.load(DataRequest { id, metadata });
+        if allow_missing {
+            res.allow_identifier_not_found()
+        } else {
+            res.map(Some)
         }
     }
 }
@@ -570,46 +628,33 @@ impl LineSegmenter {
     /// [📚 Help choosing a constructor](icu_provider::constructors)
     #[cfg(feature = "compiled_data")]
     #[cfg(feature = "unstable")]
-    pub const fn new_neo_for_non_complex_scripts(
+    pub fn new_neo_for_non_complex_scripts(
         options: LineBreakOptions,
     ) -> LineSegmenterBorrowed<'static> {
-        const _: () = assert!(
-            Baked::SEGMENTER_BREAK_LINE_V2_CHECKSUM
-                == Baked::SEGMENTER_BREAK_LINE_OVERRIDE_V2_CHECKSUM
-        );
+        let Ok(id) = options.resolve_neo() else {
+            return LineSegmenterBorrowed(LineSegmenterBorrowedInner::BreakAll {
+                grapheme: crate::GraphemeClusterSegmenter::new_neo(),
+            });
+        };
 
-        let options = options.resolve();
+        #[expect(clippy::unwrap_used)] // baked data contains all non-(Strict, Normal) und entries
+        let tailoring = id
+            .and_then(|id| {
+                options
+                    .load_neo_tailoring(&Baked, id.as_borrowed())
+                    .unwrap()
+            })
+            .map(|r| {
+                debug_assert_eq!(
+                    r.metadata.checksum,
+                    Some(Baked::SEGMENTER_BREAK_LINE_V2_CHECKSUM)
+                );
+                r.payload.get_static().unwrap()
+            });
+
         LineSegmenterBorrowed(LineSegmenterBorrowedInner::V2 {
             data: Baked::SINGLETON_SEGMENTER_BREAK_LINE_V2,
-            tailoring: match (options.ja_zh, options.strictness, options.word_option) {
-                (_, LineBreakStrictness::Anywhere, _) => {
-                    return LineSegmenterBorrowed(LineSegmenterBorrowedInner::BreakAll {
-                        grapheme: crate::GraphemeClusterSegmenter::new_neo(),
-                    });
-                }
-                (_, _, LineBreakWordOption::BreakAll) => {
-                    Some(Baked::SEGMENTER_BREAK_LINE_OVERRIDE_V2_UND_BREAKALL)
-                }
-                (_, _, LineBreakWordOption::KeepAll) => {
-                    Some(Baked::SEGMENTER_BREAK_LINE_OVERRIDE_V2_UND_KEEPALL)
-                }
-                (true, LineBreakStrictness::Loose, LineBreakWordOption::Normal) => {
-                    Some(Baked::SEGMENTER_BREAK_LINE_OVERRIDE_V2_UND_JA_LOOSE)
-                }
-                (false, LineBreakStrictness::Loose, LineBreakWordOption::Normal) => {
-                    Some(Baked::SEGMENTER_BREAK_LINE_OVERRIDE_V2_UND_LOOSE)
-                }
-                (true, LineBreakStrictness::Normal, LineBreakWordOption::Normal) => {
-                    Some(Baked::SEGMENTER_BREAK_LINE_OVERRIDE_V2_UND_JA_NORMAL)
-                }
-                (false, LineBreakStrictness::Normal, LineBreakWordOption::Normal) => {
-                    Some(Baked::SEGMENTER_BREAK_LINE_OVERRIDE_V2_UND_NORMAL)
-                }
-                (true, LineBreakStrictness::Strict, LineBreakWordOption::Normal) => {
-                    Some(Baked::SEGMENTER_BREAK_LINE_OVERRIDE_V2_UND_JA)
-                }
-                (false, LineBreakStrictness::Strict, LineBreakWordOption::Normal) => None,
-            },
+            tailoring,
             complex: ComplexPayloadsBorrowed::new_neo(),
         })
     }
@@ -626,42 +671,20 @@ impl LineSegmenter {
             + DataProvider<SegmenterBreakLineOverrideV2>
             + ?Sized,
     {
-        let options = options.resolve();
-
-        let id = match (options.ja_zh, options.strictness, options.word_option) {
-            (_, LineBreakStrictness::Anywhere, _) => {
-                return Ok(Self(LineSegmenterInner::BreakAll {
-                    grapheme: crate::GraphemeClusterSegmenter::try_new_neo_unstable(provider)?,
-                }));
-            }
-            (_, _, LineBreakWordOption::BreakAll) => Some(data_marker_attributes!("breakall")),
-            (_, _, LineBreakWordOption::KeepAll) => Some(data_marker_attributes!("keepall")),
-            (true, LineBreakStrictness::Loose, LineBreakWordOption::Normal) => {
-                Some(data_marker_attributes!("ja-loose"))
-            }
-            (false, LineBreakStrictness::Loose, LineBreakWordOption::Normal) => {
-                Some(data_marker_attributes!("loose"))
-            }
-            (true, LineBreakStrictness::Normal, LineBreakWordOption::Normal) => {
-                Some(data_marker_attributes!("ja-normal"))
-            }
-            (false, LineBreakStrictness::Normal, LineBreakWordOption::Normal) => {
-                Some(data_marker_attributes!("normal"))
-            }
-            (true, LineBreakStrictness::Strict, LineBreakWordOption::Normal) => {
-                Some(data_marker_attributes!("ja"))
-            }
-            (false, LineBreakStrictness::Strict, LineBreakWordOption::Normal) => None,
+        let Ok(id) = options.resolve_neo() else {
+            return Ok(Self(LineSegmenterInner::BreakAll {
+                grapheme: crate::GraphemeClusterSegmenter::try_new_neo_unstable(provider)?,
+            }));
         };
 
         let data = provider.load(Default::default())?;
 
         let tailoring = id
-            .map(|id| {
-                provider.load(DataRequest {
-                    id: DataIdentifierBorrowed::for_marker_attributes(id),
-                    metadata: Default::default(),
-                })
+            .as_ref()
+            .and_then(|id| {
+                options
+                    .load_neo_tailoring(provider, id.as_borrowed())
+                    .transpose()
             })
             .transpose()?;
 
@@ -673,7 +696,7 @@ impl LineSegmenter {
                 DataErrorKind::InconsistentData(SegmenterBreakLineV2::INFO).with_req(
                     SegmenterBreakLineOverrideV2::INFO,
                     DataRequest {
-                        id: DataIdentifierBorrowed::for_marker_attributes(id),
+                        id: id.as_borrowed(),
                         metadata: Default::default(),
                     },
                 ),
