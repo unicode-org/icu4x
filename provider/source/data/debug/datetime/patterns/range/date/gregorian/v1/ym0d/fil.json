@@ -1,14 +1,23 @@
 {
+  "has_explicit_medium": true,
   "has_explicit_short": true,
   "variant_pattern_indices": [
     0,
     0,
-    0,
-    3,
-    3,
-    4
+    4,
+    5,
+    6,
+    7
   ],
   "elements": [
+    {
+      "header": 26,
+      "patterns": [
+        "MMMM d–d, y",
+        "MMMM d – MMMM d, y",
+        "MMMM d, y"
+      ]
+    },
     {
       "header": 26,
       "patterns": [
@@ -20,25 +29,40 @@
     {
       "header": 16,
       "patterns": [
+        "M/d/yy"
+      ]
+    },
+    {
+      "header": 16,
+      "patterns": [
         "M/d/y"
       ]
     },
     {
       "header": 106,
       "patterns": [
-        "MMM d – d, y G",
-        "MMM d – MMM d, y G",
-        "MMM d, y – MMM d, y G",
-        "MMM d, y G"
+        "MMMM d – d, y GGG",
+        "MMMM d – MMMM d, y GGG",
+        "MMMM d, y – MMMM d, y GGG",
+        "MMMM d, y GGG"
+      ]
+    },
+    {
+      "header": 106,
+      "patterns": [
+        "MMM d – d, y GGG",
+        "MMM d – MMM d, y GGG",
+        "MMM d, y – MMM d, y GGG",
+        "MMM d, y GGG"
       ]
     },
     {
       "header": 170,
       "patterns": [
-        "M/d/y–M/d/y G",
-        "M/d/y – M/d/y G",
-        "M/d/y–M/d/y G",
-        "M/d/y G–M/d/y G"
+        "M/d/y–M/d/y GGG",
+        "M/d/y – M/d/y GGG",
+        "M/d/y–M/d/y GGG",
+        "M/d/y GGG–M/d/y GGG"
       ]
     }
   ]

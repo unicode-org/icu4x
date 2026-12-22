@@ -25,16 +25,16 @@
     {
       "header": 104,
       "patterns": [
-        "Gy年M月～M月",
-        "Gy年M月～y年M月",
-        "Gy年M月"
+        "GGGy年M月～M月",
+        "GGGy年M月～y年M月",
+        "GGGy年M月"
       ]
     },
     {
       "header": 96,
       "patterns": [
-        "Gy/MM～y/MM",
-        "Gy/MM"
+        "GGGy/MM～y/MM",
+        "GGGy/MM"
       ]
     }
   ]

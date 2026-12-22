@@ -1,20 +1,27 @@
 {
   "has_explicit_medium": true,
+  "has_explicit_short": true,
   "variant_pattern_indices": [
     0,
     0,
     0,
-    3,
     4,
-    4
+    5,
+    6
   ],
   "elements": [
     {
       "header": 26,
       "patterns": [
-        "E، d – E، d MMM، y",
-        "E، d MMM – E، d MMM، y",
-        "E، d MMM y"
+        "EEEE، d – EEEE، d MMMM، y",
+        "EEEE، d MMMM – EEEE، d MMMM، y",
+        "EEEE، d MMMM y"
+      ]
+    },
+    {
+      "header": 16,
+      "patterns": [
+        "E، dd‏/MM‏/y"
       ]
     },
     {
@@ -27,16 +34,23 @@
     {
       "header": 104,
       "patterns": [
-        "E, d MMM – E, d MMM y G",
-        "E, d MMM y – E, d MMM y G",
-        "E, d MMM y G"
+        "EEEE, d MMMM – EEEE, d MMMM y GGG",
+        "EEEE, d MMMM y – EEEE, d MMMM y GGG",
+        "EEEE, d MMMM y GGG"
       ]
     },
     {
       "header": 96,
       "patterns": [
-        "E, dd-MM-y – E, dd-MM-y GGGG",
-        "E, dd-MM-y GGGG"
+        "E, dd-MM-y – E, dd-MM-y GGG",
+        "E, dd-MM-y GGG"
+      ]
+    },
+    {
+      "header": 96,
+      "patterns": [
+        "E, d-M-y – E, d-M-y GGG",
+        "E, d-M-y GGG"
       ]
     }
   ]
