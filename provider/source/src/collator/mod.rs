@@ -507,7 +507,7 @@ fn rebuild_data<'a>(
                 }
                 // `und` means Chinese after we've excluded `search`, `emoji`, and `eor`.
                 if lang == language!("ja") || lang == language!("und") {
-                    log::info!("Hoist ideographic punctuation for {:?}", id);
+                    log::trace!("Hoist ideographic punctuation for {:?}", id);
                     for i in 0x3000..0x3040 {
                         if let Some(ce32) = hoistable(trie.get32(i), root, i, default_value) {
                             builder.set_value(i, ce32);
