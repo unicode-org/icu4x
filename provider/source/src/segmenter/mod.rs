@@ -1372,12 +1372,13 @@ impl SourceDataProvider {
                         .get(&key!("lw"))
                         .map(|v| LineBreakWordHandling::try_from(v).unwrap())
                         .unwrap_or(LineBreakWordHandling::Normal);
-                    SegmenterBreakLineOverrideV2::make_id(
+                    let (locale, attrs) = SegmenterBreakLineOverrideV2::make_id(
                         &locale.into_locale().id,
                         strictness,
                         word_option,
                     )
-                    .unwrap()
+                    .unwrap();
+                    DataIdentifierCow::from_borrowed_and_owned(attrs, locale)
                 } else {
                     DataIdentifierCow::from_owned(
                         DataMarkerAttributes::try_from_string(
@@ -1752,12 +1753,13 @@ impl SourceDataProvider {
                 LineBreakWordHandling::BreakAll,
                 LineBreakWordHandling::KeepAll,
             ] {
-                let lw_id = SegmenterBreakLineOverrideV2::make_id(
+                let (lw_locale, lw_attrs) = SegmenterBreakLineOverrideV2::make_id(
                     &icu::locale::LanguageIdentifier::UNKNOWN,
                     LineBreakStyle::Strict,
                     lw,
                 )
                 .unwrap();
+                let lw_id = DataIdentifierCow::from_borrowed_and_owned(lw_attrs, lw_locale);
                 let lw_map = tailorings[&lw_id].clone();
                 let lb_ids: Vec<_> = tailorings
                     .keys()
@@ -1774,12 +1776,14 @@ impl SourceDataProvider {
                     let mut combined = tailorings[&lb_id].clone();
                     // `lw` wins on overlap (specifically `CJ` for `keepall`).
                     combined.extend(lw_map.clone());
-                    let combined_id = SegmenterBreakLineOverrideV2::make_id(
+                    let (combined_locale, combined_attrs) = SegmenterBreakLineOverrideV2::make_id(
                         &lb_id.locale.into_locale().id,
                         strictness,
                         lw,
                     )
                     .unwrap();
+                    let combined_id =
+                        DataIdentifierCow::from_borrowed_and_owned(combined_attrs, combined_locale);
                     tailorings.insert(combined_id, combined);
                 }
             }

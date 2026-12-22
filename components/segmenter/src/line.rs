@@ -142,7 +142,9 @@ impl LineBreakOptions<'_> {
 
     // Error means ::Anywhere (i.e. not actually line breaking), None means no tailoring
     #[cfg(feature = "unstable")]
-    pub(crate) fn resolve_neo(self) -> Result<Option<DataIdentifierCow<'static>>, ()> {
+    pub(crate) fn resolve_neo(
+        self,
+    ) -> Result<Option<(DataLocale, &'static DataMarkerAttributes)>, ()> {
         Ok(SegmenterBreakLineOverrideV2::make_id(
             self.content_locale.unwrap_or(&LanguageIdentifier::UNKNOWN),
             match self.strictness {
@@ -163,7 +165,8 @@ impl LineBreakOptions<'_> {
     pub(crate) fn load_neo_tailoring<D>(
         self,
         provider: &D,
-        id: DataIdentifierBorrowed<'_>,
+        id: &(DataLocale, &DataMarkerAttributes),
+        checksum: Option<u64>,
     ) -> Result<Option<DataResponse<SegmenterBreakLineOverrideV2>>, DataError>
     where
         D: DataProvider<SegmenterBreakLineOverrideV2> + ?Sized,
@@ -175,14 +178,33 @@ impl LineBreakOptions<'_> {
                 None | Some(LineBreakWordOption::Normal)
             )
         );
+
+        let id = DataIdentifierBorrowed::for_marker_attributes_and_locale(id.1, &id.0);
+
         let mut metadata = DataRequestMetadata::default();
         metadata.silent = allow_missing;
         let res = provider.load(DataRequest { id, metadata });
-        if allow_missing {
-            res.allow_identifier_not_found()
+        let Some(res) = (if allow_missing {
+            res.allow_identifier_not_found()?
         } else {
-            res.map(Some)
+            Some(res?)
+        }) else {
+            return Ok(None);
+        };
+
+        if checksum != res.metadata.checksum {
+            return Err(
+                DataErrorKind::InconsistentData(SegmenterBreakLineV2::INFO).with_req(
+                    SegmenterBreakLineOverrideV2::INFO,
+                    DataRequest {
+                        id,
+                        metadata: Default::default(),
+                    },
+                ),
+            );
         }
+
+        Ok(Some(res))
     }
 }
 
@@ -628,20 +650,15 @@ impl LineSegmenter {
             });
         };
 
-        #[expect(clippy::unwrap_used)] // baked data contains all non-(Strict, Normal) und entries
+        #[expect(clippy::unwrap_used)]
+        // baked data has matching checksums and all non-(Strict, Normal) und entries
         let tailoring = id
             .and_then(|id| {
                 options
-                    .load_neo_tailoring(&Baked, id.as_borrowed())
+                    .load_neo_tailoring(&Baked, &id, Some(Baked::SEGMENTER_BREAK_LINE_V2_CHECKSUM))
                     .unwrap()
             })
-            .map(|r| {
-                debug_assert_eq!(
-                    r.metadata.checksum,
-                    Some(Baked::SEGMENTER_BREAK_LINE_V2_CHECKSUM)
-                );
-                r.payload.get_static().unwrap()
-            });
+            .map(|r| r.payload.get_static().unwrap());
 
         LineSegmenterBorrowed(LineSegmenterBorrowedInner::V2 {
             data: Baked::SINGLETON_SEGMENTER_BREAK_LINE_V2,
@@ -670,29 +687,9 @@ impl LineSegmenter {
 
         let data = provider.load(Default::default())?;
 
-        let tailoring = id
-            .as_ref()
-            .and_then(|id| {
-                options
-                    .load_neo_tailoring(provider, id.as_borrowed())
-                    .transpose()
-            })
-            .transpose()?;
-
-        if let Some(ref tailoring) = tailoring
-            && let Some(id) = id
-            && data.metadata.checksum != tailoring.metadata.checksum
-        {
-            return Err(
-                DataErrorKind::InconsistentData(SegmenterBreakLineV2::INFO).with_req(
-                    SegmenterBreakLineOverrideV2::INFO,
-                    DataRequest {
-                        id: id.as_borrowed(),
-                        metadata: Default::default(),
-                    },
-                ),
-            );
-        }
+        let tailoring = id.map_or(Ok(None), |id| {
+            options.load_neo_tailoring(provider, &id, data.metadata.checksum)
+        })?;
 
         Ok(Self(LineSegmenterInner::V2 {
             data: data.payload,

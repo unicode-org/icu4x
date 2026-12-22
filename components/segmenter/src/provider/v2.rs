@@ -73,7 +73,7 @@ impl SegmenterBreakLineOverrideV2 {
         content_locale: &LanguageIdentifier,
         strictness: LineBreakStyle,
         word_option: LineBreakWordHandling,
-    ) -> Option<DataIdentifierCow<'static>> {
+    ) -> Option<(DataLocale, &'static DataMarkerAttributes)> {
         use LineBreakStyle as S;
         use LineBreakWordHandling as W;
         use data_marker_attributes as dma;
@@ -91,10 +91,7 @@ impl SegmenterBreakLineOverrideV2 {
             _ => unreachable!(),
         };
 
-        Some(DataIdentifierCow::from_borrowed_and_owned(
-            attributes,
-            content_locale.into(),
-        ))
+        Some((content_locale.into(), attributes))
     }
 
     /// Parses attributes for this marker into `(strictness, word_option)`.
@@ -124,9 +121,9 @@ fn test_line_override_attributes_roundtrip() {
                 if is_und && strictness == S::Strict && word_option == W::Normal {
                     assert_eq!(id, None);
                 } else {
-                    let id = id.unwrap();
+                    let (_, attrs) = id.unwrap();
                     assert_eq!(
-                        SegmenterBreakLineOverrideV2::parse_attributes(&id.marker_attributes),
+                        SegmenterBreakLineOverrideV2::parse_attributes(attrs),
                         Some((strictness, word_option))
                     );
                 }
@@ -137,14 +134,14 @@ fn test_line_override_attributes_roundtrip() {
     assert_eq!(
         SegmenterBreakLineOverrideV2::make_id(&LanguageIdentifier::UNKNOWN, S::Strict, W::BreakAll)
             .unwrap()
-            .marker_attributes
+            .1
             .as_str(),
         "strict/breakall"
     );
     assert_eq!(
         SegmenterBreakLineOverrideV2::make_id(&ja, S::Loose, W::KeepAll)
             .unwrap()
-            .marker_attributes
+            .1
             .as_str(),
         "loose/keepall"
     );
