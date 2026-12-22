@@ -157,13 +157,6 @@ fn all_field_set_builders() -> impl Iterator<Item = FieldSetBuilder> {
 /// `from_field_set_builder`) through `FieldSetBuilder` (`bag -> builder -> expected_bag`).
 fn expected_bag_after_builder_roundtrip(bag: &DateTimeFieldBag) -> DateTimeFieldBag {
     let mut expected = *bag;
-    // When both `month` and `weekday` are present, `Weekday::Short` promotes a numeric month's
-    // `Length::Short` to `Length::Medium`, which materializes as `Month::Short`.
-    if expected.weekday.is_some()
-        && matches!(expected.month, Some(Month::Numeric | Month::TwoDigit))
-    {
-        expected.month = Some(Month::Short);
-    }
     // When `bag` came from an invalid `FieldSetBuilder` (e.g. `YearStyle::WithEra` without a
     // year field, an empty builder, or `CalendarPeriod` + `Time`/`Zone`), `to_field_set_builder`
     // fills in missing date fields on the resulting `DateFields`:
@@ -213,21 +206,6 @@ fn expected_builder_after_bag_roundtrip(builder: &FieldSetBuilder) -> FieldSetBu
         None | Some(DateFields::D | DateFields::Y)
     ) {
         expected.length = None;
-    }
-    // Non-standalone `Length::Short` builders with a weekday format abbreviated weekdays,
-    // so `from_field_set_builder` maps them to `Weekday::Short`, which maps back to
-    // `Length::Medium` (see #8718 for `Month::Numeric` + `Weekday::Short`).
-    let mut e_short = FieldSetBuilder::new();
-    e_short.length = Some(Length::Short);
-    e_short.date_fields = Some(DateFields::E);
-    if expected.length == Some(Length::Short)
-        && expected != e_short
-        && matches!(
-            expected.date_fields,
-            Some(DateFields::DE | DateFields::MDE | DateFields::YMDE | DateFields::E)
-        )
-    {
-        expected.length = Some(Length::Medium);
     }
     expected
 }
@@ -283,7 +261,7 @@ fn test_skeleton_and_fieldbag() {
 
 /// Tests conversions between `DateTimeFieldBag` and `FieldSetBuilder` in both directions:
 /// 1. `Bag -> Builder -> Bag -> Builder`: verifies that every bag produces a valid
-///    `CompositeFieldSet` and reaches a fixed point (`bag2 == bag3` and `builder2 == builder3`).
+///    `CompositeFieldSet` and reaches a fixed point on the first round-trip.
 /// 2. `Builder -> Bag -> Builder`: verifies across all 83,160 `FieldSetBuilder` combinations
 ///    that valid builders stabilize immediately and invalid builders stabilize after missing
 ///    fields are filled in (`bag2 == bag3` and `builder2 == builder3`).
@@ -301,19 +279,13 @@ fn test_fieldset_builder_and_fieldbag() {
         let builder2 = bag1.to_field_set_builder();
         let bag2 = DateTimeFieldBag::from_field_set_builder(&builder2);
         let builder3 = bag2.to_field_set_builder();
-        let bag3 = DateTimeFieldBag::from_field_set_builder(&builder3);
 
-        assert_eq!(
-            expected_bag_after_builder_roundtrip(&bag1),
-            bag2,
-            "bag: {bag:?}"
-        );
+        assert_eq!(bag1, bag2, "bag: {bag:?}");
         assert_eq!(
             expected_builder_after_bag_roundtrip(&builder1),
             builder2,
             "bag: {bag:?}"
         );
-        assert_eq!(bag2, bag3, "bag: {bag:?}");
         assert_eq!(builder2, builder3, "bag: {bag:?}");
     }
 
@@ -436,14 +408,16 @@ fn test_narrow_weekday_fieldbag() {
         ("MMMdEEEEE", Length::Medium, "Fri, Aug 9", Weekday::Short),
         ("MMMMMdEEEEE", Length::Medium, "Fri, Aug 9", Weekday::Short),
         ("EEEEEB", Length::Medium, "Fri 8\u{202f}PM", Weekday::Short),
+        ("MdE", Length::Short, "Fri, 8/9", Weekday::Short),
         ("MdEEEEE", Length::Short, "Fri, 8/9", Weekday::Short),
+        ("yMdE", Length::Short, "Fri, 8/9/2024", Weekday::Short),
         ("yMdEEEEE", Length::Short, "Fri, 8/9/2024", Weekday::Short),
-        ("dEEEEE", Length::Short, "9 Fri", Weekday::Short),
-        ("EEEEEj", Length::Short, "Fri 8\u{202f}PM", Weekday::Short),
-        ("EEEEEv", Length::Short, "Fri PT", Weekday::Short),
+        ("dEEEEE", Length::Medium, "9 Fri", Weekday::Short),
+        ("EEEEEj", Length::Medium, "Fri 8\u{202f}PM", Weekday::Short),
+        ("EEEEEv", Length::Medium, "Fri PT", Weekday::Short),
         (
             "EEEEEjv",
-            Length::Short,
+            Length::Medium,
             "Fri, 8\u{202f}PM PT",
             Weekday::Short,
         ),
