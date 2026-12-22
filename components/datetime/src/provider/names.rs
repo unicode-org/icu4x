@@ -1094,7 +1094,7 @@ fn test_dayperiod_names() {
         &crate::provider::Baked,
         DataRequest {
             id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                DataMarkerAttributes::from_str_or_panic("5"),
+                data_marker_attributes!("5"),
                 &icu_locale_core::data_locale!("zh"),
             ),
             ..Default::default()
@@ -1115,7 +1115,7 @@ fn test_dayperiod_names() {
         &crate::provider::Baked,
         DataRequest {
             id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                DataMarkerAttributes::from_str_or_panic("5"),
+                data_marker_attributes!("5"),
                 &icu_locale_core::data_locale!("zh-Hant"),
             ),
             ..Default::default()

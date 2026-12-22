@@ -95,7 +95,7 @@ impl DecimalFormatter {
         .payload;
 
         let resolved_nu_id = DataIdentifierBorrowed::for_marker_attributes(
-            DataMarkerAttributes::from_str_or_panic(symbols.get().numsys()),
+            DataMarkerAttributes::try_from_str(symbols.get().numsys()).unwrap_or_default(),
         );
 
         let digits = load_with_fallback(

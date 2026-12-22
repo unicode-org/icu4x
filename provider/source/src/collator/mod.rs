@@ -92,9 +92,9 @@ fn file_name_to_ids(file_name: &str) -> Vec<DataIdentifierCow<'static>> {
     }
 
     let marker_attributes = match variant {
-        "traditional" => DataMarkerAttributes::from_str_or_panic("trad").to_owned(),
-        "phonebook" => DataMarkerAttributes::from_str_or_panic("phonebk").to_owned(),
-        "dictionary" => DataMarkerAttributes::from_str_or_panic("dict").to_owned(),
+        "traditional" => data_marker_attributes!("trad").to_owned(),
+        "phonebook" => data_marker_attributes!("phonebk").to_owned(),
+        "dictionary" => data_marker_attributes!("dict").to_owned(),
         v => match DataMarkerAttributes::try_from_str(v) {
             Ok(s) => s.to_owned(),
             _ => return r,

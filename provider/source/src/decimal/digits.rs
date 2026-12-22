@@ -39,15 +39,11 @@ fn test_all_numeric_numbering_systems() {
     let ids = IterableDataProviderCached::<DecimalDigitsV1>::iter_ids_cached(&provider).unwrap();
 
     // Verify a numeric numbering system not referenced in any locale's numbers.json is included
-    let ahom_id = DataIdentifierBorrowed::for_marker_attributes(
-        DataMarkerAttributes::from_str_or_panic("ahom"),
-    );
+    let ahom_id = DataIdentifierBorrowed::for_marker_attributes(data_marker_attributes!("ahom"));
     assert!(ids.contains(&ahom_id.into_owned()));
 
     // Verify algorithmic numbering systems are excluded
-    let roman_id = DataIdentifierBorrowed::for_marker_attributes(
-        DataMarkerAttributes::from_str_or_panic("roman"),
-    );
+    let roman_id = DataIdentifierBorrowed::for_marker_attributes(data_marker_attributes!("roman"));
     assert!(!ids.contains(&roman_id.into_owned()));
 
     // Verify loading ahom digits works

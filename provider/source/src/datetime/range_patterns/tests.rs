@@ -37,7 +37,7 @@ where
     for locale in locales {
         let req = DataRequest {
             id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                DataMarkerAttributes::from_str_or_panic("ej"),
+                data_marker_attributes!("ej"),
                 &locale,
             ),
             metadata: Default::default(),

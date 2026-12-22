@@ -266,7 +266,7 @@ fn test_essentials() {
     let ar_eg_latn: DataPayload<CurrencyEssentialsV1> = provider
         .load(DataRequest {
             id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                DataMarkerAttributes::from_str_or_panic("latn"),
+                data_marker_attributes!("latn"),
                 &data_locale!("ar-EG"),
             ),
             ..Default::default()

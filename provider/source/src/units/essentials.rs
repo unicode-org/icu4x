@@ -11,7 +11,6 @@ use icu::experimental::dimension::provider::units::essentials::CompoundCount;
 use icu::experimental::dimension::provider::units::essentials::UnitsEssentials;
 use icu::experimental::dimension::provider::units::essentials::UnitsEssentialsV1;
 use icu::experimental::dimension::provider::units::pattern_key::{PatternKey, PowerValue};
-use icu_provider::DataMarkerAttributes;
 use icu_provider::prelude::*;
 use zerovec::ZeroMap;
 
@@ -141,9 +140,9 @@ impl crate::IterableDataProviderCached<UnitsEssentialsV1> for SourceDataProvider
             .into_iter()
             .flat_map(|locale| {
                 [
-                    DataMarkerAttributes::from_str_or_panic("long"),
-                    DataMarkerAttributes::from_str_or_panic("short"),
-                    DataMarkerAttributes::from_str_or_panic("narrow"),
+                    data_marker_attributes!("long"),
+                    data_marker_attributes!("short"),
+                    data_marker_attributes!("narrow"),
                 ]
                 .into_iter()
                 .map(move |length| DataIdentifierCow::from_borrowed_and_owned(length, locale))
@@ -162,7 +161,7 @@ fn test_basic() {
     let us_long: DataPayload<UnitsEssentialsV1> = provider
         .load(DataRequest {
             id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                DataMarkerAttributes::from_str_or_panic("long"),
+                data_marker_attributes!("long"),
                 &data_locale!("en"),
             ),
             ..Default::default()
@@ -179,7 +178,7 @@ fn test_basic() {
     let fr_long: DataPayload<UnitsEssentialsV1> = provider
         .load(DataRequest {
             id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                DataMarkerAttributes::from_str_or_panic("long"),
+                data_marker_attributes!("long"),
                 &data_locale!("fr"),
             ),
             ..Default::default()
@@ -196,7 +195,7 @@ fn test_basic() {
     let ar_eg_short: DataPayload<UnitsEssentialsV1> = provider
         .load(DataRequest {
             id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                DataMarkerAttributes::from_str_or_panic("short"),
+                data_marker_attributes!("short"),
                 &data_locale!("ar"),
             ),
             ..Default::default()

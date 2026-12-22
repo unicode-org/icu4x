@@ -214,7 +214,7 @@ mod tests {
         let data: DataPayload<LocaleNamesRegionMediumLightV1> = provider
             .load(DataRequest {
                 id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                    DataMarkerAttributes::try_from_str("AF").unwrap(),
+                    data_marker_attributes!("AF"),
                     &data_locale!("en"),
                 ),
                 ..Default::default()
@@ -232,7 +232,7 @@ mod tests {
         let data: DataPayload<LocaleNamesRegionShortLightV1> = provider
             .load(DataRequest {
                 id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                    DataMarkerAttributes::try_from_str("BA").unwrap(),
+                    data_marker_attributes!("BA"),
                     &data_locale!("en-001"),
                 ),
                 ..Default::default()
@@ -250,7 +250,7 @@ mod tests {
         let data: DataPayload<LocaleNamesRegionMediumTinyV1> = provider
             .load(DataRequest {
                 id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                    DataMarkerAttributes::try_from_str("US").unwrap(),
+                    data_marker_attributes!("US"),
                     &data_locale!("en"),
                 ),
                 ..Default::default()
@@ -268,7 +268,7 @@ mod tests {
         let data: DataPayload<LocaleNamesRegionShortTinyV1> = provider
             .load(DataRequest {
                 id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                    DataMarkerAttributes::try_from_str("GB").unwrap(),
+                    data_marker_attributes!("GB"),
                     &data_locale!("en"),
                 ),
                 ..Default::default()
@@ -445,7 +445,7 @@ mod tests {
             let region = langid.region.unwrap();
 
             let data_id = DataIdentifierCow::from_borrowed_and_owned(
-                DataMarkerAttributes::from_str_or_panic(region.as_str()),
+                DataMarkerAttributes::try_from_str(region.as_str()).unwrap(),
                 data_locale,
             );
 

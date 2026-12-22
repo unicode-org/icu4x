@@ -143,9 +143,9 @@ mod tests {
     fn build_index_from_source(rules: &str) -> RuleGroupIndex {
         let collection = build_collection(rules);
         let req = DataRequest {
-            id: DataIdentifierBorrowed::for_marker_attributes(
-                DataMarkerAttributes::try_from_str("und-x-test").unwrap(),
-            ),
+            id: DataIdentifierBorrowed::for_marker_attributes(data_marker_attributes!(
+                "und-x-test"
+            )),
             ..Default::default()
         };
         let payload = DataProvider::<TransliteratorRulesV1>::load(&collection.as_provider(), req)

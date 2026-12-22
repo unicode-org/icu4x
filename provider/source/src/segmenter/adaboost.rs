@@ -231,7 +231,7 @@ impl IterableDataProviderCached<SegmenterAdaboostV1> for SourceDataProvider {
                 .into_iter()
                 .map(|id| {
                     DataIdentifierCow::from_marker_attributes(
-                        DataMarkerAttributes::from_str_or_panic(id),
+                        DataMarkerAttributes::try_from_str(id).unwrap(),
                     )
                 })
                 .collect(),
@@ -268,7 +268,7 @@ mod tests {
     #[test]
     fn rejects_unknown_model_attributes() {
         let provider = SourceDataProvider::new_custom();
-        let unknown = DataMarkerAttributes::from_str_or_panic("unknown");
+        let unknown = data_marker_attributes!("unknown");
 
         let error = <SourceDataProvider as DataProvider<SegmenterAdaboostV1>>::load(
             &provider,

@@ -56,7 +56,7 @@ fn prefix_match() {
     use icu_provider::prelude::*;
 
     let id = DataIdentifierCow::from_owned(
-        DataMarkerAttributes::from_str_or_panic("reve").to_owned(),
+        data_marker_attributes!("reve").to_owned(),
         "ja".parse().unwrap(),
     );
 
@@ -87,7 +87,7 @@ fn prefix_match() {
     );
 
     let id = DataIdentifierCow::from_owned(
-        DataMarkerAttributes::from_str_or_panic("non-existent").to_owned(),
+        data_marker_attributes!("non-existent").to_owned(),
         "ja".parse().unwrap(),
     );
 

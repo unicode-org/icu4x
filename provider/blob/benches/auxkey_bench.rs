@@ -230,19 +230,19 @@ macro_rules! implement {
                     data_locale!("zu"),
                 ];
                 const ATTRS: &[&DataMarkerAttributes] = &[
-                    DataMarkerAttributes::from_str_or_panic("a1"),
-                    DataMarkerAttributes::from_str_or_panic("a1e"),
-                    DataMarkerAttributes::from_str_or_panic("de"),
-                    DataMarkerAttributes::from_str_or_panic("gy"),
-                    DataMarkerAttributes::from_str_or_panic("gym0"),
-                    DataMarkerAttributes::from_str_or_panic("gym0d"),
-                    DataMarkerAttributes::from_str_or_panic("gym0de"),
-                    DataMarkerAttributes::from_str_or_panic("m0d"),
-                    DataMarkerAttributes::from_str_or_panic("m0de"),
-                    DataMarkerAttributes::from_str_or_panic("y0w"),
-                    DataMarkerAttributes::from_str_or_panic("ym0"),
-                    DataMarkerAttributes::from_str_or_panic("ym0d"),
-                    DataMarkerAttributes::from_str_or_panic("ym0de"),
+                    data_marker_attributes!("a1"),
+                    data_marker_attributes!("a1e"),
+                    data_marker_attributes!("de"),
+                    data_marker_attributes!("gy"),
+                    data_marker_attributes!("gym0"),
+                    data_marker_attributes!("gym0d"),
+                    data_marker_attributes!("gym0de"),
+                    data_marker_attributes!("m0d"),
+                    data_marker_attributes!("m0de"),
+                    data_marker_attributes!("y0w"),
+                    data_marker_attributes!("ym0"),
+                    data_marker_attributes!("ym0d"),
+                    data_marker_attributes!("ym0de"),
                 ];
                 Ok(LOCALES
                     .iter()
@@ -316,7 +316,7 @@ fn auxkey_bench_for_version(c: &mut Criterion, blob: &[u8], version_id: &str) {
 
     for (locale_str, attr_str) in [("sr-Latn", "ym0d"), ("sr-ME", "ym0d")] {
         let locale = locale_str.parse::<DataLocale>().unwrap();
-        let marker_attributes = DataMarkerAttributes::from_str_or_panic(attr_str);
+        let marker_attributes = DataMarkerAttributes::try_from_str(attr_str).unwrap();
         let req = DataRequest {
             id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
                 marker_attributes,
