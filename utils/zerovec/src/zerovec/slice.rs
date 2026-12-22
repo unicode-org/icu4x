@@ -607,7 +607,7 @@ impl<T: AsULE + Ord> Ord for ZeroSlice<T> {
 
 impl<T: AsULE> core::hash::Hash for ZeroSlice<T> {
     fn hash<H: core::hash::Hasher>(&self, state: &mut H) {
-        state.write(self.as_bytes());
+        self.as_bytes().hash(state);
     }
 }
 
