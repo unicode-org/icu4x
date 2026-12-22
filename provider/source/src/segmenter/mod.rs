@@ -1746,6 +1746,41 @@ impl SourceDataProvider {
                     map,
                 );
             }
+            for lw in [
+                LineBreakWordHandling::BreakAll,
+                LineBreakWordHandling::KeepAll,
+            ] {
+                let lw_id = SegmenterBreakLineOverrideV2::make_id(
+                    &icu::locale::LanguageIdentifier::UNKNOWN,
+                    LineBreakStyle::Strict,
+                    lw,
+                )
+                .unwrap();
+                let lw_map = tailorings[&lw_id].clone();
+                let lb_ids: Vec<_> = tailorings
+                    .keys()
+                    .filter(|id| {
+                        SegmenterBreakLineOverrideV2::parse_attributes(&id.marker_attributes)
+                            .is_some_and(|(_, w)| w == LineBreakWordHandling::Normal)
+                    })
+                    .cloned()
+                    .collect();
+                for lb_id in lb_ids {
+                    let (strictness, _) =
+                        SegmenterBreakLineOverrideV2::parse_attributes(&lb_id.marker_attributes)
+                            .unwrap();
+                    let mut combined = tailorings[&lb_id].clone();
+                    // `lw` wins on overlap (specifically `CJ` for `keepall`).
+                    combined.extend(lw_map.clone());
+                    let combined_id = SegmenterBreakLineOverrideV2::make_id(
+                        &lb_id.locale.into_locale().id,
+                        strictness,
+                        lw,
+                    )
+                    .unwrap();
+                    tailorings.insert(combined_id, combined);
+                }
+            }
         }
 
         let tailorings = tailorings
