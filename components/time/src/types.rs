@@ -2,7 +2,7 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-use icu_calendar::{AsCalendar, Date, Iso, RangeError, types::RataDie};
+use icu_calendar::{AsCalendar, Calendar, Date, Iso, RangeError, types::RataDie};
 
 use crate::zone::UtcOffset;
 
@@ -256,9 +256,11 @@ impl<A: AsCalendar> Copy for DateTime<A> where Date<A>: Copy {}
 /// *display* equally), it does not implement [`PartialOrd`]/[`Ord`], arithmetic, and it
 /// is possible to create [`ZonedDateTime`]s that do not exist.
 ///
-/// [^1]: [`ZonedDateTime<UtcOffset>`] is an exception to this, as the whole time zone
+/// [^1]: [`ZonedDateTime<A, UtcOffset>`] is an exception to this, as the whole time zone
 ///       identity is part of the type, and there are no local time discontinuities.
-///       Therefore it actually identifies an absolute time and implements [`PartialOrd`].
+///       Therefore it orders by UTC instant (with leap seconds `:60` ordered before `:00`
+///       of the following minute), breaking ties by [`UtcOffset`] to match [`Eq`], and
+///       implements [`PartialOrd`]/[`Ord`].
 #[derive(Debug)]
 #[allow(clippy::exhaustive_structs)] // this type is stable
 pub struct ZonedDateTime<A: AsCalendar, Z> {
@@ -336,7 +338,7 @@ impl<A: AsCalendar> Ord for ZonedDateTime<A, UtcOffset> {
             srd -= 1;
             ss += 24 * 60 * 60;
         }
-        if ss > 24 * 60 * 60 {
+        if ss >= 24 * 60 * 60 {
             srd += 1;
             ss -= 24 * 60 * 60;
         }
@@ -345,16 +347,32 @@ impl<A: AsCalendar> Ord for ZonedDateTime<A, UtcOffset> {
             ord -= 1;
             os += 24 * 60 * 60;
         }
-        if os > 24 * 60 * 60 {
+        if os >= 24 * 60 * 60 {
             ord += 1;
             os -= 24 * 60 * 60;
         }
 
-        // the subseconds cannot wrap into the seconds
-
+        // the subseconds cannot wrap into the seconds; order leap second (:60)
+        // before :00 of the next minute, and break remaining ties by offset and calendar,
+        // so `Ord` matches `Eq` (for compatible calendars).
         srd.cmp(&ord)
             .then(ss.cmp(&os))
+            .then((self.time.second.0 != 60).cmp(&(other.time.second.0 != 60)))
             .then(self.time.subsecond.cmp(&other.time.subsecond))
+            .then(self.zone.cmp(&other.zone))
+            .then_with(|| {
+                match self
+                    .date
+                    .calendar()
+                    .check_date_compatibility(other.date.calendar())
+                {
+                    Ok(_) => core::cmp::Ordering::Equal,
+                    Err(_) => {
+                        // TODO: this is incorrect (see impl Ord for Date)
+                        core::cmp::Ordering::Equal
+                    }
+                }
+            })
     }
 }
 
@@ -509,4 +527,55 @@ pub struct ZonedTime<Z> {
     pub time: Time,
     /// The time zone
     pub zone: Z,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use core::cmp::Ordering;
+
+    fn zdt(
+        (y, m, d): (i32, u8, u8),
+        (hh, mm, ss, ns): (u8, u8, u8, u32),
+        offset_secs: i32,
+    ) -> ZonedDateTime<Iso, UtcOffset> {
+        ZonedDateTime {
+            date: Date::try_new_iso(y, m, d).unwrap(),
+            time: Time::try_new(hh, mm, ss, ns).unwrap(),
+            zone: UtcOffset::try_from_seconds(offset_secs).unwrap(),
+        }
+    }
+
+    #[test]
+    fn zoned_date_time_ord_matches_eq() {
+        // Strictly ascending order
+        let ordered = [
+            // 2025-01-01T23:59:60.9Z (leap second) < 2025-01-01T23:00:00-01:00 == UTC midnight
+            zdt((2025, 1, 1), (23, 59, 60, 900_000_000), 0),
+            // Same UTC instant (2025-01-02T00:00:00Z), ordered by UtcOffset
+            zdt((2025, 1, 1), (23, 0, 0, 0), -3600),
+            zdt((2025, 1, 2), (0, 0, 0, 0), 0),
+            zdt((2025, 1, 2), (1, 0, 0, 0), 3600),
+            // 0.1s after UTC midnight
+            zdt((2025, 1, 2), (0, 0, 0, 100_000_000), 0),
+            // Sub-minute offset: 0.9s after UTC midnight > 0.1s after UTC midnight
+            zdt((2025, 1, 2), (0, 0, 30, 900_000_000), 30),
+            // Mid-hour leap second
+            zdt((2025, 1, 2), (0, 0, 59, 0), 0),
+            zdt((2025, 1, 2), (0, 0, 60, 0), 0),
+            zdt((2025, 1, 2), (0, 1, 0, 0), 0),
+            // Same UTC instant, different offsets
+            zdt((2025, 1, 2), (10, 0, 0, 0), 0),
+            zdt((2025, 1, 2), (12, 0, 0, 0), 7200),
+        ];
+
+        for (i, a) in ordered.iter().enumerate() {
+            for (j, b) in ordered.iter().enumerate() {
+                let expected = i.cmp(&j);
+                assert_eq!(a.cmp(b), expected, "{a:?} vs {b:?}");
+                assert_eq!(a.partial_cmp(b), Some(expected), "{a:?} vs {b:?}");
+                assert_eq!(a == b, expected == Ordering::Equal, "{a:?} vs {b:?}");
+            }
+        }
+    }
 }
