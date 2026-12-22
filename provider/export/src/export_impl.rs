@@ -534,7 +534,7 @@ fn test_collation_filtering() {
                 .into_iter()
                 .map(|(l, a)| {
                     DataIdentifierCow::from_borrowed_and_owned(
-                        DataMarkerAttributes::from_str_or_panic(a),
+                        DataMarkerAttributes::try_from_str(a).unwrap(),
                         l,
                     )
                 }),

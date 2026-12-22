@@ -80,7 +80,7 @@ impl IterableDataProvider<HelloWorldV1> for TestingProvider {
             .keys()
             .map(|(l, a)| {
                 DataIdentifierCow::from_owned(
-                    DataMarkerAttributes::from_str_or_panic(a).to_owned(),
+                    DataMarkerAttributes::try_from_str(a).unwrap().to_owned(),
                     l.parse().unwrap(),
                 )
             })

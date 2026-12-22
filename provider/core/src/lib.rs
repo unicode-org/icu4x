@@ -164,8 +164,8 @@ pub mod prelude {
         BoundDataProvider, DataError, DataErrorKind, DataLocale, DataMarker, DataMarkerAttributes,
         DataMarkerInfo, DataPayload, DataProvider, DataRequest, DataRequestMetadata, DataResponse,
         DataResponseMetadata, DryDataProvider, DynamicDataMarker, DynamicDataProvider,
-        DynamicDryDataProvider, ResultDataError, data_marker, data_struct, marker::DataMarkerExt,
-        request::AttributeParseError, request::DataIdentifierBorrowed,
+        DynamicDryDataProvider, ResultDataError, data_marker, data_marker_attributes, data_struct,
+        marker::DataMarkerExt, request::AttributeParseError, request::DataIdentifierBorrowed,
     };
     #[cfg(feature = "alloc")]
     #[doc(no_inline)]

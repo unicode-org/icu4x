@@ -717,9 +717,7 @@ mod tests {
         let forward: DataResponse<TransliteratorRulesV1> = collection
             .as_provider()
             .load(DataRequest {
-                id: DataIdentifierBorrowed::for_marker_attributes(
-                    DataMarkerAttributes::from_str_or_panic("fwd"),
-                ),
+                id: DataIdentifierBorrowed::for_marker_attributes(data_marker_attributes!("fwd")),
                 ..Default::default()
             })
             .unwrap();
@@ -727,9 +725,7 @@ mod tests {
         let reverse: DataResponse<TransliteratorRulesV1> = collection
             .as_provider()
             .load(DataRequest {
-                id: DataIdentifierBorrowed::for_marker_attributes(
-                    DataMarkerAttributes::from_str_or_panic("rev"),
-                ),
+                id: DataIdentifierBorrowed::for_marker_attributes(data_marker_attributes!("rev")),
 
                 ..Default::default()
             })

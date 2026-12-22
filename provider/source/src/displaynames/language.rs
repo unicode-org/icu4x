@@ -334,7 +334,7 @@ mod tests {
         let data: DataPayload<LocaleNamesLanguageMediumLightV1> = provider
             .load(DataRequest {
                 id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                    DataMarkerAttributes::try_from_str("fr").unwrap(),
+                    data_marker_attributes!("fr"),
                     &data_locale!("en"),
                 ),
                 ..Default::default()
@@ -352,7 +352,7 @@ mod tests {
         let data: DataPayload<LocaleNamesLanguageMediumTinyV1> = provider
             .load(DataRequest {
                 id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                    DataMarkerAttributes::try_from_str("en").unwrap(),
+                    data_marker_attributes!("en"),
                     &data_locale!("en"),
                 ),
                 ..Default::default()
@@ -370,7 +370,7 @@ mod tests {
         let data: DataPayload<LocaleNamesLanguageMediumHeavyV1> = provider
             .load(DataRequest {
                 id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                    DataMarkerAttributes::try_from_str("aa").unwrap(),
+                    data_marker_attributes!("aa"),
                     &data_locale!("en-001"),
                 ),
                 ..Default::default()
@@ -388,7 +388,7 @@ mod tests {
         let data: DataPayload<LocaleNamesLanguageShortLightV1> = provider
             .load(DataRequest {
                 id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                    DataMarkerAttributes::try_from_str("en-GB").unwrap(),
+                    data_marker_attributes!("en-GB"),
                     &data_locale!("en"),
                 ),
                 ..Default::default()
@@ -406,7 +406,7 @@ mod tests {
         let data: DataPayload<LocaleNamesLanguageShortHeavyV1> = provider
             .load(DataRequest {
                 id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                    DataMarkerAttributes::try_from_str("az").unwrap(),
+                    data_marker_attributes!("az"),
                     &data_locale!("en"),
                 ),
                 ..Default::default()
@@ -424,7 +424,7 @@ mod tests {
         let data: DataPayload<LocaleNamesLanguageLongLightV1> = provider
             .load(DataRequest {
                 id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                    DataMarkerAttributes::try_from_str("zh").unwrap(),
+                    data_marker_attributes!("zh"),
                     &data_locale!("en-001"),
                 ),
                 ..Default::default()
@@ -442,7 +442,7 @@ mod tests {
         let data: DataPayload<LocaleNamesLanguageLongHeavyV1> = provider
             .load(DataRequest {
                 id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                    DataMarkerAttributes::try_from_str("cr").unwrap(),
+                    data_marker_attributes!("cr"),
                     &data_locale!("en"),
                 ),
                 ..Default::default()
@@ -460,7 +460,7 @@ mod tests {
         let data: DataPayload<LocaleNamesLanguageMenuMediumHeavyV1> = provider
             .load(DataRequest {
                 id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                    DataMarkerAttributes::try_from_str("ku").unwrap(),
+                    data_marker_attributes!("ku"),
                     &data_locale!("en-001"),
                 ),
                 ..Default::default()
@@ -480,7 +480,7 @@ mod tests {
         let data: DataPayload<LocaleNamesLanguageMenuMediumLightV1> = provider
             .load(DataRequest {
                 id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                    DataMarkerAttributes::try_from_str("zh").unwrap(),
+                    data_marker_attributes!("zh"),
                     &data_locale!("en-001"),
                 ),
                 ..Default::default()
@@ -571,7 +571,7 @@ mod tests {
             let language = langid.language;
 
             let data_id = DataIdentifierCow::from_borrowed_and_owned(
-                DataMarkerAttributes::from_str_or_panic(language.as_str()),
+                DataMarkerAttributes::try_from_str(language.as_str()).unwrap(),
                 data_locale,
             );
 

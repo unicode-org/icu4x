@@ -128,7 +128,7 @@ impl CurrencyDisplayName {
         let locale = CurrencyDisplaynameV1::make_locale(prefs.locale_preferences);
         let iso_code = currency.iso_code();
         // An ISO 4217 code is three ASCII letters, which conforms to DataMarkerAttributes syntax.
-        let attributes = DataMarkerAttributes::from_str_or_panic(iso_code.as_str());
+        let attributes = DataMarkerAttributes::try_from_str(iso_code.as_str()).unwrap();
         // A missing name is reported to the caller, who may fall back to the code, so the
         // provider does not need to log it as well.
         let mut metadata = DataRequestMetadata::default();

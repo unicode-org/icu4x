@@ -129,7 +129,7 @@ macro_rules! implement {
             fn iter_ids_cached(
                 &self,
             ) -> Result<HashSet<DataIdentifierCow<'static>>, DataError> {
-                const SUPPORTED: &[&DataMarkerAttributes] = &[$(DataMarkerAttributes::from_str_or_panic($supported)),*];
+                const SUPPORTED: &[&DataMarkerAttributes] = &[$(data_marker_attributes!($supported)),*];
                 Ok(SUPPORTED
                     .iter()
                     .copied()

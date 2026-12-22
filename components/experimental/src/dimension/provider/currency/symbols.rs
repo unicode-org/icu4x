@@ -59,7 +59,9 @@ impl CurrencyDecimalSymbolsV1 {
             (None, Some(currency)) => currency.iso_code().resize(),
             (None, None) => TinyAsciiStr::EMPTY,
         };
-        DataMarkerAttributes::from_str_or_panic(x.as_str())
+        #[expect(clippy::unwrap_used)]
+        // Subtag / CurrencyType conform to DataMarkerAttributes syntax
+        DataMarkerAttributes::try_from_str(x.as_str()).unwrap()
     }
 
     /// Parses attributes for this marker into parts.
@@ -258,9 +260,9 @@ fn test_currency_attributes_roundtrip() {
     // `USDn` is an attribute of `CurrencySymbolsV1`, which shares the attributes domain.
     for invalid in ["EU", "EURx", "USDn", "latn/EU"] {
         assert_eq!(
-            CurrencyDecimalSymbolsV1::parse_attributes(DataMarkerAttributes::from_str_or_panic(
-                invalid
-            )),
+            CurrencyDecimalSymbolsV1::parse_attributes(
+                DataMarkerAttributes::try_from_str(invalid).unwrap(),
+            ),
             None
         );
     }
@@ -278,7 +280,9 @@ fn test_currency_attributes_roundtrip() {
 
     for invalid in ["EU", "EURx", "EURnn", "latn/EUR"] {
         assert_eq!(
-            CurrencySymbolsV1::parse_attributes(DataMarkerAttributes::from_str_or_panic(invalid)),
+            CurrencySymbolsV1::parse_attributes(
+                DataMarkerAttributes::try_from_str(invalid).unwrap()
+            ),
             None
         );
     }

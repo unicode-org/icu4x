@@ -286,7 +286,7 @@ fn test_basic() {
     let us_locale_long_meter: DataPayload<UnitsNamesLengthLongTinyV1> = provider
         .load(DataRequest {
             id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                DataMarkerAttributes::from_str_or_panic("meter"),
+                data_marker_attributes!("meter"),
                 &data_locale!("en"),
             ),
             ..Default::default()
@@ -304,7 +304,7 @@ fn test_basic() {
     let us_locale_short_meter: DataPayload<UnitsNamesLengthShortTinyV1> = provider
         .load(DataRequest {
             id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                DataMarkerAttributes::from_str_or_panic("meter"),
+                data_marker_attributes!("meter"),
                 &data_locale!("en"),
             ),
             ..Default::default()
@@ -321,7 +321,7 @@ fn test_basic() {
     let ar_eg_locale: DataPayload<UnitsNamesLengthLongTinyV1> = provider
         .load(DataRequest {
             id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                DataMarkerAttributes::from_str_or_panic("meter"),
+                data_marker_attributes!("meter"),
                 &data_locale!("ar-EG"),
             ),
             ..Default::default()
@@ -336,7 +336,7 @@ fn test_basic() {
     let fr_locale: DataPayload<UnitsNamesLengthShortTinyV1> = provider
         .load(DataRequest {
             id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                DataMarkerAttributes::from_str_or_panic("meter"),
+                data_marker_attributes!("meter"),
                 &data_locale!("fr"),
             ),
             ..Default::default()
@@ -360,7 +360,7 @@ where
     provider
         .load(DataRequest {
             id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                DataMarkerAttributes::from_str_or_panic(unit),
+                DataMarkerAttributes::try_from_str(unit).unwrap(),
                 &locale.parse().unwrap(),
             ),
             ..Default::default()

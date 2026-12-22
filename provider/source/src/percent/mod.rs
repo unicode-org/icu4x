@@ -239,7 +239,7 @@ fn test_basic() {
     let ar_eg: DataResponse<DecimalPercentV1> = provider
         .load(DataRequest {
             id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                DataMarkerAttributes::from_str_or_panic("latn"),
+                data_marker_attributes!("latn"),
                 &data_locale!("ar-EG"),
             ),
             ..Default::default()
@@ -289,7 +289,7 @@ fn test_numbering_systems() {
     let ar_arab: DataResponse<DecimalPercentV1> = provider
         .load(DataRequest {
             id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                DataMarkerAttributes::from_str_or_panic("arab"),
+                data_marker_attributes!("arab"),
                 &data_locale!("ar"),
             ),
             ..Default::default()
@@ -302,7 +302,7 @@ fn test_numbering_systems() {
     for attributes in ["arab", "thai"] {
         let result: Result<DataResponse<DecimalPercentV1>, _> = provider.load(DataRequest {
             id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                DataMarkerAttributes::from_str_or_panic(attributes),
+                DataMarkerAttributes::try_from_str(attributes).unwrap(),
                 &data_locale!("ar-EG"),
             ),
             ..Default::default()

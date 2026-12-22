@@ -209,7 +209,8 @@ struct QualifiersOwned {
 #[inline]
 fn make_attributes_for_subtag(subtag: &Language) -> &DataMarkerAttributes {
     // Valid Language subtags conform to DataMarkerAttributes syntax.
-    DataMarkerAttributes::from_str_or_panic(subtag.as_str())
+    #[expect(clippy::unwrap_used)]
+    DataMarkerAttributes::try_from_str(subtag.as_str()).unwrap()
 }
 
 #[inline]
@@ -243,7 +244,8 @@ fn make_attributes_for_langid(
     };
     // This is infallible (will not panic) because validated `Language`, `Script`,
     // `Region`, and hyphens are guaranteed to conform to `DataMarkerAttributes` syntax.
-    DataMarkerAttributes::from_str_or_panic(buffer)
+    #[expect(clippy::unwrap_used)]
+    DataMarkerAttributes::try_from_str(buffer).unwrap()
 }
 
 #[inline]

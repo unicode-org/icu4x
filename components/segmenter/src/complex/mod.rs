@@ -161,19 +161,19 @@ pub struct ComplexPayloadsBorrowed<'data> {
 }
 
 #[cfg(feature = "lstm")]
-const MY_LSTM: &DataMarkerAttributes = DataMarkerAttributes::from_str_or_panic("Burmese_");
+const MY_LSTM: &DataMarkerAttributes = data_marker_attributes!("Burmese_");
 #[cfg(feature = "lstm")]
-const KM_LSTM: &DataMarkerAttributes = DataMarkerAttributes::from_str_or_panic("Khmer_");
+const KM_LSTM: &DataMarkerAttributes = data_marker_attributes!("Khmer_");
 #[cfg(feature = "lstm")]
-const LO_LSTM: &DataMarkerAttributes = DataMarkerAttributes::from_str_or_panic("Lao_");
+const LO_LSTM: &DataMarkerAttributes = data_marker_attributes!("Lao_");
 #[cfg(feature = "lstm")]
-const TH_LSTM: &DataMarkerAttributes = DataMarkerAttributes::from_str_or_panic("Thai_");
+const TH_LSTM: &DataMarkerAttributes = data_marker_attributes!("Thai_");
 
-const MY_DICT: &DataMarkerAttributes = DataMarkerAttributes::from_str_or_panic("burmesedict");
-const KM_DICT: &DataMarkerAttributes = DataMarkerAttributes::from_str_or_panic("khmerdict");
-const LO_DICT: &DataMarkerAttributes = DataMarkerAttributes::from_str_or_panic("laodict");
-const TH_DICT: &DataMarkerAttributes = DataMarkerAttributes::from_str_or_panic("thaidict");
-const CJ_DICT: &DataMarkerAttributes = DataMarkerAttributes::from_str_or_panic("cjdict");
+const MY_DICT: &DataMarkerAttributes = data_marker_attributes!("burmesedict");
+const KM_DICT: &DataMarkerAttributes = data_marker_attributes!("khmerdict");
+const LO_DICT: &DataMarkerAttributes = data_marker_attributes!("laodict");
+const TH_DICT: &DataMarkerAttributes = data_marker_attributes!("thaidict");
+const CJ_DICT: &DataMarkerAttributes = data_marker_attributes!("cjdict");
 
 impl<'data> ComplexPayloadsBorrowed<'data> {
     pub(crate) fn select(
