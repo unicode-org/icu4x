@@ -214,6 +214,21 @@ fn expected_builder_after_bag_roundtrip(builder: &FieldSetBuilder) -> FieldSetBu
     ) {
         expected.length = None;
     }
+    // Non-standalone `Length::Short` builders with a weekday format abbreviated weekdays,
+    // so `from_field_set_builder` maps them to `Weekday::Short`, which maps back to
+    // `Length::Medium` (see #8718 for `Month::Numeric` + `Weekday::Short`).
+    let mut e_short = FieldSetBuilder::new();
+    e_short.length = Some(Length::Short);
+    e_short.date_fields = Some(DateFields::E);
+    if expected.length == Some(Length::Short)
+        && expected != e_short
+        && matches!(
+            expected.date_fields,
+            Some(DateFields::DE | DateFields::MDE | DateFields::YMDE | DateFields::E)
+        )
+    {
+        expected.length = Some(Length::Medium);
+    }
     expected
 }
 
@@ -268,7 +283,7 @@ fn test_skeleton_and_fieldbag() {
 
 /// Tests conversions between `DateTimeFieldBag` and `FieldSetBuilder` in both directions:
 /// 1. `Bag -> Builder -> Bag -> Builder`: verifies that every bag produces a valid
-///    `CompositeFieldSet` and reaches a fixed point on the first round-trip.
+///    `CompositeFieldSet` and reaches a fixed point (`bag2 == bag3` and `builder2 == builder3`).
 /// 2. `Builder -> Bag -> Builder`: verifies across all 83,160 `FieldSetBuilder` combinations
 ///    that valid builders stabilize immediately and invalid builders stabilize after missing
 ///    fields are filled in (`bag2 == bag3` and `builder2 == builder3`).
@@ -286,13 +301,19 @@ fn test_fieldset_builder_and_fieldbag() {
         let builder2 = bag1.to_field_set_builder();
         let bag2 = DateTimeFieldBag::from_field_set_builder(&builder2);
         let builder3 = bag2.to_field_set_builder();
+        let bag3 = DateTimeFieldBag::from_field_set_builder(&builder3);
 
-        assert_eq!(bag1, bag2, "bag: {bag:?}");
+        assert_eq!(
+            expected_bag_after_builder_roundtrip(&bag1),
+            bag2,
+            "bag: {bag:?}"
+        );
         assert_eq!(
             expected_builder_after_bag_roundtrip(&builder1),
             builder2,
             "bag: {bag:?}"
         );
+        assert_eq!(bag2, bag3, "bag: {bag:?}");
         assert_eq!(builder2, builder3, "bag: {bag:?}");
     }
 
@@ -383,4 +404,76 @@ fn test_const_new_and_hash() {
     assert!(errors.insert(DateTimeFieldBagParseError::DuplicateField));
     assert!(errors.insert(DateTimeFieldBagParseError::UnknownField));
     assert!(!errors.insert(DateTimeFieldBagParseError::DuplicateField));
+}
+
+#[test]
+fn test_narrow_weekday_fieldbag() {
+    use icu_calendar::Date;
+    use icu_datetime::fieldsets;
+    use icu_datetime::fieldsets::enums::DateFieldSet;
+    use icu_time::zone::{TimeZone, UtcOffset};
+    use icu_time::{DateTime, Time, ZonedDateTime};
+    use writeable::assert_writeable_eq;
+
+    let date = Date::try_new_gregorian(2024, 8, 9).unwrap();
+    let time = Time::try_new(20, 40, 0, 0).unwrap();
+    let zone = TimeZone::from_iana_id("America/Los_Angeles")
+        .with_offset(Some(UtcOffset::from_seconds_unchecked(-7 * 3600)))
+        .at_date_time(DateTime { date, time });
+    let zdt = ZonedDateTime { date, time, zone };
+
+    let cases = [
+        ("EEEEE", Length::Short, "F", Weekday::Narrow),
+        ("ccccc", Length::Short, "F", Weekday::Narrow),
+        ("E", Length::Medium, "Fri", Weekday::Short),
+        ("EEEE", Length::Long, "Friday", Weekday::Long),
+        (
+            "MMMMdEEEEE",
+            Length::Long,
+            "Friday, August 9",
+            Weekday::Long,
+        ),
+        ("MMMdEEEEE", Length::Medium, "Fri, Aug 9", Weekday::Short),
+        ("MMMMMdEEEEE", Length::Medium, "Fri, Aug 9", Weekday::Short),
+        ("EEEEEB", Length::Medium, "Fri 8\u{202f}PM", Weekday::Short),
+        ("MdEEEEE", Length::Short, "Fri, 8/9", Weekday::Short),
+        ("yMdEEEEE", Length::Short, "Fri, 8/9/2024", Weekday::Short),
+        ("dEEEEE", Length::Short, "9 Fri", Weekday::Short),
+        ("EEEEEj", Length::Short, "Fri 8\u{202f}PM", Weekday::Short),
+        ("EEEEEv", Length::Short, "Fri PT", Weekday::Short),
+        (
+            "EEEEEjv",
+            Length::Short,
+            "Fri, 8\u{202f}PM PT",
+            Weekday::Short,
+        ),
+    ];
+
+    for (skeleton, expected_len, expected_str, expected_weekday) in cases {
+        let bag = DateTimeFieldBag::from_skeleton(skeleton);
+        assert_eq!(
+            bag.to_field_set_builder().length,
+            Some(expected_len),
+            "{skeleton}"
+        );
+        let fmt = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+            locale!("en-US").into(),
+            bag.to_composite_field_set(),
+        )
+        .unwrap();
+        assert_writeable_eq!(fmt.format(&zdt), expected_str, "{skeleton}");
+        assert_eq!(
+            DateTimeFieldBag::from_field_set_builder(&fmt.to_field_set_builder()).weekday,
+            Some(expected_weekday),
+            "{skeleton}"
+        );
+    }
+
+    // Standalone hour_kind without hour does not prevent E::short().
+    let mut bag = DateTimeFieldBag::from_skeleton("EEEEE");
+    bag.hour_kind = Some(HourKind::Clock12);
+    assert_eq!(
+        bag.to_composite_field_set(),
+        CompositeFieldSet::Date(DateFieldSet::E(fieldsets::E::short()))
+    );
 }
