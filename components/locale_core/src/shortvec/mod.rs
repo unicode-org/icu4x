@@ -243,11 +243,15 @@ impl<T> ShortBoxSlice<T> {
         use ShortBoxSliceInner::*;
         match core::mem::take(&mut self.0) {
             ZeroOne(opt) => {
-                self.0 = ZeroOne(if let Some(one) = opt.as_ref() && f(one) {
-                    opt
-                } else {
-                    None
-                });
+                self.0 = ZeroOne(
+                    if let Some(one) = opt.as_mut()
+                        && f(one)
+                    {
+                        opt
+                    } else {
+                        None
+                    }
+                );
             }
             #[cfg(feature = "alloc")]
             Multi(slice) => {
@@ -275,11 +279,15 @@ impl<T> ShortBoxSlice<T> {
         use ShortBoxSliceInner::*;
         match core::mem::take(&mut self.0) {
             ZeroOne(mut opt) => {
-                self.0 = ZeroOne(if let Some(one) = opt.as_mut() && f(one) {
-                    opt
-                } else {
-                    None
-                });
+                self.0 = ZeroOne(
+                    if let Some(one) = opt.as_mut()
+                        && f(one)
+                    {
+                        opt
+                    } else {
+                        None
+                    }
+                );
             }
             #[cfg(feature = "alloc")]
             Multi(slice) => {
