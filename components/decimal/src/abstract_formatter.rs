@@ -3,12 +3,13 @@
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
 use fixed_decimal::UnsignedDecimal;
+use icu_pattern::{Pattern, PatternBackend};
 use icu_plurals::PluralOperands;
 use writeable::Writeable;
 
 use crate::{
     CompactDecimalFormatter, DecimalFormatter, FormattedSign, FormattedUnsignedCompactDecimal,
-    FormattedUnsignedDecimal,
+    FormattedUnsignedDecimal, provider::CompactPatterns,
 };
 
 pub trait Sealed {}
@@ -29,6 +30,20 @@ pub trait AbstractFormatter: core::fmt::Debug + Sealed {
 
     #[doc(hidden)]
     fn format_unsigned<'a>(&'a self, value: UnsignedDecimal) -> Self::FormattedUnsigned<'a>;
+
+    /// Formats `value` for compact patterns that the caller brings, such as the compact
+    /// currency patterns.
+    ///
+    /// A compact formatter returns the significand for the pattern of the magnitude of
+    /// `value`, and that pattern, for the caller to interpolate. It returns no pattern
+    /// for a value below the first pattern. A formatter that is not compact returns the
+    /// whole value and no pattern.
+    #[doc(hidden)]
+    fn format_unsigned_for_patterns<'a, P: PatternBackend>(
+        &'a self,
+        value: &UnsignedDecimal,
+        patterns: &'a CompactPatterns<'_, P>,
+    ) -> (Self::FormattedUnsigned<'a>, Option<&'a Pattern<P>>);
 
     #[doc(hidden)]
     fn format_sign<'a, W: Writeable>(
@@ -54,6 +69,17 @@ impl AbstractFormatter for DecimalFormatter {
         }
     }
 
+    fn format_unsigned_for_patterns<'a, P: PatternBackend>(
+        &'a self,
+        value: &UnsignedDecimal,
+        _patterns: &'a CompactPatterns<'_, P>,
+    ) -> (Self::FormattedUnsigned<'a>, Option<&'a Pattern<P>>) {
+        (
+            AbstractFormatter::format_unsigned(self, value.clone()),
+            None,
+        )
+    }
+
     fn format_sign<'a, W: Writeable>(
         &'a self,
         value: W,
@@ -73,6 +99,14 @@ impl AbstractFormatter for CompactDecimalFormatter {
 
     fn format_unsigned<'a>(&'a self, value: UnsignedDecimal) -> Self::FormattedUnsigned<'a> {
         self.format_unsigned(&value)
+    }
+
+    fn format_unsigned_for_patterns<'a, P: PatternBackend>(
+        &'a self,
+        value: &UnsignedDecimal,
+        patterns: &'a CompactPatterns<'_, P>,
+    ) -> (Self::FormattedUnsigned<'a>, Option<&'a Pattern<P>>) {
+        self.format_unsigned_for_patterns(value, patterns)
     }
 
     fn format_sign<'a, W: Writeable>(

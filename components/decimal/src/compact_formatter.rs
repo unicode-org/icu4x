@@ -15,7 +15,7 @@ use crate::{
 #[cfg(feature = "alloc")]
 use alloc::string::String;
 use fixed_decimal::UnsignedDecimal;
-use icu_pattern::{Pattern, SinglePlaceholder};
+use icu_pattern::{Pattern, PatternBackend, SinglePlaceholder};
 use icu_plurals::{PluralOperands, PluralRules};
 use icu_provider::DataError;
 use icu_provider::{marker::ErasedMarker, prelude::*};
@@ -356,11 +356,27 @@ impl CompactDecimalFormatter {
         &'a self,
         value: &UnsignedDecimal,
     ) -> FormattedUnsignedCompactDecimal<'a> {
+        let (pattern, significand, exponent) = self.compact(self.compact_data.get(), value);
+        FormattedUnsignedCompactDecimal {
+            pattern,
+            significand,
+            decimal_formatter: &self.decimal_formatter,
+            exponent,
+        }
+    }
+
+    /// Scales and rounds `value` for the given compact patterns.
+    ///
+    /// Returns the pattern for the magnitude of `value` (`None` below the first
+    /// pattern), the significand, and the exponent.
+    pub(crate) fn compact<'a, P: PatternBackend>(
+        &self,
+        patterns: &'a CompactPatterns<'_, P>,
+        value: &UnsignedDecimal,
+    ) -> (Option<&'a Pattern<P>>, UnsignedDecimal, u8) {
         let log10_type = value.nonzero_magnitude_start();
 
-        let entry = self
-            .compact_data
-            .get()
+        let entry = patterns
             .0
             .iter()
             .enumerate()
@@ -378,9 +394,7 @@ impl CompactDecimalFormatter {
             // …otherwise, round to two significant digits
             log10_type - 1
         };
-        if let Some(t) = self
-            .compact_data
-            .get()
+        if let Some(t) = patterns
             .0
             .get(entry.map(|(idx, _)| idx + 1).unwrap_or_default())
         {
@@ -392,37 +406,43 @@ impl CompactDecimalFormatter {
 
             // We got bumped up a magnitude by rounding.
             if rounds_to_next_exponent {
-                return FormattedUnsignedCompactDecimal {
-                    pattern: Some(t.variable.get(1.into(), &self.plural_rules).1),
-                    significand: UnsignedDecimal::ONE,
-                    decimal_formatter: &self.decimal_formatter,
-                    exponent: next_exponent,
-                };
+                return (
+                    Some(t.variable.get(1.into(), &self.plural_rules).1),
+                    UnsignedDecimal::ONE,
+                    next_exponent,
+                );
             }
         }
 
-        FormattedUnsignedCompactDecimal {
-            pattern: entry.map(|(_, t)| {
-                t.variable
-                    .get(
-                        (&value
-                            .clone()
-                            .rounded(rounding_magnitude)
-                            .multiplied_pow10(-i16::from(exponent))
-                            .trimmed_end())
-                            .into(),
-                        &self.plural_rules,
-                    )
-                    .1
-            }),
-            significand: value
-                .clone()
-                .rounded(rounding_magnitude)
-                .multiplied_pow10(-i16::from(exponent))
-                .trimmed_end(),
-            decimal_formatter: &self.decimal_formatter,
+        let significand = value
+            .clone()
+            .rounded(rounding_magnitude)
+            .multiplied_pow10(-i16::from(exponent))
+            .trimmed_end();
+        (
+            entry.map(|(_, t)| t.variable.get((&significand).into(), &self.plural_rules).1),
+            significand,
             exponent,
-        }
+        )
+    }
+
+    /// Formats the significand of `value` for the given compact patterns, without a
+    /// pattern around it, and returns the pattern for the magnitude of `value`.
+    pub(crate) fn format_unsigned_for_patterns<'a, P: PatternBackend>(
+        &'a self,
+        value: &UnsignedDecimal,
+        patterns: &'a CompactPatterns<'_, P>,
+    ) -> (FormattedUnsignedCompactDecimal<'a>, Option<&'a Pattern<P>>) {
+        let (pattern, significand, exponent) = self.compact(patterns, value);
+        (
+            FormattedUnsignedCompactDecimal {
+                pattern: None,
+                significand,
+                decimal_formatter: &self.decimal_formatter,
+                exponent,
+            },
+            pattern,
+        )
     }
 
     /// Formats a [`Decimal`], returning a [`String`].
