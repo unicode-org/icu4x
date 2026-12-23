@@ -215,8 +215,17 @@ impl<'a> RangeFormatterCore<'a> {
         start: &DateTimeInputUnchecked,
         end: &DateTimeInputUnchecked,
     ) -> FormattedDateRangeInner<'a> {
-        let start_formatted = self.format_datetime(start);
-        let end_formatted = self.format_datetime(end);
+        let (start_pattern, end_pattern) = self.selection.select_for_range(start, end);
+        let start_formatted = FormattedDateTime {
+            pattern: start_pattern,
+            input: *start,
+            names: self.names,
+        };
+        let end_formatted = FormattedDateTime {
+            pattern: end_pattern,
+            input: *end,
+            names: self.names,
+        };
         let glue = self.range_selection.range_glue.get();
         FormattedDateRangeInner::Fallback(FormattedRangeFallback {
             start: start_formatted,
