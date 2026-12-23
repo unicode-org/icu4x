@@ -1166,3 +1166,74 @@ fn test_narrow_weekday_range() {
         "ven. 20:40\u{2009}–\u{2009}21:50"
     );
 }
+
+#[test]
+fn test_time_range_hour_cycle_adjustment() {
+    use icu_datetime::options::TimePrecision;
+    use icu_datetime::range::NoCalendarRangeFormatter;
+
+    let t0 = Time::try_new(0, 0, 0, 0).unwrap();
+    let t1 = Time::try_new(0, 30, 0, 0).unwrap();
+    let t2 = Time::try_new(1, 0, 0, 0).unwrap();
+
+    // `ja-u-hc-h12` must use 1-based `h` (12:00–12:30 / 12–1) rather than 0-based `K`
+    // on both sides of the range pattern.
+    let fmt_ja_h12 =
+        NoCalendarRangeFormatter::try_new(locale!("ja-u-hc-h12").into(), fieldsets::T::hm())
+            .unwrap();
+    assert_writeable_eq!(fmt_ja_h12.format(&t0, &t1), "午前12時00分～12時30分");
+
+    let fmt_ja_h12_hour = NoCalendarRangeFormatter::try_new(
+        locale!("ja-u-hc-h12").into(),
+        fieldsets::T::medium().with_time_precision(TimePrecision::Hour),
+    )
+    .unwrap();
+    assert_writeable_eq!(fmt_ja_h12_hour.format(&t0, &t2), "午前12時～1時");
+
+    // `ja-u-hc-h11`, `ja-JP-u-hc-c12`, and `en-u-hc-h11` share the `"h"` data payload
+    // with `h12` and must apply `Hour::H11` at runtime (0-based midnight).
+    let fmt_ja_h11 =
+        NoCalendarRangeFormatter::try_new(locale!("ja-u-hc-h11").into(), fieldsets::T::hm())
+            .unwrap();
+    assert_writeable_eq!(fmt_ja_h11.format(&t0, &t1), "午前0時00分～0時30分");
+
+    let fmt_ja_c12 =
+        NoCalendarRangeFormatter::try_new(locale!("ja-JP-u-hc-c12").into(), fieldsets::T::hm())
+            .unwrap();
+    assert_writeable_eq!(fmt_ja_c12.format(&t0, &t1), "午前0時00分～0時30分");
+
+    let fmt_en_h11 =
+        NoCalendarRangeFormatter::try_new(locale!("en-u-hc-h11").into(), fieldsets::T::hm())
+            .unwrap();
+    assert_writeable_eq!(
+        fmt_en_h11.format(&t0, &t1),
+        "0:00\u{2009}–\u{2009}0:30\u{202f}AM"
+    );
+}
+
+#[test]
+fn test_range_alignment_column() {
+    use icu_datetime::options::Alignment;
+    use icu_datetime::range::NoCalendarRangeFormatter;
+
+    let d1 = Date::try_new_gregorian(2023, 1, 5).unwrap();
+    let d2 = Date::try_new_gregorian(2023, 1, 9).unwrap();
+    let fmt_md = FixedCalendarDateRangeFormatter::try_new(
+        locale!("en").into(),
+        fieldsets::MD::short().with_alignment(Alignment::Column),
+    )
+    .unwrap();
+    assert_writeable_eq!(fmt_md.format(&d1, &d2), "01/05\u{2009}–\u{2009}01/09");
+
+    let t1 = Time::try_new(5, 0, 0, 0).unwrap();
+    let t2 = Time::try_new(6, 30, 0, 0).unwrap();
+    let fmt_t = NoCalendarRangeFormatter::try_new(
+        locale!("en").into(),
+        fieldsets::T::hm().with_alignment(Alignment::Column),
+    )
+    .unwrap();
+    assert_writeable_eq!(
+        fmt_t.format(&t1, &t2),
+        "05:00\u{2009}–\u{2009}06:30\u{202f}AM"
+    );
+}

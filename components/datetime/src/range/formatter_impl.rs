@@ -5,7 +5,6 @@
 use crate::FormattedDateTime;
 use crate::format::DateTimeInputUnchecked;
 use crate::pattern::RawDateTimeNamesBorrowed;
-use crate::provider::range_patterns::RangePatternInfoBorrowed;
 use crate::range::difference::{Difference, resolve_difference};
 use crate::range::write::{
     FormattedDateRange, FormattedDateRangeInner, FormattedGreatestDifference,
@@ -13,7 +12,7 @@ use crate::range::write::{
 };
 use crate::raw::neo::{
     DateTimeZonePatternDataBorrowed, DateTimeZonePatternSelectionData,
-    DateTimeZoneRangePatternSelectionData,
+    DateTimeZoneRangePatternSelectionData, RangePatternDataBorrowed,
 };
 
 /// An internal struct containing the fields of `RangeFormatter` types,
@@ -74,14 +73,13 @@ impl<'a> RangeFormatterCore<'a> {
         self,
         start: FormattedDateTime<'a>,
         end: FormattedDateTime<'a>,
-        pattern_info: RangePatternInfoBorrowed<'a>,
+        pattern_data: RangePatternDataBorrowed<'a>,
     ) -> FormattedGreatestDifference<'a> {
         FormattedGreatestDifference {
             start,
             end,
-            pattern_info,
+            pattern_data,
             glue: self.range_selection.range_glue.get(),
-            alignment: self.selection.options.alignment,
         }
     }
 
@@ -97,10 +95,14 @@ impl<'a> RangeFormatterCore<'a> {
         diff: Difference,
         use_time: bool,
     ) -> Option<FormattedDateRangeInner<'a>> {
-        let pattern_info = if use_time {
-            self.range_selection
-                .time_range
-                .select(start, end, self.selection.options, diff)?
+        let pattern_data = if use_time {
+            self.range_selection.time_range.select(
+                start,
+                end,
+                self.selection.options,
+                self.selection.prefs,
+                diff,
+            )?
         } else {
             self.range_selection
                 .date_range
@@ -110,7 +112,7 @@ impl<'a> RangeFormatterCore<'a> {
         let formatted = self.make_greatest_difference(
             self.format_datetime(start),
             self.format_datetime(end),
-            pattern_info,
+            pattern_data,
         );
         Some(FormattedDateRangeInner::GreatestDifference(formatted))
     }
@@ -175,12 +177,18 @@ impl<'a> RangeFormatterCore<'a> {
                     let time_range_formatted = self
                         .range_selection
                         .time_range
-                        .select(start, end, self.selection.options, diff)
-                        .map(|pattern_info| {
+                        .select(
+                            start,
+                            end,
+                            self.selection.options,
+                            self.selection.prefs,
+                            diff,
+                        )
+                        .map(|pattern_data| {
                             self.make_greatest_difference(
                                 self.format_time_only(start),
                                 self.format_time_only(end),
-                                pattern_info,
+                                pattern_data,
                             )
                         });
 
