@@ -618,7 +618,7 @@ impl SourceDataProvider {
     /// Returns whether the primary and fallback values loaded by `load_pair` differ
     /// for `locale` or any of its fallback ancestors under `fallbacker`.
     ///
-    /// Used for CLDR JSON files (such as `dateFields.json` and `units.json`) whose
+    /// Used for CLDR JSON files (such as `units.json`) whose
     /// width aliases in `root` are resolved into every locale. A locale whose value
     /// equals its fallback still needs an entry whenever an ancestor differs, so
     /// runtime lookup does not fall back to the ancestor's distinct entry instead of

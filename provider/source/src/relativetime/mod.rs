@@ -6,7 +6,6 @@ use crate::IterableDataProviderCached;
 use crate::SourceDataProvider;
 use crate::cldr_serde;
 use icu::experimental::relativetime::provider::*;
-use icu::locale::fallback::LocaleFallbacker;
 use icu::plurals::PluralElements;
 use icu::plurals::provider::PluralElementsPackedCow;
 use icu_pattern::SinglePlaceholderPattern;
@@ -45,36 +44,10 @@ impl SourceDataProvider {
             future: (&data.future).into(),
         })
     }
-
-    fn relativetime_iter_ids_cached<M: DataMarker>(
-        &self,
-        field: &str,
-        short_field: &str,
-    ) -> Result<HashSet<DataIdentifierCow<'static>>, DataError> {
-        let fallbacker = LocaleFallbacker::try_new_unstable(self)?;
-        let fallbacker = fallbacker.for_config(M::INFO.fallback_config);
-        let dates = self.cldr()?.dates(None);
-
-        let mut ids = HashSet::new();
-        for locale in dates.list_locales()? {
-            if Self::differs_in_fallback_chain(&fallbacker, locale, |loc| {
-                if !dates.file_exists(loc, "dateFields.json")? {
-                    return Ok((None, None));
-                }
-                let resource: &cldr_serde::date_fields::Resource =
-                    dates.read_and_parse(loc, "dateFields.json")?;
-                let fields = &resource.main.value.dates.fields.0;
-                Ok((fields.get(field), fields.get(short_field)))
-            })? {
-                ids.insert(DataIdentifierCow::from_locale(locale));
-            }
-        }
-        Ok(ids)
-    }
 }
 
 macro_rules! make_data_provider {
-    (@load $marker:ident, $field:expr) => {
+    (@impl $marker:ident, $field:expr) => {
         impl DataProvider<$marker> for SourceDataProvider {
             fn load(&self, req: DataRequest) -> Result<DataResponse<$marker>, DataError> {
                 self.check_req::<$marker>(req)?;
@@ -86,37 +59,25 @@ macro_rules! make_data_provider {
                 })
             }
         }
+
+        impl IterableDataProviderCached<$marker> for SourceDataProvider {
+            fn iter_ids_cached(&self) -> Result<HashSet<DataIdentifierCow<'static>>, DataError> {
+                let dates = self.cldr()?.dates(None);
+                let mut ids = HashSet::new();
+                for locale in dates.list_locales()? {
+                    if dates.file_exists(&locale, "dateFields.json")? {
+                        ids.insert(DataIdentifierCow::from_locale(locale));
+                    }
+                }
+                Ok(ids)
+            }
+        }
     };
     ($(($unit:literal, $long:ident, $short:ident, $narrow:ident)),+ $(,)?) => {
         $(
-            make_data_provider!(@load $long, $unit);
-            impl IterableDataProviderCached<$long> for SourceDataProvider {
-                fn iter_ids_cached(&self) -> Result<HashSet<DataIdentifierCow<'static>>, DataError> {
-                    self.relativetime_iter_ids_cached::<$long>($unit, concat!($unit, "-short"))
-                }
-            }
-
-            make_data_provider!(@load $short, concat!($unit, "-short"));
-            impl IterableDataProviderCached<$short> for SourceDataProvider {
-                fn iter_ids_cached(&self) -> Result<HashSet<DataIdentifierCow<'static>>, DataError> {
-                    Ok(self
-                        .cldr()?
-                        .dates(None)
-                        .list_locales()?
-                        .map(DataIdentifierCow::from_locale)
-                        .collect())
-                }
-            }
-
-            make_data_provider!(@load $narrow, concat!($unit, "-narrow"));
-            impl IterableDataProviderCached<$narrow> for SourceDataProvider {
-                fn iter_ids_cached(&self) -> Result<HashSet<DataIdentifierCow<'static>>, DataError> {
-                    self.relativetime_iter_ids_cached::<$narrow>(
-                        concat!($unit, "-narrow"),
-                        concat!($unit, "-short"),
-                    )
-                }
-            }
+            make_data_provider!(@impl $long, $unit);
+            make_data_provider!(@impl $short, concat!($unit, "-short"));
+            make_data_provider!(@impl $narrow, concat!($unit, "-narrow"));
         )+
     };
 }
@@ -258,10 +219,15 @@ mod tests {
 
     #[test]
     fn test_long_and_narrow_differ_from_short() {
-        fn load<M>(provider: &SourceDataProvider, locale: DataLocale) -> Option<DataPayload<M>>
+        use icu::locale::fallback::LocaleFallbacker;
+        use icu_provider_adapters::fallback::LocaleFallbackProvider;
+        use icu_provider_blob::BlobDataProvider;
+        use icu_provider_export::blob_exporter::BlobExporter;
+        use icu_provider_export::prelude::*;
+
+        fn load<M>(provider: &impl DataProvider<M>, locale: DataLocale) -> Option<DataPayload<M>>
         where
             M: DataMarker,
-            SourceDataProvider: DataProvider<M>,
         {
             provider
                 .load(DataRequest {
@@ -273,30 +239,153 @@ mod tests {
                 .map(|response| response.payload)
         }
 
+        fn load_with_base<O, B>(
+            provider: &(impl DataProvider<O> + DataProvider<B>),
+            locale: DataLocale,
+        ) -> DataPayload<icu_provider::marker::ErasedMarker<RelativeTimePatternData<'static>>>
+        where
+            O: DataMarker<DataStruct = RelativeTimePatternData<'static>>,
+            B: DataMarker<DataStruct = RelativeTimePatternData<'static>>,
+        {
+            match load::<O>(provider, locale) {
+                Some(p) => p.cast(),
+                None => load::<B>(provider, locale).unwrap().cast(),
+            }
+        }
+
         let provider = SourceDataProvider::new_testing();
 
+        // SourceDataProvider stays pure and serves full data directly for every width.
+        assert_eq!(
+            load::<RelativetimeDayLongV1>(&provider, data_locale!("und"))
+                .unwrap()
+                .get(),
+            load::<RelativetimeDayShortV1>(&provider, data_locale!("und"))
+                .unwrap()
+                .get(),
+        );
+        assert_eq!(
+            load::<RelativetimeDayLongV1>(&provider, data_locale!("en"))
+                .unwrap()
+                .get(),
+            load::<RelativetimeDayShortV1>(&provider, data_locale!("en"))
+                .unwrap()
+                .get(),
+        );
+
+        let fallbacker = LocaleFallbacker::try_new_unstable(&provider).unwrap();
+        let mut blob_bytes = Vec::new();
+        ExportDriver::new(
+            [DataLocaleFamily::FULL],
+            DeduplicationStrategy::Maximal.into(),
+            fallbacker.clone(),
+        )
+        .with_markers([
+            RelativetimeDayLongV1::INFO,
+            RelativetimeDayShortV1::INFO,
+            RelativetimeDayNarrowV1::INFO,
+            RelativetimeYearLongV1::INFO,
+            RelativetimeYearShortV1::INFO,
+            RelativetimeYearNarrowV1::INFO,
+        ])
+        .export(
+            &provider,
+            BlobExporter::new_with_sink(Box::new(&mut blob_bytes)),
+        )
+        .unwrap();
+
+        let blob = BlobDataProvider::try_new_from_blob(blob_bytes.into()).unwrap();
+        let blob_deser = blob.as_deserializing();
+
         // Root (`und`): long and narrow patterns equal short across all fields.
-        assert!(load::<RelativetimeDayShortV1>(&provider, data_locale!("und")).is_some());
-        assert!(load::<RelativetimeDayLongV1>(&provider, data_locale!("und")).is_none());
-        assert!(load::<RelativetimeDayNarrowV1>(&provider, data_locale!("und")).is_none());
+        assert!(load::<RelativetimeDayShortV1>(&blob_deser, data_locale!("und")).is_some());
+        assert!(load::<RelativetimeDayLongV1>(&blob_deser, data_locale!("und")).is_none());
+        assert!(load::<RelativetimeDayNarrowV1>(&blob_deser, data_locale!("und")).is_none());
 
         // English: `day` long matches short, while `day` narrow differs (`in {0}d`).
-        assert!(load::<RelativetimeDayShortV1>(&provider, data_locale!("en")).is_some());
-        assert!(load::<RelativetimeDayLongV1>(&provider, data_locale!("en")).is_none());
-        assert!(load::<RelativetimeDayNarrowV1>(&provider, data_locale!("en")).is_some());
+        assert!(load::<RelativetimeDayShortV1>(&blob_deser, data_locale!("en")).is_some());
+        assert!(load::<RelativetimeDayLongV1>(&blob_deser, data_locale!("en")).is_none());
+        assert!(load::<RelativetimeDayNarrowV1>(&blob_deser, data_locale!("en")).is_some());
+
+        let blob_fb = LocaleFallbackProvider::new(&blob, fallbacker.clone());
+        let blob_fb_deser = blob_fb.as_deserializing();
 
         // `en-001` narrow `day` equals `en-001` short (`in {0} days`), while parent `en`
-        // narrow differs (`in {0}d`), so `en-001` retains its narrow entry.
+        // narrow differs (`in {0}d`), so `en-001` retains its narrow entry even though
+        // `en-001` short was vertically deduplicated.
         let en_001_narrow =
-            load::<RelativetimeDayNarrowV1>(&provider, data_locale!("en-001")).unwrap();
+            load::<RelativetimeDayNarrowV1>(&blob_deser, data_locale!("en-001")).unwrap();
         let en_001_short =
-            load::<RelativetimeDayShortV1>(&provider, data_locale!("en-001")).unwrap();
-        let en_narrow = load::<RelativetimeDayNarrowV1>(&provider, data_locale!("en")).unwrap();
+            load::<RelativetimeDayShortV1>(&blob_fb_deser, data_locale!("en-001")).unwrap();
+        let en_narrow = load::<RelativetimeDayNarrowV1>(&blob_deser, data_locale!("en")).unwrap();
         assert_eq!(en_001_narrow.get(), en_001_short.get());
         assert_ne!(en_001_narrow.get(), en_narrow.get());
 
         // Arabic `year`: long matches short in CLDR and is omitted.
-        assert!(load::<RelativetimeYearShortV1>(&provider, data_locale!("ar")).is_some());
-        assert!(load::<RelativetimeYearLongV1>(&provider, data_locale!("ar")).is_none());
+        assert!(load::<RelativetimeYearShortV1>(&blob_deser, data_locale!("ar")).is_some());
+        assert!(load::<RelativetimeYearLongV1>(&blob_deser, data_locale!("ar")).is_none());
+
+        // With fallback enabled on top of the exported blob, every locale resolves identically
+        // to SourceDataProvider.
+        let source_fb = LocaleFallbackProvider::new(&provider, fallbacker.clone());
+        for loc in [
+            data_locale!("und"),
+            data_locale!("en"),
+            data_locale!("en-001"),
+            data_locale!("ar"),
+            data_locale!("ar-EG"),
+        ] {
+            assert_eq!(
+                load_with_base::<RelativetimeDayLongV1, RelativetimeDayShortV1>(
+                    &blob_fb_deser,
+                    loc
+                )
+                .get(),
+                load::<RelativetimeDayLongV1>(&source_fb, loc)
+                    .unwrap()
+                    .get(),
+                "DayLong mismatch for {loc}"
+            );
+            assert_eq!(
+                load_with_base::<RelativetimeDayNarrowV1, RelativetimeDayShortV1>(
+                    &blob_fb_deser,
+                    loc
+                )
+                .get(),
+                load::<RelativetimeDayNarrowV1>(&source_fb, loc)
+                    .unwrap()
+                    .get(),
+                "DayNarrow mismatch for {loc}"
+            );
+            assert_eq!(
+                load_with_base::<RelativetimeYearLongV1, RelativetimeYearShortV1>(
+                    &blob_fb_deser,
+                    loc
+                )
+                .get(),
+                load::<RelativetimeYearLongV1>(&source_fb, loc)
+                    .unwrap()
+                    .get(),
+                "YearLong mismatch for {loc}"
+            );
+        }
+
+        // Partial export omitting the Short base emits full data for the overlay marker.
+        let mut partial_bytes = Vec::new();
+        ExportDriver::new(
+            [DataLocaleFamily::FULL],
+            DeduplicationStrategy::Maximal.into(),
+            fallbacker,
+        )
+        .with_markers([RelativetimeDayLongV1::INFO])
+        .export(
+            &provider,
+            BlobExporter::new_with_sink(Box::new(&mut partial_bytes)),
+        )
+        .unwrap();
+        let partial_blob = BlobDataProvider::try_new_from_blob(partial_bytes.into()).unwrap();
+        let partial_deser = partial_blob.as_deserializing();
+        assert!(load::<RelativetimeDayLongV1>(&partial_deser, data_locale!("und")).is_some());
+        assert!(load::<RelativetimeDayLongV1>(&partial_deser, data_locale!("en")).is_some());
     }
 }

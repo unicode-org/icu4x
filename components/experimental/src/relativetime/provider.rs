@@ -23,6 +23,10 @@ icu_provider::data_marker!(
     /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeSecondLongV1,
     RelativeTimePatternData<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::always(
+        &RelativetimeSecondShortV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `RelativetimeSecondShortV1`
@@ -36,6 +40,10 @@ icu_provider::data_marker!(
     /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeSecondNarrowV1,
     RelativeTimePatternData<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::always(
+        &RelativetimeSecondShortV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `RelativetimeMinuteLongV1`
@@ -44,6 +52,10 @@ icu_provider::data_marker!(
     /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeMinuteLongV1,
     RelativeTimePatternData<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::always(
+        &RelativetimeMinuteShortV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `RelativetimeMinuteShortV1`
@@ -57,6 +69,10 @@ icu_provider::data_marker!(
     /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeMinuteNarrowV1,
     RelativeTimePatternData<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::always(
+        &RelativetimeMinuteShortV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `RelativetimeHourLongV1`
@@ -65,6 +81,10 @@ icu_provider::data_marker!(
     /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeHourLongV1,
     RelativeTimePatternData<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::always(
+        &RelativetimeHourShortV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `RelativetimeHourShortV1`
@@ -78,6 +98,10 @@ icu_provider::data_marker!(
     /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeHourNarrowV1,
     RelativeTimePatternData<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::always(
+        &RelativetimeHourShortV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `RelativetimeDayLongV1`
@@ -86,6 +110,10 @@ icu_provider::data_marker!(
     /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeDayLongV1,
     RelativeTimePatternData<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::always(
+        &RelativetimeDayShortV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `RelativetimeDayShortV1`
@@ -99,6 +127,10 @@ icu_provider::data_marker!(
     /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeDayNarrowV1,
     RelativeTimePatternData<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::always(
+        &RelativetimeDayShortV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `RelativetimeWeekLongV1`
@@ -107,6 +139,10 @@ icu_provider::data_marker!(
     /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeWeekLongV1,
     RelativeTimePatternData<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::always(
+        &RelativetimeWeekShortV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `RelativetimeWeekShortV1`
@@ -120,6 +156,10 @@ icu_provider::data_marker!(
     /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeWeekNarrowV1,
     RelativeTimePatternData<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::always(
+        &RelativetimeWeekShortV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `RelativetimeMonthLongV1`
@@ -128,6 +168,10 @@ icu_provider::data_marker!(
     /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeMonthLongV1,
     RelativeTimePatternData<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::always(
+        &RelativetimeMonthShortV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `RelativetimeMonthShortV1`
@@ -141,6 +185,10 @@ icu_provider::data_marker!(
     /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeMonthNarrowV1,
     RelativeTimePatternData<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::always(
+        &RelativetimeMonthShortV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `RelativetimeQuarterLongV1`
@@ -149,6 +197,10 @@ icu_provider::data_marker!(
     /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeQuarterLongV1,
     RelativeTimePatternData<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::always(
+        &RelativetimeQuarterShortV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `RelativetimeQuarterShortV1`
@@ -162,6 +214,10 @@ icu_provider::data_marker!(
     /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeQuarterNarrowV1,
     RelativeTimePatternData<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::always(
+        &RelativetimeQuarterShortV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `RelativetimeYearLongV1`
@@ -170,6 +226,10 @@ icu_provider::data_marker!(
     /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeYearLongV1,
     RelativeTimePatternData<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::always(
+        &RelativetimeYearShortV1::INFO,
+    )),
 );
 icu_provider::data_marker!(
     /// `RelativetimeYearShortV1`
@@ -183,6 +243,10 @@ icu_provider::data_marker!(
     /// to the `Short` marker across the locale fallback chain may be omitted.
     RelativetimeYearNarrowV1,
     RelativeTimePatternData<'static>,
+    #[cfg(feature = "datagen")]
+    overlay_base = Some(icu_provider::marker::OverlayBase::always(
+        &RelativetimeYearShortV1::INFO,
+    )),
 );
 
 /// Relative time format  data struct.
