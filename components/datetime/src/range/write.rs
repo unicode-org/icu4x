@@ -3,6 +3,7 @@
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
 use crate::FormattedDateTime;
+use crate::format::datetime::try_write_pattern_items;
 use crate::parts;
 use crate::provider::pattern::PatternItem;
 use crate::provider::pattern::runtime;
@@ -121,32 +122,22 @@ struct FormattedSingleSide<'a, 'l> {
 
 impl Writeable for FormattedSingleSide<'_, '_> {
     fn write_to_parts<S: PartsWrite + ?Sized>(&self, sink: &mut S) -> Result<(), fmt::Error> {
-        let decimal_formatter = self.datetime.names.decimal_formatter;
-
-        for item in self.items_and_options.iter_items() {
-            match item {
-                PatternItem::Literal(ch) => sink.write_char(ch)?,
-                PatternItem::Field(field) => {
-                    let r = crate::format::datetime::try_write_field(
-                        field,
-                        self.metadata,
-                        &self.datetime.input,
-                        &self.datetime.names,
-                        decimal_formatter,
-                        sink,
-                    );
-
-                    match r {
-                        Ok(Ok(())) => {}
-                        Err(fmt::Error) => return Err(fmt::Error),
-                        Ok(Err(e)) => {
-                            debug_assert!(false, "unexpected error in FormattedSingleSide: {e:?}");
-                        }
-                    }
-                }
+        let result = try_write_pattern_items(
+            self.metadata,
+            self.items_and_options.iter_items(),
+            &self.datetime.input,
+            &self.datetime.names,
+            self.datetime.names.decimal_formatter,
+            sink,
+        );
+        match result {
+            Ok(Ok(())) => Ok(()),
+            Err(fmt::Error) => Err(fmt::Error),
+            Ok(Err(e)) => {
+                debug_assert!(false, "unexpected error in FormattedSingleSide: {e:?}");
+                Ok(())
             }
         }
-        Ok(())
     }
 }
 
