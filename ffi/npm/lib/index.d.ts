@@ -368,6 +368,8 @@ export { LocaleDirection } from "./LocaleDirection"
 
 export { LanguageDisplayUnstable } from "./LanguageDisplayUnstable"
 
+export { LocaleNamesFallbackUnstable } from "./LocaleNamesFallbackUnstable"
+
 export { PartCategory } from "./PartCategory"
 
 export { PartKind } from "./PartKind"

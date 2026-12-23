@@ -3,6 +3,7 @@ import { DataError } from "./DataError.mjs"
 import { DataProvider } from "./DataProvider.mjs"
 import { LanguageDisplayUnstable } from "./LanguageDisplayUnstable.mjs"
 import { Locale } from "./Locale.mjs"
+import { LocaleNamesFallbackUnstable } from "./LocaleNamesFallbackUnstable.mjs"
 import wasm from "./diplomat-wasm.mjs";
 import * as diplomatRuntime from "./diplomat-runtime.mjs";
 
@@ -56,18 +57,21 @@ export class LocaleNamesUnstable {
     /**
      * See the [Rust documentation for `new_light_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.new_light_with_fallback) for more information.
      *
+     * See the [Rust documentation for `try_new_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.try_new_light) for more information.
+     *
      * @experimental
      */
-    static forRegionLight(locale, region) {
+    static forRegionLight(locale, region, fallback) {
         let functionCleanupArena = new diplomatRuntime.CleanupArena();
 
         const regionSlice = functionCleanupArena.alloc(diplomatRuntime.DiplomatBuf.sliceWrapper(wasm, diplomatRuntime.DiplomatBuf.str8(wasm, region)));
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
-    wasm.icu4x_LocaleNamesUnstable_for_region_light_mv1(locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), regionSlice.ptr, write.buffer);
+
+        const result = wasm.icu4x_LocaleNamesUnstable_for_region_light_mv1(locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), regionSlice.ptr, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
-            return write.readString8();
+            return result === 0 ? null : write.readString8();
         }
 
         finally {
@@ -83,7 +87,7 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forRegionLightWithProvider(provider, locale, region) {
+    static forRegionLightWithProvider(provider, locale, region, fallback) {
         let functionCleanupArena = new diplomatRuntime.CleanupArena();
 
         const regionSlice = functionCleanupArena.alloc(diplomatRuntime.DiplomatBuf.sliceWrapper(wasm, diplomatRuntime.DiplomatBuf.str8(wasm, region)));
@@ -92,7 +96,7 @@ export class LocaleNamesUnstable {
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_region_light_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), regionSlice.ptr, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_region_light_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), regionSlice.ptr, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -114,18 +118,21 @@ export class LocaleNamesUnstable {
     /**
      * See the [Rust documentation for `new_tiny_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.new_tiny_with_fallback) for more information.
      *
+     * See the [Rust documentation for `try_new_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.try_new_tiny) for more information.
+     *
      * @experimental
      */
-    static forRegionTiny(locale, region) {
+    static forRegionTiny(locale, region, fallback) {
         let functionCleanupArena = new diplomatRuntime.CleanupArena();
 
         const regionSlice = functionCleanupArena.alloc(diplomatRuntime.DiplomatBuf.sliceWrapper(wasm, diplomatRuntime.DiplomatBuf.str8(wasm, region)));
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
-    wasm.icu4x_LocaleNamesUnstable_for_region_tiny_mv1(locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), regionSlice.ptr, write.buffer);
+
+        const result = wasm.icu4x_LocaleNamesUnstable_for_region_tiny_mv1(locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), regionSlice.ptr, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
-            return write.readString8();
+            return result === 0 ? null : write.readString8();
         }
 
         finally {
@@ -141,7 +148,7 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forRegionTinyWithProvider(provider, locale, region) {
+    static forRegionTinyWithProvider(provider, locale, region, fallback) {
         let functionCleanupArena = new diplomatRuntime.CleanupArena();
 
         const regionSlice = functionCleanupArena.alloc(diplomatRuntime.DiplomatBuf.sliceWrapper(wasm, diplomatRuntime.DiplomatBuf.str8(wasm, region)));
@@ -150,7 +157,7 @@ export class LocaleNamesUnstable {
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_region_tiny_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), regionSlice.ptr, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_region_tiny_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), regionSlice.ptr, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -172,18 +179,21 @@ export class LocaleNamesUnstable {
     /**
      * See the [Rust documentation for `new_short_tiny_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.new_short_tiny_with_fallback) for more information.
      *
+     * See the [Rust documentation for `try_new_short_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.try_new_short_tiny) for more information.
+     *
      * @experimental
      */
-    static forRegionShortTiny(locale, region) {
+    static forRegionShortTiny(locale, region, fallback) {
         let functionCleanupArena = new diplomatRuntime.CleanupArena();
 
         const regionSlice = functionCleanupArena.alloc(diplomatRuntime.DiplomatBuf.sliceWrapper(wasm, diplomatRuntime.DiplomatBuf.str8(wasm, region)));
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
-    wasm.icu4x_LocaleNamesUnstable_for_region_short_tiny_mv1(locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), regionSlice.ptr, write.buffer);
+
+        const result = wasm.icu4x_LocaleNamesUnstable_for_region_short_tiny_mv1(locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), regionSlice.ptr, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
-            return write.readString8();
+            return result === 0 ? null : write.readString8();
         }
 
         finally {
@@ -199,7 +209,7 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forRegionShortTinyWithProvider(provider, locale, region) {
+    static forRegionShortTinyWithProvider(provider, locale, region, fallback) {
         let functionCleanupArena = new diplomatRuntime.CleanupArena();
 
         const regionSlice = functionCleanupArena.alloc(diplomatRuntime.DiplomatBuf.sliceWrapper(wasm, diplomatRuntime.DiplomatBuf.str8(wasm, region)));
@@ -208,7 +218,7 @@ export class LocaleNamesUnstable {
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_region_short_tiny_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), regionSlice.ptr, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_region_short_tiny_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), regionSlice.ptr, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -230,18 +240,21 @@ export class LocaleNamesUnstable {
     /**
      * See the [Rust documentation for `new_short_light_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.new_short_light_with_fallback) for more information.
      *
+     * See the [Rust documentation for `try_new_short_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.try_new_short_light) for more information.
+     *
      * @experimental
      */
-    static forRegionShortLight(locale, region) {
+    static forRegionShortLight(locale, region, fallback) {
         let functionCleanupArena = new diplomatRuntime.CleanupArena();
 
         const regionSlice = functionCleanupArena.alloc(diplomatRuntime.DiplomatBuf.sliceWrapper(wasm, diplomatRuntime.DiplomatBuf.str8(wasm, region)));
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
-    wasm.icu4x_LocaleNamesUnstable_for_region_short_light_mv1(locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), regionSlice.ptr, write.buffer);
+
+        const result = wasm.icu4x_LocaleNamesUnstable_for_region_short_light_mv1(locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), regionSlice.ptr, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
-            return write.readString8();
+            return result === 0 ? null : write.readString8();
         }
 
         finally {
@@ -257,7 +270,7 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forRegionShortLightWithProvider(provider, locale, region) {
+    static forRegionShortLightWithProvider(provider, locale, region, fallback) {
         let functionCleanupArena = new diplomatRuntime.CleanupArena();
 
         const regionSlice = functionCleanupArena.alloc(diplomatRuntime.DiplomatBuf.sliceWrapper(wasm, diplomatRuntime.DiplomatBuf.str8(wasm, region)));
@@ -266,7 +279,7 @@ export class LocaleNamesUnstable {
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_region_short_light_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), regionSlice.ptr, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_region_short_light_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), regionSlice.ptr, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -288,18 +301,21 @@ export class LocaleNamesUnstable {
     /**
      * See the [Rust documentation for `new_light_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.new_light_with_fallback) for more information.
      *
+     * See the [Rust documentation for `try_new_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.try_new_light) for more information.
+     *
      * @experimental
      */
-    static forScriptLight(locale, script) {
+    static forScriptLight(locale, script, fallback) {
         let functionCleanupArena = new diplomatRuntime.CleanupArena();
 
         const scriptSlice = functionCleanupArena.alloc(diplomatRuntime.DiplomatBuf.sliceWrapper(wasm, diplomatRuntime.DiplomatBuf.str8(wasm, script)));
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
-    wasm.icu4x_LocaleNamesUnstable_for_script_light_mv1(locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), scriptSlice.ptr, write.buffer);
+
+        const result = wasm.icu4x_LocaleNamesUnstable_for_script_light_mv1(locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), scriptSlice.ptr, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
-            return write.readString8();
+            return result === 0 ? null : write.readString8();
         }
 
         finally {
@@ -315,7 +331,7 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forScriptLightWithProvider(provider, locale, script) {
+    static forScriptLightWithProvider(provider, locale, script, fallback) {
         let functionCleanupArena = new diplomatRuntime.CleanupArena();
 
         const scriptSlice = functionCleanupArena.alloc(diplomatRuntime.DiplomatBuf.sliceWrapper(wasm, diplomatRuntime.DiplomatBuf.str8(wasm, script)));
@@ -324,7 +340,7 @@ export class LocaleNamesUnstable {
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_script_light_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), scriptSlice.ptr, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_script_light_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), scriptSlice.ptr, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -346,18 +362,21 @@ export class LocaleNamesUnstable {
     /**
      * See the [Rust documentation for `new_tiny_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.new_tiny_with_fallback) for more information.
      *
+     * See the [Rust documentation for `try_new_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.try_new_tiny) for more information.
+     *
      * @experimental
      */
-    static forScriptTiny(locale, script) {
+    static forScriptTiny(locale, script, fallback) {
         let functionCleanupArena = new diplomatRuntime.CleanupArena();
 
         const scriptSlice = functionCleanupArena.alloc(diplomatRuntime.DiplomatBuf.sliceWrapper(wasm, diplomatRuntime.DiplomatBuf.str8(wasm, script)));
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
-    wasm.icu4x_LocaleNamesUnstable_for_script_tiny_mv1(locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), scriptSlice.ptr, write.buffer);
+
+        const result = wasm.icu4x_LocaleNamesUnstable_for_script_tiny_mv1(locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), scriptSlice.ptr, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
-            return write.readString8();
+            return result === 0 ? null : write.readString8();
         }
 
         finally {
@@ -373,7 +392,7 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forScriptTinyWithProvider(provider, locale, script) {
+    static forScriptTinyWithProvider(provider, locale, script, fallback) {
         let functionCleanupArena = new diplomatRuntime.CleanupArena();
 
         const scriptSlice = functionCleanupArena.alloc(diplomatRuntime.DiplomatBuf.sliceWrapper(wasm, diplomatRuntime.DiplomatBuf.str8(wasm, script)));
@@ -382,7 +401,7 @@ export class LocaleNamesUnstable {
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_script_tiny_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), scriptSlice.ptr, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_script_tiny_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), scriptSlice.ptr, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -404,18 +423,21 @@ export class LocaleNamesUnstable {
     /**
      * See the [Rust documentation for `new_heavy_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.new_heavy_with_fallback) for more information.
      *
+     * See the [Rust documentation for `try_new_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.try_new_heavy) for more information.
+     *
      * @experimental
      */
-    static forScriptHeavy(locale, script) {
+    static forScriptHeavy(locale, script, fallback) {
         let functionCleanupArena = new diplomatRuntime.CleanupArena();
 
         const scriptSlice = functionCleanupArena.alloc(diplomatRuntime.DiplomatBuf.sliceWrapper(wasm, diplomatRuntime.DiplomatBuf.str8(wasm, script)));
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
-    wasm.icu4x_LocaleNamesUnstable_for_script_heavy_mv1(locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), scriptSlice.ptr, write.buffer);
+
+        const result = wasm.icu4x_LocaleNamesUnstable_for_script_heavy_mv1(locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), scriptSlice.ptr, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
-            return write.readString8();
+            return result === 0 ? null : write.readString8();
         }
 
         finally {
@@ -431,7 +453,7 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forScriptHeavyWithProvider(provider, locale, script) {
+    static forScriptHeavyWithProvider(provider, locale, script, fallback) {
         let functionCleanupArena = new diplomatRuntime.CleanupArena();
 
         const scriptSlice = functionCleanupArena.alloc(diplomatRuntime.DiplomatBuf.sliceWrapper(wasm, diplomatRuntime.DiplomatBuf.str8(wasm, script)));
@@ -440,7 +462,7 @@ export class LocaleNamesUnstable {
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_script_heavy_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), scriptSlice.ptr, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_script_heavy_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), scriptSlice.ptr, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -462,18 +484,21 @@ export class LocaleNamesUnstable {
     /**
      * See the [Rust documentation for `new_short_heavy_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.new_short_heavy_with_fallback) for more information.
      *
+     * See the [Rust documentation for `try_new_short_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.try_new_short_heavy) for more information.
+     *
      * @experimental
      */
-    static forScriptShortHeavy(locale, script) {
+    static forScriptShortHeavy(locale, script, fallback) {
         let functionCleanupArena = new diplomatRuntime.CleanupArena();
 
         const scriptSlice = functionCleanupArena.alloc(diplomatRuntime.DiplomatBuf.sliceWrapper(wasm, diplomatRuntime.DiplomatBuf.str8(wasm, script)));
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
-    wasm.icu4x_LocaleNamesUnstable_for_script_short_heavy_mv1(locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), scriptSlice.ptr, write.buffer);
+
+        const result = wasm.icu4x_LocaleNamesUnstable_for_script_short_heavy_mv1(locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), scriptSlice.ptr, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
-            return write.readString8();
+            return result === 0 ? null : write.readString8();
         }
 
         finally {
@@ -489,7 +514,7 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forScriptShortHeavyWithProvider(provider, locale, script) {
+    static forScriptShortHeavyWithProvider(provider, locale, script, fallback) {
         let functionCleanupArena = new diplomatRuntime.CleanupArena();
 
         const scriptSlice = functionCleanupArena.alloc(diplomatRuntime.DiplomatBuf.sliceWrapper(wasm, diplomatRuntime.DiplomatBuf.str8(wasm, script)));
@@ -498,7 +523,7 @@ export class LocaleNamesUnstable {
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_script_short_heavy_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), scriptSlice.ptr, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_script_short_heavy_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), scriptSlice.ptr, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -520,18 +545,21 @@ export class LocaleNamesUnstable {
     /**
      * See the [Rust documentation for `new_heavy_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.VariantDisplayName.html#method.new_heavy_with_fallback) for more information.
      *
+     * See the [Rust documentation for `try_new_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.VariantDisplayName.html#method.try_new_heavy) for more information.
+     *
      * @experimental
      */
-    static forVariantHeavy(locale, variant) {
+    static forVariantHeavy(locale, variant, fallback) {
         let functionCleanupArena = new diplomatRuntime.CleanupArena();
 
         const variantSlice = functionCleanupArena.alloc(diplomatRuntime.DiplomatBuf.sliceWrapper(wasm, diplomatRuntime.DiplomatBuf.str8(wasm, variant)));
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
-    wasm.icu4x_LocaleNamesUnstable_for_variant_heavy_mv1(locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), variantSlice.ptr, write.buffer);
+
+        const result = wasm.icu4x_LocaleNamesUnstable_for_variant_heavy_mv1(locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), variantSlice.ptr, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
-            return write.readString8();
+            return result === 0 ? null : write.readString8();
         }
 
         finally {
@@ -547,7 +575,7 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forVariantHeavyWithProvider(provider, locale, variant) {
+    static forVariantHeavyWithProvider(provider, locale, variant, fallback) {
         let functionCleanupArena = new diplomatRuntime.CleanupArena();
 
         const variantSlice = functionCleanupArena.alloc(diplomatRuntime.DiplomatBuf.sliceWrapper(wasm, diplomatRuntime.DiplomatBuf.str8(wasm, variant)));
@@ -556,7 +584,7 @@ export class LocaleNamesUnstable {
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_variant_heavy_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), variantSlice.ptr, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_variant_heavy_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), variantSlice.ptr, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -580,13 +608,13 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forLanguageIdentifierLight(locale, langid, languageDisplay) {
+    static forLanguageIdentifierLight(locale, langid, languageDisplay, fallback) {
         const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 5, 4, true);
 
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_light_mv1(diplomatReceive.buffer, locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_light_mv1(diplomatReceive.buffer, locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -608,13 +636,13 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forLanguageIdentifierLightWithProvider(provider, locale, langid, languageDisplay) {
+    static forLanguageIdentifierLightWithProvider(provider, locale, langid, languageDisplay, fallback) {
         const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 5, 4, true);
 
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_light_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_light_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -636,13 +664,13 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forLanguageIdentifierTiny(locale, langid, languageDisplay) {
+    static forLanguageIdentifierTiny(locale, langid, languageDisplay, fallback) {
         const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 5, 4, true);
 
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_tiny_mv1(diplomatReceive.buffer, locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_tiny_mv1(diplomatReceive.buffer, locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -664,13 +692,13 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forLanguageIdentifierTinyWithProvider(provider, locale, langid, languageDisplay) {
+    static forLanguageIdentifierTinyWithProvider(provider, locale, langid, languageDisplay, fallback) {
         const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 5, 4, true);
 
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_tiny_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_tiny_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -692,13 +720,13 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forLanguageIdentifierShortLight(locale, langid, languageDisplay) {
+    static forLanguageIdentifierShortLight(locale, langid, languageDisplay, fallback) {
         const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 5, 4, true);
 
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_short_light_mv1(diplomatReceive.buffer, locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_short_light_mv1(diplomatReceive.buffer, locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -720,13 +748,13 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forLanguageIdentifierShortLightWithProvider(provider, locale, langid, languageDisplay) {
+    static forLanguageIdentifierShortLightWithProvider(provider, locale, langid, languageDisplay, fallback) {
         const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 5, 4, true);
 
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_short_light_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_short_light_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -748,13 +776,13 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forLanguageIdentifierLongLight(locale, langid, languageDisplay) {
+    static forLanguageIdentifierLongLight(locale, langid, languageDisplay, fallback) {
         const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 5, 4, true);
 
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_long_light_mv1(diplomatReceive.buffer, locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_long_light_mv1(diplomatReceive.buffer, locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -776,13 +804,13 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forLanguageIdentifierLongLightWithProvider(provider, locale, langid, languageDisplay) {
+    static forLanguageIdentifierLongLightWithProvider(provider, locale, langid, languageDisplay, fallback) {
         const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 5, 4, true);
 
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_long_light_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_long_light_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -804,13 +832,13 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forLanguageIdentifierMenuLight(locale, langid, languageDisplay) {
+    static forLanguageIdentifierMenuLight(locale, langid, languageDisplay, fallback) {
         const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 5, 4, true);
 
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_menu_light_mv1(diplomatReceive.buffer, locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_menu_light_mv1(diplomatReceive.buffer, locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -832,13 +860,13 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forLanguageIdentifierMenuLightWithProvider(provider, locale, langid, languageDisplay) {
+    static forLanguageIdentifierMenuLightWithProvider(provider, locale, langid, languageDisplay, fallback) {
         const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 5, 4, true);
 
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_menu_light_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_menu_light_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -860,13 +888,13 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forLanguageIdentifierShortMenuLight(locale, langid, languageDisplay) {
+    static forLanguageIdentifierShortMenuLight(locale, langid, languageDisplay, fallback) {
         const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 5, 4, true);
 
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_light_mv1(diplomatReceive.buffer, locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_light_mv1(diplomatReceive.buffer, locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -888,13 +916,13 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forLanguageIdentifierShortMenuLightWithProvider(provider, locale, langid, languageDisplay) {
+    static forLanguageIdentifierShortMenuLightWithProvider(provider, locale, langid, languageDisplay, fallback) {
         const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 5, 4, true);
 
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_light_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_light_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -916,13 +944,13 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forLanguageIdentifierHeavy(locale, langid, languageDisplay) {
+    static forLanguageIdentifierHeavy(locale, langid, languageDisplay, fallback) {
         const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 5, 4, true);
 
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_heavy_mv1(diplomatReceive.buffer, locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_heavy_mv1(diplomatReceive.buffer, locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -944,13 +972,13 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forLanguageIdentifierHeavyWithProvider(provider, locale, langid, languageDisplay) {
+    static forLanguageIdentifierHeavyWithProvider(provider, locale, langid, languageDisplay, fallback) {
         const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 5, 4, true);
 
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_heavy_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_heavy_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -972,13 +1000,13 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forLanguageIdentifierShortHeavy(locale, langid, languageDisplay) {
+    static forLanguageIdentifierShortHeavy(locale, langid, languageDisplay, fallback) {
         const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 5, 4, true);
 
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_short_heavy_mv1(diplomatReceive.buffer, locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_short_heavy_mv1(diplomatReceive.buffer, locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -1000,13 +1028,13 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forLanguageIdentifierShortHeavyWithProvider(provider, locale, langid, languageDisplay) {
+    static forLanguageIdentifierShortHeavyWithProvider(provider, locale, langid, languageDisplay, fallback) {
         const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 5, 4, true);
 
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_short_heavy_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_short_heavy_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -1028,13 +1056,13 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forLanguageIdentifierLongHeavy(locale, langid, languageDisplay) {
+    static forLanguageIdentifierLongHeavy(locale, langid, languageDisplay, fallback) {
         const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 5, 4, true);
 
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_long_heavy_mv1(diplomatReceive.buffer, locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_long_heavy_mv1(diplomatReceive.buffer, locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -1056,13 +1084,13 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forLanguageIdentifierLongHeavyWithProvider(provider, locale, langid, languageDisplay) {
+    static forLanguageIdentifierLongHeavyWithProvider(provider, locale, langid, languageDisplay, fallback) {
         const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 5, 4, true);
 
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_long_heavy_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_long_heavy_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -1084,13 +1112,13 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forLanguageIdentifierMenuHeavy(locale, langid, languageDisplay) {
+    static forLanguageIdentifierMenuHeavy(locale, langid, languageDisplay, fallback) {
         const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 5, 4, true);
 
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_menu_heavy_mv1(diplomatReceive.buffer, locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_menu_heavy_mv1(diplomatReceive.buffer, locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -1112,13 +1140,13 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forLanguageIdentifierMenuHeavyWithProvider(provider, locale, langid, languageDisplay) {
+    static forLanguageIdentifierMenuHeavyWithProvider(provider, locale, langid, languageDisplay, fallback) {
         const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 5, 4, true);
 
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_menu_heavy_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_menu_heavy_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -1140,13 +1168,13 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forLanguageIdentifierShortMenuHeavy(locale, langid, languageDisplay) {
+    static forLanguageIdentifierShortMenuHeavy(locale, langid, languageDisplay, fallback) {
         const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 5, 4, true);
 
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_heavy_mv1(diplomatReceive.buffer, locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_heavy_mv1(diplomatReceive.buffer, locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {
@@ -1168,13 +1196,13 @@ export class LocaleNamesUnstable {
      *
      * @experimental
      */
-    static forLanguageIdentifierShortMenuHeavyWithProvider(provider, locale, langid, languageDisplay) {
+    static forLanguageIdentifierShortMenuHeavyWithProvider(provider, locale, langid, languageDisplay, fallback) {
         const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 5, 4, true);
 
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
 
-        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_heavy_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, write.buffer);
+        const result = wasm.icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_heavy_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'), locale instanceof Locale ? locale.ffiValue : typeError('locale', 'Locale'), langid instanceof Locale ? langid.ffiValue : typeError('langid', 'Locale'), new LanguageDisplayUnstable(languageDisplay).ffiValue, new LocaleNamesFallbackUnstable(fallback).ffiValue, write.buffer);
 
         try {
             if (!diplomatReceive.resultFlag) {

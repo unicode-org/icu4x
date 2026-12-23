@@ -2,7 +2,9 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
+#include <icu4x/DataError.hpp>
 #include <icu4x/Locale.hpp>
+#include <icu4x/LocaleNamesFallbackUnstable.hpp>
 #include <icu4x/LocaleNamesUnstable.hpp>
 #include <icu4x/Logger.hpp>
 
@@ -167,31 +169,66 @@ int main() {
 
   // Region display name
   std::unique_ptr<Locale> formattingLocale = Locale::from_string("fr").ok().value();
-  out = LocaleNamesUnstable::for_region_light(*formattingLocale.get(), "GB");
+  out = LocaleNamesUnstable::for_region_light(*formattingLocale.get(), "GB", LocaleNamesFallbackUnstable::Code).value();
   std::cout << "formatting locale 'fr', region 'GB': " << out << std::endl;
   if (!test_string(out, "Royaume-Uni", "Region display name in French")) {
     return 1;
   }
+  if (LocaleNamesUnstable::for_region_light(*formattingLocale.get(), "GB", LocaleNamesFallbackUnstable::None).value() != "Royaume-Uni") {
+    std::cout << "Expected 'Royaume-Uni' for known region with fallback=none" << std::endl;
+    return 1;
+  }
+  if (LocaleNamesUnstable::for_region_light(*formattingLocale.get(), "QQ", LocaleNamesFallbackUnstable::Code).value() != "QQ") {
+    std::cout << "Expected 'QQ' for unknown region with fallback=code" << std::endl;
+    return 1;
+  }
+  if (LocaleNamesUnstable::for_region_light(*formattingLocale.get(), "QQ", LocaleNamesFallbackUnstable::None).has_value()) {
+    std::cout << "Expected std::nullopt for unknown region with fallback=none" << std::endl;
+    return 1;
+  }
 
   // Script display name
-  out = LocaleNamesUnstable::for_script_light(*formattingLocale.get(), "Latn");
+  out = LocaleNamesUnstable::for_script_light(*formattingLocale.get(), "Latn", LocaleNamesFallbackUnstable::Code).value();
   std::cout << "formatting locale 'fr', script 'Latn': " << out << std::endl;
   if (!test_string(out, "latin", "Script display name in French")) {
     return 1;
   }
+  if (LocaleNamesUnstable::for_script_light(*formattingLocale.get(), "Qabc", LocaleNamesFallbackUnstable::Code).value() != "Qabc") {
+    std::cout << "Expected 'Qabc' for unknown script with fallback=code" << std::endl;
+    return 1;
+  }
+  if (LocaleNamesUnstable::for_script_light(*formattingLocale.get(), "Qabc", LocaleNamesFallbackUnstable::None).has_value()) {
+    std::cout << "Expected std::nullopt for unknown script with fallback=none" << std::endl;
+    return 1;
+  }
 
   // Variant display name
-  out = LocaleNamesUnstable::for_variant_heavy(*formattingLocale.get(), "fonipa");
+  out = LocaleNamesUnstable::for_variant_heavy(*formattingLocale.get(), "fonipa", LocaleNamesFallbackUnstable::Code).value();
   std::cout << "formatting locale 'fr', variant 'fonipa': " << out << std::endl;
   if (!test_string(out, "alphabet phonétique international", "Variant display name in French")) {
+    return 1;
+  }
+  if (LocaleNamesUnstable::for_variant_heavy(*formattingLocale.get(), "zzzzz", LocaleNamesFallbackUnstable::None).has_value()) {
+    std::cout << "Expected std::nullopt for unknown variant with fallback=none" << std::endl;
     return 1;
   }
 
   // Language identifier display name
   std::unique_ptr<Locale> targetLocale = Locale::from_string("en-US").ok().value();
-  out = LocaleNamesUnstable::for_language_identifier_light(*formattingLocale.get(), *targetLocale.get(), LanguageDisplayUnstable::Dialect).ok().value();
+  out = LocaleNamesUnstable::for_language_identifier_light(*formattingLocale.get(), *targetLocale.get(), LanguageDisplayUnstable::Dialect, LocaleNamesFallbackUnstable::None).ok().value();
   std::cout << "formatting locale 'fr', langid 'en-US': " << out << std::endl;
   if (!test_string(out, "anglais américain", "Language identifier display name in French")) {
+    return 1;
+  }
+  std::unique_ptr<Locale> enLocale = Locale::from_string("en").ok().value();
+  std::unique_ptr<Locale> fallbackLangId = Locale::from_string("it-Qabc-150").ok().value();
+  auto fallbackCodeOut = LocaleNamesUnstable::for_language_identifier_light(*enLocale.get(), *fallbackLangId.get(), LanguageDisplayUnstable::Dialect, LocaleNamesFallbackUnstable::Code).ok().value();
+  if (!test_string(fallbackCodeOut, "Italian (Qabc, Europe)", "Compound langid with fallback=code")) {
+    return 1;
+  }
+  auto fallbackNoneRes = LocaleNamesUnstable::for_language_identifier_light(*enLocale.get(), *fallbackLangId.get(), LanguageDisplayUnstable::Dialect, LocaleNamesFallbackUnstable::None);
+  if (fallbackNoneRes.is_ok() || std::move(fallbackNoneRes).err().value() != DataError::IdentifierNotFound) {
+    std::cout << "Expected IdentifierNotFound for compound langid with fallback=none" << std::endl;
     return 1;
   }
 

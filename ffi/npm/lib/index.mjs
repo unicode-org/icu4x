@@ -366,6 +366,8 @@ export { LocaleDirection } from "./LocaleDirection.mjs"
 
 export { LanguageDisplayUnstable } from "./LanguageDisplayUnstable.mjs"
 
+export { LocaleNamesFallbackUnstable } from "./LocaleNamesFallbackUnstable.mjs"
+
 export { PartCategory } from "./PartCategory.mjs"
 
 export { PartKind } from "./PartKind.mjs"
