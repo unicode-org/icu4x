@@ -242,7 +242,7 @@ impl<T> ShortBoxSlice<T> {
     {
         use ShortBoxSliceInner::*;
         match core::mem::take(&mut self.0) {
-            ZeroOne(opt) => {
+            ZeroOne(mut opt) => {
                 self.0 = ZeroOne(
                     if let Some(one) = opt.as_mut()
                         && f(one)
@@ -296,7 +296,7 @@ impl<T> ShortBoxSlice<T> {
                 *self = ShortBoxSlice::from(vec)
             }
             #[cfg(not(feature = "alloc"))]
-            Two([first, second]) => {
+            Two([mut first, mut second]) => {
                 let first = f(&mut first).then_some(first);
                 let second = f(&mut second).then_some(second);
                 *self = match (first, second) {
