@@ -30,6 +30,10 @@ int8_t icu4x_Collator_compare_utf8_mv1(const Collator* self, DiplomatStringView 
 
 int8_t icu4x_Collator_compare_utf16_mv1(const Collator* self, DiplomatString16View left, DiplomatString16View right);
 
+int8_t icu4x_Collator_compare_latin1_mv1(const Collator* self, DiplomatU8View left, DiplomatU8View right);
+
+int8_t icu4x_Collator_compare_latin1_utf16_mv1(const Collator* self, DiplomatU8View left, DiplomatString16View right);
+
 CollatorResolvedOptionsV1 icu4x_Collator_resolved_options_v1_mv1(const Collator* self);
 
 void icu4x_Collator_destroy_mv1(Collator* self);
