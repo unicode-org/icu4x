@@ -481,6 +481,28 @@ let termini = Object.assign({
         ]
     },
 
+    "CurrencyNamesUnstable.forCurrency": {
+        func: (localeName, currency) => icu.CurrencyNamesUnstable.forCurrency(icu.Locale.fromString(localeName), currency),
+        // For avoiding webpacking minifying issues:
+        funcName: "CurrencyNamesUnstable.forCurrency",
+        expr: (localeName, currency) => "icu.CurrencyNamesUnstable.forCurrency(icu.Locale.fromString(localeName), currency)".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2').replace(/([\( ])currency([,\) \n])/, '$1' + currency + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "currency",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
     "Date.rataDie": {
         func: (selfIsoYear, selfIsoMonth, selfIsoDay, selfCalendarKind) => icu.Date.fromIsoInCalendar(selfIsoYear, selfIsoMonth, selfIsoDay, new icu.Calendar(selfCalendarKind)).rataDie,
         // For avoiding webpacking minifying issues:
