@@ -4,12 +4,14 @@
 
 mod capi_currency;
 mod capi_datetime;
+mod capi_locale_names;
 mod capi_relativetime;
 mod properties;
 
 fn main() {
     capi_currency::main();
     capi_datetime::main();
+    capi_locale_names::main();
     capi_relativetime::main();
     properties::main();
 }
