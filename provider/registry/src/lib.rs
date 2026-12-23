@@ -278,6 +278,9 @@ macro_rules! registry(
             icu::datetime::provider::semantic_skeletons::DatetimePatternsDateRocV1: DatetimePatternsDateRocV1,
             icu::datetime::provider::semantic_skeletons::DatetimePatternsTimeV1: DatetimePatternsTimeV1,
             #[unstable]
+            icu::datetime::provider::field_names::DatetimeFieldNamesLongV1: DatetimeFieldNamesLongV1,
+            icu::datetime::provider::field_names::DatetimeFieldNamesNarrowV1: DatetimeFieldNamesNarrowV1,
+            icu::datetime::provider::field_names::DatetimeFieldNamesShortV1: DatetimeFieldNamesShortV1,
             icu::datetime::provider::range_patterns::DatetimePatternsRangeGlueV1: DatetimePatternsRangeGlueV1,
             icu::datetime::provider::range_patterns::DatetimePatternsRangeTimeV1: DatetimePatternsRangeTimeV1,
             icu::datetime::provider::range_patterns::DatetimePatternsRangeDateBuddhistV1: DatetimePatternsRangeDateBuddhistV1,

@@ -127,6 +127,8 @@ mod combo;
 mod error;
 mod external_loaders;
 #[cfg(feature = "unstable")]
+mod field_names;
+#[cfg(feature = "unstable")]
 pub mod fieldbag;
 pub mod fieldsets;
 mod format;
@@ -148,6 +150,11 @@ mod time_crate;
 pub mod unchecked;
 
 pub use error::{DateTimeFormatterLoadError, MismatchedCalendarError};
+#[cfg(feature = "unstable")]
+pub use field_names::{
+    DateTimeField, DateTimeFieldDisplayName, DateTimeFieldDisplayNameBorrowed,
+    DateTimeFieldNamesPreferences,
+};
 
 pub use neo::DateTimeFormatter;
 pub use neo::DateTimeFormatterPreferences;

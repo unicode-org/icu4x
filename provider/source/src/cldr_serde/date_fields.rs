@@ -37,6 +37,7 @@ pub(crate) struct PluralRulesPattern {
 
 #[derive(Debug, PartialEq)]
 pub(crate) struct Field {
+    pub(crate) display_name: Option<String>,
     pub(crate) relatives: BTreeMap<i8, String>,
     pub(crate) past: PluralRulesPattern,
     pub(crate) future: PluralRulesPattern,
@@ -54,12 +55,20 @@ impl<'de> Visitor<'de> for FieldVisitor {
     where
         A: serde::de::MapAccess<'de>,
     {
+        let mut display_name = None;
         let mut relatives = BTreeMap::new();
         let mut past = None;
         let mut future = None;
         while let Some(key) = map.next_key::<String>()? {
             // Keys must be either "displayName", "relativePeriod", "relativeTime-type-past", "relativeTime-type-future", "relative-type-{type}"
-            if key == "relativeTime-type-past" {
+            if key == "displayName" {
+                if display_name.is_some() {
+                    return Err(A::Error::duplicate_field(
+                        r#"encountered duplicate key "displayName""#,
+                    ));
+                }
+                display_name = Some(map.next_value::<String>()?);
+            } else if key == "relativeTime-type-past" {
                 if past.is_some() {
                     return Err(A::Error::duplicate_field(
                         r#"encountered duplicate key "relativeTime-type-past""#,
@@ -86,6 +95,7 @@ impl<'de> Visitor<'de> for FieldVisitor {
             }
         }
         Ok(Field {
+            display_name,
             relatives,
             past: past.unwrap_or_default(),
             future: future.unwrap_or_default(),
