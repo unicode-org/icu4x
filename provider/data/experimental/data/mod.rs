@@ -74,6 +74,7 @@ include!("units_names_volume_narrow_heavy_v1.rs.data");
 include!("relativetime_month_narrow_v1.rs.data");
 include!("relativetime_second_long_v1.rs.data");
 include!("relativetime_quarter_short_v1.rs.data");
+include!("currency_compact_short_v1.rs.data");
 include!("units_names_length_short_heavy_v1.rs.data");
 include!("units_names_length_long_light_v1.rs.data");
 include!("currency_symbols_v1.rs.data");
@@ -198,6 +199,7 @@ macro_rules! impl_data_provider {
         impl_relativetime_month_narrow_v1!($provider);
         impl_relativetime_second_long_v1!($provider);
         impl_relativetime_quarter_short_v1!($provider);
+        impl_currency_compact_short_v1!($provider);
         impl_units_names_length_short_heavy_v1!($provider);
         impl_units_names_length_long_light_v1!($provider);
         impl_currency_symbols_v1!($provider);
