@@ -118,6 +118,41 @@ fn test_date_range_gregorian() {
     }
 }
 
+/// Verifies that date range variant selection inspects both endpoints so an
+/// out-of-century or out-of-era `end` date is not truncated or missing its era.
+#[test]
+fn test_date_range_end_date_variant() {
+    let fmt_en_ymd_short =
+        FixedCalendarDateRangeFormatter::try_new(locale!("en").into(), fieldsets::YMD::short())
+            .unwrap();
+    let fmt_en_ymd_medium =
+        FixedCalendarDateRangeFormatter::try_new(locale!("en").into(), fieldsets::YMD::medium())
+            .unwrap();
+
+    let y2025 = Date::try_new_gregorian(2025, 1, 1).unwrap();
+    let y2055 = Date::try_new_gregorian(2055, 1, 1).unwrap();
+    let y2125 = Date::try_new_gregorian(2125, 1, 1).unwrap();
+    let y1940 = Date::try_new_gregorian(1940, 1, 1).unwrap();
+    let y0900 = Date::try_new_gregorian(900, 1, 1).unwrap();
+
+    assert_writeable_eq!(
+        fmt_en_ymd_short.format(&y2025, &y2055),
+        "1/1/2025\u{2009}–\u{2009}1/1/2055"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymd_short.format(&y2025, &y2125),
+        "1/1/2025\u{2009}–\u{2009}1/1/2125"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymd_short.format(&y1940, &y0900),
+        "1/1/1940\u{2009}–\u{2009}1/1/900 AD"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymd_medium.format(&y1940, &y0900),
+        "Jan 1, 1940\u{2009}–\u{2009}Jan 1, 900 AD"
+    );
+}
+
 #[test]
 fn test_date_range_any_calendar_dynamic_conversion() {
     let start = DateTime {

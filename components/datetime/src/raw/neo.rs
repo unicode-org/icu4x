@@ -269,11 +269,16 @@ impl DateRangePatternSelectionData {
     pub(crate) fn select<'a>(
         &'a self,
         input: &DateTimeInputUnchecked,
+        input2: &DateTimeInputUnchecked,
         options: RawOptions,
         diff: Difference,
     ) -> Option<RangePatternInfoBorrowed<'a>> {
         let payload = self.payload.get_option()?;
-        let variant = input.resolve_date_variant(options);
+        // Use the stricter variant across both endpoints so an out-of-century or
+        // out-of-era end date is not truncated (e.g., `2025..2055` must not use `yy`).
+        let variant = input
+            .resolve_date_variant(options)
+            .max(input2.resolve_date_variant(options));
         let ule = payload.get_element(options.length(), variant)?;
 
         let field = match diff {

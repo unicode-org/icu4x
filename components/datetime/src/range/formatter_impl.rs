@@ -104,7 +104,7 @@ impl<'a> RangeFormatterCore<'a> {
         } else {
             self.range_selection
                 .date_range
-                .select(start, self.selection.options, diff)?
+                .select(start, end, self.selection.options, diff)?
         };
 
         let formatted = self.make_greatest_difference(
