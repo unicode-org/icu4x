@@ -98,6 +98,8 @@ export { CompactDecimalFormatter } from "./CompactDecimalFormatter.mjs"
 
 export { CurrencyFormatter } from "./CurrencyFormatter.mjs"
 
+export { CurrencyNamesUnstable } from "./CurrencyNamesUnstable.mjs"
+
 export { Date } from "./Date.mjs"
 
 export { IsoDate } from "./IsoDate.mjs"
