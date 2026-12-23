@@ -58,6 +58,7 @@ pub mod provider {
         }
         make_provider!(Baked);
 
+        impl_currency_compact_short_v1!(Baked);
         impl_currency_essentials_v1!(Baked);
         impl_currency_symbols_v1!(Baked);
         impl_currency_decimal_symbols_v1!(Baked);

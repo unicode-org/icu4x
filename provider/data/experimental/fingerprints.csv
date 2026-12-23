@@ -1,3 +1,221 @@
+currency/compact/short/v1, <lookup>, 1338B, 216 identifiers
+currency/compact/short/v1, <total>, 17376B, 11405B, 130 unique payloads
+currency/compact/short/v1, af, 90B, 44B, 9b2e9de08530e572
+currency/compact/short/v1, ak, 171B, 125B, f5bf268d43db656b
+currency/compact/short/v1, am, 144B, 98B, 1aec254b06658e7e
+currency/compact/short/v1, ar, 178B, 133B, 6e93c526ab7e18b1
+currency/compact/short/v1, ar-BH/latn, -> ar
+currency/compact/short/v1, ar-DJ/latn, -> ar
+currency/compact/short/v1, ar-EG/latn, -> ar
+currency/compact/short/v1, ar-ER/latn, -> ar
+currency/compact/short/v1, ar-IL/latn, -> ar
+currency/compact/short/v1, ar-IQ/latn, -> ar
+currency/compact/short/v1, ar-JO/latn, -> ar
+currency/compact/short/v1, ar-KM/latn, -> ar
+currency/compact/short/v1, ar-KW/latn, -> ar
+currency/compact/short/v1, ar-LB/latn, -> ar
+currency/compact/short/v1, ar-MR/latn, -> ar
+currency/compact/short/v1, ar-OM/latn, -> ar
+currency/compact/short/v1, ar-PS/latn, -> ar
+currency/compact/short/v1, ar-QA/latn, -> ar
+currency/compact/short/v1, ar-SA/latn, -> ar
+currency/compact/short/v1, ar-SD/latn, -> ar
+currency/compact/short/v1, ar-SO/latn, -> ar
+currency/compact/short/v1, ar-SS/latn, -> ar
+currency/compact/short/v1, ar-SY/latn, -> ar
+currency/compact/short/v1, ar-TD/latn, -> ar
+currency/compact/short/v1, ar-YE/latn, -> ar
+currency/compact/short/v1, ar/arab, -> ar
+currency/compact/short/v1, as, 211B, 166B, f636a188ac20daec
+currency/compact/short/v1, as/latn, -> as
+currency/compact/short/v1, ast, 84B, 38B, 53e32078b69d2604
+currency/compact/short/v1, az, 98B, 52B, f3c867913792e8ff
+currency/compact/short/v1, ba, 116B, 70B, 21302f41c45b20c8
+currency/compact/short/v1, bal-Latn, 85B, 39B, fe2530607dac2d06
+currency/compact/short/v1, be, 117B, 71B, dc7e0c2d8266c9b7
+currency/compact/short/v1, bg, 120B, 74B, b73c24f9787c2ed3
+currency/compact/short/v1, bgc/latn, 84B, 38B, cb25058ee9afdab9
+currency/compact/short/v1, bho/latn, -> bgc/latn
+currency/compact/short/v1, blo, 203B, 158B, e20129f4c6896dd9
+currency/compact/short/v1, bn, 298B, 253B, 855dcff724f23f46
+currency/compact/short/v1, bn-IN/beng, -> bn
+currency/compact/short/v1, bn/latn, -> bn
+currency/compact/short/v1, br, 84B, 38B, 1f5a41330f0fa302
+currency/compact/short/v1, brx, 104B, 58B, 63731f77ce530b7d
+currency/compact/short/v1, brx/deva, -> brx
+currency/compact/short/v1, bs, 106B, 60B, a13c1478202d39be
+currency/compact/short/v1, bs-Cyrl, 114B, 68B, 7e781eacbae2974f
+currency/compact/short/v1, ca, 93B, 47B, 4aec1aed00dd542a
+currency/compact/short/v1, ceb, 112B, 66B, d68a48be437ff6a5
+currency/compact/short/v1, chr, -> ceb
+currency/compact/short/v1, ckb/latn, -> bgc/latn
+currency/compact/short/v1, cop, 76B, 30B, a0eddd0500c2e05
+currency/compact/short/v1, cs, 104B, 58B, b05191aede7096a2
+currency/compact/short/v1, cv, 116B, 70B, f215b3ebf7a815f5
+currency/compact/short/v1, cy, -> ceb
+currency/compact/short/v1, da, 101B, 55B, a5a4498559026610
+currency/compact/short/v1, de, 90B, 44B, f4d707c052ad3f41
+currency/compact/short/v1, de-CH, 90B, 44B, d24b70b58a3454db
+currency/compact/short/v1, doi/deva, -> bgc/latn
+currency/compact/short/v1, dsb, 104B, 58B, d9ed1fd3f30bb48c
+currency/compact/short/v1, ee, -> cop
+currency/compact/short/v1, el, 116B, 70B, d16bd68a00f74aa
+currency/compact/short/v1, en, -> ceb
+currency/compact/short/v1, en-GB, 116B, 70B, fdb711585421f4dc
+currency/compact/short/v1, en-IN, 138B, 92B, d7d790032348a4ad
+currency/compact/short/v1, eo, 88B, 42B, 36cfa9fe657232f5
+currency/compact/short/v1, es, 99B, 53B, 15d6eb97bfddb3fc
+currency/compact/short/v1, es-419, 158B, 112B, eb9edc5e8debf2
+currency/compact/short/v1, es-GT, 120B, 74B, 550dd5beea5afdf2
+currency/compact/short/v1, es-MX, 138B, 92B, ff11832a68675dab
+currency/compact/short/v1, es-PE, 154B, 108B, 2f3c473bcde5e8c5
+currency/compact/short/v1, es-US, 138B, 92B, 6e77075dcb428bbd
+currency/compact/short/v1, et, 101B, 55B, 17172282047c86b7
+currency/compact/short/v1, eu, 70B, 24B, 22f0f7dc016ab91e
+currency/compact/short/v1, fa, 176B, 131B, 69225ae13723909a
+currency/compact/short/v1, fa/latn, -> fa
+currency/compact/short/v1, ff-Adlm, 100B, 54B, 41c42a53c37e113d
+currency/compact/short/v1, ff-Adlm/latn, -> ff-Adlm
+currency/compact/short/v1, fi, 104B, 58B, 45d17e4a6f2c34c7
+currency/compact/short/v1, fil, -> ceb
+currency/compact/short/v1, fo, 107B, 61B, c64565629f2d5122
+currency/compact/short/v1, fr, 94B, 48B, c86cec7b4ab83d7a
+currency/compact/short/v1, fr-CA, 92B, 46B, 3026eb98f1fc2a7f
+currency/compact/short/v1, ga, 112B, 66B, 32d89e4e774a924b
+currency/compact/short/v1, gd, -> ceb
+currency/compact/short/v1, gl, 174B, 128B, fb9b6c9a91ace949
+currency/compact/short/v1, gu, 402B, 358B, c4475ef37e8bb35a
+currency/compact/short/v1, gu/gujr, -> gu
+currency/compact/short/v1, ha, 83B, 37B, 206097e17031f9
+currency/compact/short/v1, he, 161B, 115B, ae2b79edcb76789b
+currency/compact/short/v1, hi, 258B, 212B, 9dcc87cc9eb96a89
+currency/compact/short/v1, hi/deva, -> hi
+currency/compact/short/v1, hr, 104B, 58B, 1f5992738c6f5293
+currency/compact/short/v1, hsb, -> dsb
+currency/compact/short/v1, hu, 94B, 48B, 4c467714ce64a96b
+currency/compact/short/v1, hy, 116B, 70B, 56dc02f137d08ca4
+currency/compact/short/v1, ia, 100B, 54B, 51d624d4e39dcf4a
+currency/compact/short/v1, id, 86B, 40B, 90cc4e45328dfb9a
+currency/compact/short/v1, ig, 112B, 66B, 6f5b1dabf737ce81
+currency/compact/short/v1, is, 98B, 52B, df3e5ad0ed1a4700
+currency/compact/short/v1, it, 96B, 50B, 36530c986b280ea8
+currency/compact/short/v1, ja, 128B, 82B, a9e7f49331b55f82
+currency/compact/short/v1, jv, 85B, 39B, 7616d4335f67e6d3
+currency/compact/short/v1, ka, 148B, 102B, aa06152f3ef30dc3
+currency/compact/short/v1, kek, 88B, 42B, 3814437b8059b4b4
+currency/compact/short/v1, kgp, 98B, 52B, a3a64c705bb66dab
+currency/compact/short/v1, kk, 129B, 83B, 89bbfa94ef522de8
+currency/compact/short/v1, kk-Arab, 192B, 147B, 994e7722f3d8ba1a
+currency/compact/short/v1, km, 278B, 232B, 7b09efc78a82d851
+currency/compact/short/v1, km/khmr, -> km
+currency/compact/short/v1, kn, 164B, 118B, 22af60b83c973804
+currency/compact/short/v1, kn/knda, -> kn
+currency/compact/short/v1, ko, 128B, 82B, 4c7509165f9c8adf
+currency/compact/short/v1, kok, 262B, 216B, 5147fff954134aa2
+currency/compact/short/v1, kok-Latn, 180B, 134B, 3a1b23303db8df3f
+currency/compact/short/v1, kok/deva, 246B, 200B, 6c4bbfa2ebdeaab9
+currency/compact/short/v1, ks/latn, -> bgc/latn
+currency/compact/short/v1, ku, 87B, 41B, e8ab533e47c76a38
+currency/compact/short/v1, kxv, 136B, 90B, f1910e158df5f66b
+currency/compact/short/v1, kxv-Deva/deva, -> bgc/latn
+currency/compact/short/v1, kxv-Orya/orya, -> bgc/latn
+currency/compact/short/v1, kxv-Telu/telu, -> bgc/latn
+currency/compact/short/v1, ky, 114B, 68B, f5ac62b0b787dae0
+currency/compact/short/v1, lld, 96B, 50B, 87680868e68220ab
+currency/compact/short/v1, lo, 254B, 208B, ed7ae201134c35d3
+currency/compact/short/v1, lo/laoo, 200B, 154B, bcdd56d868665d4
+currency/compact/short/v1, lt, 109B, 63B, c5a8e28ec8fdf0c7
+currency/compact/short/v1, lv, 112B, 66B, 6956999b6af9c380
+currency/compact/short/v1, mai/deva, -> bgc/latn
+currency/compact/short/v1, mi, 84B, 38B, 8853f5ef72ccb696
+currency/compact/short/v1, mk, 133B, 87B, 6518688d24848ece
+currency/compact/short/v1, ml, -> ceb
+currency/compact/short/v1, ml/mlym, -> ceb
+currency/compact/short/v1, mn, 240B, 194B, c34f6b5ce3d0806e
+currency/compact/short/v1, mni/latn, -> bgc/latn
+currency/compact/short/v1, mr, 276B, 230B, 48aaedfee444d038
+currency/compact/short/v1, mr/latn, -> mr
+currency/compact/short/v1, ms, 112B, 66B, 1a8f2f5a002d6202
+currency/compact/short/v1, my, 316B, 271B, 8fcafa072158de76
+currency/compact/short/v1, my/latn, -> my
+currency/compact/short/v1, ne, 168B, 122B, 7b7d9c44432c05a7
+currency/compact/short/v1, ne/latn, -> ne
+currency/compact/short/v1, nl, 99B, 53B, 70a410f30927959f
+currency/compact/short/v1, no, 101B, 55B, bd07c4a666d84146
+currency/compact/short/v1, nqo/latn, -> bgc/latn
+currency/compact/short/v1, oc, 120B, 74B, 6a08deffb5f91147
+currency/compact/short/v1, om, 76B, 30B, 301e091acedc114e
+currency/compact/short/v1, or, 158B, 112B, 32ee64f5250c95a0
+currency/compact/short/v1, or/orya, -> or
+currency/compact/short/v1, pa, 282B, 236B, 736b8f2307cfedb8
+currency/compact/short/v1, pa/guru, -> pa
+currency/compact/short/v1, pcm, -> ceb
+currency/compact/short/v1, pl, 101B, 55B, 1f7bc6d6abab7bc9
+currency/compact/short/v1, ps, 102B, 56B, 9d7a8a864faf300f
+currency/compact/short/v1, ps/latn, -> ps
+currency/compact/short/v1, pt, -> kgp
+currency/compact/short/v1, pt-PT, 96B, 50B, 26802b112804565
+currency/compact/short/v1, quc, 80B, 34B, b96ae063ad60cd39
+currency/compact/short/v1, raj/latn, -> bgc/latn
+currency/compact/short/v1, rm, 180B, 134B, 814f4ed0ffccbadb
+currency/compact/short/v1, ro, 102B, 56B, e010f45ab54a40b6
+currency/compact/short/v1, ru, -> be
+currency/compact/short/v1, sa/latn, -> bgc/latn
+currency/compact/short/v1, sah, 117B, 71B, f7953b29ef8eebe1
+currency/compact/short/v1, sat, 166B, 120B, a50c87d2fa4faf4
+currency/compact/short/v1, sat/latn, -> sat
+currency/compact/short/v1, sc, 101B, 55B, 589fb6bf004c9059
+currency/compact/short/v1, sd, 122B, 76B, cda36141736c29e
+currency/compact/short/v1, sd/latn, -> sd
+currency/compact/short/v1, si, 164B, 118B, f4d1da2455d123dc
+currency/compact/short/v1, sk, -> cs
+currency/compact/short/v1, sl, 104B, 58B, 65658ddf88f2f9c2
+currency/compact/short/v1, so, -> ceb
+currency/compact/short/v1, sq, 102B, 56B, 94ee4ae922b4873b
+currency/compact/short/v1, sr, 118B, 72B, 82859b812efc7097
+currency/compact/short/v1, sr-Latn, -> bs
+currency/compact/short/v1, sv, 96B, 50B, 6d9bb8ae82672489
+currency/compact/short/v1, sw, 89B, 43B, 1456540bf674fc42
+currency/compact/short/v1, sw-KE, 89B, 43B, 1d426da3c636c03c
+currency/compact/short/v1, ta, -> ceb
+currency/compact/short/v1, ta/tamldec, -> ceb
+currency/compact/short/v1, te, 164B, 118B, f65ea68b8ce83544
+currency/compact/short/v1, te/telu, -> te
+currency/compact/short/v1, tg, 120B, 74B, ea10db4890d9546a
+currency/compact/short/v1, th, -> ceb
+currency/compact/short/v1, th/thai, -> ceb
+currency/compact/short/v1, ti, 144B, 98B, f997c7267ae4d1ae
+currency/compact/short/v1, tk, 104B, 58B, 1288c6a9bb282ad7
+currency/compact/short/v1, to, 102B, 56B, ef63fbcbfecd3049
+currency/compact/short/v1, tr, 134B, 88B, d6a38d5fece44aa1
+currency/compact/short/v1, tt, 132B, 86B, cd22780edcaa3138
+currency/compact/short/v1, ug/arabext, -> bgc/latn
+currency/compact/short/v1, uk, 117B, 71B, bf40b108d913c136
+currency/compact/short/v1, und, -> bgc/latn
+currency/compact/short/v1, ur, 256B, 210B, f38210ffb9ea8d5a
+currency/compact/short/v1, ur-IN/latn, -> ur
+currency/compact/short/v1, ur/arabext, -> ur
+currency/compact/short/v1, uz, 103B, 57B, c0583b1b45656355
+currency/compact/short/v1, uz-Cyrl, 110B, 64B, b05fb5be6854e095
+currency/compact/short/v1, vec, 126B, 80B, ecbd27e10e16774c
+currency/compact/short/v1, vi, 94B, 48B, e5048c649b0b3bf7
+currency/compact/short/v1, wo, -> mi
+currency/compact/short/v1, xh, 112B, 66B, a2e34b49ccdeacc3
+currency/compact/short/v1, xnr, 246B, 200B, d19601243be8668a
+currency/compact/short/v1, xnr/deva, -> xnr
+currency/compact/short/v1, yo, -> ig
+currency/compact/short/v1, yrl, 99B, 53B, 34a63377d94053d5
+currency/compact/short/v1, yue, 128B, 82B, 90e017f505682de6
+currency/compact/short/v1, yue-Hans, 128B, 82B, b5076396085b31f5
+currency/compact/short/v1, yue-Hans/hanidec, -> yue-Hans
+currency/compact/short/v1, yue/hanidec, -> yue
+currency/compact/short/v1, zh, 123B, 77B, 5555ad8279b44593
+currency/compact/short/v1, zh-HK, -> ceb
+currency/compact/short/v1, zh-HK/hanidec, -> ceb
+currency/compact/short/v1, zh-Hant, 108B, 62B, 71e409fe6cfeb439
+currency/compact/short/v1, zh-Hant/hanidec, -> zh-Hant
+currency/compact/short/v1, zh/hanidec, -> zh
+currency/compact/short/v1, zu, -> ceb
 currency/decimal/symbols/v1, <lookup>, 139B, 13 identifiers
 currency/decimal/symbols/v1, <total>, 515B, 207B, 11 unique payloads
 currency/decimal/symbols/v1, ca/ESP, 46B, 18B, a1c6d58e8b50443f
