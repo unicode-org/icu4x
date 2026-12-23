@@ -294,6 +294,7 @@ macro_rules! registry(
             icu::datetime::provider::range_patterns::DatetimePatternsRangeDateRocV1: DatetimePatternsRangeDateRocV1,
             icu::decimal::provider::DecimalCompactLongV1: DecimalCompactLongV1,
             icu::decimal::provider::DecimalCompactShortV1: DecimalCompactShortV1,
+            icu::experimental::dimension::provider::currency::compact::CurrencyCompactShortV1: CurrencyCompactShortV1,
             icu::experimental::dimension::provider::currency::displayname::CurrencyDisplaynameV1: CurrencyDisplaynameV1,
             icu::experimental::dimension::provider::currency::essentials::CurrencyEssentialsV1: CurrencyEssentialsV1,
             icu::experimental::dimension::provider::currency::symbols::CurrencySymbolsV1: CurrencySymbolsV1,
