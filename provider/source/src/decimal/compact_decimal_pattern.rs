@@ -2,11 +2,11 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-use crate::cldr_serde::numbers::{DecimalFormat, NumberPatternItem};
+use crate::cldr_serde::numbers::{DecimalFormat, NumberPattern, NumberPatternItem};
 use icu::decimal::provider::CompactPatterns;
 use icu::plurals::PluralElements;
 use icu_pattern::{
-    PatternItemCow, SinglePlaceholder, SinglePlaceholderKey, SinglePlaceholderPattern,
+    Pattern, PatternBackend, PatternItemCow, SinglePlaceholder, SinglePlaceholderKey,
 };
 use icu_provider::{DataError, DataLocale};
 use itertools::Itertools;
@@ -18,87 +18,98 @@ impl DecimalFormat {
         &self,
         _locale: DataLocale,
     ) -> Result<CompactPatterns<'static, SinglePlaceholder>, DataError> {
-        let mut patterns: BTreeMap<u8, (u8, PluralElements<Box<SinglePlaceholderPattern>>)> =
-            BTreeMap::new();
-
-        // First ingest the CLDR mapping.
-        for (&log10_type, pattern) in self.standard.iter() {
-            let p = pattern.as_ref().try_map(|pattern| {
-                if pattern.negative.is_some() {
-                    // TODO: support negative patterns
-                }
-
-                let number_of_0s = Some(
-                    pattern
-                        .positive
-                        .iter()
-                        .filter(|&i| *i == NumberPatternItem::MandatoryDigit)
-                        .count() as u8,
-                )
-                .filter(|&n| n != 0);
-
-                if log10_type < number_of_0s.unwrap_or_default() {
-                    return Err(DataError::custom(
-                        "Too many 0s in type 10^{}, ({}, implying nonpositive exponent c={})",
-                    )
-                    .with_debug_context(&log10_type)
-                    .with_debug_context(&number_of_0s)
-                    .with_debug_context(
-                        &(log10_type as i8 - number_of_0s.unwrap_or_default() as i8 + 1),
-                    ));
-                }
-
-                let parsed = SinglePlaceholderPattern::try_from_items(
-                    pattern
-                        .positive
-                        .iter()
-                        .map(|i| match i {
-                            NumberPatternItem::MandatoryDigit => {
-                                PatternItemCow::Placeholder(SinglePlaceholderKey::Singleton)
-                            }
-                            NumberPatternItem::Literal(s) => PatternItemCow::Literal(s.into()),
-                            // everything else is interpreted as a literal
-                            i => PatternItemCow::Literal(Cow::Borrowed(i.as_str())),
-                        })
-                        .dedup(),
-                )
-                .map_err(|e| DataError::custom("pattern").with_display_context(&e))?;
-
-                Ok((number_of_0s, parsed))
-            })?;
-
-            let other_number_of_0s = p.other().0.ok_or_else(|| {
-                DataError::custom("Missing placeholder in other case")
-                    .with_display_context(&log10_type)
-            })?;
-
-            p.try_for_each(|pattern| {
-                if let Some(number_of_0s) = pattern.0
-                    && number_of_0s != other_number_of_0s
-                {
-                    return Err(DataError::custom("Inconsistent placeholders within")
-                        .with_debug_context(&log10_type)
-                        .with_debug_context(&other_number_of_0s)
-                        .with_debug_context(&number_of_0s));
-                }
-                Ok(())
-            })?;
-
-            let exponent = log10_type - other_number_of_0s + 1;
-
-            patterns.insert(log10_type, (exponent, p.map(|pattern| pattern.1)));
-        }
-
-        CompactPatterns::new(
-            patterns,
-            Some(&PluralElements::new(SinglePlaceholderPattern::PASS_THROUGH)),
-        )
+        compact_patterns(self.standard.iter(), |item| match item {
+            NumberPatternItem::MandatoryDigit => {
+                PatternItemCow::Placeholder(SinglePlaceholderKey::Singleton)
+            }
+            NumberPatternItem::Literal(s) => PatternItemCow::Literal(s.into()),
+            // everything else is interpreted as a literal
+            i => PatternItemCow::Literal(Cow::Borrowed(i.as_str())),
+        })
     }
+}
+
+/// Converts CLDR's compact patterns, by power of ten and plural form.
+///
+/// `convert_item` turns a pattern item into a literal or a placeholder. It has to turn
+/// [`NumberPatternItem::MandatoryDigit`] into the placeholder of the number.
+pub(crate) fn compact_patterns<'p, P: PatternBackend>(
+    cldr_patterns: impl IntoIterator<Item = (&'p u8, &'p PluralElements<NumberPattern>)>,
+    convert_item: impl for<'a> Fn(&'a NumberPatternItem) -> PatternItemCow<'a, P::PlaceholderKeyCow<'a>>,
+) -> Result<CompactPatterns<'static, P>, DataError>
+where
+    for<'a> P::PlaceholderKeyCow<'a>: PartialEq,
+{
+    let mut patterns = BTreeMap::new();
+
+    // First ingest the CLDR mapping.
+    for (&log10_type, pattern) in cldr_patterns {
+        let p = pattern.as_ref().try_map(|pattern| {
+            if pattern.negative.is_some() {
+                // TODO: support negative patterns
+            }
+
+            let number_of_0s = Some(
+                pattern
+                    .positive
+                    .iter()
+                    .filter(|&i| *i == NumberPatternItem::MandatoryDigit)
+                    .count() as u8,
+            )
+            .filter(|&n| n != 0);
+
+            if log10_type < number_of_0s.unwrap_or_default() {
+                return Err(DataError::custom(
+                    "Too many 0s in type 10^{}, ({}, implying nonpositive exponent c={})",
+                )
+                .with_debug_context(&log10_type)
+                .with_debug_context(&number_of_0s)
+                .with_debug_context(
+                    &(log10_type as i8 - number_of_0s.unwrap_or_default() as i8 + 1),
+                ));
+            }
+
+            let parsed =
+                Pattern::<P>::try_from_items(pattern.positive.iter().map(&convert_item).dedup())
+                    .map_err(|e| DataError::custom("pattern").with_display_context(&e))?;
+
+            Ok((number_of_0s, parsed))
+        })?;
+
+        let other_number_of_0s = p.other().0.ok_or_else(|| {
+            DataError::custom("Missing placeholder in other case").with_display_context(&log10_type)
+        })?;
+
+        p.try_for_each(|pattern| {
+            if let Some(number_of_0s) = pattern.0
+                && number_of_0s != other_number_of_0s
+            {
+                return Err(DataError::custom("Inconsistent placeholders within")
+                    .with_debug_context(&log10_type)
+                    .with_debug_context(&other_number_of_0s)
+                    .with_debug_context(&number_of_0s));
+            }
+            Ok(())
+        })?;
+
+        let exponent = log10_type - other_number_of_0s + 1;
+
+        patterns.insert(log10_type, (exponent, p.map(|pattern| pattern.1)));
+    }
+
+    // The pattern `0`, which stands for the noncompact notation.
+    let pass_through = Pattern::<P>::try_from_items(
+        [convert_item(&NumberPatternItem::MandatoryDigit)].into_iter(),
+    )
+    .map_err(|e| DataError::custom("pattern").with_display_context(&e))?;
+
+    CompactPatterns::new(patterns, Some(&PluralElements::new(&*pass_through)))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use icu_pattern::SinglePlaceholderPattern;
 
     #[allow(clippy::type_complexity)]
     fn convert_for_test(
