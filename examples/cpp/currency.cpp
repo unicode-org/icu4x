@@ -2,6 +2,9 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
+#include <icu4x/CurrencyDisplayName.hpp>
+#include <icu4x/CurrencyDisplayNameError.hpp>
+#include <icu4x/CurrencyDisplayNameFallback.hpp>
 #include <icu4x/CurrencyFormatter.hpp>
 #include <icu4x/CurrencyFormatterError.hpp>
 #include <icu4x/CurrencyFormatterOptionsV1.hpp>
@@ -161,6 +164,42 @@ int main() {
         std::cout << "Currency (cash): " << out << std::endl;
         if (out != "$1.05") {
             std::cout << "Unexpected cash output: " << out << std::endl;
+            return 1;
+        }
+    }
+
+    // 8. CurrencyDisplayName with fallback=Code and fallback=None
+    {
+        std::unique_ptr<Locale> fr = Locale::from_string("fr").ok().value();
+        auto usd_res = CurrencyDisplayName::for_code(*fr, "USD", CurrencyDisplayNameFallback::Code);
+        if (!usd_res.is_ok()) {
+            std::cout << "CurrencyDisplayName failed for USD" << std::endl;
+            return 1;
+        }
+        std::string usd_out = std::move(usd_res).ok().value();
+        std::cout << "Currency display name (fr, USD): " << usd_out << std::endl;
+        if (usd_out != "dollar des États-Unis") {
+            std::cout << "Unexpected CurrencyDisplayName output: " << usd_out << std::endl;
+            return 1;
+        }
+
+        auto xyz_code = CurrencyDisplayName::for_code(*fr, "xyz", CurrencyDisplayNameFallback::Code);
+        if (!xyz_code.is_ok() || std::move(xyz_code).ok().value() != "XYZ") {
+            std::cout << "CurrencyDisplayName Code fallback failed for xyz" << std::endl;
+            return 1;
+        }
+
+        auto xyz_none = CurrencyDisplayName::for_code(*fr, "XYZ", CurrencyDisplayNameFallback::None);
+        if (xyz_none.is_ok() ||
+            std::move(xyz_none).err().value() != CurrencyDisplayNameError::DataIdentifierNotFound) {
+            std::cout << "CurrencyDisplayName None fallback unexpectedly succeeded for XYZ" << std::endl;
+            return 1;
+        }
+
+        auto invalid_res = CurrencyDisplayName::for_code(*fr, "INVALID", CurrencyDisplayNameFallback::Code);
+        if (invalid_res.is_ok() ||
+            std::move(invalid_res).err().value() != CurrencyDisplayNameError::InvalidCurrencyCode) {
+            std::cout << "CurrencyDisplayName expected InvalidCurrencyCode error" << std::endl;
             return 1;
         }
     }

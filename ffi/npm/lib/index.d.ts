@@ -100,6 +100,8 @@ export { CompactDecimalFormatter } from "./CompactDecimalFormatter"
 
 export { CurrencyFormatter } from "./CurrencyFormatter"
 
+export { CurrencyDisplayName } from "./CurrencyDisplayName"
+
 export { Date } from "./Date"
 
 export { IsoDate } from "./IsoDate"
@@ -295,6 +297,10 @@ export { CurrencyFormatterError } from "./CurrencyFormatterError"
 export { CurrencySign } from "./CurrencySign"
 
 export { CurrencyUsage } from "./CurrencyUsage"
+
+export { CurrencyDisplayNameError } from "./CurrencyDisplayNameError"
+
+export { CurrencyDisplayNameFallback } from "./CurrencyDisplayNameFallback"
 
 export { DateDurationUnit } from "./DateDurationUnit"
 

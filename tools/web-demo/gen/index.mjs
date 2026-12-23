@@ -481,6 +481,35 @@ let termini = Object.assign({
         ]
     },
 
+    "CurrencyDisplayName.forCode": {
+        func: (localeName, currencyCode, fallback) => icu.CurrencyDisplayName.forCode(icu.Locale.fromString(localeName), currencyCode, fallback),
+        // For avoiding webpacking minifying issues:
+        funcName: "CurrencyDisplayName.forCode",
+        expr: (localeName, currencyCode, fallback) => "icu.CurrencyDisplayName.forCode(icu.Locale.fromString(localeName), currencyCode, fallback)".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2').replace(/([\( ])currencyCode([,\) \n])/, '$1' + currencyCode + '$2').replace(/([\( ])fallback([,\) \n])/, '$1' + fallback + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "currencyCode",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "fallback",
+                type: "CurrencyDisplayNameFallback",
+                typeUse: "enumerator",
+                values: ["Code", "None"]
+            }
+            
+        ]
+    },
+
     "Date.rataDie": {
         func: (selfIsoYear, selfIsoMonth, selfIsoDay, selfCalendarKind) => icu.Date.fromIsoInCalendar(selfIsoYear, selfIsoMonth, selfIsoDay, new icu.Calendar(selfCalendarKind)).rataDie,
         // For avoiding webpacking minifying issues:

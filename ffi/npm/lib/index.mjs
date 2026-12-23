@@ -98,6 +98,8 @@ export { CompactDecimalFormatter } from "./CompactDecimalFormatter.mjs"
 
 export { CurrencyFormatter } from "./CurrencyFormatter.mjs"
 
+export { CurrencyDisplayName } from "./CurrencyDisplayName.mjs"
+
 export { Date } from "./Date.mjs"
 
 export { IsoDate } from "./IsoDate.mjs"
@@ -293,6 +295,10 @@ export { CurrencyFormatterError } from "./CurrencyFormatterError.mjs"
 export { CurrencySign } from "./CurrencySign.mjs"
 
 export { CurrencyUsage } from "./CurrencyUsage.mjs"
+
+export { CurrencyDisplayNameError } from "./CurrencyDisplayNameError.mjs"
+
+export { CurrencyDisplayNameFallback } from "./CurrencyDisplayNameFallback.mjs"
 
 export { DateDurationUnit } from "./DateDurationUnit.mjs"
 

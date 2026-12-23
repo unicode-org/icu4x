@@ -123,6 +123,8 @@ pub mod unstable {
     pub mod compact_decimal;
     #[cfg(feature = "experimental")]
     pub mod currency;
+    #[cfg(feature = "experimental")]
+    pub mod currency_display_name;
     #[cfg(feature = "calendar")]
     pub mod date;
     #[cfg(feature = "datetime")]
