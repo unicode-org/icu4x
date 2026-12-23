@@ -63,6 +63,7 @@ pub(crate) enum CurrencyFormatterData {
     IsoCodeName {
         patterns: DataPayload<CurrencyPatternsDataV1>,
         iso_code: TinyAsciiStr<3>,
+        plural_rules: PluralRules,
     },
     Symbol {
         essential: DataPayload<CurrencyEssentialsV1>,
@@ -292,23 +293,27 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
             .allow_identifier_not_found()?
             .map(|res| res.payload);
 
-        let patterns = crate::provider::Baked.load(Default::default())?.payload;
+        let patterns = crate::provider::Baked
+            .load(DataRequest {
+                id: DataIdentifierBorrowed::for_locale(&locale),
+                ..Default::default()
+            })?
+            .payload;
         let fractions: DataPayload<CurrencyFractionsV1> =
             crate::provider::Baked.load(Default::default())?.payload;
         let fraction_info = fractions.get().resolve(currency);
+        let plural_rules = PluralRules::try_new_cardinal((&prefs).into())?;
 
         let currency_data = match extended_opt {
-            Some(extended) => {
-                let plural_rules = PluralRules::try_new_cardinal((&prefs).into())?;
-                CurrencyFormatterData::Name {
-                    extended,
-                    patterns,
-                    plural_rules,
-                }
-            }
+            Some(extended) => CurrencyFormatterData::Name {
+                extended,
+                patterns,
+                plural_rules,
+            },
             None => CurrencyFormatterData::IsoCodeName {
                 patterns,
                 iso_code: currency.iso_code(),
+                plural_rules,
             },
         };
 
@@ -354,24 +359,27 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
             .allow_identifier_not_found()?
             .map(|res| res.payload);
 
-        let patterns = provider.load(Default::default())?.payload;
+        let patterns = provider
+            .load(DataRequest {
+                id: DataIdentifierBorrowed::for_locale(&locale),
+                ..Default::default()
+            })?
+            .payload;
         let fractions: DataPayload<CurrencyFractionsV1> =
             provider.load(Default::default())?.payload;
         let fraction_info = fractions.get().resolve(currency);
+        let plural_rules = PluralRules::try_new_cardinal_unstable(provider, (&prefs).into())?;
 
         let currency_data = match extended_opt {
-            Some(extended) => {
-                let plural_rules =
-                    PluralRules::try_new_cardinal_unstable(provider, (&prefs).into())?;
-                CurrencyFormatterData::Name {
-                    extended,
-                    patterns,
-                    plural_rules,
-                }
-            }
+            Some(extended) => CurrencyFormatterData::Name {
+                extended,
+                patterns,
+                plural_rules,
+            },
             None => CurrencyFormatterData::IsoCodeName {
                 patterns,
                 iso_code: currency.iso_code(),
+                plural_rules,
             },
         };
 
@@ -1594,7 +1602,9 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
         let rounded_value = apply_precision(value.clone(), self.fraction_info, self.options.usage);
         let formatted_value = V::format_unsigned(&self.value_formatter, rounded_value.absolute);
 
-        let (pattern, currency_str, sign) = match &self.currency_data {
+        // The sign goes either on the whole pattern (`pattern_sign`) or on the number
+        // alone (`number_sign`); the other one is `Sign::None`.
+        let (pattern, currency_str, pattern_sign, number_sign) = match &self.currency_data {
             CurrencyFormatterData::IsoCodeSymbol {
                 essential,
                 iso_code,
@@ -1605,11 +1615,16 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
                     rounded_value.sign,
                     SymbolEdgeLetters::Both,
                 );
-                (pattern, iso_code.as_str(), sign)
+                (pattern, iso_code.as_str(), sign, Sign::None)
             }
-            CurrencyFormatterData::IsoCodeName { patterns, iso_code } => {
-                let pattern = patterns.get().elements.get_default().1;
-                (pattern, iso_code.as_str(), rounded_value.sign)
+            CurrencyFormatterData::IsoCodeName {
+                patterns,
+                iso_code,
+                plural_rules,
+            } => {
+                let operands = V::plural_operands(&formatted_value);
+                let pattern = patterns.get().get(operands, plural_rules);
+                (pattern, iso_code.as_str(), Sign::None, rounded_value.sign)
             }
             CurrencyFormatterData::Symbol { essential, symbol } => {
                 let symbol = symbol.get();
@@ -1619,7 +1634,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
                     rounded_value.sign,
                     symbol.edge_letters(),
                 );
-                (pattern, symbol.as_str(), sign)
+                (pattern, symbol.as_str(), sign, Sign::None)
             }
             CurrencyFormatterData::Name {
                 extended,
@@ -1629,7 +1644,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
                 let operands = V::plural_operands(&formatted_value);
                 let currency_str = extended.get().get(operands, plural_rules);
                 let pattern = patterns.get().get(operands, plural_rules);
-                (pattern, currency_str, rounded_value.sign)
+                (pattern, currency_str, Sign::None, rounded_value.sign)
             }
             CurrencyFormatterData::NoCurrency { patterns } => {
                 let (pattern, sign) = select_no_currency_pattern(
@@ -1637,18 +1652,25 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
                     self.options.sign,
                     rounded_value.sign,
                 );
-                (pattern, "", sign)
+                (pattern, "", sign, Sign::None)
             }
         };
 
         // Per UTS #35 (Section 3.2.1), when no explicit negative subpattern exists, the negative format
         // is formed by prepending the localized minus sign to the entire positive pattern (e.g., `-$12K`).
         // `format_sign` is applied as the outermost wrapper around the interpolated currency string.
-        // (If an explicit negative pattern was selected, `sign` is `Sign::None` so this is a no-op).
+        // (If an explicit negative pattern was selected, `pattern_sign` is `Sign::None` so this is a no-op).
+        //
+        // The name formats are different: UTS #35 (Currencies) formats the number with the
+        // decimal pattern, then puts it in `{0}` of the unit pattern. The sign stays with
+        // the number when the name comes first (`si`: `{1}{0}`).
         V::format_sign(
             &self.value_formatter,
-            pattern.interpolate((formatted_value, currency_str)),
-            sign,
+            pattern.interpolate((
+                V::format_sign(&self.value_formatter, formatted_value, number_sign),
+                currency_str,
+            )),
+            pattern_sign,
         )
     }
 }
