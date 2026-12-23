@@ -124,6 +124,41 @@ mod tests {
     }
 
     #[test]
+    pub fn test_short_currency_patterns() {
+        // UTS #35 (Compact Number Formats): a compact amount uses the short currency
+        // pattern for its magnitude. The strings have U+00A0 where the patterns have it.
+        let symbol = |prefs, currency| {
+            CurrencyFormatter::try_new_compact_symbol(prefs, currency, Default::default()).unwrap()
+        };
+        let code = |prefs, currency| {
+            CurrencyFormatter::try_new_compact_code(prefs, currency, Default::default()).unwrap()
+        };
+
+        // `nl` has `¤ 0K`. Its standard pattern, `¤ #,##0.00;¤ -#,##0.00`, has the sign
+        // after the currency; the short pattern has no negative subpattern.
+        let nl = code(locale!("nl").into(), currency!("VND"));
+        check(&nl, "-1230.05", "-VND 1,2K");
+        // A number below the first short pattern uses the standard pattern.
+        check(&nl, "-123", "VND -123");
+
+        // `mn` has `0 мян ¤`, with the currency on the other side than in its standard
+        // pattern, `¤ #,##0.00`.
+        let mn = symbol(locale!("mn").into(), currency!("MNT"));
+        check(&mn, "-1230.05", "-1.2 мян ₮");
+        check(&mn, "1.2", "₮ 1.2");
+
+        // `bn` has `0 হা¤`, and `0 হা ¤` for a letter next to the number. The `U` of
+        // `US$` is next to the compact text, not to the number, so the first one applies.
+        let bn = symbol(locale!("bn").into(), currency!("USD"));
+        check(&bn, "-1230.05", "-১.২ হাUS$");
+
+        // `sd` has the short patterns for `latn` only, and they also apply to its
+        // default numbering system, `arab`.
+        let sd = code(locale!("sd").into(), currency!("ISK"));
+        check(&sd, "-1230.05", "\u{61c}-ISK ١.٢ هزار");
+    }
+
+    #[test]
     pub fn test_name_unit_pattern() {
         // `ja` joins the number and the name without a space: `{0}{1}`.
         let ja = CurrencyFormatter::try_new_compact_name(locale!("ja").into(), currency!("USD"))
