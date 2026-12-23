@@ -124,6 +124,27 @@ mod tests {
     }
 
     #[test]
+    pub fn test_name_unit_pattern() {
+        // `ja` joins the number and the name without a space: `{0}{1}`.
+        let ja = CurrencyFormatter::try_new_compact_name(locale!("ja").into(), currency!("USD"))
+            .unwrap();
+        check(&ja, "12345.67", "1.2万米ドル");
+        check(&ja, "-12345.67", "-1.2万米ドル");
+
+        // `to` has the name first: `{1} {0}`. The sign stays with the number.
+        let to = CurrencyFormatter::try_new_compact_name(locale!("to").into(), currency!("TOP"))
+            .unwrap();
+        check(&to, "-2000000", "Paʻanga fakatonga -2M");
+
+        // `ro` has `{0} de {1}` for the plural form `other`, also for a currency
+        // without a name, which shows its ISO code.
+        let ro =
+            CurrencyFormatter::try_new_compact_long_name(locale!("ro").into(), currency!("XYZ"))
+                .unwrap();
+        check(&ro, "12345.67", "12 mii de XYZ");
+    }
+
+    #[test]
     pub fn test_long_name() {
         let usd = currency!("USD");
 
