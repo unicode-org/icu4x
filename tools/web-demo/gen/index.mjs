@@ -1657,6 +1657,96 @@ let termini = Object.assign({
         ]
     },
 
+    "DateTimeFieldDisplayName.forFieldLong": {
+        func: (localeName, field, fallback) => icu.DateTimeFieldDisplayName.forFieldLong(icu.Locale.fromString(localeName), field, fallback),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldDisplayName.forFieldLong",
+        expr: (localeName, field, fallback) => "icu.DateTimeFieldDisplayName.forFieldLong(icu.Locale.fromString(localeName), field, fallback)".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2').replace(/([\( ])field([,\) \n])/, '$1' + field + '$2').replace(/([\( ])fallback([,\) \n])/, '$1' + fallback + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "field",
+                type: "DateTimeField",
+                typeUse: "enumerator",
+                values: ["Era", "Year", "Quarter", "Month", "WeekOfYear", "Weekday", "Day", "DayPeriod", "Hour", "Minute", "Second", "TimeZoneName"]
+            },
+            
+            {
+                name: "fallback",
+                type: "DateTimeFieldDisplayNameFallback",
+                typeUse: "enumerator",
+                values: ["Code", "None"]
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldDisplayName.forFieldShort": {
+        func: (localeName, field, fallback) => icu.DateTimeFieldDisplayName.forFieldShort(icu.Locale.fromString(localeName), field, fallback),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldDisplayName.forFieldShort",
+        expr: (localeName, field, fallback) => "icu.DateTimeFieldDisplayName.forFieldShort(icu.Locale.fromString(localeName), field, fallback)".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2').replace(/([\( ])field([,\) \n])/, '$1' + field + '$2').replace(/([\( ])fallback([,\) \n])/, '$1' + fallback + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "field",
+                type: "DateTimeField",
+                typeUse: "enumerator",
+                values: ["Era", "Year", "Quarter", "Month", "WeekOfYear", "Weekday", "Day", "DayPeriod", "Hour", "Minute", "Second", "TimeZoneName"]
+            },
+            
+            {
+                name: "fallback",
+                type: "DateTimeFieldDisplayNameFallback",
+                typeUse: "enumerator",
+                values: ["Code", "None"]
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldDisplayName.forFieldNarrow": {
+        func: (localeName, field, fallback) => icu.DateTimeFieldDisplayName.forFieldNarrow(icu.Locale.fromString(localeName), field, fallback),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldDisplayName.forFieldNarrow",
+        expr: (localeName, field, fallback) => "icu.DateTimeFieldDisplayName.forFieldNarrow(icu.Locale.fromString(localeName), field, fallback)".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2').replace(/([\( ])field([,\) \n])/, '$1' + field + '$2').replace(/([\( ])fallback([,\) \n])/, '$1' + fallback + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "field",
+                type: "DateTimeField",
+                typeUse: "enumerator",
+                values: ["Era", "Year", "Quarter", "Month", "WeekOfYear", "Weekday", "Day", "DayPeriod", "Hour", "Minute", "Second", "TimeZoneName"]
+            },
+            
+            {
+                name: "fallback",
+                type: "DateTimeFieldDisplayNameFallback",
+                typeUse: "enumerator",
+                values: ["Code", "None"]
+            }
+            
+        ]
+    },
+
     "DecimalFormatter.format": {
         func: (selfLocaleName, selfGroupingStrategy, valueV) => icu.DecimalFormatter.createWithGroupingStrategy(icu.Locale.fromString(selfLocaleName), selfGroupingStrategy).format(icu.Decimal.fromString(valueV)),
         // For avoiding webpacking minifying issues:

@@ -108,7 +108,8 @@ impl DateTimeField {
 
 /// A localized display name for a single date or time field, owned version.
 ///
-/// There are fallible (`try_new_*`) constructors for `long`, `short`, and `narrow` lengths.
+/// There are fallible (`try_new_*`) and infallible (`new_*_with_fallback`) constructors for
+/// `long`, `short`, and `narrow` lengths.
 ///
 /// <div class="stab unstable">
 /// 🚧 This code is considered unstable; it may change at any time, in breaking or non-breaking ways,
@@ -117,6 +118,26 @@ impl DateTimeField {
 ///
 /// Graduation tracking issue: [issue #8958](https://github.com/unicode-org/icu4x/issues/8958).
 /// </div>
+///
+/// # Examples
+///
+/// ```
+/// use icu::datetime::{DateTimeField, DateTimeFieldDisplayName};
+/// use icu::locale::locale;
+/// use writeable::assert_writeable_eq;
+///
+/// let name =
+///     DateTimeFieldDisplayName::try_new_long(locale!("en").into(), DateTimeField::Year)
+///         .unwrap();
+/// assert_writeable_eq!(name, "year");
+///
+/// let short_name = DateTimeFieldDisplayName::try_new_short(
+///     locale!("en").into(),
+///     DateTimeField::Quarter,
+/// )
+/// .unwrap();
+/// assert_writeable_eq!(short_name, "qtr.");
+/// ```
 #[derive(Debug, Clone)]
 pub struct DateTimeFieldDisplayName {
     payload: DataPayloadOr<ErasedMarker<VarZeroCow<'static, str>>, DateTimeField>,
@@ -138,17 +159,36 @@ macro_rules! field_name_constructors {
         try_new_unstable = $try_new_unstable:ident,
         $(fallback_marker = $fallback_marker:ty,)?
     ) => {
+        #[doc = concat!("Loads a ", $length, " date/time field display name using compiled data.")]
+        ///
+        /// If no localized display name is found in data, falls back to the field's ECMA-402
+        /// code string (e.g., `"year"`, `"weekOfYear"`, `"dayPeriod"`, `"timeZoneName"`). To detect
+        /// missing data instead, use [`Self::
+        #[doc = stringify!($try_new)]
+        /// `].
+        ///
+        /// ✨ *Enabled with the `compiled_data` Cargo feature.*
+        #[cfg(feature = "compiled_data")]
+        pub fn $with_fallback(
+            prefs: DateTimeFieldNamesPreferences,
+            field: DateTimeField,
+        ) -> Self {
+            Self::$try_new(prefs, field).unwrap_or(Self {
+                payload: DataPayloadOr::from_other(field),
+            })
+        }
+
         icu_provider::gen_buffer_data_constructors!(
             (prefs: DateTimeFieldNamesPreferences, field: DateTimeField) -> error: DataError,
             functions: [
-                $try_new: skip,
+                $try_new,
                 $try_new_buffer,
                 $try_new_unstable,
                 Self
             ]
         );
 
-        #[doc = icu_provider::gen_buffer_unstable_docs!(UNSTABLE, Self::$try_new_buffer)]
+        #[doc = icu_provider::gen_buffer_unstable_docs!(UNSTABLE, Self::$try_new)]
         pub fn $try_new_unstable<D>(
             provider: &D,
             prefs: DateTimeFieldNamesPreferences,
@@ -336,5 +376,75 @@ mod tests {
             payload: DataPayloadOr::from_other(DateTimeField::TimeZoneName),
         };
         assert_writeable_eq!(fallback.as_borrowed(), "timeZoneName");
+    }
+
+    #[cfg(feature = "compiled_data")]
+    #[test]
+    fn compiled_all_fields_and_styles() {
+        use icu_locale_core::locale;
+
+        let en = || locale!("en").into();
+        let expected = [
+            (DateTimeField::Era, "era", "era", "era"),
+            (DateTimeField::Year, "year", "yr.", "yr"),
+            (DateTimeField::Quarter, "quarter", "qtr.", "qtr"),
+            (DateTimeField::Month, "month", "mo.", "mo"),
+            (DateTimeField::WeekOfYear, "week", "wk.", "wk"),
+            (
+                DateTimeField::Weekday,
+                "day of the week",
+                "day of wk.",
+                "day of wk.",
+            ),
+            (DateTimeField::Day, "day", "day", "day"),
+            (DateTimeField::DayPeriod, "AM/PM", "AM/PM", "AM/PM"),
+            (DateTimeField::Hour, "hour", "hr.", "hr"),
+            (DateTimeField::Minute, "minute", "min.", "min"),
+            (DateTimeField::Second, "second", "sec.", "sec"),
+            (DateTimeField::TimeZoneName, "time zone", "zone", "zone"),
+        ];
+        for (field, long, short, narrow) in expected {
+            assert_writeable_eq!(
+                DateTimeFieldDisplayName::try_new_long(en(), field).unwrap(),
+                long
+            );
+            assert_writeable_eq!(
+                DateTimeFieldDisplayName::new_long_with_fallback(en(), field),
+                long
+            );
+            assert_writeable_eq!(
+                DateTimeFieldDisplayName::try_new_short(en(), field).unwrap(),
+                short
+            );
+            assert_writeable_eq!(
+                DateTimeFieldDisplayName::new_short_with_fallback(en(), field),
+                short
+            );
+            assert_writeable_eq!(
+                DateTimeFieldDisplayName::try_new_narrow(en(), field).unwrap(),
+                narrow
+            );
+            assert_writeable_eq!(
+                DateTimeFieldDisplayName::new_narrow_with_fallback(en(), field),
+                narrow
+            );
+        }
+
+        // French long vs short fallback
+        assert_writeable_eq!(
+            DateTimeFieldDisplayName::try_new_long(locale!("fr").into(), DateTimeField::Year)
+                .unwrap(),
+            "année"
+        );
+        assert_writeable_eq!(
+            DateTimeFieldDisplayName::try_new_short(locale!("fr").into(), DateTimeField::Year)
+                .unwrap(),
+            "an"
+        );
+        assert_writeable_eq!(
+            DateTimeFieldDisplayName::try_new_narrow(locale!("fr").into(), DateTimeField::Year)
+                .unwrap(),
+            "a"
+        );
     }
 }

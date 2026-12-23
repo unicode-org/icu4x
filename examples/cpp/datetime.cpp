@@ -4,6 +4,9 @@
 
 #include <icu4x/DateFormatter.hpp>
 #include <icu4x/DateFormatterGregorian.hpp>
+#include <icu4x/DateTimeField.hpp>
+#include <icu4x/DateTimeFieldDisplayName.hpp>
+#include <icu4x/DateTimeFieldDisplayNameFallback.hpp>
 #include <icu4x/DateTimeFormatter.hpp>
 #include <icu4x/DateTimeFormatterGregorian.hpp>
 #include <icu4x/TimeFormatter.hpp>
@@ -463,6 +466,52 @@ int main() {
         }
         if (fmt_mdt_generic_short->format_same_calendar_to_parts(*date_coptic.get(), *time.get(), *time_zone_info.get(), *parts).is_ok()) {
             std::cout << "ZonedDateTimeFormatter format_same_calendar_to_parts unexpectedly succeeded on Coptic" << std::endl;
+            saw_unexpected_output = true;
+        }
+    }
+
+    // DateTimeFieldDisplayName across all 12 ECMA-402 fields and styles
+    {
+        std::unique_ptr<Locale> en = Locale::from_string("en").ok().value();
+        std::unique_ptr<Locale> fr = Locale::from_string("fr").ok().value();
+        struct FieldExpectation {
+            DateTimeField field;
+            std::string_view long_name;
+            std::string_view short_name;
+            std::string_view narrow_name;
+        };
+        const std::array<FieldExpectation, 12> expected_en = {{
+            {DateTimeField::Era, "era", "era", "era"},
+            {DateTimeField::Year, "year", "yr.", "yr"},
+            {DateTimeField::Quarter, "quarter", "qtr.", "qtr"},
+            {DateTimeField::Month, "month", "mo.", "mo"},
+            {DateTimeField::WeekOfYear, "week", "wk.", "wk"},
+            {DateTimeField::Weekday, "day of the week", "day of wk.", "day of wk."},
+            {DateTimeField::Day, "day", "day", "day"},
+            {DateTimeField::DayPeriod, "AM/PM", "AM/PM", "AM/PM"},
+            {DateTimeField::Hour, "hour", "hr.", "hr"},
+            {DateTimeField::Minute, "minute", "min.", "min"},
+            {DateTimeField::Second, "second", "sec.", "sec"},
+            {DateTimeField::TimeZoneName, "time zone", "zone", "zone"},
+        }};
+        for (const auto& entry : expected_en) {
+            auto l = DateTimeFieldDisplayName::for_field_long(*en, entry.field, DateTimeFieldDisplayNameFallback::None);
+            auto s = DateTimeFieldDisplayName::for_field_short(*en, entry.field, DateTimeFieldDisplayNameFallback::None);
+            auto n = DateTimeFieldDisplayName::for_field_narrow(*en, entry.field, DateTimeFieldDisplayNameFallback::Code);
+            if (!l.is_ok() || std::move(l).ok().value() != entry.long_name ||
+                !s.is_ok() || std::move(s).ok().value() != entry.short_name ||
+                !n.is_ok() || std::move(n).ok().value() != entry.narrow_name) {
+                std::cout << "Unexpected DateTimeFieldDisplayName output for en" << std::endl;
+                saw_unexpected_output = true;
+            }
+        }
+        auto fr_long = DateTimeFieldDisplayName::for_field_long(*fr, DateTimeField::Year, DateTimeFieldDisplayNameFallback::Code);
+        auto fr_short = DateTimeFieldDisplayName::for_field_short(*fr, DateTimeField::Year, DateTimeFieldDisplayNameFallback::Code);
+        auto fr_narrow = DateTimeFieldDisplayName::for_field_narrow(*fr, DateTimeField::Year, DateTimeFieldDisplayNameFallback::Code);
+        if (!fr_long.is_ok() || std::move(fr_long).ok().value() != "année" ||
+            !fr_short.is_ok() || std::move(fr_short).ok().value() != "an" ||
+            !fr_narrow.is_ok() || std::move(fr_narrow).ok().value() != "a") {
+            std::cout << "Unexpected DateTimeFieldDisplayName output for fr" << std::endl;
             saw_unexpected_output = true;
         }
     }
