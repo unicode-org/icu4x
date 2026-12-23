@@ -1175,13 +1175,18 @@ fn test_time_range_hour_cycle_adjustment() {
     let t0 = Time::try_new(0, 0, 0, 0).unwrap();
     let t1 = Time::try_new(0, 30, 0, 0).unwrap();
     let t2 = Time::try_new(1, 0, 0, 0).unwrap();
+    let t_noon = Time::try_new(12, 0, 0, 0).unwrap();
 
     // `ja-u-hc-h12` must use 1-based `h` (12:00–12:30 / 12–1) rather than 0-based `K`
-    // on both sides of the range pattern.
+    // on both sides of the range pattern (FullRange and Symmetric).
     let fmt_ja_h12 =
         NoCalendarRangeFormatter::try_new(locale!("ja-u-hc-h12").into(), fieldsets::T::hm())
             .unwrap();
     assert_writeable_eq!(fmt_ja_h12.format(&t0, &t1), "午前12時00分～12時30分");
+    assert_writeable_eq!(
+        fmt_ja_h12.format(&t0, &t_noon),
+        "午前12時00分～午後12時00分"
+    );
 
     let fmt_ja_h12_hour = NoCalendarRangeFormatter::try_new(
         locale!("ja-u-hc-h12").into(),
@@ -1208,6 +1213,35 @@ fn test_time_range_hour_cycle_adjustment() {
     assert_writeable_eq!(
         fmt_en_h11.format(&t0, &t1),
         "0:00\u{2009}–\u{2009}0:30\u{202f}AM"
+    );
+    assert_writeable_eq!(
+        fmt_en_h11.format(&t0, &t_noon),
+        "0:00\u{202f}AM\u{2009}–\u{2009}0:00\u{202f}PM"
+    );
+
+    // Mixed date+time ranges (`TimeRangeMixed`) must also apply runtime hour-cycle overrides.
+    let date = Date::try_new_gregorian(2024, 8, 9).unwrap();
+    let dt0 = DateTime { date, time: t0 };
+    let dt1 = DateTime { date, time: t1 };
+
+    let fmt_en_h11_ymdt = FixedCalendarDateRangeFormatter::try_new(
+        locale!("en-u-hc-h11").into(),
+        fieldsets::YMD::medium().with_time_hm(),
+    )
+    .unwrap();
+    assert_writeable_eq!(
+        fmt_en_h11_ymdt.format(&dt0, &dt1),
+        "Aug 9, 2024, 0:00\u{2009}–\u{2009}0:30\u{202f}AM"
+    );
+
+    let fmt_ja_h12_ymdt = FixedCalendarDateRangeFormatter::try_new(
+        locale!("ja-u-hc-h12").into(),
+        fieldsets::YMD::medium().with_time_hm(),
+    )
+    .unwrap();
+    assert_writeable_eq!(
+        fmt_ja_h12_ymdt.format(&dt0, &dt1),
+        "2024/08/09 午前12時00分～12時30分"
     );
 }
 
