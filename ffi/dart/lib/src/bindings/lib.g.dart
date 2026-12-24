@@ -73,6 +73,8 @@ part 'DateRangeFormatter.g.dart';
 part 'DateRangeFormatterGregorian.g.dart';
 part 'DateTime.g.dart';
 part 'DateTimeAlignment.g.dart';
+part 'DateTimeFieldNamesUnstable.g.dart';
+part 'DateTimeFieldUnstable.g.dart';
 part 'DateTimeFormatter.g.dart';
 part 'DateTimeFormatterGregorian.g.dart';
 part 'DateTimeFormatterLoadError.g.dart';

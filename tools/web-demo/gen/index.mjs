@@ -1657,6 +1657,75 @@ let termini = Object.assign({
         ]
     },
 
+    "DateTimeFieldNamesUnstable.forFieldLong": {
+        func: (localeName, field) => icu.DateTimeFieldNamesUnstable.forFieldLong(icu.Locale.fromString(localeName), field),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.forFieldLong",
+        expr: (localeName, field) => "icu.DateTimeFieldNamesUnstable.forFieldLong(icu.Locale.fromString(localeName), field)".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2').replace(/([\( ])field([,\) \n])/, '$1' + field + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "field",
+                type: "DateTimeFieldUnstable",
+                typeUse: "enumerator",
+                values: ["Era", "Year", "Quarter", "Month", "WeekOfYear", "Weekday", "Day", "DayPeriod", "Hour", "Minute", "Second", "TimeZoneName"]
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.forFieldShort": {
+        func: (localeName, field) => icu.DateTimeFieldNamesUnstable.forFieldShort(icu.Locale.fromString(localeName), field),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.forFieldShort",
+        expr: (localeName, field) => "icu.DateTimeFieldNamesUnstable.forFieldShort(icu.Locale.fromString(localeName), field)".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2').replace(/([\( ])field([,\) \n])/, '$1' + field + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "field",
+                type: "DateTimeFieldUnstable",
+                typeUse: "enumerator",
+                values: ["Era", "Year", "Quarter", "Month", "WeekOfYear", "Weekday", "Day", "DayPeriod", "Hour", "Minute", "Second", "TimeZoneName"]
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.forFieldNarrow": {
+        func: (localeName, field) => icu.DateTimeFieldNamesUnstable.forFieldNarrow(icu.Locale.fromString(localeName), field),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.forFieldNarrow",
+        expr: (localeName, field) => "icu.DateTimeFieldNamesUnstable.forFieldNarrow(icu.Locale.fromString(localeName), field)".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2').replace(/([\( ])field([,\) \n])/, '$1' + field + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "field",
+                type: "DateTimeFieldUnstable",
+                typeUse: "enumerator",
+                values: ["Era", "Year", "Quarter", "Month", "WeekOfYear", "Weekday", "Day", "DayPeriod", "Hour", "Minute", "Second", "TimeZoneName"]
+            }
+            
+        ]
+    },
+
     "DecimalFormatter.format": {
         func: (selfLocaleName, selfGroupingStrategy, valueV) => icu.DecimalFormatter.createWithGroupingStrategy(icu.Locale.fromString(selfLocaleName), selfGroupingStrategy).format(icu.Decimal.fromString(valueV)),
         // For avoiding webpacking minifying issues:
