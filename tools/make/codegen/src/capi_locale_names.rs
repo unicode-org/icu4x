@@ -42,14 +42,6 @@ impl SubtagKind {
         }
     }
 
-    fn fallback_macro(self) -> &'static str {
-        match self {
-            Self::Region => "region!(\"ZZ\")",
-            Self::Script => "script!(\"Zzzz\")",
-            Self::Variant => "variant!(\"posix\")",
-        }
-    }
-
     fn variants(self) -> &'static [NameVariant] {
         match self {
             Self::Region => &[

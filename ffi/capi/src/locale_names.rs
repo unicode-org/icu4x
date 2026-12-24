@@ -19,7 +19,7 @@ pub mod ffi {
     #[cfg(any(feature = "compiled_data", feature = "buffer_provider"))]
     use diplomat_runtime::DiplomatUnvalidatedUtf8;
     #[cfg(any(feature = "compiled_data", feature = "buffer_provider"))]
-    use writeable::Writeable;
+    use writeable::{TryWriteable, Writeable};
 
     #[diplomat::rust_link(icu::locale::names::LanguageDisplay, Enum)]
     #[diplomat::enum_convert(icu_locale::names::LanguageDisplay, needs_wildcard)]
@@ -45,8 +45,13 @@ pub mod ffi {
 
         #[cfg(feature = "compiled_data")]
         #[diplomat::rust_link(
-            icu::locale::names::RegionDisplayName::new_light_with_fallback,
+            icu::locale::names::RegionDisplayName::try_new_light,
             FnInStruct
+        )]
+        #[diplomat::rust_link(
+            icu::locale::names::RegionDisplayName::new_light_with_fallback,
+            FnInStruct,
+            hidden
         )]
         #[diplomat::rust_link(icu::locale::names::RegionDisplayName::write_to, FnInStruct, hidden)]
         #[diplomat::rust_link(icu::locale::names::RegionDisplayName::to_string, FnInStruct, hidden)]
@@ -65,21 +70,22 @@ pub mod ffi {
             locale: &Locale,
             region: &DiplomatUnvalidatedUtf8,
             write: &mut diplomat_runtime::DiplomatWrite,
-        ) {
-            // TODO: Consider returning LocaleParseError or a dedicated DataError variant for invalid subtag syntax.
-            let region = icu_locale_core::subtags::Region::try_from_utf8(region)
-                .unwrap_or(icu_locale_core::subtags::region!("ZZ"));
-            let display_name = icu_locale::names::RegionDisplayName::new_light_with_fallback(
+        ) -> Option<()> {
+            let region =
+                icu_locale_core::subtags::Region::try_from_utf8(region).ok()?;
+            let display_name = icu_locale::names::RegionDisplayName::try_new_light(
                 (&locale.0).into(),
                 region,
-            );
+            )
+            .ok()?;
             let _infallible = display_name.write_to(write);
+            Some(())
         }
 
         #[cfg(feature = "buffer_provider")]
         #[diplomat::attr(demo_gen, disable)]
         #[diplomat::rust_link(
-            icu::locale::names::RegionDisplayName::new_light_with_fallback,
+            icu::locale::names::RegionDisplayName::try_new_light,
             FnInStruct
         )]
         pub fn for_region_light_with_provider(
@@ -88,9 +94,9 @@ pub mod ffi {
             region: &DiplomatUnvalidatedUtf8,
             write: &mut diplomat_runtime::DiplomatWrite,
         ) -> Result<(), DataError> {
-            // TODO: Consider returning LocaleParseError or a dedicated DataError variant for invalid subtag syntax.
-            let region = icu_locale_core::subtags::Region::try_from_utf8(region)
-                .unwrap_or(icu_locale_core::subtags::region!("ZZ"));
+            let region =
+                icu_locale_core::subtags::Region::try_from_utf8(region)
+                    .map_err(|_| DataError::InvalidRequest)?;
             let display_name =
                 icu_locale::names::RegionDisplayName::try_new_light_with_buffer_provider(
                     provider.get()?,
@@ -103,28 +109,34 @@ pub mod ffi {
 
         #[cfg(feature = "compiled_data")]
         #[diplomat::rust_link(
-            icu::locale::names::RegionDisplayName::new_tiny_with_fallback,
+            icu::locale::names::RegionDisplayName::try_new_tiny,
             FnInStruct
+        )]
+        #[diplomat::rust_link(
+            icu::locale::names::RegionDisplayName::new_tiny_with_fallback,
+            FnInStruct,
+            hidden
         )]
         pub fn for_region_tiny(
             locale: &Locale,
             region: &DiplomatUnvalidatedUtf8,
             write: &mut diplomat_runtime::DiplomatWrite,
-        ) {
-            // TODO: Consider returning LocaleParseError or a dedicated DataError variant for invalid subtag syntax.
-            let region = icu_locale_core::subtags::Region::try_from_utf8(region)
-                .unwrap_or(icu_locale_core::subtags::region!("ZZ"));
-            let display_name = icu_locale::names::RegionDisplayName::new_tiny_with_fallback(
+        ) -> Option<()> {
+            let region =
+                icu_locale_core::subtags::Region::try_from_utf8(region).ok()?;
+            let display_name = icu_locale::names::RegionDisplayName::try_new_tiny(
                 (&locale.0).into(),
                 region,
-            );
+            )
+            .ok()?;
             let _infallible = display_name.write_to(write);
+            Some(())
         }
 
         #[cfg(feature = "buffer_provider")]
         #[diplomat::attr(demo_gen, disable)]
         #[diplomat::rust_link(
-            icu::locale::names::RegionDisplayName::new_tiny_with_fallback,
+            icu::locale::names::RegionDisplayName::try_new_tiny,
             FnInStruct
         )]
         pub fn for_region_tiny_with_provider(
@@ -133,9 +145,9 @@ pub mod ffi {
             region: &DiplomatUnvalidatedUtf8,
             write: &mut diplomat_runtime::DiplomatWrite,
         ) -> Result<(), DataError> {
-            // TODO: Consider returning LocaleParseError or a dedicated DataError variant for invalid subtag syntax.
-            let region = icu_locale_core::subtags::Region::try_from_utf8(region)
-                .unwrap_or(icu_locale_core::subtags::region!("ZZ"));
+            let region =
+                icu_locale_core::subtags::Region::try_from_utf8(region)
+                    .map_err(|_| DataError::InvalidRequest)?;
             let display_name =
                 icu_locale::names::RegionDisplayName::try_new_tiny_with_buffer_provider(
                     provider.get()?,
@@ -148,28 +160,34 @@ pub mod ffi {
 
         #[cfg(feature = "compiled_data")]
         #[diplomat::rust_link(
-            icu::locale::names::RegionDisplayName::new_short_tiny_with_fallback,
+            icu::locale::names::RegionDisplayName::try_new_short_tiny,
             FnInStruct
+        )]
+        #[diplomat::rust_link(
+            icu::locale::names::RegionDisplayName::new_short_tiny_with_fallback,
+            FnInStruct,
+            hidden
         )]
         pub fn for_region_short_tiny(
             locale: &Locale,
             region: &DiplomatUnvalidatedUtf8,
             write: &mut diplomat_runtime::DiplomatWrite,
-        ) {
-            // TODO: Consider returning LocaleParseError or a dedicated DataError variant for invalid subtag syntax.
-            let region = icu_locale_core::subtags::Region::try_from_utf8(region)
-                .unwrap_or(icu_locale_core::subtags::region!("ZZ"));
-            let display_name = icu_locale::names::RegionDisplayName::new_short_tiny_with_fallback(
+        ) -> Option<()> {
+            let region =
+                icu_locale_core::subtags::Region::try_from_utf8(region).ok()?;
+            let display_name = icu_locale::names::RegionDisplayName::try_new_short_tiny(
                 (&locale.0).into(),
                 region,
-            );
+            )
+            .ok()?;
             let _infallible = display_name.write_to(write);
+            Some(())
         }
 
         #[cfg(feature = "buffer_provider")]
         #[diplomat::attr(demo_gen, disable)]
         #[diplomat::rust_link(
-            icu::locale::names::RegionDisplayName::new_short_tiny_with_fallback,
+            icu::locale::names::RegionDisplayName::try_new_short_tiny,
             FnInStruct
         )]
         pub fn for_region_short_tiny_with_provider(
@@ -178,9 +196,9 @@ pub mod ffi {
             region: &DiplomatUnvalidatedUtf8,
             write: &mut diplomat_runtime::DiplomatWrite,
         ) -> Result<(), DataError> {
-            // TODO: Consider returning LocaleParseError or a dedicated DataError variant for invalid subtag syntax.
-            let region = icu_locale_core::subtags::Region::try_from_utf8(region)
-                .unwrap_or(icu_locale_core::subtags::region!("ZZ"));
+            let region =
+                icu_locale_core::subtags::Region::try_from_utf8(region)
+                    .map_err(|_| DataError::InvalidRequest)?;
             let display_name =
                 icu_locale::names::RegionDisplayName::try_new_short_tiny_with_buffer_provider(
                     provider.get()?,
@@ -193,28 +211,34 @@ pub mod ffi {
 
         #[cfg(feature = "compiled_data")]
         #[diplomat::rust_link(
-            icu::locale::names::RegionDisplayName::new_short_light_with_fallback,
+            icu::locale::names::RegionDisplayName::try_new_short_light,
             FnInStruct
+        )]
+        #[diplomat::rust_link(
+            icu::locale::names::RegionDisplayName::new_short_light_with_fallback,
+            FnInStruct,
+            hidden
         )]
         pub fn for_region_short_light(
             locale: &Locale,
             region: &DiplomatUnvalidatedUtf8,
             write: &mut diplomat_runtime::DiplomatWrite,
-        ) {
-            // TODO: Consider returning LocaleParseError or a dedicated DataError variant for invalid subtag syntax.
-            let region = icu_locale_core::subtags::Region::try_from_utf8(region)
-                .unwrap_or(icu_locale_core::subtags::region!("ZZ"));
-            let display_name = icu_locale::names::RegionDisplayName::new_short_light_with_fallback(
+        ) -> Option<()> {
+            let region =
+                icu_locale_core::subtags::Region::try_from_utf8(region).ok()?;
+            let display_name = icu_locale::names::RegionDisplayName::try_new_short_light(
                 (&locale.0).into(),
                 region,
-            );
+            )
+            .ok()?;
             let _infallible = display_name.write_to(write);
+            Some(())
         }
 
         #[cfg(feature = "buffer_provider")]
         #[diplomat::attr(demo_gen, disable)]
         #[diplomat::rust_link(
-            icu::locale::names::RegionDisplayName::new_short_light_with_fallback,
+            icu::locale::names::RegionDisplayName::try_new_short_light,
             FnInStruct
         )]
         pub fn for_region_short_light_with_provider(
@@ -223,9 +247,9 @@ pub mod ffi {
             region: &DiplomatUnvalidatedUtf8,
             write: &mut diplomat_runtime::DiplomatWrite,
         ) -> Result<(), DataError> {
-            // TODO: Consider returning LocaleParseError or a dedicated DataError variant for invalid subtag syntax.
-            let region = icu_locale_core::subtags::Region::try_from_utf8(region)
-                .unwrap_or(icu_locale_core::subtags::region!("ZZ"));
+            let region =
+                icu_locale_core::subtags::Region::try_from_utf8(region)
+                    .map_err(|_| DataError::InvalidRequest)?;
             let display_name =
                 icu_locale::names::RegionDisplayName::try_new_short_light_with_buffer_provider(
                     provider.get()?,
@@ -239,8 +263,13 @@ pub mod ffi {
 
         #[cfg(feature = "compiled_data")]
         #[diplomat::rust_link(
-            icu::locale::names::ScriptDisplayName::new_light_with_fallback,
+            icu::locale::names::ScriptDisplayName::try_new_light,
             FnInStruct
+        )]
+        #[diplomat::rust_link(
+            icu::locale::names::ScriptDisplayName::new_light_with_fallback,
+            FnInStruct,
+            hidden
         )]
         #[diplomat::rust_link(icu::locale::names::ScriptDisplayName::write_to, FnInStruct, hidden)]
         #[diplomat::rust_link(icu::locale::names::ScriptDisplayName::to_string, FnInStruct, hidden)]
@@ -259,21 +288,22 @@ pub mod ffi {
             locale: &Locale,
             script: &DiplomatUnvalidatedUtf8,
             write: &mut diplomat_runtime::DiplomatWrite,
-        ) {
-            // TODO: Consider returning LocaleParseError or a dedicated DataError variant for invalid subtag syntax.
-            let script = icu_locale_core::subtags::Script::try_from_utf8(script)
-                .unwrap_or(icu_locale_core::subtags::script!("Zzzz"));
-            let display_name = icu_locale::names::ScriptDisplayName::new_light_with_fallback(
+        ) -> Option<()> {
+            let script =
+                icu_locale_core::subtags::Script::try_from_utf8(script).ok()?;
+            let display_name = icu_locale::names::ScriptDisplayName::try_new_light(
                 (&locale.0).into(),
                 script,
-            );
+            )
+            .ok()?;
             let _infallible = display_name.write_to(write);
+            Some(())
         }
 
         #[cfg(feature = "buffer_provider")]
         #[diplomat::attr(demo_gen, disable)]
         #[diplomat::rust_link(
-            icu::locale::names::ScriptDisplayName::new_light_with_fallback,
+            icu::locale::names::ScriptDisplayName::try_new_light,
             FnInStruct
         )]
         pub fn for_script_light_with_provider(
@@ -282,9 +312,9 @@ pub mod ffi {
             script: &DiplomatUnvalidatedUtf8,
             write: &mut diplomat_runtime::DiplomatWrite,
         ) -> Result<(), DataError> {
-            // TODO: Consider returning LocaleParseError or a dedicated DataError variant for invalid subtag syntax.
-            let script = icu_locale_core::subtags::Script::try_from_utf8(script)
-                .unwrap_or(icu_locale_core::subtags::script!("Zzzz"));
+            let script =
+                icu_locale_core::subtags::Script::try_from_utf8(script)
+                    .map_err(|_| DataError::InvalidRequest)?;
             let display_name =
                 icu_locale::names::ScriptDisplayName::try_new_light_with_buffer_provider(
                     provider.get()?,
@@ -297,28 +327,34 @@ pub mod ffi {
 
         #[cfg(feature = "compiled_data")]
         #[diplomat::rust_link(
-            icu::locale::names::ScriptDisplayName::new_tiny_with_fallback,
+            icu::locale::names::ScriptDisplayName::try_new_tiny,
             FnInStruct
+        )]
+        #[diplomat::rust_link(
+            icu::locale::names::ScriptDisplayName::new_tiny_with_fallback,
+            FnInStruct,
+            hidden
         )]
         pub fn for_script_tiny(
             locale: &Locale,
             script: &DiplomatUnvalidatedUtf8,
             write: &mut diplomat_runtime::DiplomatWrite,
-        ) {
-            // TODO: Consider returning LocaleParseError or a dedicated DataError variant for invalid subtag syntax.
-            let script = icu_locale_core::subtags::Script::try_from_utf8(script)
-                .unwrap_or(icu_locale_core::subtags::script!("Zzzz"));
-            let display_name = icu_locale::names::ScriptDisplayName::new_tiny_with_fallback(
+        ) -> Option<()> {
+            let script =
+                icu_locale_core::subtags::Script::try_from_utf8(script).ok()?;
+            let display_name = icu_locale::names::ScriptDisplayName::try_new_tiny(
                 (&locale.0).into(),
                 script,
-            );
+            )
+            .ok()?;
             let _infallible = display_name.write_to(write);
+            Some(())
         }
 
         #[cfg(feature = "buffer_provider")]
         #[diplomat::attr(demo_gen, disable)]
         #[diplomat::rust_link(
-            icu::locale::names::ScriptDisplayName::new_tiny_with_fallback,
+            icu::locale::names::ScriptDisplayName::try_new_tiny,
             FnInStruct
         )]
         pub fn for_script_tiny_with_provider(
@@ -327,9 +363,9 @@ pub mod ffi {
             script: &DiplomatUnvalidatedUtf8,
             write: &mut diplomat_runtime::DiplomatWrite,
         ) -> Result<(), DataError> {
-            // TODO: Consider returning LocaleParseError or a dedicated DataError variant for invalid subtag syntax.
-            let script = icu_locale_core::subtags::Script::try_from_utf8(script)
-                .unwrap_or(icu_locale_core::subtags::script!("Zzzz"));
+            let script =
+                icu_locale_core::subtags::Script::try_from_utf8(script)
+                    .map_err(|_| DataError::InvalidRequest)?;
             let display_name =
                 icu_locale::names::ScriptDisplayName::try_new_tiny_with_buffer_provider(
                     provider.get()?,
@@ -342,28 +378,34 @@ pub mod ffi {
 
         #[cfg(feature = "compiled_data")]
         #[diplomat::rust_link(
-            icu::locale::names::ScriptDisplayName::new_heavy_with_fallback,
+            icu::locale::names::ScriptDisplayName::try_new_heavy,
             FnInStruct
+        )]
+        #[diplomat::rust_link(
+            icu::locale::names::ScriptDisplayName::new_heavy_with_fallback,
+            FnInStruct,
+            hidden
         )]
         pub fn for_script_heavy(
             locale: &Locale,
             script: &DiplomatUnvalidatedUtf8,
             write: &mut diplomat_runtime::DiplomatWrite,
-        ) {
-            // TODO: Consider returning LocaleParseError or a dedicated DataError variant for invalid subtag syntax.
-            let script = icu_locale_core::subtags::Script::try_from_utf8(script)
-                .unwrap_or(icu_locale_core::subtags::script!("Zzzz"));
-            let display_name = icu_locale::names::ScriptDisplayName::new_heavy_with_fallback(
+        ) -> Option<()> {
+            let script =
+                icu_locale_core::subtags::Script::try_from_utf8(script).ok()?;
+            let display_name = icu_locale::names::ScriptDisplayName::try_new_heavy(
                 (&locale.0).into(),
                 script,
-            );
+            )
+            .ok()?;
             let _infallible = display_name.write_to(write);
+            Some(())
         }
 
         #[cfg(feature = "buffer_provider")]
         #[diplomat::attr(demo_gen, disable)]
         #[diplomat::rust_link(
-            icu::locale::names::ScriptDisplayName::new_heavy_with_fallback,
+            icu::locale::names::ScriptDisplayName::try_new_heavy,
             FnInStruct
         )]
         pub fn for_script_heavy_with_provider(
@@ -372,9 +414,9 @@ pub mod ffi {
             script: &DiplomatUnvalidatedUtf8,
             write: &mut diplomat_runtime::DiplomatWrite,
         ) -> Result<(), DataError> {
-            // TODO: Consider returning LocaleParseError or a dedicated DataError variant for invalid subtag syntax.
-            let script = icu_locale_core::subtags::Script::try_from_utf8(script)
-                .unwrap_or(icu_locale_core::subtags::script!("Zzzz"));
+            let script =
+                icu_locale_core::subtags::Script::try_from_utf8(script)
+                    .map_err(|_| DataError::InvalidRequest)?;
             let display_name =
                 icu_locale::names::ScriptDisplayName::try_new_heavy_with_buffer_provider(
                     provider.get()?,
@@ -387,28 +429,34 @@ pub mod ffi {
 
         #[cfg(feature = "compiled_data")]
         #[diplomat::rust_link(
-            icu::locale::names::ScriptDisplayName::new_short_heavy_with_fallback,
+            icu::locale::names::ScriptDisplayName::try_new_short_heavy,
             FnInStruct
+        )]
+        #[diplomat::rust_link(
+            icu::locale::names::ScriptDisplayName::new_short_heavy_with_fallback,
+            FnInStruct,
+            hidden
         )]
         pub fn for_script_short_heavy(
             locale: &Locale,
             script: &DiplomatUnvalidatedUtf8,
             write: &mut diplomat_runtime::DiplomatWrite,
-        ) {
-            // TODO: Consider returning LocaleParseError or a dedicated DataError variant for invalid subtag syntax.
-            let script = icu_locale_core::subtags::Script::try_from_utf8(script)
-                .unwrap_or(icu_locale_core::subtags::script!("Zzzz"));
-            let display_name = icu_locale::names::ScriptDisplayName::new_short_heavy_with_fallback(
+        ) -> Option<()> {
+            let script =
+                icu_locale_core::subtags::Script::try_from_utf8(script).ok()?;
+            let display_name = icu_locale::names::ScriptDisplayName::try_new_short_heavy(
                 (&locale.0).into(),
                 script,
-            );
+            )
+            .ok()?;
             let _infallible = display_name.write_to(write);
+            Some(())
         }
 
         #[cfg(feature = "buffer_provider")]
         #[diplomat::attr(demo_gen, disable)]
         #[diplomat::rust_link(
-            icu::locale::names::ScriptDisplayName::new_short_heavy_with_fallback,
+            icu::locale::names::ScriptDisplayName::try_new_short_heavy,
             FnInStruct
         )]
         pub fn for_script_short_heavy_with_provider(
@@ -417,9 +465,9 @@ pub mod ffi {
             script: &DiplomatUnvalidatedUtf8,
             write: &mut diplomat_runtime::DiplomatWrite,
         ) -> Result<(), DataError> {
-            // TODO: Consider returning LocaleParseError or a dedicated DataError variant for invalid subtag syntax.
-            let script = icu_locale_core::subtags::Script::try_from_utf8(script)
-                .unwrap_or(icu_locale_core::subtags::script!("Zzzz"));
+            let script =
+                icu_locale_core::subtags::Script::try_from_utf8(script)
+                    .map_err(|_| DataError::InvalidRequest)?;
             let display_name =
                 icu_locale::names::ScriptDisplayName::try_new_short_heavy_with_buffer_provider(
                     provider.get()?,
@@ -433,8 +481,13 @@ pub mod ffi {
 
         #[cfg(feature = "compiled_data")]
         #[diplomat::rust_link(
-            icu::locale::names::VariantDisplayName::new_heavy_with_fallback,
+            icu::locale::names::VariantDisplayName::try_new_heavy,
             FnInStruct
+        )]
+        #[diplomat::rust_link(
+            icu::locale::names::VariantDisplayName::new_heavy_with_fallback,
+            FnInStruct,
+            hidden
         )]
         #[diplomat::rust_link(icu::locale::names::VariantDisplayName::write_to, FnInStruct, hidden)]
         #[diplomat::rust_link(icu::locale::names::VariantDisplayName::to_string, FnInStruct, hidden)]
@@ -453,21 +506,22 @@ pub mod ffi {
             locale: &Locale,
             variant: &DiplomatUnvalidatedUtf8,
             write: &mut diplomat_runtime::DiplomatWrite,
-        ) {
-            // TODO: Consider returning LocaleParseError or a dedicated DataError variant for invalid subtag syntax.
-            let variant = icu_locale_core::subtags::Variant::try_from_utf8(variant)
-                .unwrap_or(icu_locale_core::subtags::variant!("posix"));
-            let display_name = icu_locale::names::VariantDisplayName::new_heavy_with_fallback(
+        ) -> Option<()> {
+            let variant =
+                icu_locale_core::subtags::Variant::try_from_utf8(variant).ok()?;
+            let display_name = icu_locale::names::VariantDisplayName::try_new_heavy(
                 (&locale.0).into(),
                 variant,
-            );
+            )
+            .ok()?;
             let _infallible = display_name.write_to(write);
+            Some(())
         }
 
         #[cfg(feature = "buffer_provider")]
         #[diplomat::attr(demo_gen, disable)]
         #[diplomat::rust_link(
-            icu::locale::names::VariantDisplayName::new_heavy_with_fallback,
+            icu::locale::names::VariantDisplayName::try_new_heavy,
             FnInStruct
         )]
         pub fn for_variant_heavy_with_provider(
@@ -476,9 +530,9 @@ pub mod ffi {
             variant: &DiplomatUnvalidatedUtf8,
             write: &mut diplomat_runtime::DiplomatWrite,
         ) -> Result<(), DataError> {
-            // TODO: Consider returning LocaleParseError or a dedicated DataError variant for invalid subtag syntax.
-            let variant = icu_locale_core::subtags::Variant::try_from_utf8(variant)
-                .unwrap_or(icu_locale_core::subtags::variant!("posix"));
+            let variant =
+                icu_locale_core::subtags::Variant::try_from_utf8(variant)
+                    .map_err(|_| DataError::InvalidRequest)?;
             let display_name =
                 icu_locale::names::VariantDisplayName::try_new_heavy_with_buffer_provider(
                     provider.get()?,
@@ -491,6 +545,7 @@ pub mod ffi {
 
         // --- Language Identifier ---
 
+        /// Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "compiled_data")]
         #[diplomat::rust_link(
             icu::locale::names::LanguageIdentifierDisplayName::try_new_light,
@@ -526,6 +581,16 @@ pub mod ffi {
             FnInStruct,
             hidden
         )]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayNameBorrowed::try_write_to,
+            FnInStruct,
+            hidden
+        )]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayNameBorrowed::try_write_to_string,
+            FnInStruct,
+            hidden
+        )]
         pub fn for_language_identifier_light(
             locale: &Locale,
             langid: &Locale,
@@ -540,10 +605,16 @@ pub mod ffi {
                 langid,
                 options,
             )?;
-            let _infallible = display_name.as_borrowed().write_to(write);
+            display_name
+                .as_borrowed()
+                .try_write_to(write)
+                .ok()
+                .transpose()
+                .map_err(|_| DataError::IdentifierNotFound)?;
             Ok(())
         }
 
+        /// Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "buffer_provider")]
         #[diplomat::attr(demo_gen, disable)]
         #[diplomat::rust_link(
@@ -566,10 +637,16 @@ pub mod ffi {
                 langid,
                 options,
             )?;
-            let _infallible = display_name.as_borrowed().write_to(write);
+            display_name
+                .as_borrowed()
+                .try_write_to(write)
+                .ok()
+                .transpose()
+                .map_err(|_| DataError::IdentifierNotFound)?;
             Ok(())
         }
 
+        /// Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "compiled_data")]
         #[diplomat::rust_link(
             icu::locale::names::LanguageIdentifierDisplayName::try_new_tiny,
@@ -589,10 +666,16 @@ pub mod ffi {
                 langid,
                 options,
             )?;
-            let _infallible = display_name.as_borrowed().write_to(write);
+            display_name
+                .as_borrowed()
+                .try_write_to(write)
+                .ok()
+                .transpose()
+                .map_err(|_| DataError::IdentifierNotFound)?;
             Ok(())
         }
 
+        /// Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "buffer_provider")]
         #[diplomat::attr(demo_gen, disable)]
         #[diplomat::rust_link(
@@ -615,10 +698,16 @@ pub mod ffi {
                 langid,
                 options,
             )?;
-            let _infallible = display_name.as_borrowed().write_to(write);
+            display_name
+                .as_borrowed()
+                .try_write_to(write)
+                .ok()
+                .transpose()
+                .map_err(|_| DataError::IdentifierNotFound)?;
             Ok(())
         }
 
+        /// Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "compiled_data")]
         #[diplomat::rust_link(
             icu::locale::names::LanguageIdentifierDisplayName::try_new_short_light,
@@ -638,10 +727,16 @@ pub mod ffi {
                 langid,
                 options,
             )?;
-            let _infallible = display_name.as_borrowed().write_to(write);
+            display_name
+                .as_borrowed()
+                .try_write_to(write)
+                .ok()
+                .transpose()
+                .map_err(|_| DataError::IdentifierNotFound)?;
             Ok(())
         }
 
+        /// Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "buffer_provider")]
         #[diplomat::attr(demo_gen, disable)]
         #[diplomat::rust_link(
@@ -664,10 +759,16 @@ pub mod ffi {
                 langid,
                 options,
             )?;
-            let _infallible = display_name.as_borrowed().write_to(write);
+            display_name
+                .as_borrowed()
+                .try_write_to(write)
+                .ok()
+                .transpose()
+                .map_err(|_| DataError::IdentifierNotFound)?;
             Ok(())
         }
 
+        /// Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "compiled_data")]
         #[diplomat::rust_link(
             icu::locale::names::LanguageIdentifierDisplayName::try_new_long_light,
@@ -687,10 +788,16 @@ pub mod ffi {
                 langid,
                 options,
             )?;
-            let _infallible = display_name.as_borrowed().write_to(write);
+            display_name
+                .as_borrowed()
+                .try_write_to(write)
+                .ok()
+                .transpose()
+                .map_err(|_| DataError::IdentifierNotFound)?;
             Ok(())
         }
 
+        /// Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "buffer_provider")]
         #[diplomat::attr(demo_gen, disable)]
         #[diplomat::rust_link(
@@ -713,10 +820,16 @@ pub mod ffi {
                 langid,
                 options,
             )?;
-            let _infallible = display_name.as_borrowed().write_to(write);
+            display_name
+                .as_borrowed()
+                .try_write_to(write)
+                .ok()
+                .transpose()
+                .map_err(|_| DataError::IdentifierNotFound)?;
             Ok(())
         }
 
+        /// Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "compiled_data")]
         #[diplomat::rust_link(
             icu::locale::names::LanguageIdentifierDisplayName::try_new_menu_light,
@@ -736,10 +849,16 @@ pub mod ffi {
                 langid,
                 options,
             )?;
-            let _infallible = display_name.as_borrowed().write_to(write);
+            display_name
+                .as_borrowed()
+                .try_write_to(write)
+                .ok()
+                .transpose()
+                .map_err(|_| DataError::IdentifierNotFound)?;
             Ok(())
         }
 
+        /// Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "buffer_provider")]
         #[diplomat::attr(demo_gen, disable)]
         #[diplomat::rust_link(
@@ -762,10 +881,16 @@ pub mod ffi {
                 langid,
                 options,
             )?;
-            let _infallible = display_name.as_borrowed().write_to(write);
+            display_name
+                .as_borrowed()
+                .try_write_to(write)
+                .ok()
+                .transpose()
+                .map_err(|_| DataError::IdentifierNotFound)?;
             Ok(())
         }
 
+        /// Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "compiled_data")]
         #[diplomat::rust_link(
             icu::locale::names::LanguageIdentifierDisplayName::try_new_short_menu_light,
@@ -785,10 +910,16 @@ pub mod ffi {
                 langid,
                 options,
             )?;
-            let _infallible = display_name.as_borrowed().write_to(write);
+            display_name
+                .as_borrowed()
+                .try_write_to(write)
+                .ok()
+                .transpose()
+                .map_err(|_| DataError::IdentifierNotFound)?;
             Ok(())
         }
 
+        /// Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "buffer_provider")]
         #[diplomat::attr(demo_gen, disable)]
         #[diplomat::rust_link(
@@ -811,10 +942,16 @@ pub mod ffi {
                 langid,
                 options,
             )?;
-            let _infallible = display_name.as_borrowed().write_to(write);
+            display_name
+                .as_borrowed()
+                .try_write_to(write)
+                .ok()
+                .transpose()
+                .map_err(|_| DataError::IdentifierNotFound)?;
             Ok(())
         }
 
+        /// Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "compiled_data")]
         #[diplomat::rust_link(
             icu::locale::names::LanguageIdentifierDisplayName::try_new_heavy,
@@ -834,10 +971,16 @@ pub mod ffi {
                 langid,
                 options,
             )?;
-            let _infallible = display_name.as_borrowed().write_to(write);
+            display_name
+                .as_borrowed()
+                .try_write_to(write)
+                .ok()
+                .transpose()
+                .map_err(|_| DataError::IdentifierNotFound)?;
             Ok(())
         }
 
+        /// Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "buffer_provider")]
         #[diplomat::attr(demo_gen, disable)]
         #[diplomat::rust_link(
@@ -860,10 +1003,16 @@ pub mod ffi {
                 langid,
                 options,
             )?;
-            let _infallible = display_name.as_borrowed().write_to(write);
+            display_name
+                .as_borrowed()
+                .try_write_to(write)
+                .ok()
+                .transpose()
+                .map_err(|_| DataError::IdentifierNotFound)?;
             Ok(())
         }
 
+        /// Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "compiled_data")]
         #[diplomat::rust_link(
             icu::locale::names::LanguageIdentifierDisplayName::try_new_short_heavy,
@@ -883,10 +1032,16 @@ pub mod ffi {
                 langid,
                 options,
             )?;
-            let _infallible = display_name.as_borrowed().write_to(write);
+            display_name
+                .as_borrowed()
+                .try_write_to(write)
+                .ok()
+                .transpose()
+                .map_err(|_| DataError::IdentifierNotFound)?;
             Ok(())
         }
 
+        /// Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "buffer_provider")]
         #[diplomat::attr(demo_gen, disable)]
         #[diplomat::rust_link(
@@ -909,10 +1064,16 @@ pub mod ffi {
                 langid,
                 options,
             )?;
-            let _infallible = display_name.as_borrowed().write_to(write);
+            display_name
+                .as_borrowed()
+                .try_write_to(write)
+                .ok()
+                .transpose()
+                .map_err(|_| DataError::IdentifierNotFound)?;
             Ok(())
         }
 
+        /// Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "compiled_data")]
         #[diplomat::rust_link(
             icu::locale::names::LanguageIdentifierDisplayName::try_new_long_heavy,
@@ -932,10 +1093,16 @@ pub mod ffi {
                 langid,
                 options,
             )?;
-            let _infallible = display_name.as_borrowed().write_to(write);
+            display_name
+                .as_borrowed()
+                .try_write_to(write)
+                .ok()
+                .transpose()
+                .map_err(|_| DataError::IdentifierNotFound)?;
             Ok(())
         }
 
+        /// Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "buffer_provider")]
         #[diplomat::attr(demo_gen, disable)]
         #[diplomat::rust_link(
@@ -958,10 +1125,16 @@ pub mod ffi {
                 langid,
                 options,
             )?;
-            let _infallible = display_name.as_borrowed().write_to(write);
+            display_name
+                .as_borrowed()
+                .try_write_to(write)
+                .ok()
+                .transpose()
+                .map_err(|_| DataError::IdentifierNotFound)?;
             Ok(())
         }
 
+        /// Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "compiled_data")]
         #[diplomat::rust_link(
             icu::locale::names::LanguageIdentifierDisplayName::try_new_menu_heavy,
@@ -981,10 +1154,16 @@ pub mod ffi {
                 langid,
                 options,
             )?;
-            let _infallible = display_name.as_borrowed().write_to(write);
+            display_name
+                .as_borrowed()
+                .try_write_to(write)
+                .ok()
+                .transpose()
+                .map_err(|_| DataError::IdentifierNotFound)?;
             Ok(())
         }
 
+        /// Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "buffer_provider")]
         #[diplomat::attr(demo_gen, disable)]
         #[diplomat::rust_link(
@@ -1007,10 +1186,16 @@ pub mod ffi {
                 langid,
                 options,
             )?;
-            let _infallible = display_name.as_borrowed().write_to(write);
+            display_name
+                .as_borrowed()
+                .try_write_to(write)
+                .ok()
+                .transpose()
+                .map_err(|_| DataError::IdentifierNotFound)?;
             Ok(())
         }
 
+        /// Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "compiled_data")]
         #[diplomat::rust_link(
             icu::locale::names::LanguageIdentifierDisplayName::try_new_short_menu_heavy,
@@ -1030,10 +1215,16 @@ pub mod ffi {
                 langid,
                 options,
             )?;
-            let _infallible = display_name.as_borrowed().write_to(write);
+            display_name
+                .as_borrowed()
+                .try_write_to(write)
+                .ok()
+                .transpose()
+                .map_err(|_| DataError::IdentifierNotFound)?;
             Ok(())
         }
 
+        /// Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "buffer_provider")]
         #[diplomat::attr(demo_gen, disable)]
         #[diplomat::rust_link(
@@ -1056,7 +1247,12 @@ pub mod ffi {
                 langid,
                 options,
             )?;
-            let _infallible = display_name.as_borrowed().write_to(write);
+            display_name
+                .as_borrowed()
+                .try_write_to(write)
+                .ok()
+                .transpose()
+                .map_err(|_| DataError::IdentifierNotFound)?;
             Ok(())
         }
     }
