@@ -91,10 +91,12 @@ jobs:
           # Keep `--workspace` on the second pass so sub-crate features stay
           # unified identically to the first pass (the already-documented `icu_*`
           # sub-crates stay `Fresh`, while `icu` is documented after them).
+          # The other excluded crates are internal tool/test crates and
+          # proc-macro derive crates whose derives are re-exported by their
+          # parent crates.
           cargo doc --workspace --release --all-features --no-deps --lib \
             --exclude icu \
             --exclude icu_benchmark_macros \
-            --exclude icu_ffi_coverage \
             --exclude md-tests \
             --exclude databake-derive \
             --exclude yoke-derive \
@@ -102,7 +104,6 @@ jobs:
             --exclude zerovec-derive
           cargo doc --workspace --release --all-features --no-deps --lib \
             --exclude icu_benchmark_macros \
-            --exclude icu_ffi_coverage \
             --exclude md-tests \
             --exclude databake-derive \
             --exclude yoke-derive \
