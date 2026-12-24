@@ -3,7 +3,7 @@
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
 use super::ComplexScript;
-use icu_collections::codepointtrie::CodePointTrie;
+use icu_collections::codepointtrie::FastCodePointTrie;
 use icu_provider::prelude::*;
 use zerovec::ZeroVec;
 
@@ -107,7 +107,7 @@ impl zerovec::ule::AsULE for Acceptance {
 pub struct SegmenterStateMachine<'data> {
     /// A map from Unicode scalar values to their DFA symbol.
     #[cfg_attr(feature = "serde", serde(borrow))]
-    pub symbols: CodePointTrie<'data, Symbol>,
+    pub symbols: FastCodePointTrie<'data, Symbol>,
     /// A dense map of DFA states.
     #[cfg_attr(feature = "serde", serde(borrow))]
     pub states: ZeroVec<'data, (Acceptance, Option<Lookahead>)>,
