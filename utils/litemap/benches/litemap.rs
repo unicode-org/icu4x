@@ -42,12 +42,12 @@ const POSTCARD: [u8; 176] = [
 #[allow(dead_code)]
 fn generate() {
     let map = build_litemap(false);
-    let buf = postcard::to_stdvec(&map).unwrap();
+    let buf = postcard::to_vec(&map).unwrap();
     println!("{buf:?}");
 }
 
 fn large_litemap_postcard_bytes() -> Vec<u8> {
-    postcard::to_stdvec(&build_litemap(true)).unwrap()
+    postcard::to_vec(&build_litemap(true)).unwrap()
 }
 
 fn overview_bench(c: &mut Criterion) {

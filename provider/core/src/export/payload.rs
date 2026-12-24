@@ -3,6 +3,7 @@
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
 use core::any::Any;
+use core::convert::Infallible;
 
 use crate::prelude::*;
 use crate::ule::MaybeEncodeAsVarULE;
@@ -134,13 +135,15 @@ impl core::hash::Hash for ExportBox {
         struct HashFlavor<'a, H>(pub(crate) &'a mut H);
         impl<H: core::hash::Hasher> postcard::ser_flavors::Flavor for HashFlavor<'_, H> {
             type Output = ();
+            type PushError = Infallible;
+            type FinalizeError = Infallible;
 
-            fn try_push(&mut self, data: u8) -> postcard::Result<()> {
+            fn try_push(&mut self, data: u8) -> Result<(), Self::PushError> {
                 self.0.write_u8(data);
                 Ok(())
             }
 
-            fn finalize(self) -> postcard::Result<Self::Output> {
+            fn finalize(self) -> Result<Self::Output, Self::FinalizeError> {
                 Ok(())
             }
         }
