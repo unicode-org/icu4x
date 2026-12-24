@@ -50,6 +50,17 @@ impl SourceDataProvider {
             .and_then(|f| f.display_name.clone()))
     }
 
+    /// Loads a single field display name for `req`.
+    ///
+    /// CLDR root (`und`) is skipped so lookups for unsupported locales fail with
+    /// `IdentifierNotFound` instead of returning English root placeholders (`"Dayperiod"`,
+    /// `"Zone"`, etc.), matching `locale/names/*/v1` and `calendar/names/v1`.
+    ///
+    /// Non-`und` locales whose `displayName` happens to equal `und`'s value are intentionally
+    /// retained: `cldr-dates-full` pre-resolves CLDR `root` inheritance into every locale's
+    /// `dateFields.json`, legitimate translations collide verbatim with `und` (e.g. `de`
+    /// `"Minute"`, `es-DO` `"Era"`), and keeping them matches ICU4C and V8 `Intl.DisplayNames`
+    /// for partial-locale gaps such as `be` + `DayPeriod`.
     fn load_field_name<M: DataMarker<DataStruct = VarZeroCow<'static, str>>>(
         &self,
         req: DataRequest,
@@ -60,7 +71,7 @@ impl SourceDataProvider {
     {
         self.check_req::<M>(req)?;
         let attr = req.id.marker_attributes.as_str();
-        if !ALL_FIELDS.iter().any(|f| f.as_cldr_str() == attr) {
+        if req.id.locale.is_unknown() || !ALL_FIELDS.iter().any(|f| f.as_cldr_str() == attr) {
             return Err(DataErrorKind::IdentifierNotFound
                 .into_error()
                 .with_req(M::INFO, req));
@@ -95,8 +106,11 @@ impl SourceDataProvider {
             let primary_key = format!("{attr}{suffix}");
             let short_key = format!("{attr}-short");
             for &locale in &locales {
+                if locale.is_unknown() {
+                    continue;
+                }
                 if Self::differs_in_fallback_chain(&fallbacker, locale, |loc| {
-                    if !dates.file_exists(loc, "dateFields.json")? {
+                    if loc.is_unknown() || !dates.file_exists(loc, "dateFields.json")? {
                         return Ok((None, None));
                     }
                     let resource: &cldr_serde::date_fields::Resource =
@@ -145,7 +159,7 @@ impl IterableDataProviderCached<DatetimeFieldNamesShortV1> for SourceDataProvide
         let dates = self.cldr()?.dates(None);
         let mut ids = HashSet::new();
         for locale in dates.list_locales()? {
-            if !dates.file_exists(&locale, "dateFields.json")? {
+            if locale.is_unknown() || !dates.file_exists(&locale, "dateFields.json")? {
                 continue;
             }
             let resource: &cldr_serde::date_fields::Resource =
@@ -260,6 +274,31 @@ mod tests {
                 DataMarkerAttributes::from_str_or_panic("year"),
                 icu::locale::data_locale!("en"),
             ))
+        );
+
+        // Verify CLDR root ("und") is skipped across all lengths.
+        let short_ids =
+            IterableDataProvider::<DatetimeFieldNamesShortV1>::iter_ids(&provider).unwrap();
+        let narrow_ids =
+            IterableDataProvider::<DatetimeFieldNamesNarrowV1>::iter_ids(&provider).unwrap();
+        for ids in [&long_ids, &short_ids, &narrow_ids] {
+            assert!(!ids.iter().any(|id| id.locale.is_unknown()));
+        }
+        assert!(
+            DateTimeFieldDisplayName::try_new_long_unstable(
+                &provider,
+                icu::locale::locale!("und").into(),
+                DateTimeField::DayPeriod,
+            )
+            .is_err()
+        );
+        assert!(
+            DateTimeFieldDisplayName::try_new_short_unstable(
+                &provider,
+                icu::locale::locale!("und").into(),
+                DateTimeField::TimeZoneName,
+            )
+            .is_err()
         );
     }
 }
