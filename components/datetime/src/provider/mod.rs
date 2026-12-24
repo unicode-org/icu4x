@@ -134,6 +134,12 @@ const _: () = {
     impl_datetime_patterns_range_date_persian_v1!(Baked);
     #[cfg(feature = "unstable")]
     impl_datetime_patterns_range_date_roc_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_long_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_narrow_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_short_v1!(Baked);
 };
 
 #[cfg(feature = "compiled_data")]
