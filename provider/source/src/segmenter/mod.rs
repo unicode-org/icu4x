@@ -21,6 +21,10 @@ use icu::collections::codepointtrie::CodePointTrieBuilder;
 use icu::collections::codepointtrie::TrieType;
 #[cfg(feature = "unstable")]
 use icu::locale::extensions::unicode::key;
+#[cfg(feature = "unstable")]
+use icu::locale::preferences::extensions::unicode::keywords::{
+    LineBreakStyle, LineBreakWordHandling,
+};
 use icu::properties::{
     CodePointMapData, CodePointMapDataBorrowed, CodePointSetData,
     props::{
@@ -1358,29 +1362,20 @@ impl SourceDataProvider {
                 }
 
                 let id = if prefix == "LineBreak" {
-                    let x;
-                    DataIdentifierCow::from_marker_attributes_owned(
-                        DataMarkerAttributes::try_from_string(format!(
-                            "{}{}{}",
-                            if locale.is_unknown() {
-                                ""
-                            } else {
-                                x = locale.to_string();
-                                &x
-                            },
-                            if locale.is_unknown() || keywords.is_empty() {
-                                ""
-                            } else {
-                                "-"
-                            },
-                            keywords
-                                .get(&key!("lb"))
-                                .or_else(|| keywords.get(&key!("lw")))
-                                .map(|v| v.to_string())
-                                .unwrap_or_default()
-                        ))
-                        .unwrap(),
+                    let strictness = keywords
+                        .get(&key!("lb"))
+                        .map(|v| LineBreakStyle::try_from(v).unwrap())
+                        .unwrap_or(LineBreakStyle::Strict);
+                    let word_option = keywords
+                        .get(&key!("lw"))
+                        .map(|v| LineBreakWordHandling::try_from(v).unwrap())
+                        .unwrap_or(LineBreakWordHandling::Normal);
+                    SegmenterBreakLineOverrideV2::make_id(
+                        &locale.into_locale().id,
+                        strictness,
+                        word_option,
                     )
+                    .unwrap()
                 } else {
                     DataIdentifierCow::from_owned(
                         DataMarkerAttributes::try_from_string(
@@ -1724,6 +1719,69 @@ impl SourceDataProvider {
                 .into_values()
                 .collect()
         };
+
+        let mut tailorings = tailorings;
+        if prefix == "LineBreak" {
+            // Store `ja` tailorings under `und-Hani` and `und-Jpan` so script fallback
+            // covers Japanese and Chinese locales (e.g. `ja`, `zh`, `zh-Hant`, `yue`).
+            let ja_ids: Vec<_> = tailorings
+                .keys()
+                .filter(|id| id.locale.language == icu::locale::subtags::language!("ja"))
+                .cloned()
+                .collect();
+            for ja_id in ja_ids {
+                let map = tailorings.remove(&ja_id).unwrap();
+                tailorings.insert(
+                    DataIdentifierCow::from_owned(
+                        ja_id.marker_attributes.as_ref().to_owned(),
+                        icu::locale::data_locale!("und-Hani"),
+                    ),
+                    map.clone(),
+                );
+                tailorings.insert(
+                    DataIdentifierCow::from_owned(
+                        ja_id.marker_attributes.as_ref().to_owned(),
+                        icu::locale::data_locale!("und-Jpan"),
+                    ),
+                    map,
+                );
+            }
+            for lw in [
+                LineBreakWordHandling::BreakAll,
+                LineBreakWordHandling::KeepAll,
+            ] {
+                let lw_id = SegmenterBreakLineOverrideV2::make_id(
+                    &icu::locale::LanguageIdentifier::UNKNOWN,
+                    LineBreakStyle::Strict,
+                    lw,
+                )
+                .unwrap();
+                let lw_map = tailorings[&lw_id].clone();
+                let lb_ids: Vec<_> = tailorings
+                    .keys()
+                    .filter(|id| {
+                        SegmenterBreakLineOverrideV2::parse_attributes(&id.marker_attributes)
+                            .is_some_and(|(_, w)| w == LineBreakWordHandling::Normal)
+                    })
+                    .cloned()
+                    .collect();
+                for lb_id in lb_ids {
+                    let (strictness, _) =
+                        SegmenterBreakLineOverrideV2::parse_attributes(&lb_id.marker_attributes)
+                            .unwrap();
+                    let mut combined = tailorings[&lb_id].clone();
+                    // `lw` wins on overlap (specifically `CJ` for `keepall`).
+                    combined.extend(lw_map.clone());
+                    let combined_id = SegmenterBreakLineOverrideV2::make_id(
+                        &lb_id.locale.into_locale().id,
+                        strictness,
+                        lw,
+                    )
+                    .unwrap();
+                    tailorings.insert(combined_id, combined);
+                }
+            }
+        }
 
         let tailorings = tailorings
             .into_iter()
