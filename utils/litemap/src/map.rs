@@ -22,7 +22,7 @@ macro_rules! litemap_impl(
         /// See the [module level documentation][super] for why one should use this.
         ///
         /// The API is roughly similar to that of [`std::collections::BTreeMap`].
-        #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+        #[derive(Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
         #[cfg_attr(feature = "yoke", derive(yoke::Yokeable))]
         #[cfg($cfg)]
         pub struct LiteMap<K: ?Sized, V: ?Sized, $store $(= $defaultty)?> {
@@ -38,11 +38,28 @@ macro_rules! litemap_impl(
 litemap_impl!(feature = "alloc", S = Vec<(K, V)>);
 litemap_impl!(not(feature = "alloc"), S);
 
+impl<K, V, S> Debug for LiteMap<K, V, S>
+where
+    K: Debug + ?Sized,
+    V: Debug + ?Sized,
+    S: Store<K, V>,
+{
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        let mut map = f.debug_map();
+        let mut i = 0;
+        while let Some((k, v)) = self.values.lm_get(i) {
+            map.entry(&k, &v);
+            i += 1;
+        }
+        map.finish()
+    }
+}
+
 #[cfg(feature = "alloc")]
 impl<K, V> LiteMap<K, V> {
-    /// Construct a new [`LiteMap`] backed by Vec  
+    /// Construct a new [`LiteMap`] backed by Vec
     ///
-    /// ✨ *Enabled with the `alloc` Cargo feature.*  
+    /// ✨ *Enabled with the `alloc` Cargo feature.*
     pub const fn new_vec() -> Self {
         Self {
             values: Vec::new(),
