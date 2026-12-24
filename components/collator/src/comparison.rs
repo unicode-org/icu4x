@@ -462,7 +462,7 @@ impl LocaleSpecificDataHolder {
             .collation_type
             .as_ref()
             // all collation types are valid marker attributes
-            .map(|c| DataMarkerAttributes::from_str_or_panic(c.as_str()))
+            .and_then(|c| DataMarkerAttributes::try_from_str(c.as_str()).ok())
             .unwrap_or_default();
 
         let data_locale = CollationTailoringV2::make_locale(prefs.locale_preferences);

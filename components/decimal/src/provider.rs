@@ -159,7 +159,8 @@ icu_provider::data_marker!(
 impl DecimalSymbolsV1 {
     /// Creates attributes for this marker from parts.
     pub fn make_attributes(nu: &Subtag) -> &DataMarkerAttributes {
-        DataMarkerAttributes::from_str_or_panic(nu.as_str())
+        #[expect(clippy::unwrap_used)] // valid Subtag conforms to DataMarkerAttributes syntax
+        DataMarkerAttributes::try_from_str(nu.as_str()).unwrap()
     }
 
     /// Parses attributes for this marker into parts.
@@ -543,12 +544,7 @@ impl crate::DecimalFormatterPreferences {
     pub fn nu_id<'a>(&'a self, locale: &'a DataLocale) -> Option<DataIdentifierBorrowed<'a>> {
         self.numbering_system
             .as_ref()
-            .map(|s| s.as_str())
-            .map(|nu| {
-                DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                    DataMarkerAttributes::from_str_or_panic(nu),
-                    locale,
-                )
-            })
+            .and_then(|s| DataMarkerAttributes::try_from_str(s.as_str()).ok())
+            .map(|nu| DataIdentifierBorrowed::for_marker_attributes_and_locale(nu, locale))
     }
 }

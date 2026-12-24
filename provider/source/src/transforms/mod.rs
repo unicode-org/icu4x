@@ -219,9 +219,9 @@ mod tests {
 
         let _data: DataPayload<TransliteratorRulesV1> = provider
             .load(DataRequest {
-                id: DataIdentifierCow::from_marker_attributes(
-                    DataMarkerAttributes::from_str_or_panic("de-t-de-d0-ascii"),
-                )
+                id: DataIdentifierCow::from_marker_attributes(data_marker_attributes!(
+                    "de-t-de-d0-ascii"
+                ))
                 .as_borrowed(),
                 ..Default::default()
             })
@@ -235,9 +235,9 @@ mod tests {
 
         let _data: DataPayload<TransliteratorRulesV1> = provider
             .load(DataRequest {
-                id: DataIdentifierCow::from_marker_attributes(
-                    DataMarkerAttributes::from_str_or_panic("und-latn-t-s0-ascii"),
-                )
+                id: DataIdentifierCow::from_marker_attributes(data_marker_attributes!(
+                    "und-latn-t-s0-ascii"
+                ))
                 .as_borrowed(),
                 ..Default::default()
             })

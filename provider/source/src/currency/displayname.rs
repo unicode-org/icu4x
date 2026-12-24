@@ -79,7 +79,7 @@ fn test_basic() {
     let en: DataPayload<CurrencyDisplaynameV1> = provider
         .load(DataRequest {
             id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                DataMarkerAttributes::from_str_or_panic("USD"),
+                data_marker_attributes!("USD"),
                 &data_locale!("en"),
             ),
             ..Default::default()
@@ -91,7 +91,7 @@ fn test_basic() {
     let fr: DataPayload<CurrencyDisplaynameV1> = provider
         .load(DataRequest {
             id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                DataMarkerAttributes::from_str_or_panic("USD"),
+                data_marker_attributes!("USD"),
                 &data_locale!("fr"),
             ),
             ..Default::default()

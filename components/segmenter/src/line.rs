@@ -631,26 +631,22 @@ impl LineSegmenter {
         let data = provider.load(Default::default())?;
 
         let id = match (options.ja_zh, options.strictness, options.word_option) {
-            (_, _, LineBreakWordOption::BreakAll) => {
-                Some(const { DataMarkerAttributes::from_str_or_panic("breakall") })
-            }
-            (_, _, LineBreakWordOption::KeepAll) => {
-                Some(const { DataMarkerAttributes::from_str_or_panic("keepall") })
-            }
+            (_, _, LineBreakWordOption::BreakAll) => Some(data_marker_attributes!("breakall")),
+            (_, _, LineBreakWordOption::KeepAll) => Some(data_marker_attributes!("keepall")),
             (true, LineBreakStrictness::Loose, LineBreakWordOption::Normal) => {
-                Some(const { DataMarkerAttributes::from_str_or_panic("ja-loose") })
+                Some(data_marker_attributes!("ja-loose"))
             }
             (false, LineBreakStrictness::Loose, LineBreakWordOption::Normal) => {
-                Some(const { DataMarkerAttributes::from_str_or_panic("loose") })
+                Some(data_marker_attributes!("loose"))
             }
             (true, LineBreakStrictness::Normal, LineBreakWordOption::Normal) => {
-                Some(const { DataMarkerAttributes::from_str_or_panic("ja-normal") })
+                Some(data_marker_attributes!("ja-normal"))
             }
             (false, LineBreakStrictness::Normal, LineBreakWordOption::Normal) => {
-                Some(const { DataMarkerAttributes::from_str_or_panic("normal") })
+                Some(data_marker_attributes!("normal"))
             }
             (true, LineBreakStrictness::Strict, LineBreakWordOption::Normal) => {
-                Some(const { DataMarkerAttributes::from_str_or_panic("ja") })
+                Some(data_marker_attributes!("ja"))
             }
             (false, LineBreakStrictness::Strict, LineBreakWordOption::Normal) => None,
             (_, LineBreakStrictness::Anywhere, _) => {

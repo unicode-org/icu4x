@@ -152,7 +152,7 @@ mod tests {
         let data: DataPayload<LocaleNamesScriptMediumLightV1> = provider
             .load(DataRequest {
                 id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                    DataMarkerAttributes::try_from_str("Arab").unwrap(),
+                    data_marker_attributes!("Arab"),
                     &data_locale!("en-001"),
                 ),
                 ..Default::default()
@@ -170,7 +170,7 @@ mod tests {
         let data: DataPayload<LocaleNamesScriptMediumTinyV1> = provider
             .load(DataRequest {
                 id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                    DataMarkerAttributes::try_from_str("Latn").unwrap(),
+                    data_marker_attributes!("Latn"),
                     &data_locale!("en"),
                 ),
                 ..Default::default()
@@ -188,7 +188,7 @@ mod tests {
         let data: DataPayload<LocaleNamesScriptMediumHeavyV1> = provider
             .load(DataRequest {
                 id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                    DataMarkerAttributes::try_from_str("Cans").unwrap(),
+                    data_marker_attributes!("Cans"),
                     &data_locale!("en"),
                 ),
                 ..Default::default()
@@ -206,7 +206,7 @@ mod tests {
         let data: DataPayload<LocaleNamesScriptShortHeavyV1> = provider
             .load(DataRequest {
                 id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                    DataMarkerAttributes::try_from_str("Cans").unwrap(),
+                    data_marker_attributes!("Cans"),
                     &data_locale!("en-001"),
                 ),
                 ..Default::default()

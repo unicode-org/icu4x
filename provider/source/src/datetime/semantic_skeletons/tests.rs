@@ -9,50 +9,17 @@ use icu::datetime::fieldsets::enums::TimeFieldSet;
 
 #[test]
 fn test_check_for_field() {
-    assert!(check_for_field(
-        DataMarkerAttributes::from_str_or_panic("ym0d"),
-        "y"
-    ));
-    assert!(check_for_field(
-        DataMarkerAttributes::from_str_or_panic("ym0d"),
-        "m0"
-    ));
-    assert!(check_for_field(
-        DataMarkerAttributes::from_str_or_panic("ym0d"),
-        "d"
-    ));
-    assert!(!check_for_field(
-        DataMarkerAttributes::from_str_or_panic("ym0d"),
-        "y0"
-    ));
-    assert!(!check_for_field(
-        DataMarkerAttributes::from_str_or_panic("ym0d"),
-        "m"
-    ));
-    assert!(check_for_field(
-        DataMarkerAttributes::from_str_or_panic("eh0"),
-        "e"
-    ));
-    assert!(check_for_field(
-        DataMarkerAttributes::from_str_or_panic("eh0"),
-        "h0"
-    ));
-    assert!(!check_for_field(
-        DataMarkerAttributes::from_str_or_panic("eh0"),
-        "e0"
-    ));
-    assert!(!check_for_field(
-        DataMarkerAttributes::from_str_or_panic("eh0"),
-        "h"
-    ));
-    assert!(check_for_field(
-        DataMarkerAttributes::from_str_or_panic("e"),
-        "e"
-    ));
-    assert!(!check_for_field(
-        DataMarkerAttributes::from_str_or_panic("m0"),
-        "m"
-    ));
+    assert!(check_for_field(data_marker_attributes!("ym0d"), "y"));
+    assert!(check_for_field(data_marker_attributes!("ym0d"), "m0"));
+    assert!(check_for_field(data_marker_attributes!("ym0d"), "d"));
+    assert!(!check_for_field(data_marker_attributes!("ym0d"), "y0"));
+    assert!(!check_for_field(data_marker_attributes!("ym0d"), "m"));
+    assert!(check_for_field(data_marker_attributes!("eh0"), "e"));
+    assert!(check_for_field(data_marker_attributes!("eh0"), "h0"));
+    assert!(!check_for_field(data_marker_attributes!("eh0"), "e0"));
+    assert!(!check_for_field(data_marker_attributes!("eh0"), "h"));
+    assert!(check_for_field(data_marker_attributes!("e"), "e"));
+    assert!(!check_for_field(data_marker_attributes!("m0"), "m"));
     assert!(!check_for_field(DataMarkerAttributes::empty(), "e"));
 }
 
@@ -60,13 +27,13 @@ fn test_check_for_field() {
 fn test_is_standalone() {
     for attr in ["d", "e", "y", "j", "h", "m0", "h0"] {
         assert!(
-            is_standalone(DataMarkerAttributes::from_str_or_panic(attr)),
+            is_standalone(DataMarkerAttributes::try_from_str(attr).unwrap()),
             "expected {attr:?} to be standalone"
         );
     }
     for attr in ["", "de", "ej", "m0d", "ym0", "ym0d", "m0de", "ym0de", "eh0"] {
         assert!(
-            !is_standalone(DataMarkerAttributes::from_str_or_panic(attr)),
+            !is_standalone(DataMarkerAttributes::try_from_str(attr).unwrap()),
             "expected {attr:?} not to be standalone"
         );
     }
@@ -102,7 +69,7 @@ fn test_en_year_patterns() {
     let payload: DataPayload<DatetimePatternsDateGregorianV1> = provider
         .load(DataRequest {
             id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                DataMarkerAttributes::from_str_or_panic("ym0d"),
+                data_marker_attributes!("ym0d"),
                 &data_locale!("en"),
             ),
             metadata: Default::default(),
@@ -146,7 +113,7 @@ fn test_en_md_patterns() {
     let payload: DataPayload<DatetimePatternsDateGregorianV1> = provider
         .load(DataRequest {
             id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                DataMarkerAttributes::from_str_or_panic("m0d"),
+                data_marker_attributes!("m0d"),
                 &data_locale!("en"),
             ),
             metadata: Default::default(),
@@ -186,7 +153,7 @@ fn test_es_md_patterns() {
     let payload: DataPayload<DatetimePatternsDateGregorianV1> = provider
         .load(DataRequest {
             id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                DataMarkerAttributes::from_str_or_panic("m0d"),
+                data_marker_attributes!("m0d"),
                 &data_locale!("es"),
             ),
             metadata: Default::default(),
@@ -226,7 +193,7 @@ fn test_sr_md_patterns() {
     let payload: DataPayload<DatetimePatternsDateGregorianV1> = provider
         .load(DataRequest {
             id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                DataMarkerAttributes::from_str_or_panic("m0d"),
+                data_marker_attributes!("m0d"),
                 &data_locale!("sr"),
             ),
             metadata: Default::default(),
@@ -266,7 +233,7 @@ fn test_en_za_md_patterns() {
     let payload: DataPayload<DatetimePatternsDateGregorianV1> = provider
         .load(DataRequest {
             id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                DataMarkerAttributes::from_str_or_panic("m0d"),
+                data_marker_attributes!("m0d"),
                 &data_locale!("en-ZA"),
             ),
             metadata: Default::default(),
@@ -314,7 +281,7 @@ fn test_hebr_override() {
     let payload: DataPayload<DatetimePatternsDateJapaneseV1> = provider
         .load(DataRequest {
             id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                DataMarkerAttributes::from_str_or_panic("ym0d"),
+                data_marker_attributes!("ym0d"),
                 &data_locale!("ja"),
             ),
             metadata: Default::default(),
@@ -354,7 +321,7 @@ fn test_en_hour_patterns() {
     let payload: DataPayload<DatetimePatternsTimeV1> = provider
         .load(DataRequest {
             id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                DataMarkerAttributes::from_str_or_panic("j"),
+                data_marker_attributes!("j"),
                 &data_locale!("en"),
             ),
             metadata: Default::default(),
@@ -408,7 +375,7 @@ fn test_en_hour_patterns_alt_ascii() {
             json_str_ascii.is_ascii(),
             "Alt-ASCII JSON for attributes {attributes:?} should contain only ASCII characters"
         );
-        if attributes != DataMarkerAttributes::from_str_or_panic("h0") {
+        if attributes != data_marker_attributes!("h0") {
             assert_ne!(
                 json_str_ascii, json_str,
                 "Alt-ASCII should produce a different result"
@@ -425,7 +392,7 @@ fn test_en_overlap_patterns() {
     let payload: DataPayload<DatetimePatternsDateGregorianV1> = provider
         .load(DataRequest {
             id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                DataMarkerAttributes::from_str_or_panic("ej"),
+                data_marker_attributes!("ej"),
                 &data_locale!("en"),
             ),
             metadata: Default::default(),

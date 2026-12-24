@@ -18,69 +18,47 @@ use icu_provider::prelude::*;
 /// </div>
 #[allow(missing_docs)]
 pub mod marker_attrs {
-    use icu_provider::DataMarkerAttributes;
+    use icu_provider::{DataMarkerAttributes, data_marker_attributes};
 
-    pub const NUMERIC: &DataMarkerAttributes = DataMarkerAttributes::from_str_or_panic("1");
-    pub const ABBR: &DataMarkerAttributes = DataMarkerAttributes::from_str_or_panic("3");
-    pub const NARROW: &DataMarkerAttributes = DataMarkerAttributes::from_str_or_panic("4");
-    pub const WIDE: &DataMarkerAttributes = DataMarkerAttributes::from_str_or_panic("5");
-    pub const SHORT: &DataMarkerAttributes = DataMarkerAttributes::from_str_or_panic("6");
-    pub const ABBR_STANDALONE: &DataMarkerAttributes =
-        DataMarkerAttributes::from_str_or_panic("3s");
-    pub const NARROW_STANDALONE: &DataMarkerAttributes =
-        DataMarkerAttributes::from_str_or_panic("4s");
-    pub const WIDE_STANDALONE: &DataMarkerAttributes =
-        DataMarkerAttributes::from_str_or_panic("5s");
-    pub const SHORT_STANDALONE: &DataMarkerAttributes =
-        DataMarkerAttributes::from_str_or_panic("6s");
+    pub const NUMERIC: &DataMarkerAttributes = data_marker_attributes!("1");
+    pub const ABBR: &DataMarkerAttributes = data_marker_attributes!("3");
+    pub const NARROW: &DataMarkerAttributes = data_marker_attributes!("4");
+    pub const WIDE: &DataMarkerAttributes = data_marker_attributes!("5");
+    pub const SHORT: &DataMarkerAttributes = data_marker_attributes!("6");
+    pub const ABBR_STANDALONE: &DataMarkerAttributes = data_marker_attributes!("3s");
+    pub const NARROW_STANDALONE: &DataMarkerAttributes = data_marker_attributes!("4s");
+    pub const WIDE_STANDALONE: &DataMarkerAttributes = data_marker_attributes!("5s");
+    pub const SHORT_STANDALONE: &DataMarkerAttributes = data_marker_attributes!("6s");
 
-    pub const PATTERN_LONG: &DataMarkerAttributes = DataMarkerAttributes::from_str_or_panic("l");
-    pub const PATTERN_MEDIUM: &DataMarkerAttributes = DataMarkerAttributes::from_str_or_panic("m");
-    pub const PATTERN_SHORT: &DataMarkerAttributes = DataMarkerAttributes::from_str_or_panic("s");
+    pub const PATTERN_LONG: &DataMarkerAttributes = data_marker_attributes!("l");
+    pub const PATTERN_MEDIUM: &DataMarkerAttributes = data_marker_attributes!("m");
+    pub const PATTERN_SHORT: &DataMarkerAttributes = data_marker_attributes!("s");
 
     // TODO: The 12-hour and 24-hour DataMarkerAttributes can probably be deleted
 
-    pub const PATTERN_LONG12: &DataMarkerAttributes =
-        DataMarkerAttributes::from_str_or_panic("l12");
-    pub const PATTERN_MEDIUM12: &DataMarkerAttributes =
-        DataMarkerAttributes::from_str_or_panic("m12");
-    pub const PATTERN_SHORT12: &DataMarkerAttributes =
-        DataMarkerAttributes::from_str_or_panic("s12");
+    pub const PATTERN_LONG12: &DataMarkerAttributes = data_marker_attributes!("l12");
+    pub const PATTERN_MEDIUM12: &DataMarkerAttributes = data_marker_attributes!("m12");
+    pub const PATTERN_SHORT12: &DataMarkerAttributes = data_marker_attributes!("s12");
 
-    pub const PATTERN_LONG24: &DataMarkerAttributes =
-        DataMarkerAttributes::from_str_or_panic("l24");
-    pub const PATTERN_MEDIUM24: &DataMarkerAttributes =
-        DataMarkerAttributes::from_str_or_panic("m24");
-    pub const PATTERN_SHORT24: &DataMarkerAttributes =
-        DataMarkerAttributes::from_str_or_panic("s24");
+    pub const PATTERN_LONG24: &DataMarkerAttributes = data_marker_attributes!("l24");
+    pub const PATTERN_MEDIUM24: &DataMarkerAttributes = data_marker_attributes!("m24");
+    pub const PATTERN_SHORT24: &DataMarkerAttributes = data_marker_attributes!("s24");
 
-    pub const PATTERN_LONG_DT: &DataMarkerAttributes =
-        DataMarkerAttributes::from_str_or_panic("ldt");
-    pub const PATTERN_MEDIUM_DT: &DataMarkerAttributes =
-        DataMarkerAttributes::from_str_or_panic("mdt");
-    pub const PATTERN_SHORT_DT: &DataMarkerAttributes =
-        DataMarkerAttributes::from_str_or_panic("sdt");
+    pub const PATTERN_LONG_DT: &DataMarkerAttributes = data_marker_attributes!("ldt");
+    pub const PATTERN_MEDIUM_DT: &DataMarkerAttributes = data_marker_attributes!("mdt");
+    pub const PATTERN_SHORT_DT: &DataMarkerAttributes = data_marker_attributes!("sdt");
 
-    pub const PATTERN_LONG_DZ: &DataMarkerAttributes =
-        DataMarkerAttributes::from_str_or_panic("ldz");
-    pub const PATTERN_MEDIUM_DZ: &DataMarkerAttributes =
-        DataMarkerAttributes::from_str_or_panic("mdz");
-    pub const PATTERN_SHORT_DZ: &DataMarkerAttributes =
-        DataMarkerAttributes::from_str_or_panic("sdz");
+    pub const PATTERN_LONG_DZ: &DataMarkerAttributes = data_marker_attributes!("ldz");
+    pub const PATTERN_MEDIUM_DZ: &DataMarkerAttributes = data_marker_attributes!("mdz");
+    pub const PATTERN_SHORT_DZ: &DataMarkerAttributes = data_marker_attributes!("sdz");
 
-    pub const PATTERN_LONG_TZ: &DataMarkerAttributes =
-        DataMarkerAttributes::from_str_or_panic("ltz");
-    pub const PATTERN_MEDIUM_TZ: &DataMarkerAttributes =
-        DataMarkerAttributes::from_str_or_panic("mtz");
-    pub const PATTERN_SHORT_TZ: &DataMarkerAttributes =
-        DataMarkerAttributes::from_str_or_panic("stz");
+    pub const PATTERN_LONG_TZ: &DataMarkerAttributes = data_marker_attributes!("ltz");
+    pub const PATTERN_MEDIUM_TZ: &DataMarkerAttributes = data_marker_attributes!("mtz");
+    pub const PATTERN_SHORT_TZ: &DataMarkerAttributes = data_marker_attributes!("stz");
 
-    pub const PATTERN_LONG_DTZ: &DataMarkerAttributes =
-        DataMarkerAttributes::from_str_or_panic("ldtz");
-    pub const PATTERN_MEDIUM_DTZ: &DataMarkerAttributes =
-        DataMarkerAttributes::from_str_or_panic("mdtz");
-    pub const PATTERN_SHORT_DTZ: &DataMarkerAttributes =
-        DataMarkerAttributes::from_str_or_panic("sdtz");
+    pub const PATTERN_LONG_DTZ: &DataMarkerAttributes = data_marker_attributes!("ldtz");
+    pub const PATTERN_MEDIUM_DTZ: &DataMarkerAttributes = data_marker_attributes!("mdtz");
+    pub const PATTERN_SHORT_DTZ: &DataMarkerAttributes = data_marker_attributes!("sdtz");
 
     pub const NUMERIC_STR: &str = NUMERIC.as_str();
     pub const ABBR_STR: &str = ABBR.as_str();

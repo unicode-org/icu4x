@@ -381,7 +381,7 @@ mod tests {
             &Baked,
             DataRequest {
                 id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                    DataMarkerAttributes::from_str_or_panic("hanidec"),
+                    data_marker_attributes!("hanidec"),
                     &Default::default(),
                 ),
                 metadata: Default::default(),

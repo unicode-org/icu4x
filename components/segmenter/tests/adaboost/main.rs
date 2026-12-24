@@ -14,12 +14,9 @@ use std::str::CharIndices;
 #[cfg(test)]
 use zerovec::ZeroMap;
 
-const CHINESE_ADABOOST: &DataMarkerAttributes =
-    DataMarkerAttributes::from_str_or_panic("Chinese_adaboost");
-const THAI_ADABOOST: &DataMarkerAttributes =
-    DataMarkerAttributes::from_str_or_panic("Thai_adaboost");
-const JAPANESE_ADABOOST: &DataMarkerAttributes =
-    DataMarkerAttributes::from_str_or_panic("Japanese_adaboost");
+const CHINESE_ADABOOST: &DataMarkerAttributes = data_marker_attributes!("Chinese_adaboost");
+const THAI_ADABOOST: &DataMarkerAttributes = data_marker_attributes!("Thai_adaboost");
+const JAPANESE_ADABOOST: &DataMarkerAttributes = data_marker_attributes!("Japanese_adaboost");
 
 fn load_model(attributes: &DataMarkerAttributes) -> DataPayload<SegmenterAdaboostV1> {
     let response: DataResponse<SegmenterAdaboostV1> = Baked
