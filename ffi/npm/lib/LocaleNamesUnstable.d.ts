@@ -173,6 +173,24 @@ export class LocaleNamesUnstable {
     static forLanguageIdentifierLightWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
 
     /**
+     * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+     *
+     * See the [Rust documentation for `try_new_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_light) for more information.
+     *
+     * @experimental
+     */
+    static forLanguageIdentifierLightWithFallback(locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
+
+    /**
+     * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+     *
+     * See the [Rust documentation for `try_new_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_light) for more information.
+     *
+     * @experimental
+     */
+    static forLanguageIdentifierLightWithFallbackWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
+
+    /**
      * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
      *
      * See the [Rust documentation for `try_new_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_tiny) for more information.
@@ -189,6 +207,24 @@ export class LocaleNamesUnstable {
      * @experimental
      */
     static forLanguageIdentifierTinyWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
+
+    /**
+     * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+     *
+     * See the [Rust documentation for `try_new_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_tiny) for more information.
+     *
+     * @experimental
+     */
+    static forLanguageIdentifierTinyWithFallback(locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
+
+    /**
+     * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+     *
+     * See the [Rust documentation for `try_new_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_tiny) for more information.
+     *
+     * @experimental
+     */
+    static forLanguageIdentifierTinyWithFallbackWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
 
     /**
      * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
@@ -209,6 +245,24 @@ export class LocaleNamesUnstable {
     static forLanguageIdentifierShortLightWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
 
     /**
+     * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+     *
+     * See the [Rust documentation for `try_new_short_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_light) for more information.
+     *
+     * @experimental
+     */
+    static forLanguageIdentifierShortLightWithFallback(locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
+
+    /**
+     * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+     *
+     * See the [Rust documentation for `try_new_short_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_light) for more information.
+     *
+     * @experimental
+     */
+    static forLanguageIdentifierShortLightWithFallbackWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
+
+    /**
      * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
      *
      * See the [Rust documentation for `try_new_long_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_long_light) for more information.
@@ -225,6 +279,24 @@ export class LocaleNamesUnstable {
      * @experimental
      */
     static forLanguageIdentifierLongLightWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
+
+    /**
+     * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+     *
+     * See the [Rust documentation for `try_new_long_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_long_light) for more information.
+     *
+     * @experimental
+     */
+    static forLanguageIdentifierLongLightWithFallback(locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
+
+    /**
+     * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+     *
+     * See the [Rust documentation for `try_new_long_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_long_light) for more information.
+     *
+     * @experimental
+     */
+    static forLanguageIdentifierLongLightWithFallbackWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
 
     /**
      * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
@@ -245,6 +317,24 @@ export class LocaleNamesUnstable {
     static forLanguageIdentifierMenuLightWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
 
     /**
+     * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+     *
+     * See the [Rust documentation for `try_new_menu_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_menu_light) for more information.
+     *
+     * @experimental
+     */
+    static forLanguageIdentifierMenuLightWithFallback(locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
+
+    /**
+     * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+     *
+     * See the [Rust documentation for `try_new_menu_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_menu_light) for more information.
+     *
+     * @experimental
+     */
+    static forLanguageIdentifierMenuLightWithFallbackWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
+
+    /**
      * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
      *
      * See the [Rust documentation for `try_new_short_menu_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_light) for more information.
@@ -261,6 +351,24 @@ export class LocaleNamesUnstable {
      * @experimental
      */
     static forLanguageIdentifierShortMenuLightWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
+
+    /**
+     * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+     *
+     * See the [Rust documentation for `try_new_short_menu_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_light) for more information.
+     *
+     * @experimental
+     */
+    static forLanguageIdentifierShortMenuLightWithFallback(locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
+
+    /**
+     * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+     *
+     * See the [Rust documentation for `try_new_short_menu_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_light) for more information.
+     *
+     * @experimental
+     */
+    static forLanguageIdentifierShortMenuLightWithFallbackWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
 
     /**
      * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
@@ -281,6 +389,24 @@ export class LocaleNamesUnstable {
     static forLanguageIdentifierHeavyWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
 
     /**
+     * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+     *
+     * See the [Rust documentation for `try_new_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_heavy) for more information.
+     *
+     * @experimental
+     */
+    static forLanguageIdentifierHeavyWithFallback(locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
+
+    /**
+     * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+     *
+     * See the [Rust documentation for `try_new_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_heavy) for more information.
+     *
+     * @experimental
+     */
+    static forLanguageIdentifierHeavyWithFallbackWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
+
+    /**
      * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
      *
      * See the [Rust documentation for `try_new_short_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_heavy) for more information.
@@ -297,6 +423,24 @@ export class LocaleNamesUnstable {
      * @experimental
      */
     static forLanguageIdentifierShortHeavyWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
+
+    /**
+     * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+     *
+     * See the [Rust documentation for `try_new_short_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_heavy) for more information.
+     *
+     * @experimental
+     */
+    static forLanguageIdentifierShortHeavyWithFallback(locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
+
+    /**
+     * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+     *
+     * See the [Rust documentation for `try_new_short_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_heavy) for more information.
+     *
+     * @experimental
+     */
+    static forLanguageIdentifierShortHeavyWithFallbackWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
 
     /**
      * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
@@ -317,6 +461,24 @@ export class LocaleNamesUnstable {
     static forLanguageIdentifierLongHeavyWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
 
     /**
+     * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+     *
+     * See the [Rust documentation for `try_new_long_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_long_heavy) for more information.
+     *
+     * @experimental
+     */
+    static forLanguageIdentifierLongHeavyWithFallback(locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
+
+    /**
+     * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+     *
+     * See the [Rust documentation for `try_new_long_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_long_heavy) for more information.
+     *
+     * @experimental
+     */
+    static forLanguageIdentifierLongHeavyWithFallbackWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
+
+    /**
      * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
      *
      * See the [Rust documentation for `try_new_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_menu_heavy) for more information.
@@ -335,6 +497,24 @@ export class LocaleNamesUnstable {
     static forLanguageIdentifierMenuHeavyWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
 
     /**
+     * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+     *
+     * See the [Rust documentation for `try_new_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_menu_heavy) for more information.
+     *
+     * @experimental
+     */
+    static forLanguageIdentifierMenuHeavyWithFallback(locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
+
+    /**
+     * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+     *
+     * See the [Rust documentation for `try_new_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_menu_heavy) for more information.
+     *
+     * @experimental
+     */
+    static forLanguageIdentifierMenuHeavyWithFallbackWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
+
+    /**
      * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
      *
      * See the [Rust documentation for `try_new_short_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_heavy) for more information.
@@ -351,4 +531,22 @@ export class LocaleNamesUnstable {
      * @experimental
      */
     static forLanguageIdentifierShortMenuHeavyWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
+
+    /**
+     * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+     *
+     * See the [Rust documentation for `try_new_short_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_heavy) for more information.
+     *
+     * @experimental
+     */
+    static forLanguageIdentifierShortMenuHeavyWithFallback(locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
+
+    /**
+     * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+     *
+     * See the [Rust documentation for `try_new_short_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_heavy) for more information.
+     *
+     * @experimental
+     */
+    static forLanguageIdentifierShortMenuHeavyWithFallbackWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): string;
 }

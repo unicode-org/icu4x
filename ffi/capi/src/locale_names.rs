@@ -646,6 +646,57 @@ pub mod ffi {
             Ok(())
         }
 
+        /// Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+        #[cfg(feature = "compiled_data")]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayName::try_new_light,
+            FnInStruct
+        )]
+        pub fn for_language_identifier_light_with_fallback(
+            locale: &Locale,
+            langid: &Locale,
+            language_display: LanguageDisplayUnstable,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DataError> {
+            let langid = langid.0.id.clone();
+            let mut options = icu_locale::names::LanguageIdentifierDisplayNameOptions::default();
+            options.language_display = Some(language_display.into());
+            let display_name = icu_locale::names::LanguageIdentifierDisplayName::try_new_light(
+                (&locale.0).into(),
+                langid,
+                options,
+            )?;
+            let _infallible = display_name.as_borrowed().write_to(write);
+            Ok(())
+        }
+
+        /// Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+        #[cfg(feature = "buffer_provider")]
+        #[diplomat::attr(demo_gen, disable)]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayName::try_new_light,
+            FnInStruct
+        )]
+        pub fn for_language_identifier_light_with_fallback_with_provider(
+            provider: &DataProvider,
+            locale: &Locale,
+            langid: &Locale,
+            language_display: LanguageDisplayUnstable,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DataError> {
+            let langid = langid.0.id.clone();
+            let mut options = icu_locale::names::LanguageIdentifierDisplayNameOptions::default();
+            options.language_display = Some(language_display.into());
+            let display_name = icu_locale::names::LanguageIdentifierDisplayName::try_new_light_with_buffer_provider(
+                provider.get()?,
+                (&locale.0).into(),
+                langid,
+                options,
+            )?;
+            let _infallible = display_name.as_borrowed().write_to(write);
+            Ok(())
+        }
+
         /// Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "compiled_data")]
         #[diplomat::rust_link(
@@ -704,6 +755,57 @@ pub mod ffi {
                 .ok()
                 .transpose()
                 .map_err(|_| DataError::IdentifierNotFound)?;
+            Ok(())
+        }
+
+        /// Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+        #[cfg(feature = "compiled_data")]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayName::try_new_tiny,
+            FnInStruct
+        )]
+        pub fn for_language_identifier_tiny_with_fallback(
+            locale: &Locale,
+            langid: &Locale,
+            language_display: LanguageDisplayUnstable,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DataError> {
+            let langid = langid.0.id.clone();
+            let mut options = icu_locale::names::LanguageIdentifierDisplayNameOptions::default();
+            options.language_display = Some(language_display.into());
+            let display_name = icu_locale::names::LanguageIdentifierDisplayName::try_new_tiny(
+                (&locale.0).into(),
+                langid,
+                options,
+            )?;
+            let _infallible = display_name.as_borrowed().write_to(write);
+            Ok(())
+        }
+
+        /// Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+        #[cfg(feature = "buffer_provider")]
+        #[diplomat::attr(demo_gen, disable)]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayName::try_new_tiny,
+            FnInStruct
+        )]
+        pub fn for_language_identifier_tiny_with_fallback_with_provider(
+            provider: &DataProvider,
+            locale: &Locale,
+            langid: &Locale,
+            language_display: LanguageDisplayUnstable,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DataError> {
+            let langid = langid.0.id.clone();
+            let mut options = icu_locale::names::LanguageIdentifierDisplayNameOptions::default();
+            options.language_display = Some(language_display.into());
+            let display_name = icu_locale::names::LanguageIdentifierDisplayName::try_new_tiny_with_buffer_provider(
+                provider.get()?,
+                (&locale.0).into(),
+                langid,
+                options,
+            )?;
+            let _infallible = display_name.as_borrowed().write_to(write);
             Ok(())
         }
 
@@ -768,6 +870,57 @@ pub mod ffi {
             Ok(())
         }
 
+        /// Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+        #[cfg(feature = "compiled_data")]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayName::try_new_short_light,
+            FnInStruct
+        )]
+        pub fn for_language_identifier_short_light_with_fallback(
+            locale: &Locale,
+            langid: &Locale,
+            language_display: LanguageDisplayUnstable,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DataError> {
+            let langid = langid.0.id.clone();
+            let mut options = icu_locale::names::LanguageIdentifierDisplayNameOptions::default();
+            options.language_display = Some(language_display.into());
+            let display_name = icu_locale::names::LanguageIdentifierDisplayName::try_new_short_light(
+                (&locale.0).into(),
+                langid,
+                options,
+            )?;
+            let _infallible = display_name.as_borrowed().write_to(write);
+            Ok(())
+        }
+
+        /// Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+        #[cfg(feature = "buffer_provider")]
+        #[diplomat::attr(demo_gen, disable)]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayName::try_new_short_light,
+            FnInStruct
+        )]
+        pub fn for_language_identifier_short_light_with_fallback_with_provider(
+            provider: &DataProvider,
+            locale: &Locale,
+            langid: &Locale,
+            language_display: LanguageDisplayUnstable,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DataError> {
+            let langid = langid.0.id.clone();
+            let mut options = icu_locale::names::LanguageIdentifierDisplayNameOptions::default();
+            options.language_display = Some(language_display.into());
+            let display_name = icu_locale::names::LanguageIdentifierDisplayName::try_new_short_light_with_buffer_provider(
+                provider.get()?,
+                (&locale.0).into(),
+                langid,
+                options,
+            )?;
+            let _infallible = display_name.as_borrowed().write_to(write);
+            Ok(())
+        }
+
         /// Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "compiled_data")]
         #[diplomat::rust_link(
@@ -826,6 +979,57 @@ pub mod ffi {
                 .ok()
                 .transpose()
                 .map_err(|_| DataError::IdentifierNotFound)?;
+            Ok(())
+        }
+
+        /// Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+        #[cfg(feature = "compiled_data")]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayName::try_new_long_light,
+            FnInStruct
+        )]
+        pub fn for_language_identifier_long_light_with_fallback(
+            locale: &Locale,
+            langid: &Locale,
+            language_display: LanguageDisplayUnstable,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DataError> {
+            let langid = langid.0.id.clone();
+            let mut options = icu_locale::names::LanguageIdentifierDisplayNameOptions::default();
+            options.language_display = Some(language_display.into());
+            let display_name = icu_locale::names::LanguageIdentifierDisplayName::try_new_long_light(
+                (&locale.0).into(),
+                langid,
+                options,
+            )?;
+            let _infallible = display_name.as_borrowed().write_to(write);
+            Ok(())
+        }
+
+        /// Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+        #[cfg(feature = "buffer_provider")]
+        #[diplomat::attr(demo_gen, disable)]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayName::try_new_long_light,
+            FnInStruct
+        )]
+        pub fn for_language_identifier_long_light_with_fallback_with_provider(
+            provider: &DataProvider,
+            locale: &Locale,
+            langid: &Locale,
+            language_display: LanguageDisplayUnstable,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DataError> {
+            let langid = langid.0.id.clone();
+            let mut options = icu_locale::names::LanguageIdentifierDisplayNameOptions::default();
+            options.language_display = Some(language_display.into());
+            let display_name = icu_locale::names::LanguageIdentifierDisplayName::try_new_long_light_with_buffer_provider(
+                provider.get()?,
+                (&locale.0).into(),
+                langid,
+                options,
+            )?;
+            let _infallible = display_name.as_borrowed().write_to(write);
             Ok(())
         }
 
@@ -890,6 +1094,57 @@ pub mod ffi {
             Ok(())
         }
 
+        /// Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+        #[cfg(feature = "compiled_data")]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayName::try_new_menu_light,
+            FnInStruct
+        )]
+        pub fn for_language_identifier_menu_light_with_fallback(
+            locale: &Locale,
+            langid: &Locale,
+            language_display: LanguageDisplayUnstable,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DataError> {
+            let langid = langid.0.id.clone();
+            let mut options = icu_locale::names::LanguageIdentifierDisplayNameOptions::default();
+            options.language_display = Some(language_display.into());
+            let display_name = icu_locale::names::LanguageIdentifierDisplayName::try_new_menu_light(
+                (&locale.0).into(),
+                langid,
+                options,
+            )?;
+            let _infallible = display_name.as_borrowed().write_to(write);
+            Ok(())
+        }
+
+        /// Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+        #[cfg(feature = "buffer_provider")]
+        #[diplomat::attr(demo_gen, disable)]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayName::try_new_menu_light,
+            FnInStruct
+        )]
+        pub fn for_language_identifier_menu_light_with_fallback_with_provider(
+            provider: &DataProvider,
+            locale: &Locale,
+            langid: &Locale,
+            language_display: LanguageDisplayUnstable,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DataError> {
+            let langid = langid.0.id.clone();
+            let mut options = icu_locale::names::LanguageIdentifierDisplayNameOptions::default();
+            options.language_display = Some(language_display.into());
+            let display_name = icu_locale::names::LanguageIdentifierDisplayName::try_new_menu_light_with_buffer_provider(
+                provider.get()?,
+                (&locale.0).into(),
+                langid,
+                options,
+            )?;
+            let _infallible = display_name.as_borrowed().write_to(write);
+            Ok(())
+        }
+
         /// Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "compiled_data")]
         #[diplomat::rust_link(
@@ -948,6 +1203,57 @@ pub mod ffi {
                 .ok()
                 .transpose()
                 .map_err(|_| DataError::IdentifierNotFound)?;
+            Ok(())
+        }
+
+        /// Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+        #[cfg(feature = "compiled_data")]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayName::try_new_short_menu_light,
+            FnInStruct
+        )]
+        pub fn for_language_identifier_short_menu_light_with_fallback(
+            locale: &Locale,
+            langid: &Locale,
+            language_display: LanguageDisplayUnstable,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DataError> {
+            let langid = langid.0.id.clone();
+            let mut options = icu_locale::names::LanguageIdentifierDisplayNameOptions::default();
+            options.language_display = Some(language_display.into());
+            let display_name = icu_locale::names::LanguageIdentifierDisplayName::try_new_short_menu_light(
+                (&locale.0).into(),
+                langid,
+                options,
+            )?;
+            let _infallible = display_name.as_borrowed().write_to(write);
+            Ok(())
+        }
+
+        /// Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+        #[cfg(feature = "buffer_provider")]
+        #[diplomat::attr(demo_gen, disable)]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayName::try_new_short_menu_light,
+            FnInStruct
+        )]
+        pub fn for_language_identifier_short_menu_light_with_fallback_with_provider(
+            provider: &DataProvider,
+            locale: &Locale,
+            langid: &Locale,
+            language_display: LanguageDisplayUnstable,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DataError> {
+            let langid = langid.0.id.clone();
+            let mut options = icu_locale::names::LanguageIdentifierDisplayNameOptions::default();
+            options.language_display = Some(language_display.into());
+            let display_name = icu_locale::names::LanguageIdentifierDisplayName::try_new_short_menu_light_with_buffer_provider(
+                provider.get()?,
+                (&locale.0).into(),
+                langid,
+                options,
+            )?;
+            let _infallible = display_name.as_borrowed().write_to(write);
             Ok(())
         }
 
@@ -1012,6 +1318,57 @@ pub mod ffi {
             Ok(())
         }
 
+        /// Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+        #[cfg(feature = "compiled_data")]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayName::try_new_heavy,
+            FnInStruct
+        )]
+        pub fn for_language_identifier_heavy_with_fallback(
+            locale: &Locale,
+            langid: &Locale,
+            language_display: LanguageDisplayUnstable,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DataError> {
+            let langid = langid.0.id.clone();
+            let mut options = icu_locale::names::LanguageIdentifierDisplayNameOptions::default();
+            options.language_display = Some(language_display.into());
+            let display_name = icu_locale::names::LanguageIdentifierDisplayName::try_new_heavy(
+                (&locale.0).into(),
+                langid,
+                options,
+            )?;
+            let _infallible = display_name.as_borrowed().write_to(write);
+            Ok(())
+        }
+
+        /// Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+        #[cfg(feature = "buffer_provider")]
+        #[diplomat::attr(demo_gen, disable)]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayName::try_new_heavy,
+            FnInStruct
+        )]
+        pub fn for_language_identifier_heavy_with_fallback_with_provider(
+            provider: &DataProvider,
+            locale: &Locale,
+            langid: &Locale,
+            language_display: LanguageDisplayUnstable,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DataError> {
+            let langid = langid.0.id.clone();
+            let mut options = icu_locale::names::LanguageIdentifierDisplayNameOptions::default();
+            options.language_display = Some(language_display.into());
+            let display_name = icu_locale::names::LanguageIdentifierDisplayName::try_new_heavy_with_buffer_provider(
+                provider.get()?,
+                (&locale.0).into(),
+                langid,
+                options,
+            )?;
+            let _infallible = display_name.as_borrowed().write_to(write);
+            Ok(())
+        }
+
         /// Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "compiled_data")]
         #[diplomat::rust_link(
@@ -1070,6 +1427,57 @@ pub mod ffi {
                 .ok()
                 .transpose()
                 .map_err(|_| DataError::IdentifierNotFound)?;
+            Ok(())
+        }
+
+        /// Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+        #[cfg(feature = "compiled_data")]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayName::try_new_short_heavy,
+            FnInStruct
+        )]
+        pub fn for_language_identifier_short_heavy_with_fallback(
+            locale: &Locale,
+            langid: &Locale,
+            language_display: LanguageDisplayUnstable,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DataError> {
+            let langid = langid.0.id.clone();
+            let mut options = icu_locale::names::LanguageIdentifierDisplayNameOptions::default();
+            options.language_display = Some(language_display.into());
+            let display_name = icu_locale::names::LanguageIdentifierDisplayName::try_new_short_heavy(
+                (&locale.0).into(),
+                langid,
+                options,
+            )?;
+            let _infallible = display_name.as_borrowed().write_to(write);
+            Ok(())
+        }
+
+        /// Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+        #[cfg(feature = "buffer_provider")]
+        #[diplomat::attr(demo_gen, disable)]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayName::try_new_short_heavy,
+            FnInStruct
+        )]
+        pub fn for_language_identifier_short_heavy_with_fallback_with_provider(
+            provider: &DataProvider,
+            locale: &Locale,
+            langid: &Locale,
+            language_display: LanguageDisplayUnstable,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DataError> {
+            let langid = langid.0.id.clone();
+            let mut options = icu_locale::names::LanguageIdentifierDisplayNameOptions::default();
+            options.language_display = Some(language_display.into());
+            let display_name = icu_locale::names::LanguageIdentifierDisplayName::try_new_short_heavy_with_buffer_provider(
+                provider.get()?,
+                (&locale.0).into(),
+                langid,
+                options,
+            )?;
+            let _infallible = display_name.as_borrowed().write_to(write);
             Ok(())
         }
 
@@ -1134,6 +1542,57 @@ pub mod ffi {
             Ok(())
         }
 
+        /// Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+        #[cfg(feature = "compiled_data")]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayName::try_new_long_heavy,
+            FnInStruct
+        )]
+        pub fn for_language_identifier_long_heavy_with_fallback(
+            locale: &Locale,
+            langid: &Locale,
+            language_display: LanguageDisplayUnstable,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DataError> {
+            let langid = langid.0.id.clone();
+            let mut options = icu_locale::names::LanguageIdentifierDisplayNameOptions::default();
+            options.language_display = Some(language_display.into());
+            let display_name = icu_locale::names::LanguageIdentifierDisplayName::try_new_long_heavy(
+                (&locale.0).into(),
+                langid,
+                options,
+            )?;
+            let _infallible = display_name.as_borrowed().write_to(write);
+            Ok(())
+        }
+
+        /// Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+        #[cfg(feature = "buffer_provider")]
+        #[diplomat::attr(demo_gen, disable)]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayName::try_new_long_heavy,
+            FnInStruct
+        )]
+        pub fn for_language_identifier_long_heavy_with_fallback_with_provider(
+            provider: &DataProvider,
+            locale: &Locale,
+            langid: &Locale,
+            language_display: LanguageDisplayUnstable,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DataError> {
+            let langid = langid.0.id.clone();
+            let mut options = icu_locale::names::LanguageIdentifierDisplayNameOptions::default();
+            options.language_display = Some(language_display.into());
+            let display_name = icu_locale::names::LanguageIdentifierDisplayName::try_new_long_heavy_with_buffer_provider(
+                provider.get()?,
+                (&locale.0).into(),
+                langid,
+                options,
+            )?;
+            let _infallible = display_name.as_borrowed().write_to(write);
+            Ok(())
+        }
+
         /// Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "compiled_data")]
         #[diplomat::rust_link(
@@ -1195,6 +1654,57 @@ pub mod ffi {
             Ok(())
         }
 
+        /// Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+        #[cfg(feature = "compiled_data")]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayName::try_new_menu_heavy,
+            FnInStruct
+        )]
+        pub fn for_language_identifier_menu_heavy_with_fallback(
+            locale: &Locale,
+            langid: &Locale,
+            language_display: LanguageDisplayUnstable,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DataError> {
+            let langid = langid.0.id.clone();
+            let mut options = icu_locale::names::LanguageIdentifierDisplayNameOptions::default();
+            options.language_display = Some(language_display.into());
+            let display_name = icu_locale::names::LanguageIdentifierDisplayName::try_new_menu_heavy(
+                (&locale.0).into(),
+                langid,
+                options,
+            )?;
+            let _infallible = display_name.as_borrowed().write_to(write);
+            Ok(())
+        }
+
+        /// Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+        #[cfg(feature = "buffer_provider")]
+        #[diplomat::attr(demo_gen, disable)]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayName::try_new_menu_heavy,
+            FnInStruct
+        )]
+        pub fn for_language_identifier_menu_heavy_with_fallback_with_provider(
+            provider: &DataProvider,
+            locale: &Locale,
+            langid: &Locale,
+            language_display: LanguageDisplayUnstable,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DataError> {
+            let langid = langid.0.id.clone();
+            let mut options = icu_locale::names::LanguageIdentifierDisplayNameOptions::default();
+            options.language_display = Some(language_display.into());
+            let display_name = icu_locale::names::LanguageIdentifierDisplayName::try_new_menu_heavy_with_buffer_provider(
+                provider.get()?,
+                (&locale.0).into(),
+                langid,
+                options,
+            )?;
+            let _infallible = display_name.as_borrowed().write_to(write);
+            Ok(())
+        }
+
         /// Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
         #[cfg(feature = "compiled_data")]
         #[diplomat::rust_link(
@@ -1253,6 +1763,57 @@ pub mod ffi {
                 .ok()
                 .transpose()
                 .map_err(|_| DataError::IdentifierNotFound)?;
+            Ok(())
+        }
+
+        /// Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+        #[cfg(feature = "compiled_data")]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayName::try_new_short_menu_heavy,
+            FnInStruct
+        )]
+        pub fn for_language_identifier_short_menu_heavy_with_fallback(
+            locale: &Locale,
+            langid: &Locale,
+            language_display: LanguageDisplayUnstable,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DataError> {
+            let langid = langid.0.id.clone();
+            let mut options = icu_locale::names::LanguageIdentifierDisplayNameOptions::default();
+            options.language_display = Some(language_display.into());
+            let display_name = icu_locale::names::LanguageIdentifierDisplayName::try_new_short_menu_heavy(
+                (&locale.0).into(),
+                langid,
+                options,
+            )?;
+            let _infallible = display_name.as_borrowed().write_to(write);
+            Ok(())
+        }
+
+        /// Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+        #[cfg(feature = "buffer_provider")]
+        #[diplomat::attr(demo_gen, disable)]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayName::try_new_short_menu_heavy,
+            FnInStruct
+        )]
+        pub fn for_language_identifier_short_menu_heavy_with_fallback_with_provider(
+            provider: &DataProvider,
+            locale: &Locale,
+            langid: &Locale,
+            language_display: LanguageDisplayUnstable,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DataError> {
+            let langid = langid.0.id.clone();
+            let mut options = icu_locale::names::LanguageIdentifierDisplayNameOptions::default();
+            options.language_display = Some(language_display.into());
+            let display_name = icu_locale::names::LanguageIdentifierDisplayName::try_new_short_menu_heavy_with_buffer_provider(
+                provider.get()?,
+                (&locale.0).into(),
+                langid,
+                options,
+            )?;
+            let _infallible = display_name.as_borrowed().write_to(write);
             Ok(())
         }
     }

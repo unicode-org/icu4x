@@ -116,15 +116,17 @@ pub mod ffi {
 
         // --- Language Identifier ---
         {%- for variant in langid_variants %}
+        {%- let is_first = loop.first %}
         {%- let suffix = variant.suffix() %}
+        {%- for fallback in FallbackMode::ALL %}
 
-        /// Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+        /// Loads the display name for a language identifier using compiled data, {{ fallback.doc_behavior() }}.
         #[cfg(feature = "compiled_data")]
         #[diplomat::rust_link(
             icu::locale::names::LanguageIdentifierDisplayName::try_new_{{ suffix }},
             FnInStruct
         )]
-        {%- if loop.first %}
+        {%- if is_first && !fallback.is_with_fallback() %}
         #[diplomat::rust_link(
             icu::locale::names::LanguageIdentifierDisplayNameOptions,
             Struct,
@@ -166,7 +168,7 @@ pub mod ffi {
             hidden
         )]
         {%- endif %}
-        pub fn for_language_identifier_{{ suffix }}(
+        pub fn for_language_identifier_{{ suffix }}{{ fallback.suffix() }}(
             locale: &Locale,
             langid: &Locale,
             language_display: LanguageDisplayUnstable,
@@ -180,23 +182,27 @@ pub mod ffi {
                 langid,
                 options,
             )?;
+            {%- if fallback.is_with_fallback() %}
+            let _infallible = display_name.as_borrowed().write_to(write);
+            {%- else %}
             display_name
                 .as_borrowed()
                 .try_write_to(write)
                 .ok()
                 .transpose()
                 .map_err(|_| DataError::IdentifierNotFound)?;
+            {%- endif %}
             Ok(())
         }
 
-        /// Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+        /// Loads the display name for a language identifier using a data provider, {{ fallback.doc_behavior() }}.
         #[cfg(feature = "buffer_provider")]
         #[diplomat::attr(demo_gen, disable)]
         #[diplomat::rust_link(
             icu::locale::names::LanguageIdentifierDisplayName::try_new_{{ suffix }},
             FnInStruct
         )]
-        pub fn for_language_identifier_{{ suffix }}_with_provider(
+        pub fn for_language_identifier_{{ suffix }}{{ fallback.suffix() }}_with_provider(
             provider: &DataProvider,
             locale: &Locale,
             langid: &Locale,
@@ -212,14 +218,19 @@ pub mod ffi {
                 langid,
                 options,
             )?;
+            {%- if fallback.is_with_fallback() %}
+            let _infallible = display_name.as_borrowed().write_to(write);
+            {%- else %}
             display_name
                 .as_borrowed()
                 .try_write_to(write)
                 .ok()
                 .transpose()
                 .map_err(|_| DataError::IdentifierNotFound)?;
+            {%- endif %}
             Ok(())
         }
+        {%- endfor %}
         {%- endfor %}
     }
 }

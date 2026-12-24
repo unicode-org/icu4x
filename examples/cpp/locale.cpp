@@ -234,12 +234,20 @@ int main() {
     std::cout << "Expected IdentifierNotFound for it-Qabc-150 without fallback" << std::endl;
     return 1;
   }
+  std::string partialWithFallback = LocaleNamesUnstable::for_language_identifier_light_with_fallback(*enLocale.get(), *partialLang.get(), LanguageDisplayUnstable::Dialect).ok().value();
+  if (!test_string(partialWithFallback, "Italian (Qabc, Europe)", "Partial language identifier with fallback")) {
+    return 1;
+  }
 
   std::unique_ptr<Locale> unknownLang = Locale::from_string("tlh").ok().value();
   auto unknownNoFallback = LocaleNamesUnstable::for_language_identifier_light(*enLocale.get(), *unknownLang.get(), LanguageDisplayUnstable::Dialect);
   if (unknownNoFallback.is_ok() ||
       std::move(unknownNoFallback).err().value() != DataError::IdentifierNotFound) {
     std::cout << "Expected IdentifierNotFound for tlh without fallback" << std::endl;
+    return 1;
+  }
+  std::string unknownWithFallback = LocaleNamesUnstable::for_language_identifier_light_with_fallback(*enLocale.get(), *unknownLang.get(), LanguageDisplayUnstable::Dialect).ok().value();
+  if (!test_string(unknownWithFallback, "tlh", "Unknown language identifier with fallback")) {
     return 1;
   }
 

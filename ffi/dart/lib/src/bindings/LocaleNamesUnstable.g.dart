@@ -302,6 +302,36 @@ final class LocaleNamesUnstable implements ffi.Finalizable {
     return write.finalize();
   }
 
+  /// Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+  ///
+  /// See the [Rust documentation for `try_new_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_light) for more information.
+  ///
+  /// Throws [DataError] on failure.
+  @meta.experimental
+  static String forLanguageIdentifierLightWithFallback(Locale locale, Locale langid, LanguageDisplayUnstable languageDisplay) {
+    final write = _Write();
+    final result = _icu4x_LocaleNamesUnstable_for_language_identifier_light_with_fallback_mv1(locale._ffi, langid._ffi, languageDisplay.index, write._ffi);
+    if (!result.isOk) {
+      throw DataError.values[result.union.err];
+    }
+    return write.finalize();
+  }
+
+  /// Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+  ///
+  /// See the [Rust documentation for `try_new_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_light) for more information.
+  ///
+  /// Throws [DataError] on failure.
+  @meta.experimental
+  static String forLanguageIdentifierLightWithFallbackWithProvider(DataProvider provider, Locale locale, Locale langid, LanguageDisplayUnstable languageDisplay) {
+    final write = _Write();
+    final result = _icu4x_LocaleNamesUnstable_for_language_identifier_light_with_fallback_with_provider_mv1(provider._ffi, locale._ffi, langid._ffi, languageDisplay.index, write._ffi);
+    if (!result.isOk) {
+      throw DataError.values[result.union.err];
+    }
+    return write.finalize();
+  }
+
   /// Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
   ///
   /// See the [Rust documentation for `try_new_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_tiny) for more information.
@@ -326,6 +356,36 @@ final class LocaleNamesUnstable implements ffi.Finalizable {
   static String forLanguageIdentifierTinyWithProvider(DataProvider provider, Locale locale, Locale langid, LanguageDisplayUnstable languageDisplay) {
     final write = _Write();
     final result = _icu4x_LocaleNamesUnstable_for_language_identifier_tiny_with_provider_mv1(provider._ffi, locale._ffi, langid._ffi, languageDisplay.index, write._ffi);
+    if (!result.isOk) {
+      throw DataError.values[result.union.err];
+    }
+    return write.finalize();
+  }
+
+  /// Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+  ///
+  /// See the [Rust documentation for `try_new_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_tiny) for more information.
+  ///
+  /// Throws [DataError] on failure.
+  @meta.experimental
+  static String forLanguageIdentifierTinyWithFallback(Locale locale, Locale langid, LanguageDisplayUnstable languageDisplay) {
+    final write = _Write();
+    final result = _icu4x_LocaleNamesUnstable_for_language_identifier_tiny_with_fallback_mv1(locale._ffi, langid._ffi, languageDisplay.index, write._ffi);
+    if (!result.isOk) {
+      throw DataError.values[result.union.err];
+    }
+    return write.finalize();
+  }
+
+  /// Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+  ///
+  /// See the [Rust documentation for `try_new_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_tiny) for more information.
+  ///
+  /// Throws [DataError] on failure.
+  @meta.experimental
+  static String forLanguageIdentifierTinyWithFallbackWithProvider(DataProvider provider, Locale locale, Locale langid, LanguageDisplayUnstable languageDisplay) {
+    final write = _Write();
+    final result = _icu4x_LocaleNamesUnstable_for_language_identifier_tiny_with_fallback_with_provider_mv1(provider._ffi, locale._ffi, langid._ffi, languageDisplay.index, write._ffi);
     if (!result.isOk) {
       throw DataError.values[result.union.err];
     }
@@ -362,6 +422,36 @@ final class LocaleNamesUnstable implements ffi.Finalizable {
     return write.finalize();
   }
 
+  /// Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+  ///
+  /// See the [Rust documentation for `try_new_short_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_light) for more information.
+  ///
+  /// Throws [DataError] on failure.
+  @meta.experimental
+  static String forLanguageIdentifierShortLightWithFallback(Locale locale, Locale langid, LanguageDisplayUnstable languageDisplay) {
+    final write = _Write();
+    final result = _icu4x_LocaleNamesUnstable_for_language_identifier_short_light_with_fallback_mv1(locale._ffi, langid._ffi, languageDisplay.index, write._ffi);
+    if (!result.isOk) {
+      throw DataError.values[result.union.err];
+    }
+    return write.finalize();
+  }
+
+  /// Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+  ///
+  /// See the [Rust documentation for `try_new_short_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_light) for more information.
+  ///
+  /// Throws [DataError] on failure.
+  @meta.experimental
+  static String forLanguageIdentifierShortLightWithFallbackWithProvider(DataProvider provider, Locale locale, Locale langid, LanguageDisplayUnstable languageDisplay) {
+    final write = _Write();
+    final result = _icu4x_LocaleNamesUnstable_for_language_identifier_short_light_with_fallback_with_provider_mv1(provider._ffi, locale._ffi, langid._ffi, languageDisplay.index, write._ffi);
+    if (!result.isOk) {
+      throw DataError.values[result.union.err];
+    }
+    return write.finalize();
+  }
+
   /// Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
   ///
   /// See the [Rust documentation for `try_new_long_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_long_light) for more information.
@@ -386,6 +476,36 @@ final class LocaleNamesUnstable implements ffi.Finalizable {
   static String forLanguageIdentifierLongLightWithProvider(DataProvider provider, Locale locale, Locale langid, LanguageDisplayUnstable languageDisplay) {
     final write = _Write();
     final result = _icu4x_LocaleNamesUnstable_for_language_identifier_long_light_with_provider_mv1(provider._ffi, locale._ffi, langid._ffi, languageDisplay.index, write._ffi);
+    if (!result.isOk) {
+      throw DataError.values[result.union.err];
+    }
+    return write.finalize();
+  }
+
+  /// Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+  ///
+  /// See the [Rust documentation for `try_new_long_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_long_light) for more information.
+  ///
+  /// Throws [DataError] on failure.
+  @meta.experimental
+  static String forLanguageIdentifierLongLightWithFallback(Locale locale, Locale langid, LanguageDisplayUnstable languageDisplay) {
+    final write = _Write();
+    final result = _icu4x_LocaleNamesUnstable_for_language_identifier_long_light_with_fallback_mv1(locale._ffi, langid._ffi, languageDisplay.index, write._ffi);
+    if (!result.isOk) {
+      throw DataError.values[result.union.err];
+    }
+    return write.finalize();
+  }
+
+  /// Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+  ///
+  /// See the [Rust documentation for `try_new_long_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_long_light) for more information.
+  ///
+  /// Throws [DataError] on failure.
+  @meta.experimental
+  static String forLanguageIdentifierLongLightWithFallbackWithProvider(DataProvider provider, Locale locale, Locale langid, LanguageDisplayUnstable languageDisplay) {
+    final write = _Write();
+    final result = _icu4x_LocaleNamesUnstable_for_language_identifier_long_light_with_fallback_with_provider_mv1(provider._ffi, locale._ffi, langid._ffi, languageDisplay.index, write._ffi);
     if (!result.isOk) {
       throw DataError.values[result.union.err];
     }
@@ -422,6 +542,36 @@ final class LocaleNamesUnstable implements ffi.Finalizable {
     return write.finalize();
   }
 
+  /// Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+  ///
+  /// See the [Rust documentation for `try_new_menu_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_menu_light) for more information.
+  ///
+  /// Throws [DataError] on failure.
+  @meta.experimental
+  static String forLanguageIdentifierMenuLightWithFallback(Locale locale, Locale langid, LanguageDisplayUnstable languageDisplay) {
+    final write = _Write();
+    final result = _icu4x_LocaleNamesUnstable_for_language_identifier_menu_light_with_fallback_mv1(locale._ffi, langid._ffi, languageDisplay.index, write._ffi);
+    if (!result.isOk) {
+      throw DataError.values[result.union.err];
+    }
+    return write.finalize();
+  }
+
+  /// Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+  ///
+  /// See the [Rust documentation for `try_new_menu_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_menu_light) for more information.
+  ///
+  /// Throws [DataError] on failure.
+  @meta.experimental
+  static String forLanguageIdentifierMenuLightWithFallbackWithProvider(DataProvider provider, Locale locale, Locale langid, LanguageDisplayUnstable languageDisplay) {
+    final write = _Write();
+    final result = _icu4x_LocaleNamesUnstable_for_language_identifier_menu_light_with_fallback_with_provider_mv1(provider._ffi, locale._ffi, langid._ffi, languageDisplay.index, write._ffi);
+    if (!result.isOk) {
+      throw DataError.values[result.union.err];
+    }
+    return write.finalize();
+  }
+
   /// Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
   ///
   /// See the [Rust documentation for `try_new_short_menu_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_light) for more information.
@@ -446,6 +596,36 @@ final class LocaleNamesUnstable implements ffi.Finalizable {
   static String forLanguageIdentifierShortMenuLightWithProvider(DataProvider provider, Locale locale, Locale langid, LanguageDisplayUnstable languageDisplay) {
     final write = _Write();
     final result = _icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_light_with_provider_mv1(provider._ffi, locale._ffi, langid._ffi, languageDisplay.index, write._ffi);
+    if (!result.isOk) {
+      throw DataError.values[result.union.err];
+    }
+    return write.finalize();
+  }
+
+  /// Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+  ///
+  /// See the [Rust documentation for `try_new_short_menu_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_light) for more information.
+  ///
+  /// Throws [DataError] on failure.
+  @meta.experimental
+  static String forLanguageIdentifierShortMenuLightWithFallback(Locale locale, Locale langid, LanguageDisplayUnstable languageDisplay) {
+    final write = _Write();
+    final result = _icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_light_with_fallback_mv1(locale._ffi, langid._ffi, languageDisplay.index, write._ffi);
+    if (!result.isOk) {
+      throw DataError.values[result.union.err];
+    }
+    return write.finalize();
+  }
+
+  /// Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+  ///
+  /// See the [Rust documentation for `try_new_short_menu_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_light) for more information.
+  ///
+  /// Throws [DataError] on failure.
+  @meta.experimental
+  static String forLanguageIdentifierShortMenuLightWithFallbackWithProvider(DataProvider provider, Locale locale, Locale langid, LanguageDisplayUnstable languageDisplay) {
+    final write = _Write();
+    final result = _icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_light_with_fallback_with_provider_mv1(provider._ffi, locale._ffi, langid._ffi, languageDisplay.index, write._ffi);
     if (!result.isOk) {
       throw DataError.values[result.union.err];
     }
@@ -482,6 +662,36 @@ final class LocaleNamesUnstable implements ffi.Finalizable {
     return write.finalize();
   }
 
+  /// Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+  ///
+  /// See the [Rust documentation for `try_new_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_heavy) for more information.
+  ///
+  /// Throws [DataError] on failure.
+  @meta.experimental
+  static String forLanguageIdentifierHeavyWithFallback(Locale locale, Locale langid, LanguageDisplayUnstable languageDisplay) {
+    final write = _Write();
+    final result = _icu4x_LocaleNamesUnstable_for_language_identifier_heavy_with_fallback_mv1(locale._ffi, langid._ffi, languageDisplay.index, write._ffi);
+    if (!result.isOk) {
+      throw DataError.values[result.union.err];
+    }
+    return write.finalize();
+  }
+
+  /// Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+  ///
+  /// See the [Rust documentation for `try_new_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_heavy) for more information.
+  ///
+  /// Throws [DataError] on failure.
+  @meta.experimental
+  static String forLanguageIdentifierHeavyWithFallbackWithProvider(DataProvider provider, Locale locale, Locale langid, LanguageDisplayUnstable languageDisplay) {
+    final write = _Write();
+    final result = _icu4x_LocaleNamesUnstable_for_language_identifier_heavy_with_fallback_with_provider_mv1(provider._ffi, locale._ffi, langid._ffi, languageDisplay.index, write._ffi);
+    if (!result.isOk) {
+      throw DataError.values[result.union.err];
+    }
+    return write.finalize();
+  }
+
   /// Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
   ///
   /// See the [Rust documentation for `try_new_short_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_heavy) for more information.
@@ -506,6 +716,36 @@ final class LocaleNamesUnstable implements ffi.Finalizable {
   static String forLanguageIdentifierShortHeavyWithProvider(DataProvider provider, Locale locale, Locale langid, LanguageDisplayUnstable languageDisplay) {
     final write = _Write();
     final result = _icu4x_LocaleNamesUnstable_for_language_identifier_short_heavy_with_provider_mv1(provider._ffi, locale._ffi, langid._ffi, languageDisplay.index, write._ffi);
+    if (!result.isOk) {
+      throw DataError.values[result.union.err];
+    }
+    return write.finalize();
+  }
+
+  /// Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+  ///
+  /// See the [Rust documentation for `try_new_short_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_heavy) for more information.
+  ///
+  /// Throws [DataError] on failure.
+  @meta.experimental
+  static String forLanguageIdentifierShortHeavyWithFallback(Locale locale, Locale langid, LanguageDisplayUnstable languageDisplay) {
+    final write = _Write();
+    final result = _icu4x_LocaleNamesUnstable_for_language_identifier_short_heavy_with_fallback_mv1(locale._ffi, langid._ffi, languageDisplay.index, write._ffi);
+    if (!result.isOk) {
+      throw DataError.values[result.union.err];
+    }
+    return write.finalize();
+  }
+
+  /// Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+  ///
+  /// See the [Rust documentation for `try_new_short_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_heavy) for more information.
+  ///
+  /// Throws [DataError] on failure.
+  @meta.experimental
+  static String forLanguageIdentifierShortHeavyWithFallbackWithProvider(DataProvider provider, Locale locale, Locale langid, LanguageDisplayUnstable languageDisplay) {
+    final write = _Write();
+    final result = _icu4x_LocaleNamesUnstable_for_language_identifier_short_heavy_with_fallback_with_provider_mv1(provider._ffi, locale._ffi, langid._ffi, languageDisplay.index, write._ffi);
     if (!result.isOk) {
       throw DataError.values[result.union.err];
     }
@@ -542,6 +782,36 @@ final class LocaleNamesUnstable implements ffi.Finalizable {
     return write.finalize();
   }
 
+  /// Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+  ///
+  /// See the [Rust documentation for `try_new_long_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_long_heavy) for more information.
+  ///
+  /// Throws [DataError] on failure.
+  @meta.experimental
+  static String forLanguageIdentifierLongHeavyWithFallback(Locale locale, Locale langid, LanguageDisplayUnstable languageDisplay) {
+    final write = _Write();
+    final result = _icu4x_LocaleNamesUnstable_for_language_identifier_long_heavy_with_fallback_mv1(locale._ffi, langid._ffi, languageDisplay.index, write._ffi);
+    if (!result.isOk) {
+      throw DataError.values[result.union.err];
+    }
+    return write.finalize();
+  }
+
+  /// Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+  ///
+  /// See the [Rust documentation for `try_new_long_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_long_heavy) for more information.
+  ///
+  /// Throws [DataError] on failure.
+  @meta.experimental
+  static String forLanguageIdentifierLongHeavyWithFallbackWithProvider(DataProvider provider, Locale locale, Locale langid, LanguageDisplayUnstable languageDisplay) {
+    final write = _Write();
+    final result = _icu4x_LocaleNamesUnstable_for_language_identifier_long_heavy_with_fallback_with_provider_mv1(provider._ffi, locale._ffi, langid._ffi, languageDisplay.index, write._ffi);
+    if (!result.isOk) {
+      throw DataError.values[result.union.err];
+    }
+    return write.finalize();
+  }
+
   /// Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
   ///
   /// See the [Rust documentation for `try_new_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_menu_heavy) for more information.
@@ -572,6 +842,36 @@ final class LocaleNamesUnstable implements ffi.Finalizable {
     return write.finalize();
   }
 
+  /// Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+  ///
+  /// See the [Rust documentation for `try_new_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_menu_heavy) for more information.
+  ///
+  /// Throws [DataError] on failure.
+  @meta.experimental
+  static String forLanguageIdentifierMenuHeavyWithFallback(Locale locale, Locale langid, LanguageDisplayUnstable languageDisplay) {
+    final write = _Write();
+    final result = _icu4x_LocaleNamesUnstable_for_language_identifier_menu_heavy_with_fallback_mv1(locale._ffi, langid._ffi, languageDisplay.index, write._ffi);
+    if (!result.isOk) {
+      throw DataError.values[result.union.err];
+    }
+    return write.finalize();
+  }
+
+  /// Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+  ///
+  /// See the [Rust documentation for `try_new_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_menu_heavy) for more information.
+  ///
+  /// Throws [DataError] on failure.
+  @meta.experimental
+  static String forLanguageIdentifierMenuHeavyWithFallbackWithProvider(DataProvider provider, Locale locale, Locale langid, LanguageDisplayUnstable languageDisplay) {
+    final write = _Write();
+    final result = _icu4x_LocaleNamesUnstable_for_language_identifier_menu_heavy_with_fallback_with_provider_mv1(provider._ffi, locale._ffi, langid._ffi, languageDisplay.index, write._ffi);
+    if (!result.isOk) {
+      throw DataError.values[result.union.err];
+    }
+    return write.finalize();
+  }
+
   /// Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
   ///
   /// See the [Rust documentation for `try_new_short_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_heavy) for more information.
@@ -596,6 +896,36 @@ final class LocaleNamesUnstable implements ffi.Finalizable {
   static String forLanguageIdentifierShortMenuHeavyWithProvider(DataProvider provider, Locale locale, Locale langid, LanguageDisplayUnstable languageDisplay) {
     final write = _Write();
     final result = _icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_heavy_with_provider_mv1(provider._ffi, locale._ffi, langid._ffi, languageDisplay.index, write._ffi);
+    if (!result.isOk) {
+      throw DataError.values[result.union.err];
+    }
+    return write.finalize();
+  }
+
+  /// Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+  ///
+  /// See the [Rust documentation for `try_new_short_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_heavy) for more information.
+  ///
+  /// Throws [DataError] on failure.
+  @meta.experimental
+  static String forLanguageIdentifierShortMenuHeavyWithFallback(Locale locale, Locale langid, LanguageDisplayUnstable languageDisplay) {
+    final write = _Write();
+    final result = _icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_heavy_with_fallback_mv1(locale._ffi, langid._ffi, languageDisplay.index, write._ffi);
+    if (!result.isOk) {
+      throw DataError.values[result.union.err];
+    }
+    return write.finalize();
+  }
+
+  /// Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+  ///
+  /// See the [Rust documentation for `try_new_short_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_heavy) for more information.
+  ///
+  /// Throws [DataError] on failure.
+  @meta.experimental
+  static String forLanguageIdentifierShortMenuHeavyWithFallbackWithProvider(DataProvider provider, Locale locale, Locale langid, LanguageDisplayUnstable languageDisplay) {
+    final write = _Write();
+    final result = _icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_heavy_with_fallback_with_provider_mv1(provider._ffi, locale._ffi, langid._ffi, languageDisplay.index, write._ffi);
     if (!result.isOk) {
       throw DataError.values[result.union.err];
     }
@@ -732,6 +1062,18 @@ external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_lig
 
 // ignore: experimental_member_use
 @meta.RecordUse()
+@ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_light_with_fallback_mv1')
+// ignore: non_constant_identifier_names
+external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_light_with_fallback_mv1(ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
+@ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_light_with_fallback_with_provider_mv1')
+// ignore: non_constant_identifier_names
+external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_light_with_fallback_with_provider_mv1(ffi.Pointer<ffi.Opaque> provider, ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
 @ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_tiny_mv1')
 // ignore: non_constant_identifier_names
 external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_tiny_mv1(ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
@@ -741,6 +1083,18 @@ external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_tin
 @ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_tiny_with_provider_mv1')
 // ignore: non_constant_identifier_names
 external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_tiny_with_provider_mv1(ffi.Pointer<ffi.Opaque> provider, ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
+@ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_tiny_with_fallback_mv1')
+// ignore: non_constant_identifier_names
+external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_tiny_with_fallback_mv1(ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
+@ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_tiny_with_fallback_with_provider_mv1')
+// ignore: non_constant_identifier_names
+external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_tiny_with_fallback_with_provider_mv1(ffi.Pointer<ffi.Opaque> provider, ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
 
 // ignore: experimental_member_use
 @meta.RecordUse()
@@ -756,6 +1110,18 @@ external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_sho
 
 // ignore: experimental_member_use
 @meta.RecordUse()
+@ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_short_light_with_fallback_mv1')
+// ignore: non_constant_identifier_names
+external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_short_light_with_fallback_mv1(ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
+@ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_short_light_with_fallback_with_provider_mv1')
+// ignore: non_constant_identifier_names
+external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_short_light_with_fallback_with_provider_mv1(ffi.Pointer<ffi.Opaque> provider, ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
 @ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_long_light_mv1')
 // ignore: non_constant_identifier_names
 external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_long_light_mv1(ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
@@ -765,6 +1131,18 @@ external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_lon
 @ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_long_light_with_provider_mv1')
 // ignore: non_constant_identifier_names
 external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_long_light_with_provider_mv1(ffi.Pointer<ffi.Opaque> provider, ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
+@ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_long_light_with_fallback_mv1')
+// ignore: non_constant_identifier_names
+external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_long_light_with_fallback_mv1(ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
+@ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_long_light_with_fallback_with_provider_mv1')
+// ignore: non_constant_identifier_names
+external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_long_light_with_fallback_with_provider_mv1(ffi.Pointer<ffi.Opaque> provider, ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
 
 // ignore: experimental_member_use
 @meta.RecordUse()
@@ -780,6 +1158,18 @@ external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_men
 
 // ignore: experimental_member_use
 @meta.RecordUse()
+@ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_menu_light_with_fallback_mv1')
+// ignore: non_constant_identifier_names
+external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_menu_light_with_fallback_mv1(ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
+@ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_menu_light_with_fallback_with_provider_mv1')
+// ignore: non_constant_identifier_names
+external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_menu_light_with_fallback_with_provider_mv1(ffi.Pointer<ffi.Opaque> provider, ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
 @ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_light_mv1')
 // ignore: non_constant_identifier_names
 external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_light_mv1(ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
@@ -789,6 +1179,18 @@ external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_sho
 @ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_light_with_provider_mv1')
 // ignore: non_constant_identifier_names
 external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_light_with_provider_mv1(ffi.Pointer<ffi.Opaque> provider, ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
+@ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_light_with_fallback_mv1')
+// ignore: non_constant_identifier_names
+external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_light_with_fallback_mv1(ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
+@ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_light_with_fallback_with_provider_mv1')
+// ignore: non_constant_identifier_names
+external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_light_with_fallback_with_provider_mv1(ffi.Pointer<ffi.Opaque> provider, ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
 
 // ignore: experimental_member_use
 @meta.RecordUse()
@@ -804,6 +1206,18 @@ external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_hea
 
 // ignore: experimental_member_use
 @meta.RecordUse()
+@ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_heavy_with_fallback_mv1')
+// ignore: non_constant_identifier_names
+external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_heavy_with_fallback_mv1(ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
+@ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_heavy_with_fallback_with_provider_mv1')
+// ignore: non_constant_identifier_names
+external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_heavy_with_fallback_with_provider_mv1(ffi.Pointer<ffi.Opaque> provider, ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
 @ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_short_heavy_mv1')
 // ignore: non_constant_identifier_names
 external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_short_heavy_mv1(ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
@@ -813,6 +1227,18 @@ external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_sho
 @ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_short_heavy_with_provider_mv1')
 // ignore: non_constant_identifier_names
 external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_short_heavy_with_provider_mv1(ffi.Pointer<ffi.Opaque> provider, ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
+@ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_short_heavy_with_fallback_mv1')
+// ignore: non_constant_identifier_names
+external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_short_heavy_with_fallback_mv1(ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
+@ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_short_heavy_with_fallback_with_provider_mv1')
+// ignore: non_constant_identifier_names
+external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_short_heavy_with_fallback_with_provider_mv1(ffi.Pointer<ffi.Opaque> provider, ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
 
 // ignore: experimental_member_use
 @meta.RecordUse()
@@ -828,6 +1254,18 @@ external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_lon
 
 // ignore: experimental_member_use
 @meta.RecordUse()
+@ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_long_heavy_with_fallback_mv1')
+// ignore: non_constant_identifier_names
+external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_long_heavy_with_fallback_mv1(ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
+@ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_long_heavy_with_fallback_with_provider_mv1')
+// ignore: non_constant_identifier_names
+external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_long_heavy_with_fallback_with_provider_mv1(ffi.Pointer<ffi.Opaque> provider, ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
 @ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_menu_heavy_mv1')
 // ignore: non_constant_identifier_names
 external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_menu_heavy_mv1(ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
@@ -840,6 +1278,18 @@ external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_men
 
 // ignore: experimental_member_use
 @meta.RecordUse()
+@ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_menu_heavy_with_fallback_mv1')
+// ignore: non_constant_identifier_names
+external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_menu_heavy_with_fallback_mv1(ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
+@ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_menu_heavy_with_fallback_with_provider_mv1')
+// ignore: non_constant_identifier_names
+external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_menu_heavy_with_fallback_with_provider_mv1(ffi.Pointer<ffi.Opaque> provider, ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
 @ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_heavy_mv1')
 // ignore: non_constant_identifier_names
 external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_heavy_mv1(ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
@@ -849,5 +1299,17 @@ external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_sho
 @ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_heavy_with_provider_mv1')
 // ignore: non_constant_identifier_names
 external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_heavy_with_provider_mv1(ffi.Pointer<ffi.Opaque> provider, ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
+@ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_heavy_with_fallback_mv1')
+// ignore: non_constant_identifier_names
+external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_heavy_with_fallback_mv1(ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
+@ffi.Native<_ResultVoidInt32 Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Int32, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_heavy_with_fallback_with_provider_mv1')
+// ignore: non_constant_identifier_names
+external _ResultVoidInt32 _icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_heavy_with_fallback_with_provider_mv1(ffi.Pointer<ffi.Opaque> provider, ffi.Pointer<ffi.Opaque> locale, ffi.Pointer<ffi.Opaque> langid, int languageDisplay, ffi.Pointer<ffi.Opaque> write);
 
 // dart format on
