@@ -14,14 +14,6 @@
 # Please check in with @Manishearth, @robertbastian, or @sffc if you have questions
 
 
-icu::calendar::CalendarDisplayName#Struct
-icu::calendar::CalendarDisplayName::new_with_fallback#FnInStruct
-icu::calendar::CalendarDisplayName::to_string#FnInStruct
-icu::calendar::CalendarDisplayName::try_new#FnInStruct
-icu::calendar::CalendarDisplayName::write_to#FnInStruct
-icu::calendar::CalendarDisplayNameBorrowed#Struct
-icu::calendar::CalendarDisplayNameBorrowed::to_string#FnInStruct
-icu::calendar::CalendarDisplayNameBorrowed::write_to#FnInStruct
 icu::collator::CollationKeySink::finish#FnInTrait
 icu::collator::CollationKeySink::write#FnInTrait
 icu::collator::CollationKeySink::write_byte#FnInTrait
