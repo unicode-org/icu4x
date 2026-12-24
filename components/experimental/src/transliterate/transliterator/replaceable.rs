@@ -89,12 +89,20 @@ impl<'buf> TransliteratorBuffer<'buf> {
     #[allow(clippy::unreachable)]
     fn to_mut(&mut self) -> &mut Vec<u8> {
         if let Self::Original(s) = *self {
-            *self = Self::Modified(s.as_bytes().to_vec());
+            self.promote_to_owned(s);
         }
         match self {
             Self::Modified(bytes) => bytes,
             Self::Original(_) => unreachable!(),
         }
+    }
+
+    // Outlined so write hot paths like `Insertable::push_str` keep `Modified` as the
+    // fall-through branch with a smaller stack frame instead of inlining `to_vec()`.
+    #[cold]
+    #[inline(never)]
+    fn promote_to_owned(&mut self, s: &'buf str) {
+        *self = Self::Modified(s.as_bytes().to_vec());
     }
 
     fn is_original(&self) -> bool {
