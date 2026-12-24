@@ -63,7 +63,7 @@ ureq = { workspace = true }
 default = ["compiled_data", "ixdtf"]
 ixdtf = ["dep:ixdtf"]
 logging = ["calendrical_calculations/logging"]
-serde = ["dep:serde", "zerovec/serde", "tinystr/serde", "icu_provider/serde", "icu_locale_core/serde"]
+serde = ["dep:serde", "zerovec/serde", "tinystr/serde", "icu_provider/serde", "icu_locale_core/serde", "alloc"]
 datagen = ["serde", "dep:databake", "zerovec/databake", "tinystr/databake", "alloc", "icu_provider/export", "icu_locale_core/databake"]
 compiled_data = ["dep:icu_calendar_data", "dep:icu_locale_fallback", "icu_locale_fallback?/compiled_data", "icu_provider/baked"]
 unstable = ["dep:writeable", "zerovec/yoke"]
@@ -71,7 +71,7 @@ unstable_jiff_0_2 = ["dep:jiff"]
 unstable_chrono_0_4 = ["dep:chrono"]
 unstable_time_0_3 = ["dep:time"]
 
-alloc = ["icu_locale_core/alloc", "tinystr/alloc", "serde?/alloc", "writeable?/alloc"]
+alloc = ["icu_locale_core/alloc", "tinystr/alloc", "zerovec/alloc", "serde?/alloc", "writeable?/alloc"]
 
 [[bench]]
 name = "until"
