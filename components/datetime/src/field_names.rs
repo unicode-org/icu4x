@@ -446,5 +446,70 @@ mod tests {
                 .unwrap(),
             "a"
         );
+
+        // Root (und) and unknown locales (zz) must fail try_new_* cleanly
+        // instead of returning English root placeholders.
+        for bad_locale in [locale!("und"), locale!("zz")] {
+            for field in [DateTimeField::DayPeriod, DateTimeField::TimeZoneName] {
+                let expected_code = field.as_str();
+                assert!(
+                    DateTimeFieldDisplayName::try_new_long((&bad_locale).into(), field).is_err()
+                );
+                assert!(
+                    DateTimeFieldDisplayName::try_new_short((&bad_locale).into(), field).is_err()
+                );
+                assert!(
+                    DateTimeFieldDisplayName::try_new_narrow((&bad_locale).into(), field).is_err()
+                );
+                assert_writeable_eq!(
+                    DateTimeFieldDisplayName::new_long_with_fallback((&bad_locale).into(), field),
+                    expected_code
+                );
+                assert_writeable_eq!(
+                    DateTimeFieldDisplayName::new_short_with_fallback((&bad_locale).into(), field),
+                    expected_code
+                );
+                assert_writeable_eq!(
+                    DateTimeFieldDisplayName::new_narrow_with_fallback((&bad_locale).into(), field),
+                    expected_code
+                );
+            }
+        }
+
+        // cldr-dates-full materializes CLDR root values into locale dateFields.json files;
+        // ICU4X retains them to match V8/ICU4C and preserve real translations colliding with und.
+        assert_writeable_eq!(
+            DateTimeFieldDisplayName::try_new_long(locale!("be").into(), DateTimeField::DayPeriod)
+                .unwrap(),
+            "Dayperiod"
+        );
+        assert_writeable_eq!(
+            DateTimeFieldDisplayName::try_new_short(locale!("be").into(), DateTimeField::DayPeriod)
+                .unwrap(),
+            "Dayperiod"
+        );
+        assert_writeable_eq!(
+            DateTimeFieldDisplayName::try_new_narrow(
+                locale!("be").into(),
+                DateTimeField::DayPeriod
+            )
+            .unwrap(),
+            "Dayperiod"
+        );
+        assert_writeable_eq!(
+            DateTimeFieldDisplayName::try_new_long(locale!("de").into(), DateTimeField::Minute)
+                .unwrap(),
+            "Minute"
+        );
+        assert_writeable_eq!(
+            DateTimeFieldDisplayName::try_new_short(locale!("de").into(), DateTimeField::Minute)
+                .unwrap(),
+            "Min."
+        );
+        assert_writeable_eq!(
+            DateTimeFieldDisplayName::try_new_long(locale!("es-DO").into(), DateTimeField::Era)
+                .unwrap(),
+            "Era"
+        );
     }
 }

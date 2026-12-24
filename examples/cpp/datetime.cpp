@@ -513,6 +513,18 @@ int main() {
             std::cout << "Unexpected DateTimeFieldNamesUnstable output for fr" << std::endl;
             saw_unexpected_output = true;
         }
+
+        for (const char* missing_loc : {"und", "tlh"}) {
+            std::unique_ptr<Locale> loc = Locale::from_string(missing_loc).ok().value();
+            for (DateTimeFieldUnstable field : {DateTimeFieldUnstable::DayPeriod, DateTimeFieldUnstable::TimeZoneName}) {
+                if (DateTimeFieldNamesUnstable::for_field_long(*loc, field).has_value() ||
+                    DateTimeFieldNamesUnstable::for_field_short(*loc, field).has_value() ||
+                    DateTimeFieldNamesUnstable::for_field_narrow(*loc, field).has_value()) {
+                    std::cout << "DateTimeFieldNamesUnstable unexpectedly succeeded for " << missing_loc << std::endl;
+                    saw_unexpected_output = true;
+                }
+            }
+        }
     }
 
     if (saw_unexpected_output) {
