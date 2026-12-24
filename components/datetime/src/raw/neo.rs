@@ -129,6 +129,32 @@ pub(crate) enum ZonePatternDataBorrowed<'a> {
     SinglePatternItem(&'a <PatternItem as AsULE>::ULE),
 }
 
+#[derive(Debug, Copy, Clone)]
+#[cfg(feature = "unstable")]
+pub(crate) struct RangePatternDataBorrowed<'a> {
+    pub(crate) pattern_info: RangePatternInfoBorrowed<'a>,
+    pub(crate) alignment: Option<Alignment>,
+    pub(crate) hour_cycle: Option<fields::Hour>,
+    pub(crate) subsecond_digits: Option<SubsecondDigits>,
+    pub(crate) weekday_length: Option<FieldLength>,
+}
+
+#[cfg(feature = "unstable")]
+impl<'a> RangePatternDataBorrowed<'a> {
+    pub(crate) fn items_and_options(
+        self,
+        items: &'a ZeroSlice<PatternItem>,
+    ) -> ItemsAndOptions<'a> {
+        ItemsAndOptions {
+            items,
+            alignment: self.alignment,
+            hour_cycle: self.hour_cycle,
+            subsecond_digits: self.subsecond_digits,
+            weekday_length: self.weekday_length,
+        }
+    }
+}
+
 #[derive(Debug, Copy, Clone, Default)]
 pub(crate) struct ItemsAndOptions<'a> {
     pub(crate) items: &'a ZeroSlice<PatternItem>,
@@ -271,7 +297,7 @@ impl DateRangePatternSelectionData {
         input: &DateTimeInputUnchecked,
         options: RawOptions,
         diff: Difference,
-    ) -> Option<RangePatternInfoBorrowed<'a>> {
+    ) -> Option<RangePatternDataBorrowed<'a>> {
         let payload = self.payload.get_option()?;
         let variant = input.resolve_date_variant(options);
         let ule = payload.get_element(options.length(), variant)?;
@@ -284,7 +310,13 @@ impl DateRangePatternSelectionData {
             _ => return None,
         };
 
-        ule.get_date_pattern(field)
+        Some(RangePatternDataBorrowed {
+            pattern_info: ule.get_date_pattern(field)?,
+            alignment: options.alignment,
+            hour_cycle: None,
+            subsecond_digits: None,
+            weekday_length: options.weekday_length,
+        })
     }
 }
 
@@ -577,8 +609,9 @@ impl TimeRangePatternSelectionData {
         input: &DateTimeInputUnchecked,
         input2: &DateTimeInputUnchecked,
         options: RawOptions,
+        prefs: RawPreferences,
         diff: Difference,
-    ) -> Option<RangePatternInfoBorrowed<'a>> {
+    ) -> Option<RangePatternDataBorrowed<'a>> {
         let payload = self.payload.get_option()?;
         let field = match diff {
             Difference::DayPeriodB => TimeGreatestDifferenceField::DayPeriodB,
@@ -590,11 +623,17 @@ impl TimeRangePatternSelectionData {
 
         let coarse_hour_cycle = payload.get_coarse_hour_cycle(options.length());
         let time_precision = options.time_precision.unwrap_or_default();
-        let (variant, _) =
+        let (variant, subsecond_digits) =
             input.resolve_time_precision(time_precision, coarse_hour_cycle, Some(input2));
         let ule = payload.get_element(options.length(), variant)?;
 
-        ule.get_time_pattern(field)
+        Some(RangePatternDataBorrowed {
+            pattern_info: ule.get_time_pattern(field)?,
+            alignment: options.alignment,
+            hour_cycle: prefs.hour_cycle,
+            subsecond_digits,
+            weekday_length: None,
+        })
     }
 }
 
