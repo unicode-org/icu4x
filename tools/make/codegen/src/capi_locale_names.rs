@@ -135,7 +135,7 @@ impl DataTier {
 struct NameVariant(NameStyle, DataTier);
 
 impl NameVariant {
-    fn suffix(&self) -> String {
+    fn suffix(self) -> String {
         format!("{}{}", self.0.prefix(), self.1.name())
     }
 }
