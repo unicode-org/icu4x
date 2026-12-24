@@ -12,7 +12,9 @@ internal interface CompactDecimalFormatterLib: Library {
     fun icu4x_CompactDecimalFormatter_create_long_v1_mv1(locale: Pointer, options: CompactDecimalFormatterOptionsNative): ResultPointerInt
     fun icu4x_CompactDecimalFormatter_create_long_v1_with_provider_mv1(provider: Pointer, locale: Pointer, options: CompactDecimalFormatterOptionsNative): ResultPointerInt
     fun icu4x_CompactDecimalFormatter_format_mv1(handle: Pointer, value: Pointer, write: Pointer): Unit
+    fun icu4x_CompactDecimalFormatter_format_to_parts_utf16_mv1(handle: Pointer, value: Pointer, parts: Pointer, write: Pointer): Unit
     fun icu4x_CompactDecimalFormatter_format_with_exponent_mv1(handle: Pointer, significand: Pointer, exponent: FFIUint8, write: Pointer): ResultUnitCompactExponentErrorNative
+    fun icu4x_CompactDecimalFormatter_format_with_exponent_to_parts_utf16_mv1(handle: Pointer, significand: Pointer, exponent: FFIUint8, parts: Pointer, write: Pointer): ResultUnitCompactExponentErrorNative
     fun icu4x_CompactDecimalFormatter_compact_exponent_for_magnitude_mv1(handle: Pointer, magnitude: Short): FFIUint8
 }
 /**
@@ -155,6 +157,21 @@ class CompactDecimalFormatter internal constructor (
     }
     
     /**
+     * Formats a [Decimal] by automatically scaling and rounding it as UTF-16, recording part spans into [Parts].
+     *
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/decimal/struct.CompactDecimalFormatter.html#method.format) for more information.
+     *
+     * 🚧 This API is unstable and may experience breaking changes outside major releases.
+     */
+    fun formatToParts(value: Decimal, parts: Parts): String {
+        val write = DW.lib.diplomat_buffer_write_create(0)
+        val returnVal = lib.icu4x_CompactDecimalFormatter_format_to_parts_utf16_mv1(handle, value.handle, parts.handle /* note this is a mutable reference. Think carefully about using, especially concurrently */, write);
+        
+        val returnString = DW.writeToString16(write)
+        return returnString
+    }
+    
+    /**
      * Formats a pre-scaled [Decimal] significand together with its compact `exponent`
      * using the locale's compact pattern for that magnitude.
      *
@@ -173,6 +190,31 @@ class CompactDecimalFormatter internal constructor (
         if (nativeOkVal != null) {
             
             val returnString = DW.writeToString(write)
+            return returnString.ok()
+        } else {
+            return CompactExponentError().err()
+        }
+    }
+    
+    /**
+     * Formats a pre-scaled [Decimal] significand together with its compact `exponent`
+     * as UTF-16, recording part spans into [Parts].
+     *
+     * `exponent` must match the value returned by [Self::compact_exponent_for_magnitude]
+     * for the unscaled number's base-10 magnitude; otherwise this returns
+     * [CompactExponentError].
+     *
+     * See the [Rust documentation for `format_with_exponent`](https://docs.rs/icu/2.4.0/icu/decimal/struct.CompactDecimalFormatter.html#method.format_with_exponent) for more information.
+     *
+     * 🚧 This API is unstable and may experience breaking changes outside major releases.
+     */
+    fun formatWithExponentToParts(significand: Decimal, exponent: UByte, parts: Parts): Result<String> {
+        val write = DW.lib.diplomat_buffer_write_create(0)
+        val returnVal = lib.icu4x_CompactDecimalFormatter_format_with_exponent_to_parts_utf16_mv1(handle, significand.handle, FFIUint8(exponent), parts.handle /* note this is a mutable reference. Think carefully about using, especially concurrently */, write);
+        val nativeOkVal = returnVal.getNativeOk();
+        if (nativeOkVal != null) {
+            
+            val returnString = DW.writeToString16(write)
             return returnString.ok()
         } else {
             return CompactExponentError().err()

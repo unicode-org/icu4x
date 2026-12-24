@@ -53,6 +53,7 @@ typedef enum PartKind {
   PartKind_DurationNanosecond = 2058,
   PartKind_PercentPercentSign = 2304,
   PartKind_PercentApproximatelySign = 2305,
+  PartKind_DecimalCompactCompact = 2560,
 } PartKind;
 
 typedef struct PartKind_option {union { PartKind ok; }; bool is_ok; } PartKind_option;

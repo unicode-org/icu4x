@@ -17,6 +17,7 @@
 #include "DataProvider.hpp"
 #include "Decimal.hpp"
 #include "Locale.hpp"
+#include "Parts.hpp"
 #include "diplomat_runtime.hpp"
 
 
@@ -38,8 +39,18 @@ namespace capi {
 
     void icu4x_CompactDecimalFormatter_format_mv1(const icu4x::capi::CompactDecimalFormatter* self, const icu4x::capi::Decimal* value, icu4x::diplomat::capi::DiplomatWrite* write);
 
+    void icu4x_CompactDecimalFormatter_format_to_parts_mv1(const icu4x::capi::CompactDecimalFormatter* self, const icu4x::capi::Decimal* value, icu4x::capi::Parts* parts, icu4x::diplomat::capi::DiplomatWrite* write);
+
+    void icu4x_CompactDecimalFormatter_format_to_parts_utf16_mv1(const icu4x::capi::CompactDecimalFormatter* self, const icu4x::capi::Decimal* value, icu4x::capi::Parts* parts, icu4x::diplomat::capi::DiplomatWrite* write);
+
     typedef struct icu4x_CompactDecimalFormatter_format_with_exponent_mv1_result { bool is_ok;} icu4x_CompactDecimalFormatter_format_with_exponent_mv1_result;
     icu4x_CompactDecimalFormatter_format_with_exponent_mv1_result icu4x_CompactDecimalFormatter_format_with_exponent_mv1(const icu4x::capi::CompactDecimalFormatter* self, const icu4x::capi::Decimal* significand, uint8_t exponent, icu4x::diplomat::capi::DiplomatWrite* write);
+
+    typedef struct icu4x_CompactDecimalFormatter_format_with_exponent_to_parts_mv1_result { bool is_ok;} icu4x_CompactDecimalFormatter_format_with_exponent_to_parts_mv1_result;
+    icu4x_CompactDecimalFormatter_format_with_exponent_to_parts_mv1_result icu4x_CompactDecimalFormatter_format_with_exponent_to_parts_mv1(const icu4x::capi::CompactDecimalFormatter* self, const icu4x::capi::Decimal* significand, uint8_t exponent, icu4x::capi::Parts* parts, icu4x::diplomat::capi::DiplomatWrite* write);
+
+    typedef struct icu4x_CompactDecimalFormatter_format_with_exponent_to_parts_utf16_mv1_result { bool is_ok;} icu4x_CompactDecimalFormatter_format_with_exponent_to_parts_utf16_mv1_result;
+    icu4x_CompactDecimalFormatter_format_with_exponent_to_parts_utf16_mv1_result icu4x_CompactDecimalFormatter_format_with_exponent_to_parts_utf16_mv1(const icu4x::capi::CompactDecimalFormatter* self, const icu4x::capi::Decimal* significand, uint8_t exponent, icu4x::capi::Parts* parts, icu4x::diplomat::capi::DiplomatWrite* write);
 
     uint8_t icu4x_CompactDecimalFormatter_compact_exponent_for_magnitude_mv1(const icu4x::capi::CompactDecimalFormatter* self, int16_t magnitude);
 
@@ -91,6 +102,42 @@ inline void icu4x::CompactDecimalFormatter::format_write(const icu4x::Decimal& v
         &write);
 }
 
+inline std::string icu4x::CompactDecimalFormatter::format_to_parts(const icu4x::Decimal& value, icu4x::Parts& parts) const {
+    std::string output;
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString(output);
+    icu4x::capi::icu4x_CompactDecimalFormatter_format_to_parts_mv1(this->AsFFI(),
+        value.AsFFI(),
+        parts.AsFFI(),
+        &write);
+    return output;
+}
+template<typename W>
+inline void icu4x::CompactDecimalFormatter::format_to_parts_write(const icu4x::Decimal& value, icu4x::Parts& parts, W& writeable) const {
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
+    icu4x::capi::icu4x_CompactDecimalFormatter_format_to_parts_mv1(this->AsFFI(),
+        value.AsFFI(),
+        parts.AsFFI(),
+        &write);
+}
+
+inline std::u16string icu4x::CompactDecimalFormatter::format_to_parts16(const icu4x::Decimal& value, icu4x::Parts& parts) const {
+    std::u16string output;
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString16(output);
+    icu4x::capi::icu4x_CompactDecimalFormatter_format_to_parts_utf16_mv1(this->AsFFI(),
+        value.AsFFI(),
+        parts.AsFFI(),
+        &write);
+    return output;
+}
+template<typename W>
+inline void icu4x::CompactDecimalFormatter::format_to_parts16_write(const icu4x::Decimal& value, icu4x::Parts& parts, W& writeable) const {
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
+    icu4x::capi::icu4x_CompactDecimalFormatter_format_to_parts_utf16_mv1(this->AsFFI(),
+        value.AsFFI(),
+        parts.AsFFI(),
+        &write);
+}
+
 inline icu4x::diplomat::result<std::string, icu4x::CompactExponentError> icu4x::CompactDecimalFormatter::format_with_exponent(const icu4x::Decimal& significand, uint8_t exponent) const {
     std::string output;
     icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString(output);
@@ -106,6 +153,48 @@ inline icu4x::diplomat::result<std::monostate, icu4x::CompactExponentError> icu4
     auto result = icu4x::capi::icu4x_CompactDecimalFormatter_format_with_exponent_mv1(this->AsFFI(),
         significand.AsFFI(),
         exponent,
+        &write);
+    return result.is_ok ? icu4x::diplomat::result<std::monostate, icu4x::CompactExponentError>(icu4x::diplomat::Ok<std::monostate>()) : icu4x::diplomat::result<std::monostate, icu4x::CompactExponentError>(icu4x::diplomat::Err<icu4x::CompactExponentError>(icu4x::CompactExponentError {}));
+}
+
+inline icu4x::diplomat::result<std::string, icu4x::CompactExponentError> icu4x::CompactDecimalFormatter::format_with_exponent_to_parts(const icu4x::Decimal& significand, uint8_t exponent, icu4x::Parts& parts) const {
+    std::string output;
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString(output);
+    auto result = icu4x::capi::icu4x_CompactDecimalFormatter_format_with_exponent_to_parts_mv1(this->AsFFI(),
+        significand.AsFFI(),
+        exponent,
+        parts.AsFFI(),
+        &write);
+    return result.is_ok ? icu4x::diplomat::result<std::string, icu4x::CompactExponentError>(icu4x::diplomat::Ok<std::string>(std::move(output))) : icu4x::diplomat::result<std::string, icu4x::CompactExponentError>(icu4x::diplomat::Err<icu4x::CompactExponentError>(icu4x::CompactExponentError {}));
+}
+template<typename W>
+inline icu4x::diplomat::result<std::monostate, icu4x::CompactExponentError> icu4x::CompactDecimalFormatter::format_with_exponent_to_parts_write(const icu4x::Decimal& significand, uint8_t exponent, icu4x::Parts& parts, W& writeable) const {
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
+    auto result = icu4x::capi::icu4x_CompactDecimalFormatter_format_with_exponent_to_parts_mv1(this->AsFFI(),
+        significand.AsFFI(),
+        exponent,
+        parts.AsFFI(),
+        &write);
+    return result.is_ok ? icu4x::diplomat::result<std::monostate, icu4x::CompactExponentError>(icu4x::diplomat::Ok<std::monostate>()) : icu4x::diplomat::result<std::monostate, icu4x::CompactExponentError>(icu4x::diplomat::Err<icu4x::CompactExponentError>(icu4x::CompactExponentError {}));
+}
+
+inline icu4x::diplomat::result<std::u16string, icu4x::CompactExponentError> icu4x::CompactDecimalFormatter::format_with_exponent_to_parts16(const icu4x::Decimal& significand, uint8_t exponent, icu4x::Parts& parts) const {
+    std::u16string output;
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString16(output);
+    auto result = icu4x::capi::icu4x_CompactDecimalFormatter_format_with_exponent_to_parts_utf16_mv1(this->AsFFI(),
+        significand.AsFFI(),
+        exponent,
+        parts.AsFFI(),
+        &write);
+    return result.is_ok ? icu4x::diplomat::result<std::u16string, icu4x::CompactExponentError>(icu4x::diplomat::Ok<std::u16string>(std::move(output))) : icu4x::diplomat::result<std::u16string, icu4x::CompactExponentError>(icu4x::diplomat::Err<icu4x::CompactExponentError>(icu4x::CompactExponentError {}));
+}
+template<typename W>
+inline icu4x::diplomat::result<std::monostate, icu4x::CompactExponentError> icu4x::CompactDecimalFormatter::format_with_exponent_to_parts16_write(const icu4x::Decimal& significand, uint8_t exponent, icu4x::Parts& parts, W& writeable) const {
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
+    auto result = icu4x::capi::icu4x_CompactDecimalFormatter_format_with_exponent_to_parts_utf16_mv1(this->AsFFI(),
+        significand.AsFFI(),
+        exponent,
+        parts.AsFFI(),
         &write);
     return result.is_ok ? icu4x::diplomat::result<std::monostate, icu4x::CompactExponentError>(icu4x::diplomat::Ok<std::monostate>()) : icu4x::diplomat::result<std::monostate, icu4x::CompactExponentError>(icu4x::diplomat::Err<icu4x::CompactExponentError>(icu4x::CompactExponentError {}));
 }
