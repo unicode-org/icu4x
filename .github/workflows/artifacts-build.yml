@@ -84,15 +84,30 @@ jobs:
       uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
 
     - name: Build docs
-      run: >
-          cargo doc --workspace --release --all-features --no-deps --lib 
-          --exclude icu_benchmark_macros
-          --exclude icu_ffi_coverage
-          --exclude md-tests
-          --exclude databake-derive
-          --exclude yoke-derive
-          --exclude zerofrom-derive
-          --exclude zerovec-derive
+      run: |
+          # Build non-metacrate workspace crates before `icu` so their output
+          # directories already exist in `target/doc` when `icu` is documented
+          # (workaround for https://github.com/rust-lang/cargo/issues/8487).
+          # Keep `--workspace` on the second pass so sub-crate features stay
+          # unified identically to the first pass (the already-documented `icu_*`
+          # sub-crates stay `Fresh`, while `icu` is documented after them).
+          cargo doc --workspace --release --all-features --no-deps --lib \
+            --exclude icu \
+            --exclude icu_benchmark_macros \
+            --exclude icu_ffi_coverage \
+            --exclude md-tests \
+            --exclude databake-derive \
+            --exclude yoke-derive \
+            --exclude zerofrom-derive \
+            --exclude zerovec-derive
+          cargo doc --workspace --release --all-features --no-deps --lib \
+            --exclude icu_benchmark_macros \
+            --exclude icu_ffi_coverage \
+            --exclude md-tests \
+            --exclude databake-derive \
+            --exclude yoke-derive \
+            --exclude zerofrom-derive \
+            --exclude zerovec-derive
 
     - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
