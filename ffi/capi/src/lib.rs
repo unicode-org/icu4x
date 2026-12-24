@@ -135,6 +135,8 @@ pub mod unstable {
     pub mod date_time_range_formatter;
     #[cfg(feature = "calendar")]
     pub mod datetime;
+    #[cfg(all(feature = "datetime", feature = "unstable"))]
+    pub mod datetime_field_names;
     #[cfg(feature = "datetime")]
     pub mod datetime_options;
     #[cfg(feature = "decimal")]
