@@ -118,6 +118,109 @@ fn test_date_range_gregorian() {
     }
 }
 
+/// Verifies that date range variant selection inspects both endpoints (for both
+/// range patterns and fallback formatting) so an out-of-century or out-of-era
+/// endpoint is not truncated or missing its era.
+#[test]
+fn test_date_range_end_date_variant() {
+    use icu_datetime::options::YearStyle;
+
+    let fmt_en_ymd_short =
+        FixedCalendarDateRangeFormatter::try_new(locale!("en").into(), fieldsets::YMD::short())
+            .unwrap();
+    let fmt_en_ymd_medium =
+        FixedCalendarDateRangeFormatter::try_new(locale!("en").into(), fieldsets::YMD::medium())
+            .unwrap();
+    let fmt_en_ymd_short_no_era = FixedCalendarDateRangeFormatter::try_new(
+        locale!("en").into(),
+        fieldsets::YMD::short().with_year_style(YearStyle::NoEra),
+    )
+    .unwrap();
+    let fmt_en_ymdt_short = FixedCalendarDateRangeFormatter::try_new(
+        locale!("en").into(),
+        fieldsets::YMD::short().with_time_hm(),
+    )
+    .unwrap();
+
+    let y2025 = Date::try_new_gregorian(2025, 1, 1).unwrap();
+    let y2055 = Date::try_new_gregorian(2055, 1, 1).unwrap();
+    let y2125 = Date::try_new_gregorian(2125, 1, 1).unwrap();
+    let y1940 = Date::try_new_gregorian(1940, 1, 1).unwrap();
+    let y0900 = Date::try_new_gregorian(900, 1, 1).unwrap();
+    let y_bc100 = Date::try_new_gregorian(-99, 1, 1).unwrap();
+
+    assert_writeable_eq!(
+        fmt_en_ymd_short.format(&y2025, &y2055),
+        "1/1/2025\u{2009}–\u{2009}1/1/2055"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymd_short.format(&y2025, &y2125),
+        "1/1/2025\u{2009}–\u{2009}1/1/2125"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymd_short.format(&y1940, &y0900),
+        "1/1/1940\u{2009}–\u{2009}1/1/900 AD"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymd_medium.format(&y1940, &y0900),
+        "Jan 1, 1940\u{2009}–\u{2009}Jan 1, 900 AD"
+    );
+    // Standard vs. Variant1 (same era and Difference::Era)
+    assert_writeable_eq!(
+        fmt_en_ymd_short.format(&y2025, &y0900),
+        "1/1/2025\u{2009}–\u{2009}1/1/900 AD"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymd_medium.format(&y2025, &y0900),
+        "Jan 1, 2025\u{2009}–\u{2009}Jan 1, 900 AD"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymd_short.format(&y2025, &y_bc100),
+        "1/1/2025 AD\u{2009}–\u{2009}1/1/100 BC"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymd_medium.format(&y2025, &y_bc100),
+        "Jan 1, 2025 AD\u{2009}–\u{2009}Jan 1, 100 BC"
+    );
+    // YearStyle::NoEra never leaks an era, and uses full years on both sides in fallback
+    assert_writeable_eq!(
+        fmt_en_ymd_short_no_era.format(&y1940, &y0900),
+        "1/1/1940\u{2009}–\u{2009}1/1/900"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymd_short_no_era.format(&y_bc100, &y2025),
+        "1/1/100\u{2009}–\u{2009}1/1/2025"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymd_short_no_era.format(&y2025, &y_bc100),
+        "1/1/2025\u{2009}–\u{2009}1/1/100"
+    );
+
+    // Fallback formatting (mixed date+time with date diff) also shares the stricter date variant
+    let t = Time::try_new(9, 0, 0, 0).unwrap();
+    let dt = |date| DateTime { date, time: t };
+    assert_writeable_eq!(
+        fmt_en_ymdt_short.format(&dt(y2025), &dt(y2055)),
+        "1/1/2025, 9:00\u{202f}AM\u{2009}–\u{2009}1/1/2055, 9:00\u{202f}AM"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymdt_short.format(&dt(y2025), &dt(y2125)),
+        "1/1/2025, 9:00\u{202f}AM\u{2009}–\u{2009}1/1/2125, 9:00\u{202f}AM"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymdt_short.format(&dt(y_bc100), &dt(y2025)),
+        "1/1/100 BC, 9:00\u{202f}AM\u{2009}–\u{2009}1/1/2025 AD, 9:00\u{202f}AM"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymdt_short.format(&dt(y2025), &dt(y_bc100)),
+        "1/1/2025 AD, 9:00\u{202f}AM\u{2009}–\u{2009}1/1/100 BC, 9:00\u{202f}AM"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymdt_short.format(&dt(y1940), &dt(y0900)),
+        "1/1/1940 AD, 9:00\u{202f}AM\u{2009}–\u{2009}1/1/900 AD, 9:00\u{202f}AM"
+    );
+}
+
 #[test]
 fn test_date_range_any_calendar_dynamic_conversion() {
     let start = DateTime {

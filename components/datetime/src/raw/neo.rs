@@ -251,6 +251,25 @@ impl DatePatternSelectionData {
             weekday_length: options.weekday_length,
         })
     }
+
+    /// Borrows a resolved pattern using the stricter date variant across both range endpoints.
+    #[cfg(feature = "unstable")]
+    fn select_for_range(
+        &self,
+        input: &DateTimeInputUnchecked,
+        input2: &DateTimeInputUnchecked,
+        options: RawOptions,
+    ) -> Option<DatePatternDataBorrowed<'_>> {
+        let payload = self.payload.get_option()?;
+        let variant = input
+            .resolve_date_variant(options)
+            .max(input2.resolve_date_variant(options));
+        Some(DatePatternDataBorrowed::Resolved {
+            pattern: payload.get(options.length(), variant),
+            alignment: options.alignment,
+            weekday_length: options.weekday_length,
+        })
+    }
 }
 
 /// Data required for selecting date range patterns.
@@ -295,11 +314,16 @@ impl DateRangePatternSelectionData {
     pub(crate) fn select<'a>(
         &'a self,
         input: &DateTimeInputUnchecked,
+        input2: &DateTimeInputUnchecked,
         options: RawOptions,
         diff: Difference,
     ) -> Option<RangePatternDataBorrowed<'a>> {
         let payload = self.payload.get_option()?;
-        let variant = input.resolve_date_variant(options);
+        // Use the stricter variant across both endpoints so an out-of-century or
+        // out-of-era end date is not truncated (e.g., `2025..2055` must not use `yy`).
+        let variant = input
+            .resolve_date_variant(options)
+            .max(input2.resolve_date_variant(options));
         let ule = payload.get_element(options.length(), variant)?;
 
         let field = match diff {
@@ -905,6 +929,34 @@ impl DateTimeZonePatternSelectionData {
             zone: self.zone.as_ref().map(|zone| zone.select(input)),
             glue: self.glue.as_ref().map(|glue| glue.get()),
         }
+    }
+
+    /// Borrows resolved patterns for both endpoints of a range fallback,
+    /// using the stricter date skeleton variant across both endpoints.
+    #[cfg(feature = "unstable")]
+    pub(crate) fn select_for_range(
+        &self,
+        start: &DateTimeInputUnchecked,
+        end: &DateTimeInputUnchecked,
+    ) -> (
+        DateTimeZonePatternDataBorrowed<'_>,
+        DateTimeZonePatternDataBorrowed<'_>,
+    ) {
+        let date = self.date.select_for_range(start, end, self.options);
+        let glue = self.glue.as_ref().map(|glue| glue.get());
+        let start_pattern = DateTimeZonePatternDataBorrowed {
+            date,
+            time: self.time.select(start, self.options, self.prefs),
+            zone: self.zone.as_ref().map(|zone| zone.select(start)),
+            glue,
+        };
+        let end_pattern = DateTimeZonePatternDataBorrowed {
+            date,
+            time: self.time.select(end, self.options, self.prefs),
+            zone: self.zone.as_ref().map(|zone| zone.select(end)),
+            glue,
+        };
+        (start_pattern, end_pattern)
     }
 
     /// Converts one of these into a corresponding [`builder::FieldSetBuilder`]
