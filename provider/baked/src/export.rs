@@ -752,10 +752,11 @@ impl DataExporter for BakedExporter {
             {
                 quote! {
                     // we need to use fallback, but all values are for root locale, so we just go there directly
-                    let mut req = req;
-                    req.id.locale = Default::default();
-                    let metadata = #metadata_bake;
-                    let Some(payload) = icu_provider::baked::DataStore::get(&Self::#data_ident, req.id, req.metadata.attributes_prefix_match) else {
+                    let mut metadata = #metadata_bake;
+                    if !req.id.locale.is_unknown() {
+                        metadata.locale = Some(Default::default());
+                    }
+                    let Some(payload) = icu_provider::baked::DataStore::get(&Self::#data_ident, icu_provider::DataIdentifierBorrowed::for_marker_attributes(req.id.marker_attributes), req.metadata.attributes_prefix_match) else {
                         return Err(icu_provider::DataErrorKind::IdentifierNotFound.with_req(<#marker_bake as icu_provider::DataMarker>::INFO, req))
                     };
                 }
