@@ -98,6 +98,7 @@ icu_provider::data_marker!(
     "collation/root/v1",
     CollationData<'static>,
     is_singleton = true,
+    superseded = [2.5 -> CollationRootV2],
 );
 icu_provider::data_marker!(
     /// Data marker for collation tailorings.
@@ -107,6 +108,7 @@ icu_provider::data_marker!(
     fallback_config = SCRIPT_FALLBACK,
     #[cfg(feature = "datagen")]
     attributes_domain = "collator",
+    superseded = [2.5 -> CollationTailoringV2],
 );
 icu_provider::data_marker!(
     /// Data marker for singleton root collation data, v2.
