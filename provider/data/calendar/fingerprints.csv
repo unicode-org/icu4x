@@ -1,5 +1,5 @@
 calendar/japanese/modern/v1, <singleton>, 7B, 111B, ec96742e22e8fc30
-calendar/names/v1, <lookup>, 22026B, 2282 identifiers
+calendar/names/v1, <lookup>, 22005B, 2280 identifiers
 calendar/names/v1, <total>, 122497B, 72940B, 2155 unique payloads
 calendar/names/v1, af/buddhist, 46B, 23B, b82e333df919e6f6
 calendar/names/v1, af/chinese, 40B, 17B, 6d897898e00e6717
@@ -2248,8 +2248,6 @@ calendar/names/v1, zh-Hant/iso8601, 45B, 22B, 65a1cdf54dab5f02
 calendar/names/v1, zh-Hant/japanese, 30B, 7B, d8630e30b061dd06
 calendar/names/v1, zh-Hant/persian, -> yue/persian
 calendar/names/v1, zh-Hant/roc, 30B, 7B, a2b4d84d70a7af2f
-calendar/names/v1, zh-MO/ethioaa, -> yue/ethioaa
-calendar/names/v1, zh-MO/ethiopic, -> yue/ethiopic
 calendar/names/v1, zh/buddhist, -> yue-Hans/buddhist
 calendar/names/v1, zh/chinese, -> yue-Hans/chinese
 calendar/names/v1, zh/coptic, -> yue-Hans/coptic
