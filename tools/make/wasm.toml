@@ -4,11 +4,39 @@
 
 # This is a cargo-make file included in the toplevel Makefile.toml
 
+[env]
+# 100 KiB, working around a bug in older rustc
+# https://github.com/unicode-org/icu4x/issues/2753
+WASM_EXAMPLES_RUSTFLAGS = "-Zunstable-options -Cpanic=immediate-abort -Clink-args=-zstack-size=100000 --cfg getrandom_backend=\"wasm_js\" -Zwasm-c-abi=spec"
+WASM_EXAMPLES_CARGO_ARGS = "-Z build-std=std,panic_abort --target wasm32-unknown-unknown --profile=release-opt-size --examples --workspace --features serde --exclude icu_provider_export --exclude icu_provider_source"
+
 [tasks.wasm-dir]
 description = "Make the WASM package directory"
 category = "ICU4X WASM"
 command = "mkdir"
 args = ["-p", "wasmpkg"]
+
+[tasks.wasm-check-examples]
+description = "Check that the WASM examples compile"
+category = "ICU4X WASM"
+dependencies = ["install-wasm-nightly"]
+script_runner = "@duckscript"
+script = '''
+exit_on_error true
+
+prev_rustflags = get_env RUSTFLAGS
+set_env RUSTFLAGS ${WASM_EXAMPLES_RUSTFLAGS}
+command = set "check ${WASM_EXAMPLES_CARGO_ARGS}"
+code = exec --get-exit-code cargo +${PINNED_CI_NIGHTLY} %{command}
+if ${prev_rustflags}
+    set_env RUSTFLAGS ${prev_rustflags}
+else
+    unset_env RUSTFLAGS
+end
+if ${code}
+    trigger_error "cargo check for wasm examples failed"
+end
+'''
 
 [tasks.wasm-wasm-examples]
 description = "Copy the WASM files from examples into wasmpkg"
@@ -18,10 +46,8 @@ script_runner = "@duckscript"
 script = '''
 exit_on_error true
 
-# 100 KiB, working around a bug in older rustc
-# https://github.com/unicode-org/icu4x/issues/2753
-set_env RUSTFLAGS "-Zunstable-options -Cpanic=immediate-abort -Clink-args=-zstack-size=100000 --cfg getrandom_backend=\"wasm_js\" -Zwasm-c-abi=spec"
-command = set "build -Z build-std=std,panic_abort --target wasm32-unknown-unknown --profile=release-opt-size --examples --workspace --features serde --exclude icu_provider_export --exclude icu_capi"
+set_env RUSTFLAGS ${WASM_EXAMPLES_RUSTFLAGS}
+command = set "build ${WASM_EXAMPLES_CARGO_ARGS}"
 exec --fail-on-error cargo +${PINNED_CI_NIGHTLY} %{command}
 # Re-run the build command only to generate the JSON output
 output = exec --fail-on-error cargo +${PINNED_CI_NIGHTLY} %{command} --message-format=json

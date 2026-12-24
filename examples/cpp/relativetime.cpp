@@ -6,6 +6,10 @@
 #include <icu4x/DecimalSign.hpp>
 #include <icu4x/Locale.hpp>
 #include <icu4x/Logger.hpp>
+#include <icu4x/PartCategory.hpp>
+#include <icu4x/PartKind.hpp>
+#include <icu4x/PartSpan.hpp>
+#include <icu4x/Parts.hpp>
 #include <icu4x/RelativeTimeFormatter.hpp>
 #include <icu4x/RelativeTimeFormatterOptionsV1.hpp>
 #include <icu4x/RelativeTimeNumeric.hpp>
@@ -14,6 +18,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 
 using namespace icu4x;
 
@@ -66,6 +71,62 @@ int main() {
     if (bn_fmt->format(*three) != "৩ বছরে") {
         std::cout << "Unexpected Bengali output: " << bn_fmt->format(*three) << std::endl;
         return 1;
+    }
+
+    // 5. format_to_parts and format_to_parts16
+    std::unique_ptr<Parts> parts = Parts::create();
+    {
+        std::string out_lit = fmt->format_to_parts(*minus_one, *parts);
+        if (out_lit != "yesterday" || parts->len() != 1) {
+            std::cout << "Unexpected relative literal parts: " << out_lit << " (len=" << parts->len() << ")" << std::endl;
+            return 1;
+        }
+        PartSpan span = (*parts)[0].value();
+        if (span.start != 0 || span.end != 9 ||
+            span.kind != PartKind::RelativetimeLiteral ||
+            span.kind.category() != PartCategory::Relativetime) {
+            std::cout << "Unexpected relative literal span" << std::endl;
+            return 1;
+        }
+
+        std::string out_num = fmt->format_to_parts(*thousand, *parts);
+        if (out_num != "in 1,234 days" || parts->len() != 3) {
+            std::cout << "Unexpected relative grouped parts: " << out_num << " (len=" << parts->len() << ")" << std::endl;
+            return 1;
+        }
+        PartSpan s0 = (*parts)[0].value();
+        PartSpan s1 = (*parts)[1].value();
+        PartSpan s2 = (*parts)[2].value();
+        if (s0.start != 3 || s0.end != 8 || s0.kind != PartKind::RelativetimeNumber ||
+            s0.kind.category() != PartCategory::Relativetime ||
+            std::string_view(out_num.data() + s0.start, s0.end - s0.start) != "1,234" ||
+            s1.start != 3 || s1.end != 8 || s1.kind != PartKind::DecimalDigitsInteger ||
+            std::string_view(out_num.data() + s1.start, s1.end - s1.start) != "1,234" ||
+            s2.start != 4 || s2.end != 5 || s2.kind != PartKind::DecimalSymbolsGroup ||
+            std::string_view(out_num.data() + s2.start, s2.end - s2.start) != ",") {
+            std::cout << "Unexpected relative grouped spans" << std::endl;
+            return 1;
+        }
+
+        // UTF-8 vs UTF-16 offsets on Bengali ("৩ বছরে")
+        std::string bn8 = bn_fmt->format_to_parts(*three, *parts);
+        if (bn8 != "৩ বছরে" || parts->len() != 2 ||
+            (*parts)[0].value().start != 0 || (*parts)[0].value().end != 3 ||
+            (*parts)[0].value().kind != PartKind::RelativetimeNumber ||
+            (*parts)[1].value().start != 0 || (*parts)[1].value().end != 3 ||
+            (*parts)[1].value().kind != PartKind::DecimalDigitsInteger) {
+            std::cout << "Unexpected Bengali UTF-8 relative parts" << std::endl;
+            return 1;
+        }
+        std::u16string bn16 = bn_fmt->format_to_parts16(*three, *parts);
+        if (bn16 != u"৩ বছরে" || parts->len() != 2 ||
+            (*parts)[0].value().start != 0 || (*parts)[0].value().end != 1 ||
+            (*parts)[0].value().kind != PartKind::RelativetimeNumber ||
+            (*parts)[1].value().start != 0 || (*parts)[1].value().end != 1 ||
+            (*parts)[1].value().kind != PartKind::DecimalDigitsInteger) {
+            std::cout << "Unexpected Bengali UTF-16 relative parts" << std::endl;
+            return 1;
+        }
     }
 
     std::cout << "RelativeTimeFormatter C++ test passed: " << out_grouped << std::endl;

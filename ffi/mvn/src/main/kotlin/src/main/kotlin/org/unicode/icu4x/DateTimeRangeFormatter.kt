@@ -22,7 +22,9 @@ internal interface DateTimeRangeFormatterLib: Library {
     fun icu4x_DateTimeRangeFormatter_create_et_mv1(locale: Pointer, length: OptionInt, timePrecision: OptionInt, alignment: OptionInt): ResultPointerInt
     fun icu4x_DateTimeRangeFormatter_create_et_with_provider_mv1(provider: Pointer, locale: Pointer, length: OptionInt, timePrecision: OptionInt, alignment: OptionInt): ResultPointerInt
     fun icu4x_DateTimeRangeFormatter_format_iso_mv1(handle: Pointer, startIsoDate: Pointer, startTime: Pointer, endIsoDate: Pointer, endTime: Pointer, write: Pointer): Unit
+    fun icu4x_DateTimeRangeFormatter_format_iso_to_parts_utf16_mv1(handle: Pointer, startIsoDate: Pointer, startTime: Pointer, endIsoDate: Pointer, endTime: Pointer, parts: Pointer, write: Pointer): Unit
     fun icu4x_DateTimeRangeFormatter_format_same_calendar_mv1(handle: Pointer, startDate: Pointer, startTime: Pointer, endDate: Pointer, endTime: Pointer, write: Pointer): Unit
+    fun icu4x_DateTimeRangeFormatter_format_same_calendar_to_parts_utf16_mv1(handle: Pointer, startDate: Pointer, startTime: Pointer, endDate: Pointer, endTime: Pointer, parts: Pointer, write: Pointer): Unit
 }
 /**
  * See the [Rust documentation for `DateRangeFormatter`](https://docs.rs/icu/2.4.0/icu/datetime/range/struct.DateRangeFormatter.html) for more information.
@@ -411,11 +413,37 @@ class DateTimeRangeFormatter internal constructor (
      *
      * 🚧 This API is unstable and may experience breaking changes outside major releases.
      */
+    fun formatIsoToParts(startIsoDate: IsoDate, startTime: Time, endIsoDate: IsoDate, endTime: Time, parts: Parts): String {
+        val write = DW.lib.diplomat_buffer_write_create(0)
+        val returnVal = lib.icu4x_DateTimeRangeFormatter_format_iso_to_parts_utf16_mv1(handle, startIsoDate.handle, startTime.handle, endIsoDate.handle, endTime.handle, parts.handle /* note this is a mutable reference. Think carefully about using, especially concurrently */, write);
+        
+        val returnString = DW.writeToString16(write)
+        return returnString
+    }
+    
+    /**
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/range/struct.DateRangeFormatter.html#method.format) for more information.
+     *
+     * 🚧 This API is unstable and may experience breaking changes outside major releases.
+     */
     fun formatSameCalendar(startDate: Date, startTime: Time, endDate: Date, endTime: Time): String {
         val write = DW.lib.diplomat_buffer_write_create(0)
         val returnVal = lib.icu4x_DateTimeRangeFormatter_format_same_calendar_mv1(handle, startDate.handle, startTime.handle, endDate.handle, endTime.handle, write);
         
         val returnString = DW.writeToString(write)
+        return returnString
+    }
+    
+    /**
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/range/struct.DateRangeFormatter.html#method.format) for more information.
+     *
+     * 🚧 This API is unstable and may experience breaking changes outside major releases.
+     */
+    fun formatSameCalendarToParts(startDate: Date, startTime: Time, endDate: Date, endTime: Time, parts: Parts): String {
+        val write = DW.lib.diplomat_buffer_write_create(0)
+        val returnVal = lib.icu4x_DateTimeRangeFormatter_format_same_calendar_to_parts_utf16_mv1(handle, startDate.handle, startTime.handle, endDate.handle, endTime.handle, parts.handle /* note this is a mutable reference. Think carefully about using, especially concurrently */, write);
+        
+        val returnString = DW.writeToString16(write)
         return returnString
     }
 

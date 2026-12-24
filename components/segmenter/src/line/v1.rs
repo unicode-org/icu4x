@@ -154,40 +154,6 @@ impl<Y: RuleBreakType> Iterator for LineBreakIteratorV1<'_, '_, Y> {
     type Item = usize;
 
     fn next(&mut self) -> Option<Self::Item> {
-        if self.options.strictness == LineBreakStrictness::Anywhere {
-            use crate::grapheme::*;
-            let mut grapheme_iter =
-                GraphemeClusterBreakIterator(GraphemeClusterBreakIteratorInner::V1(
-                    crate::rule_segmenter_v1::RuleBreakIterator {
-                        input: self.input.clone(),
-                        iter: self.iter.clone(),
-                        len: self.len,
-                        current_pos_data: self.current_pos_data,
-                        data: match self.complex.grapheme.0 {
-                            GraphemeClusterSegmenterBorrowedInner::V1(data) => data,
-                            #[cfg(feature = "unstable")]
-                            GraphemeClusterSegmenterBorrowedInner::V2(_) => unreachable!(),
-                        },
-                        result_cache: Default::default(),
-                        complex: None,
-                        boundary_property: 0,
-                        locale_override: None,
-                        handle_complex: crate::rule_segmenter_v1::empty_handle_complex::<Y>,
-                    },
-                ));
-            let r = grapheme_iter.next();
-            #[cfg_attr(not(feature = "unstable"), allow(irrefutable_let_patterns))]
-            let GraphemeClusterBreakIterator(GraphemeClusterBreakIteratorInner::V1(grapheme_iter)) =
-                grapheme_iter
-            else {
-                unreachable!();
-            };
-            self.iter = grapheme_iter.iter;
-            self.len = grapheme_iter.len;
-            self.current_pos_data = grapheme_iter.current_pos_data;
-            return r;
-        }
-
         match self.check_eof() {
             StringBoundaryPosType::Start => return Some(0),
             StringBoundaryPosType::End => return None,
@@ -282,7 +248,6 @@ impl<Y: RuleBreakType> Iterator for LineBreakIteratorV1<'_, '_, Y> {
                         | RuleBreakData::LINE_PROPERTY_AL
                         | RuleBreakData::LINE_PROPERTY_ID
                         | RuleBreakData::LINE_PROPERTY_NU
-                        | RuleBreakData::LINE_PROPERTY_HY
                         | RuleBreakData::LINE_PROPERTY_H2
                         | RuleBreakData::LINE_PROPERTY_H3
                         | RuleBreakData::LINE_PROPERTY_JL
@@ -295,7 +260,6 @@ impl<Y: RuleBreakType> Iterator for LineBreakIteratorV1<'_, '_, Y> {
                         | RuleBreakData::LINE_PROPERTY_AL
                         | RuleBreakData::LINE_PROPERTY_ID
                         | RuleBreakData::LINE_PROPERTY_NU
-                        | RuleBreakData::LINE_PROPERTY_HY
                         | RuleBreakData::LINE_PROPERTY_H2
                         | RuleBreakData::LINE_PROPERTY_H3
                         | RuleBreakData::LINE_PROPERTY_JL
@@ -496,6 +460,19 @@ impl<Y: RuleBreakType> LineBreakIteratorV1<'_, '_, Y> {
     }
 
     fn get_linebreak_property(&self, codepoint: Y::CharType) -> u8 {
+        if !Y::CAN_CONTAIN_CJ && !Y::CAN_CONTAIN_SA {
+            // No CJ or SA (e.g. on Latin1), so only `BreakAll` remaps properties
+            return match (
+                self.options.word_option,
+                self.data.property_table.get32(codepoint.into()),
+            ) {
+                (
+                    LineBreakWordOption::BreakAll,
+                    RuleBreakData::LINE_PROPERTY_AL | RuleBreakData::LINE_PROPERTY_NU,
+                ) => RuleBreakData::LINE_PROPERTY_ID,
+                (_, prop) => prop,
+            };
+        }
         match (
             (self.options.word_option, self.options.strictness),
             self.data.property_table.get32(codepoint.into()),

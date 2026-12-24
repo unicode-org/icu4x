@@ -21,6 +21,8 @@ namespace capi { struct IsoDate; }
 class IsoDate;
 namespace capi { struct Locale; }
 class Locale;
+namespace capi { struct Parts; }
+class Parts;
 class DateTimeAlignment;
 class DateTimeFormatterLoadError;
 class DateTimeLength;
@@ -278,9 +280,45 @@ public:
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
    */
+  inline std::string format_iso_to_parts(const icu4x::IsoDate& start_iso_date, const icu4x::IsoDate& end_iso_date, icu4x::Parts& parts) const;
+  template<typename W>
+  inline void format_iso_to_parts_write(const icu4x::IsoDate& start_iso_date, const icu4x::IsoDate& end_iso_date, icu4x::Parts& parts, W& writeable_output) const;
+
+  /**
+   * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/range/struct.DateRangeFormatter.html#method.format) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline std::u16string format_iso_to_parts16(const icu4x::IsoDate& start_iso_date, const icu4x::IsoDate& end_iso_date, icu4x::Parts& parts) const;
+  template<typename W>
+  inline void format_iso_to_parts16_write(const icu4x::IsoDate& start_iso_date, const icu4x::IsoDate& end_iso_date, icu4x::Parts& parts, W& writeable_output) const;
+
+  /**
+   * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/range/struct.DateRangeFormatter.html#method.format) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
   inline std::string format_same_calendar(const icu4x::Date& start_date, const icu4x::Date& end_date) const;
   template<typename W>
   inline void format_same_calendar_write(const icu4x::Date& start_date, const icu4x::Date& end_date, W& writeable_output) const;
+
+  /**
+   * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/range/struct.DateRangeFormatter.html#method.format) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline std::string format_same_calendar_to_parts(const icu4x::Date& start_date, const icu4x::Date& end_date, icu4x::Parts& parts) const;
+  template<typename W>
+  inline void format_same_calendar_to_parts_write(const icu4x::Date& start_date, const icu4x::Date& end_date, icu4x::Parts& parts, W& writeable_output) const;
+
+  /**
+   * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/range/struct.DateRangeFormatter.html#method.format) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline std::u16string format_same_calendar_to_parts16(const icu4x::Date& start_date, const icu4x::Date& end_date, icu4x::Parts& parts) const;
+  template<typename W>
+  inline void format_same_calendar_to_parts16_write(const icu4x::Date& start_date, const icu4x::Date& end_date, icu4x::Parts& parts, W& writeable_output) const;
 
     inline const icu4x::capi::DateRangeFormatter* AsFFI() const;
     inline icu4x::capi::DateRangeFormatter* AsFFI();

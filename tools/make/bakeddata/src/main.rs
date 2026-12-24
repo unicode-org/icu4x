@@ -4,6 +4,8 @@
 
 extern crate icu_provider_export;
 
+use core::hash::Hash;
+use icu_provider::buf::BufferFormat;
 use icu_provider::dynutil::UpcastDataPayload;
 use icu_provider::export::*;
 use icu_provider::prelude::*;
@@ -357,6 +359,9 @@ impl DataExporter for StatisticsExporter {
         payload: &DataPayload<ExportMarker>,
     ) -> Result<(), DataError> {
         let baked_size = payload.baked_size();
+        let postcard_size = payload
+            .serialized_size(BufferFormat::Postcard1, false)
+            .unwrap();
 
         // We're using SipHash, which is deprecated, but we want a stable hasher
         // (we're fine with it not being cryptographically secure since we're just using it to track diffs)
@@ -364,7 +369,7 @@ impl DataExporter for StatisticsExporter {
         use std::hash::{Hasher, SipHasher};
         #[allow(deprecated)]
         let mut hasher = SipHasher::new();
-        let postcard_size = payload.hash_and_postcard_size(&mut hasher);
+        payload.hash(&mut hasher);
         let hash = hasher.finish();
 
         let mut data = self.data.lock().expect("poison");
@@ -399,17 +404,8 @@ impl DataExporter for &'_ ZeroCopyCheckExporter {
         id: DataIdentifierBorrowed,
         payload_before: &DataPayload<ExportMarker>,
     ) -> Result<(), DataError> {
-        use postcard::{
-            Serializer,
-            ser_flavors::{AllocVec, Flavor},
-        };
-        let mut serializer = Serializer {
-            output: AllocVec::new(),
-        };
-        payload_before.serialize(&mut serializer).unwrap();
-        let serialized = serializer.output.finalize().unwrap();
-
-        let buffer_payload = DataPayload::from_owned_buffer(serialized.into_boxed_slice());
+        const FORMAT: BufferFormat = BufferFormat::Postcard1;
+        let serialized = payload_before.into_serialized(FORMAT, false).unwrap();
 
         MeasuringAllocator::start_measure();
 
@@ -421,18 +417,18 @@ impl DataExporter for &'_ ZeroCopyCheckExporter {
             ($($marker_ty:ty:$marker:ident,)+ #[unstable] $($emarker_ty:ty:$emarker:ident,)+) => {
                 ((allocated, deallocated), payload_after) = match marker {
                     k if k == icu_provider::hello_world::HelloWorldV1::INFO => {
-                        let deserialized: DataPayload<icu_provider::hello_world::HelloWorldV1> = buffer_payload.into_deserialized(icu_provider::buf::BufferFormat::Postcard1).unwrap();
+                        let deserialized: DataPayload<icu_provider::hello_world::HelloWorldV1> = serialized.into_deserialized(FORMAT).unwrap();
                         (MeasuringAllocator::end_measure(), UpcastDataPayload::upcast(deserialized))
                     }
                     $(
                         k if k == <$marker_ty>::INFO => {
-                            let deserialized: DataPayload<$marker_ty> = buffer_payload.into_deserialized(icu_provider::buf::BufferFormat::Postcard1).unwrap();
+                            let deserialized: DataPayload<$marker_ty> = serialized.into_deserialized(FORMAT).unwrap();
                             (MeasuringAllocator::end_measure(), UpcastDataPayload::upcast(deserialized))
                         }
                     )+
                     $(
                         k if k == <$emarker_ty>::INFO => {
-                            let deserialized: DataPayload<$emarker_ty> = buffer_payload.into_deserialized(icu_provider::buf::BufferFormat::Postcard1).unwrap();
+                            let deserialized: DataPayload<$emarker_ty> = serialized.into_deserialized(FORMAT).unwrap();
                             (MeasuringAllocator::end_measure(), UpcastDataPayload::upcast(deserialized))
                         }
                     )+

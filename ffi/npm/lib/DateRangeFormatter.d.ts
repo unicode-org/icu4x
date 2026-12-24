@@ -6,6 +6,7 @@ import type { DateTimeFormatterLoadError } from "./DateTimeFormatterLoadError"
 import type { DateTimeLength } from "./DateTimeLength"
 import type { IsoDate } from "./IsoDate"
 import type { Locale } from "./Locale"
+import type { Parts } from "./Parts"
 import type { YearStyle } from "./YearStyle"
 import type { pointer, codepoint } from "./diplomat-runtime.d.ts";
 
@@ -255,5 +256,19 @@ export class DateRangeFormatter {
      *
      * @experimental
      */
+    formatIsoToParts(startIsoDate: IsoDate, endIsoDate: IsoDate, parts: Parts): string;
+
+    /**
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/range/struct.DateRangeFormatter.html#method.format) for more information.
+     *
+     * @experimental
+     */
     formatSameCalendar(startDate: Date, endDate: Date): string;
+
+    /**
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/range/struct.DateRangeFormatter.html#method.format) for more information.
+     *
+     * @experimental
+     */
+    formatSameCalendarToParts(startDate: Date, endDate: Date, parts: Parts): string;
 }

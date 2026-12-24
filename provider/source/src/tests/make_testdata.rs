@@ -24,8 +24,8 @@ fn make_testdata() {
         .init()
         .unwrap();
 
-    let exporter = icu_provider_export::fs_exporter::FilesystemExporter::try_new(
-        Box::new(icu_provider_export::fs_exporter::serializers::Json::pretty()),
+    let exporter = icu_provider_export::fs_exporter::FilesystemExporter::try_new2(
+        icu_provider_export::fs_exporter::BufferFormat::Json,
         {
             let mut options = icu_provider_export::fs_exporter::Options::default();
             options.root = "data/debug".into();
@@ -47,9 +47,8 @@ fn make_testdata() {
         "Thai_codepoints_exclusive_model4_heavy".into(),
     ])
     .with_marker_attributes_filter("units", |attrs| {
-        let (_length, unit) = attrs.as_str().split_once('-').unwrap();
         matches!(
-            unit,
+            attrs.as_str(),
             "meter" | "foot" | "kilogram" | "pound" | "hour" | "minute" | "second"
         )
     })

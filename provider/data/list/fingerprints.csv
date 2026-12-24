@@ -1,4 +1,4 @@
-list/and/v1, <lookup>, 2216B, 407 identifiers
+list/and/v1, <lookup>, 2199B, 404 identifiers
 list/and/v1, <total>, 43225B, 5196B, 140 unique payloads
 list/and/v1, af/N, 290B, 20B, d2846cc3cf177584
 list/and/v1, af/S, 288B, 15B, abf92122ab812de
@@ -399,9 +399,6 @@ list/and/v1, zh-HK/W, -> zh-HK/N
 list/and/v1, zh-Hant/N, 292B, 22B, fca005a5a7ef1d2e
 list/and/v1, zh-Hant/S, 289B, 16B, 7725f102b8ad94a5
 list/and/v1, zh-Hant/W, -> zh-Hant/S
-list/and/v1, zh-MO/N, -> zh-HK/N
-list/and/v1, zh-MO/S, -> zh-HK/N
-list/and/v1, zh-MO/W, -> zh-HK/N
 list/and/v1, zh/N, -> ja/N
 list/and/v1, zh/S, -> zh-Hant/S
 list/and/v1, zh/W, -> zh-Hant/S

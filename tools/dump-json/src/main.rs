@@ -4,6 +4,7 @@
 
 use icu_provider::prelude::*;
 use icu_provider_source::SourceDataProvider;
+use std::io::prelude::Write;
 
 fn main() {
     let marker = &std::env::args().nth(1).unwrap();
@@ -16,17 +17,22 @@ fn main() {
         locale.parse().unwrap(),
     );
 
-    SourceDataProvider::new()
-        .load_data(
-            marker,
-            DataRequest {
-                id: id.as_borrowed(),
-                metadata: Default::default(),
-            },
+    std::io::stdout()
+        .write_all(
+            SourceDataProvider::new()
+                .load_data(
+                    marker,
+                    DataRequest {
+                        id: id.as_borrowed(),
+                        metadata: Default::default(),
+                    },
+                )
+                .unwrap()
+                .payload
+                .into_serialized(icu_provider::buf::BufferFormat::Json, true)
+                .unwrap()
+                .get(),
         )
-        .unwrap()
-        .payload
-        .serialize(&mut serde_json::Serializer::pretty(&mut std::io::stdout()))
         .unwrap();
     println!();
 }

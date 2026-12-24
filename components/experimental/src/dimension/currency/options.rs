@@ -14,12 +14,26 @@ use serde::{Deserialize, Serialize};
 #[non_exhaustive]
 pub struct CurrencyFormatterOptions {
     /// Whether to use standard or accounting currency patterns.
+    pub sign: CurrencySign,
+    /// Whether to round the amount for standard or cash use.
     pub usage: CurrencyUsage,
+}
+
+impl From<CurrencySign> for CurrencyFormatterOptions {
+    fn from(sign: CurrencySign) -> Self {
+        Self {
+            sign,
+            ..Default::default()
+        }
+    }
 }
 
 impl From<CurrencyUsage> for CurrencyFormatterOptions {
     fn from(usage: CurrencyUsage) -> Self {
-        Self { usage }
+        Self {
+            usage,
+            ..Default::default()
+        }
     }
 }
 
@@ -29,7 +43,7 @@ impl From<CurrencyUsage> for CurrencyFormatterOptions {
 #[derive(Copy, Debug, Eq, PartialEq, Clone, Default, Hash)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[non_exhaustive]
-pub enum CurrencyUsage {
+pub enum CurrencySign {
     /// Standard currency formatting (default).
     ///
     /// Negative values typically use a leading minus sign, e.g. `-$1,234.56`.
@@ -41,4 +55,45 @@ pub enum CurrencyUsage {
     /// Negative values may use locale-specific accounting patterns such as
     /// parentheses, e.g. `($1,234.56)` in `en-US`.
     Accounting,
+}
+
+/// Controls the number of fraction digits and the rounding increment of the amount.
+///
+/// Corresponds to `CurrencyUsage` in ICU.
+///
+/// # Examples
+///
+/// ```
+/// use icu::experimental::dimension::currency::formatter::CurrencyFormatter;
+/// use icu::experimental::dimension::currency::options::CurrencyUsage;
+/// use icu::locale::locale;
+/// use icu::locale::preferences::extensions::unicode::keywords::currency;
+/// use writeable::assert_writeable_eq;
+///
+/// let prefs = locale!("en-CA").into();
+/// let cad = currency!("CAD");
+/// let value = "1.03".parse().unwrap();
+///
+/// let standard =
+///     CurrencyFormatter::try_new_symbol(prefs, cad, Default::default())
+///         .unwrap();
+/// assert_writeable_eq!(standard.format_fixed_decimal(&value), "$1.03");
+///
+/// // Cash amounts in CAD are multiples of 0.05.
+/// let cash =
+///     CurrencyFormatter::try_new_symbol(prefs, cad, CurrencyUsage::Cash.into())
+///         .unwrap();
+/// assert_writeable_eq!(cash.format_fixed_decimal(&value), "$1.05");
+/// ```
+#[derive(Copy, Debug, Eq, PartialEq, Clone, Default, Hash)]
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
+#[non_exhaustive]
+pub enum CurrencyUsage {
+    /// The fraction digits and the rounding increment of the currency (default).
+    #[default]
+    Standard,
+
+    /// The fraction digits and the rounding increment of the currency for cash
+    /// payments, where they differ, e.g. `CHF 0.95` for 0.97 Swiss francs.
+    Cash,
 }

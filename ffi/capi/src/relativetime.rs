@@ -16,6 +16,8 @@ pub mod ffi {
     use crate::unstable::fixed_decimal::ffi::Decimal;
     #[cfg(any(feature = "compiled_data", feature = "buffer_provider"))]
     use crate::unstable::locale_core::ffi::Locale;
+    #[cfg(feature = "unstable")]
+    use crate::unstable::parts::ffi::Parts;
     #[cfg(feature = "buffer_provider")]
     use crate::unstable::provider::ffi::DataProvider;
     use diplomat_runtime::DiplomatOption;
@@ -37,19 +39,12 @@ pub mod ffi {
     }
 
     /// A bag of options for defining how to format time using [`RelativeTimeFormatter`].
-    #[diplomat::rust_link(icu::experimental::relativetime::RelativeTimeFormatterOptions, Struct)]
     #[diplomat::rust_link(
-        icu::experimental::relativetime::RelativeTimeFormatterOptions::default,
-        FnInStruct,
-        hidden
+        icu::experimental::relativetime::options::RelativeTimeFormatterOptions,
+        Struct
     )]
     #[diplomat::rust_link(
-        icu::experimental::relativetime::RelativeTimeFormatterOptions::with_numeric,
-        FnInStruct,
-        hidden
-    )]
-    #[diplomat::rust_link(
-        icu::experimental::relativetime::RelativeTimeFormatterOptions::with_grouping_strategy,
+        icu::experimental::relativetime::options::RelativeTimeFormatterOptions::default,
         FnInStruct,
         hidden
     )]
@@ -1334,17 +1329,66 @@ pub mod ffi {
             FnInStruct,
             hidden
         )]
-        #[diplomat::rust_link(icu::experimental::relativetime::parts, Mod, hidden)]
-        #[diplomat::rust_link(icu::experimental::relativetime::parts::LITERAL, Constant, hidden)]
         #[diplomat::attr(demo_gen, disable)]
         pub fn format(&self, value: &Decimal, write: &mut DiplomatWrite) {
             let _infallible = self.0.format(&value.0).write_to(write);
+        }
+
+        /// Formats a [`Decimal`] to a string, recording part spans into [`Parts`].
+        #[diplomat::rust_link(
+            icu::experimental::relativetime::RelativeTimeFormatter::format,
+            FnInStruct
+        )]
+        #[diplomat::rust_link(
+            icu::experimental::relativetime::FormattedRelativeTime,
+            Struct,
+            hidden
+        )]
+        #[diplomat::attr(not(supports = utf8_strings), disable)]
+        #[cfg(feature = "unstable")]
+        pub fn format_to_parts(
+            &self,
+            value: &Decimal,
+            parts: &mut Parts,
+            write: &mut DiplomatWrite,
+        ) {
+            let _infallible =
+                crate::unstable::parts::write_to_parts(&self.0.format(&value.0), parts, write);
+        }
+
+        /// Formats a [`Decimal`] to a UTF-16 string, recording part spans into [`Parts`].
+        #[diplomat::rust_link(
+            icu::experimental::relativetime::RelativeTimeFormatter::format,
+            FnInStruct
+        )]
+        #[diplomat::rust_link(
+            icu::experimental::relativetime::FormattedRelativeTime,
+            Struct,
+            hidden
+        )]
+        #[diplomat::attr(not(any(supports = utf8_strings, kotlin)), rename = "format_to_parts")]
+        #[diplomat::attr(kotlin, rename = "formatToParts")]
+        #[diplomat::attr(supports = utf8_strings, rename = "format_to_parts16")]
+        #[diplomat::cfg(supports = utf16_writeables)]
+        #[diplomat::attr(demo_gen, disable)]
+        #[cfg(feature = "unstable")]
+        pub fn format_to_parts_utf16(
+            &self,
+            value: &Decimal,
+            parts: &mut Parts,
+            write: &mut diplomat_runtime::DiplomatWrite16,
+        ) {
+            let _infallible = crate::unstable::parts::write_to_parts_utf16(
+                &self.0.format(&value.0),
+                parts,
+                write,
+            );
         }
     }
 }
 
 impl From<ffi::RelativeTimeFormatterOptionsV1>
-    for icu_experimental::relativetime::RelativeTimeFormatterOptions
+    for icu_experimental::relativetime::options::RelativeTimeFormatterOptions
 {
     fn from(other: ffi::RelativeTimeFormatterOptionsV1) -> Self {
         let mut options = Self::default();

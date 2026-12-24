@@ -4,9 +4,16 @@
 
 #include <icu4x/DecimalFormatter.hpp>
 #include <icu4x/Logger.hpp>
+#include <icu4x/PartCategory.hpp>
+#include <icu4x/PartKind.hpp>
+#include <icu4x/PartSpan.hpp>
+#include <icu4x/Parts.hpp>
 
-#include <iostream>
 #include <array>
+#include <iostream>
+#include <optional>
+#include <string>
+#include <string_view>
 
 using namespace icu4x;
 
@@ -139,6 +146,85 @@ int main() {
     if (zero_pos->equals(*zero_neg.get())) {
         std::cout << "Decimal::equals failed for +0 vs -0 comparison" << std::endl;
         return 1;
+    }
+
+    // Test DecimalFormatter::format_to_parts and format_to_parts16 (Bangla digits: 3 UTF-8 bytes vs 1 UTF-16 code unit)
+    {
+        std::unique_ptr<Locale> bn = Locale::from_string("bn").ok().value();
+        std::unique_ptr<DecimalFormatter> bn_fmt = DecimalFormatter::create_with_grouping_strategy(
+            *bn.get(), DecimalGroupingStrategy::Auto).ok().value();
+        std::unique_ptr<Decimal> dec = Decimal::from(-10000075);
+        dec->multiply_pow10(-1);
+
+        std::unique_ptr<Parts> parts = Parts::create();
+        std::string out8 = bn_fmt->format_to_parts(*dec.get(), *parts);
+        if (out8 != "-১০,০০,০০৭.৫") {
+            std::cout << "Unexpected Decimal format_to_parts output: " << out8 << std::endl;
+            return 1;
+        }
+
+        struct ExpectedPart8 {
+            size_t start;
+            size_t end;
+            PartKind::Value kind;
+            PartCategory::Value category;
+            std::string_view text;
+        };
+        std::array<ExpectedPart8, 6> expected8 = {{
+            {0, 1, PartKind::DecimalSymbolsMinusSign, PartCategory::DecimalSymbols, "-"},
+            {1, 24, PartKind::DecimalDigitsInteger, PartCategory::DecimalDigits, "১০,০০,০০৭"},
+            {7, 8, PartKind::DecimalSymbolsGroup, PartCategory::DecimalSymbols, ","},
+            {14, 15, PartKind::DecimalSymbolsGroup, PartCategory::DecimalSymbols, ","},
+            {24, 25, PartKind::DecimalSymbolsDecimal, PartCategory::DecimalSymbols, "."},
+            {25, 28, PartKind::DecimalDigitsFraction, PartCategory::DecimalDigits, "৫"},
+        }};
+        if (parts->len() != expected8.size()) {
+            std::cout << "Expected " << expected8.size() << " UTF-8 decimal parts, got " << parts->len() << std::endl;
+            return 1;
+        }
+        for (size_t i = 0; i < expected8.size(); ++i) {
+            PartSpan span = (*parts)[i].value();
+            std::string_view slice(out8.data() + span.start, span.end - span.start);
+            if (span.start != expected8[i].start || span.end != expected8[i].end ||
+                span.kind != expected8[i].kind || span.kind.category() != expected8[i].category ||
+                slice != expected8[i].text) {
+                std::cout << "UTF-8 decimal part mismatch at " << i << ": (" << span.start << ".." << span.end << ", '" << slice << "')" << std::endl;
+                return 1;
+            }
+        }
+
+        std::u16string out16 = bn_fmt->format_to_parts16(*dec.get(), *parts);
+        if (out16 != u"-১০,০০,০০৭.৫") {
+            std::cout << "Unexpected Decimal format_to_parts16 output" << std::endl;
+            return 1;
+        }
+        struct ExpectedPart16 {
+            size_t start;
+            size_t end;
+            PartKind::Value kind;
+            std::u16string_view text;
+        };
+        std::array<ExpectedPart16, 6> expected16 = {{
+            {0, 1, PartKind::DecimalSymbolsMinusSign, u"-"},
+            {1, 10, PartKind::DecimalDigitsInteger, u"১০,০০,০০৭"},
+            {3, 4, PartKind::DecimalSymbolsGroup, u","},
+            {6, 7, PartKind::DecimalSymbolsGroup, u","},
+            {10, 11, PartKind::DecimalSymbolsDecimal, u"."},
+            {11, 12, PartKind::DecimalDigitsFraction, u"৫"},
+        }};
+        if (parts->len() != expected16.size()) {
+            std::cout << "Expected " << expected16.size() << " UTF-16 decimal parts, got " << parts->len() << std::endl;
+            return 1;
+        }
+        for (size_t i = 0; i < expected16.size(); ++i) {
+            PartSpan span = (*parts)[i].value();
+            std::u16string_view slice(out16.data() + span.start, span.end - span.start);
+            if (span.start != expected16[i].start || span.end != expected16[i].end ||
+                span.kind != expected16[i].kind || slice != expected16[i].text) {
+                std::cout << "UTF-16 decimal part mismatch at " << i << ": (" << span.start << ".." << span.end << ")" << std::endl;
+                return 1;
+            }
+        }
     }
 
     return 0;

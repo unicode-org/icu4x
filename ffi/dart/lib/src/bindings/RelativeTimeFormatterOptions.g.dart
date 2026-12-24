@@ -10,7 +10,7 @@ final class _RelativeTimeFormatterOptionsFfi extends ffi.Struct {
 
 /// A bag of options for defining how to format time using [RelativeTimeFormatter].
 ///
-/// See the [Rust documentation for `RelativeTimeFormatterOptions`](https://docs.rs/icu/2.4.0/icu/experimental/relativetime/struct.RelativeTimeFormatterOptions.html) for more information.
+/// See the [Rust documentation for `RelativeTimeFormatterOptions`](https://docs.rs/icu/2.4.0/icu/experimental/relativetime/options/struct.RelativeTimeFormatterOptions.html) for more information.
 @meta.experimental
 final class RelativeTimeFormatterOptions {
   // ignore: public_member_api_docs

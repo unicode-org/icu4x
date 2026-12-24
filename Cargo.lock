@@ -210,7 +210,6 @@ dependencies = [
  "icu_provider_registry",
  "icu_provider_source",
  "log",
- "postcard",
  "simple_logger",
 ]
 
@@ -727,9 +726,9 @@ dependencies = [
 
 [[package]]
 name = "diplomat"
-version = "0.17.0"
+version = "0.18.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "61a80510e6103d35c5cd031c0e3f21165b32742c301ee3dafdbb5904c6dca46a"
+checksum = "98977bdcba38d25c665f8cef85606fd6c35a9832da67b489aeee8824e0a5ba59"
 dependencies = [
  "diplomat_core",
  "proc-macro2",
@@ -759,18 +758,18 @@ dependencies = [
 
 [[package]]
 name = "diplomat-runtime"
-version = "0.16.1"
+version = "0.16.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d9d981121ba76150987fda68185b37853c0b928a55dfdc28897348cd068440be"
+checksum = "d08cb8fd0996105e431abf959bccefc4d4c56626ccfcfb9f254f9e92dc10ebe6"
 dependencies = [
  "log",
 ]
 
 [[package]]
 name = "diplomat-tool"
-version = "0.17.0"
+version = "0.18.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9f30be823fe52d487c6ae4eea286f857116ad1a55a11aa72db390b62d2dbdf91"
+checksum = "ec2647381363be08eb07b070576bca57e7d20e564d018b1752ac33df5eb9aa02"
 dependencies = [
  "askama",
  "clap",
@@ -788,9 +787,9 @@ dependencies = [
 
 [[package]]
 name = "diplomat_core"
-version = "0.17.0"
+version = "0.18.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bfa5c594efd1d097105255fc325c430a517c97b7b7c69f8727f653593e1ce726"
+checksum = "4b2c0db35ce37f85f5bc2f3a0b82d467ea8efc0ee0361561e434bdbeb81927db"
 dependencies = [
  "annotate-snippets",
  "either",
@@ -832,7 +831,6 @@ dependencies = [
  "icu_provider",
  "icu_provider_registry",
  "icu_provider_source",
- "serde_json",
 ]
 
 [[package]]
@@ -1385,7 +1383,7 @@ version = "2.4.0"
 
 [[package]]
 name = "icu_capi"
-version = "2.4.0"
+version = "2.4.1"
 dependencies = [
  "diplomat",
  "diplomat-runtime",
@@ -1435,6 +1433,8 @@ dependencies = [
  "icu_provider",
  "potential_utf",
  "serde",
+ "utf16_iter",
+ "write16",
  "writeable",
  "zerovec",
 ]
@@ -1919,7 +1919,6 @@ dependencies = [
  "icu_provider_fs",
  "icu_provider_source",
  "log",
- "postcard",
  "rayon",
  "simple_logger",
  "writeable",
@@ -1929,13 +1928,12 @@ dependencies = [
 name = "icu_provider_fs"
 version = "2.4.0"
 dependencies = [
- "bincode",
  "criterion",
  "crlify",
  "icu_locale_core",
+ "icu_locale_fallback",
  "icu_provider",
  "icu_provider_export",
- "postcard",
  "serde",
  "serde-json-core",
  "serde_json",

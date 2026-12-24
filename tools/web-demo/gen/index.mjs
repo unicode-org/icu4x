@@ -337,6 +337,172 @@ let termini = Object.assign({
         ]
     },
 
+    "CompactDecimalFormatter.format": {
+        func: (selfLocaleName, selfOptionsGroupingStrategy, valueV) => icu.CompactDecimalFormatter.createShort(icu.Locale.fromString(selfLocaleName), icu.CompactDecimalFormatterOptions.fromFields({
+            groupingStrategy: selfOptionsGroupingStrategy
+        })).format(icu.Decimal.fromString(valueV)),
+        // For avoiding webpacking minifying issues:
+        funcName: "CompactDecimalFormatter.format",
+        expr: (selfLocaleName, selfOptionsGroupingStrategy, valueV) => "icu.CompactDecimalFormatter.createShort(icu.Locale.fromString(selfLocaleName), icu.CompactDecimalFormatterOptions.fromFields({\n    groupingStrategy: selfOptionsGroupingStrategy\n})).format(icu.Decimal.fromString(valueV))".replace(/([\( ])selfLocaleName([,\) \n])/, '$1' + selfLocaleName + '$2').replace(/([\( ])selfOptionsGroupingStrategy([,\) \n])/, '$1' + selfOptionsGroupingStrategy + '$2').replace(/([\( ])valueV([,\) \n])/, '$1' + valueV + '$2'),
+        parameters: [
+            
+            {
+                name: "self_locale_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "self_options_groupingStrategy",
+                type: "DecimalGroupingStrategy",
+                typeUse: "enumerator",
+                values: ["Auto", "Never", "Always", "Min2"]
+            },
+            
+            {
+                name: "value_v",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "CompactDecimalFormatter.formatWithExponent": {
+        func: (selfLocaleName, selfOptionsGroupingStrategy, significandV, exponent) => icu.CompactDecimalFormatter.createShort(icu.Locale.fromString(selfLocaleName), icu.CompactDecimalFormatterOptions.fromFields({
+            groupingStrategy: selfOptionsGroupingStrategy
+        })).formatWithExponent(icu.Decimal.fromString(significandV), exponent),
+        // For avoiding webpacking minifying issues:
+        funcName: "CompactDecimalFormatter.formatWithExponent",
+        expr: (selfLocaleName, selfOptionsGroupingStrategy, significandV, exponent) => "icu.CompactDecimalFormatter.createShort(icu.Locale.fromString(selfLocaleName), icu.CompactDecimalFormatterOptions.fromFields({\n    groupingStrategy: selfOptionsGroupingStrategy\n})).formatWithExponent(icu.Decimal.fromString(significandV), exponent)".replace(/([\( ])selfLocaleName([,\) \n])/, '$1' + selfLocaleName + '$2').replace(/([\( ])selfOptionsGroupingStrategy([,\) \n])/, '$1' + selfOptionsGroupingStrategy + '$2').replace(/([\( ])significandV([,\) \n])/, '$1' + significandV + '$2').replace(/([\( ])exponent([,\) \n])/, '$1' + exponent + '$2'),
+        parameters: [
+            
+            {
+                name: "self_locale_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "self_options_groupingStrategy",
+                type: "DecimalGroupingStrategy",
+                typeUse: "enumerator",
+                values: ["Auto", "Never", "Always", "Min2"]
+            },
+            
+            {
+                name: "significand_v",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "exponent",
+                type: "number",
+                typeUse: "number"
+            }
+            
+        ]
+    },
+
+    "CompactDecimalFormatter.compactExponentForMagnitude": {
+        func: (selfLocaleName, selfOptionsGroupingStrategy, magnitude) => icu.CompactDecimalFormatter.createShort(icu.Locale.fromString(selfLocaleName), icu.CompactDecimalFormatterOptions.fromFields({
+            groupingStrategy: selfOptionsGroupingStrategy
+        })).compactExponentForMagnitude(magnitude),
+        // For avoiding webpacking minifying issues:
+        funcName: "CompactDecimalFormatter.compactExponentForMagnitude",
+        expr: (selfLocaleName, selfOptionsGroupingStrategy, magnitude) => "icu.CompactDecimalFormatter.createShort(icu.Locale.fromString(selfLocaleName), icu.CompactDecimalFormatterOptions.fromFields({\n    groupingStrategy: selfOptionsGroupingStrategy\n})).compactExponentForMagnitude(magnitude)".replace(/([\( ])selfLocaleName([,\) \n])/, '$1' + selfLocaleName + '$2').replace(/([\( ])selfOptionsGroupingStrategy([,\) \n])/, '$1' + selfOptionsGroupingStrategy + '$2').replace(/([\( ])magnitude([,\) \n])/, '$1' + magnitude + '$2'),
+        parameters: [
+            
+            {
+                name: "self_locale_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "self_options_groupingStrategy",
+                type: "DecimalGroupingStrategy",
+                typeUse: "enumerator",
+                values: ["Auto", "Never", "Always", "Min2"]
+            },
+            
+            {
+                name: "magnitude",
+                type: "number",
+                typeUse: "number"
+            }
+            
+        ]
+    },
+
+    "CurrencyFormatter.format": {
+        func: (selfLocaleName, selfCurrencyCode, selfOptionsSign, selfOptionsUsage, valueV) => icu.CurrencyFormatter.createSymbol(icu.Locale.fromString(selfLocaleName), selfCurrencyCode, icu.CurrencyFormatterOptions.fromFields({
+            sign: selfOptionsSign,
+            usage: selfOptionsUsage
+        })).format(icu.Decimal.fromString(valueV)),
+        // For avoiding webpacking minifying issues:
+        funcName: "CurrencyFormatter.format",
+        expr: (selfLocaleName, selfCurrencyCode, selfOptionsSign, selfOptionsUsage, valueV) => "icu.CurrencyFormatter.createSymbol(icu.Locale.fromString(selfLocaleName), selfCurrencyCode, icu.CurrencyFormatterOptions.fromFields({\n    sign: selfOptionsSign,\n    usage: selfOptionsUsage\n})).format(icu.Decimal.fromString(valueV))".replace(/([\( ])selfLocaleName([,\) \n])/, '$1' + selfLocaleName + '$2').replace(/([\( ])selfCurrencyCode([,\) \n])/, '$1' + selfCurrencyCode + '$2').replace(/([\( ])selfOptionsSign([,\) \n])/, '$1' + selfOptionsSign + '$2').replace(/([\( ])selfOptionsUsage([,\) \n])/, '$1' + selfOptionsUsage + '$2').replace(/([\( ])valueV([,\) \n])/, '$1' + valueV + '$2'),
+        parameters: [
+            
+            {
+                name: "self_locale_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "self_currencyCode",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "self_options_sign",
+                type: "CurrencySign",
+                typeUse: "enumerator",
+                values: ["Standard", "Accounting"]
+            },
+            
+            {
+                name: "self_options_usage",
+                type: "CurrencyUsage",
+                typeUse: "enumerator",
+                values: ["Standard", "Cash"]
+            },
+            
+            {
+                name: "value_v",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "CurrencyNamesUnstable.forCurrency": {
+        func: (localeName, currency) => icu.CurrencyNamesUnstable.forCurrency(icu.Locale.fromString(localeName), currency),
+        // For avoiding webpacking minifying issues:
+        funcName: "CurrencyNamesUnstable.forCurrency",
+        expr: (localeName, currency) => "icu.CurrencyNamesUnstable.forCurrency(icu.Locale.fromString(localeName), currency)".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2').replace(/([\( ])currency([,\) \n])/, '$1' + currency + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "currency",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
     "Date.rataDie": {
         func: (selfIsoYear, selfIsoMonth, selfIsoDay, selfCalendarKind) => icu.Date.fromIsoInCalendar(selfIsoYear, selfIsoMonth, selfIsoDay, new icu.Calendar(selfCalendarKind)).rataDie,
         // For avoiding webpacking minifying issues:
@@ -2966,6 +3132,45 @@ let termini = Object.assign({
         ]
     },
 
+    "PercentFormatter.format": {
+        func: (selfLocaleName, selfOptionsDisplay, selfOptionsGroupingStrategy, valueV) => new icu.PercentFormatter(icu.Locale.fromString(selfLocaleName), icu.PercentFormatterOptions.fromFields({
+            display: selfOptionsDisplay,
+            groupingStrategy: selfOptionsGroupingStrategy
+        })).format(icu.Decimal.fromString(valueV)),
+        // For avoiding webpacking minifying issues:
+        funcName: "PercentFormatter.format",
+        expr: (selfLocaleName, selfOptionsDisplay, selfOptionsGroupingStrategy, valueV) => "new icu.PercentFormatter(icu.Locale.fromString(selfLocaleName), icu.PercentFormatterOptions.fromFields({\n    display: selfOptionsDisplay,\n    groupingStrategy: selfOptionsGroupingStrategy\n})).format(icu.Decimal.fromString(valueV))".replace(/([\( ])selfLocaleName([,\) \n])/, '$1' + selfLocaleName + '$2').replace(/([\( ])selfOptionsDisplay([,\) \n])/, '$1' + selfOptionsDisplay + '$2').replace(/([\( ])selfOptionsGroupingStrategy([,\) \n])/, '$1' + selfOptionsGroupingStrategy + '$2').replace(/([\( ])valueV([,\) \n])/, '$1' + valueV + '$2'),
+        parameters: [
+            
+            {
+                name: "self_locale_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "self_options_display",
+                type: "PercentDisplay",
+                typeUse: "enumerator",
+                values: ["Standard", "Approximate", "ExplicitSign"]
+            },
+            
+            {
+                name: "self_options_groupingStrategy",
+                type: "DecimalGroupingStrategy",
+                typeUse: "enumerator",
+                values: ["Auto", "Never", "Always", "Min2"]
+            },
+            
+            {
+                name: "value_v",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
     "PluralRules.categoryFor": {
         func: (selfLocaleName, opXV) => icu.PluralRules.createCardinal(icu.Locale.fromString(selfLocaleName)).categoryFor(icu.PluralOperands.fromFixedDecimal(icu.Decimal.fromString(opXV))),
         // For avoiding webpacking minifying issues:
@@ -4023,6 +4228,24 @@ let termini = Object.assign({
                 name: "digits",
                 type: "number",
                 typeUse: "number"
+            }
+            
+        ]
+    },
+
+    "PartKind.category": {
+        func: (self) => new icu.PartKind(self).category,
+        // For avoiding webpacking minifying issues:
+        funcName: "PartKind.category",
+        expr: (self) => "new icu.PartKind(self).category".replace(/([\( ])self([,\) \n])/, '$1' + self + '$2'),
+        display: displayOptionalEnum,
+        parameters: [
+            
+            {
+                name: "self",
+                type: "PartKind",
+                typeUse: "enumerator",
+                values: ["Unknown", "WriteableError", "ListElement", "ListLiteral", "DecimalDigitsInteger", "DecimalDigitsFraction", "DecimalSymbolsPlusSign", "DecimalSymbolsMinusSign", "DecimalSymbolsGroup", "DecimalSymbolsDecimal", "DatetimeEra", "DatetimeYear", "DatetimeRelatedYear", "DatetimeYearName", "DatetimeMonth", "DatetimeDay", "DatetimeExtendedYear", "DatetimeJulianDay", "DatetimeWeekday", "DatetimeDayPeriod", "DatetimeHour", "DatetimeMinute", "DatetimeSecond", "DatetimeTimeZoneName", "DatetimeRangeStart", "DatetimeRangeEnd", "RelativetimeLiteral", "RelativetimeNumber", "DurationLiteral", "DurationYear", "DurationMonth", "DurationWeek", "DurationDay", "DurationHour", "DurationMinute", "DurationSecond", "DurationMillisecond", "DurationMicrosecond", "DurationNanosecond", "PercentPercentSign", "PercentApproximatelySign"]
             }
             
         ]

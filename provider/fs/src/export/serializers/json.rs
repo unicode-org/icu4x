@@ -6,9 +6,6 @@
 
 use super::AbstractSerializer;
 use icu_provider::buf::BufferFormat;
-use icu_provider::export::*;
-use icu_provider::prelude::*;
-use std::io;
 
 /// Choices for how to render the JSON files.
 #[non_exhaustive]
@@ -56,27 +53,11 @@ pub struct Options {
 impl super::seal::Sealed for Serializer {}
 
 impl AbstractSerializer for Serializer {
-    fn serialize(
-        &self,
-        obj: &DataPayload<ExportMarker>,
-        mut sink: &mut dyn io::Write,
-    ) -> Result<(), DataError> {
-        match self.style {
-            StyleOption::Compact => obj.serialize(&mut serde_json::Serializer::new(&mut sink)),
-            StyleOption::Pretty => obj.serialize(&mut serde_json::Serializer::pretty(&mut sink)),
-        }
-        .map_err(|e| DataError::custom("JSON serialize").with_display_context(&e))?;
-        // Write an empty line at the end of the document
-        writeln!(sink)?;
-        Ok(())
-    }
-
     fn get_buffer_format(&self) -> BufferFormat {
         BufferFormat::Json
     }
-
-    fn is_text_format(&self) -> bool {
-        true
+    fn is_pretty(&self) -> bool {
+        self.style == StyleOption::Pretty
     }
 }
 

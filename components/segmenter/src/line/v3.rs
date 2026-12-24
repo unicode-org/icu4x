@@ -215,40 +215,6 @@ impl<Y: RuleBreakType> Iterator for LineBreakIteratorV3<'_, '_, Y> {
     type Item = usize;
 
     fn next(&mut self) -> Option<Self::Item> {
-        if self.options.strictness == LineBreakStrictness::Anywhere {
-            use crate::grapheme::*;
-            let mut grapheme_iter =
-                GraphemeClusterBreakIterator(GraphemeClusterBreakIteratorInner::V1(
-                    crate::rule_segmenter_v1::RuleBreakIterator {
-                        input: self.input.clone(),
-                        iter: self.iter.clone(),
-                        len: self.len,
-                        current_pos_data: self.current_pos_data,
-                        data: match self.complex.grapheme.0 {
-                            GraphemeClusterSegmenterBorrowedInner::V1(data) => data,
-                            #[cfg(feature = "unstable")]
-                            GraphemeClusterSegmenterBorrowedInner::V2(_) => unreachable!(),
-                        },
-                        result_cache: Default::default(),
-                        complex: None,
-                        boundary_property: 0,
-                        locale_override: None,
-                        handle_complex: crate::rule_segmenter_v1::empty_handle_complex::<Y>,
-                    },
-                ));
-            let r = grapheme_iter.next();
-            #[cfg_attr(not(feature = "unstable"), allow(irrefutable_let_patterns))]
-            let GraphemeClusterBreakIterator(GraphemeClusterBreakIteratorInner::V1(grapheme_iter)) =
-                grapheme_iter
-            else {
-                unreachable!();
-            };
-            self.iter = grapheme_iter.iter;
-            self.len = grapheme_iter.len;
-            self.current_pos_data = grapheme_iter.current_pos_data;
-            return r;
-        }
-
         match self.check_eof() {
             StringBoundaryPosType::Start => return Some(0),
             StringBoundaryPosType::End => return None,
@@ -328,7 +294,6 @@ impl<Y: RuleBreakType> Iterator for LineBreakIteratorV3<'_, '_, Y> {
             if Y::CAN_CONTAIN_SA
                 && is_complex_rule(left_prop)
                 && right_prop == RuleBreakData::LINE_V3_PROPERTY_SA_MC_MN
-                && self.options.strictness != LineBreakStrictness::Anywhere
             {
                 // Use dictionary or LSTM instead of rules
                 lb9_left = None;
@@ -338,8 +303,7 @@ impl<Y: RuleBreakType> Iterator for LineBreakIteratorV3<'_, '_, Y> {
                 RuleBreakData::LINE_V3_PROPERTY_CM
                     | RuleBreakData::LINE_V3_PROPERTY_CM_EASTASIAN
                     | RuleBreakData::LINE_V3_PROPERTY_SA_MC_MN
-            ) || (right_prop == RuleBreakData::LINE_V3_PROPERTY_ZWJ
-                && self.options.strictness != LineBreakStrictness::Anywhere))
+            ) || right_prop == RuleBreakData::LINE_V3_PROPERTY_ZWJ)
                 && !matches!(
                     left_prop,
                     RuleBreakData::LINE_V3_PROPERTY_BK
@@ -379,7 +343,6 @@ impl<Y: RuleBreakType> Iterator for LineBreakIteratorV3<'_, '_, Y> {
                         | RuleBreakData::LINE_V3_PROPERTY_ID
                         | RuleBreakData::LINE_V3_PROPERTY_ID_EASTASIAN
                         | RuleBreakData::LINE_V3_PROPERTY_NU
-                        | RuleBreakData::LINE_V3_PROPERTY_HY
                         | RuleBreakData::LINE_V3_PROPERTY_H2
                         | RuleBreakData::LINE_V3_PROPERTY_H3
                         | RuleBreakData::LINE_V3_PROPERTY_JL
@@ -396,7 +359,6 @@ impl<Y: RuleBreakType> Iterator for LineBreakIteratorV3<'_, '_, Y> {
                         | RuleBreakData::LINE_V3_PROPERTY_ID
                         | RuleBreakData::LINE_V3_PROPERTY_ID_EASTASIAN
                         | RuleBreakData::LINE_V3_PROPERTY_NU
-                        | RuleBreakData::LINE_V3_PROPERTY_HY
                         | RuleBreakData::LINE_V3_PROPERTY_H2
                         | RuleBreakData::LINE_V3_PROPERTY_H3
                         | RuleBreakData::LINE_V3_PROPERTY_JL
@@ -447,132 +409,130 @@ impl<Y: RuleBreakType> Iterator for LineBreakIteratorV3<'_, '_, Y> {
                 continue 'a;
             }
 
-            if self.options.strictness != LineBreakStrictness::Anywhere {
-                // LB15 and LB19 have some special rules that are not covered by the break state
-                // table.
+            // LB15 and LB19 have some special rules that are not covered by the break state
+            // table.
 
-                // LB15c (SP / IS NU)
-                if left_prop == RuleBreakData::LINE_V3_PROPERTY_SP
-                    && right_prop == RuleBreakData::LINE_V3_PROPERTY_IS
-                    && let Some((_, next_char)) = self.peek_iter_until_no_combining_mark()
-                    && self.get_linebreak_property(next_char) == RuleBreakData::LINE_V3_PROPERTY_NU
-                {
-                    return self.get_current_position();
-                }
+            // LB15c (SP / IS NU)
+            if left_prop == RuleBreakData::LINE_V3_PROPERTY_SP
+                && right_prop == RuleBreakData::LINE_V3_PROPERTY_IS
+                && let Some((_, next_char)) = self.peek_iter_until_no_combining_mark()
+                && self.get_linebreak_property(next_char) == RuleBreakData::LINE_V3_PROPERTY_NU
+            {
+                return self.get_current_position();
+            }
 
-                // LB4 and LB5 (BK | CR | LF | NL) !
-                // LB8 ZW SP* /
-                // LB15a Any x QU_Pf ( SP | GL | WJ | CL | QU | CP | EX | IS | SY | BK | CR | LF | NL | ZW | eot )
-                // LB19a Any (x or /) QU x Any
-                if right_prop == RuleBreakData::LINE_V3_PROPERTY_QU_PF {
-                    match left_prop {
-                        RuleBreakData::LINE_V3_PROPERTY_BK
-                        | RuleBreakData::LINE_V3_PROPERTY_CR
-                        | RuleBreakData::LINE_V3_PROPERTY_LF
-                        | RuleBreakData::LINE_V3_PROPERTY_NL
-                        | RuleBreakData::LINE_V3_PROPERTY_ZW => {
-                            // Apply LB15a
-                            let result = self.get_current_position();
-                            if let Some((_, next_char)) = self.peek_iter_until_no_combining_mark()
-                                && matches!(
-                                    self.get_linebreak_property(next_char),
-                                    RuleBreakData::LINE_V3_PROPERTY_HH
-                                        | RuleBreakData::LINE_V3_PROPERTY_HY
-                                )
-                            {
-                                return result;
-                            }
-                            if let Some((_, next_char)) = self.peek_iter()
-                                && matches!(
-                                    self.get_linebreak_property(next_char),
-                                    RuleBreakData::LINE_V3_PROPERTY_CM
-                                        | RuleBreakData::LINE_V3_PROPERTY_CM_EASTASIAN
-                                        | RuleBreakData::LINE_V3_PROPERTY_ZWJ
-                                )
-                            {
-                                self.advance_iter();
-                                self.skip_combining_mark();
-                                return result;
-                            }
+            // LB4 and LB5 (BK | CR | LF | NL) !
+            // LB8 ZW SP* /
+            // LB15a Any x QU_Pf ( SP | GL | WJ | CL | QU | CP | EX | IS | SY | BK | CR | LF | NL | ZW | eot )
+            // LB19a Any (x or /) QU x Any
+            if right_prop == RuleBreakData::LINE_V3_PROPERTY_QU_PF {
+                match left_prop {
+                    RuleBreakData::LINE_V3_PROPERTY_BK
+                    | RuleBreakData::LINE_V3_PROPERTY_CR
+                    | RuleBreakData::LINE_V3_PROPERTY_LF
+                    | RuleBreakData::LINE_V3_PROPERTY_NL
+                    | RuleBreakData::LINE_V3_PROPERTY_ZW => {
+                        // Apply LB15a
+                        let result = self.get_current_position();
+                        if let Some((_, next_char)) = self.peek_iter_until_no_combining_mark()
+                            && matches!(
+                                self.get_linebreak_property(next_char),
+                                RuleBreakData::LINE_V3_PROPERTY_HH
+                                    | RuleBreakData::LINE_V3_PROPERTY_HY
+                            )
+                        {
                             return result;
                         }
-                        RuleBreakData::LINE_V3_PROPERTY_SP => {
-                            if lb14 {
-                                continue;
-                            }
+                        if let Some((_, next_char)) = self.peek_iter()
+                            && matches!(
+                                self.get_linebreak_property(next_char),
+                                RuleBreakData::LINE_V3_PROPERTY_CM
+                                    | RuleBreakData::LINE_V3_PROPERTY_CM_EASTASIAN
+                                    | RuleBreakData::LINE_V3_PROPERTY_ZWJ
+                            )
+                        {
+                            self.advance_iter();
+                            self.skip_combining_mark();
+                            return result;
+                        }
+                        return result;
+                    }
+                    RuleBreakData::LINE_V3_PROPERTY_SP => {
+                        if lb14 {
+                            continue;
+                        }
 
-                            // LB18 is after LB15a
-                            let result = self.get_current_position();
-                            if let Some((_, next_char)) = self.peek_iter_until_no_combining_mark() {
-                                match self.get_linebreak_property(next_char) {
-                                    RuleBreakData::LINE_V3_PROPERTY_SP
-                                    | RuleBreakData::LINE_V3_PROPERTY_GL
-                                    | RuleBreakData::LINE_V3_PROPERTY_GL_EASTASIAN
-                                    | RuleBreakData::LINE_V3_PROPERTY_WJ
-                                    | RuleBreakData::LINE_V3_PROPERTY_CL
-                                    | RuleBreakData::LINE_V3_PROPERTY_CL_EASTASIAN
-                                    | RuleBreakData::LINE_V3_PROPERTY_QU
-                                    | RuleBreakData::LINE_V3_PROPERTY_QU_PI
-                                    | RuleBreakData::LINE_V3_PROPERTY_QU_PF
-                                    | RuleBreakData::LINE_V3_PROPERTY_CP
-                                    | RuleBreakData::LINE_V3_PROPERTY_EX
-                                    | RuleBreakData::LINE_V3_PROPERTY_EX_EASTASIAN
-                                    | RuleBreakData::LINE_V3_PROPERTY_IS
-                                    | RuleBreakData::LINE_V3_PROPERTY_SY
-                                    | RuleBreakData::LINE_V3_PROPERTY_BK
-                                    | RuleBreakData::LINE_V3_PROPERTY_CR
-                                    | RuleBreakData::LINE_V3_PROPERTY_LF
-                                    | RuleBreakData::LINE_V3_PROPERTY_NL
-                                    | RuleBreakData::LINE_V3_PROPERTY_ZW => (),
-                                    RuleBreakData::LINE_V3_PROPERTY_HH
-                                    | RuleBreakData::LINE_V3_PROPERTY_HY => {
-                                        return result;
-                                    }
-                                    _ => {
-                                        self.advance_iter();
-                                        self.skip_combining_mark();
-                                        return result;
-                                    }
+                        // LB18 is after LB15a
+                        let result = self.get_current_position();
+                        if let Some((_, next_char)) = self.peek_iter_until_no_combining_mark() {
+                            match self.get_linebreak_property(next_char) {
+                                RuleBreakData::LINE_V3_PROPERTY_SP
+                                | RuleBreakData::LINE_V3_PROPERTY_GL
+                                | RuleBreakData::LINE_V3_PROPERTY_GL_EASTASIAN
+                                | RuleBreakData::LINE_V3_PROPERTY_WJ
+                                | RuleBreakData::LINE_V3_PROPERTY_CL
+                                | RuleBreakData::LINE_V3_PROPERTY_CL_EASTASIAN
+                                | RuleBreakData::LINE_V3_PROPERTY_QU
+                                | RuleBreakData::LINE_V3_PROPERTY_QU_PI
+                                | RuleBreakData::LINE_V3_PROPERTY_QU_PF
+                                | RuleBreakData::LINE_V3_PROPERTY_CP
+                                | RuleBreakData::LINE_V3_PROPERTY_EX
+                                | RuleBreakData::LINE_V3_PROPERTY_EX_EASTASIAN
+                                | RuleBreakData::LINE_V3_PROPERTY_IS
+                                | RuleBreakData::LINE_V3_PROPERTY_SY
+                                | RuleBreakData::LINE_V3_PROPERTY_BK
+                                | RuleBreakData::LINE_V3_PROPERTY_CR
+                                | RuleBreakData::LINE_V3_PROPERTY_LF
+                                | RuleBreakData::LINE_V3_PROPERTY_NL
+                                | RuleBreakData::LINE_V3_PROPERTY_ZW => (),
+                                RuleBreakData::LINE_V3_PROPERTY_HH
+                                | RuleBreakData::LINE_V3_PROPERTY_HY => {
+                                    return result;
+                                }
+                                _ => {
+                                    self.advance_iter();
+                                    self.skip_combining_mark();
+                                    return result;
                                 }
                             }
                         }
-                        _ => (),
                     }
+                    _ => (),
                 }
+            }
 
-                // LB20a - (BK | CR | LF | NL | SP | ZW | CB) / (HY | HH) x (AL | HL)
-                if matches!(
-                    left_prop,
-                    RuleBreakData::LINE_V3_PROPERTY_BK
-                        | RuleBreakData::LINE_V3_PROPERTY_CB
-                        | RuleBreakData::LINE_V3_PROPERTY_CR
-                        | RuleBreakData::LINE_V3_PROPERTY_LF
-                        | RuleBreakData::LINE_V3_PROPERTY_NL
-                        | RuleBreakData::LINE_V3_PROPERTY_SP
-                        | RuleBreakData::LINE_V3_PROPERTY_ZW
-                ) && matches!(
-                    right_prop,
-                    RuleBreakData::LINE_V3_PROPERTY_HY | RuleBreakData::LINE_V3_PROPERTY_HH
-                ) && let Some((_, next_char)) = self.peek_iter_until_no_combining_mark()
-                {
-                    match self.get_linebreak_property(next_char) {
-                        RuleBreakData::LINE_V3_PROPERTY_AL
-                        | RuleBreakData::LINE_V3_PROPERTY_AL_EASTASIAN
-                        | RuleBreakData::LINE_V3_PROPERTY_AL_DOTTED_CIRCLE
-                        | RuleBreakData::LINE_V3_PROPERTY_HL
-                        | RuleBreakData::LINE_V3_PROPERTY_AI
-                        | RuleBreakData::LINE_V3_PROPERTY_AI_EASTASIAN
-                        | RuleBreakData::LINE_V3_PROPERTY_XX
-                        | RuleBreakData::LINE_V3_PROPERTY_XX_EXTPICT => {
-                            let result = self.get_current_position();
-                            self.advance_iter();
-                            if left_prop == RuleBreakData::LINE_V3_PROPERTY_CB && after_zwj {
-                                continue;
-                            }
-                            return result;
+            // LB20a - (BK | CR | LF | NL | SP | ZW | CB) / (HY | HH) x (AL | HL)
+            if matches!(
+                left_prop,
+                RuleBreakData::LINE_V3_PROPERTY_BK
+                    | RuleBreakData::LINE_V3_PROPERTY_CB
+                    | RuleBreakData::LINE_V3_PROPERTY_CR
+                    | RuleBreakData::LINE_V3_PROPERTY_LF
+                    | RuleBreakData::LINE_V3_PROPERTY_NL
+                    | RuleBreakData::LINE_V3_PROPERTY_SP
+                    | RuleBreakData::LINE_V3_PROPERTY_ZW
+            ) && matches!(
+                right_prop,
+                RuleBreakData::LINE_V3_PROPERTY_HY | RuleBreakData::LINE_V3_PROPERTY_HH
+            ) && let Some((_, next_char)) = self.peek_iter_until_no_combining_mark()
+            {
+                match self.get_linebreak_property(next_char) {
+                    RuleBreakData::LINE_V3_PROPERTY_AL
+                    | RuleBreakData::LINE_V3_PROPERTY_AL_EASTASIAN
+                    | RuleBreakData::LINE_V3_PROPERTY_AL_DOTTED_CIRCLE
+                    | RuleBreakData::LINE_V3_PROPERTY_HL
+                    | RuleBreakData::LINE_V3_PROPERTY_AI
+                    | RuleBreakData::LINE_V3_PROPERTY_AI_EASTASIAN
+                    | RuleBreakData::LINE_V3_PROPERTY_XX
+                    | RuleBreakData::LINE_V3_PROPERTY_XX_EXTPICT => {
+                        let result = self.get_current_position();
+                        self.advance_iter();
+                        if left_prop == RuleBreakData::LINE_V3_PROPERTY_CB && after_zwj {
+                            continue;
                         }
-                        _ => (),
+                        return result;
                     }
+                    _ => (),
                 }
             }
 
@@ -887,6 +847,22 @@ impl<Y: RuleBreakType> LineBreakIteratorV3<'_, '_, Y> {
     }
 
     fn get_linebreak_property(&self, codepoint: Y::CharType) -> u8 {
+        if !Y::CAN_CONTAIN_CJ && !Y::CAN_CONTAIN_SA {
+            // No CJ or SA (e.g. on Latin1), so only `BreakAll` remaps properties
+            return match (
+                self.options.word_option,
+                self.data.property_table.get32(codepoint.into()),
+            ) {
+                (
+                    LineBreakWordOption::BreakAll,
+                    RuleBreakData::LINE_V3_PROPERTY_AL
+                    | RuleBreakData::LINE_V3_PROPERTY_AL_DOTTED_CIRCLE
+                    | RuleBreakData::LINE_V3_PROPERTY_AL_EASTASIAN
+                    | RuleBreakData::LINE_V3_PROPERTY_NU,
+                ) => RuleBreakData::LINE_V3_PROPERTY_ID,
+                (_, prop) => prop,
+            };
+        }
         match (
             (self.options.word_option, self.options.strictness),
             self.data.property_table.get32(codepoint.into()),
