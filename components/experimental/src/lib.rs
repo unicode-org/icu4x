@@ -66,6 +66,21 @@ pub mod provider {
         impl_currency_extended_data_v1!(Baked);
         impl_currency_fractions_v1!(Baked);
         impl_currency_patterns_no_currency_v1!(Baked);
+        impl_units_displayname_area_long_v1!(Baked);
+        impl_units_displayname_area_short_v1!(Baked);
+        impl_units_displayname_area_narrow_v1!(Baked);
+        impl_units_displayname_duration_long_v1!(Baked);
+        impl_units_displayname_duration_short_v1!(Baked);
+        impl_units_displayname_duration_narrow_v1!(Baked);
+        impl_units_displayname_length_long_v1!(Baked);
+        impl_units_displayname_length_short_v1!(Baked);
+        impl_units_displayname_length_narrow_v1!(Baked);
+        impl_units_displayname_mass_long_v1!(Baked);
+        impl_units_displayname_mass_short_v1!(Baked);
+        impl_units_displayname_mass_narrow_v1!(Baked);
+        impl_units_displayname_volume_long_v1!(Baked);
+        impl_units_displayname_volume_short_v1!(Baked);
+        impl_units_displayname_volume_narrow_v1!(Baked);
         impl_units_names_area_long_tiny_v1!(Baked);
         impl_units_names_area_long_light_v1!(Baked);
         impl_units_names_area_long_heavy_v1!(Baked);
@@ -165,6 +180,21 @@ pub mod provider {
         super::dimension::provider::currency::no_currency::CurrencyPatternsNoCurrencyV1::INFO,
         super::dimension::provider::percent::DecimalPercentV1::INFO,
         super::dimension::provider::units::essentials::UnitsEssentialsV1::INFO,
+        super::dimension::provider::units::displayname::UnitsDisplaynameAreaLongV1::INFO,
+        super::dimension::provider::units::displayname::UnitsDisplaynameAreaShortV1::INFO,
+        super::dimension::provider::units::displayname::UnitsDisplaynameAreaNarrowV1::INFO,
+        super::dimension::provider::units::displayname::UnitsDisplaynameDurationLongV1::INFO,
+        super::dimension::provider::units::displayname::UnitsDisplaynameDurationShortV1::INFO,
+        super::dimension::provider::units::displayname::UnitsDisplaynameDurationNarrowV1::INFO,
+        super::dimension::provider::units::displayname::UnitsDisplaynameLengthLongV1::INFO,
+        super::dimension::provider::units::displayname::UnitsDisplaynameLengthShortV1::INFO,
+        super::dimension::provider::units::displayname::UnitsDisplaynameLengthNarrowV1::INFO,
+        super::dimension::provider::units::displayname::UnitsDisplaynameMassLongV1::INFO,
+        super::dimension::provider::units::displayname::UnitsDisplaynameMassShortV1::INFO,
+        super::dimension::provider::units::displayname::UnitsDisplaynameMassNarrowV1::INFO,
+        super::dimension::provider::units::displayname::UnitsDisplaynameVolumeLongV1::INFO,
+        super::dimension::provider::units::displayname::UnitsDisplaynameVolumeShortV1::INFO,
+        super::dimension::provider::units::displayname::UnitsDisplaynameVolumeNarrowV1::INFO,
         super::dimension::provider::units::categorized_display_names::UnitsNamesAreaLongTinyV1::INFO,
         super::dimension::provider::units::categorized_display_names::UnitsNamesAreaLongLightV1::INFO,
         super::dimension::provider::units::categorized_display_names::UnitsNamesAreaLongHeavyV1::INFO,

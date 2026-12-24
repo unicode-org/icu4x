@@ -17,6 +17,10 @@ use std::collections::BTreeMap;
 ///     <https://unicode.org/reports/tr35/tr35-numbers.html#Language_Plural_Rules>
 #[derive(PartialEq, Debug, Deserialize, Clone)]
 pub(crate) struct Patterns {
+    /// The name of the unit on its own, without a number.
+    #[serde(rename = "displayName")]
+    pub(crate) display_name: Option<String>,
+
     #[serde(rename = "displayName-count-0")]
     pub(crate) explicit_zero: Option<PatternString<SinglePlaceholder>>,
 

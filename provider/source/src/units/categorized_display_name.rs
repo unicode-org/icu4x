@@ -31,7 +31,7 @@ use std::collections::HashSet;
 
 /// The width of the unit names that a marker holds.
 #[derive(Clone, Copy, PartialEq)]
-enum Width {
+pub(super) enum Width {
     Long,
     Short,
     Narrow,
@@ -39,7 +39,7 @@ enum Width {
 
 impl Width {
     /// Returns the data of this width from the units data of a locale.
-    fn select(
+    pub(super) fn select(
         self,
         units: &cldr_serde::units::data::UnitsData,
     ) -> &cldr_serde::units::data::UnitsLengthData {
