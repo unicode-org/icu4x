@@ -18,7 +18,7 @@ use icu::datetime::provider::pattern::runtime::Pattern;
 use icu::datetime::provider::range_patterns::*;
 use icu::datetime::provider::semantic_skeletons::GluePattern;
 use icu::datetime::provider::skeleton::{
-    find_best_skeleton, is_bad_match_for_single_field, reference::Skeleton,
+    BestSkeleton, create_best_range_pattern_for_fields, reference::Skeleton,
 };
 use icu_locale_core::preferences::extensions::unicode::keywords::HourCycle;
 use icu_pattern::{DoublePlaceholderPattern, PatternItem as ParserPatternItem};
@@ -35,8 +35,16 @@ pub(crate) enum ComponentsType {
     Date,
 }
 
+pub(crate) struct RangeMatchContext<'a> {
+    patterns: &'a BTreeMap<Skeleton, PatternsByGreatestDifference<'static>>,
+    /// Era-less cyclic calendars (Chinese, Dangi) have no era symbols (`data.eras.is_none()`)
+    /// and CLDR `intervalFormats` only define `y*` skeletons without `G`. Strip `Era` from
+    /// requested `Variant1` skeletons unless the locale explicitly defines `Gy*` interval formats.
+    strip_era: bool,
+}
+
 impl<'a> PackedPatternItem for PatternsByGreatestDifference<'a> {
-    type MatchFieldsContext = &'a BTreeMap<Skeleton, PatternsByGreatestDifference<'static>>;
+    type MatchFieldsContext = RangeMatchContext<'a>;
     type FinalItem = PatternsByGreatestDifference<'a>;
     type BuilderItem<'b>
         = PatternsByGreatestDifference<'b>
@@ -51,18 +59,40 @@ impl<'a> PackedPatternItem for PatternsByGreatestDifference<'a> {
 
     fn match_fields(
         context: &Self::MatchFieldsContext,
-        _components_bag: &components::Bag,
+        components_bag: &components::Bag,
         _hour_cycle: HourCycle,
         fields: &[Field],
     ) -> Self {
-        let matched = match_range_skeleton(context, fields);
-        // Fall back to placeholder PGD that triggers fallback to glue pattern in runtime
-        matched
-            .map(|(_, pgd)| pgd.clone())
-            .unwrap_or(PatternsByGreatestDifference {
-                header: GreatestDifferenceHeader::new(0),
-                patterns: zerovec::VarZeroVec::new(),
-            })
+        let filtered_fields;
+        let mut filtered_bag;
+        let (fields, components_bag) = if context.strip_era
+            && fields
+                .iter()
+                .any(|f| matches!(f.symbol, fields::FieldSymbol::Era))
+        {
+            filtered_fields = fields
+                .iter()
+                .copied()
+                .filter(|f| !matches!(f.symbol, fields::FieldSymbol::Era))
+                .collect::<Vec<_>>();
+            filtered_bag = *components_bag;
+            filtered_bag.era = None;
+            (filtered_fields.as_slice(), &filtered_bag)
+        } else {
+            (fields, components_bag)
+        };
+
+        match create_best_range_pattern_for_fields(context.patterns, fields, components_bag) {
+            // TODO(#8070): Reject MissingOrExtraFields (e.g. `de`/`ej` matching `MEd`,
+            // `hms` matching `hm`) in a follow-up PR.
+            BestSkeleton::AllFieldsMatch(pgd, _) | BestSkeleton::MissingOrExtraFields(pgd, _) => {
+                pgd
+            }
+            BestSkeleton::NoMatch => {
+                // Fall back to empty PGD that triggers fallback to glue pattern in runtime
+                PatternsByGreatestDifference::default()
+            }
+        }
     }
 
     fn finalize_item(self) -> Self::FinalItem {
@@ -349,25 +379,6 @@ fn parse_interval_patterns(
     (date_map, time_map)
 }
 
-/// Finds the best matching range skeleton for a given list of fields.
-fn match_range_skeleton<'a, 'data>(
-    skeletons: &'a BTreeMap<Skeleton, PatternsByGreatestDifference<'data>>,
-    fields: &[Field],
-) -> Option<(&'a Skeleton, &'a PatternsByGreatestDifference<'data>)> {
-    let matched = find_best_skeleton(skeletons, fields)?;
-
-    // A single field was requested and the best pattern either includes extra fields
-    // or can't be adjusted to match (e.g. text vs numeric). We reject the match
-    // so that we fall back to the glue pattern.
-    if is_bad_match_for_single_field(fields, matched.distance) {
-        // TODO(#8070): Implement the rest of the skeleton matching resolution algorithm
-        // for range patterns.
-        return None;
-    }
-
-    Some((matched.skeleton, matched.value))
-}
-
 impl SourceDataProvider {
     /// Helper to construct `PackedRangePatterns` for date or time markers.
     ///
@@ -403,7 +414,18 @@ impl SourceDataProvider {
             locale,
             calendar,
             attributes,
-            |_data| skeletons,
+            |data| {
+                let strip_era = data.eras.is_none()
+                    && !skeletons.keys().any(|s| {
+                        s.as_slice()
+                            .iter()
+                            .any(|f| matches!(f.symbol, fields::FieldSymbol::Era))
+                    });
+                RangeMatchContext {
+                    patterns: skeletons,
+                    strip_era,
+                }
+            },
             |length, attributes, data| match components_type {
                 ComponentsType::Time => gen_time_components(length, attributes, data),
                 ComponentsType::Date => gen_date_components(length, attributes, data),

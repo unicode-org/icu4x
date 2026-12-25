@@ -26,17 +26,17 @@
     {
       "header": 104,
       "patterns": [
-        "EEEE d MMM – EEEE d MMM y G",
-        "EEEE d MMM y – EEEE d MMM y G",
-        "EEEE d MMM y G"
+        "EEEE d MMMM – EEEE d MMMM y GGG",
+        "EEEE d MMMM y – EEEE d MMMM y GGG",
+        "EEEE d MMMM y GGG"
       ]
     },
     {
       "header": 104,
       "patterns": [
-        "E, d MMM – E, d MMM y G",
-        "E, d MMM y – E, d MMM y G",
-        "E, d MMM y G"
+        "E, d MMM – E, d MMM y GGG",
+        "E, d MMM y – E, d MMM y GGG",
+        "E, d MMM y GGG"
       ]
     }
   ]

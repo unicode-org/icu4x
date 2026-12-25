@@ -1,4 +1,5 @@
 {
+  "has_explicit_medium": true,
   "has_explicit_short": true,
   "variant_pattern_indices": [
     0,
@@ -12,17 +13,25 @@
     {
       "header": 168,
       "patterns": [
-        "MMM à MMM y G",
-        "MMM y à MMM y G",
-        "MMM y G à MMM y G"
+        "MMMM à MMMM y GGG",
+        "MMMM y à MMMM y GGG",
+        "MMMM y GGG à MMMM y GGG"
       ]
     },
     {
       "header": 168,
       "patterns": [
-        "M–M/y G",
-        "M/y à M/y G",
-        "M/y G à M/y G"
+        "MMM à MMM y GGG",
+        "MMM y à MMM y GGG",
+        "MMM y GGG à MMM y GGG"
+      ]
+    },
+    {
+      "header": 168,
+      "patterns": [
+        "MM–MM/y GGGGG",
+        "MM/y à MM/y GGGGG",
+        "MM/y GGGGG à MM/y GGGGG"
       ]
     }
   ]

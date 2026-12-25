@@ -13,6 +13,7 @@ use crate::{
     provider::{
         fields::{self, Field, FieldLength, FieldSymbol, components},
         pattern::{PatternItem, naively_apply_hour_cycle, runtime},
+        range_patterns::PatternsByGreatestDifference,
         skeleton::{FullLongMediumShort, GenericLengthPatterns, reference},
     },
 };
@@ -158,17 +159,45 @@ fn naively_apply_time_zone_name(
     }
 }
 
+fn has_component_overrides(components: &components::Bag) -> bool {
+    components.hour_cycle.is_some()
+        || components.time_zone_name.is_some()
+        || components.subsecond.is_some()
+}
+
+fn apply_components_to_pattern(pattern: &mut runtime::Pattern, components: &components::Bag) {
+    naively_apply_hour_cycle(pattern, components.hour_cycle);
+    naively_apply_time_zone_name(pattern, components.time_zone_name);
+    apply_subseconds(pattern, components.subsecond);
+}
+
 // Note: This could return a Cow<'a, Pattern>, but it affects every other part of the API to
 // add a lifetime here. The pattern returned here could be one that we've already constructed in
 // the CLDR as an exotic type, or it could be one that was modified to meet the requirements of
 // the components bag.
 
 /// Given a set of fields (which represents a skeleton), try to create a best localized pattern
-// for those fields.
+/// for those fields.
+///
+/// ## Control Flow
+///
+/// 1. Matches the full field list against `skeletons` via [`get_best_available_format_pattern`]
+///    (which shares [`find_best_skeleton`], [`is_bad_match_for_single_field`], and
+///    `adjust_pattern_field_lengths` with [`create_best_range_pattern_for_fields`]).
+/// 2. On [`BestSkeleton::AllFieldsMatch`], applies component overrides (hour cycle, time zone
+///    name, subseconds) and returns immediately.
+/// 3. Otherwise, if `fields` contains both date and time fields, matches each group separately
+///    and combines them using `length_patterns` per UTS 35.
+/// 4. If `fields` is purely date or purely time, returns the initial match (applying component
+///    overrides when `date` is empty).
+///
+/// For range patterns (which do not synthesize bare single-field patterns or glue date and time
+/// during datagen), see [`create_best_range_pattern_for_fields`].
 ///
 /// * `skeletons` - The skeletons that will be matched against
 /// * `length_patterns` - Contains information on how to combine date and time patterns.
 /// * `fields` - The desired fields to match against.
+/// * `components` - Component overrides (hour cycle, time zone name, subseconds).
 /// * `prefer_matched_pattern` - This algorithm does some extra steps of trying to respect
 ///   the desired fields, even if the provider data doesn't completely match. This
 ///   configuration option makes it so that the final pattern won't have additional work
@@ -192,9 +221,7 @@ pub fn create_best_pattern_for_fields<'data>(
     // Try to match a skeleton to all of the fields.
     if let BestSkeleton::AllFieldsMatch(mut pattern, d) = first_pattern_match {
         pattern.for_each_mut(|pattern| {
-            naively_apply_hour_cycle(pattern, components.hour_cycle);
-            naively_apply_time_zone_name(pattern, components.time_zone_name);
-            apply_subseconds(pattern, components.subsecond);
+            apply_components_to_pattern(pattern, components);
         });
         return BestSkeleton::AllFieldsMatch(pattern, d);
     }
@@ -209,9 +236,7 @@ pub fn create_best_pattern_for_fields<'data>(
             BestSkeleton::MissingOrExtraFields(mut pattern, d) => {
                 if date.is_empty() {
                     pattern.for_each_mut(|pattern| {
-                        naively_apply_hour_cycle(pattern, components.hour_cycle);
-                        naively_apply_time_zone_name(pattern, components.time_zone_name);
-                        apply_subseconds(pattern, components.subsecond);
+                        apply_components_to_pattern(pattern, components);
                     });
                 }
                 BestSkeleton::MissingOrExtraFields(pattern, d)
@@ -238,9 +263,7 @@ pub fn create_best_pattern_for_fields<'data>(
     let time_pattern: Option<runtime::Pattern<'data>> = time_patterns.map(|pattern| {
         #[allow(clippy::unwrap_used)] // only date patterns can contain plural variants
         let mut pattern = pattern.try_into_other().unwrap();
-        naively_apply_hour_cycle(&mut pattern, components.hour_cycle);
-        naively_apply_time_zone_name(&mut pattern, components.time_zone_name);
-        apply_subseconds(&mut pattern, components.subsecond);
+        apply_components_to_pattern(&mut pattern, components);
         pattern
     });
 
@@ -635,10 +658,248 @@ pub fn get_best_available_format_pattern<'data>(
     BestSkeleton::AllFieldsMatch(closest_format_pattern, SkeletonQuality(closest_distance))
 }
 
+/// Given a set of fields (which represents a skeleton), try to create a best localized range
+/// pattern for those fields.
+///
+/// This is the range-pattern counterpart to [`create_best_pattern_for_fields`], sharing the
+/// underlying [`find_best_skeleton`], [`is_bad_match_for_single_field`],
+/// `adjust_pattern_field_lengths`, and `apply_components_to_pattern` helpers.
+///
+/// ## Control Flow
+///
+/// 1. Matches `fields` against `skeletons` via [`find_best_skeleton`].
+/// 2. Returns [`BestSkeleton::NoMatch`] when `fields` is empty, no requested fields matched, or
+///    a single-field request matches poorly (unlike [`get_best_available_format_pattern`], range
+///    matching does not synthesize a bare single-field pattern because runtime falls back to the
+///    range glue pattern).
+/// 3. Maps over every pattern in the matched [`PatternsByGreatestDifference`] in a single pass
+///    (re-deduplicating adjacent identical entries), adjusting field lengths when all fields
+///    matched and applying component overrides when present.
+/// 4. Does not split and glue date + time skeletons; mixed date-time ranges are composed at
+///    runtime.
+///
+/// * `skeletons` - The interval-format skeletons to match against.
+/// * `fields` - The desired fields to match against.
+/// * `components` - Component overrides (such as hour cycle) applied to every pattern in the
+///   matched [`PatternsByGreatestDifference`].
+///
+/// <div class="stab unstable">
+/// 🚧 This code is considered unstable; it may change at any time, in breaking or non-breaking ways,
+/// including in SemVer minor releases. While the serde representation of data structs is guaranteed
+/// to be stable, their Rust representation might not be. Use with caution.
+/// </div>
+pub fn create_best_range_pattern_for_fields<'data>(
+    skeletons: &BTreeMap<reference::Skeleton, PatternsByGreatestDifference<'data>>,
+    fields: &[Field],
+    components: &components::Bag,
+) -> BestSkeleton<PatternsByGreatestDifference<'data>> {
+    if fields.is_empty() {
+        return BestSkeleton::NoMatch;
+    }
+
+    let Some(matched) = find_best_skeleton(skeletons, fields) else {
+        return BestSkeleton::NoMatch;
+    };
+
+    // Reject if no requested fields matched, or if a single field was requested and the
+    // best match either includes extra fields or can't be adjusted (e.g., text vs numeric).
+    if matched.missing_fields == fields.len()
+        || is_bad_match_for_single_field(fields, matched.distance)
+    {
+        return BestSkeleton::NoMatch;
+    }
+
+    let is_missing_or_extra = matched.distance >= SKELETON_EXTRA_SYMBOL;
+    // Only adjust field lengths when all requested fields matched; adjusting a
+    // MissingOrExtraFields match (such as `hms` matching `hm`) would shrink
+    // locale-specified numeric widths like `mm` to `m`.
+    let needs_length_adjust = matched.distance > NO_DISTANCE && !is_missing_or_extra;
+    let needs_component_adjust = has_component_overrides(components);
+
+    let patterns = if !needs_length_adjust && !needs_component_adjust {
+        matched.value.clone()
+    } else {
+        matched.value.map_patterns(|pattern| {
+            if needs_length_adjust {
+                adjust_pattern_field_lengths(fields, pattern);
+            }
+            if needs_component_adjust {
+                apply_components_to_pattern(pattern, components);
+            }
+        })
+    };
+
+    if is_missing_or_extra {
+        BestSkeleton::MissingOrExtraFields(patterns, SkeletonQuality(matched.distance))
+    } else {
+        BestSkeleton::AllFieldsMatch(patterns, SkeletonQuality(matched.distance))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::provider::pattern::TimeGranularity;
+    use crate::provider::range_patterns::{DateGreatestDifferenceField, RangePatternInfo};
+    use icu_locale_core::preferences::extensions::unicode::keywords::HourCycle;
+
+    fn make_pgd(
+        entries: &[(DateGreatestDifferenceField, bool, &str)],
+    ) -> PatternsByGreatestDifference<'static> {
+        PatternsByGreatestDifference::try_from_date_patterns(entries.iter().map(
+            |&(field, symmetric, pat)| {
+                let pattern: runtime::Pattern = pat.parse().unwrap();
+                let info = if symmetric {
+                    RangePatternInfo::Symmetric(pattern)
+                } else {
+                    RangePatternInfo::FullRange(pattern)
+                };
+                (field, info)
+            },
+        ))
+        .unwrap()
+    }
+
+    fn fields_of(skeleton: &str) -> Vec<Field> {
+        reference::Skeleton::try_from(skeleton)
+            .unwrap()
+            .as_slice()
+            .to_vec()
+    }
+
+    #[test]
+    fn test_create_best_range_pattern_for_fields_boundaries() {
+        let mut skeletons = BTreeMap::new();
+        skeletons.insert(
+            reference::Skeleton::try_from("yMMMd").unwrap(),
+            make_pgd(&[
+                (DateGreatestDifferenceField::Day, false, "MMM d – d, y"),
+                (
+                    DateGreatestDifferenceField::Month,
+                    false,
+                    "MMM d – MMM d, y",
+                ),
+                (DateGreatestDifferenceField::Year, true, "MMM d, y"),
+            ]),
+        );
+
+        // Empty requested fields -> NoMatch
+        assert!(matches!(
+            create_best_range_pattern_for_fields(&skeletons, &[], &components::Bag::empty()),
+            BestSkeleton::NoMatch
+        ));
+
+        // Exact match (distance == 0) -> AllFieldsMatch, untouched
+        match create_best_range_pattern_for_fields(
+            &skeletons,
+            &fields_of("yMMMd"),
+            &components::Bag::empty(),
+        ) {
+            BestSkeleton::AllFieldsMatch(pgd, q) => {
+                assert_eq!(q, SkeletonQuality::best());
+                assert_eq!(
+                    pgd,
+                    skeletons[&reference::Skeleton::try_from("yMMMd").unwrap()]
+                );
+            }
+            other => panic!("expected AllFieldsMatch, got {other:?}"),
+        }
+
+        // Width mismatch (`yMMMMd` matching `yMMMd`) -> AllFieldsMatch, MMM widened to MMMM
+        match create_best_range_pattern_for_fields(
+            &skeletons,
+            &fields_of("yMMMMd"),
+            &components::Bag::empty(),
+        ) {
+            BestSkeleton::AllFieldsMatch(pgd, _) => {
+                let expected = make_pgd(&[
+                    (DateGreatestDifferenceField::Day, false, "MMMM d – d, y"),
+                    (
+                        DateGreatestDifferenceField::Month,
+                        false,
+                        "MMMM d – MMMM d, y",
+                    ),
+                    (DateGreatestDifferenceField::Year, true, "MMMM d, y"),
+                ]);
+                assert_eq!(pgd, expected);
+            }
+            other => panic!("expected AllFieldsMatch, got {other:?}"),
+        }
+
+        // Single-field request (`E`) against `yMMMd` -> NoMatch (all fields missing)
+        assert!(matches!(
+            create_best_range_pattern_for_fields(
+                &skeletons,
+                &fields_of("E"),
+                &components::Bag::empty(),
+            ),
+            BestSkeleton::NoMatch
+        ));
+
+        // Single-field request (`M`) against `yMMMd` -> NoMatch (extra fields)
+        assert!(matches!(
+            create_best_range_pattern_for_fields(
+                &skeletons,
+                &fields_of("M"),
+                &components::Bag::empty(),
+            ),
+            BestSkeleton::NoMatch
+        ));
+
+        // Missing/extra fields (`GyMMMMd` against `yMMMd`) -> MissingOrExtraFields, unadjusted
+        match create_best_range_pattern_for_fields(
+            &skeletons,
+            &fields_of("GyMMMMd"),
+            &components::Bag::empty(),
+        ) {
+            BestSkeleton::MissingOrExtraFields(pgd, _) => {
+                assert_eq!(
+                    pgd,
+                    skeletons[&reference::Skeleton::try_from("yMMMd").unwrap()]
+                );
+            }
+            other => panic!("expected MissingOrExtraFields, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn test_create_best_range_pattern_for_fields_hour_cycle_override() {
+        use crate::provider::range_patterns::TimeGreatestDifferenceField;
+
+        let mut skeletons = BTreeMap::new();
+        let pgd = PatternsByGreatestDifference::try_from_time_patterns([
+            (
+                TimeGreatestDifferenceField::Hour,
+                RangePatternInfo::FullRange("aK:mm – K:mm".parse().unwrap()),
+            ),
+            (
+                TimeGreatestDifferenceField::DayPeriodA,
+                RangePatternInfo::Symmetric("aK:mm".parse().unwrap()),
+            ),
+        ])
+        .unwrap();
+        skeletons.insert(reference::Skeleton::try_from("Kmm").unwrap(), pgd);
+
+        let mut bag = components::Bag::empty();
+        bag.hour_cycle = Some(HourCycle::H12);
+        match create_best_range_pattern_for_fields(&skeletons, &fields_of("hmm"), &bag) {
+            BestSkeleton::AllFieldsMatch(pgd, _) => {
+                let expected = PatternsByGreatestDifference::try_from_time_patterns([
+                    (
+                        TimeGreatestDifferenceField::Hour,
+                        RangePatternInfo::FullRange("ah:mm – h:mm".parse().unwrap()),
+                    ),
+                    (
+                        TimeGreatestDifferenceField::DayPeriodA,
+                        RangePatternInfo::Symmetric("ah:mm".parse().unwrap()),
+                    ),
+                ])
+                .unwrap();
+                assert_eq!(pgd, expected);
+            }
+            other => panic!("expected AllFieldsMatch, got {other:?}"),
+        }
+    }
 
     #[test]
     fn test_naively_apply_time_zone_name() {

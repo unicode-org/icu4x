@@ -12,10 +12,10 @@
     {
       "header": 106,
       "patterns": [
-        "Gy年M月d日～d日",
-        "Gy年M月d日～M月d日",
-        "Gy年M月d日～y年M月d日",
-        "Gy年M月d日"
+        "GGGy年M月d日～d日",
+        "GGGy年M月d日～M月d日",
+        "GGGy年M月d日～y年M月d日",
+        "GGGy年M月d日"
       ]
     },
     {
