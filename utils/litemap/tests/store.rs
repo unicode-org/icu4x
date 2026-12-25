@@ -139,7 +139,7 @@ impl<K, V> StoreFromIterator<K, V> for VecWithDefaults<(K, V)> {}
 impl<K: Ord, V> StoreBulkMut<K, V> for VecWithDefaults<(K, V)> {
     fn lm_retain<F>(&mut self, predicate: F)
     where
-        F: FnMut(&K, &V) -> bool,
+        F: FnMut(&K, &mut V) -> bool,
     {
         self.0.lm_retain(predicate)
     }

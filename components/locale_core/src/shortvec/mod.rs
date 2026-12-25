@@ -242,8 +242,17 @@ impl<T> ShortBoxSlice<T> {
     {
         use ShortBoxSliceInner::*;
         match core::mem::take(&mut self.0) {
-            ZeroOne(Some(one)) if f(&one) => self.0 = ZeroOne(Some(one)),
-            ZeroOne(_) => self.0 = ZeroOne(None),
+            ZeroOne(mut opt) => {
+                self.0 = ZeroOne(
+                    if let Some(one) = opt.as_mut()
+                        && f(one)
+                    {
+                        opt
+                    } else {
+                        None
+                    }
+                );
+            }
             #[cfg(feature = "alloc")]
             Multi(slice) => {
                 let mut vec = slice.into_vec();
@@ -253,6 +262,44 @@ impl<T> ShortBoxSlice<T> {
             #[cfg(not(feature = "alloc"))]
             Two([first, second]) => {
                 *self = match (Some(first).filter(&mut f), Some(second).filter(&mut f)) {
+                    (None, None) => ShortBoxSlice::new(),
+                    (None, Some(x)) | (Some(x), None) => ShortBoxSlice::new_single(x),
+                    (Some(f), Some(s)) => ShortBoxSlice::new_double(f, s),
+                }
+            }
+        };
+    }
+
+    /// Retains only the elements specified by the predicate, passing a mutable reference to each.
+    #[allow(dead_code)]
+    pub fn retain_mut<F>(&mut self, mut f: F)
+    where
+        F: FnMut(&mut T) -> bool,
+    {
+        use ShortBoxSliceInner::*;
+        match core::mem::take(&mut self.0) {
+            ZeroOne(mut opt) => {
+                self.0 = ZeroOne(
+                    if let Some(one) = opt.as_mut()
+                        && f(one)
+                    {
+                        opt
+                    } else {
+                        None
+                    }
+                );
+            }
+            #[cfg(feature = "alloc")]
+            Multi(slice) => {
+                let mut vec = slice.into_vec();
+                vec.retain_mut(f);
+                *self = ShortBoxSlice::from(vec)
+            }
+            #[cfg(not(feature = "alloc"))]
+            Two([mut first, mut second]) => {
+                let first = f(&mut first).then_some(first);
+                let second = f(&mut second).then_some(second);
+                *self = match (first, second) {
                     (None, None) => ShortBoxSlice::new(),
                     (None, Some(x)) | (Some(x), None) => ShortBoxSlice::new_single(x),
                     (Some(f), Some(s)) => ShortBoxSlice::new_double(f, s),
