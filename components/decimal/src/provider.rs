@@ -552,3 +552,36 @@ impl crate::DecimalFormatterPreferences {
             })
     }
 }
+
+#[cfg(all(test, feature = "compiled_data"))]
+mod tests {
+    use super::{Baked, DecimalDigitsV1};
+    use icu_locale_core::locale;
+    use icu_provider::prelude::*;
+
+    #[test]
+    fn root_only_fallback_metadata_locale() {
+        let attributes = DataMarkerAttributes::from_str_or_panic("latn");
+        let en: DataLocale = locale!("en").into();
+
+        let response = DataProvider::<DecimalDigitsV1>::load(
+            &Baked,
+            DataRequest {
+                id: DataIdentifierBorrowed::for_marker_attributes_and_locale(attributes, &en),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(response.metadata.locale, Some(DataLocale::default()));
+
+        let response = DataProvider::<DecimalDigitsV1>::load(
+            &Baked,
+            DataRequest {
+                id: DataIdentifierBorrowed::for_marker_attributes(attributes),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(response.metadata.locale, None);
+    }
+}

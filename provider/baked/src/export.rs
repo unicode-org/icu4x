@@ -753,6 +753,7 @@ impl DataExporter for BakedExporter {
                 quote! {
                     // we need to use fallback, but all values are for root locale, so we just go there directly
                     let mut metadata = #metadata_bake;
+                    // Report the root fallback only if the request was for a non-root locale.
                     if !req.id.locale.is_unknown() {
                         metadata.locale = Some(Default::default());
                     }
