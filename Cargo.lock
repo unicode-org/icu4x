@@ -1878,6 +1878,7 @@ dependencies = [
  "icu_provider_export",
  "icu_provider_registry",
  "log",
+ "proc-macro2",
  "zerotrie",
  "zerovec",
 ]
