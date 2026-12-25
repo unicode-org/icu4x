@@ -559,6 +559,7 @@ mod tests {
     use icu_locale_core::locale;
     use icu_provider::prelude::*;
 
+    /// Regression test for <https://github.com/unicode-org/icu4x/issues/9041>.
     #[test]
     fn root_only_fallback_metadata_locale() {
         let attributes = DataMarkerAttributes::from_str_or_panic("latn");
