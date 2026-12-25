@@ -60,6 +60,7 @@ namespace capi {
       PartKind_DurationNanosecond = 2058,
       PartKind_PercentPercentSign = 2304,
       PartKind_PercentApproximatelySign = 2305,
+      PartKind_DecimalCompactCompact = 2560,
     };
 
     typedef struct PartKind_option {union { PartKind ok; }; bool is_ok; } PartKind_option;
@@ -406,6 +407,14 @@ public:
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
          */
         PercentApproximatelySign = 2305,
+        /**
+         * The `"compact"` part in category `"decimalCompact"`.
+         *
+         * See the [Rust documentation for `COMPACT`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.COMPACT.html) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        DecimalCompactCompact = 2560,
     };
 
     PartKind(): value(Value::Unknown) {}

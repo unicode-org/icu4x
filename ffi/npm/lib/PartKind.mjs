@@ -59,7 +59,8 @@ export class PartKind {
         ["DurationMicrosecond", 2057],
         ["DurationNanosecond", 2058],
         ["PercentPercentSign", 2304],
-        ["PercentApproximatelySign", 2305]
+        ["PercentApproximatelySign", 2305],
+        ["DecimalCompactCompact", 2560]
     ]);
 
     static getAllEntries() {
@@ -150,6 +151,7 @@ export class PartKind {
         [2058]: new PartKind(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 2058),
         [2304]: new PartKind(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 2304),
         [2305]: new PartKind(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 2305),
+        [2560]: new PartKind(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 2560),
     };
 
     /**
@@ -478,6 +480,14 @@ export class PartKind {
      * @experimental
      */
     static PercentApproximatelySign = PartKind.#objectValues[2305];
+    /**
+     * The `"compact"` part in category `"decimalCompact"`.
+     *
+     * See the [Rust documentation for `COMPACT`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.COMPACT.html) for more information.
+     *
+     * @experimental
+     */
+    static DecimalCompactCompact = PartKind.#objectValues[2560];
 
 
     /**

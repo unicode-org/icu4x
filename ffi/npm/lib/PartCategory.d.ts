@@ -100,6 +100,14 @@ export class PartCategory {
      * @experimental
      */
     static Percent : PartCategory;
+    /**
+     * The `"decimalCompact"` category (`icu_decimal::parts`).
+     *
+     * See the [Rust documentation for `parts`](https://docs.rs/icu/2.4.0/icu/decimal/parts/index.html) for more information.
+     *
+     * @experimental
+     */
+    static DecimalCompact : PartCategory;
 
 
     /**

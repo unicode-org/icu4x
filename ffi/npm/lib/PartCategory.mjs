@@ -26,7 +26,8 @@ export class PartCategory {
         ["DatetimeRange", 6],
         ["Relativetime", 7],
         ["Duration", 8],
-        ["Percent", 9]
+        ["Percent", 9],
+        ["DecimalCompact", 10]
     ]);
 
     static getAllEntries() {
@@ -82,6 +83,7 @@ export class PartCategory {
         new PartCategory(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 7),
         new PartCategory(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 8),
         new PartCategory(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 9),
+        new PartCategory(diplomatRuntime.internalConstructor, diplomatRuntime.internalConstructor, 10),
     ];
 
     /**
@@ -162,6 +164,14 @@ export class PartCategory {
      * @experimental
      */
     static Percent = PartCategory.#objectValues[9];
+    /**
+     * The `"decimalCompact"` category (`icu_decimal::parts`).
+     *
+     * See the [Rust documentation for `parts`](https://docs.rs/icu/2.4.0/icu/decimal/parts/index.html) for more information.
+     *
+     * @experimental
+     */
+    static DecimalCompact = PartCategory.#objectValues[10];
 
 
     /**

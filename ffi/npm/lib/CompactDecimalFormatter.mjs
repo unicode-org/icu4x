@@ -5,6 +5,7 @@ import { DataError } from "./DataError.mjs"
 import { DataProvider } from "./DataProvider.mjs"
 import { Decimal } from "./Decimal.mjs"
 import { Locale } from "./Locale.mjs"
+import { Parts } from "./Parts.mjs"
 import wasm from "./diplomat-wasm.mjs";
 import * as diplomatRuntime from "./diplomat-runtime.mjs";
 
@@ -196,6 +197,28 @@ export class CompactDecimalFormatter {
     }
 
     /**
+     * Formats a {@link Decimal} by automatically scaling and rounding it as UTF-16, recording part spans into {@link Parts}.
+     *
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/decimal/struct.CompactDecimalFormatter.html#method.format) for more information.
+     *
+     * @experimental
+     */
+    formatToParts(value, parts) {
+        const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
+
+    wasm.icu4x_CompactDecimalFormatter_format_to_parts_utf16_mv1(this.ffiValue, value instanceof Decimal ? value.ffiValue : typeError('value', 'Decimal'), parts instanceof Parts ? parts.ffiValue : typeError('parts', 'Parts'), write.buffer);
+
+        try {
+            return write.readString16();
+        }
+
+        finally {
+            diplomatRuntime.FUNCTION_PARAM_ALLOC.clean();
+            write.free();
+        }
+    }
+
+    /**
      * Formats a pre-scaled {@link Decimal} significand together with its compact `exponent`
      * using the locale's compact pattern for that magnitude.
      *
@@ -219,6 +242,38 @@ export class CompactDecimalFormatter {
                 throw new globalThis.Error('CompactExponentError', { cause });
             }
             return write.readString8();
+        }
+
+        finally {
+            diplomatRuntime.FUNCTION_PARAM_ALLOC.clean();
+            write.free();
+        }
+    }
+
+    /**
+     * Formats a pre-scaled {@link Decimal} significand together with its compact `exponent`
+     * as UTF-16, recording part spans into {@link Parts}.
+     *
+     * `exponent` must match the value returned by {@link Self::compact_exponent_for_magnitude}
+     * for the unscaled number's base-10 magnitude; otherwise this returns
+     * {@link CompactExponentError}.
+     *
+     * See the [Rust documentation for `format_with_exponent`](https://docs.rs/icu/2.4.0/icu/decimal/struct.CompactDecimalFormatter.html#method.format_with_exponent) for more information.
+     *
+     * @experimental
+     */
+    formatWithExponentToParts(significand, exponent, parts) {
+        const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
+
+
+        const result = wasm.icu4x_CompactDecimalFormatter_format_with_exponent_to_parts_utf16_mv1(this.ffiValue, significand instanceof Decimal ? significand.ffiValue : typeError('significand', 'Decimal'), exponent, parts instanceof Parts ? parts.ffiValue : typeError('parts', 'Parts'), write.buffer);
+
+        try {
+            if (result !== 1) {
+                const cause = new CompactExponentError();
+                throw new globalThis.Error('CompactExponentError', { cause });
+            }
+            return write.readString16();
         }
 
         finally {

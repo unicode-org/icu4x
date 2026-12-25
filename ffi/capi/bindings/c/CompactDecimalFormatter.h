@@ -12,6 +12,7 @@
 #include "DataProvider.d.h"
 #include "Decimal.d.h"
 #include "Locale.d.h"
+#include "Parts.d.h"
 
 #include "CompactDecimalFormatter.d.h"
 
@@ -34,8 +35,18 @@ icu4x_CompactDecimalFormatter_create_long_v1_with_provider_mv1_result icu4x_Comp
 
 void icu4x_CompactDecimalFormatter_format_mv1(const CompactDecimalFormatter* self, const Decimal* value, DiplomatWrite* write);
 
+void icu4x_CompactDecimalFormatter_format_to_parts_mv1(const CompactDecimalFormatter* self, const Decimal* value, Parts* parts, DiplomatWrite* write);
+
+void icu4x_CompactDecimalFormatter_format_to_parts_utf16_mv1(const CompactDecimalFormatter* self, const Decimal* value, Parts* parts, DiplomatWrite* write);
+
 typedef struct icu4x_CompactDecimalFormatter_format_with_exponent_mv1_result { bool is_ok;} icu4x_CompactDecimalFormatter_format_with_exponent_mv1_result;
 icu4x_CompactDecimalFormatter_format_with_exponent_mv1_result icu4x_CompactDecimalFormatter_format_with_exponent_mv1(const CompactDecimalFormatter* self, const Decimal* significand, uint8_t exponent, DiplomatWrite* write);
+
+typedef struct icu4x_CompactDecimalFormatter_format_with_exponent_to_parts_mv1_result { bool is_ok;} icu4x_CompactDecimalFormatter_format_with_exponent_to_parts_mv1_result;
+icu4x_CompactDecimalFormatter_format_with_exponent_to_parts_mv1_result icu4x_CompactDecimalFormatter_format_with_exponent_to_parts_mv1(const CompactDecimalFormatter* self, const Decimal* significand, uint8_t exponent, Parts* parts, DiplomatWrite* write);
+
+typedef struct icu4x_CompactDecimalFormatter_format_with_exponent_to_parts_utf16_mv1_result { bool is_ok;} icu4x_CompactDecimalFormatter_format_with_exponent_to_parts_utf16_mv1_result;
+icu4x_CompactDecimalFormatter_format_with_exponent_to_parts_utf16_mv1_result icu4x_CompactDecimalFormatter_format_with_exponent_to_parts_utf16_mv1(const CompactDecimalFormatter* self, const Decimal* significand, uint8_t exponent, Parts* parts, DiplomatWrite* write);
 
 uint8_t icu4x_CompactDecimalFormatter_compact_exponent_for_magnitude_mv1(const CompactDecimalFormatter* self, int16_t magnitude);
 
