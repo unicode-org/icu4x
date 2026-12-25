@@ -97,6 +97,7 @@ use heck::ToShoutySnakeCase;
 use heck::ToSnakeCase;
 use icu_provider::export::*;
 use icu_provider::prelude::*;
+use proc_macro2::{Group, Ident, TokenTree};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write as _;
 use std::fs::File;
@@ -198,6 +199,38 @@ impl std::fmt::Debug for BakedExporter {
     }
 }
 
+/// Rewrites `icu_<crate>` identifiers to `icu::<crate>` for crates re-exported
+/// through the `icu` metacrate, leaving literals and other tokens untouched.
+fn rewrite_icu_crate_paths(stream: TokenStream) -> TokenStream {
+    stream
+        .into_iter()
+        .flat_map(|tt| match tt {
+            TokenTree::Group(g) => TokenTree::Group(Group::new(
+                g.delimiter(),
+                rewrite_icu_crate_paths(g.stream()),
+            ))
+            .into(),
+            TokenTree::Ident(ident) => {
+                let name = ident.to_string();
+                if let Some(subcrate) = name.strip_prefix("icu_")
+                    && !name.starts_with("icu_provider")
+                    && !matches!(
+                        name.as_str(),
+                        "icu_locale_core" | "icu_pattern" | "icu_locale_fallback"
+                    )
+                    && subcrate.starts_with(|c: char| c.is_ascii_alphabetic())
+                {
+                    let subcrate = Ident::new(subcrate, ident.span());
+                    quote!(icu::#subcrate)
+                } else {
+                    TokenTree::Ident(ident).into()
+                }
+            }
+            other => other.into(),
+        })
+        .collect()
+}
+
 impl BakedExporter {
     /// Constructs a new [`BakedExporter`] with the given output directory and options.
     pub fn new(mod_directory: PathBuf, options: Options) -> Result<Self, DataError> {
@@ -230,7 +263,13 @@ impl BakedExporter {
     fn write_to_file(&self, relative_path: &Path, data: TokenStream) -> Result<(), DataError> {
         let path = self.mod_directory.join(relative_path);
 
-        let mut formatted = if self.pretty {
+        let data = if !self.use_separate_crates {
+            rewrite_icu_crate_paths(data)
+        } else {
+            data
+        };
+
+        let formatted = if self.pretty {
             use std::process::{Command, Stdio};
             let mut rustfmt = Command::new("rustfmt")
                 .arg("--config")
@@ -264,29 +303,6 @@ impl BakedExporter {
         } else {
             data.to_string()
         };
-
-        if !self.use_separate_crates {
-            // Don't search the whole file, there should be a macro in the first 1000 bytes
-            if formatted[..core::cmp::min(formatted.len(), 1000)].contains("macro_rules!")
-                || formatted[..core::cmp::min(formatted.len(), 1000)].contains("include!")
-            {
-                // Formatted, otherwise it'd be `macro_rules !`
-                formatted = formatted
-                    .replace("icu_", "icu::")
-                    .replace("icu::provider", "icu_provider")
-                    .replace("icu::locale_core", "icu_locale_core")
-                    .replace("icu::pattern", "icu_pattern")
-                    .replace("icu::locale_fallback", "icu_locale_fallback");
-            } else {
-                // Unformatted
-                formatted = formatted
-                    .replace("icu_", "icu :: ")
-                    .replace("icu :: provider", "icu_provider")
-                    .replace("icu :: locale_core", "icu_locale_core")
-                    .replace("icu :: pattern", "icu_pattern")
-                    .replace("icu :: locale_fallback", "icu_locale_fallback");
-            }
-        }
 
         std::fs::create_dir_all(path.parent().unwrap())?;
         let mut file = crlify::BufWriterWithLineEndingFix::new(
@@ -961,3 +977,98 @@ macro_rules! cb {
     }
 }
 icu_provider_registry::registry!(cb);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use icu_provider::dynutil::UpcastDataPayload;
+    use icu_provider::hello_world::HelloWorldV1;
+
+    #[test]
+    fn test_rewrite_icu_crate_paths() {
+        let input = quote! {
+            #[doc = "Uses `icu_calendar` and icu_"]
+            macro_rules! __impl_test {
+                ($provider:ty) => {
+                    const A: icu_calendar::provider::Foo = icu_locale::fallback::provider::LocaleParentsV1 {
+                        s: "icu_calendar::Foo",
+                        raw: r#"icu_foo"#,
+                        bytes: b"icu_\xC3\xA9\xC3\xA9",
+                    };
+                    const B: <icu_datetime::provider::Foo as icu_provider::DataMarker>::INFO = ();
+                    const C: icu_provider_adapters::Bar = icu_locale_core::Foo;
+                    const D: icu_pattern::Bar = icu_locale_fallback::Foo;
+                    const E: icu_::foo = icu_0::foo;
+                    const F: icu__foo::bar = impl_icu_calendar_v1();
+                };
+            }
+        };
+
+        let expected = quote! {
+            #[doc = "Uses `icu_calendar` and icu_"]
+            macro_rules! __impl_test {
+                ($provider:ty) => {
+                    const A: icu::calendar::provider::Foo = icu::locale::fallback::provider::LocaleParentsV1 {
+                        s: "icu_calendar::Foo",
+                        raw: r#"icu_foo"#,
+                        bytes: b"icu_\xC3\xA9\xC3\xA9",
+                    };
+                    const B: <icu::datetime::provider::Foo as icu_provider::DataMarker>::INFO = ();
+                    const C: icu_provider_adapters::Bar = icu_locale_core::Foo;
+                    const D: icu_pattern::Bar = icu_locale_fallback::Foo;
+                    const E: icu_::foo = icu_0::foo;
+                    const F: icu__foo::bar = impl_icu_calendar_v1();
+                };
+            }
+        };
+
+        assert_eq!(
+            rewrite_icu_crate_paths(input).to_string(),
+            expected.to_string()
+        );
+    }
+
+    #[test]
+    fn test_baked_exporter_preserves_icu_in_literals() {
+        let dir =
+            std::env::temp_dir().join(format!("icu4x_baked_literal_test_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+
+        let options = Options {
+            pretty: false,
+            use_internal_fallback: false,
+            overwrite: true,
+            ..Default::default()
+        };
+
+        let mut exporter = BakedExporter::new(dir.clone(), options).unwrap();
+        for (locale, message) in [("en", "icu_éé"), ("fr", "second")] {
+            let payload: DataPayload<ExportMarker> =
+                UpcastDataPayload::upcast(DataPayload::<HelloWorldV1>::from_static_str(message));
+            let locale: DataLocale = locale.parse().unwrap();
+            exporter
+                .put_payload(
+                    HelloWorldV1::INFO,
+                    DataIdentifierBorrowed::for_locale(&locale),
+                    &payload,
+                )
+                .unwrap();
+        }
+        exporter
+            .flush(HelloWorldV1::INFO, Default::default())
+            .unwrap();
+        exporter.close().unwrap();
+
+        let generated = std::fs::read_to_string(dir.join("hello_world_v1.rs.data")).unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+
+        assert!(
+            generated.contains(r"icu_\xC3\xA9\xC3\xA9second"),
+            "expected preserved icu_ bytes in literal:\n{generated}"
+        );
+        assert!(
+            !generated.contains("icu :: ") && !generated.contains("icu::\\"),
+            "unexpected icu_ rewrite inside literal:\n{generated}"
+        );
+    }
+}
