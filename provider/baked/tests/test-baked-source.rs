@@ -51,6 +51,35 @@ fn load() {
 }
 
 #[test]
+fn dry_load_metadata() {
+    use icu_provider::hello_world::HelloWorldV1;
+    use icu_provider::prelude::*;
+
+    // "zz" and "de-CH" are not in the data; this data is baked without internal fallback.
+    for locale in ["de", "ja", "de-AT", "zz", "de-CH"] {
+        let locale = locale.parse().unwrap();
+        let req = DataRequest {
+            id: DataIdentifierBorrowed::for_locale(&locale),
+            ..Default::default()
+        };
+        assert_eq!(
+            DryDataProvider::<HelloWorldV1>::dry_load(&Baked, req),
+            DataProvider::<HelloWorldV1>::load(&Baked, req).map(|response| response.metadata),
+        );
+    }
+
+    let locale = "zz".parse().unwrap();
+    let req = DataRequest {
+        id: DataIdentifierBorrowed::for_locale(&locale),
+        ..Default::default()
+    };
+    assert_eq!(
+        DryDataProvider::<HelloWorldV1>::dry_load(&Baked, req).map_err(|e| e.kind),
+        Err(DataErrorKind::IdentifierNotFound)
+    );
+}
+
+#[test]
 fn prefix_match() {
     use icu_provider::hello_world::HelloWorldV1;
     use icu_provider::prelude::*;
