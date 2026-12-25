@@ -1,3 +1,7 @@
+// This file is part of ICU4X. For terms of use, please see the file
+// called LICENSE at the top level of the ICU4X source tree
+// (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
+
 extern crate alloc;
 
 use icu_provider::hello_world::*;
@@ -19,9 +23,7 @@ impl DataProvider<HelloWorldV1> for RootOnlyHello {
     }
 }
 impl IterableDataProvider<HelloWorldV1> for RootOnlyHello {
-    fn iter_ids(
-        &self,
-    ) -> Result<std::collections::BTreeSet<DataIdentifierCow<'static>>, DataError> {
+    fn iter_ids(&self) -> Result<std::collections::BTreeSet<DataIdentifierCow<'static>>, DataError> {
         Ok([DataIdentifierCow::from_locale(DataLocale::default())]
             .into_iter()
             .collect())
@@ -47,18 +49,8 @@ fn root_only_fallback_sets_locale() {
     .unwrap();
     let generated = std::fs::read_to_string(dir.join("hello_world_v1.rs.data")).unwrap();
     let compact: String = generated.split_whitespace().collect();
-    assert!(
-        compact.contains("for_marker_attributes(req.id.marker_attributes)"),
-        "{generated}"
-    );
-    assert!(
-        !compact.contains("req.id.locale=Default::default();letmetadata"),
-        "{generated}"
-    );
-    assert!(
-        compact
-            .contains("if!req.id.locale.is_unknown(){metadata.locale=Some(Default::default());}"),
-        "{generated}"
-    );
+    assert!(compact.contains("for_marker_attributes(req.id.marker_attributes)"), "{generated}");
+    assert!(!compact.contains("req.id.locale=Default::default();letmetadata"), "{generated}");
+    assert!(compact.contains("if!req.id.locale.is_unknown(){metadata.locale=Some(Default::default());}"), "{generated}");
     let _ = std::fs::remove_dir_all(&dir);
 }
