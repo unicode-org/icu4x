@@ -654,9 +654,25 @@ where
 
 /// Four bits of metadata that are stored and retrieved with the plural elements.
 #[derive(Debug, Copy, Clone, PartialEq, Eq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
 #[repr(transparent)]
+// Safety invariant: the inner byte is always in `0..=0x0F` (at most 4 bits).
 pub struct FourBitMetadata(u8);
+
+#[cfg(feature = "serde")]
+impl<'de> serde::Deserialize<'de> for FourBitMetadata {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let byte = <u8 as serde::Deserialize>::deserialize(deserializer)?;
+        Self::try_from_byte(byte).ok_or_else(|| {
+            serde::de::Error::custom(format_args!(
+                "FourBitMetadata out of range (expected 0..=15, got {byte})"
+            ))
+        })
+    }
+}
 
 impl FourBitMetadata {
     /// Creates a [`FourBitMetadata`] if the given value fits in 4 bits.
@@ -701,7 +717,8 @@ struct PluralCategoryAndMetadataPackedULE(
 
 impl From<PluralCategoryAndMetadata> for PluralCategoryAndMetadataPackedULE {
     fn from(value: PluralCategoryAndMetadata) -> Self {
-        let byte = ((value.plural_category as u8) << 4) | value.metadata.get();
+        debug_assert!(value.metadata.get() <= 0x0F);
+        let byte = ((value.plural_category as u8) << 4) | (value.metadata.get() & 0x0F);
         debug_assert!(
             PluralCategoryAndMetadata::try_from_unpacked(Self::unpack_byte(byte)).is_some()
         );
@@ -873,7 +890,8 @@ where
         let builder = self.0.to_packed_builder();
         #[expect(clippy::unwrap_used)] // by trait invariant
         let (lead_byte, remainder) = dst.split_first_mut().unwrap();
-        *lead_byte = builder.default.0.get();
+        debug_assert!(builder.default.0.get() <= 0x0F);
+        *lead_byte = builder.default.0.get() & 0x0F;
         if let Some(specials) = builder.specials {
             *lead_byte |= 0x80;
             #[expect(clippy::unwrap_used)] // by trait invariant
@@ -1163,4 +1181,83 @@ fn test_serde_nonsingleton_roundtrip() {
     let json_str = serde_json::to_string(&ule).unwrap();
     let json_ule: Box<PluralElementsPackedULE<str>> = serde_json::from_str(&json_str).unwrap();
     assert_eq!(ule, json_ule);
+}
+
+#[cfg(feature = "serde")]
+#[test]
+fn test_four_bit_metadata_deserialize_validation() {
+    for valid in 0..=15u8 {
+        let metadata = FourBitMetadata::try_from_byte(valid).unwrap();
+        let json = serde_json::to_string(&metadata).unwrap();
+        let roundtrip: FourBitMetadata = serde_json::from_str(&json).unwrap();
+        assert_eq!(roundtrip, metadata);
+
+        let bytes = postcard::to_allocvec(&metadata).unwrap();
+        let roundtrip: FourBitMetadata = postcard::from_bytes(&bytes).unwrap();
+        assert_eq!(roundtrip, metadata);
+    }
+
+    for invalid in [16u8, 127, 128, 255] {
+        let json = invalid.to_string();
+        assert!(
+            serde_json::from_str::<FourBitMetadata>(&json).is_err(),
+            "expected JSON deserialization to reject {invalid}"
+        );
+        let bytes = postcard::to_allocvec(&invalid).unwrap();
+        assert!(
+            postcard::from_bytes::<FourBitMetadata>(&bytes).is_err(),
+            "expected postcard deserialization to reject {invalid}"
+        );
+    }
+}
+
+#[cfg(feature = "serde")]
+#[test]
+fn test_plural_elements_packed_rejects_invalid_four_bit_metadata() {
+    for input in [
+        r#"{"other":[128,"\u0000\u0002\u0000"]}"#,
+        r#"{"other":[16,"abc"]}"#,
+        r#"{"other":[0,"a"],"one":[128,"b"]}"#,
+        r#"{"other":[0,"a"],"one":[16,"b"]}"#,
+    ] {
+        assert!(
+            serde_json::from_str::<Box<PluralElementsPackedULE<str>>>(input).is_err(),
+            "expected Box<PluralElementsPackedULE> to reject {input}"
+        );
+        assert!(
+            serde_json::from_str::<PluralElementsPackedCow<str>>(input).is_err(),
+            "expected PluralElementsPackedCow to reject {input}"
+        );
+    }
+
+    // Valid maximum 4-bit metadata (15) succeeds and preserves values.
+    let singleton: Box<PluralElementsPackedULE<str>> =
+        serde_json::from_str(r#"{"other":[15,"abc"]}"#).unwrap();
+    assert_eq!(singleton.get_default(), (FourBitMetadata(15), "abc"));
+
+    let map: Box<PluralElementsPackedULE<str>> =
+        serde_json::from_str(r#"{"other":[15,"abc"],"one":[14,"def"]}"#).unwrap();
+    assert_eq!(map.get_default(), (FourBitMetadata(15), "abc"));
+    #[cfg(feature = "compiled_data")]
+    {
+        let rules = PluralRules::try_new_cardinal(icu_locale_core::locale!("en").into()).unwrap();
+        assert_eq!(map.get(1u8.into(), &rules), (FourBitMetadata(14), "def"));
+        assert_eq!(map.get(2u8.into(), &rules), (FourBitMetadata(15), "abc"));
+    }
+}
+
+#[cfg(feature = "datagen")]
+#[test]
+fn test_serde_nonzero_metadata_roundtrip() {
+    let m15 = FourBitMetadata::try_from_byte(15).unwrap();
+    let m14 = FourBitMetadata::try_from_byte(14).unwrap();
+    for plural_elements in [
+        PluralElements::new((m15, "abc")),
+        PluralElements::new((m15, "abc")).with_one_value(Some((m14, "defg"))),
+    ] {
+        let ule = zerovec::ule::encode_varule_to_box(&plural_elements);
+        let json_str = serde_json::to_string(&ule).unwrap();
+        let json_ule: Box<PluralElementsPackedULE<str>> = serde_json::from_str(&json_str).unwrap();
+        assert_eq!(ule, json_ule);
+    }
 }
