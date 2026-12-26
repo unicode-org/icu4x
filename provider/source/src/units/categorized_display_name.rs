@@ -221,8 +221,8 @@ macro_rules! impl_units_display_names_providers {
     };
 }
 
-// The providers of every category are generated from the units tracker,
-// `provider/source/data/units/units_tracker.toml`.
+// The providers of every category are generated from the units file,
+// `components/experimental/data/dimension/units.toml`.
 #[rustfmt::skip]
 mod generated;
 

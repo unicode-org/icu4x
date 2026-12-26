@@ -10,8 +10,8 @@ use crate::{
     dimension::provider::units::display_names::UnitsDisplayNames, measure::measureunit::MeasureUnit,
 };
 
-// The categories and their units are generated from the units tracker,
-// `provider/source/data/units/units_tracker.toml`.
+// The categories and their units are generated from the units file,
+// `components/experimental/data/dimension/units.toml`.
 #[rustfmt::skip]
 mod generated;
 pub use generated::*;
