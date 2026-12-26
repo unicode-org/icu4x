@@ -2,6 +2,8 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
+#[cfg(feature = "unstable")]
+use crate::provider::adaboost::{AdaboostData, SegmenterAdaboostV1};
 use crate::provider::*;
 use crate::scaffold::{PotentiallyIllFormedUtf8, RuleBreakType, Utf8, Utf16};
 use crate::{GraphemeClusterSegmenter, GraphemeClusterSegmenterBorrowed};
@@ -14,6 +16,10 @@ use dictionary::*;
 mod lstm;
 #[cfg(feature = "lstm")]
 use lstm::*;
+#[cfg(feature = "unstable")]
+mod adaboost;
+#[cfg(feature = "unstable")]
+use adaboost::*;
 
 #[derive(Debug)]
 pub struct ComplexIterator<'data, 's, R: RuleBreakType>(ComplexIteratorInner<'data, 's, R>, usize);
@@ -23,6 +29,8 @@ enum ComplexIteratorInner<'data, 's, R: RuleBreakType> {
     Dictionary(DictionaryBreakIterator<'data, 's, R>),
     #[cfg(feature = "lstm")]
     Lstm(LstmSegmenterIterator<'data, 's, R>),
+    #[cfg(feature = "unstable")]
+    Adaboost(AdaboostSegmenterIterator<'data, 's, R>),
 }
 
 impl<R: RuleBreakType> Iterator for ComplexIterator<'_, '_, R> {
@@ -33,17 +41,28 @@ impl<R: RuleBreakType> Iterator for ComplexIterator<'_, '_, R> {
             ComplexIteratorInner::Dictionary(ref mut iter) => iter.next(),
             #[cfg(feature = "lstm")]
             ComplexIteratorInner::Lstm(ref mut iter) => iter.next(),
+            #[cfg(feature = "unstable")]
+            ComplexIteratorInner::Adaboost(ref mut iter) => iter.next(),
         }
         .map(|n| n + self.1)
     }
 }
 
 #[derive(Debug, Clone)]
-#[cfg_attr(feature = "lstm", expect(clippy::large_enum_variant))]
+#[cfg_attr(
+    any(feature = "lstm", feature = "unstable"),
+    expect(clippy::large_enum_variant)
+)]
 enum ComplexPayload {
     Dict(DataPayload<ErasedMarker<DictionaryBreakData<'static>>>),
     #[cfg(feature = "lstm")]
     Lstm(DataPayload<ErasedMarker<LstmData<'static>>>),
+    #[cfg(feature = "unstable")]
+    Adaboost {
+        model: DataPayload<SegmenterAdaboostV1>,
+        /// Only for a model with radical features
+        radicals: Option<DataPayload<SegmenterUnihanRadicalV1>>,
+    },
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -51,6 +70,11 @@ pub enum ComplexPayloadBorrowed<'data> {
     Dict(&'data DictionaryBreakData<'data>),
     #[cfg(feature = "lstm")]
     Lstm(&'data LstmData<'data>),
+    #[cfg(feature = "unstable")]
+    Adaboost {
+        model: &'data AdaboostData<'data>,
+        radicals: Option<&'data UnihanRadicalsData<'data>>,
+    },
 }
 
 impl<'data> ComplexPayloadBorrowed<'data> {
@@ -68,6 +92,10 @@ impl<'data> ComplexPayloadBorrowed<'data> {
                 #[cfg(feature = "lstm")]
                 Self::Lstm(lstm) => ComplexIteratorInner::Lstm(
                     LstmSegmenter::new(lstm, grapheme).segment_str(input),
+                ),
+                #[cfg(feature = "unstable")]
+                Self::Adaboost { model, radicals } => ComplexIteratorInner::Adaboost(
+                    AdaboostSegmenter::new(model, radicals).segment_str(input),
                 ),
             },
             offset,
@@ -89,6 +117,10 @@ impl<'data> ComplexPayloadBorrowed<'data> {
                 Self::Lstm(lstm) => ComplexIteratorInner::Lstm(
                     LstmSegmenter::new(lstm, grapheme).segment_utf8(input),
                 ),
+                #[cfg(feature = "unstable")]
+                Self::Adaboost { model, radicals } => ComplexIteratorInner::Adaboost(
+                    AdaboostSegmenter::new(model, radicals).segment_utf8(input),
+                ),
             },
             offset,
         )
@@ -109,6 +141,10 @@ impl<'data> ComplexPayloadBorrowed<'data> {
                 Self::Lstm(lstm) => ComplexIteratorInner::Lstm(
                     LstmSegmenter::new(lstm, grapheme).segment_utf16(input),
                 ),
+                #[cfg(feature = "unstable")]
+                Self::Adaboost { model, radicals } => ComplexIteratorInner::Adaboost(
+                    AdaboostSegmenter::new(model, radicals).segment_utf16(input),
+                ),
             },
             offset,
         )
@@ -121,6 +157,11 @@ impl ComplexPayload {
             ComplexPayload::Dict(dict) => ComplexPayloadBorrowed::Dict(dict.get()),
             #[cfg(feature = "lstm")]
             ComplexPayload::Lstm(lstm) => ComplexPayloadBorrowed::Lstm(lstm.get()),
+            #[cfg(feature = "unstable")]
+            ComplexPayload::Adaboost { model, radicals } => ComplexPayloadBorrowed::Adaboost {
+                model: model.get(),
+                radicals: radicals.as_ref().map(DataPayload::get),
+            },
         }
     }
 }
@@ -135,6 +176,11 @@ impl ComplexPayloadBorrowed<'static> {
             ComplexPayloadBorrowed::Lstm(lstm) => {
                 ComplexPayload::Lstm(DataPayload::from_static_ref(lstm))
             }
+            #[cfg(feature = "unstable")]
+            ComplexPayloadBorrowed::Adaboost { model, radicals } => ComplexPayload::Adaboost {
+                model: DataPayload::from_static_ref(model),
+                radicals: radicals.map(DataPayload::from_static_ref),
+            },
         }
     }
 }

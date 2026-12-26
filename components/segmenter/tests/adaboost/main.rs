@@ -5,11 +5,9 @@
 #![allow(dead_code)]
 
 use icu_provider::prelude::*;
-use icu_segmenter::provider::{
-    Baked, UnihanRadicalsData,
-    adaboost::{AdaboostData, SegmenterAdaboostV1},
-};
-use std::iter::Peekable;
+#[cfg(test)]
+use icu_segmenter::provider::adaboost::AdaboostData;
+use icu_segmenter::provider::{Baked, UnihanRadicalsData, adaboost::SegmenterAdaboostV1};
 use std::str::CharIndices;
 #[cfg(test)]
 use zerovec::ZeroMap;
@@ -35,137 +33,166 @@ pub(crate) fn get_radical(radicals: &UnihanRadicalsData<'_>, ch: char) -> u8 {
     radicals.trie.get(ch)
 }
 
-pub(crate) struct Predictor<'a> {
+/// How many scalars left of a candidate boundary the features of [`AdaboostData`] can reach
+/// (`uw1` and `tw1` start at offset `-3`).
+///
+/// [`AdaboostData`]: icu_segmenter::provider::adaboost::AdaboostData
+const LEFT: usize = 3;
+/// How many scalars right of the scalar at offset `0` the features of [`AdaboostData`] can reach
+/// (`uw6` and `tw4` end at offset `2`).
+///
+/// [`AdaboostData`]: icu_segmenter::provider::adaboost::AdaboostData
+const RIGHT: usize = 2;
+/// The scalars at offsets `-LEFT..=RIGHT` from a candidate boundary.
+const WINDOW: usize = LEFT + 1 + RIGHT;
+
+pub(crate) struct Predictor {
     model: DataPayload<SegmenterAdaboostV1>,
-    radicals: &'a UnihanRadicalsData<'a>,
+    radicals: &'static UnihanRadicalsData<'static>,
 }
 
-pub(crate) struct NgramPredictor {
-    model: DataPayload<SegmenterAdaboostV1>,
-}
-
-pub(crate) struct AdaboostSegmenterIterator<'predictor, 'data, 's> {
-    predictor: &'predictor Predictor<'data>,
-    chars: Peekable<CharIndices<'s>>,
+pub(crate) struct AdaboostSegmenterIterator<'predictor, 's> {
+    predictor: &'predictor Predictor,
+    chars: CharIndices<'s>,
+    /// The length of the input, which is always the last break.
     len: usize,
-    previous: Option<char>,
-    previous_previous: Option<char>,
+    /// The scalars at offsets `-LEFT..=RIGHT` from the next candidate boundary, before shifting.
+    window: [Option<(usize, char)>; WINDOW],
 }
 
-impl Iterator for AdaboostSegmenterIterator<'_, '_, '_> {
+impl Iterator for AdaboostSegmenterIterator<'_, '_> {
     type Item = usize;
 
     fn next(&mut self) -> Option<Self::Item> {
         loop {
-            let previous = self.previous?;
-            let Some((current_idx, current)) = self.chars.next() else {
-                self.previous = None;
+            self.window.rotate_left(1);
+            self.window[WINDOW - 1] = self.chars.next();
+            // `None` for empty input, and on every call after the end of the text
+            self.window[LEFT - 1]?;
+            let Some((pos, _)) = self.window[LEFT] else {
+                // The end of the text is always a break. The next shift empties offset `-1`.
                 return Some(self.len);
             };
-
-            let next = self.chars.peek().map(|(_, ch)| *ch);
-            let should_break =
-                self.predictor
-                    .score(self.previous_previous, previous, current, next)
-                    > 0;
-
-            self.previous_previous = Some(previous);
-            self.previous = Some(current);
-
-            if should_break {
-                return Some(current_idx);
+            if self
+                .predictor
+                .score(&self.window.map(|c| c.map(|(_, ch)| ch)))
+                > 0
+            {
+                return Some(pos);
             }
         }
     }
 }
 
-impl<'a> Predictor<'a> {
-    pub(crate) fn for_test() -> Self {
+impl Predictor {
+    fn new(attributes: &DataMarkerAttributes) -> Self {
         Self {
-            model: load_model(CHINESE_ADABOOST),
+            model: load_model(attributes),
             radicals: Baked::SINGLETON_SEGMENTER_UNIHAN_RADICAL_V1,
         }
     }
 
-    fn score(
-        &self,
-        previous_previous: Option<char>,
-        previous: char,
-        current: char,
-        next: Option<char>,
-    ) -> i64 {
-        let AdaboostData::Radical {
-            bias,
-            uw2,
-            uw3,
-            uw4,
-            uw5,
-            bw2,
-            rad,
-            lsrid,
-            rsrid,
-        } = self.model.get()
-        else {
-            panic!("the Chinese AdaBoost model should use radical features");
+    pub(crate) fn for_chinese() -> Self {
+        Self::new(CHINESE_ADABOOST)
+    }
+
+    pub(crate) fn for_japanese() -> Self {
+        Self::new(JAPANESE_ADABOOST)
+    }
+
+    pub(crate) fn for_thai() -> Self {
+        Self::new(THAI_ADABOOST)
+    }
+
+    /// Scores the candidate boundary in the middle of `window`, which holds the scalars at
+    /// offsets `-LEFT..=RIGHT` from it, or `None` past either end of the text.
+    fn score(&self, window: &[Option<char>; WINDOW]) -> i32 {
+        // Panics if a feature reaches past `LEFT` or `RIGHT`
+        let at = |offset: isize| {
+            window[LEFT
+                .checked_add_signed(offset)
+                .expect("feature reaches past LEFT")]
         };
-        let mut score = i64::from(*bias);
+        let (Some(previous), Some(current)) = (at(-1), at(0)) else {
+            unreachable!("a candidate boundary has a scalar on each side");
+        };
 
-        let current_radical = get_radical(self.radicals, current);
-        if current_radical != 0 {
-            add_weight(&mut score, rsrid.get_copied(&(previous, current_radical)));
+        let data = self.model.get();
+        let mut score = data.bias;
+        macro_rules! add {
+            ($field:ident, $key:expr) => {
+                if let Some(weight) = data.$field.as_ref().and_then(|m| m.get_copied(&$key)) {
+                    score += i32::from(weight);
+                }
+            };
         }
 
-        let previous_radical = get_radical(self.radicals, previous);
-        if previous_radical != 0 {
-            add_weight(&mut score, lsrid.get_copied(&(previous_radical, current)));
+        add!(uw3, previous);
+        add!(uw4, current);
+        add!(bw2, (previous, current));
+
+        if let Some(left) = at(-2) {
+            add!(uw2, left);
+            add!(bw1, (left, previous));
+            add!(tw2, (left, previous, current));
+            if let Some(left_left) = at(-3) {
+                add!(uw1, left_left);
+                add!(tw1, (left_left, left, previous));
+            }
         }
 
-        if previous_radical != 0 && current_radical != 0 {
-            add_weight(
-                &mut score,
-                rad.get_copied(&(previous_radical, current_radical)),
-            );
+        if let Some(right) = at(1) {
+            add!(uw5, right);
+            add!(bw3, (current, right));
+            add!(tw3, (previous, current, right));
+            if let Some(right_right) = at(2) {
+                add!(uw6, right_right);
+                add!(tw4, (current, right, right_right));
+            }
         }
 
-        add_weight(&mut score, bw2.get_copied(&(previous, current)));
-
-        if let Some(previous_previous) = previous_previous {
-            add_weight(&mut score, uw2.get_copied(&previous_previous));
-        }
-        add_weight(&mut score, uw3.get_copied(&previous));
-        add_weight(&mut score, uw4.get_copied(&current));
-        if let Some(next) = next {
-            add_weight(&mut score, uw5.get_copied(&next));
+        if data.rad.is_some() || data.lsrid.is_some() || data.rsrid.is_some() {
+            let previous_radical = get_radical(self.radicals, previous);
+            let current_radical = get_radical(self.radicals, current);
+            if previous_radical != 0 {
+                add!(lsrid, (previous_radical, current));
+            }
+            if current_radical != 0 {
+                add!(rsrid, (previous, current_radical));
+            }
+            if previous_radical != 0 && current_radical != 0 {
+                add!(rad, (previous_radical, current_radical));
+            }
         }
 
         score
     }
 
-    pub(crate) fn segment_str<'predictor, 's>(
-        &'predictor self,
-        input: &'s str,
-    ) -> AdaboostSegmenterIterator<'predictor, 'a, 's> {
-        let mut chars = input.char_indices().peekable();
-        let previous = chars.next().map(|(_, ch)| ch);
+    pub(crate) fn segment_str<'s>(&self, input: &'s str) -> AdaboostSegmenterIterator<'_, 's> {
+        let mut chars = input.char_indices();
+        let mut window = [None; WINDOW];
+        // The first shift moves the first scalar to offset `-1`
+        for slot in &mut window[LEFT..] {
+            *slot = chars.next();
+        }
         AdaboostSegmenterIterator {
             predictor: self,
             chars,
             len: input.len(),
-            previous,
-            previous_previous: None,
+            window,
         }
     }
 
-    pub(crate) fn predict(&self, input: &str) -> Vec<i64> {
+    pub(crate) fn predict(&self, input: &str) -> Vec<i32> {
         let chars = input.chars().collect::<Vec<_>>();
         (1..chars.len())
             .map(|i| {
-                self.score(
-                    i.checked_sub(2).map(|j| chars[j]),
-                    chars[i - 1],
-                    chars[i],
-                    chars.get(i + 1).copied(),
-                )
+                self.score(&core::array::from_fn(|j| {
+                    (i + j)
+                        .checked_sub(LEFT)
+                        .and_then(|k| chars.get(k))
+                        .copied()
+                }))
             })
             .collect()
     }
@@ -183,137 +210,34 @@ impl<'a> Predictor<'a> {
     }
 }
 
-impl NgramPredictor {
-    pub(crate) fn for_thai() -> Self {
-        Self {
-            model: load_model(THAI_ADABOOST),
-        }
-    }
-
-    pub(crate) fn for_japanese() -> Self {
-        Self {
-            model: load_model(JAPANESE_ADABOOST),
-        }
-    }
-
-    pub(crate) fn predict(&self, sentence: &str) -> Vec<i32> {
-        let AdaboostData::Ngram {
-            bias,
-            uw1,
-            uw2,
-            uw3,
-            uw4,
-            uw5,
-            uw6,
-            bw1,
-            bw2,
-            bw3,
-            tw1,
-            tw2,
-            tw3,
-            tw4,
-        } = self.model.get()
-        else {
-            panic!("the Thai and Japanese AdaBoost models should use n-gram features");
-        };
-        let chars: Vec<char> = sentence.chars().collect();
-        let mut mask = Vec::with_capacity(chars.len().saturating_sub(1));
-
-        for i in 1..chars.len() {
-            let previous = chars[i - 1];
-            let current = chars[i];
-            let mut score = *bias;
-
-            if i > 2 {
-                let key: String = chars[i - 3..=i - 1].iter().collect();
-                add_doubled_weight(&mut score, tw1.get_copied(&key));
-                add_doubled_weight(&mut score, uw1.get_copied(&chars[i - 3]));
-            }
-            if i > 1 {
-                let key: String = chars[i - 2..=i].iter().collect();
-                add_doubled_weight(&mut score, tw2.get_copied(&key));
-                add_doubled_weight(&mut score, bw1.get_copied(&(chars[i - 2], previous)));
-                add_doubled_weight(&mut score, uw2.get_copied(&chars[i - 2]));
-            }
-            if i + 1 < chars.len() {
-                let key: String = chars[i - 1..=i + 1].iter().collect();
-                add_doubled_weight(&mut score, tw3.get_copied(&key));
-                add_doubled_weight(&mut score, bw3.get_copied(&(current, chars[i + 1])));
-                add_doubled_weight(&mut score, uw5.get_copied(&chars[i + 1]));
-            }
-            if i + 2 < chars.len() {
-                let key: String = chars[i..=i + 2].iter().collect();
-                add_doubled_weight(&mut score, tw4.get_copied(&key));
-                add_doubled_weight(&mut score, uw6.get_copied(&chars[i + 2]));
-            }
-
-            add_doubled_weight(&mut score, bw2.get_copied(&(previous, current)));
-            add_doubled_weight(&mut score, uw3.get_copied(&previous));
-            add_doubled_weight(&mut score, uw4.get_copied(&current));
-            mask.push(score);
-        }
-
-        mask
-    }
-
-    pub(crate) fn predict_breakpoints(&self, sentence: &str) -> Vec<usize> {
-        let mut breakpoints = vec![0];
-        let mut offset = 0;
-        for (&score, ch) in self.predict(sentence).iter().zip(sentence.chars()) {
-            offset += ch.len_utf8();
-            if score > 0 {
-                breakpoints.push(offset);
-            }
-        }
-        breakpoints
-    }
-}
-
-fn add_weight(score: &mut i64, weight: Option<i16>) {
-    if let Some(weight) = weight {
-        *score += i64::from(weight);
-    }
-}
-
-fn add_doubled_weight(score: &mut i32, weight: Option<i16>) {
-    if let Some(weight) = weight {
-        *score += i32::from(weight) * 2;
-    }
+#[cfg(test)]
+fn parse_reference_scores(reference: &str) -> Vec<i32> {
+    reference
+        .split_whitespace()
+        .map(|s| s.parse::<i32>().expect("failed to parse reference score"))
+        .collect()
 }
 
 #[cfg(test)]
-fn python_test_output() -> Vec<i64> {
-    const PYTHON_OUTPUT: &str = include_str!("python_test_output.txt");
-    PYTHON_OUTPUT
-        .split_whitespace()
-        .filter(|s| !s.is_empty())
-        .map(|s| s.parse::<i64>().expect("failed to parse reference float"))
-        .collect()
+fn python_test_output() -> Vec<i32> {
+    parse_reference_scores(include_str!("python_test_output.txt"))
 }
 
 #[cfg(test)]
 fn python_test_output_thai() -> Vec<i32> {
-    const PYTHON_OUTPUT: &str = include_str!("python_test_output_thai.txt");
-    PYTHON_OUTPUT
-        .split_whitespace()
-        .filter(|s| !s.is_empty())
-        .map(|s| s.parse::<i32>().expect("failed to parse reference float"))
-        .collect()
+    parse_reference_scores(include_str!("python_test_output_thai.txt"))
 }
 
 #[cfg(test)]
-fn empty_predictor(bias: i32) -> Predictor<'static> {
+fn empty_predictor(bias: i32) -> Predictor {
     Predictor {
-        model: DataPayload::from_owned(AdaboostData::Radical {
+        model: DataPayload::from_owned(AdaboostData {
             bias,
-            uw2: ZeroMap::new(),
-            uw3: ZeroMap::new(),
-            uw4: ZeroMap::new(),
-            uw5: ZeroMap::new(),
-            bw2: ZeroMap::new(),
-            rad: ZeroMap::new(),
-            lsrid: ZeroMap::new(),
-            rsrid: ZeroMap::new(),
+            // Present but empty, so that the radical lookups still run
+            rad: Some(ZeroMap::new()),
+            lsrid: Some(ZeroMap::new()),
+            rsrid: Some(ZeroMap::new()),
+            ..Default::default()
         }),
         radicals: Baked::SINGLETON_SEGMENTER_UNIHAN_RADICAL_V1,
     }
@@ -321,7 +245,7 @@ fn empty_predictor(bias: i32) -> Predictor<'static> {
 
 #[test]
 fn exact_scores_match_python() {
-    let predictor = Predictor::for_test();
+    let predictor = Predictor::for_chinese();
     assert_eq!(
         predictor.predict("根据最新的财报数据显示"),
         [-1346, 3484, -565, 3642, 3702, -1509, -9, -285, 2373, -1364]
@@ -331,13 +255,42 @@ fn exact_scores_match_python() {
 #[test]
 fn new_model_scores_match_reference() {
     let sentence = "これはひらがなです";
-    let japanese = NgramPredictor::for_japanese();
+    let japanese = Predictor::for_japanese();
 
     assert_eq!(
         japanese.predict(sentence),
-        [-14783, -11637, 8897, -17055, -14447, -499, -11029, -6673]
+        [-7391, -5818, 4449, -8527, -7223, -249, -5514, -3336]
     );
     assert_eq!(japanese.predict_breakpoints(sentence), [0, 9]);
+}
+
+#[test]
+fn streaming_matches_predict() {
+    for (predictor, sentence) in [
+        (
+            Predictor::for_chinese(),
+            "根据最新的财报数据显示，该公司的市盈率已经达到了历史最低点。",
+        ),
+        (
+            Predictor::for_japanese(),
+            "これはひらがなです。東京へ行きました",
+        ),
+        (
+            Predictor::for_thai(),
+            "ประเทศไทย หรือชื่อทางการว่า ราชอาณาจักรไทย เดิมเรียกว่า สยาม",
+        ),
+    ] {
+        let mut expected = predictor.predict_breakpoints(sentence);
+        expected.remove(0);
+        if expected.last() != Some(&sentence.len()) {
+            expected.push(sentence.len());
+        }
+        assert_eq!(
+            predictor.segment_str(sentence).collect::<Vec<_>>(),
+            expected,
+            "{sentence}"
+        );
+    }
 }
 
 #[test]
@@ -374,8 +327,8 @@ fn unicode_byte_offsets_and_missing_radicals() {
 fn rust_matches_python_probs() {
     let python = python_test_output();
     let python_thai = python_test_output_thai();
-    let predictor = Predictor::for_test();
-    let predictor_thai = NgramPredictor::for_thai();
+    let predictor = Predictor::for_chinese();
+    let predictor_thai = Predictor::for_thai();
 
     let sentence =
         "根据最新的财报数据显示，该公司的市盈率已经达到了历史最低点，但是其核心竞争力依然保持稳定增长的态势。"
@@ -403,6 +356,25 @@ fn rust_matches_python_probs() {
         assert!(
             diff <= tol,
             "mismatch at index {i}: got={got:}, expected={expected:}, diff={diff:}"
+        );
+    }
+}
+
+#[test]
+fn short_chinese_input() {
+    // Shorter than the window: the missing slots are `None`, and the features that would read
+    // them are skipped, exactly as at the edges of longer text.
+    let predictor = Predictor::for_chinese();
+    for sentence in ["", "中", "中国", "中国人"] {
+        let mut expected = predictor.predict_breakpoints(sentence);
+        expected.remove(0);
+        if !sentence.is_empty() {
+            expected.push(sentence.len());
+        }
+        assert_eq!(
+            predictor.segment_str(sentence).collect::<Vec<_>>(),
+            expected,
+            "{sentence}"
         );
     }
 }
