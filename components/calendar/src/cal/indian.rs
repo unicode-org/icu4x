@@ -129,6 +129,10 @@ impl DateFieldsResolver for Indian {
 
         calendrical_calculations::gregorian::day_before_year(year_iso) + day_of_year_iso as i64
     }
+
+    fn date_from_rata_die(&self, rd: RataDie) -> ArithmeticDate<Self> {
+        self.from_rata_die(rd).0
+    }
 }
 
 impl crate::cal::scaffold::UnstableSealed for Indian {}

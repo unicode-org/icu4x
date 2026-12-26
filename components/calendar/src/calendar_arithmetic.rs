@@ -233,9 +233,24 @@ pub(crate) trait DateFieldsResolver: Calendar {
 
     /// The number of months for the given year.
     ///
-    /// The default impl is for non-lunisolar calendars with 12 months!
+    /// The default impl is for non-lunisolar calendars with 12 months! Calendars that override it
+    /// must also override [`Self::balance_month`].
     fn months_in_provided_year(_year: Self::YearInfo) -> u8 {
         12
+    }
+
+    /// Returns the year and ordinal month that `BalanceNonISODate` balances `ordinal_month` in
+    /// `year` to, for an `ordinal_month` outside of `year`, or `None` to have it step through the
+    /// years one at a time.
+    ///
+    /// The default impl is for non-lunisolar calendars with 12 months!
+    #[inline]
+    fn balance_month(
+        &self,
+        year: Self::YearInfo,
+        ordinal_month: i32,
+    ) -> Option<(Self::YearInfo, u8)> {
+        Some(balance_month_in_equal_years(self, year, ordinal_month, 12))
     }
 
     /// A lower bound for the number of months in `years` years, starting from the beginning of this year.
@@ -286,6 +301,33 @@ pub(crate) trait DateFieldsResolver: Calendar {
     // Date-to-RD conversion
     // Used internally for implementing date arithmetic
     fn to_rata_die_inner(year: Self::YearInfo, month: u8, day: u8) -> RataDie;
+
+    // RD-to-date conversion, the inverse of `to_rata_die_inner`
+    // Used internally for implementing date arithmetic
+    //
+    // Precondition: `rd` is in `VALID_RD_RANGE`
+    fn date_from_rata_die(&self, rd: RataDie) -> ArithmeticDate<Self>
+    where
+        Self: Sized;
+}
+
+/// [`DateFieldsResolver::balance_month`] for calendars where every year has `months_in_year`
+/// months
+#[inline]
+pub(crate) fn balance_month_in_equal_years<C: DateFieldsResolver + ?Sized>(
+    cal: &C,
+    year: C::YearInfo,
+    ordinal_month: i32,
+    months_in_year: u8,
+) -> (C::YearInfo, u8) {
+    let months_in_year = i32::from(months_in_year);
+    let months_after_first_month = ordinal_month - 1;
+    let year = cal.year_info_from_extended(
+        cal.extended_from_year_info(year) + months_after_first_month.div_euclid(months_in_year),
+    );
+    // In 1..=months_in_year
+    let ordinal_month = months_after_first_month.rem_euclid(months_in_year) + 1;
+    (year, ordinal_month as u8)
 }
 
 impl<C: DateFieldsResolver> ArithmeticDate<C> {
@@ -592,6 +634,18 @@ impl<C: DateFieldsResolver> ArithmeticDate<C> {
         let mut resolved_month = ordinal_month;
         // 1. Let _monthsInYear_ be CalendarMonthsInYear(_calendar_, _resolvedYear_).
         let mut months_in_year = C::months_in_provided_year(resolved_year);
+        // Non-spec optimization: let the calendar balance the month directly, if it can, instead of
+        // stepping through the years one at a time below. A month in the year before or after
+        // this one is quicker to step to.
+        let months_in_year_i32 = i32::from(months_in_year);
+        if !(1 - months_in_year_i32..=2 * months_in_year_i32).contains(&resolved_month)
+            && let Some((year, month)) = cal.balance_month(resolved_year, resolved_month)
+        {
+            debug_assert!((1..=C::months_in_provided_year(year)).contains(&month));
+            resolved_year = year;
+            resolved_month = i32::from(month);
+            months_in_year = C::months_in_provided_year(resolved_year);
+        }
         // 1. Repeat, while _resolvedMonth_ &le; 0,
         //   1. Set _resolvedYear_ to _resolvedYear_ - 1.
         //   1. Set _monthsInYear_ to CalendarMonthsInYear(_calendar_, _resolvedYear_).
@@ -915,14 +969,38 @@ impl<C: DateFieldsResolver> ArithmeticDate<C> {
         // 1. Let _balancedDate_ be BalanceNonISODate(_calendar_, _endOfMonth_.[[Year]], _endOfMonth_.[[Month]], _regulatedDay_ + 7 * _duration_.[[Weeks]] + _duration_.[[Days]]).
         // 1. Let _result_ be ? CalendarIntegersToISO(_calendar_, _balancedDate_.[[Year]], _balancedDate_.[[Month]], _balancedDate_.[[Day]]).
         // 1. Return _result_.
+        let day = duration.add_weeks_and_days_to(regulated_day);
+
+        // Non-spec optimization: balancing the day steps through the months one at a time. Beyond
+        // a few years' worth of days, it is quicker to add them to the R.D. of the first day of the
+        // month, which gives the same date.
+        if day.unsigned_abs() > 1000 {
+            return Self::add_days_to_first_of_month(end_of_month, day, cal);
+        }
+
         let balanced = Self::new_balanced(
             end_of_month.year,
             i32::from(end_of_month.ordinal_month),
-            duration.add_weeks_and_days_to(regulated_day),
+            day,
             cal,
         );
 
         balanced.into_checked(cal).ok_or(DateAddError::Overflow)
+    }
+
+    /// The date `day - 1` days after the first day of the month of `date`, as
+    /// `BalanceNonISODate(date.year, date.month, day)` computes it but through R.D.
+    #[cold]
+    fn add_days_to_first_of_month(
+        date: UncheckedArithmeticDate<C>,
+        day: i32,
+        cal: &C,
+    ) -> Result<Self, DateAddError> {
+        let rd = C::to_rata_die_inner(date.year, date.ordinal_month, 1) + i64::from(day - 1);
+        if !VALID_RD_RANGE.contains(&rd) {
+            return Err(DateAddError::Overflow);
+        }
+        Ok(cal.date_from_rata_die(rd))
     }
 
     /// Implements the Temporal abstract operation `NonISODateUntil`.
@@ -1001,10 +1079,10 @@ impl<C: DateFieldsResolver> ArithmeticDate<C> {
         if matches!(options.largest_unit, Some(DateDurationUnit::Years)) {
             let mut candidate_years = sign;
 
-            // Non-spec optimization: try to fast-forward candidate_years to
-            // a year value that does not surpass
+            // Non-spec optimization: fast-forward to a year value that does not surpass
             if min_years != 0 {
-                candidate_years = min_years
+                years = min_years;
+                candidate_years = min_years + sign;
             };
 
             while !surpasses_checker.surpasses_years(candidate_years) {
@@ -1028,21 +1106,19 @@ impl<C: DateFieldsResolver> ArithmeticDate<C> {
         ) {
             let mut candidate_months = sign;
 
-            // Non-spec optimization: try to fast-forward candidate_months to
-            // a month value that does not surpass
-            if options.largest_unit == Some(DateDurationUnit::Months) && min_years != 0 {
-                // If largest_unit = Months, then compute the calendar-specific minimum number of
-                // months corresponding to min_years.
-                let min_months = C::min_months_from(self.year(), min_years);
+            // Non-spec optimization: fast-forward to a month value that does not surpass
+            let min_months = surpasses_checker.min_months();
+            if min_months != 0 {
                 // clippy rejects: debug_assert!(!surpasses_checker.surpasses_months(min_months));
                 #[cfg(debug_assertions)]
                 {
                     let mut debug_checker = SurpassesChecker::new(self, other, sign, cal);
-                    debug_checker.surpasses_years(years);
+                    debug_checker.set_years(years);
                     let min_months_valid = !debug_checker.surpasses_months(min_months);
                     debug_assert!(min_months_valid);
                 }
-                candidate_months = min_months
+                months = min_months;
+                candidate_months = min_months + sign;
             }
 
             while !surpasses_checker.surpasses_months(candidate_months) {
@@ -1076,10 +1152,28 @@ impl<C: DateFieldsResolver> ArithmeticDate<C> {
         //   a. Set days to candidateDays.
         //   b. Set candidateDays to candidateDays + sign.
         let mut days = 0;
-        // There is no pressing need to optimize candidate_days here: the early-return RD arithmetic
-        // optimization will be hit if the largest_unit is weeks/days, and if it is months or years we will
-        // arrive here with a candidate date that is at most 31 days off. We can run this loop 31 times.
         let mut candidate_days = sign;
+
+        // Non-spec optimization: fast-forward to the number of days from the date that the loop
+        // below adds days to (the regulated date with the weeks added) to the target. Balancing
+        // days is the same as adding them to the R.D., so this many days reach the target exactly
+        // and do not surpass it, and the loop stops at the next candidate.
+        let days_to_target = surpasses_checker.days_to_target();
+        if days_to_target * sign > 0 {
+            // clippy rejects: debug_assert!(!surpasses_checker.surpasses_days(days_to_target));
+            #[cfg(debug_assertions)]
+            {
+                let mut debug_checker = SurpassesChecker::new(self, other, sign, cal);
+                debug_checker.set_years(years);
+                debug_checker.set_months(months);
+                debug_checker.set_weeks(weeks);
+                let days_to_target_valid = !debug_checker.surpasses_days(days_to_target);
+                debug_assert!(days_to_target_valid);
+            }
+            days = days_to_target;
+            candidate_days = days_to_target + sign;
+        }
+
         while !surpasses_checker.surpasses_days(candidate_days) {
             days = candidate_days;
             candidate_days += sign;
@@ -1101,6 +1195,7 @@ struct SurpassesChecker<'a, C: DateFieldsResolver> {
     cal_date_2: &'a ArithmeticDate<C>,
     sign: i32,
     cal: &'a C,
+    base_month: Month,
     y0: <C as DateFieldsResolver>::YearInfo,
     m0: u8,
     end_of_month: UncheckedArithmeticDate<C>,
@@ -1120,10 +1215,12 @@ impl<'a, C: DateFieldsResolver> SurpassesChecker<'a, C> {
             cal_date_2,
             sign,
             cal,
-            y0: cal.year_info_from_extended(0),
+            base_month: cal.month_from_ordinal(parts.year(), parts.month()),
+            // Placeholders until `set_years` and `set_months` are called
+            y0: parts.year(),
             m0: 0,
             end_of_month: UncheckedArithmeticDate {
-                year: cal.year_info_from_extended(0),
+                year: parts.year(),
                 ordinal_month: 0,
                 day: 0,
             },
@@ -1141,27 +1238,50 @@ impl<'a, C: DateFieldsResolver> SurpassesChecker<'a, C> {
         // 1. Let parts be CalendarISOToDate(calendar, fromIsoDate).
         // 2. Let calDate2 be CalendarISOToDate(calendar, toIsoDate).
         // 3. Let y0 be parts.[[Year]] + years.
-        self.y0 = self
-            .cal
-            .year_info_from_extended(self.cal.extended_from_year_info(self.parts.year()) + years);
+        self.y0 = self.y0(years);
         // 4. If CompareSurpasses(sign, y0, parts.[[MonthCode]], parts.[[Day]], calDate2) is true, return true.
-        let base_month = self
-            .cal
-            .month_from_ordinal(self.parts.year(), self.parts.month());
         let surpasses_years = ArithmeticDate::<C>::compare_surpasses_lexicographic(
             self.sign,
             self.y0,
-            base_month,
+            self.base_month,
             self.parts.day(),
             self.cal_date_2,
             self.cal,
         );
         // 5. Let m0 be MonthCodeToOrdinal(calendar, y0, ! ConstrainMonthCode(calendar, y0, parts.[[MonthCode]], constrain)).
+        self.m0 = self.m0(self.y0);
 
-        let m0_result = self
+        // If the lexicographic check returns false, the spec continues to the
+        // ordinal check, which is implemented in `surpasses_months`.
+        surpasses_years || self.surpasses_months(0)
+    }
+
+    fn set_years(&mut self, years: i32) {
+        // 3. Let y0 be parts.[[Year]] + years.
+        self.y0 = self.y0(years);
+        // 5. Let m0 be MonthCodeToOrdinal(calendar, y0, ! ConstrainMonthCode(calendar, y0, parts.[[MonthCode]], constrain)).
+        self.m0 = self.m0(self.y0);
+    }
+
+    /// `parts.[[Year]] + years`
+    fn y0(&self, years: i32) -> C::YearInfo {
+        let y0 = self.cal.extended_from_year_info(self.parts.year()) + years;
+        // Non-spec optimization: reuse the years of the two dates rather than computing them again
+        if years == 0 {
+            self.parts.year()
+        } else if y0 == self.cal.extended_from_year_info(self.cal_date_2.year()) {
+            self.cal_date_2.year()
+        } else {
+            self.cal.year_info_from_extended(y0)
+        }
+    }
+
+    /// `MonthCodeToOrdinal(calendar, y0, ! ConstrainMonthCode(calendar, y0, parts.[[MonthCode]], constrain))`
+    fn m0(&self, y0: C::YearInfo) -> u8 {
+        match self
             .cal
-            .ordinal_from_month(self.y0, base_month, Overflow::Constrain);
-        self.m0 = match m0_result {
+            .ordinal_from_month(y0, self.base_month, Overflow::Constrain)
+        {
             Ok(m0) => m0,
             Err(_) => {
                 debug_assert!(
@@ -1170,16 +1290,7 @@ impl<'a, C: DateFieldsResolver> SurpassesChecker<'a, C> {
                 );
                 1
             }
-        };
-
-        // If the lexicographic check returns false, the spec continues to the
-        // ordinal check, which is implemented in `surpasses_months`.
-        surpasses_years || self.surpasses_months(0)
-    }
-
-    #[inline]
-    fn set_years(&mut self, years: i32) {
-        self.surpasses_years(years);
+        }
     }
 
     fn surpasses_months(&mut self, months: i32) -> bool {
@@ -1197,6 +1308,41 @@ impl<'a, C: DateFieldsResolver> SurpassesChecker<'a, C> {
             self.parts.day(),
             self.cal_date_2,
         )
+    }
+
+    /// A number of months that does not surpass, at most a few months short of the number of
+    /// months in the result.
+    ///
+    /// This must be called after `set_years`.
+    fn min_months(&self) -> i32 {
+        let (earlier, later) = if self.sign > 0 {
+            (self.y0, self.cal_date_2.year())
+        } else {
+            (self.cal_date_2.year(), self.y0)
+        };
+        // A lower bound for the number of months from the start of the earlier year to the start
+        // of the later one
+        let whole_years = later - earlier;
+        let months_in_whole_years = if whole_years == 1 {
+            // Exact, unlike `min_months_from`
+            i32::from(C::months_in_provided_year(earlier))
+        } else {
+            C::min_months_from(earlier, whole_years)
+        };
+        // So the target's month is at least this many months away from `y0`/`m0`
+        let (m0, target_month) = (i32::from(self.m0), i32::from(self.cal_date_2.month()));
+        let months_to_target_month = if self.sign > 0 {
+            months_in_whole_years - m0 + target_month
+        } else {
+            -(months_in_whole_years - target_month + m0)
+        };
+        // The month before the target's month does not surpass it, whatever the day
+        let min_months = months_to_target_month - self.sign;
+        if min_months * self.sign > 0 {
+            min_months
+        } else {
+            0
+        }
     }
 
     fn set_months(&mut self, months: i32) {
@@ -1254,6 +1400,26 @@ impl<'a, C: DateFieldsResolver> SurpassesChecker<'a, C> {
     #[inline]
     fn set_weeks(&mut self, weeks: i32) {
         self.surpasses_weeks(weeks);
+    }
+
+    /// The number of days from the date that `surpasses_days` adds days to (the regulated date
+    /// with the weeks added) to the target.
+    ///
+    /// This must be called after `set_weeks`.
+    fn days_to_target(&self) -> i32 {
+        let regulated_date = C::to_rata_die_inner(
+            self.end_of_month.year,
+            self.end_of_month.ordinal_month,
+            self.regulated_day,
+        );
+        let days = self.cal_date_2.to_rata_die() - regulated_date - 7 * i64::from(self.weeks);
+        match i32::try_from(days) {
+            Ok(days) => days,
+            Err(_) => {
+                debug_assert!(false, "this is at most a few weeks");
+                0
+            }
+        }
     }
 
     fn surpasses_days(&mut self, days: i32) -> bool {
@@ -1406,5 +1572,87 @@ mod tests {
 
         let date = Date::try_from_fields(fields, Default::default(), Buddhist).unwrap();
         assert_eq!(date.year().extended_year(), 0);
+    }
+
+    /// Checks [`DateFieldsResolver::balance_month`] against stepping through the years one at a
+    /// time, as `BalanceNonISODate` does
+    fn check_balance_month<C: DateFieldsResolver + Debug>(cal: &C) {
+        let step = |year: C::YearInfo, years: i32| {
+            cal.year_info_from_extended(cal.extended_from_year_info(year) + years)
+        };
+        for extended_year in (-50..50).chain(1950..2050) {
+            let year = cal.year_info_from_extended(extended_year);
+            for ordinal_month in (-300..=300).chain([-30_000, 30_000]) {
+                if (1..=i32::from(C::months_in_provided_year(year))).contains(&ordinal_month) {
+                    continue;
+                }
+                let Some(balanced) = cal.balance_month(year, ordinal_month) else {
+                    continue;
+                };
+                let (mut expected_year, mut expected_month) = (year, ordinal_month);
+                while expected_month <= 0 {
+                    expected_year = step(expected_year, -1);
+                    expected_month += i32::from(C::months_in_provided_year(expected_year));
+                }
+                while expected_month > i32::from(C::months_in_provided_year(expected_year)) {
+                    expected_month -= i32::from(C::months_in_provided_year(expected_year));
+                    expected_year = step(expected_year, 1);
+                }
+                assert_eq!(
+                    balanced,
+                    (expected_year, expected_month as u8),
+                    "month {ordinal_month} of {year:?} in {cal:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn test_balance_month() {
+        use crate::cal::abstract_gregorian::AbstractGregorian;
+        use crate::cal::iso::IsoEra;
+
+        check_balance_month(&AbstractGregorian(IsoEra));
+        check_balance_month(&Julian);
+        check_balance_month(&Coptic);
+        check_balance_month(&Ethiopian::new());
+        check_balance_month(&Indian);
+        check_balance_month(&Persian);
+        check_balance_month(&Hebrew);
+        check_balance_month(&Hijri::new_umm_al_qura());
+        check_balance_month(&ChineseTraditional::new());
+    }
+
+    /// Checks that adding many days, which goes through R.D., adds them to the R.D.
+    fn check_add_many_days<C: DateFieldsResolver + Debug>(cal: &C) {
+        for rd in (-100..100).map(|i| RataDie::new(738_000 + 97 * i)) {
+            let date = cal.date_from_rata_die(rd);
+            for days in [-100_000, -1001, -1000, 1000, 1001, 2000, 100_000] {
+                let duration = DateDuration::for_days(days);
+                let added = date
+                    .added(duration, cal, DateAddOptions::default())
+                    .unwrap();
+                assert_eq!(
+                    added.to_rata_die(),
+                    rd + i64::from(days),
+                    "{days} days after {rd:?} in {cal:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn test_add_many_days() {
+        use crate::cal::abstract_gregorian::AbstractGregorian;
+        use crate::cal::iso::IsoEra;
+
+        check_add_many_days(&AbstractGregorian(IsoEra));
+        check_add_many_days(&Julian);
+        check_add_many_days(&Coptic);
+        check_add_many_days(&Indian);
+        check_add_many_days(&Persian);
+        check_add_many_days(&Hebrew);
+        check_add_many_days(&Hijri::new_umm_al_qura());
+        check_add_many_days(&ChineseTraditional::new());
     }
 }
