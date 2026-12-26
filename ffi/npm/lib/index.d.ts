@@ -86,6 +86,8 @@ export { ReorderedIndexMap } from "./ReorderedIndexMap"
 
 export { Calendar } from "./Calendar"
 
+export { CalendarNamesUnstable } from "./CalendarNamesUnstable"
+
 export { CaseMapCloser } from "./CaseMapCloser"
 
 export { CaseMapper } from "./CaseMapper"

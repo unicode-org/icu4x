@@ -36,6 +36,28 @@ let termini = Object.assign({
         ]
     },
 
+    "CalendarNamesUnstable.forCalendar": {
+        func: (localeName, calendar) => icu.CalendarNamesUnstable.forCalendar(icu.Locale.fromString(localeName), calendar),
+        // For avoiding webpacking minifying issues:
+        funcName: "CalendarNamesUnstable.forCalendar",
+        expr: (localeName, calendar) => "icu.CalendarNamesUnstable.forCalendar(icu.Locale.fromString(localeName), calendar)".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2').replace(/([\( ])calendar([,\) \n])/, '$1' + calendar + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "calendar",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
     "CaseMapper.lowercase": {
         func: (s, localeName) => new icu.CaseMapper().lowercase(s, icu.Locale.fromString(localeName)),
         // For avoiding webpacking minifying issues:

@@ -84,6 +84,8 @@ export { ReorderedIndexMap } from "./ReorderedIndexMap.mjs"
 
 export { Calendar } from "./Calendar.mjs"
 
+export { CalendarNamesUnstable } from "./CalendarNamesUnstable.mjs"
+
 export { CaseMapCloser } from "./CaseMapCloser.mjs"
 
 export { CaseMapper } from "./CaseMapper.mjs"
