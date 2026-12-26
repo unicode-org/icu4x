@@ -787,6 +787,49 @@ impl DataExporter for BakedExporter {
                 }
             };
 
+            let dry_search = if !self.use_internal_fallback {
+                quote! {
+                    let metadata = #metadata_bake;
+                    if !icu_provider::baked::DataStore::contains(&Self::#data_ident, req.id, req.metadata.attributes_prefix_match) {
+                        return Err(icu_provider::DataErrorKind::IdentifierNotFound.with_req(<#marker_bake as icu_provider::DataMarker>::INFO, req))
+                    }
+                }
+            } else if deduplicated_values
+                .iter()
+                .all(|(_, ids)| ids.iter().all(|id| id.locale.is_unknown()))
+            {
+                quote! {
+                    // we need to use fallback, but all values are for root locale, so we just go there directly
+                    let mut req = req;
+                    req.id.locale = Default::default();
+                    let metadata = #metadata_bake;
+                    if !icu_provider::baked::DataStore::contains(&Self::#data_ident, req.id, req.metadata.attributes_prefix_match) {
+                        return Err(icu_provider::DataErrorKind::IdentifierNotFound.with_req(<#marker_bake as icu_provider::DataMarker>::INFO, req))
+                    }
+                }
+            } else {
+                quote! {
+                    let mut metadata = #metadata_bake;
+
+                    if !icu_provider::baked::DataStore::contains(&Self::#data_ident, req.id, req.metadata.attributes_prefix_match) {
+                        const FALLBACKER: icu_locale_fallback::LocaleFallbackerWithConfig<'static> =
+                            icu_locale_fallback::LocaleFallbacker::new()
+                                .for_config(<#marker_bake as icu_provider::DataMarker>::INFO.fallback_config);
+                        let mut fallback_iterator = FALLBACKER.fallback_for(req.id.locale.clone());
+                        loop {
+                            if icu_provider::baked::DataStore::contains(&Self::#data_ident, icu_provider::DataIdentifierBorrowed::for_marker_attributes_and_locale(req.id.marker_attributes, fallback_iterator.get()), req.metadata.attributes_prefix_match) {
+                                metadata.locale = Some(fallback_iterator.take());
+                                break;
+                            }
+                            if fallback_iterator.get().is_unknown() {
+                                return Err(icu_provider::DataErrorKind::IdentifierNotFound.with_req(<#marker_bake as icu_provider::DataMarker>::INFO, req));
+                            }
+                            fallback_iterator.step();
+                        }
+                    }
+                }
+            };
+
             self.write_impl_macros(
                 marker,
                 dependencies,
@@ -817,7 +860,9 @@ impl DataExporter for BakedExporter {
                         #maybe_msrv
                         impl icu_provider::DryDataProvider<#marker_bake> for $provider {
                             fn dry_load(&self, req: icu_provider::DataRequest) -> Result<icu_provider::DataResponseMetadata, icu_provider::DataError> {
-                                icu_provider::DataProvider::<#marker_bake>::load(self, req).map(|r| r.metadata)
+                                #dry_search
+
+                                Ok(metadata)
                             }
                         }
                     })
