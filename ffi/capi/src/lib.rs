@@ -39,7 +39,7 @@
 //! '>ICU4X website</a> for FFI docs and examples</p>
 //!
 //! This crate is `no_std`-compatible, but requires an allocator. If you wish to use it in `no_std` mode, you can either
-//! enable the `looping_panic_handler` and `libc_alloc` Cargo features, or write a wrapper crate that defines an
+//! enable the `looping_panic_handler` and `system_alloc` (or `libc_alloc`) Cargo features, or write a wrapper crate that defines an
 //! allocator/panic handler.
 //!
 //! <div class="stab unstable">
@@ -63,6 +63,18 @@ fn panic(_info: &core::panic::PanicInfo) -> ! {
 extern crate alloc;
 #[cfg(all(not(feature = "std"), feature = "libc_alloc"))]
 extern crate libc_alloc;
+#[cfg(all(
+    any(unix, windows),
+    any(
+        test,
+        all(
+            not(feature = "std"),
+            not(feature = "libc_alloc"),
+            feature = "system_alloc"
+        )
+    )
+))]
+mod system_alloc;
 
 #[cfg(feature = "datetime")]
 pub(crate) mod datetime_helpers;
@@ -100,7 +112,6 @@ pub mod unstable {
     // Common modules
     pub mod errors;
     pub mod locale_core;
-    #[cfg(feature = "logging")]
     pub mod logging;
     #[cfg(feature = "unstable")]
     pub mod parts;

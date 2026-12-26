@@ -57,7 +57,13 @@ Future<void> main(List<String> args) async {
         // On Windows, icu4x.lib is lacking /DEFAULTLIB directives to advise
         // the linker on what libraries to link against. To make up for that,
         // the libraries used have to be provided to the linker explicitly.
-        OS.windows => const ['MSVCRT', 'ws2_32', 'userenv', 'ntdll'],
+        OS.windows => const [
+          'MSVCRT',
+          'kernel32',
+          'ws2_32',
+          'userenv',
+          'ntdll',
+        ],
         // On Android, libm (math library) is not linked by default, but math
         // functions like `expf` referenced in Rust libicu4x require libm.
         OS.android => const ['m'],

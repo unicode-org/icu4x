@@ -16,11 +16,17 @@ pub mod ffi {
         ///
         /// Requires the `simple_logger` Cargo feature.
         ///
-        /// Returns `false` if there was already a logger set.
-        #[cfg(all(not(target_arch = "wasm32"), feature = "simple_logger"))]
+        /// Returns `false` if there was already a logger set, or if `simple_logger` is not enabled.
         #[diplomat::attr(demo_gen, disable)] // stateful
         pub fn init_simple_logger() -> bool {
-            simple_logger::init().is_ok()
+            #[cfg(all(not(target_arch = "wasm32"), feature = "simple_logger"))]
+            {
+                simple_logger::init().is_ok()
+            }
+            #[cfg(not(all(not(target_arch = "wasm32"), feature = "simple_logger")))]
+            {
+                false
+            }
         }
     }
 }
