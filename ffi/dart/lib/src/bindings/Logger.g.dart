@@ -32,7 +32,7 @@ final class Logger implements ffi.Finalizable {
   ///
   /// Requires the `simple_logger` Cargo feature.
   ///
-  /// Returns `false` if there was already a logger set.
+  /// Returns `false` if there was already a logger set, or if `simple_logger` is not enabled.
   static bool initSimpleLogger() {
     final result = _icu4x_Logger_init_simple_logger_mv1();
     return result;

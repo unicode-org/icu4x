@@ -9,7 +9,7 @@ Dart through [`pub.dev`](https://pub.dev/packages/icu4x).
 '>ICU4X website</a> for FFI docs and examples</p>
 
 This crate is `no_std`-compatible, but requires an allocator. If you wish to use it in `no_std` mode, you can either
-enable the `looping_panic_handler` and `libc_alloc` Cargo features, or write a wrapper crate that defines an
+enable the `looping_panic_handler` and `system_alloc` (or `libc_alloc`) Cargo features, or write a wrapper crate that defines an
 allocator/panic handler.
 
 <div class="stab unstable">
