@@ -7,6 +7,7 @@ use std::time::Duration;
 
 use icu_segmenter::GraphemeClusterSegmenter;
 use icu_segmenter::LineSegmenter;
+use icu_segmenter::SentenceSegmenter;
 use icu_segmenter::WordSegmenter;
 use icu_segmenter::options::LineBreakOptions;
 use icu_segmenter::options::LineBreakStrictness;
@@ -53,6 +54,17 @@ const WORD_CASES: &[TextCase] = &[
     TextCase {
         name: "Ja",
         text: TEST_STR_JA,
+    },
+    TextCase {
+        name: "Mixed",
+        text: TEST_STR_LONG_MIXED,
+    },
+];
+
+const SENTENCE_CASES: &[TextCase] = &[
+    TextCase {
+        name: "En",
+        text: TEST_STR_EN,
     },
     TextCase {
         name: "Mixed",
@@ -130,6 +142,19 @@ fn word_segmenters()
             },
             "/neo/dictionary",
         ),
+    ]
+}
+
+fn sentence_segmenters() -> impl IntoIterator<
+    Item = (
+        icu_segmenter::SentenceSegmenterBorrowed<'static>,
+        &'static str,
+    ),
+> {
+    [
+        (SentenceSegmenter::new(Default::default()), ""),
+        #[cfg(feature = "unstable")]
+        (SentenceSegmenter::new_neo(Default::default()), "/neo"),
     ]
 }
 
@@ -360,6 +385,60 @@ fn grapheme_break_iter_utf16(c: &mut Criterion) {
     }
 }
 
+fn sentence_break_iter_latin1(c: &mut Criterion) {
+    let mut group = c.benchmark_group("Sentence Break/Latin1");
+
+    for case in SENTENCE_CASES {
+        if !case.text.is_ascii() {
+            continue;
+        }
+
+        for (segmenter, variant) in sentence_segmenters() {
+            group.bench_function(format!("{}{}", case.name, variant), |b| {
+                b.iter(|| {
+                    black_box(&segmenter)
+                        .segment_latin1(black_box(case.text.as_bytes()))
+                        .count()
+                })
+            });
+        }
+    }
+}
+
+fn sentence_break_iter_str(c: &mut Criterion) {
+    let mut group = c.benchmark_group("Sentence Break/UTF8");
+
+    for case in SENTENCE_CASES {
+        for (segmenter, variant) in sentence_segmenters() {
+            group.bench_function(format!("{}{}", case.name, variant), |b| {
+                b.iter(|| {
+                    black_box(&segmenter)
+                        .segment_str(black_box(case.text))
+                        .count()
+                })
+            });
+        }
+    }
+}
+
+fn sentence_break_iter_utf16(c: &mut Criterion) {
+    let mut group = c.benchmark_group("Sentence Break/UTF16");
+
+    for case in SENTENCE_CASES {
+        let utf16 = case.text.encode_utf16().collect::<Vec<u16>>();
+
+        for (segmenter, variant) in sentence_segmenters() {
+            group.bench_function(format!("{}{}", case.name, variant), |b| {
+                b.iter(|| {
+                    black_box(&segmenter)
+                        .segment_utf16(black_box(&utf16))
+                        .count()
+                })
+            });
+        }
+    }
+}
+
 fn word_break_iter_latin1(c: &mut Criterion) {
     let mut group = c.benchmark_group("Word Break/Latin1");
 
@@ -426,6 +505,9 @@ criterion_group!(
     grapheme_break_iter_latin1,
     grapheme_break_iter_str,
     grapheme_break_iter_utf16,
+    sentence_break_iter_latin1,
+    sentence_break_iter_str,
+    sentence_break_iter_utf16,
     word_break_iter_latin1,
     word_break_iter_str,
     word_break_iter_utf16,

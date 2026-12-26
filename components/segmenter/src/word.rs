@@ -946,49 +946,19 @@ where
     T: ComplexRunSegmenter,
 {
     // word segmenter doesn't define break rules for some scripts such as Thai.
-    let start_iter = iter.iter.clone();
-    let start_point = iter.current_pos_data;
-    loop {
-        debug_assert!(!iter.is_eof());
-        iter.advance_iter();
-        if let Some(current_break_property) = iter.get_current_break_property() {
-            if current_break_property != iter.data.complex_property {
-                break;
-            }
-        } else {
-            // EOF
-            break;
-        }
-    }
-    let run_end = iter.current_pos_data.map_or(iter.len, |(pos, _)| pos);
+    let start = iter.get_current_position().unwrap_or(iter.len);
+    let run_start = start - T::char_len(left_codepoint);
+    let run_end = iter
+        .iter
+        .clone()
+        .find(|&(_, c)| iter.get_break_property(c) != iter.data.complex_property)
+        .map_or(iter.len, |(pos, _)| pos);
 
-    // Restore iterator to move to head of complex string
-    iter.iter = start_iter;
-    iter.current_pos_data = start_point;
-    let run_start = start_point.map_or(iter.len, |(pos, _)| pos) - T::char_len(left_codepoint);
     #[expect(clippy::unwrap_used)] // iter.complex present for word segmenter
     let breaks = T::segment_complex_run(iter.complex.unwrap(), &iter.input, run_start, run_end);
-    let previous_offset = start_point.map_or(iter.len, |(pos, _)| pos) - run_start;
-    iter.result_cache = result_cache_from_offsets(breaks, previous_offset);
+    iter.result_cache = result_cache_from_offsets(breaks, start - run_start);
     let first_pos = *iter.result_cache.as_slice().first()?;
-    let mut i = 0;
-    loop {
-        if i == first_pos {
-            iter.result_cache.next();
-            return iter.get_current_position();
-        }
-        debug_assert!(
-            i < first_pos,
-            "we should always arrive at first_pos: near index {:?}",
-            iter.get_current_position()
-        );
-        i += iter.get_current_codepoint().map_or(0, T::char_len);
-        iter.advance_iter();
-        if iter.is_eof() {
-            iter.result_cache = Default::default();
-            return Some(iter.len);
-        }
-    }
+    Some(iter.advance_to_cached_break(first_pos))
 }
 
 #[derive(Debug)]
