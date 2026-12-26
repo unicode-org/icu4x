@@ -5,7 +5,10 @@
 use core::fmt::Display;
 
 use super::super::provider::currency::{
-    essentials::{CurrencyEssentialsV1, SymbolEdgeLetters},
+    compact::CurrencyCompactShortV1,
+    essentials::{
+        CurrencyEssentials, CurrencyEssentialsV1, SymbolEdgeLetters, is_alpha_next_to_number,
+    },
     extended::CurrencyExtendedDataV1,
     fractions::{CurrencyFractionsV1, FractionInfo, Rounding},
     no_currency::{CurrencyPatternsNoCurrency, CurrencyPatternsNoCurrencyV1},
@@ -104,6 +107,9 @@ pub(crate) enum EmptySymbolFallback {
 pub struct CurrencyFormatter<V: AbstractFormatter> {
     value_formatter: V,
     currency_data: CurrencyFormatterData,
+    /// The short compact currency patterns, which only the compact short formatters
+    /// for a symbol or an ISO code have.
+    compact_patterns: Option<DataPayload<CurrencyCompactShortV1>>,
     options: CurrencyFormatterOptions,
     fraction_info: FractionInfo,
 }
@@ -198,6 +204,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
         Ok(Self {
             value_formatter,
             currency_data,
+            compact_patterns: None,
             options,
             fraction_info,
         })
@@ -229,6 +236,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
                 essential,
                 iso_code: currency.iso_code(),
             },
+            compact_patterns: None,
             options,
             fraction_info,
         })
@@ -261,6 +269,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
                 essential,
                 iso_code: currency.iso_code(),
             },
+            compact_patterns: None,
             options,
             fraction_info,
         })
@@ -320,6 +329,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
         Ok(Self {
             value_formatter,
             currency_data,
+            compact_patterns: None,
             options: Default::default(),
             fraction_info,
         })
@@ -386,6 +396,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
         Ok(Self {
             value_formatter,
             currency_data,
+            compact_patterns: None,
             options: Default::default(),
             fraction_info,
         })
@@ -414,6 +425,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
         Ok(Self {
             value_formatter,
             currency_data: CurrencyFormatterData::NoCurrency { patterns },
+            compact_patterns: None,
             options,
             fraction_info,
         })
@@ -443,6 +455,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
         Ok(Self {
             value_formatter,
             currency_data: CurrencyFormatterData::NoCurrency { patterns },
+            compact_patterns: None,
             options,
             fraction_info,
         })
@@ -977,6 +990,26 @@ impl<D1: ?Sized, D2: ?Sized, D3: ?Sized + DataProvider<icu_plurals::provider::Pl
 }
 
 impl CurrencyFormatter<CompactDecimalFormatter> {
+    /// Loads the short compact currency patterns, for the compact short formatters with
+    /// a symbol or an ISO code.
+    fn with_short_patterns<D>(
+        mut self,
+        provider: &D,
+        prefs: CurrencyFormatterPreferences,
+    ) -> Result<Self, DataError>
+    where
+        D: ?Sized + DataProvider<CurrencyCompactShortV1>,
+    {
+        let locale = CurrencyCompactShortV1::make_locale(prefs.locale_preferences);
+        let decimal_prefs = DecimalFormatterPreferences::from(&prefs);
+        let ids = decimal_prefs
+            .nu_id(&locale)
+            .into_iter()
+            .chain([DataIdentifierBorrowed::for_locale(&locale)]);
+        self.compact_patterns = Some(load_with_fallback(provider, ids)?.payload);
+        Ok(self)
+    }
+
     icu_provider::gen_buffer_data_constructors!(
         (
             prefs: CurrencyFormatterPreferences,
@@ -1103,7 +1136,8 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
             CurrencySymbolsV1::SHORT,
             options,
             EmptySymbolFallback::IsoCode,
-        )
+        )?
+        .with_short_patterns(&crate::provider::Baked, prefs)
     }
 
     /// Creates a new [`CurrencyFormatter`] for compact short number formatting with narrow currency symbols from compiled locale data.
@@ -1128,7 +1162,8 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
             CurrencySymbolsV1::NARROW,
             options,
             EmptySymbolFallback::IsoCode,
-        )
+        )?
+        .with_short_patterns(&crate::provider::Baked, prefs)
     }
 
     /// Creates a new [`CurrencyFormatter`] for compact short number formatting using the 3-letter ISO currency code from compiled locale data.
@@ -1151,7 +1186,8 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
             prefs,
             currency_code,
             options,
-        )
+        )?
+        .with_short_patterns(&crate::provider::Baked, prefs)
     }
 
     /// Creates a new [`CurrencyFormatter`] for compact short number formatting with full currency display names from compiled locale data.
@@ -1279,6 +1315,7 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
     where
         D: ?Sized
             + DataProvider<CurrencyEssentialsV1>
+            + DataProvider<CurrencyCompactShortV1>
             + DataProvider<CurrencySymbolsV1>
             + DataProvider<CurrencyPatternsNoCurrencyV1>
             + DataProvider<CurrencyDecimalSymbolsV1>
@@ -1300,7 +1337,8 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
             CurrencySymbolsV1::SHORT,
             options,
             EmptySymbolFallback::IsoCode,
-        )
+        )?
+        .with_short_patterns(provider, prefs)
     }
 
     #[doc = icu_provider::gen_buffer_unstable_docs!(UNSTABLE, Self::try_new_compact_symbol_narrow)]
@@ -1313,6 +1351,7 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
     where
         D: ?Sized
             + DataProvider<CurrencyEssentialsV1>
+            + DataProvider<CurrencyCompactShortV1>
             + DataProvider<CurrencySymbolsV1>
             + DataProvider<CurrencyPatternsNoCurrencyV1>
             + DataProvider<CurrencyDecimalSymbolsV1>
@@ -1334,7 +1373,8 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
             CurrencySymbolsV1::NARROW,
             options,
             EmptySymbolFallback::IsoCode,
-        )
+        )?
+        .with_short_patterns(provider, prefs)
     }
 
     #[doc = icu_provider::gen_buffer_unstable_docs!(UNSTABLE, Self::try_new_compact_name)]
@@ -1473,6 +1513,7 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
     where
         D: ?Sized
             + DataProvider<CurrencyEssentialsV1>
+            + DataProvider<CurrencyCompactShortV1>
             + DataProvider<CurrencyDecimalSymbolsV1>
             + DataProvider<CurrencyFractionsV1>
             + DataProvider<icu_decimal::provider::DecimalCompactShortV1>
@@ -1490,7 +1531,8 @@ impl CurrencyFormatter<CompactDecimalFormatter> {
             prefs,
             currency_code,
             options,
-        )
+        )?
+        .with_short_patterns(provider, prefs)
     }
 
     #[doc = icu_provider::gen_buffer_unstable_docs!(UNSTABLE, Self::try_new_compact_long_code)]
@@ -1600,59 +1642,66 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
         // * Currency fraction precision is applied uniformly without type-level switches, relying on the underlying
         //   formatter (such as `CompactDecimalFormatter`) to handle magnitude-based trailing zero trimming.
         let rounded_value = apply_precision(value.clone(), self.fraction_info, self.options.usage);
-        let formatted_value = V::format_unsigned(&self.value_formatter, rounded_value.absolute);
+        let sign = rounded_value.sign;
+        let format_unsigned = |value| V::format_unsigned(&self.value_formatter, value);
 
         // The sign goes either on the whole pattern (`pattern_sign`) or on the number
         // alone (`number_sign`); the other one is `Sign::None`.
-        let (pattern, currency_str, pattern_sign, number_sign) = match &self.currency_data {
+        let (formatted_value, pattern, currency_str, pattern_sign, number_sign) = match &self
+            .currency_data
+        {
             CurrencyFormatterData::IsoCodeSymbol {
                 essential,
                 iso_code,
             } => {
-                let (pattern, sign) = select_essentials_pattern(
-                    essential.get(),
-                    self.options.sign,
-                    rounded_value.sign,
-                    SymbolEdgeLetters::Both,
-                );
-                (pattern, iso_code.as_str(), sign, Sign::None)
+                let (formatted_value, pattern, sign) =
+                    self.format_for_symbol(rounded_value, essential.get(), SymbolEdgeLetters::Both);
+                (
+                    formatted_value,
+                    pattern,
+                    iso_code.as_str(),
+                    sign,
+                    Sign::None,
+                )
             }
             CurrencyFormatterData::IsoCodeName {
                 patterns,
                 iso_code,
                 plural_rules,
             } => {
+                let formatted_value = format_unsigned(rounded_value.absolute);
                 let operands = V::plural_operands(&formatted_value);
                 let pattern = patterns.get().get(operands, plural_rules);
-                (pattern, iso_code.as_str(), Sign::None, rounded_value.sign)
+                (
+                    formatted_value,
+                    pattern,
+                    iso_code.as_str(),
+                    Sign::None,
+                    sign,
+                )
             }
             CurrencyFormatterData::Symbol { essential, symbol } => {
                 let symbol = symbol.get();
-                let (pattern, sign) = select_essentials_pattern(
-                    essential.get(),
-                    self.options.sign,
-                    rounded_value.sign,
-                    symbol.edge_letters(),
-                );
-                (pattern, symbol.as_str(), sign, Sign::None)
+                let (formatted_value, pattern, sign) =
+                    self.format_for_symbol(rounded_value, essential.get(), symbol.edge_letters());
+                (formatted_value, pattern, symbol.as_str(), sign, Sign::None)
             }
             CurrencyFormatterData::Name {
                 extended,
                 patterns,
                 plural_rules,
             } => {
+                let formatted_value = format_unsigned(rounded_value.absolute);
                 let operands = V::plural_operands(&formatted_value);
                 let currency_str = extended.get().get(operands, plural_rules);
                 let pattern = patterns.get().get(operands, plural_rules);
-                (pattern, currency_str, Sign::None, rounded_value.sign)
+                (formatted_value, pattern, currency_str, Sign::None, sign)
             }
             CurrencyFormatterData::NoCurrency { patterns } => {
-                let (pattern, sign) = select_no_currency_pattern(
-                    patterns.get(),
-                    self.options.sign,
-                    rounded_value.sign,
-                );
-                (pattern, "", sign, Sign::None)
+                let (pattern, sign) =
+                    select_no_currency_pattern(patterns.get(), self.options.sign, sign);
+                let formatted_value = format_unsigned(rounded_value.absolute);
+                (formatted_value, pattern, "", sign, Sign::None)
             }
         };
 
@@ -1672,6 +1721,54 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
             )),
             pattern_sign,
         )
+    }
+
+    /// Formats the number for a symbol or an ISO code, and selects the pattern that puts
+    /// them together. Returns the sign to put on the whole pattern.
+    fn format_for_symbol<'l>(
+        &'l self,
+        value: FixedDecimal,
+        essentials: &'l CurrencyEssentials<'_>,
+        letters: SymbolEdgeLetters,
+    ) -> (
+        V::FormattedUnsigned<'l>,
+        &'l icu_pattern::DoublePlaceholderPattern,
+        Sign,
+    ) {
+        // UTS #35 (Compact Number Formats): a compact currency amount uses the short
+        // currency pattern for its magnitude (`¤0K`), and an amount that has none uses
+        // the standard currency pattern.
+        //
+        // CLDR has no compact accounting patterns, so an accounting amount keeps the
+        // standard patterns around the compact number (`($12K)`).
+        if let Some(patterns) = &self.compact_patterns
+            && self.options.sign == CurrencySign::Standard
+        {
+            let patterns = patterns.get();
+            let for_patterns = |patterns| {
+                V::format_unsigned_for_patterns(&self.value_formatter, &value.absolute, patterns)
+            };
+            let (formatted_value, pattern) = for_patterns(&patterns.standard);
+            let (pattern, sign) = match pattern {
+                // TODO(#8933): use the negative subpattern (`sw` has `¤ elfu -0`).
+                Some(pattern) if is_alpha_next_to_number(pattern, letters) => (
+                    for_patterns(&patterns.alpha_next_to_number)
+                        .1
+                        .unwrap_or(pattern),
+                    value.sign,
+                ),
+                Some(pattern) => (pattern, value.sign),
+                None => {
+                    select_essentials_pattern(essentials, self.options.sign, value.sign, letters)
+                }
+            };
+            return (formatted_value, pattern, sign);
+        }
+
+        let (pattern, sign) =
+            select_essentials_pattern(essentials, self.options.sign, value.sign, letters);
+        let formatted_value = V::format_unsigned(&self.value_formatter, value.absolute);
+        (formatted_value, pattern, sign)
     }
 }
 
@@ -1710,7 +1807,7 @@ fn select_no_currency_pattern<'a>(
 /// the positive pattern of the same category is returned with the original sign, and the sign is
 /// rendered by the value formatter.
 fn select_essentials_pattern<'a>(
-    essentials: &'a super::super::provider::currency::essentials::CurrencyEssentials<'_>,
+    essentials: &'a CurrencyEssentials<'_>,
     currency_sign: CurrencySign,
     sign: Sign,
     letters: SymbolEdgeLetters,

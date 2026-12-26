@@ -200,7 +200,11 @@ impl<'a> CurrencyEssentials<'a> {
     }
 }
 
-fn is_alpha_next_to_number(pattern: &DoublePlaceholderPattern, letters: SymbolEdgeLetters) -> bool {
+/// Whether a letter of the currency symbol is next to the number in `pattern`.
+pub(crate) fn is_alpha_next_to_number(
+    pattern: &DoublePlaceholderPattern,
+    letters: SymbolEdgeLetters,
+) -> bool {
     let position = |key| {
         pattern
             .iter()

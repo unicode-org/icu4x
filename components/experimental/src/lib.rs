@@ -58,6 +58,7 @@ pub mod provider {
         }
         make_provider!(Baked);
 
+        impl_currency_compact_short_v1!(Baked);
         impl_currency_essentials_v1!(Baked);
         impl_currency_symbols_v1!(Baked);
         impl_currency_decimal_symbols_v1!(Baked);
@@ -155,6 +156,7 @@ pub mod provider {
     #[cfg(feature = "datagen")]
     /// The latest minimum set of keys required by this component.
     pub const MARKERS: &[DataMarkerInfo] = &[
+        super::dimension::provider::currency::compact::CurrencyCompactShortV1::INFO,
         super::dimension::provider::currency::displayname::CurrencyDisplaynameV1::INFO,
         super::dimension::provider::currency::essentials::CurrencyEssentialsV1::INFO,
         super::dimension::provider::currency::symbols::CurrencySymbolsV1::INFO,

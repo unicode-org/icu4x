@@ -11,7 +11,7 @@ use icu_provider::prelude::*;
 #[cfg(feature = "unstable")]
 mod compact;
 #[cfg(feature = "unstable")]
-mod compact_decimal_pattern;
+pub(crate) mod compact_decimal_pattern;
 pub(crate) mod decimal_pattern;
 mod symbols;
 
