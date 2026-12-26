@@ -174,6 +174,30 @@ pub mod ffi {
             self.0.as_borrowed().compare_utf16(left, right)
         }
 
+        /// Compare two Latin-1 strings.
+        #[diplomat::rust_link(icu::collator::CollatorBorrowed::compare_latin1, FnInStruct)]
+        #[diplomat::attr(not(supports = utf8_strings), disable)]
+        pub fn compare_latin1(&self, left: &[u8], right: &[u8]) -> core::cmp::Ordering {
+            self.0.as_borrowed().compare_latin1(left, right)
+        }
+
+        /// Compare a Latin-1 string with a UTF-16 string.
+        ///
+        /// Ill-formed UTF-16 input is treated as if errors had been replaced with REPLACEMENT CHARACTERs
+        /// according to the WHATWG Encoding Standard.
+        ///
+        /// If you need to compare a UTF-16 string with a Latin-1 string, swap the arguments and
+        /// negate the return value.
+        #[diplomat::rust_link(icu::collator::CollatorBorrowed::compare_latin1_utf16, FnInStruct)]
+        #[diplomat::attr(not(supports = utf8_strings), disable)]
+        pub fn compare_latin1_utf16(
+            &self,
+            left: &[u8],
+            right: &DiplomatUnvalidatedUtf16,
+        ) -> core::cmp::Ordering {
+            self.0.as_borrowed().compare_latin1_utf16(left, right)
+        }
+
         /// The resolved options showing how the default options, the requested options,
         /// and the options from locale data were combined. None of the struct fields
         /// will have `Auto` as the value.
