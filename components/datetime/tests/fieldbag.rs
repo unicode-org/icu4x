@@ -157,13 +157,6 @@ fn all_field_set_builders() -> impl Iterator<Item = FieldSetBuilder> {
 /// `from_field_set_builder`) through `FieldSetBuilder` (`bag -> builder -> expected_bag`).
 fn expected_bag_after_builder_roundtrip(bag: &DateTimeFieldBag) -> DateTimeFieldBag {
     let mut expected = *bag;
-    // When both `month` and `weekday` are present, `Weekday::Short` promotes a numeric month's
-    // `Length::Short` to `Length::Medium`, which materializes as `Month::Short`.
-    if expected.weekday.is_some()
-        && matches!(expected.month, Some(Month::Numeric | Month::TwoDigit))
-    {
-        expected.month = Some(Month::Short);
-    }
     // When `bag` came from an invalid `FieldSetBuilder` (e.g. `YearStyle::WithEra` without a
     // year field, an empty builder, or `CalendarPeriod` + `Time`/`Zone`), `to_field_set_builder`
     // fills in missing date fields on the resulting `DateFields`:
@@ -383,4 +376,78 @@ fn test_const_new_and_hash() {
     assert!(errors.insert(DateTimeFieldBagParseError::DuplicateField));
     assert!(errors.insert(DateTimeFieldBagParseError::UnknownField));
     assert!(!errors.insert(DateTimeFieldBagParseError::DuplicateField));
+}
+
+#[test]
+fn test_narrow_weekday_fieldbag() {
+    use icu_calendar::Date;
+    use icu_datetime::fieldsets;
+    use icu_datetime::fieldsets::enums::DateFieldSet;
+    use icu_time::zone::{TimeZone, UtcOffset};
+    use icu_time::{DateTime, Time, ZonedDateTime};
+    use writeable::assert_writeable_eq;
+
+    let date = Date::try_new_gregorian(2024, 8, 9).unwrap();
+    let time = Time::try_new(20, 40, 0, 0).unwrap();
+    let zone = TimeZone::from_iana_id("America/Los_Angeles")
+        .with_offset(Some(UtcOffset::from_seconds_unchecked(-7 * 3600)))
+        .at_date_time(DateTime { date, time });
+    let zdt = ZonedDateTime { date, time, zone };
+
+    let cases = [
+        ("EEEEE", Length::Short, "F", Weekday::Narrow),
+        ("ccccc", Length::Short, "F", Weekday::Narrow),
+        ("E", Length::Medium, "Fri", Weekday::Short),
+        ("EEEE", Length::Long, "Friday", Weekday::Long),
+        (
+            "MMMMdEEEEE",
+            Length::Long,
+            "Friday, August 9",
+            Weekday::Long,
+        ),
+        ("MMMdEEEEE", Length::Medium, "Fri, Aug 9", Weekday::Short),
+        ("MMMMMdEEEEE", Length::Medium, "Fri, Aug 9", Weekday::Short),
+        ("EEEEEB", Length::Medium, "Fri 8\u{202f}PM", Weekday::Short),
+        ("MdE", Length::Short, "Fri, 8/9", Weekday::Short),
+        ("MdEEEEE", Length::Short, "Fri, 8/9", Weekday::Short),
+        ("yMdE", Length::Short, "Fri, 8/9/2024", Weekday::Short),
+        ("yMdEEEEE", Length::Short, "Fri, 8/9/2024", Weekday::Short),
+        ("dEEEEE", Length::Medium, "9 Fri", Weekday::Short),
+        ("EEEEEj", Length::Medium, "Fri 8\u{202f}PM", Weekday::Short),
+        ("EEEEEv", Length::Medium, "Fri PT", Weekday::Short),
+        (
+            "EEEEEjv",
+            Length::Medium,
+            "Fri, 8\u{202f}PM PT",
+            Weekday::Short,
+        ),
+    ];
+
+    for (skeleton, expected_len, expected_str, expected_weekday) in cases {
+        let bag = DateTimeFieldBag::from_skeleton(skeleton);
+        assert_eq!(
+            bag.to_field_set_builder().length,
+            Some(expected_len),
+            "{skeleton}"
+        );
+        let fmt = FixedCalendarDateTimeFormatter::<Gregorian, _>::try_new(
+            locale!("en-US").into(),
+            bag.to_composite_field_set(),
+        )
+        .unwrap();
+        assert_writeable_eq!(fmt.format(&zdt), expected_str, "{skeleton}");
+        assert_eq!(
+            DateTimeFieldBag::from_field_set_builder(&fmt.to_field_set_builder()).weekday,
+            Some(expected_weekday),
+            "{skeleton}"
+        );
+    }
+
+    // Standalone hour_kind without hour does not prevent E::short().
+    let mut bag = DateTimeFieldBag::from_skeleton("EEEEE");
+    bag.hour_kind = Some(HourKind::Clock12);
+    assert_eq!(
+        bag.to_composite_field_set(),
+        CompositeFieldSet::Date(DateFieldSet::E(fieldsets::E::short()))
+    );
 }

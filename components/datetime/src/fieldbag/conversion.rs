@@ -25,25 +25,27 @@ fn fieldbag_to_length(bag: &DateTimeFieldBag) -> Option<options::Length> {
         time_zone_name: _,
     } = *bag;
     // If any of the fields are Long, use a Long length.
-    // If any are Short or Narrow, use a Medium length (since `options::Length` does not have
-    // a `Narrow` variant, and `Length::Medium` corresponds to abbreviated text fields).
-    // If any numeric-or-alphabetic fields are numeric, use a Short length.
+    // Otherwise, month length takes precedence (since month distinguishes Long, Medium, and Short,
+    // while weekday is abbreviated in both Medium and Short for composite field sets).
+    // Otherwise, if weekday or day_period is Short or Narrow, use a Medium length
+    // (standalone `Weekday::Narrow` -> `E::short()` is handled in `fieldbag_to_fieldset`).
     // Else, use the default length.
     if matches!(month, Some(Month::Long))
         || matches!(weekday, Some(Weekday::Long))
         || matches!(day_period, Some(DayPeriod::FlexibleLong))
     {
         Some(options::Length::Long)
-    } else if matches!(month, Some(Month::Short | Month::Narrow))
-        || matches!(weekday, Some(Weekday::Short | Weekday::Narrow))
+    } else if matches!(month, Some(Month::Short | Month::Narrow)) {
+        Some(options::Length::Medium)
+    } else if matches!(month, Some(Month::Numeric | Month::TwoDigit)) {
+        Some(options::Length::Short)
+    } else if matches!(weekday, Some(Weekday::Short | Weekday::Narrow))
         || matches!(
             day_period,
             Some(DayPeriod::FlexibleShort | DayPeriod::FlexibleNarrow)
         )
     {
         Some(options::Length::Medium)
-    } else if matches!(month, Some(Month::Numeric | Month::TwoDigit)) {
-        Some(options::Length::Short)
     } else {
         None
     }
@@ -303,7 +305,37 @@ fn fieldbag_to_year_style(bag: &DateTimeFieldBag) -> Option<options::YearStyle> 
     }
 }
 
+/// Converts a [`DateTimeFieldBag`] into a [`builder::FieldSetBuilder`].
+///
+/// Includes special-case mappings such as standalone `Weekday::Narrow` → `E::short()`.
 pub(crate) fn fieldbag_to_fieldset(bag: &DateTimeFieldBag) -> builder::FieldSetBuilder {
+    // Standalone narrow weekday maps to `E::short()`.
+    if matches!(
+        bag,
+        DateTimeFieldBag {
+            era: None,
+            year: None,
+            month: None,
+            day: None,
+            weekday: Some(Weekday::Narrow),
+            day_period: None,
+            hour_kind: _,
+            hour: None,
+            minute: None,
+            second: None,
+            fractional_second_digits: None,
+            time_zone_name: None,
+        }
+    ) {
+        return builder::FieldSetBuilder {
+            length: Some(options::Length::Short),
+            date_fields: Some(builder::DateFields::E),
+            time_precision: None,
+            zone_style: None,
+            alignment: None,
+            year_style: None,
+        };
+    }
     let time_precision = fieldbag_to_time_precision(bag);
     let zone_style = fieldbag_to_zone_style(bag);
     let date_fields = match (fieldbag_to_date_fields(bag), time_precision, zone_style) {
@@ -332,7 +364,27 @@ pub(crate) fn fieldbag_to_fieldset(bag: &DateTimeFieldBag) -> builder::FieldSetB
     }
 }
 
+/// Converts a [`builder::FieldSetBuilder`] into a canonical [`DateTimeFieldBag`].
+///
+/// Includes special-case mappings such as standalone `E::short()` → `Weekday::Narrow`.
 pub(crate) fn fieldset_to_fieldbag(fieldset: &builder::FieldSetBuilder) -> DateTimeFieldBag {
+    // Standalone `E::short()` formats a narrow weekday.
+    if matches!(
+        fieldset,
+        builder::FieldSetBuilder {
+            length: Some(options::Length::Short),
+            date_fields: Some(builder::DateFields::E),
+            time_precision: None,
+            zone_style: None,
+            alignment: None,
+            year_style: None,
+        }
+    ) {
+        return DateTimeFieldBag {
+            weekday: Some(Weekday::Narrow),
+            ..DateTimeFieldBag::new()
+        };
+    }
     DateTimeFieldBag {
         era: match fieldset.year_style {
             Some(options::YearStyle::WithEra) => Some(Era::Short),
