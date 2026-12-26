@@ -122,6 +122,8 @@ export { DateTimeRangeFormatter } from "./DateTimeRangeFormatter"
 
 export { DateTimeRangeFormatterGregorian } from "./DateTimeRangeFormatterGregorian"
 
+export { DateTimeFieldNamesUnstable } from "./DateTimeFieldNamesUnstable"
+
 export { DecimalFormatter } from "./DecimalFormatter"
 
 export { LocaleDisplayNamesFormatter } from "./LocaleDisplayNamesFormatter"
@@ -305,6 +307,8 @@ export { DateMissingFieldsStrategy } from "./DateMissingFieldsStrategy"
 export { DateOverflow } from "./DateOverflow"
 
 export { Weekday } from "./Weekday"
+
+export { DateTimeFieldUnstable } from "./DateTimeFieldUnstable"
 
 export { DateTimeAlignment } from "./DateTimeAlignment"
 

@@ -4,6 +4,8 @@
 
 #include <icu4x/DateFormatter.hpp>
 #include <icu4x/DateFormatterGregorian.hpp>
+#include <icu4x/DateTimeFieldNamesUnstable.hpp>
+#include <icu4x/DateTimeFieldUnstable.hpp>
 #include <icu4x/DateTimeFormatter.hpp>
 #include <icu4x/DateTimeFormatterGregorian.hpp>
 #include <icu4x/TimeFormatter.hpp>
@@ -464,6 +466,64 @@ int main() {
         if (fmt_mdt_generic_short->format_same_calendar_to_parts(*date_coptic.get(), *time.get(), *time_zone_info.get(), *parts).is_ok()) {
             std::cout << "ZonedDateTimeFormatter format_same_calendar_to_parts unexpectedly succeeded on Coptic" << std::endl;
             saw_unexpected_output = true;
+        }
+    }
+
+    // DateTimeFieldNamesUnstable across all 12 ECMA-402 fields and styles
+    {
+        std::unique_ptr<Locale> en = Locale::from_string("en").ok().value();
+        std::unique_ptr<Locale> fr = Locale::from_string("fr").ok().value();
+        struct FieldExpectation {
+            DateTimeFieldUnstable field;
+            std::string_view long_name;
+            std::string_view short_name;
+            std::string_view narrow_name;
+        };
+        const std::array<FieldExpectation, 12> expected_en = {{
+            {DateTimeFieldUnstable::Era, "era", "era", "era"},
+            {DateTimeFieldUnstable::Year, "year", "yr.", "yr"},
+            {DateTimeFieldUnstable::Quarter, "quarter", "qtr.", "qtr"},
+            {DateTimeFieldUnstable::Month, "month", "mo.", "mo"},
+            {DateTimeFieldUnstable::WeekOfYear, "week", "wk.", "wk"},
+            {DateTimeFieldUnstable::Weekday, "day of the week", "day of wk.", "day of wk."},
+            {DateTimeFieldUnstable::Day, "day", "day", "day"},
+            {DateTimeFieldUnstable::DayPeriod, "AM/PM", "AM/PM", "AM/PM"},
+            {DateTimeFieldUnstable::Hour, "hour", "hr.", "hr"},
+            {DateTimeFieldUnstable::Minute, "minute", "min.", "min"},
+            {DateTimeFieldUnstable::Second, "second", "sec.", "sec"},
+            {DateTimeFieldUnstable::TimeZoneName, "time zone", "zone", "zone"},
+        }};
+        for (const auto& entry : expected_en) {
+            auto l = DateTimeFieldNamesUnstable::for_field_long(*en, entry.field);
+            auto s = DateTimeFieldNamesUnstable::for_field_short(*en, entry.field);
+            auto n = DateTimeFieldNamesUnstable::for_field_narrow(*en, entry.field);
+            if (!l.has_value() || std::move(l).value() != entry.long_name ||
+                !s.has_value() || std::move(s).value() != entry.short_name ||
+                !n.has_value() || std::move(n).value() != entry.narrow_name) {
+                std::cout << "Unexpected DateTimeFieldNamesUnstable output for en" << std::endl;
+                saw_unexpected_output = true;
+            }
+        }
+        auto fr_long = DateTimeFieldNamesUnstable::for_field_long(*fr, DateTimeFieldUnstable::Year);
+        auto fr_short = DateTimeFieldNamesUnstable::for_field_short(*fr, DateTimeFieldUnstable::Year);
+        auto fr_narrow = DateTimeFieldNamesUnstable::for_field_narrow(*fr, DateTimeFieldUnstable::Year);
+        if (!fr_long.has_value() || std::move(fr_long).value() != "année" ||
+            !fr_short.has_value() || std::move(fr_short).value() != "an" ||
+            !fr_narrow.has_value() || std::move(fr_narrow).value() != "a") {
+            std::cout << "Unexpected DateTimeFieldNamesUnstable output for fr" << std::endl;
+            saw_unexpected_output = true;
+        }
+
+        for (const char* missing_loc : {"und", "tlh"}) {
+            std::unique_ptr<Locale> loc = Locale::from_string(missing_loc).ok().value();
+            for (DateTimeFieldUnstable field : {DateTimeFieldUnstable::DayPeriod, DateTimeFieldUnstable::TimeZoneName}) {
+                if (DateTimeFieldNamesUnstable::for_field_long(*loc, field).has_value() ||
+                    DateTimeFieldNamesUnstable::for_field_short(*loc, field).has_value() ||
+                    DateTimeFieldNamesUnstable::for_field_narrow(*loc, field).has_value()) {
+                    std::cout << "DateTimeFieldNamesUnstable unexpectedly succeeded for " << missing_loc << std::endl;
+                    saw_unexpected_output = true;
+                }
+            }
         }
     }
 

@@ -23,6 +23,8 @@ icu::collator::CollatorBorrowed::new_root#FnInStruct
 icu::collator::CollatorBorrowed::write_sort_key_to#FnInStruct
 icu::collator::CollatorBorrowed::write_sort_key_utf16_to#FnInStruct
 icu::collator::CollatorBorrowed::write_sort_key_utf8_to#FnInStruct
+icu::datetime::DateTimeFieldNamesPreferences::extend#FnInStruct
+icu::datetime::DateTimeFieldNamesPreferences::from_locale_strict#FnInStruct
 icu::decimal::FormattedDecimal::write_to#FnInStruct
 icu::locale::names::DisplayNamesPreferences#Struct
 icu::locale::names::DisplayNamesPreferences::extend#FnInStruct

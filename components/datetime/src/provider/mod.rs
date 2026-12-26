@@ -18,6 +18,8 @@
 #[cfg(feature = "serde")]
 pub(crate) mod compat;
 pub mod day_periods;
+#[cfg(feature = "unstable")]
+pub mod field_names;
 pub mod fields;
 pub mod names;
 pub mod packed_pattern;
@@ -132,6 +134,12 @@ const _: () = {
     impl_datetime_patterns_range_date_persian_v1!(Baked);
     #[cfg(feature = "unstable")]
     impl_datetime_patterns_range_date_roc_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_long_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_narrow_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_short_v1!(Baked);
 };
 
 #[cfg(feature = "compiled_data")]
@@ -229,4 +237,10 @@ pub const MARKERS: &[DataMarkerInfo] = &[
     range_patterns::DatetimePatternsRangeDatePersianV1::INFO,
     #[cfg(feature = "unstable")]
     range_patterns::DatetimePatternsRangeDateRocV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesLongV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesNarrowV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesShortV1::INFO,
 ];

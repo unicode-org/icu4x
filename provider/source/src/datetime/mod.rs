@@ -23,6 +23,8 @@ use zerovec::ule::VarULE;
 
 mod available_formats;
 mod day_periods;
+#[cfg(feature = "unstable")]
+mod field_names;
 mod names;
 mod range_patterns;
 mod semantic_skeletons;

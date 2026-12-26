@@ -120,6 +120,8 @@ export { DateTimeRangeFormatter } from "./DateTimeRangeFormatter.mjs"
 
 export { DateTimeRangeFormatterGregorian } from "./DateTimeRangeFormatterGregorian.mjs"
 
+export { DateTimeFieldNamesUnstable } from "./DateTimeFieldNamesUnstable.mjs"
+
 export { DecimalFormatter } from "./DecimalFormatter.mjs"
 
 export { LocaleDisplayNamesFormatter } from "./LocaleDisplayNamesFormatter.mjs"
@@ -303,6 +305,8 @@ export { DateMissingFieldsStrategy } from "./DateMissingFieldsStrategy.mjs"
 export { DateOverflow } from "./DateOverflow.mjs"
 
 export { Weekday } from "./Weekday.mjs"
+
+export { DateTimeFieldUnstable } from "./DateTimeFieldUnstable.mjs"
 
 export { DateTimeAlignment } from "./DateTimeAlignment.mjs"
 
