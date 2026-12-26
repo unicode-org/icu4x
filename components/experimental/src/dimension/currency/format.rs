@@ -352,6 +352,52 @@ mod tests {
     }
 
     #[test]
+    pub fn test_name_unit_pattern() {
+        // The number and the currency name are joined with the pattern of the locale
+        // (`unitPattern` in CLDR). Most locales have root's `{0} {1}`.
+        let name = |prefs, currency| CurrencyFormatter::try_new_name(prefs, currency).unwrap();
+
+        // `ja` has no space: `{0}{1}`.
+        let ja = name(locale!("ja").into(), currency!("USD"));
+        check(&ja, "1234.56", "1,234.56米ドル");
+        check(&ja, "-1234.56", "-1,234.56米ドル");
+
+        // `fr-CA` has a no-break space (U+00A0), where `fr` has a space.
+        let fr_ca = name(locale!("fr-CA").into(), currency!("CAD"));
+        check(&fr_ca, "1.2", "1,20 dollar canadien");
+        let fr = name(locale!("fr").into(), currency!("CAD"));
+        check(&fr, "1.2", "1,20 dollar canadien");
+
+        // `to` has the name first: `{1} {0}`. The sign stays with the number.
+        let to = name(locale!("to").into(), currency!("TOP"));
+        check(&to, "1.2", "Paʻanga fakatonga 1.20");
+        check(&to, "-1.2", "Paʻanga fakatonga -1.20");
+
+        // `ro` has `{0} de {1}` for the plural form `other`, and `{0} {1}` for `one`
+        // and `few`.
+        let ro = name(locale!("ro").into(), currency!("JPY"));
+        check(&ro, "1", "1 yen japonez");
+        check(&ro, "2", "2 yeni japonezi");
+        check(&ro, "20", "20 de yeni japonezi");
+        check(&ro, "-20", "-20 de yeni japonezi");
+    }
+
+    #[test]
+    pub fn test_iso_code_name_unit_pattern() {
+        // A currency without a name shows its ISO code in the same pattern as a name.
+        let name = |prefs| CurrencyFormatter::try_new_name(prefs, currency!("XYZ")).unwrap();
+
+        // `si` has the name first and no space: `{1}{0}`.
+        let si = name(locale!("si").into());
+        check(&si, "1.2", "XYZ1.20");
+        check(&si, "-1.2", "XYZ-1.20");
+
+        // `1,20` has the plural form `few` in `ro`, which has no `de`.
+        let ro = name(locale!("ro").into());
+        check(&ro, "1.2", "1,20 XYZ");
+    }
+
+    #[test]
     pub fn test_symbol_fallback_to_iso_code_symbol() {
         let prefs = locale!("en-US").into();
         // Unknown currency code should gracefully fall back to IsoCodeSymbol instead of DataError(IdentifierNotFound)
