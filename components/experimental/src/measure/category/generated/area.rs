@@ -24,9 +24,15 @@ use crate::measure::{
 pub struct Area;
 
 impl MeasureUnitCategory for Area {
-    type DataMarkerTiny = UnitsNamesAreaTinyV1;
-    type DataMarkerLight = UnitsNamesAreaLightV1;
-    type DataMarkerHeavy = UnitsNamesAreaHeavyV1;
+    type DataMarkerLongTiny = UnitsNamesAreaLongTinyV1;
+    type DataMarkerLongLight = UnitsNamesAreaLongLightV1;
+    type DataMarkerLongHeavy = UnitsNamesAreaLongHeavyV1;
+    type DataMarkerShortTiny = UnitsNamesAreaShortTinyV1;
+    type DataMarkerShortLight = UnitsNamesAreaShortLightV1;
+    type DataMarkerShortHeavy = UnitsNamesAreaShortHeavyV1;
+    type DataMarkerNarrowTiny = UnitsNamesAreaNarrowTinyV1;
+    type DataMarkerNarrowLight = UnitsNamesAreaNarrowLightV1;
+    type DataMarkerNarrowHeavy = UnitsNamesAreaNarrowHeavyV1;
 }
 
 #[cfg(feature = "compiled_data")]

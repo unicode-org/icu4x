@@ -65,7 +65,8 @@ fn main() {
         "/../../../ffi/capi/src/lib.rs"
     ));
     eprintln!("Loading icu_capi crate from {capi_crate:?}");
-    let capi_types = ast::File::from(&syn_inline_mod::parse_and_inline_modules(&capi_crate))
+    let capi_file = ast::File::from(&syn_inline_mod::parse_and_inline_modules(&capi_crate));
+    let mut capi_types = capi_file
         .all_rust_links()
         .into_iter()
         .cloned()
@@ -74,6 +75,25 @@ fn main() {
             typ: rl.typ,
         })
         .collect::<BTreeSet<_>>();
+    // `diplomat_core::ast::CustomType::all_rust_links` omits enum variant docs, so collect them here.
+    fn collect_variant_rust_links(module: &ast::Module, out: &mut BTreeSet<RustLinkInfo>) {
+        for ty in module.declared_types.values() {
+            if let ast::CustomType::Enum(enm) = ty {
+                for (_, _, docs, _) in &enm.variants {
+                    out.extend(docs.rust_links().iter().cloned().map(|rl| RustLinkInfo {
+                        path: rl.path,
+                        typ: rl.typ,
+                    }));
+                }
+            }
+        }
+        for sub in &module.sub_modules {
+            collect_variant_rust_links(sub, out);
+        }
+    }
+    for module in capi_file.modules.values() {
+        collect_variant_rust_links(module, &mut capi_types);
+    }
 
     let mut file_anchor = None;
     let mut stdout_anchor = None;

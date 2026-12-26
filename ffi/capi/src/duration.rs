@@ -9,6 +9,8 @@ pub mod ffi {
 
     #[cfg(any(feature = "compiled_data", feature = "buffer_provider"))]
     use crate::unstable::locale_core::ffi::Locale;
+    #[cfg(feature = "unstable")]
+    use crate::unstable::parts::ffi::Parts;
     #[cfg(feature = "buffer_provider")]
     use crate::unstable::provider::ffi::DataProvider;
     use diplomat_runtime::DiplomatOption;
@@ -214,6 +216,48 @@ pub mod ffi {
         pub fn format(&self, duration: Duration, write: &mut DiplomatWrite) {
             let rust_duration = icu_experimental::duration::Duration::from(duration);
             let _infallible = self.0.format(&rust_duration).write_to(write);
+        }
+
+        /// Formats a [`Duration`] to a string, recording part spans into [`Parts`].
+        #[diplomat::rust_link(icu::experimental::duration::DurationFormatter::format, FnInStruct)]
+        #[diplomat::rust_link(icu::experimental::duration::FormattedDuration, Struct, hidden)]
+        #[diplomat::attr(not(supports = utf8_strings), disable)]
+        #[cfg(feature = "unstable")]
+        pub fn format_to_parts(
+            &self,
+            duration: Duration,
+            parts: &mut Parts,
+            write: &mut DiplomatWrite,
+        ) {
+            let rust_duration = icu_experimental::duration::Duration::from(duration);
+            let _infallible = crate::unstable::parts::write_to_parts(
+                &self.0.format(&rust_duration),
+                parts,
+                write,
+            );
+        }
+
+        /// Formats a [`Duration`] to a UTF-16 string, recording part spans into [`Parts`].
+        #[diplomat::rust_link(icu::experimental::duration::DurationFormatter::format, FnInStruct)]
+        #[diplomat::rust_link(icu::experimental::duration::FormattedDuration, Struct, hidden)]
+        #[diplomat::attr(not(any(supports = utf8_strings, kotlin)), rename = "format_to_parts")]
+        #[diplomat::attr(kotlin, rename = "formatToParts")]
+        #[diplomat::attr(supports = utf8_strings, rename = "format_to_parts16")]
+        #[diplomat::cfg(supports = utf16_writeables)]
+        #[diplomat::attr(demo_gen, disable)]
+        #[cfg(feature = "unstable")]
+        pub fn format_to_parts_utf16(
+            &self,
+            duration: Duration,
+            parts: &mut Parts,
+            write: &mut diplomat_runtime::DiplomatWrite16,
+        ) {
+            let rust_duration = icu_experimental::duration::Duration::from(duration);
+            let _infallible = crate::unstable::parts::write_to_parts_utf16(
+                &self.0.format(&rust_duration),
+                parts,
+                write,
+            );
         }
     }
 }

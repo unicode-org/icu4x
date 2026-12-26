@@ -5,6 +5,7 @@ import type { DateTimeFormatterLoadError } from "./DateTimeFormatterLoadError"
 import type { DateTimeLength } from "./DateTimeLength"
 import type { IsoDate } from "./IsoDate"
 import type { Locale } from "./Locale"
+import type { Parts } from "./Parts"
 import type { YearStyle } from "./YearStyle"
 import type { pointer, codepoint } from "./diplomat-runtime.d.ts";
 
@@ -19,6 +20,24 @@ export class DateFormatterGregorian {
     /** @internal */
     constructor();
 
+
+    /**
+     * Creates a formatter from a UTS #35 skeleton string.
+     *
+     * See the [Rust documentation for `from_skeleton`](https://docs.rs/icu/2.4.0/icu/datetime/fieldbag/struct.DateTimeFieldBag.html#method.from_skeleton) for more information.
+     *
+     * @experimental
+     */
+    static createFromSkeleton(locale: Locale, skeleton: string): DateFormatterGregorian;
+
+    /**
+     * Creates a formatter from a UTS #35 skeleton string.
+     *
+     * See the [Rust documentation for `from_skeleton`](https://docs.rs/icu/2.4.0/icu/datetime/fieldbag/struct.DateTimeFieldBag.html#method.from_skeleton) for more information.
+     *
+     * @experimental
+     */
+    static createFromSkeletonWithProvider(provider: DataProvider, locale: Locale, skeleton: string): DateFormatterGregorian;
 
     /**
      * See the [Rust documentation for `try_new`](https://docs.rs/icu/2.4.0/icu/datetime/struct.FixedCalendarDateTimeFormatter.html#method.try_new) for more information.
@@ -204,4 +223,11 @@ export class DateFormatterGregorian {
      * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/struct.FixedCalendarDateTimeFormatter.html#method.format) for more information.
      */
     formatIso(isoDate: IsoDate): string;
+
+    /**
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/struct.FixedCalendarDateTimeFormatter.html#method.format) for more information.
+     *
+     * @experimental
+     */
+    formatIsoToParts(isoDate: IsoDate, parts: Parts): string;
 }

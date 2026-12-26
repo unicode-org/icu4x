@@ -11,6 +11,7 @@
 #include "DataProvider.d.h"
 #include "Decimal.d.h"
 #include "Locale.d.h"
+#include "Parts.d.h"
 #include "RelativeTimeFormatterOptionsV1.d.h"
 
 #include "RelativeTimeFormatter.d.h"
@@ -165,6 +166,10 @@ typedef struct icu4x_RelativeTimeFormatter_create_narrow_year_with_provider_mv1_
 icu4x_RelativeTimeFormatter_create_narrow_year_with_provider_mv1_result icu4x_RelativeTimeFormatter_create_narrow_year_with_provider_mv1(const DataProvider* provider, const Locale* locale, RelativeTimeFormatterOptionsV1 options);
 
 void icu4x_RelativeTimeFormatter_format_mv1(const RelativeTimeFormatter* self, const Decimal* value, DiplomatWrite* write);
+
+void icu4x_RelativeTimeFormatter_format_to_parts_mv1(const RelativeTimeFormatter* self, const Decimal* value, Parts* parts, DiplomatWrite* write);
+
+void icu4x_RelativeTimeFormatter_format_to_parts_utf16_mv1(const RelativeTimeFormatter* self, const Decimal* value, Parts* parts, DiplomatWrite* write);
 
 void icu4x_RelativeTimeFormatter_destroy_mv1(RelativeTimeFormatter* self);
 

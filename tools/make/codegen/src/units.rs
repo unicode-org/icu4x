@@ -90,27 +90,11 @@ impl Base {
     }
 }
 
-/// A tier of the unit names. Every category has one data marker per tier.
-struct Tier {
-    name: &'static str,
-    /// Which units the tier has, for the docs of its markers.
-    description: &'static str,
-}
+/// The widths of the unit names. Every category has one data marker for each width and tier.
+const WIDTHS: [&str; 3] = ["Long", "Short", "Narrow"];
 
-const TIERS: &[Tier] = &[
-    Tier {
-        name: "Tiny",
-        description: "defined by locale-specific preferences",
-    },
-    Tier {
-        name: "Light",
-        description: "covering units from other locales\\' preferences",
-    },
-    Tier {
-        name: "Heavy",
-        description: "not specified by any locale\\'s preferences",
-    },
-];
+/// The tiers of the unit names, from the units that most locales use to the rarest ones.
+const TIERS: [&str; 3] = ["Tiny", "Light", "Heavy"];
 
 impl Tracker {
     /// Validates sorting and simple-unit references.
@@ -158,9 +142,14 @@ impl Category {
         self.name.replace('-', " ")
     }
 
-    /// The data marker of the unit names of a tier, such as `UnitsNamesAreaTinyV1`.
-    fn marker(&self, tier: &Tier) -> String {
-        format!("UnitsNames{}{}V1", self.type_name(), tier.name)
+    /// The data marker of the unit names of a width and a tier, such as `UnitsNamesAreaLongTinyV1`.
+    fn marker(&self, width: &str, tier: &str) -> String {
+        format!("UnitsNames{}{width}{tier}V1", self.type_name())
+    }
+
+    /// The data markers of the unit names of a width, one for each tier.
+    fn markers(&self, width: &str) -> String {
+        TIERS.map(|tier| self.marker(width, tier)).join(", ")
     }
 
     /// Whether any unit in this category has at least one single unit.
@@ -195,7 +184,6 @@ struct CategoriesTemplate<'a> {
 #[template(path = "units_category.rs.jinja", escape = "none")]
 struct CategoryTemplate<'a> {
     category: &'a Category,
-    tiers: &'a [Tier],
 }
 
 /// The data markers of the unit names of every category.
@@ -203,7 +191,6 @@ struct CategoryTemplate<'a> {
 #[template(path = "units_names_markers.rs.jinja", escape = "none")]
 struct NamesMarkersTemplate<'a> {
     categories: &'a [Category],
-    tiers: &'a [Tier],
 }
 
 /// The datagen of the unit names of every category.
@@ -211,7 +198,6 @@ struct NamesMarkersTemplate<'a> {
 #[template(path = "units_names_datagen.rs.jinja", escape = "none")]
 struct NamesDatagenTemplate<'a> {
     categories: &'a [Category],
-    tiers: &'a [Tier],
 }
 
 fn write(path: &Path, template: impl Template) {
@@ -228,7 +214,6 @@ pub fn main() {
         toml::from_str(TRACKER).unwrap_or_else(|e| panic!("{TRACKER_PATH}: {e}"));
     tracker.validate();
     let categories = tracker.categories.as_slice();
-    let tiers = TIERS;
 
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
 
@@ -242,7 +227,7 @@ pub fn main() {
     for category in categories {
         write(
             &categories_dir.join(category.module() + ".rs"),
-            CategoryTemplate { category, tiers },
+            CategoryTemplate { category },
         );
     }
 
@@ -250,11 +235,11 @@ pub fn main() {
         &root.join(
             "components/experimental/src/dimension/provider/units/categorized_display_names.rs",
         ),
-        NamesMarkersTemplate { categories, tiers },
+        NamesMarkersTemplate { categories },
     );
 
     write(
         &root.join("provider/source/src/units/categorized_display_name/generated.rs"),
-        NamesDatagenTemplate { categories, tiers },
+        NamesDatagenTemplate { categories },
     );
 }

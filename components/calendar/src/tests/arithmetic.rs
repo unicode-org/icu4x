@@ -359,6 +359,11 @@ super::test_all_cals!(
                     .try_until_with_options(&added_date, diff_options)
                     .unwrap();
                 assert_eq!(duration, calculated_duration);
+                // The default largest unit is days
+                let calculated_duration = date
+                    .try_until_with_options(&added_date, DateDifferenceOptions::default())
+                    .unwrap();
+                assert_eq!(duration, calculated_duration);
                 assert_eq!(i, (added_date.to_rata_die() - date.to_rata_die()) as i32);
                 assert!(!is_rejected, "should NOT reject");
             }

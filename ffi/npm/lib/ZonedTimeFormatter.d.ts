@@ -5,6 +5,7 @@ import type { DateTimeFormatterLoadError } from "./DateTimeFormatterLoadError"
 import type { DateTimeLength } from "./DateTimeLength"
 import type { DateTimeWriteError } from "./DateTimeWriteError"
 import type { Locale } from "./Locale"
+import type { Parts } from "./Parts"
 import type { Time } from "./Time"
 import type { TimePrecision } from "./TimePrecision"
 import type { TimeZoneInfo } from "./TimeZoneInfo"
@@ -21,6 +22,24 @@ export class ZonedTimeFormatter {
     /** @internal */
     constructor();
 
+
+    /**
+     * Creates a zoned formatter from a UTS #35 skeleton string.
+     *
+     * See the [Rust documentation for `from_skeleton`](https://docs.rs/icu/2.4.0/icu/datetime/fieldbag/struct.DateTimeFieldBag.html#method.from_skeleton) for more information.
+     *
+     * @experimental
+     */
+    static createFromSkeleton(locale: Locale, skeleton: string): ZonedTimeFormatter;
+
+    /**
+     * Creates a zoned formatter from a UTS #35 skeleton string.
+     *
+     * See the [Rust documentation for `from_skeleton`](https://docs.rs/icu/2.4.0/icu/datetime/fieldbag/struct.DateTimeFieldBag.html#method.from_skeleton) for more information.
+     *
+     * @experimental
+     */
+    static createFromSkeletonWithProvider(provider: DataProvider, locale: Locale, skeleton: string): ZonedTimeFormatter;
 
     /**
      * Creates a zoned formatter based on a non-zoned formatter.
@@ -186,4 +205,11 @@ export class ZonedTimeFormatter {
      * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/struct.FixedCalendarDateTimeFormatter.html#method.format) for more information.
      */
     format(time: Time, zone: TimeZoneInfo): string;
+
+    /**
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/struct.FixedCalendarDateTimeFormatter.html#method.format) for more information.
+     *
+     * @experimental
+     */
+    formatToParts(time: Time, zone: TimeZoneInfo, parts: Parts): string;
 }

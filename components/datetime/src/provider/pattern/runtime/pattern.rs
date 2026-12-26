@@ -71,9 +71,7 @@ impl PatternMetadata {
     }
 
     pub(crate) fn from_iter_items(iter_items: impl Iterator<Item = PatternItem>) -> Self {
-        let time_granularity: TimeGranularity =
-            iter_items.map(Into::into).max().unwrap_or_default();
-        Self::from_time_granularity(time_granularity)
+        Self::from_time_granularity(TimeGranularity::from_iter_items(iter_items))
     }
 
     /// Merges the metadata from a date pattern and a time pattern into one.

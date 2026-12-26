@@ -833,6 +833,10 @@
       "es",
       "Latn"
     ],
+    "AC": [
+      "en",
+      "Latn"
+    ],
     "AD": [
       "ca",
       "Latn"
@@ -844,6 +848,14 @@
     "AF": [
       "fa",
       "Arab"
+    ],
+    "AG": [
+      "en",
+      "Latn"
+    ],
+    "AI": [
+      "en",
+      "Latn"
     ],
     "AL": [
       "sq",
@@ -857,12 +869,20 @@
       "pt",
       "Latn"
     ],
+    "AQ": [
+      "en",
+      "Latn"
+    ],
     "AR": [
       "es",
       "Latn"
     ],
     "AT": [
       "de",
+      "Latn"
+    ],
+    "AU": [
+      "en",
       "Latn"
     ],
     "AW": [
@@ -879,6 +899,10 @@
     ],
     "BA": [
       "bs",
+      "Latn"
+    ],
+    "BB": [
+      "en",
       "Latn"
     ],
     "BD": [
@@ -909,6 +933,10 @@
       "fr",
       "Latn"
     ],
+    "BM": [
+      "en",
+      "Latn"
+    ],
     "BN": [
       "ms",
       "Latn"
@@ -921,13 +949,29 @@
       "pt",
       "Latn"
     ],
+    "BS": [
+      "en",
+      "Latn"
+    ],
     "BV": [
       "no",
+      "Latn"
+    ],
+    "BW": [
+      "en",
       "Latn"
     ],
     "BY": [
       "ru",
       "Cyrl"
+    ],
+    "BZ": [
+      "en",
+      "Latn"
+    ],
+    "CA": [
+      "en",
+      "Latn"
     ],
     "CC": [
       "ms",
@@ -949,6 +993,10 @@
       "fr",
       "Latn"
     ],
+    "CK": [
+      "en",
+      "Latn"
+    ],
     "CL": [
       "es",
       "Latn"
@@ -965,6 +1013,14 @@
       "es",
       "Latn"
     ],
+    "CP": [
+      "en",
+      "Latn"
+    ],
+    "CQ": [
+      "en",
+      "Latn"
+    ],
     "CR": [
       "es",
       "Latn"
@@ -975,6 +1031,10 @@
     ],
     "CV": [
       "pt",
+      "Latn"
+    ],
+    "CX": [
+      "en",
       "Latn"
     ],
     "CY": [
@@ -989,12 +1049,20 @@
       "de",
       "Latn"
     ],
+    "DG": [
+      "en",
+      "Latn"
+    ],
     "DJ": [
       "fr",
       "Latn"
     ],
     "DK": [
       "da",
+      "Latn"
+    ],
+    "DM": [
+      "en",
       "Latn"
     ],
     "DO": [
@@ -1041,6 +1109,18 @@
       "fi",
       "Latn"
     ],
+    "FJ": [
+      "en",
+      "Latn"
+    ],
+    "FK": [
+      "en",
+      "Latn"
+    ],
+    "FM": [
+      "en",
+      "Latn"
+    ],
     "FO": [
       "fo",
       "Latn"
@@ -1053,6 +1133,14 @@
       "fr",
       "Latn"
     ],
+    "GB": [
+      "en",
+      "Latn"
+    ],
+    "GD": [
+      "en",
+      "Latn"
+    ],
     "GE": [
       "ka",
       "Geor"
@@ -1061,8 +1149,20 @@
       "fr",
       "Latn"
     ],
+    "GG": [
+      "en",
+      "Latn"
+    ],
     "GH": [
       "ak",
+      "Latn"
+    ],
+    "GI": [
+      "en",
+      "Latn"
+    ],
+    "GM": [
+      "en",
       "Latn"
     ],
     "GN": [
@@ -1081,17 +1181,33 @@
       "el",
       "Grek"
     ],
+    "GS": [
+      "en",
+      "Latn"
+    ],
     "GT": [
       "es",
+      "Latn"
+    ],
+    "GU": [
+      "en",
       "Latn"
     ],
     "GW": [
       "pt",
       "Latn"
     ],
+    "GY": [
+      "en",
+      "Latn"
+    ],
     "HK": [
       "zh",
       "Hant"
+    ],
+    "HM": [
+      "en",
+      "Latn"
     ],
     "HN": [
       "es",
@@ -1113,13 +1229,25 @@
       "id",
       "Latn"
     ],
+    "IE": [
+      "en",
+      "Latn"
+    ],
     "IL": [
       "he",
       "Hebr"
     ],
+    "IM": [
+      "en",
+      "Latn"
+    ],
     "IN": [
       "hi",
       "Deva"
+    ],
+    "IO": [
+      "en",
+      "Latn"
     ],
     "IQ": [
       "ar",
@@ -1135,6 +1263,14 @@
     ],
     "IT": [
       "it",
+      "Latn"
+    ],
+    "JE": [
+      "en",
+      "Latn"
+    ],
+    "JM": [
+      "en",
       "Latn"
     ],
     "JO": [
@@ -1157,9 +1293,17 @@
       "km",
       "Khmr"
     ],
+    "KI": [
+      "en",
+      "Latn"
+    ],
     "KM": [
       "ar",
       "Arab"
+    ],
+    "KN": [
+      "en",
+      "Latn"
     ],
     "KP": [
       "ko",
@@ -1173,6 +1317,10 @@
       "ar",
       "Arab"
     ],
+    "KY": [
+      "en",
+      "Latn"
+    ],
     "KZ": [
       "ru",
       "Cyrl"
@@ -1185,6 +1333,10 @@
       "ar",
       "Arab"
     ],
+    "LC": [
+      "en",
+      "Latn"
+    ],
     "LI": [
       "de",
       "Latn"
@@ -1192,6 +1344,10 @@
     "LK": [
       "si",
       "Sinh"
+    ],
+    "LR": [
+      "en",
+      "Latn"
     ],
     "LS": [
       "st",
@@ -1233,6 +1389,10 @@
       "fr",
       "Latn"
     ],
+    "MH": [
+      "en",
+      "Latn"
+    ],
     "MK": [
       "mk",
       "Cyrl"
@@ -1249,6 +1409,10 @@
       "zh",
       "Hant"
     ],
+    "MP": [
+      "en",
+      "Latn"
+    ],
     "MQ": [
       "fr",
       "Latn"
@@ -1257,12 +1421,20 @@
       "ar",
       "Arab"
     ],
+    "MS": [
+      "en",
+      "Latn"
+    ],
     "MT": [
       "mt",
       "Latn"
     ],
     "MU": [
       "fr",
+      "Latn"
+    ],
+    "MW": [
+      "en",
       "Latn"
     ],
     "MX": [
@@ -1289,6 +1461,14 @@
       "ha",
       "Latn"
     ],
+    "NF": [
+      "en",
+      "Latn"
+    ],
+    "NG": [
+      "en",
+      "Latn"
+    ],
     "NI": [
       "es",
       "Latn"
@@ -1300,6 +1480,18 @@
     "NP": [
       "ne",
       "Deva"
+    ],
+    "NR": [
+      "en",
+      "Latn"
+    ],
+    "NU": [
+      "en",
+      "Latn"
+    ],
+    "NZ": [
+      "en",
+      "Latn"
     ],
     "OM": [
       "ar",
@@ -1331,6 +1523,10 @@
     ],
     "PM": [
       "fr",
+      "Latn"
+    ],
+    "PN": [
+      "en",
       "Latn"
     ],
     "PR": [
@@ -1373,6 +1569,10 @@
       "ar",
       "Arab"
     ],
+    "SB": [
+      "en",
+      "Latn"
+    ],
     "SC": [
       "fr",
       "Latn"
@@ -1385,12 +1585,24 @@
       "sv",
       "Latn"
     ],
+    "SG": [
+      "en",
+      "Latn"
+    ],
+    "SH": [
+      "en",
+      "Latn"
+    ],
     "SI": [
       "sl",
       "Latn"
     ],
     "SK": [
       "sk",
+      "Latn"
+    ],
+    "SL": [
+      "en",
       "Latn"
     ],
     "SM": [
@@ -1421,9 +1633,25 @@
       "es",
       "Latn"
     ],
+    "SX": [
+      "en",
+      "Latn"
+    ],
     "SY": [
       "ar",
       "Arab"
+    ],
+    "SZ": [
+      "en",
+      "Latn"
+    ],
+    "TA": [
+      "en",
+      "Latn"
+    ],
+    "TC": [
+      "en",
+      "Latn"
     ],
     "TD": [
       "ar",
@@ -1465,6 +1693,10 @@
       "tr",
       "Latn"
     ],
+    "TT": [
+      "en",
+      "Latn"
+    ],
     "TW": [
       "zh",
       "Hant"
@@ -1481,6 +1713,10 @@
       "sw",
       "Latn"
     ],
+    "UM": [
+      "en",
+      "Latn"
+    ],
     "UY": [
       "es",
       "Latn"
@@ -1493,8 +1729,20 @@
       "it",
       "Latn"
     ],
+    "VC": [
+      "en",
+      "Latn"
+    ],
     "VE": [
       "es",
+      "Latn"
+    ],
+    "VG": [
+      "en",
+      "Latn"
+    ],
+    "VI": [
+      "en",
       "Latn"
     ],
     "VN": [
@@ -1515,6 +1763,14 @@
     ],
     "YT": [
       "fr",
+      "Latn"
+    ],
+    "ZA": [
+      "en",
+      "Latn"
+    ],
+    "ZM": [
+      "en",
       "Latn"
     ]
   }

@@ -263,10 +263,26 @@ final class DateTimeRangeFormatter implements ffi.Finalizable {
 
   /// See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/range/struct.DateRangeFormatter.html#method.format) for more information.
   @meta.experimental
+  String formatIsoToParts(IsoDate startIsoDate, Time startTime, IsoDate endIsoDate, Time endTime, Parts parts) {
+    final write = _Write();
+    _icu4x_DateTimeRangeFormatter_format_iso_to_parts_utf16_mv1(_ffi, startIsoDate._ffi, startTime._ffi, endIsoDate._ffi, endTime._ffi, parts._ffi, write._ffi);
+    return write.finalize16();
+  }
+
+  /// See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/range/struct.DateRangeFormatter.html#method.format) for more information.
+  @meta.experimental
   String formatSameCalendar(Date startDate, Time startTime, Date endDate, Time endTime) {
     final write = _Write();
     _icu4x_DateTimeRangeFormatter_format_same_calendar_mv1(_ffi, startDate._ffi, startTime._ffi, endDate._ffi, endTime._ffi, write._ffi);
     return write.finalize();
+  }
+
+  /// See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/range/struct.DateRangeFormatter.html#method.format) for more information.
+  @meta.experimental
+  String formatSameCalendarToParts(Date startDate, Time startTime, Date endDate, Time endTime, Parts parts) {
+    final write = _Write();
+    _icu4x_DateTimeRangeFormatter_format_same_calendar_to_parts_utf16_mv1(_ffi, startDate._ffi, startTime._ffi, endDate._ffi, endTime._ffi, parts._ffi, write._ffi);
+    return write.finalize16();
   }
 
 }
@@ -369,8 +385,20 @@ external void _icu4x_DateTimeRangeFormatter_format_iso_mv1(ffi.Pointer<ffi.Opaqu
 
 // ignore: experimental_member_use
 @meta.RecordUse()
+@ffi.Native<ffi.Void Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_DateTimeRangeFormatter_format_iso_to_parts_utf16_mv1')
+// ignore: non_constant_identifier_names
+external void _icu4x_DateTimeRangeFormatter_format_iso_to_parts_utf16_mv1(ffi.Pointer<ffi.Opaque> self, ffi.Pointer<ffi.Opaque> startIsoDate, ffi.Pointer<ffi.Opaque> startTime, ffi.Pointer<ffi.Opaque> endIsoDate, ffi.Pointer<ffi.Opaque> endTime, ffi.Pointer<ffi.Opaque> parts, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
 @ffi.Native<ffi.Void Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_DateTimeRangeFormatter_format_same_calendar_mv1')
 // ignore: non_constant_identifier_names
 external void _icu4x_DateTimeRangeFormatter_format_same_calendar_mv1(ffi.Pointer<ffi.Opaque> self, ffi.Pointer<ffi.Opaque> startDate, ffi.Pointer<ffi.Opaque> startTime, ffi.Pointer<ffi.Opaque> endDate, ffi.Pointer<ffi.Opaque> endTime, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
+@ffi.Native<ffi.Void Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_DateTimeRangeFormatter_format_same_calendar_to_parts_utf16_mv1')
+// ignore: non_constant_identifier_names
+external void _icu4x_DateTimeRangeFormatter_format_same_calendar_to_parts_utf16_mv1(ffi.Pointer<ffi.Opaque> self, ffi.Pointer<ffi.Opaque> startDate, ffi.Pointer<ffi.Opaque> startTime, ffi.Pointer<ffi.Opaque> endDate, ffi.Pointer<ffi.Opaque> endTime, ffi.Pointer<ffi.Opaque> parts, ffi.Pointer<ffi.Opaque> write);
 
 // dart format on

@@ -4,6 +4,7 @@ import type { DateTimeAlignment } from "./DateTimeAlignment"
 import type { DateTimeFormatterLoadError } from "./DateTimeFormatterLoadError"
 import type { DateTimeLength } from "./DateTimeLength"
 import type { Locale } from "./Locale"
+import type { Parts } from "./Parts"
 import type { Time } from "./Time"
 import type { TimePrecision } from "./TimePrecision"
 import type { pointer, codepoint } from "./diplomat-runtime.d.ts";
@@ -37,6 +38,13 @@ export class TimeRangeFormatter {
      * @experimental
      */
     format(startTime: Time, endTime: Time): string;
+
+    /**
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/range/type.NoCalendarRangeFormatter.html#method.format) for more information.
+     *
+     * @experimental
+     */
+    formatToParts(startTime: Time, endTime: Time, parts: Parts): string;
 
     /**
      * See the [Rust documentation for `try_new`](https://docs.rs/icu/2.4.0/icu/datetime/range/type.NoCalendarRangeFormatter.html#method.try_new) for more information.

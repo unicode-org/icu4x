@@ -68,6 +68,9 @@ where
     where
         A: Borrow<K> + ?Sized,
     {
+        if self.is_empty() {
+            return None;
+        }
         let hash = compute_hash(key.borrow());
         let (g, f0, f1) = split_hash64(hash, self.len());
 
@@ -235,6 +238,15 @@ mod tests {
                 Some(v),
             );
         }
+    }
+
+    #[test]
+    fn test_zhms_empty() {
+        let hashmap: ZeroHashMap<u64, u64> =
+            ZeroHashMap::from_iter(core::iter::empty::<(u64, u64)>());
+        assert!(hashmap.is_empty());
+        assert_eq!(hashmap.get(&0), None);
+        assert!(!hashmap.contains_key(&0));
     }
 
     #[test]

@@ -90,6 +90,7 @@ type UnvalidatedRegion = UnvalidatedTinyAsciiStr<3>;
 /// region.
 ///
 /// This struct contains mappings when the input contains a language subtag.
+/// Also see `icu_locale::provider::LikelySubtagsForScriptRegion`.
 ///
 /// <div class="stab unstable">
 /// 🚧 This code is considered unstable; it may change at any time, in breaking or non-breaking ways,
@@ -107,7 +108,10 @@ pub struct LikelySubtagsForLanguage<'data> {
     /// Just language.
     #[cfg_attr(feature = "serde", serde(borrow))]
     pub language: ZeroMap<'data, UnvalidatedLanguage, (Script, Region)>,
-    /// Undefined.
+    /// This entry is treated as the following expansions:
+    /// * und-S-R->LSR
+    /// * und-R->LSR
+    /// * und-S->LSR (with lower priority than any und-R expansion)
     pub und: (Language, Script, Region),
 }
 
@@ -123,8 +127,8 @@ icu_provider::data_struct!(
 #[cfg_attr(feature = "serde", derive(serde::Deserialize))]
 #[yoke(prove_covariance_manually)]
 pub struct Parents<'data> {
-    /// Map from language identifier to language identifier, indicating that the language on the
-    /// left should inherit from the language on the right.
+    /// Map from minimized language identifier to minimized language identifier, indicating
+    /// that the language on the left should inherit from the language on the right.
     #[cfg_attr(feature = "serde", serde(borrow))]
     pub parents: ZeroMap<'data, PotentialUtf8, (Language, Option<Script>, Option<Region>)>,
 }

@@ -171,6 +171,20 @@ pub mod ffi {
         UnsupportedLength = 0x8_03,
         ConflictingField = 0x8_09,
         FormatterTooSpecific = 0x8_0A,
+        /// The UTS #35 skeleton string did not match the fields expected by this formatter.
+        ///
+        /// This is returned by `from_skeleton` constructors when the skeleton has missing,
+        /// incompatible, or superfluous field categories for the chosen formatter type (for
+        /// example, passing a time or time-zone skeleton to `DateFormatter`, a calendar-period
+        /// skeleton to a zoned formatter, or omitting time-zone fields on a zoned formatter).
+        ///
+        /// This is an FFI-only error variant: in Rust, converting a `DateTimeFieldBag` into a
+        /// field set via `FieldSetBuilder` (`BuilderError`) is a separate step from loading
+        /// formatter data (`DateTimeFormatterLoadError`). Over FFI, `from_skeleton` combines
+        /// both steps into a single constructor and maps `BuilderError` mismatches to this
+        /// variant.
+        #[diplomat::rust_link(icu::datetime::fieldsets::builder::BuilderError, Enum, compact)]
+        InvalidSkeletonForFormatter = 0x8_0B,
 
         DataMarkerNotFound = 0x01,
         DataIdentifierNotFound = 0x02,

@@ -6,6 +6,7 @@ import { DateTimeFormatterLoadError } from "./DateTimeFormatterLoadError.mjs"
 import { DateTimeLength } from "./DateTimeLength.mjs"
 import { IsoDate } from "./IsoDate.mjs"
 import { Locale } from "./Locale.mjs"
+import { Parts } from "./Parts.mjs"
 import { Time } from "./Time.mjs"
 import { TimePrecision } from "./TimePrecision.mjs"
 import { YearStyle } from "./YearStyle.mjs"
@@ -537,6 +538,26 @@ export class DateTimeRangeFormatter {
      *
      * @experimental
      */
+    formatIsoToParts(startIsoDate, startTime, endIsoDate, endTime, parts) {
+        const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
+
+    wasm.icu4x_DateTimeRangeFormatter_format_iso_to_parts_utf16_mv1(this.ffiValue, startIsoDate instanceof IsoDate ? startIsoDate.ffiValue : typeError('startIsoDate', 'IsoDate'), startTime instanceof Time ? startTime.ffiValue : typeError('startTime', 'Time'), endIsoDate instanceof IsoDate ? endIsoDate.ffiValue : typeError('endIsoDate', 'IsoDate'), endTime instanceof Time ? endTime.ffiValue : typeError('endTime', 'Time'), parts instanceof Parts ? parts.ffiValue : typeError('parts', 'Parts'), write.buffer);
+
+        try {
+            return write.readString16();
+        }
+
+        finally {
+            diplomatRuntime.FUNCTION_PARAM_ALLOC.clean();
+            write.free();
+        }
+    }
+
+    /**
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/range/struct.DateRangeFormatter.html#method.format) for more information.
+     *
+     * @experimental
+     */
     formatSameCalendar(startDate, startTime, endDate, endTime) {
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
@@ -544,6 +565,26 @@ export class DateTimeRangeFormatter {
 
         try {
             return write.readString8();
+        }
+
+        finally {
+            diplomatRuntime.FUNCTION_PARAM_ALLOC.clean();
+            write.free();
+        }
+    }
+
+    /**
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/range/struct.DateRangeFormatter.html#method.format) for more information.
+     *
+     * @experimental
+     */
+    formatSameCalendarToParts(startDate, startTime, endDate, endTime, parts) {
+        const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
+
+    wasm.icu4x_DateTimeRangeFormatter_format_same_calendar_to_parts_utf16_mv1(this.ffiValue, startDate instanceof Date ? startDate.ffiValue : typeError('startDate', 'Date'), startTime instanceof Time ? startTime.ffiValue : typeError('startTime', 'Time'), endDate instanceof Date ? endDate.ffiValue : typeError('endDate', 'Date'), endTime instanceof Time ? endTime.ffiValue : typeError('endTime', 'Time'), parts instanceof Parts ? parts.ffiValue : typeError('parts', 'Parts'), write.buffer);
+
+        try {
+            return write.readString16();
         }
 
         finally {

@@ -200,6 +200,14 @@
     "output": "en-Latn-AQ"
   },
   {
+    "input": "und-Latn-AT",
+    "output": "de-Latn-AT"
+  },
+  {
+    "input": "und-Latn-JP",
+    "output": "ja-Latn-JP"
+  },
+  {
     "input": "und-Arab-AF",
     "output": "fa-Arab-AF"
   },

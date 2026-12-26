@@ -8,27 +8,37 @@
 use super::*;
 use icu::experimental::dimension::provider::units::categorized_display_names::*;
 
-// Area
-impl_units_display_names_provider!(UnitsNamesAreaTinyV1, UnitType::Tiny, "area");
-impl_units_display_names_provider!(UnitsNamesAreaLightV1, UnitType::Light, "area");
-impl_units_display_names_provider!(UnitsNamesAreaHeavyV1, UnitType::Heavy, "area");
+impl_units_display_names_providers!(
+    "area",
+    long: [UnitsNamesAreaLongTinyV1, UnitsNamesAreaLongLightV1, UnitsNamesAreaLongHeavyV1],
+    short: [UnitsNamesAreaShortTinyV1, UnitsNamesAreaShortLightV1, UnitsNamesAreaShortHeavyV1],
+    narrow: [UnitsNamesAreaNarrowTinyV1, UnitsNamesAreaNarrowLightV1, UnitsNamesAreaNarrowHeavyV1],
+);
 
-// Duration
-impl_units_display_names_provider!(UnitsNamesDurationTinyV1, UnitType::Tiny, "duration");
-impl_units_display_names_provider!(UnitsNamesDurationLightV1, UnitType::Light, "duration");
-impl_units_display_names_provider!(UnitsNamesDurationHeavyV1, UnitType::Heavy, "duration");
+impl_units_display_names_providers!(
+    "duration",
+    long: [UnitsNamesDurationLongTinyV1, UnitsNamesDurationLongLightV1, UnitsNamesDurationLongHeavyV1],
+    short: [UnitsNamesDurationShortTinyV1, UnitsNamesDurationShortLightV1, UnitsNamesDurationShortHeavyV1],
+    narrow: [UnitsNamesDurationNarrowTinyV1, UnitsNamesDurationNarrowLightV1, UnitsNamesDurationNarrowHeavyV1],
+);
 
-// Length
-impl_units_display_names_provider!(UnitsNamesLengthTinyV1, UnitType::Tiny, "length");
-impl_units_display_names_provider!(UnitsNamesLengthLightV1, UnitType::Light, "length");
-impl_units_display_names_provider!(UnitsNamesLengthHeavyV1, UnitType::Heavy, "length");
+impl_units_display_names_providers!(
+    "length",
+    long: [UnitsNamesLengthLongTinyV1, UnitsNamesLengthLongLightV1, UnitsNamesLengthLongHeavyV1],
+    short: [UnitsNamesLengthShortTinyV1, UnitsNamesLengthShortLightV1, UnitsNamesLengthShortHeavyV1],
+    narrow: [UnitsNamesLengthNarrowTinyV1, UnitsNamesLengthNarrowLightV1, UnitsNamesLengthNarrowHeavyV1],
+);
 
-// Mass
-impl_units_display_names_provider!(UnitsNamesMassTinyV1, UnitType::Tiny, "mass");
-impl_units_display_names_provider!(UnitsNamesMassLightV1, UnitType::Light, "mass");
-impl_units_display_names_provider!(UnitsNamesMassHeavyV1, UnitType::Heavy, "mass");
+impl_units_display_names_providers!(
+    "mass",
+    long: [UnitsNamesMassLongTinyV1, UnitsNamesMassLongLightV1, UnitsNamesMassLongHeavyV1],
+    short: [UnitsNamesMassShortTinyV1, UnitsNamesMassShortLightV1, UnitsNamesMassShortHeavyV1],
+    narrow: [UnitsNamesMassNarrowTinyV1, UnitsNamesMassNarrowLightV1, UnitsNamesMassNarrowHeavyV1],
+);
 
-// Volume
-impl_units_display_names_provider!(UnitsNamesVolumeTinyV1, UnitType::Tiny, "volume");
-impl_units_display_names_provider!(UnitsNamesVolumeLightV1, UnitType::Light, "volume");
-impl_units_display_names_provider!(UnitsNamesVolumeHeavyV1, UnitType::Heavy, "volume");
+impl_units_display_names_providers!(
+    "volume",
+    long: [UnitsNamesVolumeLongTinyV1, UnitsNamesVolumeLongLightV1, UnitsNamesVolumeLongHeavyV1],
+    short: [UnitsNamesVolumeShortTinyV1, UnitsNamesVolumeShortLightV1, UnitsNamesVolumeShortHeavyV1],
+    narrow: [UnitsNamesVolumeNarrowTinyV1, UnitsNamesVolumeNarrowLightV1, UnitsNamesVolumeNarrowHeavyV1],
+);

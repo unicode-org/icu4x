@@ -13,6 +13,7 @@ Future<void> main(List<String> args) async {
 
   print('Checking hashes for $version');
   final fileHashes = <(String, String), String>{};
+  final missingFiles = <Uri>[];
   for (final rustTarget in [
     'armv7-linux-androideabi',
     'aarch64-linux-android',
@@ -22,6 +23,7 @@ Future<void> main(List<String> args) async {
     // 'aarch64-unknown-fuchsia',
     // 'x86_64-unknown-fuchsia',
     'aarch64-apple-ios',
+    'aarch64-apple-ios-sim',
     'x86_64-apple-ios',
     'armv7-unknown-linux-gnueabihf',
     'aarch64-unknown-linux-gnu',
@@ -49,7 +51,9 @@ Future<void> main(List<String> args) async {
       final request = await httpClient.getUrl(uri);
       final response = await request.close();
       if (response.statusCode != 200) {
-        print('File not found at $uri');
+        print('File not found at $uri (HTTP ${response.statusCode})');
+        await response.drain<void>();
+        missingFiles.add(uri);
         continue;
       }
       final bytes = await response.fold<List<int>>([], (a, b) => a..addAll(b));
@@ -59,6 +63,17 @@ Future<void> main(List<String> args) async {
     }
   }
   httpClient.close(force: true);
+
+  if (missingFiles.isNotEmpty) {
+    stderr.writeln(
+      'Missing ${missingFiles.length} release artifacts for $version:',
+    );
+    for (final uri in missingFiles) {
+      stderr.writeln('  $uri');
+    }
+    exitCode = 1;
+    return;
+  }
 
   await File('lib/src/hook_helpers/hashes.dart').writeAsString('''
 // This file is part of ICU4X. For terms of use, please see the file

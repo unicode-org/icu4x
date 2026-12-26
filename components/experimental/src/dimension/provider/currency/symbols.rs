@@ -98,20 +98,58 @@ pub struct CurrencySymbol<'a>(
 );
 
 impl CurrencySymbol<'_> {
+    const USE_ISO_CODE: u8 = 0b0100;
+    const STARTS_WITH_LETTER: u8 = 0b0010;
+    const ENDS_WITH_LETTER: u8 = 0b0001;
+
     pub fn new(symbol: &str, starts_with_letter: bool, ends_with_letter: bool) -> Self {
-        let sized = (starts_with_letter as u8) << 1 | (ends_with_letter as u8);
-        let variable = VarZeroCow::from(symbol);
-        Self(VarZeroCow::from_encodeable(&VarTuple { sized, variable }))
+        let mut sized = 0;
+        if starts_with_letter {
+            sized |= Self::STARTS_WITH_LETTER;
+        }
+        if ends_with_letter {
+            sized |= Self::ENDS_WITH_LETTER;
+        }
+        Self(VarZeroCow::from_encodeable(&VarTuple {
+            sized,
+            variable: symbol,
+        }))
+    }
+
+    /// Creates a [`CurrencySymbol`] that indicates the currency's ISO code should be used as the symbol.
+    pub fn use_iso_code() -> Self {
+        Self(VarZeroCow::from_encodeable(&VarTuple {
+            sized: Self::USE_ISO_CODE,
+            variable: "",
+        }))
+    }
+
+    /// Returns true if the currency's ISO code should be used as the symbol.
+    pub fn is_iso_code(&self) -> bool {
+        self.0.sized & Self::USE_ISO_CODE != 0
+    }
+
+    /// Creates a [`CurrencySymbol`] that indicates the locale has no symbol for the
+    /// currency (e.g. `PTE` in `pt-PT`), so the no-currency pattern should be used.
+    ///
+    /// This is different from a missing entry, which falls back to the ISO code.
+    pub fn no_currency() -> Self {
+        Self::new("", false, false)
+    }
+
+    /// Returns true if the locale has no symbol for the currency.
+    pub fn is_no_currency(&self) -> bool {
+        !self.is_iso_code() && self.0.variable.is_empty()
     }
 
     /// Returns true if the symbol starts with a letter.
     pub fn starts_with_letter(&self) -> bool {
-        self.0.sized & 0b10 != 0
+        self.0.sized & Self::STARTS_WITH_LETTER != 0
     }
 
     /// Returns true if the symbol ends with a letter.
     pub fn ends_with_letter(&self) -> bool {
-        self.0.sized & 0b01 != 0
+        self.0.sized & Self::ENDS_WITH_LETTER != 0
     }
 
     /// Returns which ends of the symbol are letters.
@@ -125,6 +163,9 @@ impl CurrencySymbol<'_> {
     }
 
     /// Returns the symbol as a string slice.
+    ///
+    /// Returns `""` for the ISO-code and no-currency markers, so check
+    /// [`Self::is_iso_code`] and [`Self::is_no_currency`] first.
     pub fn as_str(&self) -> &str {
         &self.0.variable
     }
@@ -241,4 +282,15 @@ fn test_currency_attributes_roundtrip() {
             None
         );
     }
+}
+
+#[test]
+fn test_currency_symbol_markers() {
+    let iso_code = CurrencySymbol::use_iso_code();
+    let no_currency = CurrencySymbol::no_currency();
+    let symbol = CurrencySymbol::new("$", false, false);
+
+    assert!(iso_code.is_iso_code() && !iso_code.is_no_currency());
+    assert!(no_currency.is_no_currency() && !no_currency.is_iso_code());
+    assert!(!symbol.is_iso_code() && !symbol.is_no_currency());
 }

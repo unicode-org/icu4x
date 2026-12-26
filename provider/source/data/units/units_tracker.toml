@@ -29,6 +29,7 @@
 # the first stable release of the units.
 [simple_units]
 day = 30
+furlong = 53
 gram = 59
 hour = 65
 kilogram = 75
@@ -38,6 +39,7 @@ minute = 88
 month = 90
 second = 127
 week = 150
+yard = 152
 year = 153
 
 [[categories]]
@@ -94,8 +96,16 @@ single_units = [{ unit = "year" }]
 name = "length"
 
 [[categories.units]]
+name = "furlong"
+single_units = [{ unit = "furlong" }]
+
+[[categories.units]]
 name = "meter"
 single_units = [{ unit = "meter" }]
+
+[[categories.units]]
+name = "yard"
+single_units = [{ unit = "yard" }]
 
 [[categories]]
 name = "mass"

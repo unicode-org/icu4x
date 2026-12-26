@@ -324,6 +324,14 @@ mod tests {
                 vec![(fields::Year::Calendar.into(), FieldLength::Six).into()],
             ),
             (
+                "Y",
+                vec![(fields::Year::WeekOf.into(), FieldLength::One).into()],
+            ),
+            (
+                "YYYY",
+                vec![(fields::Year::WeekOf.into(), FieldLength::Four).into()],
+            ),
+            (
                 "yM",
                 vec![
                     (fields::Year::Calendar.into(), FieldLength::One).into(),

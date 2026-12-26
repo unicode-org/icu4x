@@ -22,6 +22,7 @@ pub mod ffi {
         errors::ffi::DateTimeFormatterLoadError,
         errors::ffi::DateTimeMismatchedCalendarError,
         locale_core::ffi::Locale,
+        parts::ffi::Parts,
         time::ffi::Time,
     };
 
@@ -536,6 +537,58 @@ pub mod ffi {
             };
             let _infallible = self.0.format(&start_value, &end_value).write_to(write);
         }
+        #[diplomat::rust_link(icu::datetime::range::DateRangeFormatter::format, FnInStruct)]
+        #[diplomat::rust_link(icu::datetime::range::FormattedDateRange, Struct, hidden)]
+        #[diplomat::attr(not(supports = utf8_strings), disable)]
+        pub fn format_iso_to_parts(
+            &self,
+            start_iso_date: &IsoDate,
+            start_time: &Time,
+            end_iso_date: &IsoDate,
+            end_time: &Time,
+            parts: &mut Parts,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) {
+            let start_date = start_iso_date.0;
+            let end_date = end_iso_date.0;
+            let start_value = icu_time::DateTime {
+                date: start_date,
+                time: start_time.0,
+            };
+            let end_value = icu_time::DateTime {
+                date: end_date,
+                time: end_time.0,
+            };
+            let _infallible = crate::unstable::parts::write_to_parts(&self.0.format(&start_value, &end_value), parts, write);
+        }
+        #[diplomat::rust_link(icu::datetime::range::DateRangeFormatter::format, FnInStruct)]
+        #[diplomat::rust_link(icu::datetime::range::FormattedDateRange, Struct, hidden)]
+        #[diplomat::attr(not(any(supports = utf8_strings, kotlin)), rename = "format_iso_to_parts")]
+        #[diplomat::attr(kotlin, rename = "formatIsoToParts")]
+        #[diplomat::attr(supports = utf8_strings, rename = "format_iso_to_parts16")]
+        #[diplomat::cfg(supports = utf16_writeables)]
+        #[diplomat::attr(demo_gen, disable)]
+        pub fn format_iso_to_parts_utf16(
+            &self,
+            start_iso_date: &IsoDate,
+            start_time: &Time,
+            end_iso_date: &IsoDate,
+            end_time: &Time,
+            parts: &mut Parts,
+            write: &mut diplomat_runtime::DiplomatWrite16,
+        ) {
+            let start_date = start_iso_date.0;
+            let end_date = end_iso_date.0;
+            let start_value = icu_time::DateTime {
+                date: start_date,
+                time: start_time.0,
+            };
+            let end_value = icu_time::DateTime {
+                date: end_date,
+                time: end_time.0,
+            };
+            let _infallible = crate::unstable::parts::write_to_parts_utf16(&self.0.format(&start_value, &end_value), parts, write);
+        }
         
         #[diplomat::rust_link(icu::datetime::range::DateRangeFormatter::format, FnInStruct)]
         #[diplomat::rust_link(icu::datetime::range::FormattedDateRange, Struct, hidden)]
@@ -560,6 +613,58 @@ pub mod ffi {
                 time: end_time.0,
             };
             let _infallible = self.0.format(&start_value, &end_value).write_to(write);
+        }
+        #[diplomat::rust_link(icu::datetime::range::DateRangeFormatter::format, FnInStruct)]
+        #[diplomat::rust_link(icu::datetime::range::FormattedDateRange, Struct, hidden)]
+        #[diplomat::attr(not(supports = utf8_strings), disable)]
+        pub fn format_same_calendar_to_parts(
+            &self,
+            start_date: &Date,
+            start_time: &Time,
+            end_date: &Date,
+            end_time: &Time,
+            parts: &mut Parts,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) {
+            let start_d = start_date.0.as_borrowed();
+            let end_d = end_date.0.as_borrowed();
+            let start_value = icu_time::DateTime {
+                date: start_d,
+                time: start_time.0,
+            };
+            let end_value = icu_time::DateTime {
+                date: end_d,
+                time: end_time.0,
+            };
+            let _infallible = crate::unstable::parts::write_to_parts(&self.0.format(&start_value, &end_value), parts, write);
+        }
+        #[diplomat::rust_link(icu::datetime::range::DateRangeFormatter::format, FnInStruct)]
+        #[diplomat::rust_link(icu::datetime::range::FormattedDateRange, Struct, hidden)]
+        #[diplomat::attr(not(any(supports = utf8_strings, kotlin)), rename = "format_same_calendar_to_parts")]
+        #[diplomat::attr(kotlin, rename = "formatSameCalendarToParts")]
+        #[diplomat::attr(supports = utf8_strings, rename = "format_same_calendar_to_parts16")]
+        #[diplomat::cfg(supports = utf16_writeables)]
+        #[diplomat::attr(demo_gen, disable)]
+        pub fn format_same_calendar_to_parts_utf16(
+            &self,
+            start_date: &Date,
+            start_time: &Time,
+            end_date: &Date,
+            end_time: &Time,
+            parts: &mut Parts,
+            write: &mut diplomat_runtime::DiplomatWrite16,
+        ) {
+            let start_d = start_date.0.as_borrowed();
+            let end_d = end_date.0.as_borrowed();
+            let start_value = icu_time::DateTime {
+                date: start_d,
+                time: start_time.0,
+            };
+            let end_value = icu_time::DateTime {
+                date: end_d,
+                time: end_time.0,
+            };
+            let _infallible = crate::unstable::parts::write_to_parts_utf16(&self.0.format(&start_value, &end_value), parts, write);
         }
     }
     
@@ -1072,6 +1177,58 @@ pub mod ffi {
                 time: end_time.0,
             };
             let _infallible = self.0.format(&start_value, &end_value).write_to(write);
+        }
+        #[diplomat::rust_link(icu::datetime::range::FixedCalendarDateRangeFormatter::format, FnInStruct)]
+        #[diplomat::rust_link(icu::datetime::range::FormattedDateRange, Struct, hidden)]
+        #[diplomat::attr(not(supports = utf8_strings), disable)]
+        pub fn format_iso_to_parts(
+            &self,
+            start_iso_date: &IsoDate,
+            start_time: &Time,
+            end_iso_date: &IsoDate,
+            end_time: &Time,
+            parts: &mut Parts,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) {
+            let start_date = start_iso_date.0.to_calendar(Gregorian);
+            let end_date = end_iso_date.0.to_calendar(Gregorian);
+            let start_value = icu_time::DateTime {
+                date: start_date,
+                time: start_time.0,
+            };
+            let end_value = icu_time::DateTime {
+                date: end_date,
+                time: end_time.0,
+            };
+            let _infallible = crate::unstable::parts::write_to_parts(&self.0.format(&start_value, &end_value), parts, write);
+        }
+        #[diplomat::rust_link(icu::datetime::range::FixedCalendarDateRangeFormatter::format, FnInStruct)]
+        #[diplomat::rust_link(icu::datetime::range::FormattedDateRange, Struct, hidden)]
+        #[diplomat::attr(not(any(supports = utf8_strings, kotlin)), rename = "format_iso_to_parts")]
+        #[diplomat::attr(kotlin, rename = "formatIsoToParts")]
+        #[diplomat::attr(supports = utf8_strings, rename = "format_iso_to_parts16")]
+        #[diplomat::cfg(supports = utf16_writeables)]
+        #[diplomat::attr(demo_gen, disable)]
+        pub fn format_iso_to_parts_utf16(
+            &self,
+            start_iso_date: &IsoDate,
+            start_time: &Time,
+            end_iso_date: &IsoDate,
+            end_time: &Time,
+            parts: &mut Parts,
+            write: &mut diplomat_runtime::DiplomatWrite16,
+        ) {
+            let start_date = start_iso_date.0.to_calendar(Gregorian);
+            let end_date = end_iso_date.0.to_calendar(Gregorian);
+            let start_value = icu_time::DateTime {
+                date: start_date,
+                time: start_time.0,
+            };
+            let end_value = icu_time::DateTime {
+                date: end_date,
+                time: end_time.0,
+            };
+            let _infallible = crate::unstable::parts::write_to_parts_utf16(&self.0.format(&start_value, &end_value), parts, write);
         }
         
     }

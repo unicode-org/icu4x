@@ -1,4 +1,4 @@
-decimal/compact/long/v1, <lookup>, 1349B, 218 identifiers
+decimal/compact/long/v1, <lookup>, 1333B, 216 identifiers
 decimal/compact/long/v1, <total>, 20109B, 16819B, 145 unique payloads
 decimal/compact/long/v1, af, 76B, 53B, 27934e5fadbac225
 decimal/compact/long/v1, ak, 89B, 66B, e7df9e1c1ef2e4f1
@@ -214,11 +214,9 @@ decimal/compact/long/v1, zh-HK, 48B, 25B, 78be63b13d20355f
 decimal/compact/long/v1, zh-HK/hanidec, -> zh-HK
 decimal/compact/long/v1, zh-Hant, 48B, 25B, 4d6668051088ae5f
 decimal/compact/long/v1, zh-Hant/hanidec, -> zh-Hant
-decimal/compact/long/v1, zh-MO, -> zh-HK
-decimal/compact/long/v1, zh-MO/hanidec, -> zh-HK
 decimal/compact/long/v1, zh/hanidec, -> zh
 decimal/compact/long/v1, zu, 96B, 73B, 94331c3ecbb9d2a9
-decimal/compact/short/v1, <lookup>, 1321B, 211 identifiers
+decimal/compact/short/v1, <lookup>, 1305B, 209 identifiers
 decimal/compact/short/v1, <total>, 9316B, 6582B, 119 unique payloads
 decimal/compact/short/v1, af, 62B, 39B, 998173f220a50bfe
 decimal/compact/short/v1, am, 64B, 41B, 5a8284dc64fec2ca
@@ -427,8 +425,6 @@ decimal/compact/short/v1, zh-HK, -> ceb
 decimal/compact/short/v1, zh-HK/hanidec, -> ceb
 decimal/compact/short/v1, zh-Hant, 48B, 25B, 4d6668051088ae5f
 decimal/compact/short/v1, zh-Hant/hanidec, -> zh-Hant
-decimal/compact/short/v1, zh-MO, -> ceb
-decimal/compact/short/v1, zh-MO/hanidec, -> ceb
 decimal/compact/short/v1, zh/hanidec, -> zh
 decimal/compact/short/v1, zu, -> ceb
 decimal/digits/v1, <lookup>, 556B, 78 identifiers

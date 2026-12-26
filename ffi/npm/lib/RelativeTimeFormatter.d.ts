@@ -3,6 +3,7 @@ import type { DataError } from "./DataError"
 import type { DataProvider } from "./DataProvider"
 import type { Decimal } from "./Decimal"
 import type { Locale } from "./Locale"
+import type { Parts } from "./Parts"
 import type { RelativeTimeFormatterOptions } from "./RelativeTimeFormatterOptions"
 import type { RelativeTimeFormatterOptions_obj } from "./RelativeTimeFormatterOptions"
 import type { pointer, codepoint } from "./diplomat-runtime.d.ts";
@@ -464,4 +465,13 @@ export class RelativeTimeFormatter {
      * @experimental
      */
     format(value: Decimal): string;
+
+    /**
+     * Formats a {@link Decimal} to a UTF-16 string, recording part spans into {@link Parts}.
+     *
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/experimental/relativetime/struct.RelativeTimeFormatter.html#method.format) for more information.
+     *
+     * @experimental
+     */
+    formatToParts(value: Decimal, parts: Parts): string;
 }

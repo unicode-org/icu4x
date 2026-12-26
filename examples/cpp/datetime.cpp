@@ -12,6 +12,10 @@
 #include <icu4x/ZonedDateTimeFormatter.hpp>
 #include <icu4x/TimeZoneFormatter.hpp>
 #include <icu4x/Logger.hpp>
+#include <icu4x/PartCategory.hpp>
+#include <icu4x/PartKind.hpp>
+#include <icu4x/PartSpan.hpp>
+#include <icu4x/Parts.hpp>
 #include <icu4x/TimeZoneInfo.hpp>
 #include <icu4x/IanaParser.hpp>
 
@@ -19,6 +23,8 @@
 #include <iostream>
 #include <array>
 #include <optional>
+#include <string>
+#include <string_view>
 
 using namespace icu4x;
 
@@ -336,6 +342,130 @@ int main() {
         saw_unexpected_output = true;
     }
     std::cout << std::endl;
+
+    // Test *_to_parts and *_to_parts16 across Date, Time, DateTime, TimeZone, and Zoned formatters
+    {
+        std::unique_ptr<Parts> parts = Parts::create();
+
+        // DateFormatter::format_iso_to_parts ("11 jul 2022")
+        out = fmt_ymd->format_iso_to_parts(*date.get(), *parts);
+        struct ExpectedPart {
+            size_t start;
+            size_t end;
+            PartKind::Value kind;
+            std::string_view text;
+        };
+        std::array<ExpectedPart, 5> expected_ymd = {{
+            {0, 2, PartKind::DatetimeDay, "11"},
+            {0, 2, PartKind::DecimalDigitsInteger, "11"},
+            {3, 6, PartKind::DatetimeMonth, "jul"},
+            {7, 11, PartKind::DatetimeYear, "2022"},
+            {7, 11, PartKind::DecimalDigitsInteger, "2022"},
+        }};
+        if (out != "11 jul 2022" || parts->len() != expected_ymd.size()) {
+            std::cout << "Unexpected DateFormatter format_iso_to_parts: " << out << " (len=" << parts->len() << ")" << std::endl;
+            saw_unexpected_output = true;
+        } else {
+            for (size_t i = 0; i < expected_ymd.size(); ++i) {
+                PartSpan span = (*parts)[i].value();
+                std::string_view slice(out.data() + span.start, span.end - span.start);
+                if (span.start != expected_ymd[i].start || span.end != expected_ymd[i].end ||
+                    span.kind != expected_ymd[i].kind || slice != expected_ymd[i].text) {
+                    std::cout << "DateFormatter part mismatch at " << i << ": (" << span.start << ".." << span.end << ", '" << slice << "')" << std::endl;
+                    saw_unexpected_output = true;
+                }
+            }
+        }
+
+        // DateFormatter::format_same_calendar_to_parts & format_same_calendar_to_parts16
+        auto sc_ok = fmt_ymd->format_same_calendar_to_parts(*date_greg.get(), *parts);
+        if (!sc_ok.is_ok() || std::move(sc_ok).ok().value() != "11 jul 2022" || parts->len() != 5) {
+            std::cout << "DateFormatter::format_same_calendar_to_parts failed on Gregorian" << std::endl;
+            saw_unexpected_output = true;
+        }
+        auto sc_ok16 = fmt_ymd->format_same_calendar_to_parts16(*date_greg.get(), *parts);
+        if (!sc_ok16.is_ok() || std::move(sc_ok16).ok().value() != u"11 jul 2022" || parts->len() != 5) {
+            std::cout << "DateFormatter::format_same_calendar_to_parts16 failed on Gregorian" << std::endl;
+            saw_unexpected_output = true;
+        }
+        if (fmt_ymd->format_same_calendar_to_parts(*date_coptic.get(), *parts).is_ok()) {
+            std::cout << "DateFormatter::format_same_calendar_to_parts unexpectedly succeeded on Coptic" << std::endl;
+            saw_unexpected_output = true;
+        }
+
+        // DateFormatterGregorian::format_iso_to_parts
+        out = fmt_ymd_g->format_iso_to_parts(*date.get(), *parts);
+        if (out != "11 de julio de 2022" || parts->len() != 5) {
+            std::cout << "Unexpected DateFormatterGregorian format_iso_to_parts: " << out << std::endl;
+            saw_unexpected_output = true;
+        }
+
+        // TimeFormatter::format_to_parts ("13:06")
+        out = fmt_t->format_to_parts(*time.get(), *parts);
+        if (out != "13:06" || parts->len() != 4 ||
+            (*parts)[0].value().kind != PartKind::DatetimeHour ||
+            (*parts)[2].value().kind != PartKind::DatetimeMinute) {
+            std::cout << "Unexpected TimeFormatter format_to_parts: " << out << std::endl;
+            saw_unexpected_output = true;
+        }
+
+        // DateTimeFormatter::format_iso_to_parts
+        out = fmt_ymdt->format_iso_to_parts(*date.get(), *time.get(), *parts);
+        if (out != "11 jul 2022, 13:06" || parts->len() != 9) {
+            std::cout << "Unexpected DateTimeFormatter format_iso_to_parts: " << out << " (len=" << parts->len() << ")" << std::endl;
+            saw_unexpected_output = true;
+        }
+
+        // TimeZoneFormatter::format_to_parts ("hora de Chicago")
+        auto tz_res = fmt_generic_short->format_to_parts(*time_zone_info.get(), *parts);
+        if (!tz_res.is_ok() || std::move(tz_res).ok().value() != "hora de Chicago" ||
+            parts->len() != 1 || (*parts)[0].value().kind != PartKind::DatetimeTimeZoneName ||
+            (*parts)[0].value().start != 0 || (*parts)[0].value().end != 15) {
+            std::cout << "Unexpected TimeZoneFormatter format_to_parts" << std::endl;
+            saw_unexpected_output = true;
+        }
+
+        // ZonedDateFormatter, ZonedTimeFormatter, ZonedDateTimeFormatter (*_to_parts and *_to_parts16)
+        auto zd_res = fmt_md_generic_short->format_iso_to_parts(*date.get(), *time_zone_info.get(), *parts);
+        if (!zd_res.is_ok() || std::move(zd_res).ok().value() != "11 jul hora de Chicago" ||
+            parts->len() != 4 || (*parts)[3].value().kind != PartKind::DatetimeTimeZoneName) {
+            std::cout << "Unexpected ZonedDateFormatter format_iso_to_parts" << std::endl;
+            saw_unexpected_output = true;
+        }
+        auto zt_res = fmt_t_specific_short->format_to_parts(*time.get(), *time_zone_info.get(), *parts);
+        if (!zt_res.is_ok() || std::move(zt_res).ok().value() != "13:06 GMT-5" ||
+            parts->len() != 5 || (*parts)[4].value().kind != PartKind::DatetimeTimeZoneName) {
+            std::cout << "Unexpected ZonedTimeFormatter format_to_parts" << std::endl;
+            saw_unexpected_output = true;
+        }
+        auto zdt_res16 = fmt_mdt_generic_short->format_iso_to_parts16(*date.get(), *time.get(), *time_zone_info.get(), *parts);
+        if (!zdt_res16.is_ok()) {
+            std::cout << "ZonedDateTimeFormatter format_iso_to_parts16 failed" << std::endl;
+            saw_unexpected_output = true;
+        } else {
+            std::u16string zdt16 = std::move(zdt_res16).ok().value();
+            if (zdt16 != u"11 jul, 13:06 hora de Chicago" || parts->len() != 8) {
+                std::cout << "Unexpected ZonedDateTimeFormatter format_iso_to_parts16 output" << std::endl;
+                saw_unexpected_output = true;
+            } else {
+                PartSpan tz_span = (*parts)[7].value();
+                std::u16string_view tz_slice(zdt16.data() + tz_span.start, tz_span.end - tz_span.start);
+                if (tz_span.kind != PartKind::DatetimeTimeZoneName || tz_slice != u"hora de Chicago") {
+                    std::cout << "Unexpected ZonedDateTimeFormatter timeZoneName span" << std::endl;
+                    saw_unexpected_output = true;
+                }
+            }
+        }
+        auto zdt_sc = fmt_mdt_generic_short->format_same_calendar_to_parts(*date_greg.get(), *time.get(), *time_zone_info.get(), *parts);
+        if (!zdt_sc.is_ok() || std::move(zdt_sc).ok().value() != "11 jul, 13:06 hora de Chicago" || parts->len() != 8) {
+            std::cout << "Unexpected ZonedDateTimeFormatter format_same_calendar_to_parts" << std::endl;
+            saw_unexpected_output = true;
+        }
+        if (fmt_mdt_generic_short->format_same_calendar_to_parts(*date_coptic.get(), *time.get(), *time_zone_info.get(), *parts).is_ok()) {
+            std::cout << "ZonedDateTimeFormatter format_same_calendar_to_parts unexpectedly succeeded on Coptic" << std::endl;
+            saw_unexpected_output = true;
+        }
+    }
 
     if (saw_unexpected_output) {
         return 1;

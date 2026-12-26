@@ -3,6 +3,7 @@ import { DataError } from "./DataError.mjs"
 import { DataProvider } from "./DataProvider.mjs"
 import { Decimal } from "./Decimal.mjs"
 import { Locale } from "./Locale.mjs"
+import { Parts } from "./Parts.mjs"
 import { RelativeTimeFormatterOptions } from "./RelativeTimeFormatterOptions.mjs"
 import wasm from "./diplomat-wasm.mjs";
 import * as diplomatRuntime from "./diplomat-runtime.mjs";
@@ -1550,6 +1551,28 @@ export class RelativeTimeFormatter {
 
         try {
             return write.readString8();
+        }
+
+        finally {
+            diplomatRuntime.FUNCTION_PARAM_ALLOC.clean();
+            write.free();
+        }
+    }
+
+    /**
+     * Formats a {@link Decimal} to a UTF-16 string, recording part spans into {@link Parts}.
+     *
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/experimental/relativetime/struct.RelativeTimeFormatter.html#method.format) for more information.
+     *
+     * @experimental
+     */
+    formatToParts(value, parts) {
+        const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
+
+    wasm.icu4x_RelativeTimeFormatter_format_to_parts_utf16_mv1(this.ffiValue, value instanceof Decimal ? value.ffiValue : typeError('value', 'Decimal'), parts instanceof Parts ? parts.ffiValue : typeError('parts', 'Parts'), write.buffer);
+
+        try {
+            return write.readString16();
         }
 
         finally {

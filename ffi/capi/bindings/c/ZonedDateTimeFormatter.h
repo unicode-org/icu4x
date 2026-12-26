@@ -15,6 +15,7 @@
 #include "DateTimeWriteError.d.h"
 #include "IsoDate.d.h"
 #include "Locale.d.h"
+#include "Parts.d.h"
 #include "Time.d.h"
 #include "TimeZoneInfo.d.h"
 
@@ -24,6 +25,12 @@
 
 
 
+
+typedef struct icu4x_ZonedDateTimeFormatter_create_from_skeleton_mv1_result {union {ZonedDateTimeFormatter* ok; DateTimeFormatterLoadError err;}; bool is_ok;} icu4x_ZonedDateTimeFormatter_create_from_skeleton_mv1_result;
+icu4x_ZonedDateTimeFormatter_create_from_skeleton_mv1_result icu4x_ZonedDateTimeFormatter_create_from_skeleton_mv1(const Locale* locale, DiplomatStringView skeleton);
+
+typedef struct icu4x_ZonedDateTimeFormatter_create_from_skeleton_with_provider_mv1_result {union {ZonedDateTimeFormatter* ok; DateTimeFormatterLoadError err;}; bool is_ok;} icu4x_ZonedDateTimeFormatter_create_from_skeleton_with_provider_mv1_result;
+icu4x_ZonedDateTimeFormatter_create_from_skeleton_with_provider_mv1_result icu4x_ZonedDateTimeFormatter_create_from_skeleton_with_provider_mv1(const DataProvider* provider, const Locale* locale, DiplomatStringView skeleton);
 
 typedef struct icu4x_ZonedDateTimeFormatter_create_specific_long_mv1_result {union {ZonedDateTimeFormatter* ok; DateTimeFormatterLoadError err;}; bool is_ok;} icu4x_ZonedDateTimeFormatter_create_specific_long_mv1_result;
 icu4x_ZonedDateTimeFormatter_create_specific_long_mv1_result icu4x_ZonedDateTimeFormatter_create_specific_long_mv1(const Locale* locale, const DateTimeFormatter* formatter);
@@ -76,8 +83,20 @@ icu4x_ZonedDateTimeFormatter_create_exemplar_city_with_provider_mv1_result icu4x
 typedef struct icu4x_ZonedDateTimeFormatter_format_iso_mv1_result {union { DateTimeWriteError err;}; bool is_ok;} icu4x_ZonedDateTimeFormatter_format_iso_mv1_result;
 icu4x_ZonedDateTimeFormatter_format_iso_mv1_result icu4x_ZonedDateTimeFormatter_format_iso_mv1(const ZonedDateTimeFormatter* self, const IsoDate* iso_date, const Time* time, const TimeZoneInfo* zone, DiplomatWrite* write);
 
+typedef struct icu4x_ZonedDateTimeFormatter_format_iso_to_parts_mv1_result {union { DateTimeWriteError err;}; bool is_ok;} icu4x_ZonedDateTimeFormatter_format_iso_to_parts_mv1_result;
+icu4x_ZonedDateTimeFormatter_format_iso_to_parts_mv1_result icu4x_ZonedDateTimeFormatter_format_iso_to_parts_mv1(const ZonedDateTimeFormatter* self, const IsoDate* iso_date, const Time* time, const TimeZoneInfo* zone, Parts* parts, DiplomatWrite* write);
+
+typedef struct icu4x_ZonedDateTimeFormatter_format_iso_to_parts_utf16_mv1_result {union { DateTimeWriteError err;}; bool is_ok;} icu4x_ZonedDateTimeFormatter_format_iso_to_parts_utf16_mv1_result;
+icu4x_ZonedDateTimeFormatter_format_iso_to_parts_utf16_mv1_result icu4x_ZonedDateTimeFormatter_format_iso_to_parts_utf16_mv1(const ZonedDateTimeFormatter* self, const IsoDate* iso_date, const Time* time, const TimeZoneInfo* zone, Parts* parts, DiplomatWrite* write);
+
 typedef struct icu4x_ZonedDateTimeFormatter_format_same_calendar_mv1_result {union { DateTimeMismatchedCalendarError err;}; bool is_ok;} icu4x_ZonedDateTimeFormatter_format_same_calendar_mv1_result;
 icu4x_ZonedDateTimeFormatter_format_same_calendar_mv1_result icu4x_ZonedDateTimeFormatter_format_same_calendar_mv1(const ZonedDateTimeFormatter* self, const Date* date, const Time* time, const TimeZoneInfo* zone, DiplomatWrite* write);
+
+typedef struct icu4x_ZonedDateTimeFormatter_format_same_calendar_to_parts_mv1_result {union { DateTimeMismatchedCalendarError err;}; bool is_ok;} icu4x_ZonedDateTimeFormatter_format_same_calendar_to_parts_mv1_result;
+icu4x_ZonedDateTimeFormatter_format_same_calendar_to_parts_mv1_result icu4x_ZonedDateTimeFormatter_format_same_calendar_to_parts_mv1(const ZonedDateTimeFormatter* self, const Date* date, const Time* time, const TimeZoneInfo* zone, Parts* parts, DiplomatWrite* write);
+
+typedef struct icu4x_ZonedDateTimeFormatter_format_same_calendar_to_parts_utf16_mv1_result {union { DateTimeMismatchedCalendarError err;}; bool is_ok;} icu4x_ZonedDateTimeFormatter_format_same_calendar_to_parts_utf16_mv1_result;
+icu4x_ZonedDateTimeFormatter_format_same_calendar_to_parts_utf16_mv1_result icu4x_ZonedDateTimeFormatter_format_same_calendar_to_parts_utf16_mv1(const ZonedDateTimeFormatter* self, const Date* date, const Time* time, const TimeZoneInfo* zone, Parts* parts, DiplomatWrite* write);
 
 void icu4x_ZonedDateTimeFormatter_destroy_mv1(ZonedDateTimeFormatter* self);
 

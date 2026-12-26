@@ -24,9 +24,15 @@ use crate::measure::{
 pub struct Duration;
 
 impl MeasureUnitCategory for Duration {
-    type DataMarkerTiny = UnitsNamesDurationTinyV1;
-    type DataMarkerLight = UnitsNamesDurationLightV1;
-    type DataMarkerHeavy = UnitsNamesDurationHeavyV1;
+    type DataMarkerLongTiny = UnitsNamesDurationLongTinyV1;
+    type DataMarkerLongLight = UnitsNamesDurationLongLightV1;
+    type DataMarkerLongHeavy = UnitsNamesDurationLongHeavyV1;
+    type DataMarkerShortTiny = UnitsNamesDurationShortTinyV1;
+    type DataMarkerShortLight = UnitsNamesDurationShortLightV1;
+    type DataMarkerShortHeavy = UnitsNamesDurationShortHeavyV1;
+    type DataMarkerNarrowTiny = UnitsNamesDurationNarrowTinyV1;
+    type DataMarkerNarrowLight = UnitsNamesDurationNarrowLightV1;
+    type DataMarkerNarrowHeavy = UnitsNamesDurationNarrowHeavyV1;
 }
 
 #[cfg(feature = "compiled_data")]

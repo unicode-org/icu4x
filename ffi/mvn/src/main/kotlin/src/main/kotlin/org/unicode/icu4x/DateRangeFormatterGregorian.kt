@@ -28,6 +28,7 @@ internal interface DateRangeFormatterGregorianLib: Library {
     fun icu4x_DateRangeFormatterGregorian_create_y_mv1(locale: Pointer, length: OptionInt, alignment: OptionInt, yearStyle: OptionInt): ResultPointerInt
     fun icu4x_DateRangeFormatterGregorian_create_y_with_provider_mv1(provider: Pointer, locale: Pointer, length: OptionInt, alignment: OptionInt, yearStyle: OptionInt): ResultPointerInt
     fun icu4x_DateRangeFormatterGregorian_format_iso_mv1(handle: Pointer, startIsoDate: Pointer, endIsoDate: Pointer, write: Pointer): Unit
+    fun icu4x_DateRangeFormatterGregorian_format_iso_to_parts_utf16_mv1(handle: Pointer, startIsoDate: Pointer, endIsoDate: Pointer, parts: Pointer, write: Pointer): Unit
 }
 /**
  * See the [Rust documentation for `FixedCalendarDateRangeFormatter`](https://docs.rs/icu/2.4.0/icu/datetime/range/struct.FixedCalendarDateRangeFormatter.html) for more information.
@@ -552,6 +553,19 @@ class DateRangeFormatterGregorian internal constructor (
         val returnVal = lib.icu4x_DateRangeFormatterGregorian_format_iso_mv1(handle, startIsoDate.handle, endIsoDate.handle, write);
         
         val returnString = DW.writeToString(write)
+        return returnString
+    }
+    
+    /**
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/range/struct.FixedCalendarDateRangeFormatter.html#method.format) for more information.
+     *
+     * 🚧 This API is unstable and may experience breaking changes outside major releases.
+     */
+    fun formatIsoToParts(startIsoDate: IsoDate, endIsoDate: IsoDate, parts: Parts): String {
+        val write = DW.lib.diplomat_buffer_write_create(0)
+        val returnVal = lib.icu4x_DateRangeFormatterGregorian_format_iso_to_parts_utf16_mv1(handle, startIsoDate.handle, endIsoDate.handle, parts.handle /* note this is a mutable reference. Think carefully about using, especially concurrently */, write);
+        
+        val returnString = DW.writeToString16(write)
         return returnString
     }
 

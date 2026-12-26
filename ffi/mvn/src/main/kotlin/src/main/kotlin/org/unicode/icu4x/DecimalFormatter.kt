@@ -11,6 +11,7 @@ internal interface DecimalFormatterLib: Library {
     fun icu4x_DecimalFormatter_create_with_grouping_strategy_and_provider_mv1(provider: Pointer, locale: Pointer, groupingStrategy: OptionInt): ResultPointerInt
     fun icu4x_DecimalFormatter_create_with_manual_data_mv1(plusSignPrefix: Slice, plusSignSuffix: Slice, minusSignPrefix: Slice, minusSignSuffix: Slice, decimalSeparator: Slice, groupingSeparator: Slice, primaryGroupSize: FFIUint8, secondaryGroupSize: FFIUint8, minGroupSize: FFIUint8, digits: Slice, groupingStrategy: OptionInt): ResultPointerInt
     fun icu4x_DecimalFormatter_format_mv1(handle: Pointer, value: Pointer, write: Pointer): Unit
+    fun icu4x_DecimalFormatter_format_to_parts_utf16_mv1(handle: Pointer, value: Pointer, parts: Pointer, write: Pointer): Unit
 }
 /**
  * An ICU4X Decimal Format object, capable of formatting a [Decimal] as a string.
@@ -132,6 +133,21 @@ class DecimalFormatter internal constructor (
         val returnVal = lib.icu4x_DecimalFormatter_format_mv1(handle, value.handle, write);
         
         val returnString = DW.writeToString(write)
+        return returnString
+    }
+    
+    /**
+     * Formats a [Decimal] to a UTF-16 string, recording part spans into [Parts].
+     *
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/decimal/struct.DecimalFormatter.html#method.format) for more information.
+     *
+     * 🚧 This API is unstable and may experience breaking changes outside major releases.
+     */
+    fun formatToParts(value: Decimal, parts: Parts): String {
+        val write = DW.lib.diplomat_buffer_write_create(0)
+        val returnVal = lib.icu4x_DecimalFormatter_format_to_parts_utf16_mv1(handle, value.handle, parts.handle /* note this is a mutable reference. Think carefully about using, especially concurrently */, write);
+        
+        val returnString = DW.writeToString16(write)
         return returnString
     }
 

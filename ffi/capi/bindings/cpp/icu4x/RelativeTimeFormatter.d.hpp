@@ -17,6 +17,8 @@ namespace capi { struct Decimal; }
 class Decimal;
 namespace capi { struct Locale; }
 class Locale;
+namespace capi { struct Parts; }
+class Parts;
 namespace capi { struct RelativeTimeFormatter; }
 class RelativeTimeFormatter;
 struct RelativeTimeFormatterOptionsV1;
@@ -485,6 +487,28 @@ public:
   inline std::string format(const icu4x::Decimal& value) const;
   template<typename W>
   inline void format_write(const icu4x::Decimal& value, W& writeable_output) const;
+
+  /**
+   * Formats a {@link Decimal} to a string, recording part spans into {@link Parts}.
+   *
+   * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/experimental/relativetime/struct.RelativeTimeFormatter.html#method.format) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline std::string format_to_parts(const icu4x::Decimal& value, icu4x::Parts& parts) const;
+  template<typename W>
+  inline void format_to_parts_write(const icu4x::Decimal& value, icu4x::Parts& parts, W& writeable_output) const;
+
+  /**
+   * Formats a {@link Decimal} to a UTF-16 string, recording part spans into {@link Parts}.
+   *
+   * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/experimental/relativetime/struct.RelativeTimeFormatter.html#method.format) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline std::u16string format_to_parts16(const icu4x::Decimal& value, icu4x::Parts& parts) const;
+  template<typename W>
+  inline void format_to_parts16_write(const icu4x::Decimal& value, icu4x::Parts& parts, W& writeable_output) const;
 
     inline const icu4x::capi::RelativeTimeFormatter* AsFFI() const;
     inline icu4x::capi::RelativeTimeFormatter* AsFFI();

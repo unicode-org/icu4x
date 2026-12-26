@@ -36,7 +36,7 @@ int main() {
     DecimalFormatter* formatter = formatter_result.ok;
     char output[40];
 
-    DiplomatWrite write = diplomat_simple_write(output, 40);
+    DiplomatWrite write = diplomat_array_write_create(output, 40);
 
     icu4x_DecimalFormatter_format_mv1(formatter, decimal, &write);
     if (write.grow_failed) {
@@ -55,7 +55,7 @@ int main() {
 
     icu4x_Decimal_set_sign_mv1(decimal, DecimalSign_Negative);
 
-    write = diplomat_simple_write(output, 40);
+    write = diplomat_array_write_create(output, 40);
 
     icu4x_DecimalFormatter_format_mv1(formatter, decimal, &write);
     if (write.grow_failed) {
@@ -84,7 +84,7 @@ int main() {
     }
     decimal = fd_result.ok;
 
-    write = diplomat_simple_write(output, 40);
+    write = diplomat_array_write_create(output, 40);
 
     icu4x_DecimalFormatter_format_mv1(formatter, decimal, &write);
     if (write.grow_failed) {

@@ -5,7 +5,7 @@
 mod fixtures;
 
 use icu_locale::{LocaleCanonicalizer, LocaleExpander, TransformResult};
-use icu_locale_core::Locale;
+use icu_locale_core::{LanguageIdentifier, Locale};
 use writeable::assert_writeable_eq;
 
 #[test]
@@ -78,4 +78,79 @@ fn test_canonicalize() {
             assert_eq!(locale, unmodified, "{case:?}");
         }
     }
+}
+
+/// Runs CLDR's likely subtags test data (`common/testData/localeIdentifiers/likelySubtags.txt`).
+#[test]
+fn test_cldr_likely_subtags() {
+    // Inputs for which ICU4X intentionally deviates from CLDR.
+    // ICU4X does not maximize `und`, or macroregions to English
+    // (https://unicode-org.atlassian.net/browse/CLDR-14524).
+    const KNOWN_DEVIATIONS: &[&str] = &["und", "und-001", "und-150"];
+
+    let lc = LocaleExpander::new_extended();
+
+    let mut failures = Vec::new();
+
+    for line in include_str!("data/likelySubtags.txt").lines() {
+        if line.starts_with('#') || line.trim().is_empty() {
+            continue;
+        }
+        // Source ; AddLikely ; RemoveFavorScript ; RemoveFavorRegion
+        // Empty fields are the same as the previous field.
+        let mut fields = line.split(';').map(str::trim);
+        let source = fields.next().unwrap();
+        let add_likely = fields.next().filter(|f| !f.is_empty()).unwrap_or(source);
+        let remove_favor_script = fields
+            .next()
+            .filter(|f| !f.is_empty())
+            .unwrap_or(add_likely);
+        let remove_favor_region = fields
+            .next()
+            .filter(|f| !f.is_empty())
+            .unwrap_or(remove_favor_script);
+
+        let is_known_deviation = KNOWN_DEVIATIONS.contains(&source);
+        let source: LanguageIdentifier = source.parse().unwrap();
+
+        for (op, expected, f) in [
+            (
+                "maximize",
+                add_likely,
+                LocaleExpander::maximize as fn(&LocaleExpander, &mut LanguageIdentifier) -> _,
+            ),
+            (
+                "minimize_favor_script",
+                remove_favor_script,
+                LocaleExpander::minimize_favor_script,
+            ),
+            ("minimize", remove_favor_region, LocaleExpander::minimize),
+        ] {
+            // If the algorithm fails, ICU4X returns the input unmodified.
+            let expected: LanguageIdentifier = if expected == "FAIL" {
+                source.clone()
+            } else {
+                expected.parse().unwrap()
+            };
+            let mut actual = source.clone();
+            let result = f(&lc, &mut actual);
+            if (result == TransformResult::Modified) != (actual != source) {
+                failures.push(format!("{op}({source}): wrong TransformResult {result:?}"));
+            }
+            if is_known_deviation {
+                if actual == expected && op == "maximize" {
+                    failures.push(format!("{source} is not a known deviation anymore"));
+                }
+            } else if actual != expected {
+                failures.push(format!("{op}({source}): expected {expected}, got {actual}"));
+            }
+        }
+    }
+
+    assert!(
+        failures.is_empty(),
+        "{} failures:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
 }

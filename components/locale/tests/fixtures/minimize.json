@@ -24,6 +24,10 @@
     "output": "en"
   },
   {
+    "input": "und-Latn-AT",
+    "output": "de-AT"
+  },
+  {
     "input": "es-ES-preeuro",
     "output": "es-preeuro"
   },

@@ -750,9 +750,9 @@
       "Hani",
       null
     ],
-    "zh-Hant-MO": [
+    "zh-MO": [
       "zh",
-      "Hant",
+      null,
       "HK"
     ]
   }

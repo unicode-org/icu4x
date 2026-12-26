@@ -17,6 +17,8 @@ namespace capi { struct DurationFormatter; }
 class DurationFormatter;
 namespace capi { struct Locale; }
 class Locale;
+namespace capi { struct Parts; }
+class Parts;
 struct Duration;
 struct DurationFormatterOptionsV1;
 class DurationFormatterError;
@@ -67,6 +69,28 @@ public:
   inline std::string format(icu4x::Duration duration) const;
   template<typename W>
   inline void format_write(icu4x::Duration duration, W& writeable_output) const;
+
+  /**
+   * Formats a {@link Duration} to a string, recording part spans into {@link Parts}.
+   *
+   * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/experimental/duration/struct.DurationFormatter.html#method.format) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline std::string format_to_parts(icu4x::Duration duration, icu4x::Parts& parts) const;
+  template<typename W>
+  inline void format_to_parts_write(icu4x::Duration duration, icu4x::Parts& parts, W& writeable_output) const;
+
+  /**
+   * Formats a {@link Duration} to a UTF-16 string, recording part spans into {@link Parts}.
+   *
+   * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/experimental/duration/struct.DurationFormatter.html#method.format) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline std::u16string format_to_parts16(icu4x::Duration duration, icu4x::Parts& parts) const;
+  template<typename W>
+  inline void format_to_parts16_write(icu4x::Duration duration, icu4x::Parts& parts, W& writeable_output) const;
 
     inline const icu4x::capi::DurationFormatter* AsFFI() const;
     inline icu4x::capi::DurationFormatter* AsFFI();

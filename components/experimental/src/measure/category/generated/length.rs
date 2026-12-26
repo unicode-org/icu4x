@@ -24,13 +24,38 @@ use crate::measure::{
 pub struct Length;
 
 impl MeasureUnitCategory for Length {
-    type DataMarkerTiny = UnitsNamesLengthTinyV1;
-    type DataMarkerLight = UnitsNamesLengthLightV1;
-    type DataMarkerHeavy = UnitsNamesLengthHeavyV1;
+    type DataMarkerLongTiny = UnitsNamesLengthLongTinyV1;
+    type DataMarkerLongLight = UnitsNamesLengthLongLightV1;
+    type DataMarkerLongHeavy = UnitsNamesLengthLongHeavyV1;
+    type DataMarkerShortTiny = UnitsNamesLengthShortTinyV1;
+    type DataMarkerShortLight = UnitsNamesLengthShortLightV1;
+    type DataMarkerShortHeavy = UnitsNamesLengthShortHeavyV1;
+    type DataMarkerNarrowTiny = UnitsNamesLengthNarrowTinyV1;
+    type DataMarkerNarrowLight = UnitsNamesLengthNarrowLightV1;
+    type DataMarkerNarrowHeavy = UnitsNamesLengthNarrowHeavyV1;
 }
 
 #[cfg(feature = "compiled_data")]
 impl Length {
+    /// Returns the unit `furlong`.
+    pub fn furlong() -> CategorizedMeasureUnit<Length> {
+        CategorizedMeasureUnit {
+            _category: core::marker::PhantomData,
+            unit: MeasureUnit {
+                id: Some("furlong"),
+                single_units: SingleUnitVec::One(SingleUnit {
+                    power: 1,
+                    si_prefix: SiPrefix {
+                        power: 0,
+                        base: Base::Decimal,
+                    },
+                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_FURLONG,
+                }),
+                constant_denominator: 0,
+            },
+        }
+    }
+
     /// Returns the unit `meter`.
     pub fn meter() -> CategorizedMeasureUnit<Length> {
         CategorizedMeasureUnit {
@@ -49,6 +74,25 @@ impl Length {
             },
         }
     }
+
+    /// Returns the unit `yard`.
+    pub fn yard() -> CategorizedMeasureUnit<Length> {
+        CategorizedMeasureUnit {
+            _category: core::marker::PhantomData,
+            unit: MeasureUnit {
+                id: Some("yard"),
+                single_units: SingleUnitVec::One(SingleUnit {
+                    power: 1,
+                    si_prefix: SiPrefix {
+                        power: 0,
+                        base: Base::Decimal,
+                    },
+                    unit_id: *crate::provider::Baked::UNITS_ID_V1_UND_YARD,
+                }),
+                constant_denominator: 0,
+            },
+        }
+    }
 }
 
 #[cfg(all(test, feature = "compiled_data"))]
@@ -58,7 +102,9 @@ mod tests {
     #[test]
     fn test_length_category() {
         let units = [
+            Length::furlong(),
             Length::meter(),
+            Length::yard(),
         ];
         for unit in units {
             let parsed = MeasureUnit::try_from_str(unit.cldr_id()).unwrap();

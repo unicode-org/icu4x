@@ -26,8 +26,10 @@ use crate::measure::{
 pub struct {{ category.type_name() }};
 
 impl MeasureUnitCategory for {{ category.type_name() }} {
-    {%- for tier in tiers %}
-    type DataMarker{{ tier.name }} = {{ category.marker(tier) }};
+    {%- for width in crate::units::WIDTHS %}
+    {%- for tier in crate::units::TIERS %}
+    type DataMarker{{ width }}{{ tier }} = {{ category.marker(width, tier) }};
+    {%- endfor %}
     {%- endfor %}
 }
 

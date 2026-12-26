@@ -63,7 +63,23 @@ Future<void> main(List<String> args) async {
         OS.android => const ['m'],
         _ => const [],
       },
-      linkerOptions: LinkerOptions.treeshake(symbolsToKeep: usedSymbols),
+      linkerOptions: LinkerOptions.treeshake(
+        symbolsToKeep: usedSymbols,
+        // On ELF linkers, `--strip-debug` overrides an earlier `--strip-all`,
+        // so disable `stripDebug` when passing `--strip-all`.
+        stripDebug: switch (input.config.code.targetOS) {
+          OS.linux || OS.android => false,
+          _ => true,
+        },
+        flags: switch (input.config.code.targetOS) {
+          // Strip debug info and non-dynamic symbol tables (.symtab/.strtab);
+          // exported FFI symbols stay in .dynsym.
+          OS.linux || OS.android => const ['--strip-all'],
+          // Strip local/non-global symbols on Darwin (in addition to -S).
+          OS.macOS || OS.iOS => const ['-x'],
+          _ => const [],
+        },
+      ),
     ).run(
       input: input,
       output: output,

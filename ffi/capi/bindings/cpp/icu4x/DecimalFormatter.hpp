@@ -16,6 +16,7 @@
 #include "Decimal.hpp"
 #include "DecimalGroupingStrategy.hpp"
 #include "Locale.hpp"
+#include "Parts.hpp"
 #include "diplomat_runtime.hpp"
 
 
@@ -33,6 +34,10 @@ namespace capi {
     icu4x_DecimalFormatter_create_with_manual_data_mv1_result icu4x_DecimalFormatter_create_with_manual_data_mv1(icu4x::diplomat::capi::DiplomatStringView plus_sign_prefix, icu4x::diplomat::capi::DiplomatStringView plus_sign_suffix, icu4x::diplomat::capi::DiplomatStringView minus_sign_prefix, icu4x::diplomat::capi::DiplomatStringView minus_sign_suffix, icu4x::diplomat::capi::DiplomatStringView decimal_separator, icu4x::diplomat::capi::DiplomatStringView grouping_separator, uint8_t primary_group_size, uint8_t secondary_group_size, uint8_t min_group_size, icu4x::diplomat::capi::DiplomatCharView digits, icu4x::capi::DecimalGroupingStrategy_option grouping_strategy);
 
     void icu4x_DecimalFormatter_format_mv1(const icu4x::capi::DecimalFormatter* self, const icu4x::capi::Decimal* value, icu4x::diplomat::capi::DiplomatWrite* write);
+
+    void icu4x_DecimalFormatter_format_to_parts_mv1(const icu4x::capi::DecimalFormatter* self, const icu4x::capi::Decimal* value, icu4x::capi::Parts* parts, icu4x::diplomat::capi::DiplomatWrite* write);
+
+    void icu4x_DecimalFormatter_format_to_parts_utf16_mv1(const icu4x::capi::DecimalFormatter* self, const icu4x::capi::Decimal* value, icu4x::capi::Parts* parts, icu4x::diplomat::capi::DiplomatWrite* write);
 
     void icu4x_DecimalFormatter_destroy_mv1(DecimalFormatter* self);
 
@@ -81,6 +86,42 @@ inline void icu4x::DecimalFormatter::format_write(const icu4x::Decimal& value, W
     icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
     icu4x::capi::icu4x_DecimalFormatter_format_mv1(this->AsFFI(),
         value.AsFFI(),
+        &write);
+}
+
+inline std::string icu4x::DecimalFormatter::format_to_parts(const icu4x::Decimal& value, icu4x::Parts& parts) const {
+    std::string output;
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString(output);
+    icu4x::capi::icu4x_DecimalFormatter_format_to_parts_mv1(this->AsFFI(),
+        value.AsFFI(),
+        parts.AsFFI(),
+        &write);
+    return output;
+}
+template<typename W>
+inline void icu4x::DecimalFormatter::format_to_parts_write(const icu4x::Decimal& value, icu4x::Parts& parts, W& writeable) const {
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
+    icu4x::capi::icu4x_DecimalFormatter_format_to_parts_mv1(this->AsFFI(),
+        value.AsFFI(),
+        parts.AsFFI(),
+        &write);
+}
+
+inline std::u16string icu4x::DecimalFormatter::format_to_parts16(const icu4x::Decimal& value, icu4x::Parts& parts) const {
+    std::u16string output;
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteFromString16(output);
+    icu4x::capi::icu4x_DecimalFormatter_format_to_parts_utf16_mv1(this->AsFFI(),
+        value.AsFFI(),
+        parts.AsFFI(),
+        &write);
+    return output;
+}
+template<typename W>
+inline void icu4x::DecimalFormatter::format_to_parts16_write(const icu4x::Decimal& value, icu4x::Parts& parts, W& writeable) const {
+    icu4x::diplomat::capi::DiplomatWrite write = icu4x::diplomat::WriteTrait<W>::Construct(writeable);
+    icu4x::capi::icu4x_DecimalFormatter_format_to_parts_utf16_mv1(this->AsFFI(),
+        value.AsFFI(),
+        parts.AsFFI(),
         &write);
 }
 

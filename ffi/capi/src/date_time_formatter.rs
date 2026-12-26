@@ -26,6 +26,8 @@ pub mod ffi {
         time::ffi::Time,
     };
 
+    #[cfg(feature = "unstable")]
+    use crate::unstable::parts::ffi::Parts;
     #[cfg(feature = "buffer_provider")]
     use crate::unstable::provider::ffi::DataProvider;
 
@@ -38,6 +40,65 @@ pub mod ffi {
     );
 
     impl DateTimeFormatter {
+        /// Creates a formatter from a UTS #35 skeleton string.
+        #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "from_skeleton")]
+        #[diplomat::rust_link(icu::datetime::fieldbag::DateTimeFieldBag, Struct, hidden)]
+        #[diplomat::rust_link(icu::datetime::fieldbag::DateTimeFieldBag::from_skeleton, FnInStruct)]
+        #[diplomat::rust_link(icu::datetime::fieldbag::DateTimeFieldBag::from_skeleton_utf8, FnInStruct, hidden)]
+        #[diplomat::rust_link(icu::datetime::fieldbag::DateTimeFieldBag::to_field_set_builder, FnInStruct, hidden)]
+        #[cfg(all(feature = "compiled_data", feature = "unstable"))]
+        pub fn create_from_skeleton(
+            locale: &Locale,
+            skeleton: &DiplomatUnvalidatedUtf8,
+        ) -> Result<Box<Self>, DateTimeFormatterLoadError> {
+            let prefs = (&locale.0).into();
+            let builder = icu_datetime::fieldbag::DateTimeFieldBag::from_skeleton_utf8(skeleton)
+                .to_field_set_builder();
+            let options = builder
+                .build_composite_datetime()
+                .map_err(|_| DateTimeFormatterLoadError::InvalidSkeletonForFormatter)?;
+            Ok(Box::new(Self(
+                icu_datetime
+                    ::DateTimeFormatter
+                    ::try_new(
+                        prefs,
+                        options
+                    )?
+                .cast_into_fset(),
+            )))
+        }
+        
+        /// Creates a formatter from a UTS #35 skeleton string.
+        #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "from_skeleton_with_provider")]
+        #[diplomat::rust_link(icu::datetime::fieldbag::DateTimeFieldBag, Struct, hidden)]
+        #[diplomat::rust_link(icu::datetime::fieldbag::DateTimeFieldBag::from_skeleton, FnInStruct)]
+        #[diplomat::rust_link(icu::datetime::fieldbag::DateTimeFieldBag::from_skeleton_utf8, FnInStruct, hidden)]
+        #[diplomat::rust_link(icu::datetime::fieldbag::DateTimeFieldBag::to_field_set_builder, FnInStruct, hidden)]
+        #[cfg(all(feature = "buffer_provider", feature = "unstable"))]
+        pub fn create_from_skeleton_with_provider(
+            provider: &DataProvider,
+            locale: &Locale,
+            skeleton: &DiplomatUnvalidatedUtf8,
+        ) -> Result<Box<Self>, DateTimeFormatterLoadError> {
+            let provider = provider.get()?;
+            let prefs = (&locale.0).into();
+            let builder = icu_datetime::fieldbag::DateTimeFieldBag::from_skeleton_utf8(skeleton)
+                .to_field_set_builder();
+            let options = builder
+                .build_composite_datetime()
+                .map_err(|_| DateTimeFormatterLoadError::InvalidSkeletonForFormatter)?;
+            Ok(Box::new(Self(
+                icu_datetime
+                    ::DateTimeFormatter
+                    ::try_new_with_buffer_provider(
+                        provider,
+                        prefs,
+                        options
+                    )?
+                .cast_into_fset(),
+            )))
+        }
+        
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "dt")]
         #[diplomat::rust_link(icu::datetime::DateTimeFormatter::try_new, FnInStruct)]
         #[diplomat::rust_link(icu::datetime::fieldsets::DT, Struct)]
@@ -543,6 +604,46 @@ pub mod ffi {
             };
             let _infallible = self.0.format(&value).write_to(write);
         }
+        #[diplomat::rust_link(icu::datetime::DateTimeFormatter::format, FnInStruct)]
+        #[diplomat::rust_link(icu::datetime::FormattedDateTime, Struct, hidden)]
+        #[diplomat::attr(not(supports = utf8_strings), disable)]
+        #[cfg(feature = "unstable")]
+        pub fn format_iso_to_parts(
+            &self,
+            iso_date: &IsoDate,
+            time: &Time,
+            parts: &mut Parts,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) {
+            let date = iso_date.0;
+            let value = icu_time::DateTime {
+                date,
+                time: time.0,
+            };
+            let _infallible = crate::unstable::parts::write_to_parts(&self.0.format(&value), parts, write);
+        }
+        #[diplomat::rust_link(icu::datetime::DateTimeFormatter::format, FnInStruct)]
+        #[diplomat::rust_link(icu::datetime::FormattedDateTime, Struct, hidden)]
+        #[diplomat::attr(not(any(supports = utf8_strings, kotlin)), rename = "format_iso_to_parts")]
+        #[diplomat::attr(kotlin, rename = "formatIsoToParts")]
+        #[diplomat::attr(supports = utf8_strings, rename = "format_iso_to_parts16")]
+        #[diplomat::cfg(supports = utf16_writeables)]
+        #[diplomat::attr(demo_gen, disable)]
+        #[cfg(feature = "unstable")]
+        pub fn format_iso_to_parts_utf16(
+            &self,
+            iso_date: &IsoDate,
+            time: &Time,
+            parts: &mut Parts,
+            write: &mut diplomat_runtime::DiplomatWrite16,
+        ) {
+            let date = iso_date.0;
+            let value = icu_time::DateTime {
+                date,
+                time: time.0,
+            };
+            let _infallible = crate::unstable::parts::write_to_parts_utf16(&self.0.format(&value), parts, write);
+        }
         
         #[diplomat::rust_link(icu::datetime::DateTimeFormatter::format_same_calendar, FnInStruct)]
         #[diplomat::rust_link(icu::datetime::FormattedDateTime, Struct, hidden)]
@@ -562,6 +663,48 @@ pub mod ffi {
             let _infallible = self.0.format_same_calendar(&value)?.write_to(write);
             Ok(())
         }
+        #[diplomat::rust_link(icu::datetime::DateTimeFormatter::format_same_calendar, FnInStruct)]
+        #[diplomat::rust_link(icu::datetime::FormattedDateTime, Struct, hidden)]
+        #[diplomat::attr(not(supports = utf8_strings), disable)]
+        #[cfg(feature = "unstable")]
+        pub fn format_same_calendar_to_parts(
+            &self,
+            date: &Date,
+            time: &Time,
+            parts: &mut Parts,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DateTimeMismatchedCalendarError> {
+            let date = date.0.as_borrowed();
+            let value = icu_time::DateTime {
+                date,
+                time: time.0,
+            };
+            let _infallible = crate::unstable::parts::write_to_parts(&self.0.format_same_calendar(&value)?, parts, write);
+            Ok(())
+        }
+        #[diplomat::rust_link(icu::datetime::DateTimeFormatter::format_same_calendar, FnInStruct)]
+        #[diplomat::rust_link(icu::datetime::FormattedDateTime, Struct, hidden)]
+        #[diplomat::attr(not(any(supports = utf8_strings, kotlin)), rename = "format_same_calendar_to_parts")]
+        #[diplomat::attr(kotlin, rename = "formatSameCalendarToParts")]
+        #[diplomat::attr(supports = utf8_strings, rename = "format_same_calendar_to_parts16")]
+        #[diplomat::cfg(supports = utf16_writeables)]
+        #[diplomat::attr(demo_gen, disable)]
+        #[cfg(feature = "unstable")]
+        pub fn format_same_calendar_to_parts_utf16(
+            &self,
+            date: &Date,
+            time: &Time,
+            parts: &mut Parts,
+            write: &mut diplomat_runtime::DiplomatWrite16,
+        ) -> Result<(), DateTimeMismatchedCalendarError> {
+            let date = date.0.as_borrowed();
+            let value = icu_time::DateTime {
+                date,
+                time: time.0,
+            };
+            let _infallible = crate::unstable::parts::write_to_parts_utf16(&self.0.format_same_calendar(&value)?, parts, write);
+            Ok(())
+        }
     }
     
 
@@ -575,6 +718,65 @@ pub mod ffi {
     );
 
     impl DateTimeFormatterGregorian {
+        /// Creates a formatter from a UTS #35 skeleton string.
+        #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "from_skeleton")]
+        #[diplomat::rust_link(icu::datetime::fieldbag::DateTimeFieldBag, Struct, hidden)]
+        #[diplomat::rust_link(icu::datetime::fieldbag::DateTimeFieldBag::from_skeleton, FnInStruct)]
+        #[diplomat::rust_link(icu::datetime::fieldbag::DateTimeFieldBag::from_skeleton_utf8, FnInStruct, hidden)]
+        #[diplomat::rust_link(icu::datetime::fieldbag::DateTimeFieldBag::to_field_set_builder, FnInStruct, hidden)]
+        #[cfg(all(feature = "compiled_data", feature = "unstable"))]
+        pub fn create_from_skeleton(
+            locale: &Locale,
+            skeleton: &DiplomatUnvalidatedUtf8,
+        ) -> Result<Box<Self>, DateTimeFormatterLoadError> {
+            let prefs = (&locale.0).into();
+            let builder = icu_datetime::fieldbag::DateTimeFieldBag::from_skeleton_utf8(skeleton)
+                .to_field_set_builder();
+            let options = builder
+                .build_composite_datetime()
+                .map_err(|_| DateTimeFormatterLoadError::InvalidSkeletonForFormatter)?;
+            Ok(Box::new(Self(
+                icu_datetime
+                    ::FixedCalendarDateTimeFormatter
+                    ::try_new(
+                        prefs,
+                        options
+                    )?
+                .cast_into_fset(),
+            )))
+        }
+        
+        /// Creates a formatter from a UTS #35 skeleton string.
+        #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "from_skeleton_with_provider")]
+        #[diplomat::rust_link(icu::datetime::fieldbag::DateTimeFieldBag, Struct, hidden)]
+        #[diplomat::rust_link(icu::datetime::fieldbag::DateTimeFieldBag::from_skeleton, FnInStruct)]
+        #[diplomat::rust_link(icu::datetime::fieldbag::DateTimeFieldBag::from_skeleton_utf8, FnInStruct, hidden)]
+        #[diplomat::rust_link(icu::datetime::fieldbag::DateTimeFieldBag::to_field_set_builder, FnInStruct, hidden)]
+        #[cfg(all(feature = "buffer_provider", feature = "unstable"))]
+        pub fn create_from_skeleton_with_provider(
+            provider: &DataProvider,
+            locale: &Locale,
+            skeleton: &DiplomatUnvalidatedUtf8,
+        ) -> Result<Box<Self>, DateTimeFormatterLoadError> {
+            let provider = provider.get()?;
+            let prefs = (&locale.0).into();
+            let builder = icu_datetime::fieldbag::DateTimeFieldBag::from_skeleton_utf8(skeleton)
+                .to_field_set_builder();
+            let options = builder
+                .build_composite_datetime()
+                .map_err(|_| DateTimeFormatterLoadError::InvalidSkeletonForFormatter)?;
+            Ok(Box::new(Self(
+                icu_datetime
+                    ::FixedCalendarDateTimeFormatter
+                    ::try_new_with_buffer_provider(
+                        provider,
+                        prefs,
+                        options
+                    )?
+                .cast_into_fset(),
+            )))
+        }
+        
         #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "dt")]
         #[diplomat::rust_link(icu::datetime::FixedCalendarDateTimeFormatter::try_new, FnInStruct)]
         #[diplomat::rust_link(icu::datetime::fieldsets::DT, Struct)]
@@ -1079,6 +1281,46 @@ pub mod ffi {
                 time: time.0,
             };
             let _infallible = self.0.format(&value).write_to(write);
+        }
+        #[diplomat::rust_link(icu::datetime::FixedCalendarDateTimeFormatter::format, FnInStruct)]
+        #[diplomat::rust_link(icu::datetime::FormattedDateTime, Struct, hidden)]
+        #[diplomat::attr(not(supports = utf8_strings), disable)]
+        #[cfg(feature = "unstable")]
+        pub fn format_iso_to_parts(
+            &self,
+            iso_date: &IsoDate,
+            time: &Time,
+            parts: &mut Parts,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) {
+            let date = iso_date.0.to_calendar(Gregorian);
+            let value = icu_time::DateTime {
+                date,
+                time: time.0,
+            };
+            let _infallible = crate::unstable::parts::write_to_parts(&self.0.format(&value), parts, write);
+        }
+        #[diplomat::rust_link(icu::datetime::FixedCalendarDateTimeFormatter::format, FnInStruct)]
+        #[diplomat::rust_link(icu::datetime::FormattedDateTime, Struct, hidden)]
+        #[diplomat::attr(not(any(supports = utf8_strings, kotlin)), rename = "format_iso_to_parts")]
+        #[diplomat::attr(kotlin, rename = "formatIsoToParts")]
+        #[diplomat::attr(supports = utf8_strings, rename = "format_iso_to_parts16")]
+        #[diplomat::cfg(supports = utf16_writeables)]
+        #[diplomat::attr(demo_gen, disable)]
+        #[cfg(feature = "unstable")]
+        pub fn format_iso_to_parts_utf16(
+            &self,
+            iso_date: &IsoDate,
+            time: &Time,
+            parts: &mut Parts,
+            write: &mut diplomat_runtime::DiplomatWrite16,
+        ) {
+            let date = iso_date.0.to_calendar(Gregorian);
+            let value = icu_time::DateTime {
+                date,
+                time: time.0,
+            };
+            let _infallible = crate::unstable::parts::write_to_parts_utf16(&self.0.format(&value), parts, write);
         }
         
     }

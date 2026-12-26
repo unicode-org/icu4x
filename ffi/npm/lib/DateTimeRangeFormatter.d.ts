@@ -6,6 +6,7 @@ import type { DateTimeFormatterLoadError } from "./DateTimeFormatterLoadError"
 import type { DateTimeLength } from "./DateTimeLength"
 import type { IsoDate } from "./IsoDate"
 import type { Locale } from "./Locale"
+import type { Parts } from "./Parts"
 import type { Time } from "./Time"
 import type { TimePrecision } from "./TimePrecision"
 import type { YearStyle } from "./YearStyle"
@@ -191,5 +192,19 @@ export class DateTimeRangeFormatter {
      *
      * @experimental
      */
+    formatIsoToParts(startIsoDate: IsoDate, startTime: Time, endIsoDate: IsoDate, endTime: Time, parts: Parts): string;
+
+    /**
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/range/struct.DateRangeFormatter.html#method.format) for more information.
+     *
+     * @experimental
+     */
     formatSameCalendar(startDate: Date, startTime: Time, endDate: Date, endTime: Time): string;
+
+    /**
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/range/struct.DateRangeFormatter.html#method.format) for more information.
+     *
+     * @experimental
+     */
+    formatSameCalendarToParts(startDate: Date, startTime: Time, endDate: Date, endTime: Time, parts: Parts): string;
 }

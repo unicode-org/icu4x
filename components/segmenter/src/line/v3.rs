@@ -379,7 +379,6 @@ impl<Y: RuleBreakType> Iterator for LineBreakIteratorV3<'_, '_, Y> {
                         | RuleBreakData::LINE_V3_PROPERTY_ID
                         | RuleBreakData::LINE_V3_PROPERTY_ID_EASTASIAN
                         | RuleBreakData::LINE_V3_PROPERTY_NU
-                        | RuleBreakData::LINE_V3_PROPERTY_HY
                         | RuleBreakData::LINE_V3_PROPERTY_H2
                         | RuleBreakData::LINE_V3_PROPERTY_H3
                         | RuleBreakData::LINE_V3_PROPERTY_JL
@@ -396,7 +395,6 @@ impl<Y: RuleBreakType> Iterator for LineBreakIteratorV3<'_, '_, Y> {
                         | RuleBreakData::LINE_V3_PROPERTY_ID
                         | RuleBreakData::LINE_V3_PROPERTY_ID_EASTASIAN
                         | RuleBreakData::LINE_V3_PROPERTY_NU
-                        | RuleBreakData::LINE_V3_PROPERTY_HY
                         | RuleBreakData::LINE_V3_PROPERTY_H2
                         | RuleBreakData::LINE_V3_PROPERTY_H3
                         | RuleBreakData::LINE_V3_PROPERTY_JL

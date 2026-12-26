@@ -11,7 +11,7 @@ use icu::locale::fallback::provider::*;
 use icu::locale::provider::*;
 use icu::locale::subtags::{Language, Region, Script, region, script};
 use icu_provider::prelude::*;
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 impl DataProvider<LocaleLikelySubtagsExtendedV1> for SourceDataProvider {
     fn load(
@@ -64,7 +64,8 @@ impl crate::IterableDataProviderCached<LocaleLikelySubtagsScriptRegionV1> for So
 impl LikelySubtagsResources {
     // We need to store some und-S-R/und-S/und-R -> LSR expansion in `LikelySubtagsForLanguage::und`. For backward
     // compatibility, this is und-Latn-US.
-    const UND_SR: (Script, Region) = (script!("Latn"), region!("US"));
+    const UND_S: Script = script!("Latn");
+    const UND_R: Region = region!("US");
 
     pub(crate) fn try_from_cldr_cache(
         cache: &super::super::CldrCache,
@@ -72,6 +73,9 @@ impl LikelySubtagsResources {
         let likely_subtags: &cldr_serde::likely_subtags::Resource = cache
             .core()
             .read_and_parse("supplemental/likelySubtags.json")?;
+        let territory_containment: &cldr_serde::territory_containment::Resource = cache
+            .core()
+            .read_and_parse("supplemental/territoryContainment.json")?;
         let core_languages = cache
             .locales([
                 CoverageLevel::Basic,
@@ -84,9 +88,27 @@ impl LikelySubtagsResources {
             .collect();
         Ok(transform(
             likely_subtags.supplemental.likely_subtags.iter(),
+            regions(territory_containment),
             core_languages,
         ))
     }
+}
+
+/// All regular regions in CLDR, i.e. no macroregions or deprecated regions.
+fn regions(
+    territory_containment: &cldr_serde::territory_containment::Resource,
+) -> BTreeSet<Region> {
+    let mut regions = BTreeSet::new();
+    let mut containers = BTreeSet::new();
+    for (key, containment) in &territory_containment.supplemental.territory_containment {
+        if key.ends_with("-status-deprecated") {
+            continue;
+        }
+        // Keys with a status suffix don't parse
+        containers.extend(key.parse::<Region>().ok());
+        regions.extend(containment.contains.iter().copied());
+    }
+    &regions - &containers
 }
 
 pub(crate) struct LikelySubtagsResources {
@@ -140,7 +162,7 @@ impl DataProvider<LocaleLikelySubtagsLanguageV1> for LikelySubtagsResources {
                 .filter(|&(&l, _)| self.core_languages.contains(&l))
                 .map(|(k, v)| (k.to_tinystr().to_unvalidated(), v))
                 .collect(),
-            und: (self.und_l, Self::UND_SR.0, Self::UND_SR.1),
+            und: (self.und_l, Self::UND_S, Self::UND_R),
         };
 
         Ok(DataResponse {
@@ -268,6 +290,7 @@ impl DataProvider<LocaleLikelySubtagsExtendedV1> for LikelySubtagsResources {
 
 pub(crate) fn transform<'x>(
     it: impl Iterator<Item = (&'x LanguageIdentifier, &'x LanguageIdentifier)> + 'x,
+    regions: impl IntoIterator<Item = Region> + Clone,
     core_languages: HashSet<Language>,
 ) -> LikelySubtagsResources {
     let mut language_script = BTreeMap::new();
@@ -276,6 +299,8 @@ pub(crate) fn transform<'x>(
     let mut script_region = BTreeMap::new();
     let mut script = BTreeMap::new();
     let mut region = BTreeMap::new();
+
+    let mut und_l = None;
 
     for entry in it {
         // Computes the delta of the entry and assigns to the pattern.
@@ -330,48 +355,71 @@ pub(crate) fn transform<'x>(
         } else if let Some(r) = entry.0.region {
             with_diff!((l, Some(s), None) => region.insert(r, (l, s)));
         } else {
-            // Treat the und->LSR expansion as und-S-R->LSR, und-S->LSR, and und-R->LSR. CLDR 50+
-            // will contain these expansions (https://unicode-org.atlassian.net/browse/CLDR-14524).
-            with_diff!((l, Some(s), Some(r)) => {
-                script_region.insert((s, r), l);
-                script.insert(s, (l, r));
-                region.insert(r, (l, s));
-
+            with_diff!((l, Some(LikelySubtagsResources::UND_S), Some(LikelySubtagsResources::UND_R)) => {
+                // CLDR <= 49 has a und->en-Latn-US expansion, which is stored in the und_l field.
+                // Runtime code treats the field as
+                // * und-Latn-US->en-Latn-US
+                // * und-US->en-Latn-US
+                // * und-Latn->en-Latn-US (with lower priority than any und-R expansion)
+                und_l = Some(l);
+                // CLDR <= 49 has no und-R expansions for regions that are covered by this expansion
+                // (e.g. und-GB->en-Latn-GB), so backfill these.
+                for r in regions.clone() {
+                    if r != LikelySubtagsResources::UND_R {
+                        region.entry(r).or_insert((l, LikelySubtagsResources::UND_S));
+                    }
+                }
             });
         }
     }
 
-    let und_l = script_region
-        .remove(&LikelySubtagsResources::UND_SR)
-        .unwrap();
-    let und_s = LikelySubtagsResources::UND_SR.0;
-    let und_r = LikelySubtagsResources::UND_SR.1;
+    let und_l = match und_l {
+        Some(l) => l,
+        None => {
+            // CLDR >= 50 doesn't have an und->en-Latn-US expansion anymore. However, we still need
+            // to put something in our data struct, and we can use it to reduce data size a bit.
 
-    let ls = region.remove(&und_r);
-    if ls != Some((und_l, und_s)) {
-        source_issue!(
-            Default::default(),
-            "cannot store in und: und-{und_s}-{und_r} -> {und_l}-{und_s}-{und_r}, but {}",
-            if let Some((l, s)) = ls {
-                format!("und-{und_r} -> {l}-{s}-{und_r}")
-            } else {
-                format!("no mapping for und-{und_r}")
+            let (und_l, r) = script
+                .remove(&LikelySubtagsResources::UND_S)
+                .expect("CLDR has neither an und nor an und-Latn expansion");
+            if r != LikelySubtagsResources::UND_R {
+                source_issue!(
+                    Default::default(),
+                    "cannot store in und: und-Latn -> {und_l}-Latn-{r}"
+                );
             }
-        );
-    }
+            match region.remove(&LikelySubtagsResources::UND_R) {
+                Some((l, s)) if (l, s) == (und_l, LikelySubtagsResources::UND_S) => {}
+                Some((l, s)) => source_issue!(
+                    Default::default(),
+                    "cannot store in und: und-US -> {l}-{s}-US"
+                ),
+                None => source_issue!(
+                    Default::default(),
+                    "cannot store in und: no mapping for und-US"
+                ),
+            }
 
-    let lr = script.remove(&und_s);
-    if lr != Some((und_l, und_r)) {
-        source_issue!(
-            Default::default(),
-            "cannot store in und: und-{und_s}-{und_r} -> {und_l}-{und_s}-{und_r}, but {}",
-            if let Some((l, r)) = lr {
-                format!("und-{und_s} -> {l}-{und_s}-{r}")
-            } else {
-                format!("no mapping for und-{und_s}")
+            // We need to look up und-Latn before und-R, but the special und-S expansion has lower
+            // priority than und-R expansions. So we need explicit und-Latn-R expansions for
+            // regions whose und-R expansion has a different language...
+            for (&r, &(l, _)) in &region {
+                if l != und_l {
+                    script_region
+                        .entry((LikelySubtagsResources::UND_S, r))
+                        .or_insert(und_l);
+                }
             }
-        );
-    }
+            // ...and und-Latn-R expansions that yield the same language as the und-R expansion
+            // are redundant.
+            script_region.retain(|&(s, r), l| {
+                s != LikelySubtagsResources::UND_S
+                    || *l != region.get(&r).map_or(und_l, |&(l, _)| l)
+            });
+
+            und_l
+        }
+    };
 
     LikelySubtagsResources {
         language_script,
@@ -437,6 +485,12 @@ fn test_exhaustive() {
             (langid!("tlh-Latn"), langid!("tlh-Latn")),
             (langid!("tlh-US"), langid!("tlh-US")),
             (langid!("tlh-SA"), langid!("tlh-SA")),
+            // Regions without und-R expansion use the und expansion
+            (langid!("und-GB"), langid!("en-Latn-GB")),
+            // ... but macroregions don't
+            (langid!("und-001"), langid!("und-001")),
+            // ... and it has lower priority than und-R expansions
+            (langid!("und-Latn-AT"), langid!("de-Latn-AT")),
         ])
     {
         if source.is_unknown() {

@@ -2,28 +2,6 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-struct Write16Adapter<'a>(&'a mut diplomat_runtime::DiplomatWrite16);
-
-impl write16::Write16 for Write16Adapter<'_> {
-    #[inline(always)]
-    fn write_slice(&mut self, s: &[u16]) -> core::fmt::Result {
-        self.0.write_slice(s);
-        Ok(())
-    }
-
-    #[inline(always)]
-    fn write_char(&mut self, c: char) -> core::fmt::Result {
-        self.0.write_char_as_utf16(c);
-        Ok(())
-    }
-
-    #[inline(always)]
-    fn size_hint(&mut self, upcoming: usize) -> core::fmt::Result {
-        self.0.reserve(upcoming);
-        Ok(())
-    }
-}
-
 #[diplomat::bridge]
 #[diplomat::abi_rename = "icu4x_{0}_mv1"]
 pub mod ffi {
@@ -128,7 +106,7 @@ pub mod ffi {
         )]
         #[diplomat::attr(not(supports = utf8_strings), disable)]
         #[diplomat::attr(*, rename = "normalize")]
-        pub fn normalize(&self, s: &DiplomatStr, write: &mut DiplomatWrite) {
+        pub fn normalize(&self, s: &DiplomatUnvalidatedUtf8, write: &mut DiplomatWrite) {
             let _infallible = self.0.as_borrowed().normalize_utf8_to(s, write);
         }
 
@@ -148,11 +126,11 @@ pub mod ffi {
         #[diplomat::attr(not(supports = utf8_strings), rename = "normalize")]
         #[diplomat::attr(supports = utf8_strings, rename = "normalize16")]
         #[diplomat::cfg(supports = utf16_writeables)]
-        pub fn normalize_utf16(&self, s: &DiplomatStr16, write: &mut DiplomatWrite16) {
+        pub fn normalize_utf16(&self, s: &DiplomatUnvalidatedUtf16, write: &mut DiplomatWrite16) {
             let _infallible = self
                 .0
                 .as_borrowed()
-                .normalize_utf16_to(s, &mut super::Write16Adapter(write));
+                .normalize_utf16_to(s, &mut crate::Write16Adapter(write));
         }
 
         /// Check if a string is normalized
@@ -170,7 +148,7 @@ pub mod ffi {
         )]
         #[diplomat::attr(not(supports = utf8_strings), disable)]
         #[diplomat::attr(*, rename = "is_normalized")]
-        pub fn is_normalized_utf8(&self, s: &DiplomatStr) -> bool {
+        pub fn is_normalized_utf8(&self, s: &DiplomatUnvalidatedUtf8) -> bool {
             self.0.as_borrowed().is_normalized_utf8(s)
         }
 
@@ -184,7 +162,7 @@ pub mod ffi {
         )]
         #[diplomat::attr(not(supports = utf8_strings), rename = "is_normalized")]
         #[diplomat::attr(supports = utf8_strings, rename = "is_normalized16")]
-        pub fn is_normalized_utf16(&self, s: &DiplomatStr16) -> bool {
+        pub fn is_normalized_utf16(&self, s: &DiplomatUnvalidatedUtf16) -> bool {
             self.0.as_borrowed().is_normalized_utf16(s)
         }
 
@@ -199,7 +177,7 @@ pub mod ffi {
         )]
         #[diplomat::attr(not(supports = utf8_strings), disable)]
         #[diplomat::attr(*, rename = "is_normalized_up_to")]
-        pub fn is_normalized_utf8_up_to(&self, s: &DiplomatStr) -> usize {
+        pub fn is_normalized_utf8_up_to(&self, s: &DiplomatUnvalidatedUtf8) -> usize {
             self.0.as_borrowed().split_normalized_utf8(s).0.len()
         }
 
@@ -210,7 +188,7 @@ pub mod ffi {
         )]
         #[diplomat::attr(not(supports = utf8_strings), rename = "is_normalized_up_to")]
         #[diplomat::attr(supports = utf8_strings, rename = "is_normalized16_up_to")]
-        pub fn is_normalized_utf16_up_to(&self, s: &DiplomatStr16) -> usize {
+        pub fn is_normalized_utf16_up_to(&self, s: &DiplomatUnvalidatedUtf16) -> usize {
             self.0.as_borrowed().split_normalized_utf16(s).0.len()
         }
     }
@@ -315,7 +293,7 @@ pub mod ffi {
         )]
         #[diplomat::attr(not(supports = utf8_strings), disable)]
         #[diplomat::attr(*, rename = "normalize")]
-        pub fn normalize(&self, s: &DiplomatStr, write: &mut DiplomatWrite) {
+        pub fn normalize(&self, s: &DiplomatUnvalidatedUtf8, write: &mut DiplomatWrite) {
             let _infallible = self.0.as_borrowed().normalize_utf8_to(s, write);
         }
 
@@ -335,11 +313,11 @@ pub mod ffi {
         #[diplomat::attr(not(supports = utf8_strings), rename = "normalize")]
         #[diplomat::attr(supports = utf8_strings, rename = "normalize16")]
         #[diplomat::cfg(supports = utf16_writeables)]
-        pub fn normalize_utf16(&self, s: &DiplomatStr16, write: &mut DiplomatWrite16) {
+        pub fn normalize_utf16(&self, s: &DiplomatUnvalidatedUtf16, write: &mut DiplomatWrite16) {
             let _infallible = self
                 .0
                 .as_borrowed()
-                .normalize_utf16_to(s, &mut super::Write16Adapter(write));
+                .normalize_utf16_to(s, &mut crate::Write16Adapter(write));
         }
 
         /// Check if a string is normalized
@@ -358,7 +336,7 @@ pub mod ffi {
         #[diplomat::attr(not(supports = utf8_strings), disable)]
         #[diplomat::attr(*, rename = "is_normalized")]
         #[diplomat::abi_rename = "icu4x_DecomposingNormalizer_is_normalized_mv1"] // TODO(3.0): remove
-        pub fn is_normalized_utf8(&self, s: &DiplomatStr) -> bool {
+        pub fn is_normalized_utf8(&self, s: &DiplomatUnvalidatedUtf8) -> bool {
             self.0.as_borrowed().is_normalized_utf8(s)
         }
 
@@ -372,7 +350,7 @@ pub mod ffi {
         )]
         #[diplomat::attr(not(supports = utf8_strings), rename = "is_normalized")]
         #[diplomat::attr(supports = utf8_strings, rename = "is_normalized16")]
-        pub fn is_normalized_utf16(&self, s: &DiplomatStr16) -> bool {
+        pub fn is_normalized_utf16(&self, s: &DiplomatUnvalidatedUtf16) -> bool {
             self.0.as_borrowed().is_normalized_utf16(s)
         }
 
@@ -388,7 +366,7 @@ pub mod ffi {
         #[diplomat::attr(not(supports = utf8_strings), disable)]
         #[diplomat::attr(*, rename = "is_normalized_up_to")]
         #[diplomat::abi_rename = "icu4x_DecomposingNormalizer_is_normalized_up_to_mv1"] // TODO(3.0): remove
-        pub fn is_normalized_utf8_up_to(&self, s: &DiplomatStr) -> usize {
+        pub fn is_normalized_utf8_up_to(&self, s: &DiplomatUnvalidatedUtf8) -> usize {
             self.0.as_borrowed().split_normalized_utf8(s).0.len()
         }
 
@@ -399,7 +377,7 @@ pub mod ffi {
         )]
         #[diplomat::attr(not(supports = utf8_strings), rename = "is_normalized_up_to")]
         #[diplomat::attr(supports = utf8_strings, rename = "is_normalized16_up_to")]
-        pub fn is_normalized_utf16_up_to(&self, s: &DiplomatStr16) -> usize {
+        pub fn is_normalized_utf16_up_to(&self, s: &DiplomatUnvalidatedUtf16) -> usize {
             self.0.as_borrowed().split_normalized_utf16(s).0.len()
         }
     }

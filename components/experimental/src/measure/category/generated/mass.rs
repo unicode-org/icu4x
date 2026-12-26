@@ -24,9 +24,15 @@ use crate::measure::{
 pub struct Mass;
 
 impl MeasureUnitCategory for Mass {
-    type DataMarkerTiny = UnitsNamesMassTinyV1;
-    type DataMarkerLight = UnitsNamesMassLightV1;
-    type DataMarkerHeavy = UnitsNamesMassHeavyV1;
+    type DataMarkerLongTiny = UnitsNamesMassLongTinyV1;
+    type DataMarkerLongLight = UnitsNamesMassLongLightV1;
+    type DataMarkerLongHeavy = UnitsNamesMassLongHeavyV1;
+    type DataMarkerShortTiny = UnitsNamesMassShortTinyV1;
+    type DataMarkerShortLight = UnitsNamesMassShortLightV1;
+    type DataMarkerShortHeavy = UnitsNamesMassShortHeavyV1;
+    type DataMarkerNarrowTiny = UnitsNamesMassNarrowTinyV1;
+    type DataMarkerNarrowLight = UnitsNamesMassNarrowLightV1;
+    type DataMarkerNarrowHeavy = UnitsNamesMassNarrowHeavyV1;
 }
 
 #[cfg(feature = "compiled_data")]

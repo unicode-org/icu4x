@@ -43,8 +43,7 @@ checksum = "9e9de72ce2ad1f90dc62fa25f0f430ef85eb4b0d8fa0be4f30373bc40a21d28e"
 [[package]]
 name = "diplomat"
 version = "0.17.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "61a80510e6103d35c5cd031c0e3f21165b32742c301ee3dafdbb5904c6dca46a"
+source = "git+https://github.com/rust-diplomat/diplomat?rev=3970cac666a3f0159d670239b40b51586cb3d664#3970cac666a3f0159d670239b40b51586cb3d664"
 dependencies = [
  "diplomat_core",
  "proc-macro2",
@@ -55,8 +54,7 @@ dependencies = [
 [[package]]
 name = "diplomat-runtime"
 version = "0.16.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d9d981121ba76150987fda68185b37853c0b928a55dfdc28897348cd068440be"
+source = "git+https://github.com/rust-diplomat/diplomat?rev=3970cac666a3f0159d670239b40b51586cb3d664#3970cac666a3f0159d670239b40b51586cb3d664"
 dependencies = [
  "log",
 ]
@@ -64,8 +62,7 @@ dependencies = [
 [[package]]
 name = "diplomat_core"
 version = "0.17.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bfa5c594efd1d097105255fc325c430a517c97b7b7c69f8727f653593e1ce726"
+source = "git+https://github.com/rust-diplomat/diplomat?rev=3970cac666a3f0159d670239b40b51586cb3d664#3970cac666a3f0159d670239b40b51586cb3d664"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -166,6 +163,8 @@ dependencies = [
  "icu_properties",
  "icu_provider",
  "potential_utf",
+ "utf16_iter",
+ "write16",
  "writeable",
  "zerovec",
 ]
@@ -176,7 +175,7 @@ version = "2.4.0"
 
 [[package]]
 name = "icu_collator"
-version = "2.4.0"
+version = "2.4.1"
 dependencies = [
  "icu_collator_data",
  "icu_collections",
@@ -186,8 +185,6 @@ dependencies = [
  "icu_properties",
  "icu_provider",
  "smallvec",
- "utf16_iter",
- "utf8_iter",
  "zerovec",
 ]
 
@@ -227,6 +224,7 @@ dependencies = [
  "icu_time",
  "potential_utf",
  "tinystr",
+ "utf8_iter",
  "writeable",
  "zerovec",
 ]
@@ -282,6 +280,7 @@ dependencies = [
  "potential_utf",
  "smallvec",
  "tinystr",
+ "utf8_iter",
  "writeable",
  "zerotrie",
  "zerovec",
@@ -363,6 +362,7 @@ dependencies = [
  "smallvec",
  "utf16_iter",
  "utf8_iter",
+ "utf_types",
  "write16",
  "zerovec",
 ]
@@ -445,7 +445,6 @@ dependencies = [
 name = "icu_segmenter"
 version = "2.4.0"
 dependencies = [
- "core_maths",
  "icu_collections",
  "icu_locale_fallback",
  "icu_provider",

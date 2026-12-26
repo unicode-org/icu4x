@@ -762,6 +762,16 @@ final class RelativeTimeFormatter implements ffi.Finalizable {
     return write.finalize();
   }
 
+  /// Formats a [Decimal] to a UTF-16 string, recording part spans into [Parts].
+  ///
+  /// See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/experimental/relativetime/struct.RelativeTimeFormatter.html#method.format) for more information.
+  @meta.experimental
+  String formatToParts(Decimal value, Parts parts) {
+    final write = _Write();
+    _icu4x_RelativeTimeFormatter_format_to_parts_utf16_mv1(_ffi, value._ffi, parts._ffi, write._ffi);
+    return write.finalize16();
+  }
+
 }
 
 // ignore: experimental_member_use
@@ -1063,5 +1073,11 @@ external _ResultOpaqueInt32 _icu4x_RelativeTimeFormatter_create_narrow_year_with
 @ffi.Native<ffi.Void Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_RelativeTimeFormatter_format_mv1')
 // ignore: non_constant_identifier_names
 external void _icu4x_RelativeTimeFormatter_format_mv1(ffi.Pointer<ffi.Opaque> self, ffi.Pointer<ffi.Opaque> value, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
+@ffi.Native<ffi.Void Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_RelativeTimeFormatter_format_to_parts_utf16_mv1')
+// ignore: non_constant_identifier_names
+external void _icu4x_RelativeTimeFormatter_format_to_parts_utf16_mv1(ffi.Pointer<ffi.Opaque> self, ffi.Pointer<ffi.Opaque> value, ffi.Pointer<ffi.Opaque> parts, ffi.Pointer<ffi.Opaque> write);
 
 // dart format on

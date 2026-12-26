@@ -40,9 +40,29 @@ pub(crate) struct RawOptions {
     pub(crate) alignment: Option<Alignment>,
     pub(crate) year_style: Option<YearStyle>,
     pub(crate) time_precision: Option<TimePrecision>,
+    /// Currently this field is only used for ET, EZ, and ETZ glue patterns,
+    /// but it might be useful for future weekday-specific length hints.
+    ///
+    /// TODO(#9008): What type of Length should this option contain?
+    /// For now, we're using `FieldLength` since that's what we need later,
+    /// but we should consider other types. This should probably mirror
+    /// the user-facing API.
+    pub(crate) weekday_length: Option<FieldLength>,
 }
 
 impl RawOptions {
+    #[inline]
+    pub(crate) const fn new_empty() -> Self {
+        Self {
+            length: None,
+            date_fields: None,
+            alignment: None,
+            year_style: None,
+            time_precision: None,
+            weekday_length: None,
+        }
+    }
+
     #[inline]
     pub(crate) fn length(self) -> Length {
         self.length.unwrap_or_else(|| {
@@ -73,7 +93,11 @@ pub(crate) struct DatePatternSelectionData {
 
 #[derive(Debug, Copy, Clone)]
 pub(crate) enum DatePatternDataBorrowed<'a> {
-    Resolved(runtime::PatternBorrowed<'a>, Option<Alignment>),
+    Resolved {
+        pattern: runtime::PatternBorrowed<'a>,
+        alignment: Option<Alignment>,
+        weekday_length: Option<FieldLength>,
+    },
 }
 
 /// This enum represents both time patterns and overlap patterns between non-year dates and times.
@@ -111,6 +135,7 @@ pub(crate) struct ItemsAndOptions<'a> {
     pub(crate) alignment: Option<Alignment>,
     pub(crate) hour_cycle: Option<fields::Hour>,
     pub(crate) subsecond_digits: Option<SubsecondDigits>,
+    pub(crate) weekday_length: Option<FieldLength>,
 }
 
 impl ItemsAndOptions<'_> {
@@ -120,6 +145,7 @@ impl ItemsAndOptions<'_> {
             alignment: None,
             hour_cycle: None,
             subsecond_digits: None,
+            weekday_length: None,
         }
     }
 }
@@ -171,19 +197,18 @@ impl DatePatternSelectionData {
         })
     }
 
-    /// Borrows a pattern containing all of the fields that need to be loaded.
+    /// Returns a slice containing all of the fields that need to be loaded.
+    ///
+    /// NOTE: These items should be streamed through `ItemsAndOptions` in order
+    /// to resolve runtime field overrides.
     #[inline]
-    pub(crate) fn pattern_items_for_data_loading(
-        &self,
-        options: RawOptions,
-    ) -> Option<impl Iterator<Item = PatternItem> + '_> {
-        let payload = self.payload.get_option()?;
-        Some(
-            payload
-                .get(options.length(), PackedSkeletonVariant::Variant1)
-                .items
-                .iter(),
-        )
+    fn pattern_items_for_data_loading(&self, options: RawOptions) -> &ZeroSlice<PatternItem> {
+        let Some(payload) = self.payload.get_option() else {
+            return ZeroSlice::new_empty();
+        };
+        payload
+            .get(options.length(), PackedSkeletonVariant::Variant1)
+            .items
     }
 
     /// Borrows a resolved pattern based on the given datetime
@@ -194,10 +219,11 @@ impl DatePatternSelectionData {
     ) -> Option<DatePatternDataBorrowed<'_>> {
         let payload = self.payload.get_option()?;
         let variant = input.resolve_date_variant(options);
-        Some(DatePatternDataBorrowed::Resolved(
-            payload.get(options.length(), variant),
-            options.alignment,
-        ))
+        Some(DatePatternDataBorrowed::Resolved {
+            pattern: payload.get(options.length(), variant),
+            alignment: options.alignment,
+            weekday_length: options.weekday_length,
+        })
     }
 }
 
@@ -338,10 +364,15 @@ impl DateTimeInputUnchecked {
 
 impl<'a> DatePatternDataBorrowed<'a> {
     pub(crate) fn items_and_options(self) -> ItemsAndOptions<'a> {
-        let Self::Resolved(pattern, alignment) = self;
+        let Self::Resolved {
+            pattern,
+            alignment,
+            weekday_length,
+        } = self;
         ItemsAndOptions {
             items: pattern.items,
             alignment,
+            weekday_length,
             ..Default::default()
         }
     }
@@ -424,19 +455,18 @@ impl TimePatternSelectionData {
         })
     }
 
-    /// Borrows a pattern containing all of the fields that need to be loaded.
+    /// Returns a slice containing all of the fields that need to be loaded.
+    ///
+    /// NOTE: These items should be streamed through `ItemsAndOptions` in order
+    /// to resolve runtime field overrides.
     #[inline]
-    pub(crate) fn pattern_items_for_data_loading(
-        &self,
-        options: RawOptions,
-    ) -> Option<impl Iterator<Item = PatternItem> + '_> {
-        let payload = self.payload.get_option()?;
-        Some(
-            payload
-                .get(options.length(), PackedSkeletonVariant::Variant1)
-                .items
-                .iter(),
-        )
+    fn pattern_items_for_data_loading(&self, options: RawOptions) -> &ZeroSlice<PatternItem> {
+        let Some(payload) = self.payload.get_option() else {
+            return ZeroSlice::new_empty();
+        };
+        payload
+            .get(options.length(), PackedSkeletonVariant::Variant1)
+            .items
     }
 
     /// Borrows a resolved pattern based on the given datetime
@@ -474,6 +504,7 @@ impl<'a> TimePatternDataBorrowed<'a> {
             alignment,
             hour_cycle,
             subsecond_digits,
+            ..Default::default()
         }
     }
 }
@@ -577,12 +608,14 @@ impl ZonePatternSelectionData {
         Self::SinglePatternItem(field_set, pattern_item.to_unaligned())
     }
 
-    /// Borrows a pattern containing all of the fields that need to be loaded.
+    /// Returns a slice containing all of the fields that need to be loaded.
+    ///
+    /// NOTE: These items should be streamed through `ItemsAndOptions` in order
+    /// to resolve runtime field overrides.
     #[inline]
-    pub(crate) fn pattern_items_for_data_loading(&self) -> impl Iterator<Item = PatternItem> + '_ {
+    fn pattern_items_for_data_loading(&self) -> &ZeroSlice<PatternItem> {
         let Self::SinglePatternItem(_, pattern_item) = self;
-        let pattern_item = PatternItem::from_unaligned(*pattern_item);
-        [pattern_item].into_iter()
+        ZeroSlice::from_ule_slice(core::slice::from_ref(pattern_item))
     }
 
     /// Borrows a resolved pattern based on the given datetime
@@ -668,7 +701,7 @@ impl DateTimeZonePatternSelectionData {
             let options = field_set.to_raw_options();
             // TODO(#5387): load the patterns for custom hour cycles here
             if let (Some(attributes), None) = (field_set.id_str(), prefs.hour_cycle)
-                // Try loading an overlap pattern.
+                // Try loading an overlap pattern (for example, fieldsets::ET)
                 // Note: Overlap patterns are loaded from the date skeleton pattern provider
                 // and then stored as a TimePatternSelectionData.
                 && let Some(overlap) = TimePatternSelectionData::try_new_overlap_with_skeleton(
@@ -691,7 +724,7 @@ impl DateTimeZonePatternSelectionData {
             }
         }
 
-        let options = skeleton.to_raw_options();
+        let mut options = skeleton.to_raw_options();
         let zone = skeleton
             .to_zone()
             .map(ZonePatternSelectionData::new_with_skeleton);
@@ -723,6 +756,28 @@ impl DateTimeZonePatternSelectionData {
         let has_time = time_opt.is_some();
         let date = date_opt.unwrap_or_else(DatePatternSelectionData::none);
         let time = time_opt.unwrap_or_else(TimePatternSelectionData::none);
+
+        // Standalone weekday patterns ("e") use narrow width at Length::Short,
+        // but when glued with time or zone (ET, EZ, ETZ), use the weekday length
+        // from the Medium pattern instead.
+        if glue_type.is_some()
+            && options.date_fields == Some(builder::DateFields::E)
+            && options.length == Some(Length::Short)
+            && options.weekday_length.is_none()
+            && let Some(payload) = date.payload.get_option()
+        {
+            options.weekday_length = payload
+                .get(Length::Medium, PackedSkeletonVariant::Standard)
+                .items
+                .iter()
+                .find_map(|item| match item {
+                    PatternItem::Field(Field {
+                        symbol: FieldSymbol::Weekday(_),
+                        length,
+                    }) => Some(length.numeric_to_abbr()),
+                    _ => None,
+                });
+        }
 
         let prefs = if has_time {
             RawPreferences::from_prefs(prefs)
@@ -775,16 +830,29 @@ impl DateTimeZonePatternSelectionData {
         let Self {
             date, time, zone, ..
         } = self;
-        let date_items = date
-            .pattern_items_for_data_loading(self.options)
+        let date_items = date.pattern_items_for_data_loading(self.options);
+        let time_items = time.pattern_items_for_data_loading(self.options);
+        let zone_items = zone
+            .as_ref()
+            .map(|x| x.pattern_items_for_data_loading())
+            .unwrap_or(ZeroSlice::new_empty());
+        // Only `weekday_length` can change which name data must be loaded:
+        // - `alignment` only widens numeric `FieldLength::One` to `Two` (same numeric names/digits).
+        // - `hour_cycle` only swaps between numeric hour symbols (all load decimal digits).
+        // - `subsecond_digits` only swaps `Second` to `DecimalSecond` (both load decimal digits).
+        // Keeping those options statically `None` here lets the compiler dead-code-eliminate
+        // their rewrite branches from `RawDateTimeNames::load_for_pattern`.
+        let weekday_length = self.options.weekday_length;
+        [date_items, time_items, zone_items]
             .into_iter()
-            .flatten();
-        let time_items = time
-            .pattern_items_for_data_loading(self.options)
-            .into_iter()
-            .flatten();
-        let zone_items = zone.iter().flat_map(|x| x.pattern_items_for_data_loading());
-        date_items.chain(time_items).chain(zone_items)
+            .flat_map(move |items| {
+                ItemsAndOptions {
+                    items,
+                    weekday_length,
+                    ..ItemsAndOptions::new_empty()
+                }
+                .iter_items()
+            })
     }
 
     /// Borrows a resolved pattern based on the given datetime
@@ -915,10 +983,10 @@ impl<'a> DateTimeZonePatternDataBorrowed<'a> {
     #[inline]
     pub(crate) fn metadata(self) -> PatternMetadata {
         match (self.date, self.time) {
-            (Some(DatePatternDataBorrowed::Resolved(pb, _)), None) => pb.metadata,
+            (Some(DatePatternDataBorrowed::Resolved { pattern: pb, .. }), None) => pb.metadata,
             (None, Some(TimePatternDataBorrowed::Resolved(pb, _, _, _))) => pb.metadata,
             (
-                Some(DatePatternDataBorrowed::Resolved(date, _)),
+                Some(DatePatternDataBorrowed::Resolved { pattern: date, .. }),
                 Some(TimePatternDataBorrowed::Resolved(time, _, _, _)),
             ) => PatternMetadata::merge_date_and_time_metadata(date.metadata, time.metadata),
             (None, None) => Default::default(),
@@ -994,6 +1062,11 @@ impl<'a> ItemsAndOptions<'a> {
                         )
                     {
                         field.symbol = FieldSymbol::from_subsecond_digits(subsecond_digits);
+                    }
+                    if let Some(weekday_length) = self.weekday_length
+                        && let FieldSymbol::Weekday(_) = field.symbol
+                    {
+                        field.length = weekday_length;
                     }
                 }
                 _ => (),

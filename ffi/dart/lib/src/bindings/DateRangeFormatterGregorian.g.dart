@@ -357,6 +357,14 @@ final class DateRangeFormatterGregorian implements ffi.Finalizable {
     return write.finalize();
   }
 
+  /// See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/range/struct.FixedCalendarDateRangeFormatter.html#method.format) for more information.
+  @meta.experimental
+  String formatIsoToParts(IsoDate startIsoDate, IsoDate endIsoDate, Parts parts) {
+    final write = _Write();
+    _icu4x_DateRangeFormatterGregorian_format_iso_to_parts_utf16_mv1(_ffi, startIsoDate._ffi, endIsoDate._ffi, parts._ffi, write._ffi);
+    return write.finalize16();
+  }
+
 }
 
 // ignore: experimental_member_use
@@ -490,5 +498,11 @@ external _ResultOpaqueInt32 _icu4x_DateRangeFormatterGregorian_create_y_with_pro
 @ffi.Native<ffi.Void Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_DateRangeFormatterGregorian_format_iso_mv1')
 // ignore: non_constant_identifier_names
 external void _icu4x_DateRangeFormatterGregorian_format_iso_mv1(ffi.Pointer<ffi.Opaque> self, ffi.Pointer<ffi.Opaque> startIsoDate, ffi.Pointer<ffi.Opaque> endIsoDate, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
+@ffi.Native<ffi.Void Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_DateRangeFormatterGregorian_format_iso_to_parts_utf16_mv1')
+// ignore: non_constant_identifier_names
+external void _icu4x_DateRangeFormatterGregorian_format_iso_to_parts_utf16_mv1(ffi.Pointer<ffi.Opaque> self, ffi.Pointer<ffi.Opaque> startIsoDate, ffi.Pointer<ffi.Opaque> endIsoDate, ffi.Pointer<ffi.Opaque> parts, ffi.Pointer<ffi.Opaque> write);
 
 // dart format on

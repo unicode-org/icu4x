@@ -4,6 +4,7 @@ import type { DataProvider } from "./DataProvider"
 import type { Decimal } from "./Decimal"
 import type { DecimalGroupingStrategy } from "./DecimalGroupingStrategy"
 import type { Locale } from "./Locale"
+import type { Parts } from "./Parts"
 import type { pointer, codepoint } from "./diplomat-runtime.d.ts";
 
 
@@ -47,4 +48,13 @@ export class DecimalFormatter {
      * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/decimal/struct.DecimalFormatter.html#method.format) for more information.
      */
     format(value: Decimal): string;
+
+    /**
+     * Formats a {@link Decimal} to a UTF-16 string, recording part spans into {@link Parts}.
+     *
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/decimal/struct.DecimalFormatter.html#method.format) for more information.
+     *
+     * @experimental
+     */
+    formatToParts(value: Decimal, parts: Parts): string;
 }

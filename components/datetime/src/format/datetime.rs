@@ -179,12 +179,34 @@ where
                 _ => {
                     let mut year = Decimal::from(year.era_year_or_related_iso());
                     if matches!(l, FieldLength::Two) {
-                        // 'yy' and 'YY' truncate
+                        // 'yy' truncates
                         year.set_max_position(2);
                     }
                     try_write_number(PART, w, decimal_formatter, year, l)?
                 }
             }
+        }
+        (FieldSymbol::Year(Year::WeekOf), l) => {
+            const PART: Part = parts::YEAR;
+            input!(PART, Year, year = input.year);
+
+            // TODO(#5643): Add support for week-of-year; fall back to calendar year with Part::ERROR
+            w.with_part(PART, |w| {
+                let mut year = Decimal::from(year.era_year_or_related_iso());
+                let l = match l {
+                    FieldLength::Two => {
+                        // 'YY' truncates
+                        year.set_max_position(2);
+                        l
+                    }
+                    FieldLength::NumericOverride(_) => FieldLength::One,
+                    _ => l,
+                };
+                try_write_number(Part::ERROR, w, decimal_formatter, year, l).map(|_| ())
+            })?;
+            Err(FormattedDateTimePatternError::UnsupportedField(ErrorField(
+                field,
+            )))
         }
         (FieldSymbol::Year(Year::Cyclic), l) => {
             const PART: Part = parts::YEAR_NAME;

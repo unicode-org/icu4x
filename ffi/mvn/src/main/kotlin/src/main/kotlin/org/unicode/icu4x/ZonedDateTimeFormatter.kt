@@ -7,6 +7,8 @@ import com.sun.jna.Structure
 
 internal interface ZonedDateTimeFormatterLib: Library {
     fun icu4x_ZonedDateTimeFormatter_destroy_mv1(handle: Pointer)
+    fun icu4x_ZonedDateTimeFormatter_create_from_skeleton_mv1(locale: Pointer, skeleton: Slice): ResultPointerInt
+    fun icu4x_ZonedDateTimeFormatter_create_from_skeleton_with_provider_mv1(provider: Pointer, locale: Pointer, skeleton: Slice): ResultPointerInt
     fun icu4x_ZonedDateTimeFormatter_create_specific_long_mv1(locale: Pointer, formatter: Pointer): ResultPointerInt
     fun icu4x_ZonedDateTimeFormatter_create_specific_long_with_provider_mv1(provider: Pointer, locale: Pointer, formatter: Pointer): ResultPointerInt
     fun icu4x_ZonedDateTimeFormatter_create_specific_short_mv1(locale: Pointer, formatter: Pointer): ResultPointerInt
@@ -24,7 +26,9 @@ internal interface ZonedDateTimeFormatterLib: Library {
     fun icu4x_ZonedDateTimeFormatter_create_exemplar_city_mv1(locale: Pointer, formatter: Pointer): ResultPointerInt
     fun icu4x_ZonedDateTimeFormatter_create_exemplar_city_with_provider_mv1(provider: Pointer, locale: Pointer, formatter: Pointer): ResultPointerInt
     fun icu4x_ZonedDateTimeFormatter_format_iso_mv1(handle: Pointer, isoDate: Pointer, time: Pointer, zone: Pointer, write: Pointer): ResultUnitInt
+    fun icu4x_ZonedDateTimeFormatter_format_iso_to_parts_utf16_mv1(handle: Pointer, isoDate: Pointer, time: Pointer, zone: Pointer, parts: Pointer, write: Pointer): ResultUnitInt
     fun icu4x_ZonedDateTimeFormatter_format_same_calendar_mv1(handle: Pointer, date: Pointer, time: Pointer, zone: Pointer, write: Pointer): ResultUnitDateTimeMismatchedCalendarErrorNative
+    fun icu4x_ZonedDateTimeFormatter_format_same_calendar_to_parts_utf16_mv1(handle: Pointer, date: Pointer, time: Pointer, zone: Pointer, parts: Pointer, write: Pointer): ResultUnitDateTimeMismatchedCalendarErrorNative
 }
 /**
  * See the [Rust documentation for `DateTimeFormatter`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html) for more information.
@@ -55,6 +59,60 @@ class ZonedDateTimeFormatter internal constructor (
     companion object {
         internal val libClass: Class<ZonedDateTimeFormatterLib> = ZonedDateTimeFormatterLib::class.java
         internal val lib: ZonedDateTimeFormatterLib = Native.load("icu4x", libClass)
+        @JvmStatic
+        
+        /**
+         * Creates a zoned formatter from a UTS #35 skeleton string.
+         *
+         * See the [Rust documentation for `from_skeleton`](https://docs.rs/icu/2.4.0/icu/datetime/fieldbag/struct.DateTimeFieldBag.html#method.from_skeleton) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        fun createFromSkeleton(locale: Locale, skeleton: String): Result<ZonedDateTimeFormatter> {
+            val skeletonSliceMemory = PrimitiveArrayTools.borrowUtf8(skeleton)
+            
+            val returnVal = lib.icu4x_ZonedDateTimeFormatter_create_from_skeleton_mv1(locale.handle, skeletonSliceMemory.slice);
+            try {
+                val nativeOkVal = returnVal.getNativeOk();
+                if (nativeOkVal != null) {
+                    val selfEdges: List<Any> = listOf()
+                    val handle = nativeOkVal 
+                    val returnOpaque = ZonedDateTimeFormatter(handle, selfEdges, true)
+                    return returnOpaque.ok()
+                } else {
+                    return DateTimeFormatterLoadErrorError(DateTimeFormatterLoadError.fromNative(returnVal.getNativeErr()!!)).err()
+                }
+            } finally {
+                skeletonSliceMemory.close()
+            }
+        }
+        @JvmStatic
+        
+        /**
+         * Creates a zoned formatter from a UTS #35 skeleton string.
+         *
+         * See the [Rust documentation for `from_skeleton`](https://docs.rs/icu/2.4.0/icu/datetime/fieldbag/struct.DateTimeFieldBag.html#method.from_skeleton) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        fun createFromSkeletonWithProvider(provider: DataProvider, locale: Locale, skeleton: String): Result<ZonedDateTimeFormatter> {
+            val skeletonSliceMemory = PrimitiveArrayTools.borrowUtf8(skeleton)
+            
+            val returnVal = lib.icu4x_ZonedDateTimeFormatter_create_from_skeleton_with_provider_mv1(provider.handle, locale.handle, skeletonSliceMemory.slice);
+            try {
+                val nativeOkVal = returnVal.getNativeOk();
+                if (nativeOkVal != null) {
+                    val selfEdges: List<Any> = listOf()
+                    val handle = nativeOkVal 
+                    val returnOpaque = ZonedDateTimeFormatter(handle, selfEdges, true)
+                    return returnOpaque.ok()
+                } else {
+                    return DateTimeFormatterLoadErrorError(DateTimeFormatterLoadError.fromNative(returnVal.getNativeErr()!!)).err()
+                }
+            } finally {
+                skeletonSliceMemory.close()
+            }
+        }
         @JvmStatic
         
         /**
@@ -442,6 +500,24 @@ class ZonedDateTimeFormatter internal constructor (
     }
     
     /**
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.format) for more information.
+     *
+     * 🚧 This API is unstable and may experience breaking changes outside major releases.
+     */
+    fun formatIsoToParts(isoDate: IsoDate, time: Time, zone: TimeZoneInfo, parts: Parts): Result<String> {
+        val write = DW.lib.diplomat_buffer_write_create(0)
+        val returnVal = lib.icu4x_ZonedDateTimeFormatter_format_iso_to_parts_utf16_mv1(handle, isoDate.handle, time.handle, zone.handle, parts.handle /* note this is a mutable reference. Think carefully about using, especially concurrently */, write);
+        val nativeOkVal = returnVal.getNativeOk();
+        if (nativeOkVal != null) {
+            
+            val returnString = DW.writeToString16(write)
+            return returnString.ok()
+        } else {
+            return DateTimeWriteErrorError(DateTimeWriteError.fromNative(returnVal.getNativeErr()!!)).err()
+        }
+    }
+    
+    /**
      * See the [Rust documentation for `format_same_calendar`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.format_same_calendar) for more information.
      */
     fun formatSameCalendar(date: Date, time: Time, zone: TimeZoneInfo): Result<String> {
@@ -451,6 +527,25 @@ class ZonedDateTimeFormatter internal constructor (
         if (nativeOkVal != null) {
             
             val returnString = DW.writeToString(write)
+            return returnString.ok()
+        } else {
+            val returnStruct = DateTimeMismatchedCalendarError.fromNative(returnVal.getNativeErr()!!)
+            return returnStruct.err()
+        }
+    }
+    
+    /**
+     * See the [Rust documentation for `format_same_calendar`](https://docs.rs/icu/2.4.0/icu/datetime/struct.DateTimeFormatter.html#method.format_same_calendar) for more information.
+     *
+     * 🚧 This API is unstable and may experience breaking changes outside major releases.
+     */
+    fun formatSameCalendarToParts(date: Date, time: Time, zone: TimeZoneInfo, parts: Parts): Result<String> {
+        val write = DW.lib.diplomat_buffer_write_create(0)
+        val returnVal = lib.icu4x_ZonedDateTimeFormatter_format_same_calendar_to_parts_utf16_mv1(handle, date.handle, time.handle, zone.handle, parts.handle /* note this is a mutable reference. Think carefully about using, especially concurrently */, write);
+        val nativeOkVal = returnVal.getNativeOk();
+        if (nativeOkVal != null) {
+            
+            val returnString = DW.writeToString16(write)
             return returnString.ok()
         } else {
             val returnStruct = DateTimeMismatchedCalendarError.fromNative(returnVal.getNativeErr()!!)

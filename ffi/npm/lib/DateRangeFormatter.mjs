@@ -6,6 +6,7 @@ import { DateTimeFormatterLoadError } from "./DateTimeFormatterLoadError.mjs"
 import { DateTimeLength } from "./DateTimeLength.mjs"
 import { IsoDate } from "./IsoDate.mjs"
 import { Locale } from "./Locale.mjs"
+import { Parts } from "./Parts.mjs"
 import { YearStyle } from "./YearStyle.mjs"
 import wasm from "./diplomat-wasm.mjs";
 import * as diplomatRuntime from "./diplomat-runtime.mjs";
@@ -733,6 +734,26 @@ export class DateRangeFormatter {
      *
      * @experimental
      */
+    formatIsoToParts(startIsoDate, endIsoDate, parts) {
+        const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
+
+    wasm.icu4x_DateRangeFormatter_format_iso_to_parts_utf16_mv1(this.ffiValue, startIsoDate instanceof IsoDate ? startIsoDate.ffiValue : typeError('startIsoDate', 'IsoDate'), endIsoDate instanceof IsoDate ? endIsoDate.ffiValue : typeError('endIsoDate', 'IsoDate'), parts instanceof Parts ? parts.ffiValue : typeError('parts', 'Parts'), write.buffer);
+
+        try {
+            return write.readString16();
+        }
+
+        finally {
+            diplomatRuntime.FUNCTION_PARAM_ALLOC.clean();
+            write.free();
+        }
+    }
+
+    /**
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/range/struct.DateRangeFormatter.html#method.format) for more information.
+     *
+     * @experimental
+     */
     formatSameCalendar(startDate, endDate) {
         const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
 
@@ -740,6 +761,26 @@ export class DateRangeFormatter {
 
         try {
             return write.readString8();
+        }
+
+        finally {
+            diplomatRuntime.FUNCTION_PARAM_ALLOC.clean();
+            write.free();
+        }
+    }
+
+    /**
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/range/struct.DateRangeFormatter.html#method.format) for more information.
+     *
+     * @experimental
+     */
+    formatSameCalendarToParts(startDate, endDate, parts) {
+        const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
+
+    wasm.icu4x_DateRangeFormatter_format_same_calendar_to_parts_utf16_mv1(this.ffiValue, startDate instanceof Date ? startDate.ffiValue : typeError('startDate', 'Date'), endDate instanceof Date ? endDate.ffiValue : typeError('endDate', 'Date'), parts instanceof Parts ? parts.ffiValue : typeError('parts', 'Parts'), write.buffer);
+
+        try {
+            return write.readString16();
         }
 
         finally {

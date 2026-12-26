@@ -4,11 +4,13 @@
 
 #[cfg(feature = "unstable")]
 use std::collections::BTreeMap;
+use std::collections::HashMap;
 use std::collections::HashSet;
 
 use crate::IterableDataProviderCached;
 use crate::SourceDataProvider;
 use crate::cldr_serde;
+use icu::locale::LanguageIdentifier;
 #[cfg(feature = "unstable")]
 use icu::plurals::PluralCategory;
 use icu::plurals::provider::rules::runtime::ast::Rule;
@@ -53,6 +55,67 @@ impl SourceDataProvider {
             .supplemental
             .plurals)
     }
+
+    /// Returns the `language-script` locales in CLDR's parent locales, each with its language.
+    ///
+    /// CLDR does not use the parent locales of the main component for plural rules
+    /// ([UTS #35]), so a locale without plural rules of its own has the rules of its
+    /// language: `sr-Latn` has the rules of `sr`. Locale fallback does not get there.
+    /// It goes from `sr-Latn` to `und`, and from `hi-Latn` to `en-IN`. So these locales
+    /// get the plural data of their language under their own identifier.
+    ///
+    /// [UTS #35]: https://unicode.org/reports/tr35/#Parent_Locales
+    fn script_locales_with_language(
+        &self,
+    ) -> Result<impl Iterator<Item = (&LanguageIdentifier, LanguageIdentifier)>, DataError> {
+        Ok(self
+            .cldr()?
+            .core()
+            .read_and_parse::<cldr_serde::parent_locales::Resource>(
+                "supplemental/parentLocales.json",
+            )?
+            .supplemental
+            .parent_locales
+            .parent_locale
+            .keys()
+            .filter(|locale| {
+                locale.script.is_some() && locale.region.is_none() && locale.variants.is_empty()
+            })
+            .map(|locale| (locale, LanguageIdentifier::from(locale.language))))
+    }
+
+    /// Returns the plural data of `locale` in `data`: its own entry or, for a
+    /// `language-script` locale without one, the entry of its language.
+    fn plural_data_for<'a, T>(
+        &self,
+        data: &'a HashMap<LanguageIdentifier, T>,
+        locale: &DataLocale,
+    ) -> Result<&'a T, DataError> {
+        let langid = LanguageIdentifier::from((locale.language, locale.script, locale.region));
+        if let Some(own) = data.get(&langid) {
+            return Ok(own);
+        }
+        self.script_locales_with_language()?
+            .find(|(script_locale, _)| **script_locale == langid)
+            .and_then(|(_, language)| data.get(&language))
+            .ok_or(DataErrorKind::IdentifierNotFound.into_error())
+    }
+
+    /// Returns the identifiers that [`Self::plural_data_for`] finds data for.
+    fn plural_ids<T>(
+        &self,
+        data: &HashMap<LanguageIdentifier, T>,
+    ) -> Result<HashSet<DataIdentifierCow<'static>>, DataError> {
+        Ok(data
+            .keys()
+            .chain(
+                self.script_locales_with_language()?
+                    .filter(|(_, language)| data.contains_key(language))
+                    .map(|(script_locale, _)| script_locale),
+            )
+            .map(|locale| DataIdentifierCow::from_locale(DataLocale::from(locale)))
+            .collect())
+    }
 }
 
 macro_rules! implement {
@@ -62,28 +125,17 @@ macro_rules! implement {
                 self.check_req::<$marker>(req)?;
                 Ok(DataResponse {
                     metadata: Default::default(),
-                    payload: DataPayload::from_owned(PluralRulesData::from(
-                        self.get_rules_for(<$marker>::INFO)?
-                            .0
-                            .get(&icu::locale::LanguageIdentifier::from((
-                                req.id.locale.language,
-                                req.id.locale.script,
-                                req.id.locale.region,
-                            )))
-                            .ok_or(DataErrorKind::IdentifierNotFound.into_error())?,
-                    )),
+                    payload: DataPayload::from_owned(PluralRulesData::from(self.plural_data_for(
+                        &self.get_rules_for(<$marker>::INFO)?.0,
+                        req.id.locale,
+                    )?)),
                 })
             }
         }
 
         impl IterableDataProviderCached<$marker> for SourceDataProvider {
             fn iter_ids_cached(&self) -> Result<HashSet<DataIdentifierCow<'static>>, DataError> {
-                Ok(self
-                    .get_rules_for(<$marker>::INFO)?
-                    .0
-                    .keys()
-                    .map(|l| DataIdentifierCow::from_locale(DataLocale::from(l)))
-                    .collect())
+                self.plural_ids(&self.get_rules_for(<$marker>::INFO)?.0)
             }
         }
     };
@@ -124,14 +176,7 @@ impl DataProvider<PluralsRangesV1> for SourceDataProvider {
             Ok(DataResponse {
                 metadata: Default::default(),
                 payload: DataPayload::from_owned(PluralRanges::from(
-                    self.get_plural_ranges()?
-                        .0
-                        .get(&icu::locale::LanguageIdentifier::from((
-                            req.id.locale.language,
-                            req.id.locale.script,
-                            req.id.locale.region,
-                        )))
-                        .ok_or(DataErrorKind::IdentifierNotFound.into_error())?,
+                    self.plural_data_for(&self.get_plural_ranges()?.0, req.id.locale)?,
                 )),
             })
         }
@@ -141,13 +186,10 @@ impl DataProvider<PluralsRangesV1> for SourceDataProvider {
 #[cfg(feature = "unstable")]
 impl IterableDataProviderCached<PluralsRangesV1> for SourceDataProvider {
     fn iter_ids_cached(&self) -> Result<HashSet<DataIdentifierCow<'static>>, DataError> {
-        Ok(self
-            .get_plural_ranges()?
-            .0
-            .keys()
-            .map(|l| DataIdentifierCow::from_locale(DataLocale::from(l)))
-            .chain([Default::default()]) // `und` is not included in the locales of plural ranges.
-            .collect())
+        let mut ids = self.plural_ids(&self.get_plural_ranges()?.0)?;
+        // `und` is not included in the locales of plural ranges.
+        ids.insert(Default::default());
+        Ok(ids)
     }
 }
 
@@ -300,4 +342,83 @@ fn test_ranges() {
             ))
             .is_none()
     );
+}
+
+#[test]
+fn test_script_locales() {
+    use icu::locale::data_locale;
+
+    let provider = SourceDataProvider::new_testing();
+    let load = |locale: DataLocale| {
+        DataProvider::<PluralsCardinalV1>::load(
+            &provider,
+            DataRequest {
+                id: DataIdentifierBorrowed::for_locale(&locale),
+                ..Default::default()
+            },
+        )
+    };
+
+    // CLDR has no plural rules for `sr-Latn`. It has the rules of `sr`.
+    let sr = load(data_locale!("sr")).unwrap();
+    let sr_latn = load(data_locale!("sr-Latn")).unwrap();
+    assert!(sr.payload.get().few.is_some());
+    assert_eq!(sr_latn.payload.get(), sr.payload.get());
+
+    // The parent locale of `hi-Latn` is `en-IN`. It has the rules of `hi`, not those of `en`.
+    let hi = load(data_locale!("hi")).unwrap();
+    let hi_latn = load(data_locale!("hi-Latn")).unwrap();
+    let en = load(data_locale!("en")).unwrap();
+    assert_eq!(hi_latn.payload.get(), hi.payload.get());
+    assert_ne!(hi_latn.payload.get(), en.payload.get());
+
+    let ids = IterableDataProviderCached::<PluralsCardinalV1>::iter_ids_cached(&provider).unwrap();
+    assert!(ids.contains(&DataIdentifierCow::from_locale(data_locale!("sr-Latn"))));
+    assert!(ids.contains(&DataIdentifierCow::from_locale(data_locale!("hi-Latn"))));
+
+    // A script locale that is not in CLDR's parent locales has no data.
+    assert!(!ids.contains(&DataIdentifierCow::from_locale(data_locale!("ru-Latn"))));
+    assert!(matches!(
+        load(data_locale!("ru-Latn")),
+        Err(DataError {
+            kind: DataErrorKind::IdentifierNotFound,
+            ..
+        })
+    ));
+}
+
+#[test]
+#[cfg(feature = "unstable")]
+fn test_ranges_script_locales() {
+    use icu::locale::data_locale;
+
+    let provider = SourceDataProvider::new_testing();
+    let load = |locale: DataLocale| {
+        DataProvider::<PluralsRangesV1>::load(
+            &provider,
+            DataRequest {
+                id: DataIdentifierBorrowed::for_locale(&locale),
+                ..Default::default()
+            },
+        )
+    };
+
+    // CLDR has no plural ranges for `sd-Deva`. It has the ranges of `sd`.
+    let sd = load(data_locale!("sd")).unwrap();
+    let sd_deva = load(data_locale!("sd-Deva")).unwrap();
+    assert_eq!(
+        sd.payload
+            .get()
+            .ranges
+            .get_copied(&UnvalidatedPluralRange::from_range(
+                RawPluralCategory::One,
+                RawPluralCategory::One
+            )),
+        Some(RawPluralCategory::Other)
+    );
+    assert_eq!(sd_deva.payload.get(), sd.payload.get());
+
+    let ids = IterableDataProviderCached::<PluralsRangesV1>::iter_ids_cached(&provider).unwrap();
+    assert!(ids.contains(&DataIdentifierCow::from_locale(data_locale!("sd-Deva"))));
+    assert!(ids.contains(&DataIdentifierCow::from_locale(data_locale!("und"))));
 }

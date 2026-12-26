@@ -13,6 +13,7 @@
 #include "DateTimeLength.d.h"
 #include "DateTimeWriteError.d.h"
 #include "Locale.d.h"
+#include "Parts.d.h"
 #include "Time.d.h"
 #include "TimePrecision.d.h"
 #include "TimeZoneInfo.d.h"
@@ -23,6 +24,12 @@
 
 
 
+
+typedef struct icu4x_ZonedTimeFormatter_create_from_skeleton_mv1_result {union {ZonedTimeFormatter* ok; DateTimeFormatterLoadError err;}; bool is_ok;} icu4x_ZonedTimeFormatter_create_from_skeleton_mv1_result;
+icu4x_ZonedTimeFormatter_create_from_skeleton_mv1_result icu4x_ZonedTimeFormatter_create_from_skeleton_mv1(const Locale* locale, DiplomatStringView skeleton);
+
+typedef struct icu4x_ZonedTimeFormatter_create_from_skeleton_with_provider_mv1_result {union {ZonedTimeFormatter* ok; DateTimeFormatterLoadError err;}; bool is_ok;} icu4x_ZonedTimeFormatter_create_from_skeleton_with_provider_mv1_result;
+icu4x_ZonedTimeFormatter_create_from_skeleton_with_provider_mv1_result icu4x_ZonedTimeFormatter_create_from_skeleton_with_provider_mv1(const DataProvider* provider, const Locale* locale, DiplomatStringView skeleton);
 
 typedef struct icu4x_ZonedTimeFormatter_create_specific_long_mv1_result {union {ZonedTimeFormatter* ok; DateTimeFormatterLoadError err;}; bool is_ok;} icu4x_ZonedTimeFormatter_create_specific_long_mv1_result;
 icu4x_ZonedTimeFormatter_create_specific_long_mv1_result icu4x_ZonedTimeFormatter_create_specific_long_mv1(const Locale* locale, DateTimeLength_option length, TimePrecision_option time_precision, DateTimeAlignment_option alignment);
@@ -74,6 +81,12 @@ icu4x_ZonedTimeFormatter_create_exemplar_city_with_provider_mv1_result icu4x_Zon
 
 typedef struct icu4x_ZonedTimeFormatter_format_mv1_result {union { DateTimeWriteError err;}; bool is_ok;} icu4x_ZonedTimeFormatter_format_mv1_result;
 icu4x_ZonedTimeFormatter_format_mv1_result icu4x_ZonedTimeFormatter_format_mv1(const ZonedTimeFormatter* self, const Time* time, const TimeZoneInfo* zone, DiplomatWrite* write);
+
+typedef struct icu4x_ZonedTimeFormatter_format_to_parts_mv1_result {union { DateTimeWriteError err;}; bool is_ok;} icu4x_ZonedTimeFormatter_format_to_parts_mv1_result;
+icu4x_ZonedTimeFormatter_format_to_parts_mv1_result icu4x_ZonedTimeFormatter_format_to_parts_mv1(const ZonedTimeFormatter* self, const Time* time, const TimeZoneInfo* zone, Parts* parts, DiplomatWrite* write);
+
+typedef struct icu4x_ZonedTimeFormatter_format_to_parts_utf16_mv1_result {union { DateTimeWriteError err;}; bool is_ok;} icu4x_ZonedTimeFormatter_format_to_parts_utf16_mv1_result;
+icu4x_ZonedTimeFormatter_format_to_parts_utf16_mv1_result icu4x_ZonedTimeFormatter_format_to_parts_utf16_mv1(const ZonedTimeFormatter* self, const Time* time, const TimeZoneInfo* zone, Parts* parts, DiplomatWrite* write);
 
 void icu4x_ZonedTimeFormatter_destroy_mv1(ZonedTimeFormatter* self);
 

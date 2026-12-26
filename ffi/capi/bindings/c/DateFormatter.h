@@ -15,6 +15,7 @@
 #include "DateTimeMismatchedCalendarError.d.h"
 #include "IsoDate.d.h"
 #include "Locale.d.h"
+#include "Parts.d.h"
 #include "YearStyle.d.h"
 
 #include "DateFormatter.d.h"
@@ -23,6 +24,12 @@
 
 
 
+
+typedef struct icu4x_DateFormatter_create_from_skeleton_mv1_result {union {DateFormatter* ok; DateTimeFormatterLoadError err;}; bool is_ok;} icu4x_DateFormatter_create_from_skeleton_mv1_result;
+icu4x_DateFormatter_create_from_skeleton_mv1_result icu4x_DateFormatter_create_from_skeleton_mv1(const Locale* locale, DiplomatStringView skeleton);
+
+typedef struct icu4x_DateFormatter_create_from_skeleton_with_provider_mv1_result {union {DateFormatter* ok; DateTimeFormatterLoadError err;}; bool is_ok;} icu4x_DateFormatter_create_from_skeleton_with_provider_mv1_result;
+icu4x_DateFormatter_create_from_skeleton_with_provider_mv1_result icu4x_DateFormatter_create_from_skeleton_with_provider_mv1(const DataProvider* provider, const Locale* locale, DiplomatStringView skeleton);
 
 typedef struct icu4x_DateFormatter_create_d_mv1_result {union {DateFormatter* ok; DateTimeFormatterLoadError err;}; bool is_ok;} icu4x_DateFormatter_create_d_mv1_result;
 icu4x_DateFormatter_create_d_mv1_result icu4x_DateFormatter_create_d_mv1(const Locale* locale, DateTimeLength_option length, DateTimeAlignment_option alignment);
@@ -86,8 +93,18 @@ icu4x_DateFormatter_create_y_with_provider_mv1_result icu4x_DateFormatter_create
 
 void icu4x_DateFormatter_format_iso_mv1(const DateFormatter* self, const IsoDate* iso_date, DiplomatWrite* write);
 
+void icu4x_DateFormatter_format_iso_to_parts_mv1(const DateFormatter* self, const IsoDate* iso_date, Parts* parts, DiplomatWrite* write);
+
+void icu4x_DateFormatter_format_iso_to_parts_utf16_mv1(const DateFormatter* self, const IsoDate* iso_date, Parts* parts, DiplomatWrite* write);
+
 typedef struct icu4x_DateFormatter_format_same_calendar_mv1_result {union { DateTimeMismatchedCalendarError err;}; bool is_ok;} icu4x_DateFormatter_format_same_calendar_mv1_result;
 icu4x_DateFormatter_format_same_calendar_mv1_result icu4x_DateFormatter_format_same_calendar_mv1(const DateFormatter* self, const Date* date, DiplomatWrite* write);
+
+typedef struct icu4x_DateFormatter_format_same_calendar_to_parts_mv1_result {union { DateTimeMismatchedCalendarError err;}; bool is_ok;} icu4x_DateFormatter_format_same_calendar_to_parts_mv1_result;
+icu4x_DateFormatter_format_same_calendar_to_parts_mv1_result icu4x_DateFormatter_format_same_calendar_to_parts_mv1(const DateFormatter* self, const Date* date, Parts* parts, DiplomatWrite* write);
+
+typedef struct icu4x_DateFormatter_format_same_calendar_to_parts_utf16_mv1_result {union { DateTimeMismatchedCalendarError err;}; bool is_ok;} icu4x_DateFormatter_format_same_calendar_to_parts_utf16_mv1_result;
+icu4x_DateFormatter_format_same_calendar_to_parts_utf16_mv1_result icu4x_DateFormatter_format_same_calendar_to_parts_utf16_mv1(const DateFormatter* self, const Date* date, Parts* parts, DiplomatWrite* write);
 
 void icu4x_DateFormatter_destroy_mv1(DateFormatter* self);
 

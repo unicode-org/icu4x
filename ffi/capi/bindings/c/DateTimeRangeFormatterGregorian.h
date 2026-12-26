@@ -13,6 +13,7 @@
 #include "DateTimeLength.d.h"
 #include "IsoDate.d.h"
 #include "Locale.d.h"
+#include "Parts.d.h"
 #include "Time.d.h"
 #include "TimePrecision.d.h"
 #include "YearStyle.d.h"
@@ -67,6 +68,10 @@ typedef struct icu4x_DateTimeRangeFormatterGregorian_create_et_with_provider_mv1
 icu4x_DateTimeRangeFormatterGregorian_create_et_with_provider_mv1_result icu4x_DateTimeRangeFormatterGregorian_create_et_with_provider_mv1(const DataProvider* provider, const Locale* locale, DateTimeLength_option length, TimePrecision_option time_precision, DateTimeAlignment_option alignment);
 
 void icu4x_DateTimeRangeFormatterGregorian_format_iso_mv1(const DateTimeRangeFormatterGregorian* self, const IsoDate* start_iso_date, const Time* start_time, const IsoDate* end_iso_date, const Time* end_time, DiplomatWrite* write);
+
+void icu4x_DateTimeRangeFormatterGregorian_format_iso_to_parts_mv1(const DateTimeRangeFormatterGregorian* self, const IsoDate* start_iso_date, const Time* start_time, const IsoDate* end_iso_date, const Time* end_time, Parts* parts, DiplomatWrite* write);
+
+void icu4x_DateTimeRangeFormatterGregorian_format_iso_to_parts_utf16_mv1(const DateTimeRangeFormatterGregorian* self, const IsoDate* start_iso_date, const Time* start_time, const IsoDate* end_iso_date, const Time* end_time, Parts* parts, DiplomatWrite* write);
 
 void icu4x_DateTimeRangeFormatterGregorian_destroy_mv1(DateTimeRangeFormatterGregorian* self);
 

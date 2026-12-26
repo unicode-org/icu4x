@@ -17,7 +17,7 @@ bool test_locale(Locale* locale, const char* message, const char* expected) {
     char output[40];
 
     // Test setters
-    DiplomatWrite write = diplomat_simple_write(output, 40);
+    DiplomatWrite write = diplomat_array_write_create(output, 40);
     icu4x_Locale_to_string_mv1(locale, &write);
     if (write.grow_failed) {
         return 1;
@@ -51,7 +51,7 @@ int main() {
     icu4x_Locale_from_string_mv1_result locale_result;
 
     // Test creating a locale.
-    DiplomatWrite write = diplomat_simple_write(output, 40);
+    DiplomatWrite write = diplomat_array_write_create(output, 40);
 
     struct DiplomatStringView ar_str = {
         "ar",
@@ -76,7 +76,7 @@ int main() {
     icu4x_Locale_destroy_mv1(locale);
 
     // Test some accessors.
-    write = diplomat_simple_write(output, 40);
+    write = diplomat_array_write_create(output, 40);
 
     struct DiplomatStringView fr_str = {
         "fr-FR-u-hc-h23",
@@ -99,7 +99,7 @@ int main() {
         return 1;
     }
 
-    write = diplomat_simple_write(output, 40);
+    write = diplomat_array_write_create(output, 40);
     icu4x_Locale_region_mv1(locale, &write);
     if (write.grow_failed) {
         return 1;
@@ -111,7 +111,7 @@ int main() {
         return 1;
     }
 
-    write = diplomat_simple_write(output, 40);
+    write = diplomat_array_write_create(output, 40);
     struct DiplomatStringView hc_str = {
         "hc",
         2
@@ -127,7 +127,7 @@ int main() {
         return 1;
     }
 
-    write = diplomat_simple_write(output, 40);
+    write = diplomat_array_write_create(output, 40);
     struct DiplomatStringView ca_str = {
         "ca",
         2
@@ -138,7 +138,7 @@ int main() {
     }
 
     // Test setting the language
-    write = diplomat_simple_write(output, 40);
+    write = diplomat_array_write_create(output, 40);
     const char* str = "fr-FR-u-hc-h23";
     struct DiplomatStringView view_from_str = {
         str,
@@ -166,7 +166,7 @@ int main() {
     icu4x_Locale_destroy_mv1(locale);
 
     // Test setting the region
-    write = diplomat_simple_write(output, 40);
+    write = diplomat_array_write_create(output, 40);
     str = "es-ES-u-hc-h23";
     struct DiplomatStringView es_str = {
         str,
@@ -197,7 +197,7 @@ int main() {
     icu4x_Locale_destroy_mv1(locale);
 
      // Test setting the script
-    write = diplomat_simple_write(output, 40);
+    write = diplomat_array_write_create(output, 40);
     str = "en-US";
     struct DiplomatStringView en_str = {
         str,
@@ -247,7 +247,7 @@ int main() {
 
 
     // Test maximize.
-    write = diplomat_simple_write(output, 40);
+    write = diplomat_array_write_create(output, 40);
     struct DiplomatStringView und_str = {
         "und-US",
         6
@@ -272,7 +272,7 @@ int main() {
     icu4x_Locale_destroy_mv1(locale);
 
     // Test minimize.
-    write = diplomat_simple_write(output, 40);
+    write = diplomat_array_write_create(output, 40);
     struct DiplomatStringView zh_str = {
         "zh-Hant",
         7
@@ -297,7 +297,7 @@ int main() {
     icu4x_Locale_destroy_mv1(locale);
 
     // Test canonicalize.
-    write = diplomat_simple_write(output, 40);
+    write = diplomat_array_write_create(output, 40);
     struct DiplomatStringView no_str = {
         "no-nynorsk",
         10

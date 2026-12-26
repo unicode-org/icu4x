@@ -7,6 +7,8 @@ import com.sun.jna.Structure
 
 internal interface TimeZoneFormatterLib: Library {
     fun icu4x_TimeZoneFormatter_destroy_mv1(handle: Pointer)
+    fun icu4x_TimeZoneFormatter_create_from_skeleton_mv1(locale: Pointer, skeleton: Slice): ResultPointerInt
+    fun icu4x_TimeZoneFormatter_create_from_skeleton_with_provider_mv1(provider: Pointer, locale: Pointer, skeleton: Slice): ResultPointerInt
     fun icu4x_TimeZoneFormatter_create_specific_long_mv1(locale: Pointer): ResultPointerInt
     fun icu4x_TimeZoneFormatter_create_specific_long_with_provider_mv1(provider: Pointer, locale: Pointer): ResultPointerInt
     fun icu4x_TimeZoneFormatter_create_specific_short_mv1(locale: Pointer): ResultPointerInt
@@ -24,6 +26,7 @@ internal interface TimeZoneFormatterLib: Library {
     fun icu4x_TimeZoneFormatter_create_exemplar_city_mv1(locale: Pointer): ResultPointerInt
     fun icu4x_TimeZoneFormatter_create_exemplar_city_with_provider_mv1(provider: Pointer, locale: Pointer): ResultPointerInt
     fun icu4x_TimeZoneFormatter_format_mv1(handle: Pointer, zone: Pointer, write: Pointer): ResultUnitInt
+    fun icu4x_TimeZoneFormatter_format_to_parts_utf16_mv1(handle: Pointer, zone: Pointer, parts: Pointer, write: Pointer): ResultUnitInt
 }
 /**
  * See the [Rust documentation for `NoCalendarFormatter`](https://docs.rs/icu/2.4.0/icu/datetime/type.NoCalendarFormatter.html) for more information.
@@ -54,6 +57,60 @@ class TimeZoneFormatter internal constructor (
     companion object {
         internal val libClass: Class<TimeZoneFormatterLib> = TimeZoneFormatterLib::class.java
         internal val lib: TimeZoneFormatterLib = Native.load("icu4x", libClass)
+        @JvmStatic
+        
+        /**
+         * Creates a zoned formatter from a UTS #35 skeleton string.
+         *
+         * See the [Rust documentation for `from_skeleton`](https://docs.rs/icu/2.4.0/icu/datetime/fieldbag/struct.DateTimeFieldBag.html#method.from_skeleton) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        fun createFromSkeleton(locale: Locale, skeleton: String): Result<TimeZoneFormatter> {
+            val skeletonSliceMemory = PrimitiveArrayTools.borrowUtf8(skeleton)
+            
+            val returnVal = lib.icu4x_TimeZoneFormatter_create_from_skeleton_mv1(locale.handle, skeletonSliceMemory.slice);
+            try {
+                val nativeOkVal = returnVal.getNativeOk();
+                if (nativeOkVal != null) {
+                    val selfEdges: List<Any> = listOf()
+                    val handle = nativeOkVal 
+                    val returnOpaque = TimeZoneFormatter(handle, selfEdges, true)
+                    return returnOpaque.ok()
+                } else {
+                    return DateTimeFormatterLoadErrorError(DateTimeFormatterLoadError.fromNative(returnVal.getNativeErr()!!)).err()
+                }
+            } finally {
+                skeletonSliceMemory.close()
+            }
+        }
+        @JvmStatic
+        
+        /**
+         * Creates a zoned formatter from a UTS #35 skeleton string.
+         *
+         * See the [Rust documentation for `from_skeleton`](https://docs.rs/icu/2.4.0/icu/datetime/fieldbag/struct.DateTimeFieldBag.html#method.from_skeleton) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        fun createFromSkeletonWithProvider(provider: DataProvider, locale: Locale, skeleton: String): Result<TimeZoneFormatter> {
+            val skeletonSliceMemory = PrimitiveArrayTools.borrowUtf8(skeleton)
+            
+            val returnVal = lib.icu4x_TimeZoneFormatter_create_from_skeleton_with_provider_mv1(provider.handle, locale.handle, skeletonSliceMemory.slice);
+            try {
+                val nativeOkVal = returnVal.getNativeOk();
+                if (nativeOkVal != null) {
+                    val selfEdges: List<Any> = listOf()
+                    val handle = nativeOkVal 
+                    val returnOpaque = TimeZoneFormatter(handle, selfEdges, true)
+                    return returnOpaque.ok()
+                } else {
+                    return DateTimeFormatterLoadErrorError(DateTimeFormatterLoadError.fromNative(returnVal.getNativeErr()!!)).err()
+                }
+            } finally {
+                skeletonSliceMemory.close()
+            }
+        }
         @JvmStatic
         
         /**
@@ -434,6 +491,24 @@ class TimeZoneFormatter internal constructor (
         if (nativeOkVal != null) {
             
             val returnString = DW.writeToString(write)
+            return returnString.ok()
+        } else {
+            return DateTimeWriteErrorError(DateTimeWriteError.fromNative(returnVal.getNativeErr()!!)).err()
+        }
+    }
+    
+    /**
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/datetime/struct.FixedCalendarDateTimeFormatter.html#method.format) for more information.
+     *
+     * 🚧 This API is unstable and may experience breaking changes outside major releases.
+     */
+    fun formatToParts(zone: TimeZoneInfo, parts: Parts): Result<String> {
+        val write = DW.lib.diplomat_buffer_write_create(0)
+        val returnVal = lib.icu4x_TimeZoneFormatter_format_to_parts_utf16_mv1(handle, zone.handle, parts.handle /* note this is a mutable reference. Think carefully about using, especially concurrently */, write);
+        val nativeOkVal = returnVal.getNativeOk();
+        if (nativeOkVal != null) {
+            
+            val returnString = DW.writeToString16(write)
             return returnString.ok()
         } else {
             return DateTimeWriteErrorError(DateTimeWriteError.fromNative(returnVal.getNativeErr()!!)).err()

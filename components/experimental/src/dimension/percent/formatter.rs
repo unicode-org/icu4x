@@ -12,6 +12,7 @@ use icu_provider::prelude::*;
 use super::super::provider::percent::DecimalPercentV1;
 use super::format::FormattedPercent;
 use super::options::PercentFormatterOptions;
+use crate::dimension::currency::formatter::load_with_fallback;
 
 extern crate alloc;
 
@@ -141,19 +142,12 @@ where
         decimal_formatter: R,
         options: PercentFormatterOptions,
     ) -> Result<Self, DataError> {
-        let locale = DecimalPercentV1::make_locale(prefs.locale_preferences);
-        let essential = crate::provider::Baked
-            .load(DataRequest {
-                id: DataIdentifierBorrowed::for_locale(&locale),
-                ..Default::default()
-            })?
-            .payload;
-
-        Ok(Self {
-            essential,
-            options,
+        Self::try_new_with_decimal_formatter_unstable(
+            &crate::provider::Baked,
+            prefs,
             decimal_formatter,
-        })
+            options,
+        )
     }
 
     #[doc = icu_provider::gen_buffer_unstable_docs!(UNSTABLE, Self::try_new)]
@@ -164,12 +158,14 @@ where
         options: PercentFormatterOptions,
     ) -> Result<Self, DataError> {
         let locale = DecimalPercentV1::make_locale(prefs.locale_preferences);
-        let essential = provider
-            .load(DataRequest {
-                id: DataIdentifierBorrowed::for_locale(&locale),
-                ..Default::default()
-            })?
-            .payload;
+        let decimal_prefs = DecimalFormatterPreferences::from(&prefs);
+
+        // The data for the requested numbering system if the locale has it,
+        // else the data for the default numbering system of the locale.
+        let req_id = decimal_prefs.nu_id(&locale);
+        let default_id = DataIdentifierBorrowed::for_locale(&locale);
+        let ids = req_id.into_iter().chain(core::iter::once(default_id));
+        let essential = load_with_fallback::<DecimalPercentV1>(provider, ids)?.payload;
 
         Ok(Self {
             essential,

@@ -120,6 +120,7 @@ category = "CI"
 dependencies = [
     "test-npm",
     "test-tinywasm",
+    "wasm-check-examples",
 ]
 
 [tasks.ci-job-test-dart]

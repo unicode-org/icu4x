@@ -20,6 +20,7 @@ namespace capi {
       DateTimeFormatterLoadError_UnsupportedLength = 2051,
       DateTimeFormatterLoadError_ConflictingField = 2057,
       DateTimeFormatterLoadError_FormatterTooSpecific = 2058,
+      DateTimeFormatterLoadError_InvalidSkeletonForFormatter = 2059,
       DateTimeFormatterLoadError_DataMarkerNotFound = 1,
       DateTimeFormatterLoadError_DataIdentifierNotFound = 2,
       DateTimeFormatterLoadError_DataInvalidRequest = 3,
@@ -46,6 +47,23 @@ public:
         UnsupportedLength = 2051,
         ConflictingField = 2057,
         FormatterTooSpecific = 2058,
+        /**
+         * The UTS #35 skeleton string did not match the fields expected by this formatter.
+         *
+         * This is returned by `from_skeleton` constructors when the skeleton has missing,
+         * incompatible, or superfluous field categories for the chosen formatter type (for
+         * example, passing a time or time-zone skeleton to `DateFormatter`, a calendar-period
+         * skeleton to a zoned formatter, or omitting time-zone fields on a zoned formatter).
+         *
+         * This is an FFI-only error variant: in Rust, converting a `DateTimeFieldBag` into a
+         * field set via `FieldSetBuilder` (`BuilderError`) is a separate step from loading
+         * formatter data (`DateTimeFormatterLoadError`). Over FFI, `from_skeleton` combines
+         * both steps into a single constructor and maps `BuilderError` mismatches to this
+         * variant.
+         *
+         * Additional information: [1](https://docs.rs/icu/2.4.0/icu/datetime/fieldsets/builder/enum.BuilderError.html)
+         */
+        InvalidSkeletonForFormatter = 2059,
         DataMarkerNotFound = 1,
         DataIdentifierNotFound = 2,
         DataInvalidRequest = 3,

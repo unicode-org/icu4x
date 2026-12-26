@@ -4,6 +4,7 @@ import { Duration } from "./Duration.mjs"
 import { DurationFormatterError } from "./DurationFormatterError.mjs"
 import { DurationFormatterOptions } from "./DurationFormatterOptions.mjs"
 import { Locale } from "./Locale.mjs"
+import { Parts } from "./Parts.mjs"
 import wasm from "./diplomat-wasm.mjs";
 import * as diplomatRuntime from "./diplomat-runtime.mjs";
 
@@ -123,6 +124,32 @@ export class DurationFormatter {
 
         try {
             return write.readString8();
+        }
+
+        finally {
+            diplomatRuntime.FUNCTION_PARAM_ALLOC.clean();
+            functionCleanupArena.free();
+
+            write.free();
+        }
+    }
+
+    /**
+     * Formats a {@link Duration} to a UTF-16 string, recording part spans into {@link Parts}.
+     *
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/experimental/duration/struct.DurationFormatter.html#method.format) for more information.
+     *
+     * @experimental
+     */
+    formatToParts(duration, parts) {
+        let functionCleanupArena = new diplomatRuntime.CleanupArena();
+
+        const write = new diplomatRuntime.DiplomatWriteBuf(wasm);
+
+    wasm.icu4x_DurationFormatter_format_to_parts_utf16_mv1(this.ffiValue, Duration._fromSuppliedValue(diplomatRuntime.internalConstructor, duration)._intoFFI(diplomatRuntime.FUNCTION_PARAM_ALLOC.alloc(Duration._sizeBytes), functionCleanupArena, {}, false), parts instanceof Parts ? parts.ffiValue : typeError('parts', 'Parts'), write.buffer);
+
+        try {
+            return write.readString16();
         }
 
         finally {
