@@ -1,0 +1,236 @@
+// This file is part of ICU4X. For terms of use, please see the file
+// called LICENSE at the top level of the ICU4X source tree
+// (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
+
+// {{ crate::capi_locale_names::GENERATED_BY }}
+
+#[rustfmt::skip]
+#[diplomat::bridge]
+#[diplomat::abi_rename = "icu4x_{0}_mv1"]
+pub mod ffi {
+    use alloc::boxed::Box;
+
+    #[cfg(any(feature = "compiled_data", feature = "buffer_provider"))]
+    use crate::unstable::errors::ffi::DataError;
+    #[cfg(any(feature = "compiled_data", feature = "buffer_provider"))]
+    use crate::unstable::locale_core::ffi::Locale;
+    #[cfg(feature = "buffer_provider")]
+    use crate::unstable::provider::ffi::DataProvider;
+    #[cfg(any(feature = "compiled_data", feature = "buffer_provider"))]
+    use diplomat_runtime::DiplomatUnvalidatedUtf8;
+    #[cfg(any(feature = "compiled_data", feature = "buffer_provider"))]
+    use writeable::{TryWriteable, Writeable};
+
+    #[diplomat::rust_link(icu::locale::names::LanguageDisplay, Enum)]
+    #[diplomat::enum_convert(icu_locale::names::LanguageDisplay, needs_wildcard)]
+    #[non_exhaustive]
+    pub enum LanguageDisplayUnstable {
+        #[diplomat::attr(auto, default)]
+        Dialect,
+        Standard,
+    }
+
+    ///
+    /// This struct holds free functions for loading display names for languages, scripts,
+    /// regions, and language identifiers.
+    #[diplomat::opaque]
+    #[diplomat::rust_link(icu::locale::names::RegionDisplayName, Struct)]
+    #[diplomat::rust_link(icu::locale::names::ScriptDisplayName, Struct)]
+    #[diplomat::rust_link(icu::locale::names::VariantDisplayName, Struct)]
+    #[diplomat::rust_link(icu::locale::names::LanguageIdentifierDisplayName, Struct)]
+    pub struct LocaleNamesUnstable;
+
+    impl LocaleNamesUnstable {
+        {%- for kind in subtag_kinds %}
+        // --- {{ kind.camel() }} ---
+        {%- for variant in kind.variants() %}
+        {%- let suffix = variant.suffix() %}
+
+        #[cfg(feature = "compiled_data")]
+        #[diplomat::rust_link(
+            icu::locale::names::{{ kind.rust_type() }}::try_new_{{ suffix }},
+            FnInStruct
+        )]
+        #[diplomat::rust_link(
+            icu::locale::names::{{ kind.rust_type() }}::new_{{ suffix }}_with_fallback,
+            FnInStruct,
+            hidden
+        )]
+        {%- if loop.first %}
+        #[diplomat::rust_link(icu::locale::names::{{ kind.rust_type() }}::write_to, FnInStruct, hidden)]
+        #[diplomat::rust_link(icu::locale::names::{{ kind.rust_type() }}::to_string, FnInStruct, hidden)]
+        #[diplomat::rust_link(icu::locale::names::{{ kind.rust_type() }}Borrowed, Struct, hidden)]
+        #[diplomat::rust_link(
+            icu::locale::names::{{ kind.rust_type() }}Borrowed::write_to,
+            FnInStruct,
+            hidden
+        )]
+        #[diplomat::rust_link(
+            icu::locale::names::{{ kind.rust_type() }}Borrowed::to_string,
+            FnInStruct,
+            hidden
+        )]
+        {%- endif %}
+        pub fn for_{{ kind.lower() }}_{{ suffix }}(
+            locale: &Locale,
+            {{ kind.lower() }}: &DiplomatUnvalidatedUtf8,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Option<()> {
+            let {{ kind.lower() }} =
+                icu_locale_core::subtags::{{ kind.camel() }}::try_from_utf8({{ kind.lower() }}).ok()?;
+            let display_name = icu_locale::names::{{ kind.rust_type() }}::try_new_{{ suffix }}(
+                (&locale.0).into(),
+                {{ kind.lower() }},
+            )
+            .ok()?;
+            let _infallible = display_name.write_to(write);
+            Some(())
+        }
+
+        #[cfg(feature = "buffer_provider")]
+        #[diplomat::attr(demo_gen, disable)]
+        #[diplomat::rust_link(
+            icu::locale::names::{{ kind.rust_type() }}::try_new_{{ suffix }},
+            FnInStruct
+        )]
+        pub fn for_{{ kind.lower() }}_{{ suffix }}_with_provider(
+            provider: &DataProvider,
+            locale: &Locale,
+            {{ kind.lower() }}: &DiplomatUnvalidatedUtf8,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DataError> {
+            let {{ kind.lower() }} =
+                icu_locale_core::subtags::{{ kind.camel() }}::try_from_utf8({{ kind.lower() }})
+                    .map_err(|_| DataError::InvalidRequest)?;
+            let display_name =
+                icu_locale::names::{{ kind.rust_type() }}::try_new_{{ suffix }}_with_buffer_provider(
+                    provider.get()?,
+                    (&locale.0).into(),
+                    {{ kind.lower() }},
+                )?;
+            let _infallible = display_name.write_to(write);
+            Ok(())
+        }
+        {%- endfor %}
+        {%- endfor %}
+
+        // --- Language Identifier ---
+        {%- for variant in langid_variants %}
+        {%- let is_first = loop.first %}
+        {%- let suffix = variant.suffix() %}
+        {%- for fallback in FallbackMode::ALL %}
+
+        /// Loads the display name for a language identifier using compiled data, {{ fallback.doc_behavior() }}.
+        #[cfg(feature = "compiled_data")]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayName::try_new_{{ suffix }},
+            FnInStruct
+        )]
+        {%- if is_first && !fallback.is_with_fallback() %}
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayNameOptions,
+            Struct,
+            hidden
+        )]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierNameFallbackError,
+            Struct,
+            hidden
+        )]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayNameBorrowed,
+            Struct,
+            hidden
+        )]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayNameBorrowed::to_string,
+            FnInStruct,
+            hidden
+        )]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayNameBorrowed::write_to,
+            FnInStruct,
+            hidden
+        )]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayNameBorrowed::writeable_length_hint,
+            FnInStruct,
+            hidden
+        )]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayNameBorrowed::try_write_to,
+            FnInStruct,
+            hidden
+        )]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayNameBorrowed::try_write_to_string,
+            FnInStruct,
+            hidden
+        )]
+        {%- endif %}
+        pub fn for_language_identifier_{{ suffix }}{{ fallback.suffix() }}(
+            locale: &Locale,
+            langid: &Locale,
+            language_display: LanguageDisplayUnstable,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DataError> {
+            let langid = langid.0.id.clone();
+            let mut options = icu_locale::names::LanguageIdentifierDisplayNameOptions::default();
+            options.language_display = Some(language_display.into());
+            let display_name = icu_locale::names::LanguageIdentifierDisplayName::try_new_{{ suffix }}(
+                (&locale.0).into(),
+                langid,
+                options,
+            )?;
+            {%- if fallback.is_with_fallback() %}
+            let _infallible = display_name.as_borrowed().write_to(write);
+            {%- else %}
+            display_name
+                .as_borrowed()
+                .try_write_to(write)
+                .ok()
+                .transpose()
+                .map_err(|_| DataError::IdentifierNotFound)?;
+            {%- endif %}
+            Ok(())
+        }
+
+        /// Loads the display name for a language identifier using a data provider, {{ fallback.doc_behavior() }}.
+        #[cfg(feature = "buffer_provider")]
+        #[diplomat::attr(demo_gen, disable)]
+        #[diplomat::rust_link(
+            icu::locale::names::LanguageIdentifierDisplayName::try_new_{{ suffix }},
+            FnInStruct
+        )]
+        pub fn for_language_identifier_{{ suffix }}{{ fallback.suffix() }}_with_provider(
+            provider: &DataProvider,
+            locale: &Locale,
+            langid: &Locale,
+            language_display: LanguageDisplayUnstable,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DataError> {
+            let langid = langid.0.id.clone();
+            let mut options = icu_locale::names::LanguageIdentifierDisplayNameOptions::default();
+            options.language_display = Some(language_display.into());
+            let display_name = icu_locale::names::LanguageIdentifierDisplayName::try_new_{{ suffix }}_with_buffer_provider(
+                provider.get()?,
+                (&locale.0).into(),
+                langid,
+                options,
+            )?;
+            {%- if fallback.is_with_fallback() %}
+            let _infallible = display_name.as_borrowed().write_to(write);
+            {%- else %}
+            display_name
+                .as_borrowed()
+                .try_write_to(write)
+                .ok()
+                .transpose()
+                .map_err(|_| DataError::IdentifierNotFound)?;
+            {%- endif %}
+            Ok(())
+        }
+        {%- endfor %}
+        {%- endfor %}
+    }
+}

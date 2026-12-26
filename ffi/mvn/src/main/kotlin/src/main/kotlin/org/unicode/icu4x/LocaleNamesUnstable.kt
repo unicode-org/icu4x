@@ -7,46 +7,68 @@ import com.sun.jna.Structure
 
 internal interface LocaleNamesUnstableLib: Library {
     fun icu4x_LocaleNamesUnstable_destroy_mv1(handle: Pointer)
-    fun icu4x_LocaleNamesUnstable_for_region_light_mv1(locale: Pointer, region: Slice, write: Pointer): Unit
+    fun icu4x_LocaleNamesUnstable_for_region_light_mv1(locale: Pointer, region: Slice, write: Pointer): OptionUnit
     fun icu4x_LocaleNamesUnstable_for_region_light_with_provider_mv1(provider: Pointer, locale: Pointer, region: Slice, write: Pointer): ResultUnitInt
-    fun icu4x_LocaleNamesUnstable_for_region_tiny_mv1(locale: Pointer, region: Slice, write: Pointer): Unit
+    fun icu4x_LocaleNamesUnstable_for_region_tiny_mv1(locale: Pointer, region: Slice, write: Pointer): OptionUnit
     fun icu4x_LocaleNamesUnstable_for_region_tiny_with_provider_mv1(provider: Pointer, locale: Pointer, region: Slice, write: Pointer): ResultUnitInt
-    fun icu4x_LocaleNamesUnstable_for_region_short_tiny_mv1(locale: Pointer, region: Slice, write: Pointer): Unit
+    fun icu4x_LocaleNamesUnstable_for_region_short_tiny_mv1(locale: Pointer, region: Slice, write: Pointer): OptionUnit
     fun icu4x_LocaleNamesUnstable_for_region_short_tiny_with_provider_mv1(provider: Pointer, locale: Pointer, region: Slice, write: Pointer): ResultUnitInt
-    fun icu4x_LocaleNamesUnstable_for_region_short_light_mv1(locale: Pointer, region: Slice, write: Pointer): Unit
+    fun icu4x_LocaleNamesUnstable_for_region_short_light_mv1(locale: Pointer, region: Slice, write: Pointer): OptionUnit
     fun icu4x_LocaleNamesUnstable_for_region_short_light_with_provider_mv1(provider: Pointer, locale: Pointer, region: Slice, write: Pointer): ResultUnitInt
-    fun icu4x_LocaleNamesUnstable_for_script_light_mv1(locale: Pointer, script: Slice, write: Pointer): Unit
+    fun icu4x_LocaleNamesUnstable_for_script_light_mv1(locale: Pointer, script: Slice, write: Pointer): OptionUnit
     fun icu4x_LocaleNamesUnstable_for_script_light_with_provider_mv1(provider: Pointer, locale: Pointer, script: Slice, write: Pointer): ResultUnitInt
-    fun icu4x_LocaleNamesUnstable_for_script_tiny_mv1(locale: Pointer, script: Slice, write: Pointer): Unit
+    fun icu4x_LocaleNamesUnstable_for_script_tiny_mv1(locale: Pointer, script: Slice, write: Pointer): OptionUnit
     fun icu4x_LocaleNamesUnstable_for_script_tiny_with_provider_mv1(provider: Pointer, locale: Pointer, script: Slice, write: Pointer): ResultUnitInt
-    fun icu4x_LocaleNamesUnstable_for_script_heavy_mv1(locale: Pointer, script: Slice, write: Pointer): Unit
+    fun icu4x_LocaleNamesUnstable_for_script_heavy_mv1(locale: Pointer, script: Slice, write: Pointer): OptionUnit
     fun icu4x_LocaleNamesUnstable_for_script_heavy_with_provider_mv1(provider: Pointer, locale: Pointer, script: Slice, write: Pointer): ResultUnitInt
-    fun icu4x_LocaleNamesUnstable_for_script_short_heavy_mv1(locale: Pointer, script: Slice, write: Pointer): Unit
+    fun icu4x_LocaleNamesUnstable_for_script_short_heavy_mv1(locale: Pointer, script: Slice, write: Pointer): OptionUnit
     fun icu4x_LocaleNamesUnstable_for_script_short_heavy_with_provider_mv1(provider: Pointer, locale: Pointer, script: Slice, write: Pointer): ResultUnitInt
-    fun icu4x_LocaleNamesUnstable_for_variant_heavy_mv1(locale: Pointer, variant: Slice, write: Pointer): Unit
+    fun icu4x_LocaleNamesUnstable_for_variant_heavy_mv1(locale: Pointer, variant: Slice, write: Pointer): OptionUnit
     fun icu4x_LocaleNamesUnstable_for_variant_heavy_with_provider_mv1(provider: Pointer, locale: Pointer, variant: Slice, write: Pointer): ResultUnitInt
     fun icu4x_LocaleNamesUnstable_for_language_identifier_light_mv1(locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
     fun icu4x_LocaleNamesUnstable_for_language_identifier_light_with_provider_mv1(provider: Pointer, locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
+    fun icu4x_LocaleNamesUnstable_for_language_identifier_light_with_fallback_mv1(locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
+    fun icu4x_LocaleNamesUnstable_for_language_identifier_light_with_fallback_with_provider_mv1(provider: Pointer, locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
     fun icu4x_LocaleNamesUnstable_for_language_identifier_tiny_mv1(locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
     fun icu4x_LocaleNamesUnstable_for_language_identifier_tiny_with_provider_mv1(provider: Pointer, locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
+    fun icu4x_LocaleNamesUnstable_for_language_identifier_tiny_with_fallback_mv1(locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
+    fun icu4x_LocaleNamesUnstable_for_language_identifier_tiny_with_fallback_with_provider_mv1(provider: Pointer, locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
     fun icu4x_LocaleNamesUnstable_for_language_identifier_short_light_mv1(locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
     fun icu4x_LocaleNamesUnstable_for_language_identifier_short_light_with_provider_mv1(provider: Pointer, locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
+    fun icu4x_LocaleNamesUnstable_for_language_identifier_short_light_with_fallback_mv1(locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
+    fun icu4x_LocaleNamesUnstable_for_language_identifier_short_light_with_fallback_with_provider_mv1(provider: Pointer, locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
     fun icu4x_LocaleNamesUnstable_for_language_identifier_long_light_mv1(locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
     fun icu4x_LocaleNamesUnstable_for_language_identifier_long_light_with_provider_mv1(provider: Pointer, locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
+    fun icu4x_LocaleNamesUnstable_for_language_identifier_long_light_with_fallback_mv1(locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
+    fun icu4x_LocaleNamesUnstable_for_language_identifier_long_light_with_fallback_with_provider_mv1(provider: Pointer, locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
     fun icu4x_LocaleNamesUnstable_for_language_identifier_menu_light_mv1(locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
     fun icu4x_LocaleNamesUnstable_for_language_identifier_menu_light_with_provider_mv1(provider: Pointer, locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
+    fun icu4x_LocaleNamesUnstable_for_language_identifier_menu_light_with_fallback_mv1(locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
+    fun icu4x_LocaleNamesUnstable_for_language_identifier_menu_light_with_fallback_with_provider_mv1(provider: Pointer, locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
     fun icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_light_mv1(locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
     fun icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_light_with_provider_mv1(provider: Pointer, locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
+    fun icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_light_with_fallback_mv1(locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
+    fun icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_light_with_fallback_with_provider_mv1(provider: Pointer, locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
     fun icu4x_LocaleNamesUnstable_for_language_identifier_heavy_mv1(locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
     fun icu4x_LocaleNamesUnstable_for_language_identifier_heavy_with_provider_mv1(provider: Pointer, locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
+    fun icu4x_LocaleNamesUnstable_for_language_identifier_heavy_with_fallback_mv1(locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
+    fun icu4x_LocaleNamesUnstable_for_language_identifier_heavy_with_fallback_with_provider_mv1(provider: Pointer, locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
     fun icu4x_LocaleNamesUnstable_for_language_identifier_short_heavy_mv1(locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
     fun icu4x_LocaleNamesUnstable_for_language_identifier_short_heavy_with_provider_mv1(provider: Pointer, locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
+    fun icu4x_LocaleNamesUnstable_for_language_identifier_short_heavy_with_fallback_mv1(locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
+    fun icu4x_LocaleNamesUnstable_for_language_identifier_short_heavy_with_fallback_with_provider_mv1(provider: Pointer, locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
     fun icu4x_LocaleNamesUnstable_for_language_identifier_long_heavy_mv1(locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
     fun icu4x_LocaleNamesUnstable_for_language_identifier_long_heavy_with_provider_mv1(provider: Pointer, locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
+    fun icu4x_LocaleNamesUnstable_for_language_identifier_long_heavy_with_fallback_mv1(locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
+    fun icu4x_LocaleNamesUnstable_for_language_identifier_long_heavy_with_fallback_with_provider_mv1(provider: Pointer, locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
     fun icu4x_LocaleNamesUnstable_for_language_identifier_menu_heavy_mv1(locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
     fun icu4x_LocaleNamesUnstable_for_language_identifier_menu_heavy_with_provider_mv1(provider: Pointer, locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
+    fun icu4x_LocaleNamesUnstable_for_language_identifier_menu_heavy_with_fallback_mv1(locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
+    fun icu4x_LocaleNamesUnstable_for_language_identifier_menu_heavy_with_fallback_with_provider_mv1(provider: Pointer, locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
     fun icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_heavy_mv1(locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
     fun icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_heavy_with_provider_mv1(provider: Pointer, locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
+    fun icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_heavy_with_fallback_mv1(locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
+    fun icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_heavy_with_fallback_with_provider_mv1(provider: Pointer, locale: Pointer, langid: Pointer, languageDisplay: Int, write: Pointer): ResultUnitInt
 }
 /**
  * This struct holds free functions for loading display names for languages, scripts,
@@ -91,18 +113,21 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
-         * See the [Rust documentation for `new_light_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.new_light_with_fallback) for more information.
+         * See the [Rust documentation for `try_new_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.try_new_light) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
          */
-        fun forRegionLight(locale: Locale, region: String): String {
+        fun forRegionLight(locale: Locale, region: String): String? {
             val regionSliceMemory = PrimitiveArrayTools.borrowUtf8(region)
             val write = DW.lib.diplomat_buffer_write_create(0)
             val returnVal = lib.icu4x_LocaleNamesUnstable_for_region_light_mv1(locale.handle, regionSliceMemory.slice, write);
             try {
                 
+                returnVal.option() ?: return null
+
                 val returnString = DW.writeToString(write)
                 return returnString
+                                        
             } finally {
                 regionSliceMemory.close()
             }
@@ -110,7 +135,7 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
-         * See the [Rust documentation for `new_light_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.new_light_with_fallback) for more information.
+         * See the [Rust documentation for `try_new_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.try_new_light) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
          */
@@ -134,18 +159,21 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
-         * See the [Rust documentation for `new_tiny_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.new_tiny_with_fallback) for more information.
+         * See the [Rust documentation for `try_new_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.try_new_tiny) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
          */
-        fun forRegionTiny(locale: Locale, region: String): String {
+        fun forRegionTiny(locale: Locale, region: String): String? {
             val regionSliceMemory = PrimitiveArrayTools.borrowUtf8(region)
             val write = DW.lib.diplomat_buffer_write_create(0)
             val returnVal = lib.icu4x_LocaleNamesUnstable_for_region_tiny_mv1(locale.handle, regionSliceMemory.slice, write);
             try {
                 
+                returnVal.option() ?: return null
+
                 val returnString = DW.writeToString(write)
                 return returnString
+                                        
             } finally {
                 regionSliceMemory.close()
             }
@@ -153,7 +181,7 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
-         * See the [Rust documentation for `new_tiny_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.new_tiny_with_fallback) for more information.
+         * See the [Rust documentation for `try_new_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.try_new_tiny) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
          */
@@ -177,18 +205,21 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
-         * See the [Rust documentation for `new_short_tiny_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.new_short_tiny_with_fallback) for more information.
+         * See the [Rust documentation for `try_new_short_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.try_new_short_tiny) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
          */
-        fun forRegionShortTiny(locale: Locale, region: String): String {
+        fun forRegionShortTiny(locale: Locale, region: String): String? {
             val regionSliceMemory = PrimitiveArrayTools.borrowUtf8(region)
             val write = DW.lib.diplomat_buffer_write_create(0)
             val returnVal = lib.icu4x_LocaleNamesUnstable_for_region_short_tiny_mv1(locale.handle, regionSliceMemory.slice, write);
             try {
                 
+                returnVal.option() ?: return null
+
                 val returnString = DW.writeToString(write)
                 return returnString
+                                        
             } finally {
                 regionSliceMemory.close()
             }
@@ -196,7 +227,7 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
-         * See the [Rust documentation for `new_short_tiny_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.new_short_tiny_with_fallback) for more information.
+         * See the [Rust documentation for `try_new_short_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.try_new_short_tiny) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
          */
@@ -220,18 +251,21 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
-         * See the [Rust documentation for `new_short_light_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.new_short_light_with_fallback) for more information.
+         * See the [Rust documentation for `try_new_short_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.try_new_short_light) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
          */
-        fun forRegionShortLight(locale: Locale, region: String): String {
+        fun forRegionShortLight(locale: Locale, region: String): String? {
             val regionSliceMemory = PrimitiveArrayTools.borrowUtf8(region)
             val write = DW.lib.diplomat_buffer_write_create(0)
             val returnVal = lib.icu4x_LocaleNamesUnstable_for_region_short_light_mv1(locale.handle, regionSliceMemory.slice, write);
             try {
                 
+                returnVal.option() ?: return null
+
                 val returnString = DW.writeToString(write)
                 return returnString
+                                        
             } finally {
                 regionSliceMemory.close()
             }
@@ -239,7 +273,7 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
-         * See the [Rust documentation for `new_short_light_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.new_short_light_with_fallback) for more information.
+         * See the [Rust documentation for `try_new_short_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.try_new_short_light) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
          */
@@ -263,18 +297,21 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
-         * See the [Rust documentation for `new_light_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.new_light_with_fallback) for more information.
+         * See the [Rust documentation for `try_new_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.try_new_light) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
          */
-        fun forScriptLight(locale: Locale, script: String): String {
+        fun forScriptLight(locale: Locale, script: String): String? {
             val scriptSliceMemory = PrimitiveArrayTools.borrowUtf8(script)
             val write = DW.lib.diplomat_buffer_write_create(0)
             val returnVal = lib.icu4x_LocaleNamesUnstable_for_script_light_mv1(locale.handle, scriptSliceMemory.slice, write);
             try {
                 
+                returnVal.option() ?: return null
+
                 val returnString = DW.writeToString(write)
                 return returnString
+                                        
             } finally {
                 scriptSliceMemory.close()
             }
@@ -282,7 +319,7 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
-         * See the [Rust documentation for `new_light_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.new_light_with_fallback) for more information.
+         * See the [Rust documentation for `try_new_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.try_new_light) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
          */
@@ -306,18 +343,21 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
-         * See the [Rust documentation for `new_tiny_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.new_tiny_with_fallback) for more information.
+         * See the [Rust documentation for `try_new_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.try_new_tiny) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
          */
-        fun forScriptTiny(locale: Locale, script: String): String {
+        fun forScriptTiny(locale: Locale, script: String): String? {
             val scriptSliceMemory = PrimitiveArrayTools.borrowUtf8(script)
             val write = DW.lib.diplomat_buffer_write_create(0)
             val returnVal = lib.icu4x_LocaleNamesUnstable_for_script_tiny_mv1(locale.handle, scriptSliceMemory.slice, write);
             try {
                 
+                returnVal.option() ?: return null
+
                 val returnString = DW.writeToString(write)
                 return returnString
+                                        
             } finally {
                 scriptSliceMemory.close()
             }
@@ -325,7 +365,7 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
-         * See the [Rust documentation for `new_tiny_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.new_tiny_with_fallback) for more information.
+         * See the [Rust documentation for `try_new_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.try_new_tiny) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
          */
@@ -349,18 +389,21 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
-         * See the [Rust documentation for `new_heavy_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.new_heavy_with_fallback) for more information.
+         * See the [Rust documentation for `try_new_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.try_new_heavy) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
          */
-        fun forScriptHeavy(locale: Locale, script: String): String {
+        fun forScriptHeavy(locale: Locale, script: String): String? {
             val scriptSliceMemory = PrimitiveArrayTools.borrowUtf8(script)
             val write = DW.lib.diplomat_buffer_write_create(0)
             val returnVal = lib.icu4x_LocaleNamesUnstable_for_script_heavy_mv1(locale.handle, scriptSliceMemory.slice, write);
             try {
                 
+                returnVal.option() ?: return null
+
                 val returnString = DW.writeToString(write)
                 return returnString
+                                        
             } finally {
                 scriptSliceMemory.close()
             }
@@ -368,7 +411,7 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
-         * See the [Rust documentation for `new_heavy_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.new_heavy_with_fallback) for more information.
+         * See the [Rust documentation for `try_new_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.try_new_heavy) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
          */
@@ -392,18 +435,21 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
-         * See the [Rust documentation for `new_short_heavy_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.new_short_heavy_with_fallback) for more information.
+         * See the [Rust documentation for `try_new_short_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.try_new_short_heavy) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
          */
-        fun forScriptShortHeavy(locale: Locale, script: String): String {
+        fun forScriptShortHeavy(locale: Locale, script: String): String? {
             val scriptSliceMemory = PrimitiveArrayTools.borrowUtf8(script)
             val write = DW.lib.diplomat_buffer_write_create(0)
             val returnVal = lib.icu4x_LocaleNamesUnstable_for_script_short_heavy_mv1(locale.handle, scriptSliceMemory.slice, write);
             try {
                 
+                returnVal.option() ?: return null
+
                 val returnString = DW.writeToString(write)
                 return returnString
+                                        
             } finally {
                 scriptSliceMemory.close()
             }
@@ -411,7 +457,7 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
-         * See the [Rust documentation for `new_short_heavy_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.new_short_heavy_with_fallback) for more information.
+         * See the [Rust documentation for `try_new_short_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.try_new_short_heavy) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
          */
@@ -435,18 +481,21 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
-         * See the [Rust documentation for `new_heavy_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.VariantDisplayName.html#method.new_heavy_with_fallback) for more information.
+         * See the [Rust documentation for `try_new_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.VariantDisplayName.html#method.try_new_heavy) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
          */
-        fun forVariantHeavy(locale: Locale, variant: String): String {
+        fun forVariantHeavy(locale: Locale, variant: String): String? {
             val variantSliceMemory = PrimitiveArrayTools.borrowUtf8(variant)
             val write = DW.lib.diplomat_buffer_write_create(0)
             val returnVal = lib.icu4x_LocaleNamesUnstable_for_variant_heavy_mv1(locale.handle, variantSliceMemory.slice, write);
             try {
                 
+                returnVal.option() ?: return null
+
                 val returnString = DW.writeToString(write)
                 return returnString
+                                        
             } finally {
                 variantSliceMemory.close()
             }
@@ -454,7 +503,7 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
-         * See the [Rust documentation for `new_heavy_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.VariantDisplayName.html#method.new_heavy_with_fallback) for more information.
+         * See the [Rust documentation for `try_new_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.VariantDisplayName.html#method.try_new_heavy) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
          */
@@ -478,6 +527,8 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
+         * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+         *
          * See the [Rust documentation for `try_new_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_light) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -497,6 +548,8 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
+         * Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+         *
          * See the [Rust documentation for `try_new_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_light) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -516,6 +569,50 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
+         * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+         *
+         * See the [Rust documentation for `try_new_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_light) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        fun forLanguageIdentifierLightWithFallback(locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): Result<String> {
+            val write = DW.lib.diplomat_buffer_write_create(0)
+            val returnVal = lib.icu4x_LocaleNamesUnstable_for_language_identifier_light_with_fallback_mv1(locale.handle, langid.handle, languageDisplay.toNative(), write);
+            val nativeOkVal = returnVal.getNativeOk();
+            if (nativeOkVal != null) {
+                
+                val returnString = DW.writeToString(write)
+                return returnString.ok()
+            } else {
+                return DataErrorError(DataError.fromNative(returnVal.getNativeErr()!!)).err()
+            }
+        }
+        @JvmStatic
+        
+        /**
+         * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+         *
+         * See the [Rust documentation for `try_new_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_light) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        fun forLanguageIdentifierLightWithFallbackWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): Result<String> {
+            val write = DW.lib.diplomat_buffer_write_create(0)
+            val returnVal = lib.icu4x_LocaleNamesUnstable_for_language_identifier_light_with_fallback_with_provider_mv1(provider.handle, locale.handle, langid.handle, languageDisplay.toNative(), write);
+            val nativeOkVal = returnVal.getNativeOk();
+            if (nativeOkVal != null) {
+                
+                val returnString = DW.writeToString(write)
+                return returnString.ok()
+            } else {
+                return DataErrorError(DataError.fromNative(returnVal.getNativeErr()!!)).err()
+            }
+        }
+        @JvmStatic
+        
+        /**
+         * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+         *
          * See the [Rust documentation for `try_new_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_tiny) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -535,6 +632,8 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
+         * Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+         *
          * See the [Rust documentation for `try_new_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_tiny) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -554,6 +653,50 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
+         * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+         *
+         * See the [Rust documentation for `try_new_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_tiny) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        fun forLanguageIdentifierTinyWithFallback(locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): Result<String> {
+            val write = DW.lib.diplomat_buffer_write_create(0)
+            val returnVal = lib.icu4x_LocaleNamesUnstable_for_language_identifier_tiny_with_fallback_mv1(locale.handle, langid.handle, languageDisplay.toNative(), write);
+            val nativeOkVal = returnVal.getNativeOk();
+            if (nativeOkVal != null) {
+                
+                val returnString = DW.writeToString(write)
+                return returnString.ok()
+            } else {
+                return DataErrorError(DataError.fromNative(returnVal.getNativeErr()!!)).err()
+            }
+        }
+        @JvmStatic
+        
+        /**
+         * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+         *
+         * See the [Rust documentation for `try_new_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_tiny) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        fun forLanguageIdentifierTinyWithFallbackWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): Result<String> {
+            val write = DW.lib.diplomat_buffer_write_create(0)
+            val returnVal = lib.icu4x_LocaleNamesUnstable_for_language_identifier_tiny_with_fallback_with_provider_mv1(provider.handle, locale.handle, langid.handle, languageDisplay.toNative(), write);
+            val nativeOkVal = returnVal.getNativeOk();
+            if (nativeOkVal != null) {
+                
+                val returnString = DW.writeToString(write)
+                return returnString.ok()
+            } else {
+                return DataErrorError(DataError.fromNative(returnVal.getNativeErr()!!)).err()
+            }
+        }
+        @JvmStatic
+        
+        /**
+         * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+         *
          * See the [Rust documentation for `try_new_short_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_light) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -573,6 +716,8 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
+         * Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+         *
          * See the [Rust documentation for `try_new_short_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_light) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -592,6 +737,50 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
+         * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+         *
+         * See the [Rust documentation for `try_new_short_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_light) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        fun forLanguageIdentifierShortLightWithFallback(locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): Result<String> {
+            val write = DW.lib.diplomat_buffer_write_create(0)
+            val returnVal = lib.icu4x_LocaleNamesUnstable_for_language_identifier_short_light_with_fallback_mv1(locale.handle, langid.handle, languageDisplay.toNative(), write);
+            val nativeOkVal = returnVal.getNativeOk();
+            if (nativeOkVal != null) {
+                
+                val returnString = DW.writeToString(write)
+                return returnString.ok()
+            } else {
+                return DataErrorError(DataError.fromNative(returnVal.getNativeErr()!!)).err()
+            }
+        }
+        @JvmStatic
+        
+        /**
+         * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+         *
+         * See the [Rust documentation for `try_new_short_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_light) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        fun forLanguageIdentifierShortLightWithFallbackWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): Result<String> {
+            val write = DW.lib.diplomat_buffer_write_create(0)
+            val returnVal = lib.icu4x_LocaleNamesUnstable_for_language_identifier_short_light_with_fallback_with_provider_mv1(provider.handle, locale.handle, langid.handle, languageDisplay.toNative(), write);
+            val nativeOkVal = returnVal.getNativeOk();
+            if (nativeOkVal != null) {
+                
+                val returnString = DW.writeToString(write)
+                return returnString.ok()
+            } else {
+                return DataErrorError(DataError.fromNative(returnVal.getNativeErr()!!)).err()
+            }
+        }
+        @JvmStatic
+        
+        /**
+         * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+         *
          * See the [Rust documentation for `try_new_long_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_long_light) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -611,6 +800,8 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
+         * Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+         *
          * See the [Rust documentation for `try_new_long_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_long_light) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -630,6 +821,50 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
+         * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+         *
+         * See the [Rust documentation for `try_new_long_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_long_light) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        fun forLanguageIdentifierLongLightWithFallback(locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): Result<String> {
+            val write = DW.lib.diplomat_buffer_write_create(0)
+            val returnVal = lib.icu4x_LocaleNamesUnstable_for_language_identifier_long_light_with_fallback_mv1(locale.handle, langid.handle, languageDisplay.toNative(), write);
+            val nativeOkVal = returnVal.getNativeOk();
+            if (nativeOkVal != null) {
+                
+                val returnString = DW.writeToString(write)
+                return returnString.ok()
+            } else {
+                return DataErrorError(DataError.fromNative(returnVal.getNativeErr()!!)).err()
+            }
+        }
+        @JvmStatic
+        
+        /**
+         * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+         *
+         * See the [Rust documentation for `try_new_long_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_long_light) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        fun forLanguageIdentifierLongLightWithFallbackWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): Result<String> {
+            val write = DW.lib.diplomat_buffer_write_create(0)
+            val returnVal = lib.icu4x_LocaleNamesUnstable_for_language_identifier_long_light_with_fallback_with_provider_mv1(provider.handle, locale.handle, langid.handle, languageDisplay.toNative(), write);
+            val nativeOkVal = returnVal.getNativeOk();
+            if (nativeOkVal != null) {
+                
+                val returnString = DW.writeToString(write)
+                return returnString.ok()
+            } else {
+                return DataErrorError(DataError.fromNative(returnVal.getNativeErr()!!)).err()
+            }
+        }
+        @JvmStatic
+        
+        /**
+         * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+         *
          * See the [Rust documentation for `try_new_menu_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_menu_light) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -649,6 +884,8 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
+         * Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+         *
          * See the [Rust documentation for `try_new_menu_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_menu_light) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -668,6 +905,50 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
+         * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+         *
+         * See the [Rust documentation for `try_new_menu_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_menu_light) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        fun forLanguageIdentifierMenuLightWithFallback(locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): Result<String> {
+            val write = DW.lib.diplomat_buffer_write_create(0)
+            val returnVal = lib.icu4x_LocaleNamesUnstable_for_language_identifier_menu_light_with_fallback_mv1(locale.handle, langid.handle, languageDisplay.toNative(), write);
+            val nativeOkVal = returnVal.getNativeOk();
+            if (nativeOkVal != null) {
+                
+                val returnString = DW.writeToString(write)
+                return returnString.ok()
+            } else {
+                return DataErrorError(DataError.fromNative(returnVal.getNativeErr()!!)).err()
+            }
+        }
+        @JvmStatic
+        
+        /**
+         * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+         *
+         * See the [Rust documentation for `try_new_menu_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_menu_light) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        fun forLanguageIdentifierMenuLightWithFallbackWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): Result<String> {
+            val write = DW.lib.diplomat_buffer_write_create(0)
+            val returnVal = lib.icu4x_LocaleNamesUnstable_for_language_identifier_menu_light_with_fallback_with_provider_mv1(provider.handle, locale.handle, langid.handle, languageDisplay.toNative(), write);
+            val nativeOkVal = returnVal.getNativeOk();
+            if (nativeOkVal != null) {
+                
+                val returnString = DW.writeToString(write)
+                return returnString.ok()
+            } else {
+                return DataErrorError(DataError.fromNative(returnVal.getNativeErr()!!)).err()
+            }
+        }
+        @JvmStatic
+        
+        /**
+         * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+         *
          * See the [Rust documentation for `try_new_short_menu_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_light) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -687,6 +968,8 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
+         * Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+         *
          * See the [Rust documentation for `try_new_short_menu_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_light) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -706,6 +989,50 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
+         * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+         *
+         * See the [Rust documentation for `try_new_short_menu_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_light) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        fun forLanguageIdentifierShortMenuLightWithFallback(locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): Result<String> {
+            val write = DW.lib.diplomat_buffer_write_create(0)
+            val returnVal = lib.icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_light_with_fallback_mv1(locale.handle, langid.handle, languageDisplay.toNative(), write);
+            val nativeOkVal = returnVal.getNativeOk();
+            if (nativeOkVal != null) {
+                
+                val returnString = DW.writeToString(write)
+                return returnString.ok()
+            } else {
+                return DataErrorError(DataError.fromNative(returnVal.getNativeErr()!!)).err()
+            }
+        }
+        @JvmStatic
+        
+        /**
+         * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+         *
+         * See the [Rust documentation for `try_new_short_menu_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_light) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        fun forLanguageIdentifierShortMenuLightWithFallbackWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): Result<String> {
+            val write = DW.lib.diplomat_buffer_write_create(0)
+            val returnVal = lib.icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_light_with_fallback_with_provider_mv1(provider.handle, locale.handle, langid.handle, languageDisplay.toNative(), write);
+            val nativeOkVal = returnVal.getNativeOk();
+            if (nativeOkVal != null) {
+                
+                val returnString = DW.writeToString(write)
+                return returnString.ok()
+            } else {
+                return DataErrorError(DataError.fromNative(returnVal.getNativeErr()!!)).err()
+            }
+        }
+        @JvmStatic
+        
+        /**
+         * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+         *
          * See the [Rust documentation for `try_new_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_heavy) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -725,6 +1052,8 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
+         * Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+         *
          * See the [Rust documentation for `try_new_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_heavy) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -744,6 +1073,50 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
+         * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+         *
+         * See the [Rust documentation for `try_new_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_heavy) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        fun forLanguageIdentifierHeavyWithFallback(locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): Result<String> {
+            val write = DW.lib.diplomat_buffer_write_create(0)
+            val returnVal = lib.icu4x_LocaleNamesUnstable_for_language_identifier_heavy_with_fallback_mv1(locale.handle, langid.handle, languageDisplay.toNative(), write);
+            val nativeOkVal = returnVal.getNativeOk();
+            if (nativeOkVal != null) {
+                
+                val returnString = DW.writeToString(write)
+                return returnString.ok()
+            } else {
+                return DataErrorError(DataError.fromNative(returnVal.getNativeErr()!!)).err()
+            }
+        }
+        @JvmStatic
+        
+        /**
+         * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+         *
+         * See the [Rust documentation for `try_new_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_heavy) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        fun forLanguageIdentifierHeavyWithFallbackWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): Result<String> {
+            val write = DW.lib.diplomat_buffer_write_create(0)
+            val returnVal = lib.icu4x_LocaleNamesUnstable_for_language_identifier_heavy_with_fallback_with_provider_mv1(provider.handle, locale.handle, langid.handle, languageDisplay.toNative(), write);
+            val nativeOkVal = returnVal.getNativeOk();
+            if (nativeOkVal != null) {
+                
+                val returnString = DW.writeToString(write)
+                return returnString.ok()
+            } else {
+                return DataErrorError(DataError.fromNative(returnVal.getNativeErr()!!)).err()
+            }
+        }
+        @JvmStatic
+        
+        /**
+         * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+         *
          * See the [Rust documentation for `try_new_short_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_heavy) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -763,6 +1136,8 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
+         * Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+         *
          * See the [Rust documentation for `try_new_short_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_heavy) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -782,6 +1157,50 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
+         * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+         *
+         * See the [Rust documentation for `try_new_short_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_heavy) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        fun forLanguageIdentifierShortHeavyWithFallback(locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): Result<String> {
+            val write = DW.lib.diplomat_buffer_write_create(0)
+            val returnVal = lib.icu4x_LocaleNamesUnstable_for_language_identifier_short_heavy_with_fallback_mv1(locale.handle, langid.handle, languageDisplay.toNative(), write);
+            val nativeOkVal = returnVal.getNativeOk();
+            if (nativeOkVal != null) {
+                
+                val returnString = DW.writeToString(write)
+                return returnString.ok()
+            } else {
+                return DataErrorError(DataError.fromNative(returnVal.getNativeErr()!!)).err()
+            }
+        }
+        @JvmStatic
+        
+        /**
+         * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+         *
+         * See the [Rust documentation for `try_new_short_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_heavy) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        fun forLanguageIdentifierShortHeavyWithFallbackWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): Result<String> {
+            val write = DW.lib.diplomat_buffer_write_create(0)
+            val returnVal = lib.icu4x_LocaleNamesUnstable_for_language_identifier_short_heavy_with_fallback_with_provider_mv1(provider.handle, locale.handle, langid.handle, languageDisplay.toNative(), write);
+            val nativeOkVal = returnVal.getNativeOk();
+            if (nativeOkVal != null) {
+                
+                val returnString = DW.writeToString(write)
+                return returnString.ok()
+            } else {
+                return DataErrorError(DataError.fromNative(returnVal.getNativeErr()!!)).err()
+            }
+        }
+        @JvmStatic
+        
+        /**
+         * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+         *
          * See the [Rust documentation for `try_new_long_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_long_heavy) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -801,6 +1220,8 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
+         * Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+         *
          * See the [Rust documentation for `try_new_long_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_long_heavy) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -820,6 +1241,50 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
+         * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+         *
+         * See the [Rust documentation for `try_new_long_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_long_heavy) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        fun forLanguageIdentifierLongHeavyWithFallback(locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): Result<String> {
+            val write = DW.lib.diplomat_buffer_write_create(0)
+            val returnVal = lib.icu4x_LocaleNamesUnstable_for_language_identifier_long_heavy_with_fallback_mv1(locale.handle, langid.handle, languageDisplay.toNative(), write);
+            val nativeOkVal = returnVal.getNativeOk();
+            if (nativeOkVal != null) {
+                
+                val returnString = DW.writeToString(write)
+                return returnString.ok()
+            } else {
+                return DataErrorError(DataError.fromNative(returnVal.getNativeErr()!!)).err()
+            }
+        }
+        @JvmStatic
+        
+        /**
+         * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+         *
+         * See the [Rust documentation for `try_new_long_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_long_heavy) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        fun forLanguageIdentifierLongHeavyWithFallbackWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): Result<String> {
+            val write = DW.lib.diplomat_buffer_write_create(0)
+            val returnVal = lib.icu4x_LocaleNamesUnstable_for_language_identifier_long_heavy_with_fallback_with_provider_mv1(provider.handle, locale.handle, langid.handle, languageDisplay.toNative(), write);
+            val nativeOkVal = returnVal.getNativeOk();
+            if (nativeOkVal != null) {
+                
+                val returnString = DW.writeToString(write)
+                return returnString.ok()
+            } else {
+                return DataErrorError(DataError.fromNative(returnVal.getNativeErr()!!)).err()
+            }
+        }
+        @JvmStatic
+        
+        /**
+         * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+         *
          * See the [Rust documentation for `try_new_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_menu_heavy) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -839,6 +1304,8 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
+         * Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+         *
          * See the [Rust documentation for `try_new_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_menu_heavy) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -858,6 +1325,50 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
+         * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+         *
+         * See the [Rust documentation for `try_new_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_menu_heavy) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        fun forLanguageIdentifierMenuHeavyWithFallback(locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): Result<String> {
+            val write = DW.lib.diplomat_buffer_write_create(0)
+            val returnVal = lib.icu4x_LocaleNamesUnstable_for_language_identifier_menu_heavy_with_fallback_mv1(locale.handle, langid.handle, languageDisplay.toNative(), write);
+            val nativeOkVal = returnVal.getNativeOk();
+            if (nativeOkVal != null) {
+                
+                val returnString = DW.writeToString(write)
+                return returnString.ok()
+            } else {
+                return DataErrorError(DataError.fromNative(returnVal.getNativeErr()!!)).err()
+            }
+        }
+        @JvmStatic
+        
+        /**
+         * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+         *
+         * See the [Rust documentation for `try_new_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_menu_heavy) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        fun forLanguageIdentifierMenuHeavyWithFallbackWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): Result<String> {
+            val write = DW.lib.diplomat_buffer_write_create(0)
+            val returnVal = lib.icu4x_LocaleNamesUnstable_for_language_identifier_menu_heavy_with_fallback_with_provider_mv1(provider.handle, locale.handle, langid.handle, languageDisplay.toNative(), write);
+            val nativeOkVal = returnVal.getNativeOk();
+            if (nativeOkVal != null) {
+                
+                val returnString = DW.writeToString(write)
+                return returnString.ok()
+            } else {
+                return DataErrorError(DataError.fromNative(returnVal.getNativeErr()!!)).err()
+            }
+        }
+        @JvmStatic
+        
+        /**
+         * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+         *
          * See the [Rust documentation for `try_new_short_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_heavy) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -877,6 +1388,8 @@ class LocaleNamesUnstable internal constructor (
         @JvmStatic
         
         /**
+         * Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+         *
          * See the [Rust documentation for `try_new_short_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_heavy) for more information.
          *
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -884,6 +1397,48 @@ class LocaleNamesUnstable internal constructor (
         fun forLanguageIdentifierShortMenuHeavyWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): Result<String> {
             val write = DW.lib.diplomat_buffer_write_create(0)
             val returnVal = lib.icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_heavy_with_provider_mv1(provider.handle, locale.handle, langid.handle, languageDisplay.toNative(), write);
+            val nativeOkVal = returnVal.getNativeOk();
+            if (nativeOkVal != null) {
+                
+                val returnString = DW.writeToString(write)
+                return returnString.ok()
+            } else {
+                return DataErrorError(DataError.fromNative(returnVal.getNativeErr()!!)).err()
+            }
+        }
+        @JvmStatic
+        
+        /**
+         * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+         *
+         * See the [Rust documentation for `try_new_short_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_heavy) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        fun forLanguageIdentifierShortMenuHeavyWithFallback(locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): Result<String> {
+            val write = DW.lib.diplomat_buffer_write_create(0)
+            val returnVal = lib.icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_heavy_with_fallback_mv1(locale.handle, langid.handle, languageDisplay.toNative(), write);
+            val nativeOkVal = returnVal.getNativeOk();
+            if (nativeOkVal != null) {
+                
+                val returnString = DW.writeToString(write)
+                return returnString.ok()
+            } else {
+                return DataErrorError(DataError.fromNative(returnVal.getNativeErr()!!)).err()
+            }
+        }
+        @JvmStatic
+        
+        /**
+         * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+         *
+         * See the [Rust documentation for `try_new_short_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_heavy) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        fun forLanguageIdentifierShortMenuHeavyWithFallbackWithProvider(provider: DataProvider, locale: Locale, langid: Locale, languageDisplay: LanguageDisplayUnstable): Result<String> {
+            val write = DW.lib.diplomat_buffer_write_create(0)
+            val returnVal = lib.icu4x_LocaleNamesUnstable_for_language_identifier_short_menu_heavy_with_fallback_with_provider_mv1(provider.handle, locale.handle, langid.handle, languageDisplay.toNative(), write);
             val nativeOkVal = returnVal.getNativeOk();
             if (nativeOkVal != null) {
                 

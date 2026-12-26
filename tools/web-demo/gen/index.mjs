@@ -2705,11 +2705,69 @@ let termini = Object.assign({
         ]
     },
 
+    "LocaleNamesUnstable.forLanguageIdentifierLightWithFallback": {
+        func: (localeName, langidName, languageDisplay) => icu.LocaleNamesUnstable.forLanguageIdentifierLightWithFallback(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay),
+        // For avoiding webpacking minifying issues:
+        funcName: "LocaleNamesUnstable.forLanguageIdentifierLightWithFallback",
+        expr: (localeName, langidName, languageDisplay) => "icu.LocaleNamesUnstable.forLanguageIdentifierLightWithFallback(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay)".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2').replace(/([\( ])langidName([,\) \n])/, '$1' + langidName + '$2').replace(/([\( ])languageDisplay([,\) \n])/, '$1' + languageDisplay + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "langid_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "languageDisplay",
+                type: "LanguageDisplayUnstable",
+                typeUse: "enumerator",
+                values: ["Dialect", "Standard"]
+            }
+            
+        ]
+    },
+
     "LocaleNamesUnstable.forLanguageIdentifierTiny": {
         func: (localeName, langidName, languageDisplay) => icu.LocaleNamesUnstable.forLanguageIdentifierTiny(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay),
         // For avoiding webpacking minifying issues:
         funcName: "LocaleNamesUnstable.forLanguageIdentifierTiny",
         expr: (localeName, langidName, languageDisplay) => "icu.LocaleNamesUnstable.forLanguageIdentifierTiny(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay)".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2').replace(/([\( ])langidName([,\) \n])/, '$1' + langidName + '$2').replace(/([\( ])languageDisplay([,\) \n])/, '$1' + languageDisplay + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "langid_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "languageDisplay",
+                type: "LanguageDisplayUnstable",
+                typeUse: "enumerator",
+                values: ["Dialect", "Standard"]
+            }
+            
+        ]
+    },
+
+    "LocaleNamesUnstable.forLanguageIdentifierTinyWithFallback": {
+        func: (localeName, langidName, languageDisplay) => icu.LocaleNamesUnstable.forLanguageIdentifierTinyWithFallback(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay),
+        // For avoiding webpacking minifying issues:
+        funcName: "LocaleNamesUnstable.forLanguageIdentifierTinyWithFallback",
+        expr: (localeName, langidName, languageDisplay) => "icu.LocaleNamesUnstable.forLanguageIdentifierTinyWithFallback(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay)".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2').replace(/([\( ])langidName([,\) \n])/, '$1' + langidName + '$2').replace(/([\( ])languageDisplay([,\) \n])/, '$1' + languageDisplay + '$2'),
         parameters: [
             
             {
@@ -2763,11 +2821,69 @@ let termini = Object.assign({
         ]
     },
 
+    "LocaleNamesUnstable.forLanguageIdentifierShortLightWithFallback": {
+        func: (localeName, langidName, languageDisplay) => icu.LocaleNamesUnstable.forLanguageIdentifierShortLightWithFallback(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay),
+        // For avoiding webpacking minifying issues:
+        funcName: "LocaleNamesUnstable.forLanguageIdentifierShortLightWithFallback",
+        expr: (localeName, langidName, languageDisplay) => "icu.LocaleNamesUnstable.forLanguageIdentifierShortLightWithFallback(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay)".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2').replace(/([\( ])langidName([,\) \n])/, '$1' + langidName + '$2').replace(/([\( ])languageDisplay([,\) \n])/, '$1' + languageDisplay + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "langid_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "languageDisplay",
+                type: "LanguageDisplayUnstable",
+                typeUse: "enumerator",
+                values: ["Dialect", "Standard"]
+            }
+            
+        ]
+    },
+
     "LocaleNamesUnstable.forLanguageIdentifierLongLight": {
         func: (localeName, langidName, languageDisplay) => icu.LocaleNamesUnstable.forLanguageIdentifierLongLight(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay),
         // For avoiding webpacking minifying issues:
         funcName: "LocaleNamesUnstable.forLanguageIdentifierLongLight",
         expr: (localeName, langidName, languageDisplay) => "icu.LocaleNamesUnstable.forLanguageIdentifierLongLight(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay)".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2').replace(/([\( ])langidName([,\) \n])/, '$1' + langidName + '$2').replace(/([\( ])languageDisplay([,\) \n])/, '$1' + languageDisplay + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "langid_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "languageDisplay",
+                type: "LanguageDisplayUnstable",
+                typeUse: "enumerator",
+                values: ["Dialect", "Standard"]
+            }
+            
+        ]
+    },
+
+    "LocaleNamesUnstable.forLanguageIdentifierLongLightWithFallback": {
+        func: (localeName, langidName, languageDisplay) => icu.LocaleNamesUnstable.forLanguageIdentifierLongLightWithFallback(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay),
+        // For avoiding webpacking minifying issues:
+        funcName: "LocaleNamesUnstable.forLanguageIdentifierLongLightWithFallback",
+        expr: (localeName, langidName, languageDisplay) => "icu.LocaleNamesUnstable.forLanguageIdentifierLongLightWithFallback(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay)".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2').replace(/([\( ])langidName([,\) \n])/, '$1' + langidName + '$2').replace(/([\( ])languageDisplay([,\) \n])/, '$1' + languageDisplay + '$2'),
         parameters: [
             
             {
@@ -2821,11 +2937,69 @@ let termini = Object.assign({
         ]
     },
 
+    "LocaleNamesUnstable.forLanguageIdentifierMenuLightWithFallback": {
+        func: (localeName, langidName, languageDisplay) => icu.LocaleNamesUnstable.forLanguageIdentifierMenuLightWithFallback(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay),
+        // For avoiding webpacking minifying issues:
+        funcName: "LocaleNamesUnstable.forLanguageIdentifierMenuLightWithFallback",
+        expr: (localeName, langidName, languageDisplay) => "icu.LocaleNamesUnstable.forLanguageIdentifierMenuLightWithFallback(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay)".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2').replace(/([\( ])langidName([,\) \n])/, '$1' + langidName + '$2').replace(/([\( ])languageDisplay([,\) \n])/, '$1' + languageDisplay + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "langid_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "languageDisplay",
+                type: "LanguageDisplayUnstable",
+                typeUse: "enumerator",
+                values: ["Dialect", "Standard"]
+            }
+            
+        ]
+    },
+
     "LocaleNamesUnstable.forLanguageIdentifierShortMenuLight": {
         func: (localeName, langidName, languageDisplay) => icu.LocaleNamesUnstable.forLanguageIdentifierShortMenuLight(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay),
         // For avoiding webpacking minifying issues:
         funcName: "LocaleNamesUnstable.forLanguageIdentifierShortMenuLight",
         expr: (localeName, langidName, languageDisplay) => "icu.LocaleNamesUnstable.forLanguageIdentifierShortMenuLight(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay)".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2').replace(/([\( ])langidName([,\) \n])/, '$1' + langidName + '$2').replace(/([\( ])languageDisplay([,\) \n])/, '$1' + languageDisplay + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "langid_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "languageDisplay",
+                type: "LanguageDisplayUnstable",
+                typeUse: "enumerator",
+                values: ["Dialect", "Standard"]
+            }
+            
+        ]
+    },
+
+    "LocaleNamesUnstable.forLanguageIdentifierShortMenuLightWithFallback": {
+        func: (localeName, langidName, languageDisplay) => icu.LocaleNamesUnstable.forLanguageIdentifierShortMenuLightWithFallback(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay),
+        // For avoiding webpacking minifying issues:
+        funcName: "LocaleNamesUnstable.forLanguageIdentifierShortMenuLightWithFallback",
+        expr: (localeName, langidName, languageDisplay) => "icu.LocaleNamesUnstable.forLanguageIdentifierShortMenuLightWithFallback(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay)".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2').replace(/([\( ])langidName([,\) \n])/, '$1' + langidName + '$2').replace(/([\( ])languageDisplay([,\) \n])/, '$1' + languageDisplay + '$2'),
         parameters: [
             
             {
@@ -2879,11 +3053,69 @@ let termini = Object.assign({
         ]
     },
 
+    "LocaleNamesUnstable.forLanguageIdentifierHeavyWithFallback": {
+        func: (localeName, langidName, languageDisplay) => icu.LocaleNamesUnstable.forLanguageIdentifierHeavyWithFallback(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay),
+        // For avoiding webpacking minifying issues:
+        funcName: "LocaleNamesUnstable.forLanguageIdentifierHeavyWithFallback",
+        expr: (localeName, langidName, languageDisplay) => "icu.LocaleNamesUnstable.forLanguageIdentifierHeavyWithFallback(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay)".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2').replace(/([\( ])langidName([,\) \n])/, '$1' + langidName + '$2').replace(/([\( ])languageDisplay([,\) \n])/, '$1' + languageDisplay + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "langid_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "languageDisplay",
+                type: "LanguageDisplayUnstable",
+                typeUse: "enumerator",
+                values: ["Dialect", "Standard"]
+            }
+            
+        ]
+    },
+
     "LocaleNamesUnstable.forLanguageIdentifierShortHeavy": {
         func: (localeName, langidName, languageDisplay) => icu.LocaleNamesUnstable.forLanguageIdentifierShortHeavy(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay),
         // For avoiding webpacking minifying issues:
         funcName: "LocaleNamesUnstable.forLanguageIdentifierShortHeavy",
         expr: (localeName, langidName, languageDisplay) => "icu.LocaleNamesUnstable.forLanguageIdentifierShortHeavy(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay)".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2').replace(/([\( ])langidName([,\) \n])/, '$1' + langidName + '$2').replace(/([\( ])languageDisplay([,\) \n])/, '$1' + languageDisplay + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "langid_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "languageDisplay",
+                type: "LanguageDisplayUnstable",
+                typeUse: "enumerator",
+                values: ["Dialect", "Standard"]
+            }
+            
+        ]
+    },
+
+    "LocaleNamesUnstable.forLanguageIdentifierShortHeavyWithFallback": {
+        func: (localeName, langidName, languageDisplay) => icu.LocaleNamesUnstable.forLanguageIdentifierShortHeavyWithFallback(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay),
+        // For avoiding webpacking minifying issues:
+        funcName: "LocaleNamesUnstable.forLanguageIdentifierShortHeavyWithFallback",
+        expr: (localeName, langidName, languageDisplay) => "icu.LocaleNamesUnstable.forLanguageIdentifierShortHeavyWithFallback(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay)".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2').replace(/([\( ])langidName([,\) \n])/, '$1' + langidName + '$2').replace(/([\( ])languageDisplay([,\) \n])/, '$1' + languageDisplay + '$2'),
         parameters: [
             
             {
@@ -2937,6 +3169,35 @@ let termini = Object.assign({
         ]
     },
 
+    "LocaleNamesUnstable.forLanguageIdentifierLongHeavyWithFallback": {
+        func: (localeName, langidName, languageDisplay) => icu.LocaleNamesUnstable.forLanguageIdentifierLongHeavyWithFallback(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay),
+        // For avoiding webpacking minifying issues:
+        funcName: "LocaleNamesUnstable.forLanguageIdentifierLongHeavyWithFallback",
+        expr: (localeName, langidName, languageDisplay) => "icu.LocaleNamesUnstable.forLanguageIdentifierLongHeavyWithFallback(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay)".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2').replace(/([\( ])langidName([,\) \n])/, '$1' + langidName + '$2').replace(/([\( ])languageDisplay([,\) \n])/, '$1' + languageDisplay + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "langid_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "languageDisplay",
+                type: "LanguageDisplayUnstable",
+                typeUse: "enumerator",
+                values: ["Dialect", "Standard"]
+            }
+            
+        ]
+    },
+
     "LocaleNamesUnstable.forLanguageIdentifierMenuHeavy": {
         func: (localeName, langidName, languageDisplay) => icu.LocaleNamesUnstable.forLanguageIdentifierMenuHeavy(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay),
         // For avoiding webpacking minifying issues:
@@ -2966,11 +3227,69 @@ let termini = Object.assign({
         ]
     },
 
+    "LocaleNamesUnstable.forLanguageIdentifierMenuHeavyWithFallback": {
+        func: (localeName, langidName, languageDisplay) => icu.LocaleNamesUnstable.forLanguageIdentifierMenuHeavyWithFallback(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay),
+        // For avoiding webpacking minifying issues:
+        funcName: "LocaleNamesUnstable.forLanguageIdentifierMenuHeavyWithFallback",
+        expr: (localeName, langidName, languageDisplay) => "icu.LocaleNamesUnstable.forLanguageIdentifierMenuHeavyWithFallback(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay)".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2').replace(/([\( ])langidName([,\) \n])/, '$1' + langidName + '$2').replace(/([\( ])languageDisplay([,\) \n])/, '$1' + languageDisplay + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "langid_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "languageDisplay",
+                type: "LanguageDisplayUnstable",
+                typeUse: "enumerator",
+                values: ["Dialect", "Standard"]
+            }
+            
+        ]
+    },
+
     "LocaleNamesUnstable.forLanguageIdentifierShortMenuHeavy": {
         func: (localeName, langidName, languageDisplay) => icu.LocaleNamesUnstable.forLanguageIdentifierShortMenuHeavy(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay),
         // For avoiding webpacking minifying issues:
         funcName: "LocaleNamesUnstable.forLanguageIdentifierShortMenuHeavy",
         expr: (localeName, langidName, languageDisplay) => "icu.LocaleNamesUnstable.forLanguageIdentifierShortMenuHeavy(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay)".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2').replace(/([\( ])langidName([,\) \n])/, '$1' + langidName + '$2').replace(/([\( ])languageDisplay([,\) \n])/, '$1' + languageDisplay + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "langid_name",
+                type: "string",
+                typeUse: "string"
+            },
+            
+            {
+                name: "languageDisplay",
+                type: "LanguageDisplayUnstable",
+                typeUse: "enumerator",
+                values: ["Dialect", "Standard"]
+            }
+            
+        ]
+    },
+
+    "LocaleNamesUnstable.forLanguageIdentifierShortMenuHeavyWithFallback": {
+        func: (localeName, langidName, languageDisplay) => icu.LocaleNamesUnstable.forLanguageIdentifierShortMenuHeavyWithFallback(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay),
+        // For avoiding webpacking minifying issues:
+        funcName: "LocaleNamesUnstable.forLanguageIdentifierShortMenuHeavyWithFallback",
+        expr: (localeName, langidName, languageDisplay) => "icu.LocaleNamesUnstable.forLanguageIdentifierShortMenuHeavyWithFallback(icu.Locale.fromString(localeName), icu.Locale.fromString(langidName), languageDisplay)".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2').replace(/([\( ])langidName([,\) \n])/, '$1' + langidName + '$2').replace(/([\( ])languageDisplay([,\) \n])/, '$1' + languageDisplay + '$2'),
         parameters: [
             
             {
