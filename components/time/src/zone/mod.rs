@@ -44,8 +44,13 @@
 //!
 //! # Obtaining time zone information
 //!
-//! This crate does not ship time zone offset information. Other Rust crates such as [`chrono_tz`](https://docs.rs/chrono-tz) or [`jiff`](https://docs.rs/jiff)
-//! are available for this purpose. See our [`example`](https://github.com/unicode-org/icu4x/blob/main/components/icu/examples/chrono_jiff.rs).
+//! This crate does not ship time zone offset information. Other Rust crates such as
+//! [`chrono_tz`](https://docs.rs/chrono-tz), [`jiff`](https://docs.rs/jiff), or
+//! [`timezone_provider`](https://docs.rs/timezone_provider) (used by
+//! [`temporal`](https://docs.rs/temporal)) are available for this purpose. See our
+//! [`example`](https://github.com/unicode-org/icu4x/blob/main/components/icu/examples/chrono_jiff.rs)
+//! for `chrono_tz` and `jiff`, and see [`iana`] for details on IANA identifier
+//! synchronization with TZDB.
 
 pub mod iana;
 mod offset;
