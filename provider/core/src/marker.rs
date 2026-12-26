@@ -419,6 +419,53 @@ impl DataMarkerId {
     }
 }
 
+/// Cross-marker overlay deduplication metadata for [`DataMarkerInfo`].
+///
+/// Declares a base marker that runtime code queries on
+/// [`DataErrorKind::IdentifierNotFound`](crate::DataErrorKind::IdentifierNotFound)
+/// when a payload is absent from this marker. `ExportDriver` uses this metadata
+/// to omit redundant entries from the overlay marker when both markers are exported.
+#[cfg(feature = "export")]
+#[derive(Copy, Clone, Debug, Eq)]
+#[non_exhaustive]
+pub struct OverlayBase {
+    /// The base marker whose payloads this marker falls back to.
+    pub base: &'static DataMarkerInfo,
+    /// Whether deduplication should only be applied for exact-version exporters
+    /// (such as baked data), retaining full payloads in version-stable serialized
+    /// formats (such as blob/fs) for backwards compatibility with older runtimes.
+    pub exact_version_only: bool,
+}
+
+#[cfg(feature = "export")]
+impl OverlayBase {
+    /// Always allow deduplicating against `base` (for new or unstable markers
+    /// that do not have older runtimes expecting full payloads).
+    pub const fn always(base: &'static DataMarkerInfo) -> Self {
+        Self {
+            base,
+            exact_version_only: false,
+        }
+    }
+
+    /// Only allow deduplicating against `base` when the exporter targets an
+    /// exact-version runtime (such as baked data).
+    pub const fn exact_version_only(base: &'static DataMarkerInfo) -> Self {
+        Self {
+            base,
+            exact_version_only: true,
+        }
+    }
+}
+
+#[cfg(feature = "export")]
+impl PartialEq for OverlayBase {
+    #[inline]
+    fn eq(&self, other: &Self) -> bool {
+        self.base.id == other.base.id && self.exact_version_only == other.exact_version_only
+    }
+}
+
 /// Used for loading data from a dynamic ICU4X data provider.
 ///
 /// A data marker is tightly coupled with the code that uses it to load data at runtime.
@@ -443,6 +490,9 @@ pub struct DataMarkerInfo {
     /// Whether to create constants for each data struct in baked data.
     #[cfg(feature = "export")]
     pub expose_baked_consts: bool,
+    /// Optional base marker for cross-marker overlay deduplication during export.
+    #[cfg(feature = "export")]
+    pub overlay_base: Option<OverlayBase>,
 }
 
 impl PartialOrd for DataMarkerInfo {
@@ -475,6 +525,8 @@ impl DataMarkerInfo {
             attributes_domain: "",
             #[cfg(feature = "export")]
             expose_baked_consts: false,
+            #[cfg(feature = "export")]
+            overlay_base: None,
         }
     }
 

@@ -54,6 +54,16 @@ pub trait DataExporter: Sync {
     fn close(&mut self) -> Result<ExporterCloseMetadata, DataError> {
         Ok(ExporterCloseMetadata::default())
     }
+
+    /// Whether this exporter targets an exact-version runtime (such as baked data)
+    /// rather than a version-stable serialized format (such as blob or filesystem).
+    ///
+    /// When `true`, `ExportDriver` may apply optimizations that require the runtime
+    /// to match the current ICU4X version (for example, [`OverlayBase::exact_version_only`]).
+    /// Defaults to `false`.
+    fn is_exact_version_only(&self) -> bool {
+        false
+    }
 }
 
 #[derive(Debug, Default)]
@@ -97,6 +107,10 @@ impl DataExporter for Box<dyn DataExporter> {
 
     fn close(&mut self) -> Result<ExporterCloseMetadata, DataError> {
         (**self).close()
+    }
+
+    fn is_exact_version_only(&self) -> bool {
+        (**self).is_exact_version_only()
     }
 }
 
@@ -207,5 +221,9 @@ impl DataExporter for MultiExporter {
                 Ok::<_, DataError>(m)
             })?,
         ))))
+    }
+
+    fn is_exact_version_only(&self) -> bool {
+        !self.0.is_empty() && self.0.iter().all(|e| e.is_exact_version_only())
     }
 }

@@ -164,7 +164,7 @@ where
 {
     fn upcast(other: DataPayload<M>) -> DataPayload<ExportMarker> {
         DataPayload::from_owned(ExportBox {
-            payload: Arc::new(other),
+            payload: Arc::new(other.cast::<crate::marker::ErasedMarker<M::DataStruct>>()),
         })
     }
 }
@@ -204,6 +204,8 @@ mod tests {
 
     #[test]
     fn test_export_marker_partial_eq() {
+        crate::data_marker!(OtherHelloWorldV1, HelloWorld<'static>);
+
         let payload1: DataPayload<ExportMarker> =
             UpcastDataPayload::upcast(DataPayload::<HelloWorldV1>::from_owned(HelloWorld {
                 message: "abc".into(),
@@ -212,14 +214,26 @@ mod tests {
             UpcastDataPayload::upcast(DataPayload::<HelloWorldV1>::from_owned(HelloWorld {
                 message: "abc".into(),
             }));
+        let payload2_other_marker: DataPayload<ExportMarker> =
+            UpcastDataPayload::upcast(DataPayload::<OtherHelloWorldV1>::from_owned(HelloWorld {
+                message: "abc".into(),
+            }));
         let payload3: DataPayload<ExportMarker> =
             UpcastDataPayload::upcast(DataPayload::<HelloWorldV1>::from_owned(HelloWorld {
+                message: "def".into(),
+            }));
+        let payload3_other_marker: DataPayload<ExportMarker> =
+            UpcastDataPayload::upcast(DataPayload::<OtherHelloWorldV1>::from_owned(HelloWorld {
                 message: "def".into(),
             }));
 
         assert_eq!(payload1, payload2);
         assert_eq!(payload2, payload1);
+        assert_eq!(payload1, payload2_other_marker);
+        assert_eq!(payload2_other_marker, payload1);
         assert_ne!(payload1, payload3);
         assert_ne!(payload3, payload1);
+        assert_ne!(payload1, payload3_other_marker);
+        assert_ne!(payload3_other_marker, payload1);
     }
 }
