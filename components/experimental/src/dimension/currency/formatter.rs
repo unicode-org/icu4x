@@ -1748,7 +1748,7 @@ pub(crate) fn load_with_fallback<'a, M: DataMarker>(
 }
 
 pub(crate) fn apply_precision(
-    value: FixedDecimal,
+    mut value: FixedDecimal,
     info: FractionInfo,
     usage: CurrencyUsage,
 ) -> FixedDecimal {
@@ -1761,20 +1761,34 @@ pub(crate) fn apply_precision(
         ),
     };
     let precision = digits as i16;
+    let mode = SignedRoundingMode::Unsigned(UnsignedRoundingMode::HalfExpand);
 
-    let (magnitude, increment) = match rounding {
-        Rounding::R50 => (-precision + 1, RoundingIncrement::MultiplesOf5),
-        Rounding::R20 => (-precision + 1, RoundingIncrement::MultiplesOf2),
-        Rounding::R5 => (-precision, RoundingIncrement::MultiplesOf5),
-        Rounding::R1 => (-precision, RoundingIncrement::MultiplesOf1),
-    };
+    match rounding {
+        Rounding::R50 => {
+            value.round_with_mode_and_increment(
+                -precision + 1,
+                mode,
+                RoundingIncrement::MultiplesOf5,
+            );
+            // Rounding to 50 happens one digit higher, which drops the last fraction digit.
+            value.pad_end(-precision);
+        }
+        Rounding::R20 => {
+            value.round_with_mode_and_increment(
+                -precision + 1,
+                mode,
+                RoundingIncrement::MultiplesOf2,
+            );
+            // Rounding to 20 happens one digit higher, which drops the last fraction digit.
+            value.pad_end(-precision);
+        }
+        Rounding::R5 => {
+            value.round_with_mode_and_increment(-precision, mode, RoundingIncrement::MultiplesOf5);
+        }
+        Rounding::R1 => {
+            value.round_with_mode_and_increment(-precision, mode, RoundingIncrement::MultiplesOf1);
+        }
+    }
 
-    let mut rounded = value.rounded_with_mode_and_increment(
-        magnitude,
-        SignedRoundingMode::Unsigned(UnsignedRoundingMode::HalfExpand),
-        increment,
-    );
-    // Rounding to 20 or 50 happens one digit higher, which drops the last fraction digit.
-    rounded.pad_end(-precision);
-    rounded
+    value
 }
