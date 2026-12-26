@@ -246,6 +246,7 @@ final class CheckoutMode extends BuildMode {
         nightly,
         '--component',
         'rust-src',
+        if (buildStatic) ...['--component', 'llvm-tools'],
       ], workingDirectory: workingDirectory);
     }
 
@@ -300,11 +301,87 @@ final class CheckoutMode extends BuildMode {
         if (buildStatic || isNoStd) 'RUSTFLAGS': rustflags.join(' '),
       },
     );
+    if (buildStatic) {
+      await _stripCompilerBuiltins(out, nightly, workingDirectory);
+    }
     return out;
   }
 
   @override
   List<Uri> get dependencies => [checkoutPath!.resolve('Cargo.lock')];
+}
+
+Future<void> _stripCompilerBuiltins(
+  Uri archive,
+  String nightly,
+  Directory workingDirectory,
+) async {
+  final sysrootResult = await Process.run('rustc', [
+    '+$nightly',
+    '--print',
+    'sysroot',
+  ], workingDirectory: workingDirectory.path);
+  if (sysrootResult.exitCode != 0) {
+    throw ProcessException(
+      'rustc',
+      ['+$nightly', '--print', 'sysroot'],
+      '${sysrootResult.stderr}',
+      sysrootResult.exitCode,
+    );
+  }
+  final sysroot = (sysrootResult.stdout as String).trim();
+
+  final versionResult = await Process.run('rustc', [
+    '+$nightly',
+    '-vV',
+  ], workingDirectory: workingDirectory.path);
+  if (versionResult.exitCode != 0) {
+    throw ProcessException(
+      'rustc',
+      ['+$nightly', '-vV'],
+      '${versionResult.stderr}',
+      versionResult.exitCode,
+    );
+  }
+  final hostLine = (versionResult.stdout as String)
+      .split('\n')
+      .map((line) => line.trim())
+      .firstWhere((line) => line.startsWith('host: '));
+  final host = hostLine.substring('host: '.length).trim();
+
+  final llvmAr = Uri.directory(sysroot)
+      .resolve(
+        'lib/rustlib/$host/bin/llvm-ar${Platform.isWindows ? '.exe' : ''}',
+      )
+      .toFilePath(windows: Platform.isWindows);
+  final archivePath = archive.toFilePath(windows: Platform.isWindows);
+
+  final listResult = await Process.run(llvmAr, [
+    't',
+    archivePath,
+  ], workingDirectory: workingDirectory.path);
+  if (listResult.exitCode != 0) {
+    throw ProcessException(
+      llvmAr,
+      ['t', archivePath],
+      '${listResult.stderr}',
+      listResult.exitCode,
+    );
+  }
+
+  final compilerBuiltinsPattern = RegExp(r'^compiler_builtins-.*\.(o|obj)$');
+  final members = (listResult.stdout as String)
+      .split('\n')
+      .map((line) => line.trim())
+      .where(compilerBuiltinsPattern.hasMatch)
+      .toList();
+  if (members.isNotEmpty) {
+    await runProcess(llvmAr, [
+      'd',
+      archivePath,
+      ...members,
+    ], workingDirectory: workingDirectory);
+  }
 }
 
 bool _isNoStdTarget(String target) =>
