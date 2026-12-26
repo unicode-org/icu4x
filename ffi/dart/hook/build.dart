@@ -234,6 +234,10 @@ final class CheckoutMode extends BuildMode {
     // TODO: use build.sh
 
     final isNoStd = _isNoStdTarget(rustTarget);
+    // Windows MSVC does not provide 128-bit integer builtins such as __udivti3
+    // and __umodti3, so keep compiler_builtins in static archives on Windows.
+    final stripCompilerBuiltins =
+        buildStatic && input.config.code.targetOS != OS.windows;
 
     final nightly =
         Platform.environment['PINNED_CI_NIGHTLY'] ?? 'nightly-2026-06-01';
@@ -246,7 +250,7 @@ final class CheckoutMode extends BuildMode {
         nightly,
         '--component',
         'rust-src',
-        if (buildStatic) ...['--component', 'llvm-tools'],
+        if (stripCompilerBuiltins) ...['--component', 'llvm-tools'],
       ], workingDirectory: workingDirectory);
     }
 
@@ -301,7 +305,7 @@ final class CheckoutMode extends BuildMode {
         if (buildStatic || isNoStd) 'RUSTFLAGS': rustflags.join(' '),
       },
     );
-    if (buildStatic) {
+    if (stripCompilerBuiltins) {
       await _stripCompilerBuiltins(out, nightly, workingDirectory);
     }
     return out;

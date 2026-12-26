@@ -7,9 +7,21 @@ case $TARGET in
         NO_STD="0" ;;
 esac
 
+STRIP_COMPILER_BUILTINS="0"
+if [[ "$TYPE" = "static" ]]; then
+    # Strip bundled compiler_builtins objects from non-Windows native static
+    # archives so they do not shadow libm or collide with host runtime symbols
+    # (e.g. __muloti4 on iOS). Windows MSVC does not provide 128-bit integer
+    # builtins such as __udivti3 and __umodti3, so keep compiler_builtins there.
+    case $TARGET in
+        wasm32-* | *-windows-*) ;;
+        *) STRIP_COMPILER_BUILTINS="1" ;;
+    esac
+fi
+
 if [[ "$TYPE" = "static" ]] || [[ $NO_STD == 1 ]]; then
     COMPONENTS=(--component rust-src)
-    if [[ "$TYPE" = "static" ]]; then
+    if [[ $STRIP_COMPILER_BUILTINS == 1 ]]; then
         COMPONENTS+=(--component llvm-tools)
     fi
     rustup toolchain install --no-self-update $NIGHTLY "${COMPONENTS[@]}"
@@ -62,9 +74,7 @@ cargo \
     "--" \
     "--emit" "link=$OUT" || exit $?
 
-# Strip bundled compiler_builtins objects from native static archives so they
-# do not shadow libm or collide with host runtime symbols (e.g. __muloti4 on iOS).
-if [[ "$TYPE" = "static" ]] && [[ $TARGET != wasm32-* ]]; then
+if [[ $STRIP_COMPILER_BUILTINS == 1 ]]; then
     SYSROOT="$(rustc "+$NIGHTLY" --print sysroot | tr -d '\r')" || exit $?
     HOST="$(rustc "+$NIGHTLY" -vV | tr -d '\r' | sed -n 's/^host: //p')" || exit $?
     LLVM_AR="$SYSROOT/lib/rustlib/$HOST/bin/llvm-ar"
