@@ -63,7 +63,7 @@ extern crate alloc;
 
 type Trie<'trie> = FastCodePointTrie<'trie, u32>;
 
-type CombiningBuffer = SmallVec<[CharacterAndClass; 2]>;
+type CombiningBuffer = SmallVec<CharacterAndClass, 2>;
 
 type CompositionTrie<'trie> = FastCodePointTrie<'trie, u16>;
 
@@ -106,7 +106,7 @@ use provider::NormalizerNfcV1;
 use provider::NormalizerNfcV2;
 use provider::NormalizerNfdTablesV1;
 use provider::NormalizerNfkdTablesV1;
-use smallvec::SmallVec;
+use smallvec2::SmallVec;
 use utf_types::utf8::LeadForMultiByte;
 #[cfg(feature = "utf8_iter")]
 use utf8_iter::Utf8CharsEx;

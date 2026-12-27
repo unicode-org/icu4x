@@ -373,7 +373,7 @@ version = "0.20.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9ba9e9ec16c447027685b1f897b720e18e9a8afd00bd7332c483537e38086c9f"
 dependencies = [
- "smallvec",
+ "smallvec 1.16.3",
  "target-lexicon",
 ]
 
@@ -796,7 +796,7 @@ dependencies = [
  "proc-macro2",
  "quote",
  "serde",
- "smallvec",
+ "smallvec 1.16.3",
  "strck",
  "syn 3.0.9",
 ]
@@ -961,7 +961,7 @@ dependencies = [
  "rand_distr",
  "rand_pcg",
  "ryu",
- "smallvec",
+ "smallvec 1.16.3",
  "writeable",
 ]
 
@@ -1107,7 +1107,7 @@ dependencies = [
  "glib",
  "libc",
  "pin-project-lite",
- "smallvec",
+ "smallvec 1.16.3",
 ]
 
 [[package]]
@@ -1141,7 +1141,7 @@ dependencies = [
  "gobject-sys",
  "libc",
  "memchr",
- "smallvec",
+ "smallvec 1.16.3",
 ]
 
 [[package]]
@@ -1472,7 +1472,7 @@ dependencies = [
  "icu_provider_adapters",
  "serde",
  "serde_json",
- "smallvec",
+ "smallvec 1.16.3",
  "utf_types",
  "zerovec",
 ]
@@ -1533,7 +1533,7 @@ dependencies = [
  "potential_utf",
  "serde",
  "serde_json",
- "smallvec",
+ "smallvec 1.16.3",
  "time",
  "tinystr",
  "ureq",
@@ -1609,7 +1609,7 @@ dependencies = [
  "num-traits",
  "potential_utf",
  "serde",
- "smallvec",
+ "smallvec 1.16.3",
  "tinystr",
  "utf8_iter",
  "writeable",
@@ -1756,7 +1756,8 @@ dependencies = [
  "icu_provider",
  "icu_provider_blob",
  "serde",
- "smallvec",
+ "smallvec 1.16.3",
+ "smallvec 2.0.0",
  "utf16_iter",
  "utf8_iter",
  "utf_types",
@@ -2006,7 +2007,7 @@ dependencies = [
  "potential_utf",
  "serde",
  "serde_json",
- "smallvec",
+ "smallvec 1.16.3",
  "utf8_iter",
  "zerotrie",
  "zerovec",
@@ -2520,7 +2521,7 @@ dependencies = [
  "cfg-if",
  "libc",
  "redox_syscall 0.5.18",
- "smallvec",
+ "smallvec 1.16.3",
  "windows-link",
 ]
 
@@ -3248,6 +3249,12 @@ checksum = "5b3dc8af474f516a851ff4bd12db780f948b9250ad37211e4eec0bccea54e01b"
 dependencies = [
  "serde",
 ]
+
+[[package]]
+name = "smallvec"
+version = "2.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "67e30a71d94fb456138fe66a47afec4a944113e0ae911e6f58237c089ed39915"
 
 [[package]]
 name = "spin"
@@ -4127,7 +4134,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d1890f4022759daae28ed4fe62859b1236caebfc61ede2f63ed4e695f3f6d936"
 dependencies = [
  "arrayvec",
- "smallvec",
+ "smallvec 1.16.3",
 ]
 
 [[package]]
