@@ -256,6 +256,7 @@ mod test {
     }
 
     #[test]
+    #[cfg(target_endian = "little")]
     fn test_rmp_serialization() {
         let matcher = SerdeDFA::new(Cow::Borrowed("^abc*")).unwrap();
 
