@@ -420,7 +420,7 @@ macro_rules! impl_attrs {
     (@attrs, $type:path, [$(($attr_var:ident, $str_var:ident, $value:literal),)+]) => {
         impl $type {
             $(
-                const $attr_var: &'static DataMarkerAttributes = DataMarkerAttributes::from_str_or_panic($value);
+                const $attr_var: &'static DataMarkerAttributes = data_marker_attributes!($value);
             )+
             /// All attributes associated with this enum.
             ///
@@ -437,10 +437,10 @@ macro_rules! impl_attrs {
             ///
             /// ```
             #[doc = concat!("use icu::datetime::fieldsets::enums::", stringify!($type), " as FS;")]
-            /// use icu_provider::DataMarkerAttributes;
+            /// use icu_provider::data_marker_attributes;
             ///
             /// assert!(FS::ALL_DATA_MARKER_ATTRIBUTES.contains(
-            #[doc = concat!("    &DataMarkerAttributes::from_str_or_panic(\"", first!($($value,)*), "\")")]
+            #[doc = concat!("    &data_marker_attributes!(\"", first!($($value,)*), "\")")]
             /// ));
             /// ```
             pub const ALL_DATA_MARKER_ATTRIBUTES: &'static [&'static DataMarkerAttributes] = &[

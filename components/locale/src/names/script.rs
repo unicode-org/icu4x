@@ -18,7 +18,8 @@ use icu_provider::{DataPayloadOr, prelude::*};
 fn make_attributes(subtag: &Script) -> &DataMarkerAttributes {
     // All script markers use the same attributes.
     // Valid Script subtags conform to DataMarkerAttributes syntax.
-    DataMarkerAttributes::from_str_or_panic(subtag.as_str())
+    #[expect(clippy::unwrap_used)]
+    DataMarkerAttributes::try_from_str(subtag.as_str()).unwrap()
 }
 
 #[inline]

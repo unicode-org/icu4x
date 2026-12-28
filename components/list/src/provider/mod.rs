@@ -102,15 +102,15 @@ pub struct ListFormatterPatterns<'data> {
 
 impl ListFormatterPatterns<'_> {
     /// The marker attributes for narrow lists
-    pub const NARROW: &'static DataMarkerAttributes = DataMarkerAttributes::from_str_or_panic("N");
+    pub const NARROW: &'static DataMarkerAttributes = data_marker_attributes!("N");
     #[doc(hidden)]
     pub const NARROW_STR: &'static str = Self::NARROW.as_str();
     /// The marker attributes for short lists
-    pub const SHORT: &'static DataMarkerAttributes = DataMarkerAttributes::from_str_or_panic("S");
+    pub const SHORT: &'static DataMarkerAttributes = data_marker_attributes!("S");
     #[doc(hidden)]
     pub const SHORT_STR: &'static str = Self::SHORT.as_str();
     /// The marker attributes for wide lists
-    pub const WIDE: &'static DataMarkerAttributes = DataMarkerAttributes::from_str_or_panic("W");
+    pub const WIDE: &'static DataMarkerAttributes = data_marker_attributes!("W");
     #[doc(hidden)]
     pub const WIDE_STR: &'static str = Self::WIDE.as_str();
 }

@@ -350,6 +350,10 @@ impl DataMarkerAttributes {
     /// Creates a borrowed [`DataMarkerAttributes`] from a borrowed string.
     ///
     /// Panics if the string contains characters other than `[a-zA-Z0-9_\-/]`.
+    #[deprecated(
+        since = "2.5.0",
+        note = "use `data_marker_attributes!` or `Self::try_from_str`"
+    )]
     pub const fn from_str_or_panic(s: &str) -> &Self {
         #[allow(clippy::panic)] // documented
         let Ok(r) = Self::try_from_str(s) else {
@@ -368,6 +372,73 @@ impl DataMarkerAttributes {
     pub const fn as_str(&self) -> &str {
         &self.value
     }
+}
+
+/// Concatenates `const` `&str` expressions into a `&'static DataMarkerAttributes`,
+/// validating the syntax at compile time.
+///
+/// The concatenated string must satisfy the same rules as [`DataMarkerAttributes::try_from_str`]
+/// (only `[a-zA-Z0-9_\-/]`, with no leading, trailing, or consecutive `/`).
+///
+/// # Examples
+///
+/// ```
+/// use icu_provider::data_marker_attributes;
+///
+/// const A: &str = "strict";
+/// const B: &str = "breakall";
+/// assert_eq!(data_marker_attributes!().as_str(), "");
+/// assert_eq!(data_marker_attributes!("long-meter").as_str(), "long-meter");
+/// assert_eq!(data_marker_attributes!(A, "/", B).as_str(), "strict/breakall");
+/// ```
+///
+/// Invalid syntax fails to compile:
+///
+/// ```compile_fail
+/// use icu_provider::data_marker_attributes;
+///
+/// const _: &icu_provider::DataMarkerAttributes = data_marker_attributes!("has space");
+/// ```
+///
+/// ```compile_fail
+/// use icu_provider::data_marker_attributes;
+///
+/// const _: &icu_provider::DataMarkerAttributes = data_marker_attributes!("a", "/");
+/// ```
+#[macro_export] // canonical location is crate root
+macro_rules! data_marker_attributes {
+    () => {
+        $crate::DataMarkerAttributes::empty()
+    };
+    ($s:expr $(,)?) => {
+        const {
+            #[allow(clippy::panic)]
+            match $crate::DataMarkerAttributes::try_from_str($s) {
+                Ok(a) => a,
+                Err(_) => panic!("Invalid marker attribute syntax"),
+            }
+        }
+    };
+    ($($s:expr),+ $(,)?) => {
+        const {
+            #[allow(clippy::panic, clippy::unreachable, unused_assignments)]
+            match $crate::DataMarkerAttributes::try_from_utf8(&const {
+                let mut buf = [0u8; 0 $(+ $s.len())+];
+                let mut out: &mut [u8] = &mut buf;
+                $(
+                    let Some((dst, after)) = out.split_at_mut_checked($s.len()) else {
+                        unreachable!();
+                    };
+                    dst.copy_from_slice($s.as_bytes());
+                    out = after;
+                )+
+                buf
+            }) {
+                Ok(a) => a,
+                Err(_) => panic!("Invalid marker attribute syntax"),
+            }
+        }
+    };
 }
 
 /// ✨ *Enabled with the `alloc` Cargo feature.*

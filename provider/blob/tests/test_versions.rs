@@ -65,7 +65,7 @@ fn check_hello_world(blob_provider: impl DataProvider<HelloWorldV1>, test_prefix
 
     if test_prefix_match {
         let id = DataIdentifierCow::from_owned(
-            DataMarkerAttributes::from_str_or_panic("reve").to_owned(),
+            data_marker_attributes!("reve").to_owned(),
             "ja".parse().unwrap(),
         );
         assert!(
@@ -91,7 +91,7 @@ fn check_hello_world(blob_provider: impl DataProvider<HelloWorldV1>, test_prefix
         );
 
         let id = DataIdentifierCow::from_owned(
-            DataMarkerAttributes::from_str_or_panic("non-existent").to_owned(),
+            data_marker_attributes!("non-existent").to_owned(),
             "ja".parse().unwrap(),
         );
 

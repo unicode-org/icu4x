@@ -399,11 +399,9 @@ mod tests {
     fn segment_file_by_lstm() {
         let lstm: DataResponse<SegmenterLstmAutoV1> = Baked
             .load(DataRequest {
-                id: DataIdentifierBorrowed::for_marker_attributes(
-                    DataMarkerAttributes::from_str_or_panic(
-                        "Thai_codepoints_exclusive_model4_heavy",
-                    ),
-                ),
+                id: DataIdentifierBorrowed::for_marker_attributes(data_marker_attributes!(
+                    "Thai_codepoints_exclusive_model4_heavy"
+                )),
                 ..Default::default()
             })
             .unwrap();

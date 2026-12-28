@@ -250,9 +250,9 @@ mod tests {
     fn test_dictionary_grapheme_rewind() {
         let response: DataResponse<SegmenterDictionaryAutoV2> = Baked
             .load(DataRequest {
-                id: DataIdentifierBorrowed::for_marker_attributes(
-                    DataMarkerAttributes::from_str_or_panic("cjdict"),
-                ),
+                id: DataIdentifierBorrowed::for_marker_attributes(data_marker_attributes!(
+                    "cjdict"
+                )),
                 ..Default::default()
             })
             .unwrap();

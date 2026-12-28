@@ -97,7 +97,7 @@ data_marker!(
 /// let reverse_hello_world: DataResponse<HelloWorldV1> = HelloWorldProvider
 ///     .load(DataRequest {
 ///         id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-///             DataMarkerAttributes::from_str_or_panic("reverse"),
+///             data_marker_attributes!("reverse"),
 ///             &data_locale!("en"),
 ///         ),
 ///         ..Default::default()
@@ -117,7 +117,7 @@ data_marker!(
 /// let nested_hello_world: DataResponse<HelloWorldV1> = HelloWorldProvider
 ///     .load(DataRequest {
 ///         id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-///             DataMarkerAttributes::from_str_or_panic("nested/part"),
+///             data_marker_attributes!("nested/part"),
 ///             &data_locale!("en"),
 ///         ),
 ///         ..Default::default()
@@ -271,7 +271,7 @@ impl IterableDataProvider<HelloWorldV1> for HelloWorldProvider {
             .iter()
             .map(|(l, a, _)| {
                 DataIdentifierCow::from_borrowed_and_owned(
-                    DataMarkerAttributes::from_str_or_panic(a),
+                    DataMarkerAttributes::try_from_str(a).unwrap(),
                     l.parse().unwrap(),
                 )
             })
@@ -381,7 +381,7 @@ fn test_iter() {
     assert_eq!(ids.len(), HelloWorldProvider::DATA.len());
 
     assert!(ids.contains(&DataIdentifierCow::from_borrowed_and_owned(
-        DataMarkerAttributes::from_str_or_panic("reverse"),
+        data_marker_attributes!("reverse"),
         data_locale!("en")
     )));
 }

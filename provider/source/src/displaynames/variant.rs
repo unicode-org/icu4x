@@ -100,7 +100,7 @@ mod tests {
         let data: DataPayload<LocaleNamesVariantMediumHeavyV1> = provider
             .load(DataRequest {
                 id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                    DataMarkerAttributes::try_from_str("posix").unwrap(),
+                    data_marker_attributes!("posix"),
                     &data_locale!("en-001"),
                 ),
                 ..Default::default()

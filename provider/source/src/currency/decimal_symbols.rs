@@ -286,7 +286,7 @@ fn test_currency_symbols() {
             &provider,
             DataRequest {
                 id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
-                    DataMarkerAttributes::from_str_or_panic(attributes),
+                    DataMarkerAttributes::try_from_str(attributes).unwrap(),
                     &locale.into(),
                 ),
                 ..Default::default()
