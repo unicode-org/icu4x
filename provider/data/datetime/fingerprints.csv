@@ -15798,7 +15798,7 @@ datetime/patterns/date/ethiopian/v1, zu/ym0, -> ff-Adlm/ym0
 datetime/patterns/date/ethiopian/v1, zu/ym0d, 110B, 80B, 40d3070c7219fa1
 datetime/patterns/date/ethiopian/v1, zu/ym0de, -> xh/ym0de
 datetime/patterns/date/gregorian/v1, <lookup>, 7531B, 1534 identifiers
-datetime/patterns/date/gregorian/v1, <total>, 120391B, 97805B, 803 unique payloads
+datetime/patterns/date/gregorian/v1, <total>, 120373B, 97787B, 803 unique payloads
 datetime/patterns/date/gregorian/v1, ady/ym0, 104B, 76B, 78b4de79a95b0e86
 datetime/patterns/date/gregorian/v1, ady/ym0d, 200B, 173B, 759c4cfc6959fce0
 datetime/patterns/date/gregorian/v1, ady/ym0de, 230B, 203B, 46bb633996a3f59e
@@ -16572,7 +16572,7 @@ datetime/patterns/date/gregorian/v1, kgp/ym0de, 248B, 221B, e962afa1504207b2
 datetime/patterns/date/gregorian/v1, ki/m0d, -> ak/m0d
 datetime/patterns/date/gregorian/v1, ki/m0de, -> ak/m0de
 datetime/patterns/date/gregorian/v1, ki/ym0, 122B, 94B, 466bdb6d52dd083f
-datetime/patterns/date/gregorian/v1, ki/ym0d, 116B, 88B, de2ba11e26cbdc95
+datetime/patterns/date/gregorian/v1, ki/ym0d, 98B, 70B, 194acc7f1c699419
 datetime/patterns/date/gregorian/v1, ki/ym0de, 212B, 185B, 1fea23a13211273d
 datetime/patterns/date/gregorian/v1, kk-Arab/de, -> az/de
 datetime/patterns/date/gregorian/v1, kk-Arab/m0d, 68B, 38B, 8d0e8da5b2a842e5
