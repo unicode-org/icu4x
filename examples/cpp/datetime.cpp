@@ -4,6 +4,7 @@
 
 #include <icu4x/DateFormatter.hpp>
 #include <icu4x/DateFormatterGregorian.hpp>
+#include <icu4x/DateTimeFieldNamesUnstable.hpp>
 #include <icu4x/DateTimeFormatter.hpp>
 #include <icu4x/DateTimeFormatterGregorian.hpp>
 #include <icu4x/TimeFormatter.hpp>
@@ -464,6 +465,72 @@ int main() {
         if (fmt_mdt_generic_short->format_same_calendar_to_parts(*date_coptic.get(), *time.get(), *time_zone_info.get(), *parts).is_ok()) {
             std::cout << "ZonedDateTimeFormatter format_same_calendar_to_parts unexpectedly succeeded on Coptic" << std::endl;
             saw_unexpected_output = true;
+        }
+    }
+
+    // DateTimeFieldNamesUnstable across all 12 ECMA-402 fields and styles
+    {
+        std::unique_ptr<Locale> en = Locale::from_string("en").ok().value();
+        std::unique_ptr<Locale> fr = Locale::from_string("fr").ok().value();
+        using FieldFn = std::optional<std::string> (*)(const Locale&);
+        struct FieldExpectation {
+            FieldFn long_fn;
+            FieldFn short_fn;
+            FieldFn narrow_fn;
+            std::string_view long_name;
+            std::string_view short_name;
+            std::string_view narrow_name;
+        };
+        const std::array<FieldExpectation, 12> expected_en = {{
+            {DateTimeFieldNamesUnstable::long_era, DateTimeFieldNamesUnstable::short_era, DateTimeFieldNamesUnstable::narrow_era, "era", "era", "era"},
+            {DateTimeFieldNamesUnstable::long_year, DateTimeFieldNamesUnstable::short_year, DateTimeFieldNamesUnstable::narrow_year, "year", "yr.", "yr"},
+            {DateTimeFieldNamesUnstable::long_quarter, DateTimeFieldNamesUnstable::short_quarter, DateTimeFieldNamesUnstable::narrow_quarter, "quarter", "qtr.", "qtr"},
+            {DateTimeFieldNamesUnstable::long_month, DateTimeFieldNamesUnstable::short_month, DateTimeFieldNamesUnstable::narrow_month, "month", "mo.", "mo"},
+            {DateTimeFieldNamesUnstable::long_week_of_year, DateTimeFieldNamesUnstable::short_week_of_year, DateTimeFieldNamesUnstable::narrow_week_of_year, "week", "wk.", "wk"},
+            {DateTimeFieldNamesUnstable::long_weekday, DateTimeFieldNamesUnstable::short_weekday, DateTimeFieldNamesUnstable::narrow_weekday, "day of the week", "day of wk.", "day of wk."},
+            {DateTimeFieldNamesUnstable::long_day, DateTimeFieldNamesUnstable::short_day, DateTimeFieldNamesUnstable::narrow_day, "day", "day", "day"},
+            {DateTimeFieldNamesUnstable::long_day_period, DateTimeFieldNamesUnstable::short_day_period, DateTimeFieldNamesUnstable::narrow_day_period, "AM/PM", "AM/PM", "AM/PM"},
+            {DateTimeFieldNamesUnstable::long_hour, DateTimeFieldNamesUnstable::short_hour, DateTimeFieldNamesUnstable::narrow_hour, "hour", "hr.", "hr"},
+            {DateTimeFieldNamesUnstable::long_minute, DateTimeFieldNamesUnstable::short_minute, DateTimeFieldNamesUnstable::narrow_minute, "minute", "min.", "min"},
+            {DateTimeFieldNamesUnstable::long_second, DateTimeFieldNamesUnstable::short_second, DateTimeFieldNamesUnstable::narrow_second, "second", "sec.", "sec"},
+            {DateTimeFieldNamesUnstable::long_time_zone_name, DateTimeFieldNamesUnstable::short_time_zone_name, DateTimeFieldNamesUnstable::narrow_time_zone_name, "time zone", "zone", "zone"},
+        }};
+        for (const auto& entry : expected_en) {
+            auto l = entry.long_fn(*en);
+            auto s = entry.short_fn(*en);
+            auto n = entry.narrow_fn(*en);
+            if (!l.has_value() || std::move(l).value() != entry.long_name ||
+                !s.has_value() || std::move(s).value() != entry.short_name ||
+                !n.has_value() || std::move(n).value() != entry.narrow_name) {
+                std::cout << "Unexpected DateTimeFieldNamesUnstable output for en" << std::endl;
+                saw_unexpected_output = true;
+            }
+        }
+        auto fr_long = DateTimeFieldNamesUnstable::long_year(*fr);
+        auto fr_short = DateTimeFieldNamesUnstable::short_year(*fr);
+        auto fr_narrow = DateTimeFieldNamesUnstable::narrow_year(*fr);
+        if (!fr_long.has_value() || std::move(fr_long).value() != "année" ||
+            !fr_short.has_value() || std::move(fr_short).value() != "an" ||
+            !fr_narrow.has_value() || std::move(fr_narrow).value() != "a") {
+            std::cout << "Unexpected DateTimeFieldNamesUnstable output for fr" << std::endl;
+            saw_unexpected_output = true;
+        }
+
+        for (const char* missing_loc : {"und", "tlh"}) {
+            std::unique_ptr<Locale> loc = Locale::from_string(missing_loc).ok().value();
+            for (FieldFn fn : {
+                     DateTimeFieldNamesUnstable::long_day_period,
+                     DateTimeFieldNamesUnstable::short_day_period,
+                     DateTimeFieldNamesUnstable::narrow_day_period,
+                     DateTimeFieldNamesUnstable::long_time_zone_name,
+                     DateTimeFieldNamesUnstable::short_time_zone_name,
+                     DateTimeFieldNamesUnstable::narrow_time_zone_name,
+                 }) {
+                if (fn(*loc).has_value()) {
+                    std::cout << "DateTimeFieldNamesUnstable unexpectedly succeeded for " << missing_loc << std::endl;
+                    saw_unexpected_output = true;
+                }
+            }
         }
     }
 
