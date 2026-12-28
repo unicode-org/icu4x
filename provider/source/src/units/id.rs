@@ -15,6 +15,7 @@ use icu_provider::prelude::*;
 
 use crate::SourceDataProvider;
 use crate::cldr_serde;
+use crate::units::PREFIXED_UNITS;
 
 impl DataProvider<UnitsIdV1> for SourceDataProvider {
     fn load(&self, req: DataRequest) -> Result<DataResponse<UnitsIdV1>, DataError> {
@@ -43,6 +44,8 @@ impl crate::IterableDataProviderCached<UnitsIdV1> for SourceDataProvider {
             .convert_units
             .convert_units
             .keys()
+            // The prefixed units have no simple unit ID; see `PREFIXED_UNITS`.
+            .filter(|unit_name| !PREFIXED_UNITS.contains(&unit_name.as_str()))
             .filter(|unit_name| {
                 if unit_id(unit_name).is_some() {
                     true
