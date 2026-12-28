@@ -37,7 +37,7 @@ pub(crate) trait GregorianYears: Clone + core::fmt::Debug {
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub(crate) struct AbstractGregorianYear {
-    iso_year: i32,
+    pub(crate) iso_year: i32,
 }
 
 impl core::ops::Sub<AbstractGregorianYear> for AbstractGregorianYear {
@@ -45,28 +45,6 @@ impl core::ops::Sub<AbstractGregorianYear> for AbstractGregorianYear {
     #[inline]
     fn sub(self, rhs: AbstractGregorianYear) -> Self::Output {
         self.iso_year - rhs.iso_year
-    }
-}
-
-impl AbstractGregorianYear {
-    #[inline]
-    pub(crate) fn from_extended_year<Y: GregorianYears>(extended_year: i32) -> Self {
-        Self {
-            iso_year: extended_year + Y::EXTENDED_YEAR_OFFSET,
-        }
-    }
-    #[allow(unused)] // only in ixdtf, jiff, ...
-    #[inline]
-    pub(crate) fn from_iso_year(iso_year: i32) -> Self {
-        Self { iso_year }
-    }
-    #[inline]
-    pub(crate) fn to_extended_year<Y: GregorianYears>(self) -> i32 {
-        self.iso_year - Y::EXTENDED_YEAR_OFFSET
-    }
-    #[inline]
-    pub(crate) fn to_iso_year(self) -> i32 {
-        self.iso_year
     }
 }
 
@@ -122,12 +100,14 @@ impl<Y: GregorianYears> DateFieldsResolver for AbstractGregorian<Y> {
 
     #[inline]
     fn year_info_from_extended(&self, extended_year: i32) -> Self::YearInfo {
-        AbstractGregorianYear::from_extended_year::<Y>(extended_year)
+        AbstractGregorianYear {
+            iso_year: extended_year + Y::EXTENDED_YEAR_OFFSET,
+        }
     }
 
     #[inline]
     fn extended_from_year_info(&self, year_info: Self::YearInfo) -> i32 {
-        year_info.to_extended_year::<Y>()
+        year_info.iso_year - Y::EXTENDED_YEAR_OFFSET
     }
 
     #[inline]
@@ -145,7 +125,7 @@ impl<Y: GregorianYears> DateFieldsResolver for AbstractGregorian<Y> {
     }
 
     #[inline]
-    fn is_in_valid_rd_range(&self, year: Self::YearInfo, _month: u8, _day: u8) -> bool {
+    fn is_in_valid_rd_range(&self, year_info: Self::YearInfo, _month: u8, _day: u8) -> bool {
         const VALID_ISO_YEAR_RANGE: RangeInclusive<i32> = {
             let Ok((start_y, 1, 1)) =
                 calendrical_calculations::gregorian::gregorian_from_fixed(*VALID_RD_RANGE.start())
@@ -159,7 +139,7 @@ impl<Y: GregorianYears> DateFieldsResolver for AbstractGregorian<Y> {
             };
             start_y..=end_y
         };
-        VALID_ISO_YEAR_RANGE.contains(&year.to_iso_year())
+        VALID_ISO_YEAR_RANGE.contains(&(year_info.iso_year - Y::EXTENDED_YEAR_OFFSET))
     }
 }
 
@@ -266,7 +246,7 @@ impl<Y: GregorianYears> Calendar for AbstractGregorian<Y> {
     #[inline]
     fn year_info(&self, date: &Self::DateInner) -> Self::Year {
         self.0.era_year_from_extended(
-            date.year().to_extended_year::<Y>(),
+            date.year().iso_year - Y::EXTENDED_YEAR_OFFSET,
             date.month(),
             date.day(),
         )
@@ -316,6 +296,19 @@ macro_rules! impl_with_abstract_gregorian {
                 crate::cal::abstract_gregorian::AbstractGregorian<crate::cal::iso::IsoEra>,
             >,
         );
+
+        impl $inner_date_ty {
+            #[allow(unused)]
+            pub(crate) fn new_unchecked(extended_year: i32, month: u8, day: u8) -> Self {
+                Self(ArithmeticDate::new_unchecked(
+                    crate::cal::abstract_gregorian::AbstractGregorianYear {
+                        iso_year: extended_year + <$eras_ty>::EXTENDED_YEAR_OFFSET,
+                    },
+                    month,
+                    day,
+                ))
+            }
+        }
 
         impl crate::cal::scaffold::UnstableSealed for $cal_ty {}
         impl crate::Calendar for $cal_ty {

@@ -547,7 +547,7 @@ impl Date<Iso> {
     /// );
     /// ```
     pub fn week_of_year(&self) -> IsoWeekOfYear {
-        let iso_year = self.inner.0.year().to_iso_year();
+        let iso_year = self.era_year().extended_year;
 
         let week_of = WeekCalculator::ISO
             .week_of(
