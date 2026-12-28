@@ -38,6 +38,9 @@ macro_rules! make_any_calendar {
             )+
         }
 
+        // TODO: replace with `#[derive(Clone)]` once rustc optimizes cloning this enum to a copy:
+        // - https://github.com/rust-lang/rust/issues/168316
+        // - https://github.com/rust-lang/rust/issues/168318
         #[allow(deprecated)]
         impl Clone for $any_calendar_ident {
             #[inline]
@@ -46,9 +49,10 @@ macro_rules! make_any_calendar {
                     const fn assert_copy<T: Copy>() {}
                     $(assert_copy::<$ty>();)+
                 }
-                // SAFETY: Every variant payload is statically asserted `Copy` above,
-                // so a bitwise copy is valid. `AnyCalendar` intentionally does not
-                // implement `Copy` publicly to allow non-`Copy` variants in the future.
+                // SAFETY: Every variant payload is statically asserted `Copy` above, and
+                // `AnyCalendar` has no `Drop` impl or special invariant preventing duplication.
+                // `self` is a valid, aligned reference to `Self`, so a typed bitwise copy via
+                // `ptr::read` is sound.
                 unsafe { core::ptr::read(self) }
             }
         }
