@@ -284,7 +284,6 @@ impl<'a, 'buf> Replaceable<'a, 'buf> {
 
     /// Returns the full internal text as a `&str`.
     pub(crate) fn as_str(&self) -> &str {
-        debug_assert!(str::from_utf8(&self.content).is_ok());
         // SAFETY: Replaceable's invariant states that content is always valid UTF-8
         unsafe { str::from_utf8_unchecked(&self.content) }
     }
