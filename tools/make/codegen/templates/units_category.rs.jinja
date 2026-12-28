@@ -7,7 +7,7 @@
 
 use crate::dimension::provider::units::categorized_display_names::*;
 use crate::measure::{
-    category::{CategorizedMeasureUnit, MeasureUnitCategory},
+    category::{CategorizedMeasureUnit, MeasureUnitCategory, PrebuiltUnit},
     measureunit::MeasureUnit,
     {%- if category.has_single_units() %}
     provider::{
@@ -26,6 +26,16 @@ pub struct {{ category.type_name() }};
 impl MeasureUnitCategory for {{ category.type_name() }} {
     {%- for tier in tiers %}
     type DataMarker{{ tier.name }} = {{ category.marker(tier) }};
+    {%- endfor %}
+}
+
+impl {{ category.type_name() }} {
+    {%- for unit in category.units %}
+    {%- if !loop.first %}
+    {{- "\n" }}
+    {%- endif %}
+    /// The unit `{{ unit.name }}`.
+    pub const {{ unit.constant() }}: PrebuiltUnit<Self> = PrebuiltUnit::new({{ unit.id }});
     {%- endfor %}
 }
 

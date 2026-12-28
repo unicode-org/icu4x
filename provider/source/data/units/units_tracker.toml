@@ -8,7 +8,8 @@
 # unit parser from this file (see tools/make/codegen/src/units.rs).
 #
 # [simple_units]
-#   Map from simple unit name (sorted alphabetically) to its numeric ID (u16).
+#   Map from simple unit name (sorted alphabetically) to its numeric ID.
+#   The IDs of the simple units are from 0 to 4095 (12 bits).
 #   It has every simple unit that the unit parser knows. Two names can share an ID
 #   when one is an alias, such as `part` and `portion`.
 #   TODO(#8269): Aliases should have a special treatment. Today an alias is only a
@@ -20,6 +21,8 @@
 # [[categories.units]]
 #   A pre-built unit of the category above it.
 #   name: The ID of the unit in CLDR.
+#   id: The numeric ID of the pre-built unit (u16). A unit that is also a simple
+#     unit has the ID of that simple unit. The other units have IDs from 4096.
 #   single_units: The single units that make up this unit (default: empty).
 #     Each entry has:
 #       unit: The simple unit name (must exist in `simple_units`).
@@ -29,8 +32,8 @@
 #
 # The categories are sorted by name, and so are the units of a category.
 
-# TODO(#8863): These IDs are not final. They will be updated regularly until
-# the first stable release of the units.
+# TODO(#8863): The IDs in this file are not final. They will be updated regularly
+# until the first stable release of the units.
 [simple_units]
 acre = 1
 ampere = 2
@@ -198,6 +201,7 @@ name = "area"
 
 [[categories.units]]
 name = "square-meter"
+id = 4096
 single_units = [{ unit = "meter", power = 2 }]
 
 [[categories]]
@@ -205,42 +209,52 @@ name = "duration"
 
 [[categories.units]]
 name = "day"
+id = 30
 single_units = [{ unit = "day" }]
 
 [[categories.units]]
 name = "hour"
+id = 65
 single_units = [{ unit = "hour" }]
 
 [[categories.units]]
 name = "microsecond"
+id = 4097
 single_units = [{ unit = "second", si_prefix = { power = -6, base = "decimal" } }]
 
 [[categories.units]]
 name = "millisecond"
+id = 4098
 single_units = [{ unit = "second", si_prefix = { power = -3, base = "decimal" } }]
 
 [[categories.units]]
 name = "minute"
+id = 88
 single_units = [{ unit = "minute" }]
 
 [[categories.units]]
 name = "month"
+id = 90
 single_units = [{ unit = "month" }]
 
 [[categories.units]]
 name = "nanosecond"
+id = 4099
 single_units = [{ unit = "second", si_prefix = { power = -9, base = "decimal" } }]
 
 [[categories.units]]
 name = "second"
+id = 127
 single_units = [{ unit = "second" }]
 
 [[categories.units]]
 name = "week"
+id = 150
 single_units = [{ unit = "week" }]
 
 [[categories.units]]
 name = "year"
+id = 153
 single_units = [{ unit = "year" }]
 
 [[categories]]
@@ -248,6 +262,7 @@ name = "length"
 
 [[categories.units]]
 name = "meter"
+id = 85
 single_units = [{ unit = "meter" }]
 
 [[categories]]
@@ -255,10 +270,12 @@ name = "mass"
 
 [[categories.units]]
 name = "gram"
+id = 59
 single_units = [{ unit = "gram" }]
 
 [[categories.units]]
 name = "kilogram"
+id = 75
 single_units = [{ unit = "kilogram" }]
 
 [[categories]]
@@ -266,8 +283,10 @@ name = "volume"
 
 [[categories.units]]
 name = "cubic-meter"
+id = 4100
 single_units = [{ unit = "meter", power = 3 }]
 
 [[categories.units]]
 name = "liter"
+id = 82
 single_units = [{ unit = "liter" }]
