@@ -11,7 +11,7 @@ use crate::{
 };
 
 // The categories and their units are generated from the units file,
-// `components/experimental/data/dimension/units.toml`.
+// `components/experimental/data/dimension/unit_ids.toml`.
 #[rustfmt::skip]
 mod generated;
 pub use generated::*;

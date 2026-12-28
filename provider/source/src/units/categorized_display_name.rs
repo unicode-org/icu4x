@@ -222,7 +222,7 @@ macro_rules! impl_units_display_names_providers {
 }
 
 // The providers of every category are generated from the units file,
-// `components/experimental/data/dimension/units.toml`.
+// `components/experimental/data/dimension/unit_ids.toml`.
 #[rustfmt::skip]
 mod generated;
 

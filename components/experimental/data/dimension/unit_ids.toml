@@ -15,6 +15,9 @@
 #
 # TODO(#8863): The IDs are not final. They can change until the first stable release of the
 # units.
+#
+# TODO(#8863): Add a `status` field, for the units that CLDR deprecates or moves to another
+# category.
 
 [area]
 square-meter = { id = 160, kind = "single" }
