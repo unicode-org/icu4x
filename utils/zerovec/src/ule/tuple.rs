@@ -47,14 +47,11 @@ macro_rules! tuple_ule {
             fn validate_bytes(bytes: &[u8]) -> Result<(), UleError> {
                 // expands to: 0size + size_of::<A>() + size_of::<B>();
                 let ule_bytes = 0usize $(+ size_of::<$t>())+;
-                // A tuple of only ZSTs has no bytes
-                if ule_bytes == 0 && bytes.is_empty() {
-                    return Ok(());
-                }
-                if ule_bytes == 0 || bytes.len() % ule_bytes != 0 {
+                if ule_len::<Self>(bytes) * ule_bytes != bytes.len() {
                     return Err(UleError::length::<Self>(bytes.len()));
                 }
-                for chunk in bytes.chunks(ule_bytes) {
+                // `chunks` panics on a chunk size of 0, and `bytes` is empty for ZSTs
+                for chunk in bytes.chunks(ule_bytes.max(1)) {
                     let mut i = 0;
                     $(
                         let j = i;

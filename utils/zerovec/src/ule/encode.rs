@@ -187,11 +187,8 @@ where
         #[allow(non_snake_case)]
         let S = size_of::<T::ULE>();
         debug_assert_eq!(self.len() * S, dst.len());
-        // `chunks_mut` panics on a chunk size of 0, and ZSTs have no bytes to write
-        if S == 0 {
-            return;
-        }
-        for (item, ref mut chunk) in self.iter().zip(dst.chunks_mut(S)) {
+        // `chunks_mut` panics on a chunk size of 0, and `dst` is empty for ZSTs
+        for (item, ref mut chunk) in self.iter().zip(dst.chunks_mut(S.max(1))) {
             let ule = item.to_unaligned();
             chunk.copy_from_slice(ULE::slice_as_bytes(slice::from_ref(&ule)));
         }
