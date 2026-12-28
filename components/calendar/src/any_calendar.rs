@@ -28,7 +28,7 @@ macro_rules! make_any_calendar {
         )+
     ) => {
         $(#[$any_calendar_meta])*
-        #[derive(Debug, Clone)]
+        #[derive(Debug)]
         #[allow(deprecated)]
         pub enum $any_calendar_ident {
             $(
@@ -36,6 +36,21 @@ macro_rules! make_any_calendar {
                 $(#[$variant_meta])*
                 $variant($ty),
             )+
+        }
+
+        #[allow(deprecated)]
+        impl Clone for $any_calendar_ident {
+            #[inline]
+            fn clone(&self) -> Self {
+                const {
+                    const fn assert_copy<T: Copy>() {}
+                    $(assert_copy::<$ty>();)+
+                }
+                // SAFETY: Every variant payload is statically asserted `Copy` above,
+                // so a bitwise copy is valid. `AnyCalendar` intentionally does not
+                // implement `Copy` publicly to allow non-`Copy` variants in the future.
+                unsafe { core::ptr::read(self) }
+            }
         }
 
         $(#[$any_date_meta])*
