@@ -1657,6 +1657,582 @@ let termini = Object.assign({
         ]
     },
 
+    "DateTimeFieldNamesUnstable.longEra": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.longEra(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.longEra",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.longEra(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.longYear": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.longYear(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.longYear",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.longYear(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.longQuarter": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.longQuarter(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.longQuarter",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.longQuarter(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.longMonth": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.longMonth(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.longMonth",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.longMonth(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.longWeekOfYear": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.longWeekOfYear(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.longWeekOfYear",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.longWeekOfYear(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.longWeekday": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.longWeekday(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.longWeekday",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.longWeekday(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.longDay": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.longDay(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.longDay",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.longDay(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.longDayPeriod": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.longDayPeriod(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.longDayPeriod",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.longDayPeriod(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.longHour": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.longHour(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.longHour",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.longHour(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.longMinute": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.longMinute(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.longMinute",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.longMinute(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.longSecond": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.longSecond(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.longSecond",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.longSecond(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.longTimeZoneName": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.longTimeZoneName(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.longTimeZoneName",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.longTimeZoneName(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.shortEra": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.shortEra(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.shortEra",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.shortEra(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.shortYear": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.shortYear(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.shortYear",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.shortYear(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.shortQuarter": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.shortQuarter(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.shortQuarter",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.shortQuarter(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.shortMonth": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.shortMonth(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.shortMonth",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.shortMonth(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.shortWeekOfYear": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.shortWeekOfYear(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.shortWeekOfYear",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.shortWeekOfYear(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.shortWeekday": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.shortWeekday(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.shortWeekday",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.shortWeekday(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.shortDay": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.shortDay(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.shortDay",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.shortDay(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.shortDayPeriod": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.shortDayPeriod(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.shortDayPeriod",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.shortDayPeriod(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.shortHour": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.shortHour(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.shortHour",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.shortHour(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.shortMinute": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.shortMinute(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.shortMinute",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.shortMinute(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.shortSecond": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.shortSecond(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.shortSecond",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.shortSecond(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.shortTimeZoneName": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.shortTimeZoneName(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.shortTimeZoneName",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.shortTimeZoneName(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.narrowEra": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.narrowEra(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.narrowEra",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.narrowEra(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.narrowYear": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.narrowYear(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.narrowYear",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.narrowYear(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.narrowQuarter": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.narrowQuarter(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.narrowQuarter",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.narrowQuarter(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.narrowMonth": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.narrowMonth(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.narrowMonth",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.narrowMonth(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.narrowWeekOfYear": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.narrowWeekOfYear(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.narrowWeekOfYear",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.narrowWeekOfYear(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.narrowWeekday": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.narrowWeekday(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.narrowWeekday",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.narrowWeekday(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.narrowDay": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.narrowDay(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.narrowDay",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.narrowDay(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.narrowDayPeriod": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.narrowDayPeriod(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.narrowDayPeriod",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.narrowDayPeriod(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.narrowHour": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.narrowHour(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.narrowHour",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.narrowHour(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.narrowMinute": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.narrowMinute(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.narrowMinute",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.narrowMinute(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.narrowSecond": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.narrowSecond(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.narrowSecond",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.narrowSecond(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
+    "DateTimeFieldNamesUnstable.narrowTimeZoneName": {
+        func: (localeName) => icu.DateTimeFieldNamesUnstable.narrowTimeZoneName(icu.Locale.fromString(localeName)),
+        // For avoiding webpacking minifying issues:
+        funcName: "DateTimeFieldNamesUnstable.narrowTimeZoneName",
+        expr: (localeName) => "icu.DateTimeFieldNamesUnstable.narrowTimeZoneName(icu.Locale.fromString(localeName))".replace(/([\( ])localeName([,\) \n])/, '$1' + localeName + '$2'),
+        parameters: [
+            
+            {
+                name: "locale_name",
+                type: "string",
+                typeUse: "string"
+            }
+            
+        ]
+    },
+
     "DecimalFormatter.format": {
         func: (selfLocaleName, selfGroupingStrategy, valueV) => icu.DecimalFormatter.createWithGroupingStrategy(icu.Locale.fromString(selfLocaleName), selfGroupingStrategy).format(icu.Decimal.fromString(valueV)),
         // For avoiding webpacking minifying issues:
