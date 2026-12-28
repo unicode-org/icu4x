@@ -225,8 +225,6 @@ impl<'a> Replaceable<'a> {
 
     /// Returns the full internal text as a `&str`.
     pub(crate) fn as_str(&self) -> &str {
-        // Validating `content` here would make debug builds quadratic: this is called for every
-        // rule that is tried. `from_hide` and `TransliteratorBuffer::into_string` check it instead.
         // SAFETY: Replaceable's invariant states that content is always valid UTF-8
         unsafe { str::from_utf8_unchecked(&self.content) }
     }
