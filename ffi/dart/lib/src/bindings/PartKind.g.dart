@@ -173,10 +173,10 @@ enum PartKind {
   ///
   /// See the [Rust documentation for `APPROXIMATELY_SIGN`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/percent/format/parts/constant.APPROXIMATELY_SIGN.html) for more information.
   percentApproximatelySign,
-  /// The `"compact"` part in category `"decimalCompact"`.
+  /// The `"literal"` part in category `"decimalCompact"`.
   ///
-  /// See the [Rust documentation for `COMPACT`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.COMPACT.html) for more information.
-  decimalCompactCompact;
+  /// See the [Rust documentation for `COMPACT_LITERAL`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.COMPACT_LITERAL.html) for more information.
+  decimalCompactLiteral;
 
   int get _ffi {
     switch (this) {
@@ -262,7 +262,7 @@ enum PartKind {
         return 2304;
       case percentApproximatelySign:
         return 2305;
-      case decimalCompactCompact:
+      case decimalCompactLiteral:
         return 2560;
     }
   }

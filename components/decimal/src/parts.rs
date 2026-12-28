@@ -84,7 +84,7 @@ pub const DECIMAL: Part = Part {
 ///
 /// ✨ *Enabled with the `unstable` Cargo feature.*
 #[cfg(feature = "unstable")]
-pub const COMPACT: Part = Part {
+pub const COMPACT_LITERAL: Part = Part {
     category: "decimalCompact",
-    value: "compact",
+    value: "literal",
 };

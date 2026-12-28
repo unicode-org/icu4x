@@ -639,7 +639,7 @@ impl Writeable for FormattedUnsignedCompactDecimal<'_> {
     }
 }
 
-/// Characters excluded from the edges of `parts::COMPACT` spans and emitted as untagged literals
+/// Characters excluded from the edges of `parts::COMPACT_LITERAL` spans and emitted as untagged literals
 /// instead (Unicode whitespace via [`char::is_whitespace`] and `Bidi_Control` characters).
 ///
 /// This is analogous to ICU4C's field trimming on `UNUM_COMPACT_FIELD`:
@@ -673,7 +673,7 @@ impl Writeable for CompactAffix<'_> {
             sink.write_str(leading)?;
         }
         if !compact.is_empty() {
-            sink.with_part(parts::COMPACT, |sink| sink.write_str(compact))?;
+            sink.with_part(parts::COMPACT_LITERAL, |sink| sink.write_str(compact))?;
         }
         if !trailing.is_empty() {
             sink.write_str(trailing)?;
@@ -855,8 +855,8 @@ mod tests {
         use crate::input::SignDisplay;
         use writeable::assert_writeable_parts_eq;
 
-        assert_eq!(parts::COMPACT.category, "decimalCompact");
-        assert_eq!(parts::COMPACT.value, "compact");
+        assert_eq!(parts::COMPACT_LITERAL.category, "decimalCompact");
+        assert_eq!(parts::COMPACT_LITERAL.value, "literal");
 
         let en_short =
             CompactDecimalFormatter::try_new_short(locale!("en").into(), Default::default())
@@ -872,7 +872,7 @@ mod tests {
                 (0, 1, parts::INTEGER),
                 (1, 2, parts::DECIMAL),
                 (2, 3, parts::FRACTION),
-                (3, 4, parts::COMPACT),
+                (3, 4, parts::COMPACT_LITERAL),
             ]
         );
         assert_writeable_parts_eq!(
@@ -881,7 +881,7 @@ mod tests {
             [
                 (0, 1, parts::MINUS_SIGN),
                 (1, 3, parts::INTEGER),
-                (3, 4, parts::COMPACT),
+                (3, 4, parts::COMPACT_LITERAL),
             ]
         );
         assert_writeable_parts_eq!(
@@ -892,10 +892,10 @@ mod tests {
                 (1, 2, parts::INTEGER),
                 (2, 3, parts::DECIMAL),
                 (3, 4, parts::FRACTION),
-                (4, 5, parts::COMPACT),
+                (4, 5, parts::COMPACT_LITERAL),
             ]
         );
-        // Below compact threshold: only inner decimal parts, no COMPACT part.
+        // Below compact threshold: only inner decimal parts, no COMPACT_LITERAL part.
         assert_writeable_parts_eq!(
             en_short.format(&843.into()),
             "843",
@@ -917,7 +917,7 @@ mod tests {
             [
                 (0, 6, parts::INTEGER),
                 (2, 3, parts::GROUP),
-                (6, 7, parts::COMPACT),
+                (6, 7, parts::COMPACT_LITERAL),
             ]
         );
         // Long form separates leading ASCII space from the compact word:
@@ -928,7 +928,7 @@ mod tests {
                 (0, 1, parts::INTEGER),
                 (1, 2, parts::DECIMAL),
                 (2, 3, parts::FRACTION),
-                (4, 12, parts::COMPACT),
+                (4, 12, parts::COMPACT_LITERAL),
             ]
         );
     }
@@ -948,7 +948,7 @@ mod tests {
         assert_writeable_parts_eq!(
             de_short.format(&987_654_321.into()),
             "988\u{a0}Mio.",
-            [(0, 3, parts::INTEGER), (5, 9, parts::COMPACT)]
+            [(0, 3, parts::INTEGER), (5, 9, parts::COMPACT_LITERAL)]
         );
         assert_writeable_parts_eq!(
             de_short.format(&98_765.into()),
@@ -958,7 +958,7 @@ mod tests {
         assert_writeable_parts_eq!(
             de_long.format(&987_654_321.into()),
             "988 Millionen",
-            [(0, 3, parts::INTEGER), (4, 13, parts::COMPACT)]
+            [(0, 3, parts::INTEGER), (4, 13, parts::COMPACT_LITERAL)]
         );
         assert_writeable_parts_eq!(
             de_long.format(&9_876.into()),
@@ -967,7 +967,7 @@ mod tests {
                 (0, 1, parts::INTEGER),
                 (1, 2, parts::DECIMAL),
                 (2, 3, parts::FRACTION),
-                (4, 11, parts::COMPACT),
+                (4, 11, parts::COMPACT_LITERAL),
             ]
         );
 
@@ -981,7 +981,7 @@ mod tests {
                 (0, 1, parts::INTEGER),
                 (1, 2, parts::DECIMAL),
                 (2, 3, parts::FRACTION),
-                (5, 7, parts::COMPACT),
+                (5, 7, parts::COMPACT_LITERAL),
             ]
         );
 
@@ -996,18 +996,18 @@ mod tests {
                 (0, 1, parts::INTEGER),
                 (1, 2, parts::DECIMAL),
                 (2, 3, parts::FRACTION),
-                (3, 6, parts::COMPACT),
+                (3, 6, parts::COMPACT_LITERAL),
             ]
         );
 
-        // Multi-word compact affixes keep internal whitespace inside COMPACT while trimming leading space
+        // Multi-word compact affixes keep internal whitespace inside COMPACT_LITERAL while trimming leading space
         let es_long =
             CompactDecimalFormatter::try_new_long(locale!("es").into(), Default::default())
                 .unwrap();
         assert_writeable_parts_eq!(
             es_long.format(&1_000_000_000.into()),
             "1 mil millones",
-            [(0, 1, parts::INTEGER), (2, 14, parts::COMPACT)]
+            [(0, 1, parts::INTEGER), (2, 14, parts::COMPACT_LITERAL)]
         );
         let es_short =
             CompactDecimalFormatter::try_new_short(locale!("es").into(), Default::default())
@@ -1015,7 +1015,7 @@ mod tests {
         assert_writeable_parts_eq!(
             es_short.format(&10_000_000_000i64.into()),
             "10\u{a0}mil\u{a0}M",
-            [(0, 2, parts::INTEGER), (4, 10, parts::COMPACT)]
+            [(0, 2, parts::INTEGER), (4, 10, parts::COMPACT_LITERAL)]
         );
     }
 
@@ -1023,19 +1023,19 @@ mod tests {
     fn test_write_to_parts_digitless_prefix_and_bidi() {
         use writeable::assert_writeable_parts_eq;
 
-        // Digitless pattern ("mille"): entire word is COMPACT
+        // Digitless pattern ("mille"): entire word is COMPACT_LITERAL
         let fr_long =
             CompactDecimalFormatter::try_new_long(locale!("fr").into(), Default::default())
                 .unwrap();
         assert_writeable_parts_eq!(
             fr_long.format(&1000.into()),
             "mille",
-            [(0, 5, parts::COMPACT)]
+            [(0, 5, parts::COMPACT_LITERAL)]
         );
         assert_writeable_parts_eq!(
             fr_long.format(&(-1000).into()),
             "-mille",
-            [(0, 1, parts::MINUS_SIGN), (1, 6, parts::COMPACT)]
+            [(0, 1, parts::MINUS_SIGN), (1, 6, parts::COMPACT_LITERAL)]
         );
 
         // Prefix pattern ("apem {0}"): trailing space after prefix is untagged
@@ -1045,14 +1045,14 @@ mod tests {
         assert_writeable_parts_eq!(
             ak_long.format(&1000.into()),
             "apem 1",
-            [(0, 4, parts::COMPACT), (5, 6, parts::INTEGER)]
+            [(0, 4, parts::COMPACT_LITERAL), (5, 6, parts::INTEGER)]
         );
         assert_writeable_parts_eq!(
             ak_long.format(&(-1000).into()),
             "-apem 1",
             [
                 (0, 1, parts::MINUS_SIGN),
-                (1, 5, parts::COMPACT),
+                (1, 5, parts::COMPACT_LITERAL),
                 (6, 7, parts::INTEGER),
             ]
         );
@@ -1064,7 +1064,7 @@ mod tests {
         assert_writeable_parts_eq!(
             he_short.format(&1000.into()),
             "1K\u{200f}",
-            [(0, 1, parts::INTEGER), (1, 2, parts::COMPACT)]
+            [(0, 1, parts::INTEGER), (1, 2, parts::COMPACT_LITERAL)]
         );
         let he_long =
             CompactDecimalFormatter::try_new_long(locale!("he").into(), Default::default())
@@ -1072,7 +1072,7 @@ mod tests {
         assert_writeable_parts_eq!(
             he_long.format(&1000.into()),
             "\u{200f}1 אלף",
-            [(3, 4, parts::INTEGER), (5, 11, parts::COMPACT)]
+            [(3, 4, parts::INTEGER), (5, 11, parts::COMPACT_LITERAL)]
         );
     }
 
@@ -1098,7 +1098,7 @@ mod tests {
                 (0, 1, parts::INTEGER),
                 (1, 2, parts::DECIMAL),
                 (2, 4, parts::FRACTION),
-                (6, 7, parts::COMPACT),
+                (6, 7, parts::COMPACT_LITERAL),
             ]
         );
 
@@ -1109,7 +1109,7 @@ mod tests {
             [
                 (0, 1, parts::PLUS_SIGN),
                 (1, 2, parts::INTEGER),
-                (3, 11, parts::COMPACT),
+                (3, 11, parts::COMPACT_LITERAL),
             ]
         );
 
@@ -1117,7 +1117,7 @@ mod tests {
         assert_writeable_parts_eq!(
             fr_long.format_with_exponent(&one, 3).unwrap(),
             "mille",
-            [(0, 5, parts::COMPACT)]
+            [(0, 5, parts::COMPACT_LITERAL)]
         );
 
         let forty_two: Decimal = 42.into();

@@ -60,7 +60,7 @@ export class PartKind {
         ["DurationNanosecond", 2058],
         ["PercentPercentSign", 2304],
         ["PercentApproximatelySign", 2305],
-        ["DecimalCompactCompact", 2560]
+        ["DecimalCompactLiteral", 2560]
     ]);
 
     static getAllEntries() {
@@ -481,13 +481,13 @@ export class PartKind {
      */
     static PercentApproximatelySign = PartKind.#objectValues[2305];
     /**
-     * The `"compact"` part in category `"decimalCompact"`.
+     * The `"literal"` part in category `"decimalCompact"`.
      *
-     * See the [Rust documentation for `COMPACT`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.COMPACT.html) for more information.
+     * See the [Rust documentation for `COMPACT_LITERAL`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.COMPACT_LITERAL.html) for more information.
      *
      * @experimental
      */
-    static DecimalCompactCompact = PartKind.#objectValues[2560];
+    static DecimalCompactLiteral = PartKind.#objectValues[2560];
 
 
     /**

@@ -121,10 +121,10 @@ int main() {
             std::cout << "Unexpected integer span in UTF-8 output" << std::endl;
             return 1;
         }
-        if (compact_span.kind != PartKind::DecimalCompactCompact ||
+        if (compact_span.kind != PartKind::DecimalCompactLiteral ||
             compact_span.kind.category() != PartCategory::DecimalCompact ||
             PartCategory(PartCategory::DecimalCompact).as_str() != "decimalCompact" ||
-            compact_span.kind.as_str() != "compact" ||
+            compact_span.kind.as_str() != "literal" ||
             compact_span.start != 5 || compact_span.end != 9 || compact_str != "Mio.") {
             std::cout << "Unexpected compact span in UTF-8 output" << std::endl;
             return 1;
@@ -141,7 +141,7 @@ int main() {
         std::u16string_view compact_str16(out16.data() + compact_span16.start, compact_span16.end - compact_span16.start);
         if (int_span16.kind != PartKind::DecimalDigitsInteger || int_span16.start != 0 || int_span16.end != 3 ||
             int_str16 != u"988" ||
-            compact_span16.kind != PartKind::DecimalCompactCompact || compact_span16.start != 4 ||
+            compact_span16.kind != PartKind::DecimalCompactLiteral || compact_span16.start != 4 ||
             compact_span16.end != 8 || compact_str16 != u"Mio.") {
             std::cout << "Unexpected spans in UTF-16 output" << std::endl;
             return 1;
@@ -165,7 +165,7 @@ int main() {
             (*parts)[1].value().kind != PartKind::DecimalDigitsInteger ||
             (*parts)[2].value().kind != PartKind::DecimalSymbolsDecimal ||
             (*parts)[3].value().kind != PartKind::DecimalDigitsFraction ||
-            (*parts)[4].value().kind != PartKind::DecimalCompactCompact) {
+            (*parts)[4].value().kind != PartKind::DecimalCompactLiteral) {
             std::cout << "Unexpected part kinds for en -2207" << std::endl;
             return 1;
         }
@@ -189,7 +189,7 @@ int main() {
         if ((*parts)[0].value().kind != PartKind::DecimalDigitsInteger ||
             (*parts)[1].value().kind != PartKind::DecimalSymbolsDecimal ||
             (*parts)[2].value().kind != PartKind::DecimalDigitsFraction ||
-            compact_span.kind != PartKind::DecimalCompactCompact ||
+            compact_span.kind != PartKind::DecimalCompactLiteral ||
             compact_str != "million") {
             std::cout << "Unexpected parts for fr 1.20 million" << std::endl;
             return 1;
@@ -199,7 +199,7 @@ int main() {
         std::unique_ptr<Decimal> one = Decimal::from(1);
         std::u16string out16 = fmt->format_with_exponent_to_parts16(*one, 3, *parts).ok().value();
         if (out16 != u"mille" || parts->len() != 1 ||
-            (*parts)[0].value().kind != PartKind::DecimalCompactCompact ||
+            (*parts)[0].value().kind != PartKind::DecimalCompactLiteral ||
             (*parts)[0].value().start != 0 || (*parts)[0].value().end != 5) {
             std::cout << "Unexpected parts for fr digitless mille" << std::endl;
             return 1;
