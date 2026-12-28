@@ -269,47 +269,44 @@ impl BakedExporter {
             data
         };
 
-        let formatted = if self.pretty {
-            use std::process::{Command, Stdio};
-            let mut rustfmt = Command::new("rustfmt")
+        std::fs::create_dir_all(path.parent().unwrap())?;
+        {
+            let mut file = crlify::BufWriterWithLineEndingFix::new(
+                File::create(&path).map_err(|e| DataError::from(e).with_path_context(&path))?,
+            );
+            write!(file, "// @generated\n{data}")
+                .map_err(|e| DataError::from(e).with_path_context(&path))?;
+            file.flush()
+                .map_err(|e| DataError::from(e).with_path_context(&path))?;
+        }
+
+        if self.pretty {
+            let output = std::process::Command::new("rustfmt")
                 .arg("--config")
-                .arg("newline_style=unix")
+                .arg("newline_style=native")
                 .arg("--config")
                 .arg("normalize_doc_attributes=true")
                 .arg("--config")
                 .arg("max_width=5000000") // better to format wide than to not format
                 // currently unnecessary, may become necessary for format_macro_bodies
-                // in the future
+                // and format_generated_files in the future
                 .arg("--config")
                 .arg("unstable_features=true")
                 .arg("--config")
                 .arg("format_macro_bodies=true")
-                .stdin(Stdio::piped())
-                .stdout(Stdio::piped())
-                .spawn()?;
-            let mut rustfmt_stdin = rustfmt.stdin.take().unwrap();
-            write!(rustfmt_stdin, "{data}")?;
-
-            drop(rustfmt_stdin); // EOF
-
-            let output = rustfmt.wait_with_output()?;
+                .arg("--config")
+                .arg("format_generated_files=true")
+                .arg("--")
+                .arg(&path)
+                .output()?;
             if !output.status.success() {
                 let stderr = String::from_utf8(output.stderr)
                     .map_err(|_| DataError::custom("rustfmt output not utf-8"))?;
                 return Err(DataError::custom("rustfmt failed").with_display_context(&stderr));
             }
-            String::from_utf8(output.stdout)
-                .map_err(|_| DataError::custom("rustfmt output not utf-8"))?
-        } else {
-            data.to_string()
-        };
+        }
 
-        std::fs::create_dir_all(path.parent().unwrap())?;
-        let mut file = crlify::BufWriterWithLineEndingFix::new(
-            File::create(&path).map_err(|e| DataError::from(e).with_path_context(&path))?,
-        );
-        write!(file, "// @generated\n{formatted}")
-            .map_err(|e| DataError::from(e).with_path_context(&path))
+        Ok(())
     }
 
     fn write_impl_macros(
