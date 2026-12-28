@@ -3,7 +3,7 @@
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
 use crate::measure::measureunit::MeasureUnit;
-use crate::measure::provider::single_unit::SingleUnit;
+use crate::measure::provider::single_unit::{SingleUnit, UnitId};
 use crate::units::ratio::IcuRatio;
 use crate::units::{InvalidConversionError, provider};
 use crate::units::{
@@ -206,7 +206,7 @@ impl ConverterFactory {
             factory: &ConverterFactory,
             single_units: &[SingleUnit],
             sign: i16,
-            map: &mut LiteMap<u16, PowersInfo>,
+            map: &mut LiteMap<UnitId, PowersInfo>,
         ) -> Result<(), InvalidConversionError> {
             for single_unit in single_units {
                 let conversion_info = factory
@@ -237,7 +237,7 @@ impl ConverterFactory {
             basic_units: &ZeroSlice<SingleUnit>,
             original_power: i16,
             sign: i16,
-            map: &mut LiteMap<u16, PowersInfo>,
+            map: &mut LiteMap<UnitId, PowersInfo>,
         ) {
             for item in basic_units.iter() {
                 let item_power = (item.power as i16) * original_power;

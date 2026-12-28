@@ -6,7 +6,7 @@ use std::collections::HashSet;
 
 use crate::SourceDataProvider;
 use crate::{cldr_serde, units::helpers::ScientificNumber};
-use icu::experimental::measure::provider::single_unit::UnitID;
+use icu::experimental::measure::provider::single_unit::UnitId;
 use icu::experimental::units::provider::{ConversionInfo, UnitsInfo, UnitsInfoV1};
 use icu_provider::prelude::*;
 use zerovec::VarZeroVec;
@@ -24,7 +24,7 @@ impl DataProvider<UnitsInfoV1> for SourceDataProvider {
             .read_and_parse("supplemental/units.json")?;
 
         struct ConversionInfoPreProcessing<'a> {
-            unit_id: UnitID,
+            unit_id: UnitId,
             base_unit: &'a str,
             factor_scientific: ScientificNumber,
             offset_scientific: ScientificNumber,
@@ -92,14 +92,14 @@ impl crate::IterableDataProviderCached<UnitsInfoV1> for SourceDataProvider {
 fn test_basic() {
     use icu::experimental::measure::parser::ids::unit_id;
     use icu::experimental::measure::provider::si_prefix::{Base, SiPrefix};
-    use icu::experimental::measure::provider::single_unit::SingleUnit;
+    use icu::experimental::measure::provider::single_unit::{SingleUnit, UnitId};
     use icu::experimental::units::provider::*;
     use icu::locale::data_locale;
     use icu_provider::prelude::*;
     use num_bigint::BigUint;
     use num_rational::Ratio;
     use zerofrom::ZeroFrom;
-    use zerovec::ZeroVec;
+    use zerovec::{ZeroVec, ule::AsULE};
 
     let provider = SourceDataProvider::new_testing();
 
@@ -156,12 +156,14 @@ fn test_basic() {
     );
 
     let foot_index = unit_id("foot").unwrap();
-    let foot_convert_index = units_info
-        .conversion_info_by_unit_id(foot_index)
-        .unwrap()
-        .unit_id;
+    let foot_convert_index = UnitId::from_unaligned(
+        units_info
+            .conversion_info_by_unit_id(foot_index)
+            .unwrap()
+            .unit_id,
+    );
     let foot_convert_ule = units_info
-        .conversion_info_by_unit_id(foot_convert_index.as_unsigned_int())
+        .conversion_info_by_unit_id(foot_convert_index)
         .unwrap();
     let foot_convert: ConversionInfo = ZeroFrom::zero_from(foot_convert_ule);
     let ft_to_m = Ratio::new(BigUint::from(3048u32), BigUint::from(10000u32));
@@ -169,7 +171,7 @@ fn test_basic() {
     assert_eq!(
         foot_convert,
         ConversionInfo {
-            unit_id: foot_convert_index.as_unsigned_int(),
+            unit_id: foot_convert_index,
             basic_units: {
                 let base_unit = vec![SingleUnit {
                     power: 1,
