@@ -39,6 +39,7 @@ pub(crate) struct BuddhistEra;
 impl GregorianYears for BuddhistEra {
     const EXTENDED_YEAR_OFFSET: i32 = -543;
 
+    #[inline]
     fn extended_from_era_year(
         &self,
         era: Option<&[u8]>,
@@ -61,10 +62,12 @@ impl GregorianYears for BuddhistEra {
         }
     }
 
+    #[inline]
     fn debug_name(&self) -> &'static str {
         "Buddhist"
     }
 
+    #[inline]
     fn calendar_algorithm(&self) -> Option<CalendarAlgorithm> {
         Some(CalendarAlgorithm::Buddhist)
     }

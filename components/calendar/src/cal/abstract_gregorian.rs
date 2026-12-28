@@ -27,6 +27,7 @@ pub(crate) trait GregorianYears: Clone + core::fmt::Debug {
 
     fn era_year_from_extended(&self, extended_year: i32, month: u8, day: u8) -> EraYear;
 
+    #[inline]
     fn calendar_algorithm(&self) -> Option<CalendarAlgorithm> {
         None
     }
@@ -48,18 +49,22 @@ impl core::ops::Sub<AbstractGregorianYear> for AbstractGregorianYear {
 }
 
 impl AbstractGregorianYear {
+    #[inline]
     pub(crate) fn from_extended_year<Y: GregorianYears>(extended_year: i32) -> Self {
         Self {
             iso_year: extended_year + Y::EXTENDED_YEAR_OFFSET,
         }
     }
     #[allow(unused)] // only in ixdtf, jiff, ...
+    #[inline]
     pub(crate) fn from_iso_year(iso_year: i32) -> Self {
         Self { iso_year }
     }
+    #[inline]
     pub(crate) fn to_extended_year<Y: GregorianYears>(self) -> i32 {
         self.iso_year - Y::EXTENDED_YEAR_OFFSET
     }
+    #[inline]
     pub(crate) fn to_iso_year(self) -> i32 {
         self.iso_year
     }
@@ -96,6 +101,7 @@ impl<Y: GregorianYears> DateFieldsResolver for AbstractGregorian<Y> {
     // Gregorian year
     type YearInfo = AbstractGregorianYear;
 
+    #[inline]
     fn days_in_provided_month(year: AbstractGregorianYear, month: u8) -> u8 {
         if month == 2 {
             28 + calendrical_calculations::gregorian::is_leap_year(year.iso_year) as u8
@@ -133,6 +139,7 @@ impl<Y: GregorianYears> DateFieldsResolver for AbstractGregorian<Y> {
         Ok(REFERENCE_YEAR)
     }
 
+    #[inline]
     fn to_rata_die_inner(year: Self::YearInfo, month: u8, day: u8) -> RataDie {
         calendrical_calculations::gregorian::fixed_from_gregorian(year.iso_year, month, day)
     }
@@ -163,6 +170,7 @@ impl<Y: GregorianYears> Calendar for AbstractGregorian<Y> {
     type Year = EraYear;
     type DateCompatibilityError = core::convert::Infallible;
 
+    #[inline]
     fn new_date(
         &self,
         year: types::YearInput,
@@ -173,6 +181,7 @@ impl<Y: GregorianYears> Calendar for AbstractGregorian<Y> {
             .map(ArithmeticDate::cast)
     }
 
+    #[inline]
     fn from_fields(
         &self,
         fields: types::DateFields,
@@ -181,6 +190,7 @@ impl<Y: GregorianYears> Calendar for AbstractGregorian<Y> {
         ArithmeticDate::from_fields(fields, options, self).map(ArithmeticDate::cast)
     }
 
+    #[inline]
     fn from_rata_die(&self, date: RataDie) -> Self::DateInner {
         // by precondition the year cannot exceed i32, so the error case is unreachable
         let (iso_year, month, day) =
@@ -190,34 +200,42 @@ impl<Y: GregorianYears> Calendar for AbstractGregorian<Y> {
         ArithmeticDate::new_unchecked(AbstractGregorianYear { iso_year }, month, day)
     }
 
+    #[inline]
     fn to_rata_die(&self, date: &Self::DateInner) -> RataDie {
         date.to_rata_die()
     }
 
+    #[inline]
     fn has_cheap_iso_conversion(&self) -> bool {
         true
     }
 
+    #[inline]
     fn from_iso(&self, iso: IsoDateInner) -> Self::DateInner {
         iso.0
     }
 
+    #[inline]
     fn to_iso(&self, date: &Self::DateInner) -> IsoDateInner {
         IsoDateInner(*date)
     }
 
+    #[inline]
     fn months_in_year(&self, date: &Self::DateInner) -> u8 {
         AbstractGregorian::<IsoEra>::months_in_provided_year(date.year())
     }
 
+    #[inline]
     fn days_in_year(&self, date: &Self::DateInner) -> u16 {
         365 + calendrical_calculations::gregorian::is_leap_year(date.year().iso_year) as u16
     }
 
+    #[inline]
     fn days_in_month(&self, date: &Self::DateInner) -> u8 {
         AbstractGregorian::<IsoEra>::days_in_provided_month(date.year(), date.month())
     }
 
+    #[inline]
     fn add(
         &self,
         date: &Self::DateInner,
@@ -227,6 +245,7 @@ impl<Y: GregorianYears> Calendar for AbstractGregorian<Y> {
         date.added(duration, &AbstractGregorian(IsoEra), options)
     }
 
+    #[inline]
     fn until(
         &self,
         date1: &Self::DateInner,
@@ -236,6 +255,7 @@ impl<Y: GregorianYears> Calendar for AbstractGregorian<Y> {
         date1.until(date2, &AbstractGregorian(IsoEra), options)
     }
 
+    #[inline]
     fn check_date_compatibility(&self, other: &Self) -> Result<(), Self::DateCompatibilityError> {
         // The GregorianYears generic only affects constructors and year_info,
         // it does not affect date identity.
@@ -243,6 +263,7 @@ impl<Y: GregorianYears> Calendar for AbstractGregorian<Y> {
         Ok(())
     }
 
+    #[inline]
     fn year_info(&self, date: &Self::DateInner) -> Self::Year {
         self.0.era_year_from_extended(
             date.year().to_extended_year::<Y>(),
@@ -251,18 +272,22 @@ impl<Y: GregorianYears> Calendar for AbstractGregorian<Y> {
         )
     }
 
+    #[inline]
     fn is_in_leap_year(&self, date: &Self::DateInner) -> bool {
         calendrical_calculations::gregorian::is_leap_year(date.year().iso_year)
     }
 
+    #[inline]
     fn month(&self, date: &Self::DateInner) -> types::MonthInfo {
         types::MonthInfo::new(self, date.cast())
     }
 
+    #[inline]
     fn day_of_month(&self, date: &Self::DateInner) -> types::DayOfMonth {
         types::DayOfMonth(date.day())
     }
 
+    #[inline]
     fn day_of_year(&self, date: &Self::DateInner) -> types::DayOfYear {
         types::DayOfYear(
             calendrical_calculations::gregorian::days_before_month(
@@ -272,10 +297,12 @@ impl<Y: GregorianYears> Calendar for AbstractGregorian<Y> {
         )
     }
 
+    #[inline]
     fn debug_name(&self) -> &'static str {
         self.0.debug_name()
     }
 
+    #[inline]
     fn calendar_algorithm(&self) -> Option<CalendarAlgorithm> {
         self.0.calendar_algorithm()
     }
@@ -295,6 +322,7 @@ macro_rules! impl_with_abstract_gregorian {
             type DateInner = $inner_date_ty;
             type Year = types::EraYear;
             type DateCompatibilityError = core::convert::Infallible;
+            #[inline]
             fn new_date(
                 &self,
                 year: types::YearInput,
@@ -307,6 +335,7 @@ macro_rules! impl_with_abstract_gregorian {
                     .map($inner_date_ty)
             }
 
+            #[inline]
             fn from_fields(
                 &self,
                 fields: crate::types::DateFields,
@@ -318,6 +347,7 @@ macro_rules! impl_with_abstract_gregorian {
                     .map($inner_date_ty)
             }
 
+            #[inline]
             fn from_rata_die(&self, rd: crate::types::RataDie) -> Self::DateInner {
                 let $self_ident = self;
                 $inner_date_ty(
@@ -325,6 +355,7 @@ macro_rules! impl_with_abstract_gregorian {
                 )
             }
 
+            #[inline]
             fn to_rata_die(&self, date: &Self::DateInner) -> crate::types::RataDie {
                 let $self_ident = self;
                 crate::cal::abstract_gregorian::AbstractGregorian($eras_expr).to_rata_die(&date.0)
@@ -370,6 +401,7 @@ macro_rules! impl_with_abstract_gregorian {
                 crate::cal::abstract_gregorian::AbstractGregorian($eras_expr).days_in_month(&date.0)
             }
 
+            #[inline]
             fn add(
                 &self,
                 date: &Self::DateInner,
@@ -382,6 +414,7 @@ macro_rules! impl_with_abstract_gregorian {
                     .map($inner_date_ty)
             }
 
+            #[inline]
             fn until(
                 &self,
                 date1: &Self::DateInner,
@@ -393,6 +426,7 @@ macro_rules! impl_with_abstract_gregorian {
                     .until(&date1.0, &date2.0, options)
             }
 
+            #[inline]
             fn check_date_compatibility(
                 &self,
                 other: &Self,
@@ -435,11 +469,13 @@ macro_rules! impl_with_abstract_gregorian {
                 crate::cal::abstract_gregorian::AbstractGregorian($eras_expr).day_of_year(&date.0)
             }
 
+            #[inline]
             fn debug_name(&self) -> &'static str {
                 let $self_ident = self;
                 crate::cal::abstract_gregorian::AbstractGregorian($eras_expr).debug_name()
             }
 
+            #[inline]
             fn calendar_algorithm(&self) -> Option<crate::preferences::CalendarAlgorithm> {
                 let $self_ident = self;
                 crate::cal::abstract_gregorian::AbstractGregorian($eras_expr).calendar_algorithm()

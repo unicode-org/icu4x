@@ -766,6 +766,7 @@ pub enum AnyCalendarKind {
 }
 
 impl AnyCalendarKind {
+    #[inline]
     #[deprecated(since = "2.2.0", note = "use `AnyCalendarKind::try_new`")]
     /// Selects the [`AnyCalendarKind`] appropriate for the given [`CalendarPreferences`].
     pub fn new(prefs: CalendarPreferences) -> Self {
@@ -932,6 +933,7 @@ impl IntoAnyCalendar for AnyCalendar {
 
 impl<C: IntoAnyCalendar> Date<C> {
     /// Type-erase the date, converting it to a date for [`AnyCalendar`]
+    #[inline]
     pub fn to_any(self) -> Date<AnyCalendar> {
         Date::from_raw(
             self.calendar().date_to_any(self.inner()),

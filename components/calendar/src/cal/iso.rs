@@ -30,6 +30,7 @@ impl_with_abstract_gregorian!(Iso, IsoDateInner, IsoEra, _x, IsoEra);
 pub(crate) struct IsoEra;
 
 impl GregorianYears for IsoEra {
+    #[inline]
     fn extended_from_era_year(
         &self,
         era: Option<&[u8]>,
@@ -52,6 +53,7 @@ impl GregorianYears for IsoEra {
         }
     }
 
+    #[inline]
     fn debug_name(&self) -> &'static str {
         "ISO"
     }

@@ -117,6 +117,7 @@ pub trait Calendar: crate::cal::scaffold::UnstableSealed {
     /// Construct the date from an ISO date.
     ///
     /// Only called if `HAS_CHEAP_ISO_CONVERSION` is set.
+    #[inline]
     #[expect(clippy::wrong_self_convention)]
     fn from_iso(&self, iso: IsoDateInner) -> Self::DateInner {
         // `from_rata_die` precondition is satified by `to_rata_die`
@@ -125,6 +126,7 @@ pub trait Calendar: crate::cal::scaffold::UnstableSealed {
     /// Obtain an ISO date from this date.
     ///
     /// Only called if `HAS_CHEAP_ISO_CONVERSION` is set.
+    #[inline]
     fn to_iso(&self, date: &Self::DateInner) -> IsoDateInner {
         // `from_rata_die` precondition is satified by `to_rata_die`
         Iso.from_rata_die(self.to_rata_die(date))
@@ -156,6 +158,7 @@ pub trait Calendar: crate::cal::scaffold::UnstableSealed {
     fn year_info(&self, date: &Self::DateInner) -> Self::Year;
 
     /// The [extended year](crate::Date::extended_year).
+    #[inline]
     fn extended_year(&self, date: &Self::DateInner) -> i32 {
         self.year_info(date).into().extended_year()
     }

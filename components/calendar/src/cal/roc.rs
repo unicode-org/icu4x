@@ -41,6 +41,7 @@ pub(crate) struct RocEra;
 impl GregorianYears for RocEra {
     const EXTENDED_YEAR_OFFSET: i32 = 1911;
 
+    #[inline]
     fn extended_from_era_year(
         &self,
         era: Option<&[u8]>,
@@ -75,10 +76,12 @@ impl GregorianYears for RocEra {
         }
     }
 
+    #[inline]
     fn debug_name(&self) -> &'static str {
         "ROC"
     }
 
+    #[inline]
     fn calendar_algorithm(&self) -> Option<CalendarAlgorithm> {
         Some(CalendarAlgorithm::Roc)
     }

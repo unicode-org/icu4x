@@ -33,6 +33,7 @@ pub enum EthiopianEraStyle {
 }
 
 impl EthiopianEraStyle {
+    #[inline]
     pub(crate) fn coptic_year_offset(self) -> i32 {
         match self {
             Self::AmeteMihret => AMETE_MIHRET_OFFSET,
@@ -82,6 +83,7 @@ impl EthiopianEraStyle {
 pub struct Ethiopian(EthiopianEraStyle);
 
 impl Default for Ethiopian {
+    #[inline]
     fn default() -> Self {
         Self(EthiopianEraStyle::AmeteMihret)
     }
@@ -95,10 +97,12 @@ impl DateFieldsResolver for Ethiopian {
     // Coptic year
     type YearInfo = CopticYear;
 
+    #[inline]
     fn days_in_provided_month(year: Self::YearInfo, month: u8) -> u8 {
         Coptic::days_in_provided_month(year, month)
     }
 
+    #[inline]
     fn months_in_provided_year(year: Self::YearInfo) -> u8 {
         Coptic::months_in_provided_year(year)
     }
@@ -143,6 +147,7 @@ impl DateFieldsResolver for Ethiopian {
         Coptic::reference_year_from_month_day(month, day)
     }
 
+    #[inline]
     fn to_rata_die_inner(year: Self::YearInfo, month: u8, day: u8) -> RataDie {
         Coptic::to_rata_die_inner(year, month, day)
     }
@@ -154,6 +159,7 @@ impl Calendar for Ethiopian {
     type Year = <Coptic as Calendar>::Year;
     type DateCompatibilityError = <Coptic as Calendar>::DateCompatibilityError;
 
+    #[inline]
     fn new_date(
         &self,
         year: types::YearInput,
@@ -166,6 +172,7 @@ impl Calendar for Ethiopian {
             .map(EthiopianDateInner)
     }
 
+    #[inline]
     fn from_fields(
         &self,
         fields: DateFields,
@@ -177,14 +184,17 @@ impl Calendar for Ethiopian {
             .map(EthiopianDateInner)
     }
 
+    #[inline]
     fn from_rata_die(&self, rd: RataDie) -> Self::DateInner {
         EthiopianDateInner(Coptic.from_rata_die(rd))
     }
 
+    #[inline]
     fn to_rata_die(&self, date: &Self::DateInner) -> RataDie {
         date.0.0.to_rata_die()
     }
 
+    #[inline]
     fn has_cheap_iso_conversion(&self) -> bool {
         false
     }
@@ -204,6 +214,7 @@ impl Calendar for Ethiopian {
         Coptic.days_in_month(&date.0)
     }
 
+    #[inline]
     fn add(
         &self,
         date: &Self::DateInner,
@@ -215,6 +226,7 @@ impl Calendar for Ethiopian {
             .map(EthiopianDateInner)
     }
 
+    #[inline]
     fn until(
         &self,
         date1: &Self::DateInner,
@@ -224,6 +236,7 @@ impl Calendar for Ethiopian {
         Coptic.until(&date1.0, &date2.0, options)
     }
 
+    #[inline]
     fn check_date_compatibility(&self, other: &Self) -> Result<(), Self::DateCompatibilityError> {
         let _does_not_affect_semantics = other.era_style();
         Ok(())
@@ -273,6 +286,7 @@ impl Calendar for Ethiopian {
         Coptic.day_of_year(&date.0)
     }
 
+    #[inline]
     fn debug_name(&self) -> &'static str {
         match self.0 {
             EthiopianEraStyle::AmeteMihret => "Ethiopian",
@@ -280,6 +294,7 @@ impl Calendar for Ethiopian {
         }
     }
 
+    #[inline]
     fn calendar_algorithm(&self) -> Option<crate::preferences::CalendarAlgorithm> {
         match self.0 {
             EthiopianEraStyle::AmeteMihret => Some(crate::preferences::CalendarAlgorithm::Ethiopic),
@@ -290,11 +305,13 @@ impl Calendar for Ethiopian {
 
 impl Ethiopian {
     /// Construct a new Ethiopian Calendar for the Amete Mihret era naming scheme
+    #[inline]
     pub const fn new() -> Self {
         Self(EthiopianEraStyle::AmeteMihret)
     }
 
     /// Construct a new Ethiopian Calendar with an explicit [`EthiopianEraStyle`].
+    #[inline]
     pub const fn new_with_era_style(era_style: EthiopianEraStyle) -> Self {
         Self(era_style)
     }

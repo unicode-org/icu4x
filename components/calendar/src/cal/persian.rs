@@ -55,6 +55,7 @@ pub struct PersianDateInner(ArithmeticDate<Persian>);
 impl DateFieldsResolver for Persian {
     type YearInfo = i32;
 
+    #[inline]
     fn days_in_provided_month(year: i32, month: u8) -> u8 {
         // months are 30 days
         30
@@ -105,6 +106,7 @@ impl DateFieldsResolver for Persian {
         Ok(persian_year)
     }
 
+    #[inline]
     fn to_rata_die_inner(year: Self::YearInfo, month: u8, day: u8) -> RataDie {
         calendrical_calculations::persian::fixed_from_fast_persian(year, month, day)
     }
@@ -116,6 +118,7 @@ impl Calendar for Persian {
     type Year = types::EraYear;
     type DateCompatibilityError = core::convert::Infallible;
 
+    #[inline]
     fn new_date(
         &self,
         year: types::YearInput,
@@ -125,6 +128,7 @@ impl Calendar for Persian {
         ArithmeticDate::from_input_year_month_code_day(year, month, day, self).map(PersianDateInner)
     }
 
+    #[inline]
     fn from_fields(
         &self,
         fields: DateFields,
@@ -133,6 +137,7 @@ impl Calendar for Persian {
         ArithmeticDate::from_fields(fields, options, self).map(PersianDateInner)
     }
 
+    #[inline]
     fn from_rata_die(&self, rd: RataDie) -> Self::DateInner {
         // by precondition the year cannot exceed i32, so the error case is unreachable
         let (year, month, day) =
@@ -142,6 +147,7 @@ impl Calendar for Persian {
         PersianDateInner(ArithmeticDate::new_unchecked(year, month, day))
     }
 
+    #[inline]
     fn to_rata_die(&self, date: &Self::DateInner) -> RataDie {
         date.0.to_rata_die()
     }
@@ -166,6 +172,7 @@ impl Calendar for Persian {
         Self::days_in_provided_month(date.0.year(), date.0.month())
     }
 
+    #[inline]
     fn add(
         &self,
         date: &Self::DateInner,
@@ -175,6 +182,7 @@ impl Calendar for Persian {
         date.0.added(duration, self, options).map(PersianDateInner)
     }
 
+    #[inline]
     fn until(
         &self,
         date1: &Self::DateInner,
@@ -184,6 +192,7 @@ impl Calendar for Persian {
         date1.0.until(&date2.0, self, options)
     }
 
+    #[inline]
     fn check_date_compatibility(&self, &Self: &Self) -> Result<(), Self::DateCompatibilityError> {
         Ok(())
     }
@@ -223,10 +232,12 @@ impl Calendar for Persian {
         )
     }
 
+    #[inline]
     fn debug_name(&self) -> &'static str {
         "Persian"
     }
 
+    #[inline]
     fn calendar_algorithm(&self) -> Option<crate::preferences::CalendarAlgorithm> {
         Some(crate::preferences::CalendarAlgorithm::Persian)
     }

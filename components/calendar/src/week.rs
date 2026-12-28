@@ -106,6 +106,7 @@ impl WeekCalculator {
     };
 
     /// Returns the zero based index of `weekday` vs this calendar's start of week.
+    #[inline]
     fn weekday_index(self, weekday: Weekday) -> i8 {
         (7 + (weekday as i8) - (self.first_weekday as i8)) % 7
     }
@@ -159,6 +160,7 @@ impl WeekCalculator {
 }
 
 /// Returns the weekday that's `num_days` after `weekday`.
+#[inline]
 fn add_to_weekday(weekday: Weekday, num_days: i32) -> Weekday {
     let new_weekday = (7 + (weekday as i32) + (num_days % 7)) % 7;
     Weekday::from_days_since_sunday(new_weekday as isize)
@@ -279,6 +281,7 @@ pub struct WeekdaySetIterator {
 
 impl WeekdaySetIterator {
     /// Creates the Iterator. Sets `current_day` to the day after `first_weekday`.
+    #[inline]
     pub(crate) fn new(first_weekday: Weekday, weekend: WeekdaySet) -> Self {
         WeekdaySetIterator {
             first_weekday,

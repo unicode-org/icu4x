@@ -74,22 +74,26 @@ pub(crate) struct HebrewYear {
 }
 
 impl PartialEq for HebrewYear {
+    #[inline]
     fn eq(&self, other: &Self) -> bool {
         self.value == other.value
     }
 }
 impl Eq for HebrewYear {}
 impl core::hash::Hash for HebrewYear {
+    #[inline]
     fn hash<H: core::hash::Hasher>(&self, state: &mut H) {
         self.value.hash(state);
     }
 }
 impl PartialOrd for HebrewYear {
+    #[inline]
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
         Some(self.cmp(other))
     }
 }
 impl Ord for HebrewYear {
+    #[inline]
     fn cmp(&self, other: &Self) -> Ordering {
         self.value.cmp(&other.value)
     }
@@ -107,22 +111,26 @@ impl PackWithMD for HebrewYear {
     /// The first byte is the [`Keviyah`], the remaining four the YMD as encoded by [`i32::pack`].
     type Packed = [u8; 5];
 
+    #[inline]
     fn pack(self, month: u8, day: u8) -> Self::Packed {
         let a = self.keviyah as u8;
         let [b, c, d, e] = self.value.pack(month, day);
         [a, b, c, d, e]
     }
 
+    #[inline]
     fn unpack_year([a, b, c, d, e]: Self::Packed) -> Self {
         let value = i32::unpack_year([b, c, d, e]);
         let keviyah = Keviyah::from_integer(a);
         Self { keviyah, value }
     }
 
+    #[inline]
     fn unpack_month([_, b, c, d, e]: Self::Packed) -> u8 {
         i32::unpack_month([b, c, d, e])
     }
 
+    #[inline]
     fn unpack_day([_, b, c, d, e]: Self::Packed) -> u8 {
         i32::unpack_day([b, c, d, e])
     }
@@ -131,6 +139,7 @@ impl PackWithMD for HebrewYear {
 impl HebrewYear {
     /// Convenience method to compute for a given year. Don't use this if you actually need
     /// a [`YearInfo`] that you want to call `.new_year()` on.
+    #[inline]
     fn compute(value: i32) -> Self {
         Self {
             keviyah: YearInfo::compute_for(value).keviyah,
@@ -138,6 +147,7 @@ impl HebrewYear {
         }
     }
 
+    #[inline]
     fn new_year(self) -> RataDie {
         self.keviyah.year_info(self.value).new_year()
     }
@@ -145,10 +155,12 @@ impl HebrewYear {
 
 impl DateFieldsResolver for Hebrew {
     type YearInfo = HebrewYear;
+    #[inline]
     fn days_in_provided_month(year: HebrewYear, ordinal_month: u8) -> u8 {
         year.keviyah.month_len(ordinal_month)
     }
 
+    #[inline]
     fn months_in_provided_year(year: HebrewYear) -> u8 {
         12 + year.keviyah.is_leap() as u8
     }
@@ -262,6 +274,7 @@ impl DateFieldsResolver for Hebrew {
         Ok(ordinal_month)
     }
 
+    #[inline]
     fn month_from_ordinal(&self, year: Self::YearInfo, ordinal_month: u8) -> Month {
         let is_leap = year.keviyah.is_leap();
         Month::new_unchecked(
@@ -270,6 +283,7 @@ impl DateFieldsResolver for Hebrew {
         )
     }
 
+    #[inline]
     fn to_rata_die_inner(year: Self::YearInfo, month: u8, day: u8) -> RataDie {
         year.new_year() + year.keviyah.days_preceding(month) as i64 + (day - 1) as i64
     }
@@ -281,6 +295,7 @@ impl Calendar for Hebrew {
     type Year = types::EraYear;
     type DateCompatibilityError = core::convert::Infallible;
 
+    #[inline]
     fn new_date(
         &self,
         year: types::YearInput,
@@ -290,6 +305,7 @@ impl Calendar for Hebrew {
         ArithmeticDate::from_input_year_month_code_day(year, month, day, self).map(HebrewDateInner)
     }
 
+    #[inline]
     fn from_fields(
         &self,
         fields: DateFields,
@@ -319,26 +335,32 @@ impl Calendar for Hebrew {
         HebrewDateInner(ArithmeticDate::new_unchecked(year, month, day))
     }
 
+    #[inline]
     fn to_rata_die(&self, date: &Self::DateInner) -> RataDie {
         date.0.to_rata_die()
     }
 
+    #[inline]
     fn has_cheap_iso_conversion(&self) -> bool {
         false
     }
 
+    #[inline]
     fn months_in_year(&self, date: &Self::DateInner) -> u8 {
         Self::months_in_provided_year(date.0.year())
     }
 
+    #[inline]
     fn days_in_year(&self, date: &Self::DateInner) -> u16 {
         date.0.year().keviyah.year_length()
     }
 
+    #[inline]
     fn days_in_month(&self, date: &Self::DateInner) -> u8 {
         Self::days_in_provided_month(date.0.year(), date.0.month())
     }
 
+    #[inline]
     fn add(
         &self,
         date: &Self::DateInner,
@@ -348,6 +370,7 @@ impl Calendar for Hebrew {
         date.0.added(duration, self, options).map(HebrewDateInner)
     }
 
+    #[inline]
     fn until(
         &self,
         date1: &Self::DateInner,
@@ -357,14 +380,17 @@ impl Calendar for Hebrew {
         date1.0.until(&date2.0, self, options)
     }
 
+    #[inline]
     fn check_date_compatibility(&self, &Self: &Self) -> Result<(), Self::DateCompatibilityError> {
         Ok(())
     }
 
+    #[inline]
     fn debug_name(&self) -> &'static str {
         "Hebrew"
     }
 
+    #[inline]
     fn year_info(&self, date: &Self::DateInner) -> Self::Year {
         let extended_year = date.0.year().value;
         types::EraYear {
@@ -376,10 +402,12 @@ impl Calendar for Hebrew {
         }
     }
 
+    #[inline]
     fn is_in_leap_year(&self, date: &Self::DateInner) -> bool {
         date.0.year().keviyah.is_leap()
     }
 
+    #[inline]
     fn month(&self, date: &Self::DateInner) -> MonthInfo {
         let mut m = MonthInfo::new(self, date.0);
         // Even though the leap month is modeled as M05L,
@@ -397,14 +425,17 @@ impl Calendar for Hebrew {
         m
     }
 
+    #[inline]
     fn day_of_month(&self, date: &Self::DateInner) -> types::DayOfMonth {
         types::DayOfMonth(date.0.day())
     }
 
+    #[inline]
     fn day_of_year(&self, date: &Self::DateInner) -> types::DayOfYear {
         types::DayOfYear(date.0.year().keviyah.days_preceding(date.0.month()) + date.0.day() as u16)
     }
 
+    #[inline]
     fn calendar_algorithm(&self) -> Option<crate::preferences::CalendarAlgorithm> {
         Some(crate::preferences::CalendarAlgorithm::Hebrew)
     }

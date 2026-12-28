@@ -124,6 +124,7 @@ pub struct JulianDateInner(pub(crate) ArithmeticDate<Julian>);
 impl DateFieldsResolver for Julian {
     type YearInfo = i32;
 
+    #[inline]
     fn days_in_provided_month(year: i32, month: u8) -> u8 {
         if month == 2 {
             28 + calendrical_calculations::julian::is_leap_year(year) as u8
@@ -175,6 +176,7 @@ impl DateFieldsResolver for Julian {
         Ok(julian_year)
     }
 
+    #[inline]
     fn to_rata_die_inner(year: Self::YearInfo, month: u8, day: u8) -> RataDie {
         calendrical_calculations::julian::fixed_from_julian(year, month, day)
     }
@@ -186,6 +188,7 @@ impl Calendar for Julian {
     type Year = types::EraYear;
     type DateCompatibilityError = core::convert::Infallible;
 
+    #[inline]
     fn new_date(
         &self,
         year: types::YearInput,
@@ -195,6 +198,7 @@ impl Calendar for Julian {
         ArithmeticDate::from_input_year_month_code_day(year, month, day, self).map(JulianDateInner)
     }
 
+    #[inline]
     fn from_fields(
         &self,
         fields: DateFields,
@@ -203,6 +207,7 @@ impl Calendar for Julian {
         ArithmeticDate::from_fields(fields, options, self).map(JulianDateInner)
     }
 
+    #[inline]
     fn from_rata_die(&self, rd: RataDie) -> Self::DateInner {
         // by precondition the year cannot exceed i32, so the error case is unreachable
         let (year, month, day) =
@@ -212,6 +217,7 @@ impl Calendar for Julian {
         JulianDateInner(ArithmeticDate::new_unchecked(year, month, day))
     }
 
+    #[inline]
     fn to_rata_die(&self, date: &Self::DateInner) -> RataDie {
         date.0.to_rata_die()
     }
@@ -236,6 +242,7 @@ impl Calendar for Julian {
         Self::days_in_provided_month(date.0.year(), date.0.month())
     }
 
+    #[inline]
     fn add(
         &self,
         date: &Self::DateInner,
@@ -245,6 +252,7 @@ impl Calendar for Julian {
         date.0.added(duration, self, options).map(JulianDateInner)
     }
 
+    #[inline]
     fn until(
         &self,
         date1: &Self::DateInner,
@@ -254,6 +262,7 @@ impl Calendar for Julian {
         date1.0.until(&date2.0, self, options)
     }
 
+    #[inline]
     fn check_date_compatibility(&self, &Self: &Self) -> Result<(), Self::DateCompatibilityError> {
         Ok(())
     }
@@ -305,10 +314,12 @@ impl Calendar for Julian {
         )
     }
 
+    #[inline]
     fn debug_name(&self) -> &'static str {
         "Julian"
     }
 
+    #[inline]
     fn calendar_algorithm(&self) -> Option<crate::preferences::CalendarAlgorithm> {
         None
     }
@@ -322,6 +333,7 @@ impl Julian {
     }
 
     /// Returns the date of (Orthodox) Easter in the given year.
+    #[inline]
     pub fn easter(year: i32) -> Date<Self> {
         Date::from_rata_die(calendrical_calculations::julian::easter(year), Self)
     }

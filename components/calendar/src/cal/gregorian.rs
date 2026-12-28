@@ -17,6 +17,7 @@ impl_with_abstract_gregorian!(Gregorian, GregorianDateInner, CeBce, _x, CeBce);
 pub(crate) struct CeBce;
 
 impl GregorianYears for CeBce {
+    #[inline]
     fn extended_from_era_year(
         &self,
         era: Option<&[u8]>,
@@ -56,10 +57,12 @@ impl GregorianYears for CeBce {
         }
     }
 
+    #[inline]
     fn debug_name(&self) -> &'static str {
         "Gregorian"
     }
 
+    #[inline]
     fn calendar_algorithm(&self) -> Option<CalendarAlgorithm> {
         Some(CalendarAlgorithm::Gregory)
     }
@@ -148,6 +151,7 @@ impl Date<Gregorian> {
 
 impl Gregorian {
     /// Returns the date of Easter in the given year.
+    #[inline]
     pub fn easter(year: i32) -> Date<Self> {
         Date::from_rata_die(calendrical_calculations::gregorian::easter(year), Self)
     }

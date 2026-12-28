@@ -72,6 +72,7 @@ pub struct Ref<'a, C>(pub &'a C);
 impl<C> Copy for Ref<'_, C> {}
 
 impl<C> Clone for Ref<'_, C> {
+    #[inline]
     fn clone(&self) -> Self {
         *self
     }
@@ -87,6 +88,7 @@ impl<C: AsCalendar> AsCalendar for Ref<'_, C> {
 
 impl<C> Deref for Ref<'_, C> {
     type Target = C;
+    #[inline]
     fn deref(&self) -> &C {
         self.0
     }
@@ -316,6 +318,7 @@ impl<A: AsCalendar> Date<A> {
     ///
     /// This is *not* the day of the week, an ordinal number that is locale
     /// dependent.
+    #[inline]
     #[deprecated(since = "2.2.0", note = "use `Date::weekday`")]
     pub fn day_of_week(&self) -> types::Weekday {
         self.to_rata_die().into()
@@ -510,6 +513,7 @@ impl<A: AsCalendar> Date<A> {
 
 impl<A: AsCalendar<Calendar = C>, C: Calendar<Year = EraYear>> Date<A> {
     /// The year and era of this date.
+    #[inline]
     pub fn era_year(&self) -> EraYear {
         self.calendar.as_calendar().year_info(self.inner())
     }
@@ -517,6 +521,7 @@ impl<A: AsCalendar<Calendar = C>, C: Calendar<Year = EraYear>> Date<A> {
 
 impl<A: AsCalendar<Calendar = C>, C: Calendar<Year = CyclicYear>> Date<A> {
     /// The cyclic year of this date.
+    #[inline]
     pub fn cyclic_year(&self) -> CyclicYear {
         self.calendar.as_calendar().year_info(self.inner())
     }
@@ -577,6 +582,7 @@ impl<A: AsCalendar> Date<A> {
     /// Useful when paired with [`Self::to_any()`] to obtain a `Date<Rc<AnyCalendar>>`
     ///
     /// ✨ *Enabled with the `alloc` Cargo feature.*
+    #[inline]
     #[cfg(feature = "alloc")]
     pub fn into_ref_counted(self) -> Date<Rc<A>> {
         Date::from_raw(self.inner, Rc::new(self.calendar))
@@ -587,6 +593,7 @@ impl<A: AsCalendar> Date<A> {
     /// Useful when paired with [`Self::to_any()`] to obtain a `Date<Arc<AnyCalendar>>`
     ///
     /// ✨ *Enabled with the `alloc` Cargo feature.*
+    #[inline]
     #[cfg(feature = "alloc")]
     pub fn into_atomic_ref_counted(self) -> Date<Arc<A>> {
         Date::from_raw(self.inner, Arc::new(self.calendar))
@@ -596,6 +603,7 @@ impl<A: AsCalendar> Date<A> {
     ///
     /// Useful for converting a `&Date<C>` into an equivalent `Date<D>` without cloning
     /// the calendar.
+    #[inline]
     pub fn as_borrowed(&self) -> Date<Ref<'_, A>> {
         Date::from_raw(self.inner, Ref(&self.calendar))
     }
@@ -607,6 +615,7 @@ where
     A: AsCalendar<Calendar = C>,
     B: AsCalendar<Calendar = C>,
 {
+    #[inline]
     fn eq(&self, other: &Date<B>) -> bool {
         match self.calendar().check_date_compatibility(other.calendar()) {
             Ok(_) => self.inner.eq(&other.inner),
@@ -623,6 +632,7 @@ where
     A: AsCalendar<Calendar = C>,
     B: AsCalendar<Calendar = C>,
 {
+    #[inline]
     fn partial_cmp(&self, other: &Date<B>) -> Option<core::cmp::Ordering> {
         match self.calendar().check_date_compatibility(other.calendar()) {
             Ok(_) => self.inner.partial_cmp(&other.inner),
@@ -637,6 +647,7 @@ where
     C::DateInner: Ord,
     A: AsCalendar<Calendar = C>,
 {
+    #[inline]
     fn cmp(&self, other: &Self) -> core::cmp::Ordering {
         match self.calendar().check_date_compatibility(other.calendar()) {
             Ok(_) => self.inner().cmp(other.inner()),
@@ -671,6 +682,7 @@ impl<A: AsCalendar> fmt::Debug for Date<A> {
 }
 
 impl<A: AsCalendar + Clone> Clone for Date<A> {
+    #[inline]
     fn clone(&self) -> Self {
         Self {
             inner: self.inner,

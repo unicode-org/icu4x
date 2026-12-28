@@ -256,6 +256,7 @@ pub enum YearInput<'a> {
 
 impl From<i32> for YearInput<'_> {
     /// Produces an extended year.
+    #[inline]
     fn from(year: i32) -> Self {
         Self::Extended(year)
     }
@@ -275,12 +276,14 @@ pub enum YearInfo {
 }
 
 impl From<EraYear> for YearInfo {
+    #[inline]
     fn from(value: EraYear) -> Self {
         Self::Era(value)
     }
 }
 
 impl From<CyclicYear> for YearInfo {
+    #[inline]
     fn from(value: CyclicYear) -> Self {
         Self::Cyclic(value)
     }
@@ -395,6 +398,7 @@ impl MonthCode {
     /// Returns an option which is `Some` containing the non-month version of a leap month
     /// if the [`MonthCode`] this method is called upon is a leap month, and `None` otherwise.
     /// This method assumes the [`MonthCode`] is valid.
+    #[inline]
     #[deprecated(since = "2.1.0")]
     pub fn get_normal_if_leap(self) -> Option<MonthCode> {
         let bytes = self.0.all_bytes();
@@ -405,6 +409,7 @@ impl MonthCode {
         }
     }
 
+    #[inline]
     #[deprecated(since = "2.1.0")]
     /// Get the month number and whether or not it is leap from the month code
     pub fn parsed(self) -> Option<(u8, bool)> {
@@ -414,6 +419,7 @@ impl MonthCode {
     }
 
     /// Deprecated, use `Month::new(m).code()`
+    #[inline]
     #[deprecated(since = "2.2.0", note = "use `Month::new(m).code()`")]
     pub fn new_normal(number: u8) -> Option<Self> {
         (1..=99)
@@ -422,6 +428,7 @@ impl MonthCode {
     }
 
     /// Deprecated, use `Month::leap(m).code()`
+    #[inline]
     #[deprecated(since = "2.2.0", note = "use `Month::leap(m).code()`")]
     pub fn new_leap(number: u8) -> Option<Self> {
         (1..=99)
@@ -451,9 +458,11 @@ fn test_get_normal_month_code_if_leap() {
 
 impl AsULE for MonthCode {
     type ULE = TinyAsciiStr<4>;
+    #[inline]
     fn to_unaligned(self) -> TinyAsciiStr<4> {
         self.0
     }
+    #[inline]
     fn from_unaligned(u: TinyAsciiStr<4>) -> Self {
         Self(u)
     }
@@ -540,6 +549,7 @@ impl Month {
     /// Constructs a non-leap [`Month`] with with the given number.
     ///
     /// The input saturates at 99.
+    #[inline]
     pub const fn new(number: u8) -> Self {
         Self {
             number: if number > 99 { 99 } else { number },
@@ -550,6 +560,7 @@ impl Month {
     /// Constructs a leap [`Month`] with with the given number.
     ///
     /// The input saturates at 99.
+    #[inline]
     pub const fn leap(number: u8) -> Self {
         Self {
             number: if number > 99 { 99 } else { number },
@@ -570,6 +581,7 @@ impl Month {
     ///
     /// Month::try_from_str("sep").unwrap_err();
     /// ```
+    #[inline]
     pub fn try_from_str(s: &str) -> Result<Self, MonthCodeParseError> {
         Self::try_from_utf8(s.as_bytes())
     }
@@ -577,6 +589,7 @@ impl Month {
     /// Creates a [`Month`] from a Temporal month code string.
     ///
     /// See [`Self::try_from_str()`].
+    #[inline]
     pub fn try_from_utf8(bytes: &[u8]) -> Result<Self, MonthCodeParseError> {
         match *bytes {
             [b'M', tens @ b'0'..=b'9', ones @ b'0'..=b'9'] => Ok(Self {
@@ -592,6 +605,7 @@ impl Month {
     }
 
     // precondition: number <= 99
+    #[inline]
     pub(crate) const fn new_unchecked(number: u8, is_leap: bool) -> Self {
         debug_assert!(1 <= number && number <= 99);
         Self { number, is_leap }
@@ -769,6 +783,7 @@ impl MonthInfo {
     }
 
     /// Equivalent to `.to_input().is_leap()`
+    #[inline]
     #[deprecated(since = "2.2.0", note = "use `.to_input().is_leap()`")]
     pub fn is_leap(self) -> bool {
         self.to_input().is_leap()
@@ -777,6 +792,7 @@ impl MonthInfo {
     /// Gets the month number. A month number N is not necessarily the Nth month in the year
     /// if there are leap months in the year, rather it is associated with the Nth month of a "regular"
     /// year. There may be multiple month Ns in a year
+    #[inline]
     #[deprecated(since = "2.2.0", note = "use `number`")]
     pub fn month_number(self) -> u8 {
         self.number
@@ -809,6 +825,7 @@ pub struct IsoWeekOfYear {
 pub struct DayOfWeekInMonth(pub u8);
 
 impl From<DayOfMonth> for DayOfWeekInMonth {
+    #[inline]
     fn from(day_of_month: DayOfMonth) -> Self {
         DayOfWeekInMonth(1 + ((day_of_month.0 - 1) / 7))
     }
@@ -854,6 +871,7 @@ pub enum Weekday {
 const SUNDAY: RataDie = RataDie::new(0);
 
 impl From<RataDie> for Weekday {
+    #[inline]
     fn from(value: RataDie) -> Self {
         use Weekday::*;
         match (value - SUNDAY).rem_euclid(7) {
@@ -889,6 +907,7 @@ impl Weekday {
     }
 
     /// Returns the day after the current day.
+    #[inline]
     pub(crate) fn next_day(self) -> Weekday {
         use Weekday::*;
         match self {
