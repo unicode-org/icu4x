@@ -317,6 +317,7 @@ impl Date<Ethiopian> {
     /// assert_eq!(date_ethiopian.month().ordinal, 8);
     /// assert_eq!(date_ethiopian.day_of_month().0, 25);
     /// ```
+    #[inline]
     pub fn try_new_ethiopian(
         era_style: EthiopianEraStyle,
         year: i32,
