@@ -1,0 +1,117 @@
+// This file is part of ICU4X. For terms of use, please see the file
+// called LICENSE at the top level of the ICU4X source tree
+// (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
+
+// {{ crate::capi_datetime_field_names::GENERATED_BY }}
+
+#[rustfmt::skip]
+#[diplomat::bridge]
+#[diplomat::abi_rename = "icu4x_{0}_mv1"]
+pub mod ffi {
+    use alloc::boxed::Box;
+
+    #[cfg(feature = "buffer_provider")]
+    use crate::unstable::errors::ffi::DataError;
+    #[cfg(any(feature = "compiled_data", feature = "buffer_provider"))]
+    use crate::unstable::locale_core::ffi::Locale;
+    #[cfg(feature = "buffer_provider")]
+    use crate::unstable::provider::ffi::DataProvider;
+    #[cfg(any(feature = "compiled_data", feature = "buffer_provider"))]
+    use icu_datetime::{
+        DateTimeFieldDisplayName as RustDateTimeFieldDisplayName, DateTimeFieldNamesPreferences,
+    };
+    #[cfg(any(feature = "compiled_data", feature = "buffer_provider"))]
+    use writeable::Writeable;
+
+    /// An ICU4X object for looking up localized date and time field display names.
+    #[diplomat::opaque]
+    #[diplomat::rust_link(icu::datetime::DateTimeFieldDisplayName, Struct)]
+    #[diplomat::rust_link(icu::datetime::DateTimeFieldDisplayNameBorrowed, Struct, hidden)]
+    #[diplomat::rust_link(
+        icu::datetime::DateTimeFieldDisplayName::as_borrowed,
+        FnInStruct,
+        hidden
+    )]
+    #[diplomat::rust_link(
+        icu::datetime::DateTimeFieldDisplayName::write_to,
+        FnInStruct,
+        hidden
+    )]
+    #[diplomat::rust_link(
+        icu::datetime::DateTimeFieldDisplayName::to_string,
+        FnInStruct,
+        hidden
+    )]
+    #[diplomat::rust_link(
+        icu::datetime::DateTimeFieldDisplayNameBorrowed::write_to,
+        FnInStruct,
+        hidden
+    )]
+    #[diplomat::rust_link(
+        icu::datetime::DateTimeFieldDisplayNameBorrowed::to_string,
+        FnInStruct,
+        hidden
+    )]
+    #[diplomat::rust_link(icu::datetime::DateTimeFieldNamesPreferences, Struct, hidden)]
+    pub struct DateTimeFieldNamesUnstable;
+
+    impl DateTimeFieldNamesUnstable {
+        {%- for width in widths %}
+        {%- for field in fields %}
+        /// Looks up the {{ width }} localized display name for the {{ field.doc }} field using compiled data.
+        #[diplomat::rust_link(
+            icu::datetime::DateTimeFieldDisplayName::try_new_{{ width }}_{{ field.method }},
+            FnInStruct
+        )]
+        #[diplomat::rust_link(
+            icu::datetime::DateTimeFieldDisplayName::new_{{ width }}_{{ field.method }}_with_fallback,
+            FnInStruct,
+            hidden
+        )]
+        #[cfg(feature = "compiled_data")]
+        pub fn {{ width }}_{{ field.method }}(
+            locale: &Locale,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Option<()> {
+            let prefs = DateTimeFieldNamesPreferences::from(&locale.0);
+            let name =
+                RustDateTimeFieldDisplayName::try_new_{{ width }}_{{ field.method }}(prefs).ok()?;
+            let _infallible = name.write_to(write);
+            Some(())
+        }
+
+        /// Looks up the {{ width }} localized display name for the {{ field.doc }} field using a data provider.
+        #[diplomat::rust_link(
+            icu::datetime::DateTimeFieldDisplayName::try_new_{{ width }}_{{ field.method }},
+            FnInStruct
+        )]
+        #[diplomat::rust_link(
+            icu::datetime::DateTimeFieldDisplayName::try_new_{{ width }}_{{ field.method }}_with_buffer_provider,
+            FnInStruct,
+            hidden
+        )]
+        #[diplomat::rust_link(
+            icu::datetime::DateTimeFieldDisplayName::try_new_{{ width }}_{{ field.method }}_unstable,
+            FnInStruct,
+            hidden
+        )]
+        #[cfg(feature = "buffer_provider")]
+        #[diplomat::attr(demo_gen, disable)]
+        pub fn {{ width }}_{{ field.method }}_with_provider(
+            provider: &DataProvider,
+            locale: &Locale,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), DataError> {
+            let prefs = DateTimeFieldNamesPreferences::from(&locale.0);
+            let name =
+                RustDateTimeFieldDisplayName::try_new_{{ width }}_{{ field.method }}_with_buffer_provider(
+                    provider.get()?,
+                    prefs,
+                )?;
+            let _infallible = name.write_to(write);
+            Ok(())
+        }
+        {% endfor %}
+        {%- endfor %}
+    }
+}
