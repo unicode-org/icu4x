@@ -134,6 +134,78 @@ const _: () = {
     impl_datetime_patterns_range_date_persian_v1!(Baked);
     #[cfg(feature = "unstable")]
     impl_datetime_patterns_range_date_roc_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_era_long_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_era_short_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_era_narrow_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_year_long_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_year_short_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_year_narrow_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_quarter_long_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_quarter_short_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_quarter_narrow_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_month_long_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_month_short_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_month_narrow_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_week_long_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_week_short_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_week_narrow_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_weekday_long_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_weekday_short_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_weekday_narrow_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_day_long_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_day_short_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_day_narrow_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_dayperiod_long_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_dayperiod_short_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_dayperiod_narrow_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_hour_long_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_hour_short_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_hour_narrow_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_minute_long_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_minute_short_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_minute_narrow_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_second_long_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_second_short_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_second_narrow_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_zone_long_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_zone_short_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_zone_narrow_v1!(Baked);
 };
 
 #[cfg(feature = "compiled_data")]

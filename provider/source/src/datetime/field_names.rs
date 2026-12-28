@@ -238,3 +238,183 @@ make_data_provider!(
         DatetimeFieldNamesZoneNarrowV1
     ),
 );
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use icu::datetime::DateTimeFieldDisplayName;
+    use icu::locale::locale;
+    use writeable::assert_writeable_eq;
+
+    #[test]
+    fn test_all_fields_en_and_fr() {
+        let provider = SourceDataProvider::new_testing();
+
+        macro_rules! check_field {
+            ($try_long:ident, $try_short:ident, $try_narrow:ident, $long:literal, $short:literal, $narrow:literal) => {
+                assert_writeable_eq!(
+                    DateTimeFieldDisplayName::$try_long(&provider, locale!("en").into()).unwrap(),
+                    $long
+                );
+                assert_writeable_eq!(
+                    DateTimeFieldDisplayName::$try_short(&provider, locale!("en").into()).unwrap(),
+                    $short
+                );
+                assert_writeable_eq!(
+                    DateTimeFieldDisplayName::$try_narrow(&provider, locale!("en").into()).unwrap(),
+                    $narrow
+                );
+            };
+        }
+
+        check_field!(
+            try_new_long_era_unstable,
+            try_new_short_era_unstable,
+            try_new_narrow_era_unstable,
+            "era",
+            "era",
+            "era"
+        );
+        check_field!(
+            try_new_long_year_unstable,
+            try_new_short_year_unstable,
+            try_new_narrow_year_unstable,
+            "year",
+            "yr.",
+            "yr"
+        );
+        check_field!(
+            try_new_long_quarter_unstable,
+            try_new_short_quarter_unstable,
+            try_new_narrow_quarter_unstable,
+            "quarter",
+            "qtr.",
+            "qtr"
+        );
+        check_field!(
+            try_new_long_month_unstable,
+            try_new_short_month_unstable,
+            try_new_narrow_month_unstable,
+            "month",
+            "mo.",
+            "mo"
+        );
+        check_field!(
+            try_new_long_week_of_year_unstable,
+            try_new_short_week_of_year_unstable,
+            try_new_narrow_week_of_year_unstable,
+            "week",
+            "wk.",
+            "wk"
+        );
+        check_field!(
+            try_new_long_weekday_unstable,
+            try_new_short_weekday_unstable,
+            try_new_narrow_weekday_unstable,
+            "day of the week",
+            "day of wk.",
+            "day of wk."
+        );
+        check_field!(
+            try_new_long_day_unstable,
+            try_new_short_day_unstable,
+            try_new_narrow_day_unstable,
+            "day",
+            "day",
+            "day"
+        );
+        check_field!(
+            try_new_long_day_period_unstable,
+            try_new_short_day_period_unstable,
+            try_new_narrow_day_period_unstable,
+            "AM/PM",
+            "AM/PM",
+            "AM/PM"
+        );
+        check_field!(
+            try_new_long_hour_unstable,
+            try_new_short_hour_unstable,
+            try_new_narrow_hour_unstable,
+            "hour",
+            "hr.",
+            "hr"
+        );
+        check_field!(
+            try_new_long_minute_unstable,
+            try_new_short_minute_unstable,
+            try_new_narrow_minute_unstable,
+            "minute",
+            "min.",
+            "min"
+        );
+        check_field!(
+            try_new_long_second_unstable,
+            try_new_short_second_unstable,
+            try_new_narrow_second_unstable,
+            "second",
+            "sec.",
+            "sec"
+        );
+        check_field!(
+            try_new_long_time_zone_name_unstable,
+            try_new_short_time_zone_name_unstable,
+            try_new_narrow_time_zone_name_unstable,
+            "time zone",
+            "zone",
+            "zone"
+        );
+
+        // French long vs short vs narrow
+        assert_writeable_eq!(
+            DateTimeFieldDisplayName::try_new_long_year_unstable(&provider, locale!("fr").into())
+                .unwrap(),
+            "année"
+        );
+        assert_writeable_eq!(
+            DateTimeFieldDisplayName::try_new_short_year_unstable(&provider, locale!("fr").into())
+                .unwrap(),
+            "an"
+        );
+        assert_writeable_eq!(
+            DateTimeFieldDisplayName::try_new_narrow_year_unstable(&provider, locale!("fr").into())
+                .unwrap(),
+            "a"
+        );
+
+        // Verify sparse deduplication: Day in English has "day" across all three lengths, so
+        // DatetimeFieldNamesDayLongV1 omits "en" while DatetimeFieldNamesYearLongV1 includes "en".
+        let day_long_ids =
+            IterableDataProvider::<DatetimeFieldNamesDayLongV1>::iter_ids(&provider).unwrap();
+        assert!(!day_long_ids.contains(&DataIdentifierCow::from_locale(
+            icu::locale::data_locale!("en")
+        )));
+        let year_long_ids =
+            IterableDataProvider::<DatetimeFieldNamesYearLongV1>::iter_ids(&provider).unwrap();
+        assert!(year_long_ids.contains(&DataIdentifierCow::from_locale(
+            icu::locale::data_locale!("en")
+        )));
+
+        // Verify CLDR root ("und") is skipped across all lengths.
+        let day_short_ids =
+            IterableDataProvider::<DatetimeFieldNamesDayShortV1>::iter_ids(&provider).unwrap();
+        let day_narrow_ids =
+            IterableDataProvider::<DatetimeFieldNamesDayNarrowV1>::iter_ids(&provider).unwrap();
+        for ids in [&day_long_ids, &day_short_ids, &day_narrow_ids] {
+            assert!(!ids.iter().any(|id| id.locale.is_unknown()));
+        }
+        assert!(
+            DateTimeFieldDisplayName::try_new_long_day_period_unstable(
+                &provider,
+                locale!("und").into(),
+            )
+            .is_err()
+        );
+        assert!(
+            DateTimeFieldDisplayName::try_new_short_time_zone_name_unstable(
+                &provider,
+                locale!("und").into(),
+            )
+            .is_err()
+        );
+    }
+}
