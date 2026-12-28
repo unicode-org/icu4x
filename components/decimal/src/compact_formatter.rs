@@ -714,12 +714,6 @@ impl<W: Writeable> Writeable for FormattedCompactPattern<'_, W> {
     }
 }
 
-writeable::impl_display_with_writeable!(
-    FormattedCompactPattern<'_, W>,
-    #[cfg(feature = "alloc")],
-    where W: Writeable
-);
-
 impl FormattedUnsignedCompactDecimal<'_> {
     pub(crate) fn plural_operands(&self) -> PluralOperands {
         PluralOperands::from_significand_and_exponent(&self.significand, self.exponent)
