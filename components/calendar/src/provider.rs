@@ -305,6 +305,7 @@ icu_provider::data_struct!(
 
 impl JapaneseEras {
     /// Creates a new [`JapaneseEras`] without a post-Reiwa era.
+    #[inline]
     pub const fn up_to_reiwa() -> Self {
         Self(None)
     }
@@ -726,6 +727,7 @@ pub struct WeekdaySet(u8);
 
 impl WeekdaySet {
     /// Returns whether the set contains the day.
+    #[inline]
     pub const fn contains(&self, day: Weekday) -> bool {
         self.0 & day.bit_value() != 0
     }
@@ -747,6 +749,7 @@ impl WeekdaySet {
 
 impl Weekday {
     /// Defines the bit order used for encoding and reading weekend days.
+    #[inline]
     const fn bit_value(self) -> u8 {
         match self {
             Weekday::Monday => 1 << 6,

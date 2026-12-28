@@ -600,6 +600,7 @@ pub enum DateNewError {
 impl core::error::Error for DateNewError {}
 
 impl From<UnknownEraError> for DateNewError {
+    #[inline]
     fn from(_: UnknownEraError) -> Self {
         Self::InvalidEra
     }
@@ -863,6 +864,7 @@ impl From<RangeError> for DateError {
     }
 }
 
+#[inline]
 pub(crate) fn range_check<T: Ord + Into<i32> + Copy>(
     value: T,
     field: &'static str,

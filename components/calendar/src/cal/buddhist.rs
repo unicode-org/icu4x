@@ -39,6 +39,7 @@ pub(crate) struct BuddhistEra;
 impl GregorianYears for BuddhistEra {
     const EXTENDED_YEAR_OFFSET: i32 = -543;
 
+    #[inline]
     fn extended_from_era_year(
         &self,
         era: Option<&[u8]>,
@@ -50,6 +51,7 @@ impl GregorianYears for BuddhistEra {
         }
     }
 
+    #[inline]
     fn era_year_from_extended(&self, extended_year: i32, _month: u8, _day: u8) -> types::EraYear {
         types::EraYear {
             era: tinystr!(16, "be"),
@@ -60,10 +62,12 @@ impl GregorianYears for BuddhistEra {
         }
     }
 
+    #[inline]
     fn debug_name(&self) -> &'static str {
         "Buddhist"
     }
 
+    #[inline]
     fn calendar_algorithm(&self) -> Option<CalendarAlgorithm> {
         Some(CalendarAlgorithm::Buddhist)
     }
@@ -85,6 +89,7 @@ impl Date<Buddhist> {
     /// assert_eq!(date_buddhist.month().ordinal, 1);
     /// assert_eq!(date_buddhist.day_of_month().0, 2);
     /// ```
+    #[inline]
     pub fn try_new_buddhist(year: i32, month: u8, day: u8) -> Result<Date<Buddhist>, RangeError> {
         ArithmeticDate::from_year_month_day(year, month, day, &AbstractGregorian(BuddhistEra))
             .map(ArithmeticDate::cast)

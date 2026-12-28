@@ -9,6 +9,7 @@ use crate::cal::gregorian::GregorianDateInner;
 use crate::calendar_arithmetic::ArithmeticDate;
 
 impl From<jiff::civil::Date> for Date<Gregorian> {
+    #[inline]
     fn from(jiff: jiff::civil::Date) -> Self {
         // jiff's MIN/MAX value are inside VALID_RD_RANGE
         Self::from_raw(
@@ -43,6 +44,7 @@ fn assert_range() {
 }
 
 impl From<jiff::civil::Weekday> for crate::types::Weekday {
+    #[inline]
     fn from(value: jiff::civil::Weekday) -> Self {
         match value {
             jiff::civil::Weekday::Monday => Self::Monday,

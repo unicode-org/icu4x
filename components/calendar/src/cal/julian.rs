@@ -124,6 +124,7 @@ pub struct JulianDateInner(pub(crate) ArithmeticDate<Julian>);
 impl DateFieldsResolver for Julian {
     type YearInfo = i32;
 
+    #[inline]
     fn days_in_provided_month(year: i32, month: u8) -> u8 {
         if month == 2 {
             28 + calendrical_calculations::julian::is_leap_year(year) as u8
@@ -175,6 +176,7 @@ impl DateFieldsResolver for Julian {
         Ok(julian_year)
     }
 
+    #[inline]
     fn to_rata_die_inner(year: Self::YearInfo, month: u8, day: u8) -> RataDie {
         calendrical_calculations::julian::fixed_from_julian(year, month, day)
     }
@@ -186,6 +188,7 @@ impl Calendar for Julian {
     type Year = types::EraYear;
     type DateCompatibilityError = core::convert::Infallible;
 
+    #[inline]
     fn new_date(
         &self,
         year: types::YearInput,
@@ -195,6 +198,7 @@ impl Calendar for Julian {
         ArithmeticDate::from_input_year_month_code_day(year, month, day, self).map(JulianDateInner)
     }
 
+    #[inline]
     fn from_fields(
         &self,
         fields: DateFields,
@@ -203,6 +207,7 @@ impl Calendar for Julian {
         ArithmeticDate::from_fields(fields, options, self).map(JulianDateInner)
     }
 
+    #[inline]
     fn from_rata_die(&self, rd: RataDie) -> Self::DateInner {
         // by precondition the year cannot exceed i32, so the error case is unreachable
         let (year, month, day) =
@@ -212,26 +217,32 @@ impl Calendar for Julian {
         JulianDateInner(ArithmeticDate::new_unchecked(year, month, day))
     }
 
+    #[inline]
     fn to_rata_die(&self, date: &Self::DateInner) -> RataDie {
         date.0.to_rata_die()
     }
 
+    #[inline]
     fn has_cheap_iso_conversion(&self) -> bool {
         false
     }
 
+    #[inline]
     fn months_in_year(&self, date: &Self::DateInner) -> u8 {
         Self::months_in_provided_year(date.0.year())
     }
 
+    #[inline]
     fn days_in_year(&self, date: &Self::DateInner) -> u16 {
         365 + calendrical_calculations::julian::is_leap_year(date.0.year()) as u16
     }
 
+    #[inline]
     fn days_in_month(&self, date: &Self::DateInner) -> u8 {
         Self::days_in_provided_month(date.0.year(), date.0.month())
     }
 
+    #[inline]
     fn add(
         &self,
         date: &Self::DateInner,
@@ -241,6 +252,7 @@ impl Calendar for Julian {
         date.0.added(duration, self, options).map(JulianDateInner)
     }
 
+    #[inline]
     fn until(
         &self,
         date1: &Self::DateInner,
@@ -250,12 +262,14 @@ impl Calendar for Julian {
         date1.0.until(&date2.0, self, options)
     }
 
+    #[inline]
     fn check_date_compatibility(&self, &Self: &Self) -> Result<(), Self::DateCompatibilityError> {
         Ok(())
     }
 
     /// The calendar-specific year represented by `date`
     /// Julian has the same era scheme as Gregorian
+    #[inline]
     fn year_info(&self, date: &Self::DateInner) -> Self::Year {
         let extended_year = date.0.year();
         if extended_year > 0 {
@@ -277,18 +291,22 @@ impl Calendar for Julian {
         }
     }
 
+    #[inline]
     fn is_in_leap_year(&self, date: &Self::DateInner) -> bool {
         calendrical_calculations::julian::is_leap_year(date.0.year())
     }
 
+    #[inline]
     fn month(&self, date: &Self::DateInner) -> types::MonthInfo {
         types::MonthInfo::new(self, date.0)
     }
 
+    #[inline]
     fn day_of_month(&self, date: &Self::DateInner) -> types::DayOfMonth {
         types::DayOfMonth(date.0.day())
     }
 
+    #[inline]
     fn day_of_year(&self, date: &Self::DateInner) -> types::DayOfYear {
         types::DayOfYear(
             calendrical_calculations::julian::days_before_month(date.0.year(), date.0.month())
@@ -296,10 +314,12 @@ impl Calendar for Julian {
         )
     }
 
+    #[inline]
     fn debug_name(&self) -> &'static str {
         "Julian"
     }
 
+    #[inline]
     fn calendar_algorithm(&self) -> Option<crate::preferences::CalendarAlgorithm> {
         None
     }
@@ -307,11 +327,13 @@ impl Calendar for Julian {
 
 impl Julian {
     /// Construct a new Julian Calendar
+    #[inline]
     pub fn new() -> Self {
         Self
     }
 
     /// Returns the date of (Orthodox) Easter in the given year.
+    #[inline]
     pub fn easter(year: i32) -> Date<Self> {
         Date::from_rata_die(calendrical_calculations::julian::easter(year), Self)
     }
@@ -333,6 +355,7 @@ impl Date<Julian> {
     /// assert_eq!(date_julian.month().ordinal, 12);
     /// assert_eq!(date_julian.day_of_month().0, 20);
     /// ```
+    #[inline]
     pub fn try_new_julian(year: i32, month: u8, day: u8) -> Result<Date<Julian>, RangeError> {
         ArithmeticDate::from_year_month_day(year, month, day, &Julian)
             .map(JulianDateInner)

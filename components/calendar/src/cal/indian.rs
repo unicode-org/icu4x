@@ -61,6 +61,7 @@ const YEAR_OFFSET: i32 = 78;
 impl DateFieldsResolver for Indian {
     type YearInfo = i32;
 
+    #[inline]
     fn days_in_provided_month(year: i32, month: u8) -> u8 {
         // months are 30 days
         30
@@ -111,6 +112,7 @@ impl DateFieldsResolver for Indian {
         Ok(shaka_year)
     }
 
+    #[inline]
     fn to_rata_die_inner(year: Self::YearInfo, month: u8, day: u8) -> RataDie {
         // This is implemented in terms of other manual impls, might as well reuse them
         let date = IndianDateInner(ArithmeticDate::new_unchecked(year, month, day));
@@ -137,6 +139,7 @@ impl Calendar for Indian {
     type Year = types::EraYear;
     type DateCompatibilityError = core::convert::Infallible;
 
+    #[inline]
     fn new_date(
         &self,
         year: types::YearInput,
@@ -146,6 +149,7 @@ impl Calendar for Indian {
         ArithmeticDate::from_input_year_month_code_day(year, month, day, self).map(IndianDateInner)
     }
 
+    #[inline]
     fn from_fields(
         &self,
         fields: DateFields,
@@ -197,26 +201,32 @@ impl Calendar for Indian {
     }
 
     // Algorithms directly implemented in icu_calendar since they're not from the book
+    #[inline]
     fn to_rata_die(&self, date: &Self::DateInner) -> RataDie {
         date.0.to_rata_die()
     }
 
+    #[inline]
     fn has_cheap_iso_conversion(&self) -> bool {
         false
     }
 
+    #[inline]
     fn months_in_year(&self, date: &Self::DateInner) -> u8 {
         Self::months_in_provided_year(date.0.year())
     }
 
+    #[inline]
     fn days_in_year(&self, date: &Self::DateInner) -> u16 {
         if self.is_in_leap_year(date) { 366 } else { 365 }
     }
 
+    #[inline]
     fn days_in_month(&self, date: &Self::DateInner) -> u8 {
         Self::days_in_provided_month(date.0.year(), date.0.month())
     }
 
+    #[inline]
     fn add(
         &self,
         date: &Self::DateInner,
@@ -226,6 +236,7 @@ impl Calendar for Indian {
         date.0.added(duration, self, options).map(IndianDateInner)
     }
 
+    #[inline]
     fn until(
         &self,
         date1: &Self::DateInner,
@@ -235,10 +246,12 @@ impl Calendar for Indian {
         date1.0.until(&date2.0, self, options)
     }
 
+    #[inline]
     fn check_date_compatibility(&self, &Self: &Self) -> Result<(), Self::DateCompatibilityError> {
         Ok(())
     }
 
+    #[inline]
     fn year_info(&self, date: &Self::DateInner) -> Self::Year {
         let extended_year = date.0.year();
         types::EraYear {
@@ -250,18 +263,22 @@ impl Calendar for Indian {
         }
     }
 
+    #[inline]
     fn is_in_leap_year(&self, date: &Self::DateInner) -> bool {
         calendrical_calculations::gregorian::is_leap_year(date.0.year() + YEAR_OFFSET)
     }
 
+    #[inline]
     fn month(&self, date: &Self::DateInner) -> types::MonthInfo {
         types::MonthInfo::new(self, date.0)
     }
 
+    #[inline]
     fn day_of_month(&self, date: &Self::DateInner) -> types::DayOfMonth {
         types::DayOfMonth(date.0.day())
     }
 
+    #[inline]
     fn day_of_year(&self, date: &Self::DateInner) -> types::DayOfYear {
         types::DayOfYear(
             (
@@ -275,10 +292,12 @@ impl Calendar for Indian {
         )
     }
 
+    #[inline]
     fn debug_name(&self) -> &'static str {
         "Indian"
     }
 
+    #[inline]
     fn calendar_algorithm(&self) -> Option<crate::preferences::CalendarAlgorithm> {
         Some(crate::preferences::CalendarAlgorithm::Indian)
     }
@@ -286,6 +305,7 @@ impl Calendar for Indian {
 
 impl Indian {
     /// Construct a new Indian Calendar
+    #[inline]
     pub fn new() -> Self {
         Self
     }
@@ -307,6 +327,7 @@ impl Date<Indian> {
     /// assert_eq!(date_indian.month().ordinal, 10);
     /// assert_eq!(date_indian.day_of_month().0, 12);
     /// ```
+    #[inline]
     pub fn try_new_indian(year: i32, month: u8, day: u8) -> Result<Date<Indian>, RangeError> {
         ArithmeticDate::from_year_month_day(year, month, day, &Indian)
             .map(IndianDateInner)

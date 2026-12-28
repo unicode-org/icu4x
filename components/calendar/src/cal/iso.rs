@@ -30,6 +30,7 @@ impl_with_abstract_gregorian!(Iso, IsoDateInner, IsoEra, _x, IsoEra);
 pub(crate) struct IsoEra;
 
 impl GregorianYears for IsoEra {
+    #[inline]
     fn extended_from_era_year(
         &self,
         era: Option<&[u8]>,
@@ -41,6 +42,7 @@ impl GregorianYears for IsoEra {
         }
     }
 
+    #[inline]
     fn era_year_from_extended(&self, extended_year: i32, _month: u8, _day: u8) -> types::EraYear {
         types::EraYear {
             era_index: Some(0),
@@ -51,6 +53,7 @@ impl GregorianYears for IsoEra {
         }
     }
 
+    #[inline]
     fn debug_name(&self) -> &'static str {
         "ISO"
     }
@@ -72,6 +75,7 @@ impl Date<Iso> {
     /// assert_eq!(date_iso.month().ordinal, 1);
     /// assert_eq!(date_iso.day_of_month().0, 2);
     /// ```
+    #[inline]
     pub fn try_new_iso(year: i32, month: u8, day: u8) -> Result<Date<Iso>, RangeError> {
         ArithmeticDate::from_year_month_day(year, month, day, &AbstractGregorian(IsoEra))
             .map(ArithmeticDate::cast)
@@ -82,6 +86,7 @@ impl Date<Iso> {
 
 impl Iso {
     /// Construct a new ISO Calendar
+    #[inline]
     pub fn new() -> Self {
         Self
     }

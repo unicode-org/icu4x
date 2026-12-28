@@ -133,6 +133,7 @@ impl DateDuration {
     ///
     /// This is a wrapper around [`Self::try_from_utf8`] for UTF-8
     /// string inputs.
+    #[inline]
     pub fn try_from_str(s: &str) -> Result<Self, DateDurationParseError> {
         Self::try_from_utf8(s.as_bytes())
     }
@@ -242,6 +243,7 @@ impl DateDuration {
     }
 
     /// Returns a new [`DateDuration`] representing a number of years.
+    #[inline]
     pub fn for_years(years: i32) -> Self {
         Self {
             is_negative: years.is_negative(),
@@ -251,6 +253,7 @@ impl DateDuration {
     }
 
     /// Returns a new [`DateDuration`] representing a number of months.
+    #[inline]
     pub fn for_months(months: i32) -> Self {
         Self {
             is_negative: months.is_negative(),
@@ -260,6 +263,7 @@ impl DateDuration {
     }
 
     /// Returns a new [`DateDuration`] representing a number of weeks.
+    #[inline]
     pub fn for_weeks(weeks: i32) -> Self {
         Self {
             is_negative: weeks.is_negative(),
@@ -269,6 +273,7 @@ impl DateDuration {
     }
 
     /// Returns a new [`DateDuration`] representing a number of days.
+    #[inline]
     pub fn for_days(days: i32) -> Self {
         Self {
             is_negative: days.is_negative(),
@@ -279,6 +284,7 @@ impl DateDuration {
 
     /// Returns a new [`DateDuration`] representing a number of days
     /// represented as weeks and days
+    #[inline]
     pub(crate) fn for_weeks_and_days(days: i32) -> Self {
         let weeks = days / 7;
         let days = days % 7;

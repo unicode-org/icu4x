@@ -142,6 +142,7 @@ pub trait Rules: Clone + Debug + crate::cal::scaffold::UnstableSealed {
     ///
     /// [spec]: https://tc39.es/proposal-temporal/#sec-temporal-nonisomonthdaytoisoreferencedate
     /// [`MissingFieldsStrategy::Ecma`]: crate::options::MissingFieldsStrategy::Ecma
+    #[inline]
     fn ecma_reference_year(&self, _month: Month, _day: u8) -> Result<i32, EcmaReferenceYearError> {
         Err(EcmaReferenceYearError::Unimplemented)
     }
@@ -156,11 +157,13 @@ pub trait Rules: Clone + Debug + crate::cal::scaffold::UnstableSealed {
     fn check_date_compatibility(&self, other: &Self) -> Result<(), Self::DateCompatibilityError>;
 
     /// The BCP-47 [`CalendarAlgorithm`] for the Hijri calendar using these rules, if defined.
+    #[inline]
     fn calendar_algorithm(&self) -> Option<CalendarAlgorithm> {
         None
     }
 
     /// The debug name for these rules.
+    #[inline]
     fn debug_name(&self) -> &'static str {
         "Hijri (custom rules)"
     }
@@ -190,28 +193,34 @@ pub struct AstronomicalSimulation;
 impl crate::cal::scaffold::UnstableSealed for AstronomicalSimulation {}
 #[allow(deprecated)]
 impl Rules for AstronomicalSimulation {
+    #[inline]
     fn debug_name(&self) -> &'static str {
         "Hijri (simulated, Mecca)"
     }
 
+    #[inline]
     fn calendar_algorithm(&self) -> Option<CalendarAlgorithm> {
         None
     }
 
+    #[inline]
     fn year(&self, extended_year: i32) -> HijriYear {
         UmmAlQura.year(extended_year)
     }
 
+    #[inline]
     fn ecma_reference_year(&self, month: Month, day: u8) -> Result<i32, EcmaReferenceYearError> {
         UmmAlQura.ecma_reference_year(month, day)
     }
 
+    #[inline]
     fn year_containing_rd(&self, rd: RataDie) -> HijriYear {
         UmmAlQura.year_containing_rd(rd)
     }
 
     type DateCompatibilityError = core::convert::Infallible;
 
+    #[inline]
     fn check_date_compatibility(&self, &Self: &Self) -> Result<(), Self::DateCompatibilityError> {
         Ok(())
     }
@@ -236,6 +245,7 @@ pub struct UmmAlQura;
 
 impl crate::cal::scaffold::UnstableSealed for UmmAlQura {}
 impl Rules for UmmAlQura {
+    #[inline]
     fn calendar_algorithm(&self) -> Option<CalendarAlgorithm> {
         Some(CalendarAlgorithm::Hijri(Some(
             HijriCalendarAlgorithm::Umalqura,
@@ -272,6 +282,7 @@ impl Rules for UmmAlQura {
         Ok(extended_year)
     }
 
+    #[inline]
     fn debug_name(&self) -> &'static str {
         "Hijri (Umm al-Qura)"
     }
@@ -294,6 +305,7 @@ impl Rules for UmmAlQura {
 
     type DateCompatibilityError = core::convert::Infallible;
 
+    #[inline]
     fn check_date_compatibility(&self, &Self: &Self) -> Result<(), Self::DateCompatibilityError> {
         Ok(())
     }
@@ -319,6 +331,7 @@ pub struct TabularAlgorithm {
 
 impl TabularAlgorithm {
     /// Construct a new [`TabularAlgorithm`] with the given leap year rule and epoch.
+    #[inline]
     pub const fn new(leap_years: TabularAlgorithmLeapYears, epoch: TabularAlgorithmEpoch) -> Self {
         Self { epoch, leap_years }
     }
@@ -326,6 +339,7 @@ impl TabularAlgorithm {
 
 impl crate::cal::scaffold::UnstableSealed for TabularAlgorithm {}
 impl Rules for TabularAlgorithm {
+    #[inline]
     fn calendar_algorithm(&self) -> Option<CalendarAlgorithm> {
         Some(match (self.epoch, self.leap_years) {
             (TabularAlgorithmEpoch::Friday, TabularAlgorithmLeapYears::TypeII) => {
@@ -362,6 +376,7 @@ impl Rules for TabularAlgorithm {
         })
     }
 
+    #[inline]
     fn debug_name(&self) -> &'static str {
         match self.epoch {
             TabularAlgorithmEpoch::Friday => "Hijri (civil)",
@@ -395,6 +410,7 @@ impl Rules for TabularAlgorithm {
 
     type DateCompatibilityError = crate::error::MismatchedCalendarError;
 
+    #[inline]
     fn check_date_compatibility(&self, other: &Self) -> Result<(), Self::DateCompatibilityError> {
         if self != other {
             return Err(crate::error::MismatchedCalendarError);
@@ -406,6 +422,7 @@ impl Rules for TabularAlgorithm {
 #[allow(deprecated)]
 impl Hijri<AstronomicalSimulation> {
     /// Use [`Self::new_simulated_mecca`].
+    #[inline]
     #[cfg(feature = "compiled_data")]
     #[deprecated(since = "2.1.0", note = "use `Hijri::new_umm_al_qura`")]
     pub const fn new_mecca() -> Self {
@@ -417,11 +434,13 @@ impl Hijri<AstronomicalSimulation> {
     /// These simulations are unofficial and are known to not necessarily match sightings
     /// on the ground. Unless you know otherwise for sure, instead of this variant, use
     /// [`Hijri::new_umm_al_qura`], which uses the results of KACST's Mecca-based calculations.
+    #[inline]
     #[deprecated(since = "2.2.0", note = "use `Hijri::new_umm_al_qura`")]
     pub const fn new_simulated_mecca() -> Self {
         Self(AstronomicalSimulation)
     }
 
+    #[inline]
     #[cfg(feature = "serde")]
     #[doc = icu_provider::gen_buffer_unstable_docs!(BUFFER,Self::new)]
     #[deprecated(since = "2.1.0", note = "use `Hijri::new_umm_al_qura`")]
@@ -431,6 +450,7 @@ impl Hijri<AstronomicalSimulation> {
         Ok(Self::new_simulated_mecca())
     }
 
+    #[inline]
     #[doc = icu_provider::gen_buffer_unstable_docs!(UNSTABLE, Self::new_mecca)]
     #[deprecated(since = "2.1.0", note = "use `Hijri::new_umm_al_qura`")]
     pub fn try_new_mecca_unstable<D: ?Sized>(_provider: &D) -> Result<Self, DataError> {
@@ -438,6 +458,7 @@ impl Hijri<AstronomicalSimulation> {
     }
 
     /// Use [`Self::new_simulated_mecca`].
+    #[inline]
     #[deprecated(since = "2.1.0", note = "use `Hijri::new_umm_al_qura`")]
     pub const fn new_mecca_always_calculating() -> Self {
         Self::new_simulated_mecca()
@@ -446,12 +467,14 @@ impl Hijri<AstronomicalSimulation> {
 
 impl Hijri<UmmAlQura> {
     /// Use [`Self::new_umm_al_qura`]
+    #[inline]
     #[deprecated(since = "2.1.0", note = "use `Self::new_umm_al_qura`")]
     pub const fn new() -> Self {
         Self(UmmAlQura)
     }
 
     /// Creates a [`Hijri`] calendar using [`UmmAlQura`] rules.
+    #[inline]
     pub const fn new_umm_al_qura() -> Self {
         Self(UmmAlQura)
     }
@@ -468,6 +491,7 @@ pub enum TabularAlgorithmEpoch {
 }
 
 impl TabularAlgorithmEpoch {
+    #[inline]
     fn rata_die(self) -> RataDie {
         match self {
             Self::Thursday => calendrical_calculations::islamic::ISLAMIC_EPOCH_THURSDAY,
@@ -489,12 +513,14 @@ pub enum TabularAlgorithmLeapYears {
 
 impl Hijri<TabularAlgorithm> {
     /// Use [`Self::new_tabular`]
+    #[inline]
     #[deprecated(since = "2.1.0", note = "use `Hijri::new_tabular`")]
     pub const fn new(leap_years: TabularAlgorithmLeapYears, epoch: TabularAlgorithmEpoch) -> Self {
         Hijri::new_tabular(leap_years, epoch)
     }
 
     /// Creates a [`Hijri`] calendar with tabular rules and the given leap year rule and epoch.
+    #[inline]
     pub const fn new_tabular(
         leap_years: TabularAlgorithmLeapYears,
         epoch: TabularAlgorithmEpoch,
@@ -518,22 +544,26 @@ pub struct HijriYear {
 }
 
 impl PartialEq for HijriYear {
+    #[inline]
     fn eq(&self, other: &Self) -> bool {
         self.extended_year == other.extended_year
     }
 }
 impl Eq for HijriYear {}
 impl core::hash::Hash for HijriYear {
+    #[inline]
     fn hash<H: core::hash::Hasher>(&self, state: &mut H) {
         self.extended_year.hash(state);
     }
 }
 impl PartialOrd for HijriYear {
+    #[inline]
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
         Some(self.cmp(other))
     }
 }
 impl Ord for HijriYear {
+    #[inline]
     fn cmp(&self, other: &Self) -> Ordering {
         self.extended_year.cmp(&other.extended_year)
     }
@@ -615,6 +645,7 @@ impl HijriYear {
         (month, (day_of_year - days_before_month) as u8)
     }
 
+    #[inline]
     fn new_year(self) -> RataDie {
         self.packed.new_year(self.extended_year)
     }
@@ -705,6 +736,7 @@ impl PackedHijriYearData {
         Self(all)
     }
 
+    #[inline]
     fn new_year(self, extended_year: i32) -> RataDie {
         let start_offset = if (self.0 & 0b1_0000_0000_0000) != 0 {
             -((self.0 >> 13) as i64)
@@ -714,15 +746,18 @@ impl PackedHijriYearData {
         Self::mean_tabular_start_day(extended_year) + start_offset
     }
 
+    #[inline]
     fn month_len(self, month: u8) -> u8 {
         29 + (self.0 >> (month - 1) & 1) as u8
     }
 
+    #[inline]
     fn is_leap(self) -> bool {
         (self.0 & ((1 << 12) - 1)).count_ones() == 7
     }
 
     // month is 1-indexed
+    #[inline]
     fn days_before_month(self, month: u8) -> u16 {
         // month is 1-indexed, so `29 * month` includes the current month
         let mut prev_month_lengths = 29 * (month - 1) as u16;
@@ -734,10 +769,12 @@ impl PackedHijriYearData {
         prev_month_lengths
     }
 
+    #[inline]
     fn days_in_year(self) -> u16 {
         self.days_before_month(13)
     }
 
+    #[inline]
     const fn mean_tabular_start_day(extended_year: i32) -> RataDie {
         // -1 because the epoch is new year of year 1
         calendrical_calculations::islamic::ISLAMIC_EPOCH_FRIDAY
@@ -749,12 +786,14 @@ impl PackWithMD for HijriYear {
     /// The first two bytes are the [`PackedHijriYearData`], the remaining four the YMD as encoded by [`i32::pack`].
     type Packed = [u8; 6];
 
+    #[inline]
     fn pack(self, month: u8, day: u8) -> Self::Packed {
         let [a, b] = self.packed.0.to_le_bytes();
         let [c, d, e, f] = self.extended_year.pack(month, day);
         [a, b, c, d, e, f]
     }
 
+    #[inline]
     fn unpack_year([a, b, c, d, e, f]: Self::Packed) -> Self {
         let packed = PackedHijriYearData(u16::from_le_bytes([a, b]));
         let extended_year = i32::unpack_year([c, d, e, f]);
@@ -764,10 +803,12 @@ impl PackWithMD for HijriYear {
         }
     }
 
+    #[inline]
     fn unpack_month([_, _, c, d, e, f]: Self::Packed) -> u8 {
         i32::unpack_month([c, d, e, f])
     }
 
+    #[inline]
     fn unpack_day([_, _, c, d, e, f]: Self::Packed) -> u8 {
         i32::unpack_day([c, d, e, f])
     }
@@ -777,6 +818,7 @@ impl PackWithMD for HijriYear {
 impl<A: AsCalendar<Calendar = Hijri<AstronomicalSimulation>>> Date<A> {
     /// Deprecated
     #[deprecated(since = "2.1.0", note = "use `Date::try_new_hijri_with_calendar`")]
+    #[inline]
     pub fn try_new_simulated_hijri_with_calendar(
         year: i32,
         month: u8,
@@ -877,17 +919,20 @@ pub struct HijriDateInner<R: Rules>(ArithmeticDate<Hijri<R>>);
 
 impl<R: Rules> Copy for HijriDateInner<R> {}
 impl<R: Rules> PartialEq for HijriDateInner<R> {
+    #[inline]
     fn eq(&self, other: &Self) -> bool {
         self.0 == other.0
     }
 }
 impl<R: Rules> Eq for HijriDateInner<R> {}
 impl<R: Rules> PartialOrd for HijriDateInner<R> {
+    #[inline]
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
         Some(self.cmp(other))
     }
 }
 impl<R: Rules> Ord for HijriDateInner<R> {
+    #[inline]
     fn cmp(&self, other: &Self) -> Ordering {
         self.0.cmp(&other.0)
     }
@@ -896,6 +941,7 @@ impl<R: Rules> Ord for HijriDateInner<R> {
 impl<R: Rules> DateFieldsResolver for Hijri<R> {
     type YearInfo = HijriYear;
 
+    #[inline]
     fn days_in_provided_month(year: Self::YearInfo, month: u8) -> u8 {
         year.packed.month_len(month)
     }
@@ -936,6 +982,7 @@ impl<R: Rules> DateFieldsResolver for Hijri<R> {
             .map(|y| self.0.year(y))
     }
 
+    #[inline]
     fn to_rata_die_inner(year: Self::YearInfo, month: u8, day: u8) -> RataDie {
         year.new_year() + year.packed.days_before_month(month) as i64 + (day - 1) as i64
     }
@@ -947,6 +994,7 @@ impl<R: Rules> Calendar for Hijri<R> {
     type Year = types::EraYear;
     type DateCompatibilityError = R::DateCompatibilityError;
 
+    #[inline]
     fn new_date(
         &self,
         year: types::YearInput,
@@ -956,6 +1004,7 @@ impl<R: Rules> Calendar for Hijri<R> {
         ArithmeticDate::from_input_year_month_code_day(year, month, day, self).map(HijriDateInner)
     }
 
+    #[inline]
     fn from_fields(
         &self,
         fields: DateFields,
@@ -964,6 +1013,7 @@ impl<R: Rules> Calendar for Hijri<R> {
         ArithmeticDate::from_fields(fields, options, self).map(HijriDateInner)
     }
 
+    #[inline]
     fn from_rata_die(&self, rd: RataDie) -> Self::DateInner {
         let year = self.0.year_containing_rd(rd);
 
@@ -973,26 +1023,32 @@ impl<R: Rules> Calendar for Hijri<R> {
         HijriDateInner(ArithmeticDate::new_unchecked(year, month, day))
     }
 
+    #[inline]
     fn to_rata_die(&self, date: &Self::DateInner) -> RataDie {
         date.0.to_rata_die()
     }
 
+    #[inline]
     fn has_cheap_iso_conversion(&self) -> bool {
         false
     }
 
+    #[inline]
     fn months_in_year(&self, date: &Self::DateInner) -> u8 {
         Self::months_in_provided_year(date.0.year())
     }
 
+    #[inline]
     fn days_in_year(&self, date: &Self::DateInner) -> u16 {
         date.0.year().packed.days_in_year()
     }
 
+    #[inline]
     fn days_in_month(&self, date: &Self::DateInner) -> u8 {
         Self::days_in_provided_month(date.0.year(), date.0.month())
     }
 
+    #[inline]
     fn add(
         &self,
         date: &Self::DateInner,
@@ -1002,6 +1058,7 @@ impl<R: Rules> Calendar for Hijri<R> {
         date.0.added(duration, self, options).map(HijriDateInner)
     }
 
+    #[inline]
     fn until(
         &self,
         date1: &Self::DateInner,
@@ -1011,14 +1068,17 @@ impl<R: Rules> Calendar for Hijri<R> {
         date1.0.until(&date2.0, self, options)
     }
 
+    #[inline]
     fn check_date_compatibility(&self, other: &Self) -> Result<(), Self::DateCompatibilityError> {
         self.0.check_date_compatibility(&other.0)
     }
 
+    #[inline]
     fn debug_name(&self) -> &'static str {
         self.0.debug_name()
     }
 
+    #[inline]
     fn year_info(&self, date: &Self::DateInner) -> Self::Year {
         let extended_year = date.0.year().extended_year;
         if extended_year > 0 {
@@ -1040,24 +1100,29 @@ impl<R: Rules> Calendar for Hijri<R> {
         }
     }
 
+    #[inline]
     fn is_in_leap_year(&self, date: &Self::DateInner) -> bool {
         date.0.year().packed.is_leap()
     }
 
+    #[inline]
     fn month(&self, date: &Self::DateInner) -> types::MonthInfo {
         types::MonthInfo::new(self, date.0)
     }
 
+    #[inline]
     fn day_of_month(&self, date: &Self::DateInner) -> types::DayOfMonth {
         types::DayOfMonth(date.0.day())
     }
 
+    #[inline]
     fn day_of_year(&self, date: &Self::DateInner) -> types::DayOfYear {
         types::DayOfYear(
             date.0.year().packed.days_before_month(date.0.month()) + date.0.day() as u16,
         )
     }
 
+    #[inline]
     fn calendar_algorithm(&self) -> Option<CalendarAlgorithm> {
         self.0.calendar_algorithm()
     }
@@ -1096,6 +1161,7 @@ impl<A: AsCalendar<Calendar = Hijri<R>>, R: Rules> Date<A> {
 
 impl Date<Hijri<UmmAlQura>> {
     /// Deprecated
+    #[inline]
     #[deprecated(since = "2.1.0", note = "use `Date::try_new_hijri_with_calendar`")]
     pub fn try_new_ummalqura(year: i32, month: u8, day: u8) -> Result<Self, RangeError> {
         Date::try_new_hijri_with_calendar(year, month, day, Hijri::new_umm_al_qura())
@@ -1104,6 +1170,7 @@ impl Date<Hijri<UmmAlQura>> {
 
 impl<A: AsCalendar<Calendar = Hijri<TabularAlgorithm>>> Date<A> {
     /// Deprecated
+    #[inline]
     #[deprecated(since = "2.1.0", note = "use `Date::try_new_hijri_with_calendar`")]
     pub fn try_new_hijri_tabular_with_calendar(
         year: i32,

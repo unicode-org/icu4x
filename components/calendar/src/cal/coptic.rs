@@ -59,19 +59,23 @@ pub(crate) struct CopticYear {
 
 impl core::ops::Sub<CopticYear> for CopticYear {
     type Output = i32;
+    #[inline]
     fn sub(self, rhs: CopticYear) -> Self::Output {
         self.coptic_year - rhs.coptic_year
     }
 }
 
 impl CopticYear {
+    #[inline]
     pub(crate) fn from_ethiopian_year(extended_year: i32, era_style: EthiopianEraStyle) -> Self {
         let coptic_year = extended_year + era_style.coptic_year_offset();
         Self { coptic_year }
     }
+    #[inline]
     pub(crate) fn from_coptic_anno_martyrum_year(coptic_year: i32) -> Self {
         Self { coptic_year }
     }
+    #[inline]
     pub(crate) fn to_ethiopian_year(self, era_style: EthiopianEraStyle) -> i32 {
         self.coptic_year - era_style.coptic_year_offset()
     }
@@ -101,6 +105,7 @@ impl PackWithMD for CopticYear {
 impl DateFieldsResolver for Coptic {
     type YearInfo = CopticYear;
 
+    #[inline]
     fn days_in_provided_month(year: CopticYear, month: u8) -> u8 {
         if month == 13 {
             5 + calendrical_calculations::coptic::is_leap_year(year.coptic_year) as u8
@@ -109,6 +114,7 @@ impl DateFieldsResolver for Coptic {
         }
     }
 
+    #[inline]
     fn months_in_provided_year(_: CopticYear) -> u8 {
         13
     }
@@ -149,6 +155,7 @@ impl DateFieldsResolver for Coptic {
         Coptic::reference_year_from_month_day(month, day)
     }
 
+    #[inline]
     fn to_rata_die_inner(year: Self::YearInfo, month: u8, day: u8) -> RataDie {
         calendrical_calculations::coptic::fixed_from_coptic(year.coptic_year, month, day)
     }
@@ -185,6 +192,7 @@ impl Calendar for Coptic {
     type Year = types::EraYear;
     type DateCompatibilityError = core::convert::Infallible;
 
+    #[inline]
     fn new_date(
         &self,
         year: types::YearInput,
@@ -194,6 +202,7 @@ impl Calendar for Coptic {
         ArithmeticDate::from_input_year_month_code_day(year, month, day, self).map(CopticDateInner)
     }
 
+    #[inline]
     fn from_fields(
         &self,
         fields: types::DateFields,
@@ -202,6 +211,7 @@ impl Calendar for Coptic {
         ArithmeticDate::from_fields(fields, options, self).map(CopticDateInner)
     }
 
+    #[inline]
     fn from_rata_die(&self, rd: RataDie) -> Self::DateInner {
         // by precondition the year cannot exceed i32, so the error case is unreachable
         let (coptic_year, month, day) =
@@ -215,26 +225,32 @@ impl Calendar for Coptic {
         ))
     }
 
+    #[inline]
     fn to_rata_die(&self, date: &Self::DateInner) -> RataDie {
         date.0.to_rata_die()
     }
 
+    #[inline]
     fn has_cheap_iso_conversion(&self) -> bool {
         false
     }
 
+    #[inline]
     fn months_in_year(&self, date: &Self::DateInner) -> u8 {
         Self::months_in_provided_year(date.0.year())
     }
 
+    #[inline]
     fn days_in_year(&self, date: &Self::DateInner) -> u16 {
         if self.is_in_leap_year(date) { 366 } else { 365 }
     }
 
+    #[inline]
     fn days_in_month(&self, date: &Self::DateInner) -> u8 {
         Self::days_in_provided_month(date.0.year(), date.0.month())
     }
 
+    #[inline]
     fn add(
         &self,
         date: &Self::DateInner,
@@ -244,6 +260,7 @@ impl Calendar for Coptic {
         date.0.added(duration, self, options).map(CopticDateInner)
     }
 
+    #[inline]
     fn until(
         &self,
         date1: &Self::DateInner,
@@ -253,10 +270,12 @@ impl Calendar for Coptic {
         date1.0.until(&date2.0, self, options)
     }
 
+    #[inline]
     fn check_date_compatibility(&self, &Self: &Self) -> Result<(), Self::DateCompatibilityError> {
         Ok(())
     }
 
+    #[inline]
     fn year_info(&self, date: &Self::DateInner) -> Self::Year {
         let year = date.0.year();
         types::EraYear {
@@ -268,26 +287,32 @@ impl Calendar for Coptic {
         }
     }
 
+    #[inline]
     fn is_in_leap_year(&self, date: &Self::DateInner) -> bool {
         date.0.year().coptic_year.rem_euclid(4) == 3
     }
 
+    #[inline]
     fn month(&self, date: &Self::DateInner) -> types::MonthInfo {
         types::MonthInfo::new(self, date.0)
     }
 
+    #[inline]
     fn day_of_month(&self, date: &Self::DateInner) -> types::DayOfMonth {
         types::DayOfMonth(date.0.day())
     }
 
+    #[inline]
     fn day_of_year(&self, date: &Self::DateInner) -> types::DayOfYear {
         types::DayOfYear(30 * (date.0.month() as u16 - 1) + date.0.day() as u16)
     }
 
+    #[inline]
     fn debug_name(&self) -> &'static str {
         "Coptic"
     }
 
+    #[inline]
     fn calendar_algorithm(&self) -> Option<crate::preferences::CalendarAlgorithm> {
         Some(crate::preferences::CalendarAlgorithm::Coptic)
     }
@@ -309,6 +334,7 @@ impl Date<Coptic> {
     /// assert_eq!(date_coptic.month().ordinal, 5);
     /// assert_eq!(date_coptic.day_of_month().0, 6);
     /// ```
+    #[inline]
     pub fn try_new_coptic(year: i32, month: u8, day: u8) -> Result<Date<Coptic>, RangeError> {
         ArithmeticDate::from_year_month_day(year, month, day, &Coptic)
             .map(CopticDateInner)

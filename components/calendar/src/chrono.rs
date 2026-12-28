@@ -9,6 +9,7 @@ use crate::cal::gregorian::GregorianDateInner;
 use crate::calendar_arithmetic::ArithmeticDate;
 
 impl From<chrono::NaiveDate> for Date<Gregorian> {
+    #[inline]
     fn from(chrono: chrono::NaiveDate) -> Self {
         use chrono::Datelike;
 
@@ -46,6 +47,7 @@ fn assert_range() {
 }
 
 impl From<chrono::Weekday> for crate::types::Weekday {
+    #[inline]
     fn from(value: chrono::Weekday) -> Self {
         match value {
             chrono::Weekday::Mon => Self::Monday,

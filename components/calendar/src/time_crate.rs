@@ -9,6 +9,7 @@ use crate::cal::gregorian::GregorianDateInner;
 use crate::calendar_arithmetic::ArithmeticDate;
 
 impl From<time::Date> for Date<Gregorian> {
+    #[inline]
     fn from(other: time::Date) -> Self {
         // time stores dates as year + day of year. we work with that instead
         // of using its conversion code
@@ -38,6 +39,7 @@ fn assert_range() {
 }
 
 impl From<time::Weekday> for crate::types::Weekday {
+    #[inline]
     fn from(value: time::Weekday) -> Self {
         match value {
             time::Weekday::Monday => Self::Monday,

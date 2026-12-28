@@ -41,6 +41,7 @@ pub(crate) struct RocEra;
 impl GregorianYears for RocEra {
     const EXTENDED_YEAR_OFFSET: i32 = 1911;
 
+    #[inline]
     fn extended_from_era_year(
         &self,
         era: Option<&[u8]>,
@@ -54,6 +55,7 @@ impl GregorianYears for RocEra {
         }
     }
 
+    #[inline]
     fn era_year_from_extended(&self, extended_year: i32, _month: u8, _day: u8) -> types::EraYear {
         if extended_year > 0 {
             types::EraYear {
@@ -74,10 +76,12 @@ impl GregorianYears for RocEra {
         }
     }
 
+    #[inline]
     fn debug_name(&self) -> &'static str {
         "ROC"
     }
 
+    #[inline]
     fn calendar_algorithm(&self) -> Option<CalendarAlgorithm> {
         Some(CalendarAlgorithm::Roc)
     }
@@ -109,6 +113,7 @@ impl Date<Roc> {
     /// assert_eq!(date_gregorian.era_year().year, 1912, "Gregorian from ROC year check failed!");
     /// assert_eq!(date_gregorian.month().ordinal, 2, "Gregorian from ROC month check failed!");
     /// assert_eq!(date_gregorian.day_of_month().0, 3, "Gregorian from ROC day of month check failed!");
+    #[inline]
     pub fn try_new_roc(year: i32, month: u8, day: u8) -> Result<Date<Roc>, RangeError> {
         ArithmeticDate::from_year_month_day(year, month, day, &AbstractGregorian(RocEra))
             .map(ArithmeticDate::cast)

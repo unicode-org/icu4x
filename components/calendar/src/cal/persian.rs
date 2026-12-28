@@ -55,6 +55,7 @@ pub struct PersianDateInner(ArithmeticDate<Persian>);
 impl DateFieldsResolver for Persian {
     type YearInfo = i32;
 
+    #[inline]
     fn days_in_provided_month(year: i32, month: u8) -> u8 {
         // months are 30 days
         30
@@ -105,6 +106,7 @@ impl DateFieldsResolver for Persian {
         Ok(persian_year)
     }
 
+    #[inline]
     fn to_rata_die_inner(year: Self::YearInfo, month: u8, day: u8) -> RataDie {
         calendrical_calculations::persian::fixed_from_fast_persian(year, month, day)
     }
@@ -116,6 +118,7 @@ impl Calendar for Persian {
     type Year = types::EraYear;
     type DateCompatibilityError = core::convert::Infallible;
 
+    #[inline]
     fn new_date(
         &self,
         year: types::YearInput,
@@ -125,6 +128,7 @@ impl Calendar for Persian {
         ArithmeticDate::from_input_year_month_code_day(year, month, day, self).map(PersianDateInner)
     }
 
+    #[inline]
     fn from_fields(
         &self,
         fields: DateFields,
@@ -133,6 +137,7 @@ impl Calendar for Persian {
         ArithmeticDate::from_fields(fields, options, self).map(PersianDateInner)
     }
 
+    #[inline]
     fn from_rata_die(&self, rd: RataDie) -> Self::DateInner {
         // by precondition the year cannot exceed i32, so the error case is unreachable
         let (year, month, day) =
@@ -142,26 +147,32 @@ impl Calendar for Persian {
         PersianDateInner(ArithmeticDate::new_unchecked(year, month, day))
     }
 
+    #[inline]
     fn to_rata_die(&self, date: &Self::DateInner) -> RataDie {
         date.0.to_rata_die()
     }
 
+    #[inline]
     fn has_cheap_iso_conversion(&self) -> bool {
         false
     }
 
+    #[inline]
     fn months_in_year(&self, date: &Self::DateInner) -> u8 {
         Self::months_in_provided_year(date.0.year())
     }
 
+    #[inline]
     fn days_in_year(&self, date: &Self::DateInner) -> u16 {
         if self.is_in_leap_year(date) { 366 } else { 365 }
     }
 
+    #[inline]
     fn days_in_month(&self, date: &Self::DateInner) -> u8 {
         Self::days_in_provided_month(date.0.year(), date.0.month())
     }
 
+    #[inline]
     fn add(
         &self,
         date: &Self::DateInner,
@@ -171,6 +182,7 @@ impl Calendar for Persian {
         date.0.added(duration, self, options).map(PersianDateInner)
     }
 
+    #[inline]
     fn until(
         &self,
         date1: &Self::DateInner,
@@ -180,10 +192,12 @@ impl Calendar for Persian {
         date1.0.until(&date2.0, self, options)
     }
 
+    #[inline]
     fn check_date_compatibility(&self, &Self: &Self) -> Result<(), Self::DateCompatibilityError> {
         Ok(())
     }
 
+    #[inline]
     fn year_info(&self, date: &Self::DateInner) -> Self::Year {
         let extended_year = date.0.year();
         types::EraYear {
@@ -195,18 +209,22 @@ impl Calendar for Persian {
         }
     }
 
+    #[inline]
     fn is_in_leap_year(&self, date: &Self::DateInner) -> bool {
         calendrical_calculations::persian::is_leap_year(date.0.year())
     }
 
+    #[inline]
     fn month(&self, date: &Self::DateInner) -> types::MonthInfo {
         types::MonthInfo::new(self, date.0)
     }
 
+    #[inline]
     fn day_of_month(&self, date: &Self::DateInner) -> types::DayOfMonth {
         types::DayOfMonth(date.0.day())
     }
 
+    #[inline]
     fn day_of_year(&self, date: &Self::DateInner) -> types::DayOfYear {
         types::DayOfYear(
             (date.0.month() as u16 - 1) * 31 - (date.0.month() as u16 - 1).saturating_sub(6)
@@ -214,10 +232,12 @@ impl Calendar for Persian {
         )
     }
 
+    #[inline]
     fn debug_name(&self) -> &'static str {
         "Persian"
     }
 
+    #[inline]
     fn calendar_algorithm(&self) -> Option<crate::preferences::CalendarAlgorithm> {
         Some(crate::preferences::CalendarAlgorithm::Persian)
     }
@@ -225,6 +245,7 @@ impl Calendar for Persian {
 
 impl Persian {
     /// Constructs a new Persian Calendar
+    #[inline]
     pub fn new() -> Self {
         Self
     }
@@ -246,6 +267,7 @@ impl Date<Persian> {
     /// assert_eq!(date_persian.month().ordinal, 4);
     /// assert_eq!(date_persian.day_of_month().0, 25);
     /// ```
+    #[inline]
     pub fn try_new_persian(year: i32, month: u8, day: u8) -> Result<Date<Persian>, RangeError> {
         ArithmeticDate::from_year_month_day(year, month, day, &Persian)
             .map(PersianDateInner)

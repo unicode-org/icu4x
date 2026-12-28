@@ -28,7 +28,7 @@ macro_rules! make_any_calendar {
         )+
     ) => {
         $(#[$any_calendar_meta])*
-        #[derive(Debug, Clone)]
+        #[derive(Debug)]
         #[allow(deprecated)]
         pub enum $any_calendar_ident {
             $(
@@ -36,6 +36,25 @@ macro_rules! make_any_calendar {
                 $(#[$variant_meta])*
                 $variant($ty),
             )+
+        }
+
+        // TODO: replace with `#[derive(Clone)]` once rustc optimizes cloning this enum to a copy:
+        // - https://github.com/rust-lang/rust/issues/168316
+        // - https://github.com/rust-lang/rust/issues/168318
+        #[allow(deprecated)]
+        impl Clone for $any_calendar_ident {
+            #[inline]
+            fn clone(&self) -> Self {
+                const {
+                    const fn assert_copy<T: Copy>() {}
+                    $(assert_copy::<$ty>();)+
+                }
+                // SAFETY: Every variant payload is statically asserted `Copy` above, and
+                // `AnyCalendar` has no `Drop` impl or special invariant preventing duplication.
+                // `self` is a valid, aligned reference to `Self`, so a typed bitwise copy via
+                // `ptr::read` is sound.
+                unsafe { core::ptr::read(self) }
+            }
         }
 
         $(#[$any_date_meta])*
@@ -93,6 +112,7 @@ macro_rules! make_any_calendar {
                 })
             }
 
+            #[inline]
             fn has_cheap_iso_conversion(&self) -> bool {
                 match self {
                     $(
@@ -633,6 +653,7 @@ impl AnyCalendar {
     }
 
     /// The [`AnyCalendarKind`] corresponding to the calendar this contains
+    #[inline]
     pub fn kind(&self) -> AnyCalendarKind {
         match *self {
             Self::Buddhist(_) => AnyCalendarKind::Buddhist,
@@ -749,6 +770,7 @@ pub enum AnyCalendarKind {
 }
 
 impl AnyCalendarKind {
+    #[inline]
     #[deprecated(since = "2.2.0", note = "use `AnyCalendarKind::try_new`")]
     /// Selects the [`AnyCalendarKind`] appropriate for the given [`CalendarPreferences`].
     pub fn new(prefs: CalendarPreferences) -> Self {
@@ -915,6 +937,7 @@ impl IntoAnyCalendar for AnyCalendar {
 
 impl<C: IntoAnyCalendar> Date<C> {
     /// Type-erase the date, converting it to a date for [`AnyCalendar`]
+    #[inline]
     pub fn to_any(self) -> Date<AnyCalendar> {
         Date::from_raw(
             self.calendar().date_to_any(self.inner()),

@@ -44,6 +44,7 @@ impl Japanese {
     /// ✨ *Enabled with the `compiled_data` Cargo feature.*
     ///
     /// [📚 Help choosing a constructor](icu_provider::constructors)
+    #[inline]
     #[cfg(feature = "compiled_data")]
     pub const fn new() -> Self {
         const { Self(*crate::provider::Baked::SINGLETON_CALENDAR_JAPANESE_MODERN_V1) }
@@ -57,6 +58,7 @@ impl Japanese {
             Self,
     ]);
 
+    #[inline]
     #[doc = icu_provider::gen_buffer_unstable_docs!(UNSTABLE, Self::new)]
     pub fn try_new_unstable<D: DataProvider<CalendarJapaneseModernV1> + ?Sized>(
         provider: &D,
@@ -116,10 +118,12 @@ impl GregorianYears for Japanese {
         ret
     }
 
+    #[inline]
     fn debug_name(&self) -> &'static str {
         "Japanese"
     }
 
+    #[inline]
     fn calendar_algorithm(&self) -> Option<crate::preferences::CalendarAlgorithm> {
         Some(crate::preferences::CalendarAlgorithm::Japanese)
     }
@@ -188,6 +192,7 @@ impl Date<Japanese> {
 
 impl Date<Japanese> {
     /// Use [`Self::try_new_japanese_with_calendar`]
+    #[inline]
     #[deprecated(since = "2.2.0", note = "use `try_new_japanese_with_calendar`")]
     pub fn try_new_japanese_extended_with_calendar<A: AsCalendar<Calendar = Japanese>>(
         era: &str,

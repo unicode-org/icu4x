@@ -17,6 +17,7 @@ impl_with_abstract_gregorian!(Gregorian, GregorianDateInner, CeBce, _x, CeBce);
 pub(crate) struct CeBce;
 
 impl GregorianYears for CeBce {
+    #[inline]
     fn extended_from_era_year(
         &self,
         era: Option<&[u8]>,
@@ -30,6 +31,7 @@ impl GregorianYears for CeBce {
         }
     }
 
+    #[inline]
     fn era_year_from_extended(&self, extended_year: i32, _month: u8, _day: u8) -> types::EraYear {
         if extended_year > 0 {
             types::EraYear {
@@ -55,10 +57,12 @@ impl GregorianYears for CeBce {
         }
     }
 
+    #[inline]
     fn debug_name(&self) -> &'static str {
         "Gregorian"
     }
 
+    #[inline]
     fn calendar_algorithm(&self) -> Option<CalendarAlgorithm> {
         Some(CalendarAlgorithm::Gregory)
     }
@@ -136,6 +140,7 @@ impl Date<Gregorian> {
     /// assert_eq!(date_gregorian.month().ordinal, 1);
     /// assert_eq!(date_gregorian.day_of_month().0, 2);
     /// ```
+    #[inline]
     pub fn try_new_gregorian(year: i32, month: u8, day: u8) -> Result<Date<Gregorian>, RangeError> {
         ArithmeticDate::from_year_month_day(year, month, day, &AbstractGregorian(CeBce))
             .map(ArithmeticDate::cast)
@@ -146,6 +151,7 @@ impl Date<Gregorian> {
 
 impl Gregorian {
     /// Returns the date of Easter in the given year.
+    #[inline]
     pub fn easter(year: i32) -> Date<Self> {
         Date::from_rata_die(calendrical_calculations::gregorian::easter(year), Self)
     }

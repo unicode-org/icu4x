@@ -79,12 +79,14 @@ pub(crate) struct ArithmeticDate<C: DateFieldsResolver>(<C::YearInfo as PackWith
 // and only the year value should be compared
 impl<C: DateFieldsResolver> Copy for ArithmeticDate<C> {}
 impl<C: DateFieldsResolver> Clone for ArithmeticDate<C> {
+    #[inline]
     fn clone(&self) -> Self {
         *self
     }
 }
 
 impl<C: DateFieldsResolver> PartialEq for ArithmeticDate<C> {
+    #[inline]
     fn eq(&self, other: &Self) -> bool {
         self.year() == other.year() && self.month() == other.month() && self.day() == other.day()
     }
@@ -93,6 +95,7 @@ impl<C: DateFieldsResolver> PartialEq for ArithmeticDate<C> {
 impl<C: DateFieldsResolver> Eq for ArithmeticDate<C> {}
 
 impl<C: DateFieldsResolver> Ord for ArithmeticDate<C> {
+    #[inline]
     fn cmp(&self, other: &Self) -> Ordering {
         self.year()
             .cmp(&other.year())
@@ -102,12 +105,14 @@ impl<C: DateFieldsResolver> Ord for ArithmeticDate<C> {
 }
 
 impl<C: DateFieldsResolver> PartialOrd for ArithmeticDate<C> {
+    #[inline]
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
         Some(self.cmp(other))
     }
 }
 
 impl<C: DateFieldsResolver> Hash for ArithmeticDate<C> {
+    #[inline]
     fn hash<H>(&self, state: &mut H)
     where
         H: Hasher,
@@ -127,14 +132,10 @@ struct UncheckedArithmeticDate<C: DateFieldsResolver> {
 }
 
 impl<C: DateFieldsResolver> UncheckedArithmeticDate<C> {
+    #[inline]
     fn into_checked(self, cal: &C) -> Option<ArithmeticDate<C>> {
-        // Dates in `CONSTRUCTOR_YEAR_RANGE` are always in `VALID_RD_RANGE` (constructors rely on
-        // this too, and `test_validity_ranges` checks it), so only other years need their R.D.
-        if !CONSTRUCTOR_YEAR_RANGE.contains(&cal.extended_from_year_info(self.year)) {
-            let rd = C::to_rata_die_inner(self.year, self.ordinal_month, self.day);
-            if !VALID_RD_RANGE.contains(&rd) {
-                return None;
-            }
+        if !cal.is_in_valid_rd_range(self.year, self.ordinal_month, self.day) {
+            return None;
         }
         // Invariant checked above
         Some(ArithmeticDate::new_unchecked(
@@ -163,20 +164,24 @@ impl PackWithMD for i32 {
     /// 4 bits month (1..13), 5 bits day (1..31)
     type Packed = [u8; 4];
 
+    #[inline]
     fn pack(self, month: u8, day: u8) -> Self::Packed {
         (self << 9 | i32::from(month) << 5 | i32::from(day)).to_le_bytes()
     }
 
+    #[inline]
     fn unpack_year(packed: Self::Packed) -> Self {
         let packed = i32::from_le_bytes(packed);
         packed >> 9
     }
 
+    #[inline]
     fn unpack_month(packed: Self::Packed) -> u8 {
         let packed = i32::from_le_bytes(packed);
         (packed >> 5 & 0b1111) as u8
     }
 
+    #[inline]
     fn unpack_day(packed: Self::Packed) -> u8 {
         let packed = i32::from_le_bytes(packed);
         (packed & 0b11111) as u8
@@ -234,6 +239,7 @@ pub(crate) trait DateFieldsResolver: Calendar {
     /// The number of months for the given year.
     ///
     /// The default impl is for non-lunisolar calendars with 12 months!
+    #[inline]
     fn months_in_provided_year(_year: Self::YearInfo) -> u8 {
         12
     }
@@ -286,21 +292,35 @@ pub(crate) trait DateFieldsResolver: Calendar {
     // Date-to-RD conversion
     // Used internally for implementing date arithmetic
     fn to_rata_die_inner(year: Self::YearInfo, month: u8, day: u8) -> RataDie;
+
+    /// Returns whether `(year, month, day)` (already validated for this calendar)
+    /// falls within [`VALID_RD_RANGE`].
+    #[inline]
+    fn is_in_valid_rd_range(&self, year: Self::YearInfo, month: u8, day: u8) -> bool {
+        // Dates in `CONSTRUCTOR_YEAR_RANGE` are always in `VALID_RD_RANGE` (constructors rely on
+        // this too, and `test_validity_ranges` checks it), so only other years need their R.D.
+        CONSTRUCTOR_YEAR_RANGE.contains(&self.extended_from_year_info(year))
+            || VALID_RD_RANGE.contains(&Self::to_rata_die_inner(year, month, day))
+    }
 }
 
 impl<C: DateFieldsResolver> ArithmeticDate<C> {
+    #[inline]
     pub(crate) fn to_rata_die(self) -> RataDie {
         C::to_rata_die_inner(self.year(), self.month(), self.day())
     }
 
+    #[inline]
     pub(crate) fn year(self) -> C::YearInfo {
         C::YearInfo::unpack_year(self.0)
     }
 
+    #[inline]
     pub(crate) fn month(self) -> u8 {
         C::YearInfo::unpack_month(self.0)
     }
 
+    #[inline]
     pub(crate) fn day(self) -> u8 {
         C::YearInfo::unpack_day(self.0)
     }
@@ -313,6 +333,7 @@ impl<C: DateFieldsResolver> ArithmeticDate<C> {
         ArithmeticDate(C::YearInfo::pack(year, month, day))
     }
 
+    #[inline]
     pub(crate) fn cast<C2: DateFieldsResolver<YearInfo = C::YearInfo>>(self) -> ArithmeticDate<C2> {
         ArithmeticDate::new_unchecked(self.year(), self.month(), self.day())
     }
@@ -528,18 +549,19 @@ impl<C: DateFieldsResolver> ArithmeticDate<C> {
         } else {
             return Err(DateFromFieldsError::InvalidDay { max: max_day });
         };
-        let rd = C::to_rata_die_inner(year, month, day);
-
         // We early checked for a generous range of years, now we must check
         // to ensure we are actually in range for our core invariant.
-        if !VALID_RD_RANGE.contains(&rd) {
-            return Err(DateFromFieldsError::Overflow);
+        UncheckedArithmeticDate {
+            year,
+            ordinal_month: month,
+            day,
         }
-        // We just checked the RD range above
-        Ok(Self::new_unchecked(year, month, day))
+        .into_checked(calendar)
+        .ok_or(DateFromFieldsError::Overflow)
     }
 
     // Used by calendar-specific constructors (non-lunisolar), checks `CONSTRUCTOR_YEAR_RANGE`
+    #[inline]
     pub(crate) fn from_year_month_day(
         year: i32,
         month: u8,
@@ -555,6 +577,7 @@ impl<C: DateFieldsResolver> ArithmeticDate<C> {
     }
 
     // Used by calendar-specific constructors (Japanese), checks `CONSTRUCTOR_YEAR_RANGE`
+    #[inline]
     pub(crate) fn from_era_year_month_day(
         era: &str,
         year: i32,

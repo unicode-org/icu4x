@@ -198,6 +198,7 @@ pub trait Rules: Clone + core::fmt::Debug + crate::cal::scaffold::UnstableSealed
     ///
     /// [spec]: https://tc39.es/proposal-temporal/#sec-temporal-nonisomonthdaytoisoreferencedate
     /// [`MissingFieldsStrategy::Ecma`]: crate::options::MissingFieldsStrategy::Ecma
+    #[inline]
     fn ecma_reference_year(
         &self,
         _month: types::Month,
@@ -216,11 +217,13 @@ pub trait Rules: Clone + core::fmt::Debug + crate::cal::scaffold::UnstableSealed
     fn check_date_compatibility(&self, other: &Self) -> Result<(), Self::DateCompatibilityError>;
 
     /// The debug name for the calendar defined by these [`Rules`].
+    #[inline]
     fn debug_name(&self) -> &'static str {
         "EastAsianTraditional (custom)"
     }
 
     /// The BCP-47 [`CalendarAlgorithm`] for the calendar defined by these [`Rules`], if defined.
+    #[inline]
     fn calendar_algorithm(&self) -> Option<CalendarAlgorithm> {
         None
     }
@@ -306,6 +309,7 @@ impl Rules for China {
         }
     }
 
+    #[inline]
     fn ecma_reference_year(
         &self,
         month: types::Month,
@@ -316,14 +320,17 @@ impl Rules for China {
 
     type DateCompatibilityError = core::convert::Infallible;
 
+    #[inline]
     fn check_date_compatibility(&self, &Self: &Self) -> Result<(), Self::DateCompatibilityError> {
         Ok(())
     }
 
+    #[inline]
     fn calendar_algorithm(&self) -> Option<CalendarAlgorithm> {
         Some(CalendarAlgorithm::Chinese)
     }
 
+    #[inline]
     fn debug_name(&self) -> &'static str {
         "Chinese"
     }
@@ -401,11 +408,13 @@ impl Korea {
 
 impl KoreanTraditional {
     /// Creates a new [`KoreanTraditional`] calendar.
+    #[inline]
     pub const fn new() -> Self {
         Self(Korea)
     }
 
     /// Use [`Self::new`].
+    #[inline]
     #[cfg(feature = "serde")]
     #[doc = icu_provider::gen_buffer_unstable_docs!(BUFFER,Self::new)]
     #[deprecated(since = "2.1.0", note = "use `Self::new()`")]
@@ -416,6 +425,7 @@ impl KoreanTraditional {
     }
 
     /// Use [`Self::new`].
+    #[inline]
     #[doc = icu_provider::gen_buffer_unstable_docs!(UNSTABLE, Self::new)]
     #[deprecated(since = "2.1.0", note = "use `Self::new()`")]
     pub fn try_new_unstable<D: ?Sized>(_provider: &D) -> Result<Self, DataError> {
@@ -423,6 +433,7 @@ impl KoreanTraditional {
     }
 
     /// Use [`Self::new`].
+    #[inline]
     #[deprecated(since = "2.1.0", note = "use `Self::new()`")]
     pub fn new_always_calculating() -> Self {
         Self::new()
@@ -451,6 +462,7 @@ impl Rules for Korea {
         }
     }
 
+    #[inline]
     fn ecma_reference_year(
         &self,
         month: types::Month,
@@ -461,13 +473,16 @@ impl Rules for Korea {
 
     type DateCompatibilityError = core::convert::Infallible;
 
+    #[inline]
     fn check_date_compatibility(&self, &Self: &Self) -> Result<(), Self::DateCompatibilityError> {
         Ok(())
     }
 
+    #[inline]
     fn calendar_algorithm(&self) -> Option<CalendarAlgorithm> {
         Some(CalendarAlgorithm::Dangi)
     }
+    #[inline]
     fn debug_name(&self) -> &'static str {
         "Korean"
     }
@@ -531,17 +546,20 @@ pub struct ChineseDateInner<R: Rules>(ArithmeticDate<EastAsianTraditional<R>>);
 
 impl<R: Rules> Copy for ChineseDateInner<R> {}
 impl<R: Rules> PartialEq for ChineseDateInner<R> {
+    #[inline]
     fn eq(&self, other: &Self) -> bool {
         self.0 == other.0
     }
 }
 impl<R: Rules> Eq for ChineseDateInner<R> {}
 impl<R: Rules> PartialOrd for ChineseDateInner<R> {
+    #[inline]
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
         Some(self.cmp(other))
     }
 }
 impl<R: Rules> Ord for ChineseDateInner<R> {
+    #[inline]
     fn cmp(&self, other: &Self) -> Ordering {
         self.0.cmp(&other.0)
     }
@@ -557,10 +575,12 @@ impl core::ops::Sub<EastAsianTraditionalYear> for EastAsianTraditionalYear {
 
 impl ChineseTraditional {
     /// Creates a new [`ChineseTraditional`] calendar.
+    #[inline]
     pub const fn new() -> Self {
         EastAsianTraditional(China)
     }
 
+    #[inline]
     #[cfg(feature = "serde")]
     #[doc = icu_provider::gen_buffer_unstable_docs!(BUFFER,Self::new)]
     #[deprecated(since = "2.1.0", note = "use `Self::new()`")]
@@ -570,6 +590,7 @@ impl ChineseTraditional {
         Ok(Self::new())
     }
 
+    #[inline]
     #[doc = icu_provider::gen_buffer_unstable_docs!(UNSTABLE, Self::new)]
     #[deprecated(since = "2.1.0", note = "use `Self::new()`")]
     pub fn try_new_unstable<D: ?Sized>(_provider: &D) -> Result<Self, DataError> {
@@ -577,6 +598,7 @@ impl ChineseTraditional {
     }
 
     /// Use [`Self::new()`].
+    #[inline]
     #[deprecated(since = "2.1.0", note = "use `Self::new()`")]
     pub fn new_always_calculating() -> Self {
         Self::new()
@@ -587,12 +609,14 @@ impl PackWithMD for EastAsianTraditionalYear {
     /// The first three bytes are the [`PackedEastAsianTraditionalYearData`], the remaining four the YMD as encoded by [`i32::pack`].
     type Packed = [u8; 7];
 
+    #[inline]
     fn pack(self, month: u8, day: u8) -> Self::Packed {
         let PackedEastAsianTraditionalYearData(a, b, c) = self.packed;
         let [d, e, f, g] = self.related_iso.pack(month, day);
         [a, b, c, d, e, f, g]
     }
 
+    #[inline]
     fn unpack_year([a, b, c, d, e, f, g]: Self::Packed) -> Self {
         let related_iso = i32::unpack_year([d, e, f, g]);
         let packed = PackedEastAsianTraditionalYearData(a, b, c);
@@ -602,10 +626,12 @@ impl PackWithMD for EastAsianTraditionalYear {
         }
     }
 
+    #[inline]
     fn unpack_month([_, _, _c, d, e, f, g]: Self::Packed) -> u8 {
         i32::unpack_month([d, e, f, g])
     }
 
+    #[inline]
     fn unpack_day([_, _, _c, d, e, f, g]: Self::Packed) -> u8 {
         i32::unpack_day([d, e, f, g])
     }
@@ -614,11 +640,13 @@ impl PackWithMD for EastAsianTraditionalYear {
 impl<R: Rules> DateFieldsResolver for EastAsianTraditional<R> {
     type YearInfo = EastAsianTraditionalYear;
 
+    #[inline]
     fn days_in_provided_month(year: EastAsianTraditionalYear, month: u8) -> u8 {
         year.packed.month_len(month)
     }
 
     /// Returns the number of months in a given year, which is 13 in a leap year, and 12 in a common year.
+    #[inline]
     fn months_in_provided_year(year: EastAsianTraditionalYear) -> u8 {
         12 + year.packed.leap_month().is_some() as u8
     }
@@ -694,6 +722,7 @@ impl<R: Rules> DateFieldsResolver for EastAsianTraditional<R> {
         Ok(number + (number >= leap_month_sentinel) as u8)
     }
 
+    #[inline]
     fn month_from_ordinal(&self, year: Self::YearInfo, ordinal_month: u8) -> types::Month {
         // 14 is a sentinel value, greater than all other months, for the purpose of computation only;
         // it is impossible to actually have 14 months in a year.
@@ -705,6 +734,7 @@ impl<R: Rules> DateFieldsResolver for EastAsianTraditional<R> {
         )
     }
 
+    #[inline]
     fn to_rata_die_inner(year: Self::YearInfo, month: u8, day: u8) -> RataDie {
         year.new_year() + year.packed.days_before_month(month) as i64 + (day - 1) as i64
     }
@@ -716,6 +746,7 @@ impl<R: Rules> Calendar for EastAsianTraditional<R> {
     type Year = types::CyclicYear;
     type DateCompatibilityError = R::DateCompatibilityError;
 
+    #[inline]
     fn new_date(
         &self,
         year: types::YearInput,
@@ -725,6 +756,7 @@ impl<R: Rules> Calendar for EastAsianTraditional<R> {
         ArithmeticDate::from_input_year_month_code_day(year, month, day, self).map(ChineseDateInner)
     }
 
+    #[inline]
     fn from_fields(
         &self,
         fields: types::DateFields,
@@ -748,24 +780,29 @@ impl<R: Rules> Calendar for EastAsianTraditional<R> {
         ChineseDateInner(ArithmeticDate::new_unchecked(year, month, day))
     }
 
+    #[inline]
     fn to_rata_die(&self, date: &Self::DateInner) -> RataDie {
         date.0.to_rata_die()
     }
 
+    #[inline]
     fn has_cheap_iso_conversion(&self) -> bool {
         false
     }
 
     // Count the number of months in a given year, specified by providing a date
     // from that year
+    #[inline]
     fn days_in_year(&self, date: &Self::DateInner) -> u16 {
         date.0.year().packed.days_in_year()
     }
 
+    #[inline]
     fn days_in_month(&self, date: &Self::DateInner) -> u8 {
         Self::days_in_provided_month(date.0.year(), date.0.month())
     }
 
+    #[inline]
     fn add(
         &self,
         date: &Self::DateInner,
@@ -775,6 +812,7 @@ impl<R: Rules> Calendar for EastAsianTraditional<R> {
         date.0.added(duration, self, options).map(ChineseDateInner)
     }
 
+    #[inline]
     fn until(
         &self,
         date1: &Self::DateInner,
@@ -784,15 +822,18 @@ impl<R: Rules> Calendar for EastAsianTraditional<R> {
         date1.0.until(&date2.0, self, options)
     }
 
+    #[inline]
     fn check_date_compatibility(&self, other: &Self) -> Result<(), Self::DateCompatibilityError> {
         self.0.check_date_compatibility(&other.0)
     }
 
     /// Obtain a name for the calendar for debug printing
+    #[inline]
     fn debug_name(&self) -> &'static str {
         self.0.debug_name()
     }
 
+    #[inline]
     fn year_info(&self, date: &Self::DateInner) -> Self::Year {
         let year = date.0.year();
         types::CyclicYear {
@@ -801,6 +842,7 @@ impl<R: Rules> Calendar for EastAsianTraditional<R> {
         }
     }
 
+    #[inline]
     fn is_in_leap_year(&self, date: &Self::DateInner) -> bool {
         date.0.year().packed.leap_month().is_some()
     }
@@ -809,6 +851,7 @@ impl<R: Rules> Calendar for EastAsianTraditional<R> {
     /// since the Chinese calendar has leap months, an "L" is appended to the month code for
     /// leap months. For example, in a year where an intercalary month is added after the second
     /// month, the month codes for ordinal months 1, 2, 3, 4, 5 would be "M01", "M02", "M02L", "M03", "M04".
+    #[inline]
     fn month(&self, date: &Self::DateInner) -> types::MonthInfo {
         let mut m = types::MonthInfo::new(self, date.0);
         if date.0.year().packed.leap_month() == Some(m.ordinal + 1) {
@@ -818,21 +861,25 @@ impl<R: Rules> Calendar for EastAsianTraditional<R> {
     }
 
     /// The calendar-specific day-of-month represented by `date`
+    #[inline]
     fn day_of_month(&self, date: &Self::DateInner) -> types::DayOfMonth {
         types::DayOfMonth(date.0.day())
     }
 
     /// Information of the day of the year
+    #[inline]
     fn day_of_year(&self, date: &Self::DateInner) -> types::DayOfYear {
         types::DayOfYear(
             date.0.year().packed.days_before_month(date.0.month()) + date.0.day() as u16,
         )
     }
 
+    #[inline]
     fn calendar_algorithm(&self) -> Option<CalendarAlgorithm> {
         self.0.calendar_algorithm()
     }
 
+    #[inline]
     fn months_in_year(&self, date: &Self::DateInner) -> u8 {
         Self::months_in_provided_year(date.0.year())
     }
@@ -903,22 +950,26 @@ pub struct EastAsianTraditionalYear {
 }
 
 impl PartialEq for EastAsianTraditionalYear {
+    #[inline]
     fn eq(&self, other: &Self) -> bool {
         self.related_iso == other.related_iso
     }
 }
 impl Eq for EastAsianTraditionalYear {}
 impl core::hash::Hash for EastAsianTraditionalYear {
+    #[inline]
     fn hash<H: core::hash::Hasher>(&self, state: &mut H) {
         self.related_iso.hash(state);
     }
 }
 impl PartialOrd for EastAsianTraditionalYear {
+    #[inline]
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
         Some(self.cmp(other))
     }
 }
 impl Ord for EastAsianTraditionalYear {
+    #[inline]
     fn cmp(&self, other: &Self) -> Ordering {
         self.related_iso.cmp(&other.related_iso)
     }
@@ -1028,6 +1079,7 @@ impl EastAsianTraditionalYear {
     }
 
     /// Get the new year R.D.    
+    #[inline]
     fn new_year(self) -> RataDie {
         self.packed.new_year(self.related_iso)
     }
@@ -1127,10 +1179,12 @@ impl PackedEastAsianTraditionalYearData {
         Self(le[0], le[1], le[2])
     }
 
+    #[inline]
     fn new_year(self, related_iso: i32) -> RataDie {
         Self::earliest_ny(related_iso) + (self.2 as i64 >> 1)
     }
 
+    #[inline]
     fn leap_month(self) -> Option<u8> {
         let bits = (self.1 >> 5) + ((self.2 & 0b1) << 3);
 
@@ -1138,12 +1192,14 @@ impl PackedEastAsianTraditionalYearData {
     }
 
     // Whether a particular month has 30 days (month is 1-indexed)
+    #[inline]
     fn month_len(self, month: u8) -> u8 {
         let months = u16::from_le_bytes([self.0, self.1]);
         29 + (months >> (month - 1) & 1) as u8
     }
 
     // month is 1-indexed
+    #[inline]
     fn days_before_month(self, month: u8) -> u16 {
         let months = u16::from_le_bytes([self.0, self.1]);
         // month is 1-indexed, so `29 * month` includes the current month
@@ -1156,6 +1212,7 @@ impl PackedEastAsianTraditionalYearData {
         prev_month_lengths
     }
 
+    #[inline]
     fn days_in_year(self) -> u16 {
         self.days_before_month(13 + self.leap_month().is_some() as u8)
     }

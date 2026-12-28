@@ -36,12 +36,14 @@ pub enum ParseError {
 }
 
 impl From<RangeError> for ParseError {
+    #[inline]
     fn from(value: RangeError) -> Self {
         Self::Range(value)
     }
 }
 
 impl From<Rfc9557Error> for ParseError {
+    #[inline]
     fn from(value: Rfc9557Error) -> Self {
         Self::Syntax(value)
     }
@@ -49,6 +51,7 @@ impl From<Rfc9557Error> for ParseError {
 
 impl FromStr for Date<Iso> {
     type Err = ParseError;
+    #[inline]
     fn from_str(rfc_9557_str: &str) -> Result<Self, Self::Err> {
         Self::try_from_str(rfc_9557_str, Iso)
     }
@@ -77,6 +80,7 @@ impl<A: AsCalendar> Date<A> {
     /// assert_eq!(date.month().number(), 7);
     /// assert_eq!(date.day_of_month().0, 17);
     /// ```
+    #[inline]
     pub fn try_from_str(rfc_9557_str: &str, calendar: A) -> Result<Self, ParseError> {
         Self::try_from_utf8(rfc_9557_str.as_bytes(), calendar)
     }
@@ -89,6 +93,7 @@ impl<A: AsCalendar> Date<A> {
     /// See [`Self::try_from_str()`].
     ///
     /// ✨ *Enabled with the `ixdtf` Cargo feature.*
+    #[inline]
     pub fn try_from_utf8(rfc_9557_str: &[u8], calendar: A) -> Result<Self, ParseError> {
         let ixdtf_record = IxdtfParser::from_utf8(rfc_9557_str).parse()?;
         Self::try_from_ixdtf_record(&ixdtf_record, calendar)
