@@ -12,7 +12,9 @@ use super::super::provider::currency::{
     patterns::CurrencyPatternsDataV1,
     symbols::{CurrencyDecimalSymbolsV1, CurrencySymbolWidth, CurrencySymbolsV1},
 };
+use super::super::provider::percent::SignPosition;
 use super::CurrencyType;
+use either::Either;
 use fixed_decimal::{
     Decimal as FixedDecimal, RoundingIncrement, Sign, SignedRoundingMode, UnsignedRoundingMode,
 };
@@ -1602,9 +1604,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
         let rounded_value = apply_precision(value.clone(), self.fraction_info, self.options.usage);
         let formatted_value = V::format_unsigned(&self.value_formatter, rounded_value.absolute);
 
-        // The sign goes either on the whole pattern (`pattern_sign`) or on the number
-        // alone (`number_sign`); the other one is `Sign::None`.
-        let (pattern, currency_str, pattern_sign, number_sign) = match &self.currency_data {
+        let (pattern, currency_str, sign, sign_position) = match &self.currency_data {
             CurrencyFormatterData::IsoCodeSymbol {
                 essential,
                 iso_code,
@@ -1615,7 +1615,12 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
                     rounded_value.sign,
                     SymbolEdgeLetters::Both,
                 );
-                (pattern, iso_code.as_str(), sign, Sign::None)
+                (
+                    pattern,
+                    iso_code.as_str(),
+                    sign,
+                    SignPosition::BeforePattern,
+                )
             }
             CurrencyFormatterData::IsoCodeName {
                 patterns,
@@ -1624,7 +1629,12 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
             } => {
                 let operands = V::plural_operands(&formatted_value);
                 let pattern = patterns.get().get(operands, plural_rules);
-                (pattern, iso_code.as_str(), Sign::None, rounded_value.sign)
+                (
+                    pattern,
+                    iso_code.as_str(),
+                    rounded_value.sign,
+                    SignPosition::BeforeNumber,
+                )
             }
             CurrencyFormatterData::Symbol { essential, symbol } => {
                 let symbol = symbol.get();
@@ -1634,7 +1644,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
                     rounded_value.sign,
                     symbol.edge_letters(),
                 );
-                (pattern, symbol.as_str(), sign, Sign::None)
+                (pattern, symbol.as_str(), sign, SignPosition::BeforePattern)
             }
             CurrencyFormatterData::Name {
                 extended,
@@ -1644,7 +1654,12 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
                 let operands = V::plural_operands(&formatted_value);
                 let currency_str = extended.get().get(operands, plural_rules);
                 let pattern = patterns.get().get(operands, plural_rules);
-                (pattern, currency_str, Sign::None, rounded_value.sign)
+                (
+                    pattern,
+                    currency_str,
+                    rounded_value.sign,
+                    SignPosition::BeforeNumber,
+                )
             }
             CurrencyFormatterData::NoCurrency { patterns } => {
                 let (pattern, sign) = select_no_currency_pattern(
@@ -1652,26 +1667,26 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
                     self.options.sign,
                     rounded_value.sign,
                 );
-                (pattern, "", sign, Sign::None)
+                (pattern, "", sign, SignPosition::BeforePattern)
             }
         };
 
-        // Per UTS #35 (Section 3.2.1), when no explicit negative subpattern exists, the negative format
-        // is formed by prepending the localized minus sign to the entire positive pattern (e.g., `-$12K`).
-        // `format_sign` is applied as the outermost wrapper around the interpolated currency string.
-        // (If an explicit negative pattern was selected, `pattern_sign` is `Sign::None` so this is a no-op).
-        //
-        // The name formats are different: UTS #35 (Currencies) formats the number with the
-        // decimal pattern, then puts it in `{0}` of the unit pattern. The sign stays with
-        // the number when the name comes first (`si`: `{1}{0}`).
-        V::format_sign(
-            &self.value_formatter,
-            pattern.interpolate((
-                V::format_sign(&self.value_formatter, formatted_value, number_sign),
-                currency_str,
+        match sign_position {
+            // Per UTS #35 (Section 3.2.1), when no explicit negative subpattern exists, the negative format
+            // is formed by prepending the localized minus sign to the entire positive pattern (e.g., `-$12K`).
+            // (If an explicit negative pattern was selected, `sign` is `Sign::None` so this is a no-op).
+            SignPosition::BeforePattern => Either::Left(V::format_sign(
+                &self.value_formatter,
+                pattern.interpolate((formatted_value, currency_str)),
+                sign,
             )),
-            pattern_sign,
-        )
+            // Per UTS #35 (Currencies), `{0}` of a unit pattern is the whole formatted number, so the
+            // sign stays with it when the name comes first (`si`: `{1}{0}`).
+            SignPosition::BeforeNumber => Either::Right(pattern.interpolate((
+                V::format_sign(&self.value_formatter, formatted_value, sign),
+                currency_str,
+            ))),
+        }
     }
 }
 
