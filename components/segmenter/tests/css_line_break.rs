@@ -307,3 +307,135 @@ fn linebreak_anywhere() {
         &[".", ".", "\u{200B}", ".", ".", ".", "X"],
     );
 }
+
+#[track_caller]
+fn combined(
+    strictness: LineBreakStrictness,
+    word_option: LineBreakWordOption,
+    ja_zh: bool,
+    s: &str,
+    expected: &[&str],
+) {
+    let mut options = LineBreakOptions::default();
+    options.strictness = Some(strictness);
+    options.word_option = Some(word_option);
+    options.content_locale = ja_zh.then_some(&JA);
+    check_line(s, expected, LineSegmenter::new_dictionary(options));
+    check_line(s, expected, {
+        let mut s = LineSegmenter::new_17_for_non_complex_scripts(options);
+        s.load_dictionary();
+        s
+    });
+    check_line(s, expected, {
+        let mut s = LineSegmenter::new_neo_for_non_complex_scripts(options);
+        s.load_dictionary();
+        s
+    });
+}
+
+#[test]
+fn linebreak_anywhere_overrides_word_break() {
+    use LineBreakStrictness::Anywhere;
+    use LineBreakWordOption::{BreakAll, KeepAll, Normal};
+
+    for word_option in [Normal, BreakAll, KeepAll] {
+        for ja_zh in [false, true] {
+            combined(Anywhere, word_option, ja_zh, "日本語", &["日", "本", "語"]);
+            combined(
+                Anywhere,
+                word_option,
+                ja_zh,
+                "ab cd",
+                &["a", "b", " ", "c", "d"],
+            );
+        }
+    }
+}
+
+#[test]
+fn linebreak_combined_with_word_break() {
+    use LineBreakStrictness::{Loose, Normal, Strict};
+    use LineBreakWordOption::{BreakAll, KeepAll};
+
+    // Issue #8724: loose breaks between IN characters even with keep-all.
+    combined(Loose, KeepAll, false, "東京‥‥大阪", &["東京‥", "‥", "大阪"]);
+    combined(Loose, KeepAll, true, "東京‥‥大阪", &["東京‥", "‥", "大阪"]);
+    combined(
+        Loose,
+        BreakAll,
+        false,
+        "ab‥‥cd",
+        &["a", "b‥", "‥", "c", "d"],
+    );
+    combined(Loose, BreakAll, true, "ab‥‥cd", &["a", "b‥", "‥", "c", "d"]);
+
+    // keep-all still keeps CJ glued to adjacent letters in normal/loose.
+    for strictness in [Strict, Normal, Loose] {
+        for ja_zh in [false, true] {
+            combined(strictness, KeepAll, ja_zh, "サぁサ", &["サぁサ"]);
+        }
+    }
+
+    // ja-normal / ja-loose rules apply alongside keep-all and break-all.
+    combined(Normal, KeepAll, false, "東京〜大阪", &["東京〜", "大阪"]);
+    combined(Normal, KeepAll, true, "東京〜大阪", &["東京", "〜", "大阪"]);
+    combined(Normal, BreakAll, false, "ab〜cd", &["a", "b〜", "c", "d"]);
+    combined(
+        Normal,
+        BreakAll,
+        true,
+        "ab〜cd",
+        &["a", "b", "〜", "c", "d"],
+    );
+    combined(Loose, KeepAll, false, "東京・大阪", &["東京・", "大阪"]);
+    combined(Loose, KeepAll, true, "東京・大阪", &["東京", "・", "大阪"]);
+    combined(Loose, BreakAll, false, "ab・cd", &["a", "b・", "c", "d"]);
+    combined(Loose, BreakAll, true, "ab・cd", &["a", "b", "・", "c", "d"]);
+}
+
+#[test]
+fn linebreak_neo_script_fallback() {
+    let check_locale = |locale: Option<&LanguageIdentifier>, expected: &[&str]| {
+        let mut options = LineBreakOptions::default();
+        options.strictness = Some(LineBreakStrictness::Loose);
+        options.content_locale = locale;
+        check_line(
+            "東京・大阪",
+            expected,
+            LineSegmenter::new_neo_for_non_complex_scripts(options),
+        );
+        let seg =
+            LineSegmenter::try_new_neo_for_non_complex_scripts_unstable(&provider::Baked, options)
+                .unwrap();
+        check_line("東京・大阪", expected, seg.as_borrowed());
+    };
+
+    for loc in [
+        langid!("ja"),
+        langid!("zh"),
+        langid!("zh-TW"),
+        langid!("yue"),
+        langid!("yue-CN"),
+    ] {
+        check_locale(Some(&loc), &["東", "京", "・", "大", "阪"]);
+    }
+    for loc in [langid!("en"), langid!("ko"), langid!("ja-Latn")] {
+        check_locale(Some(&loc), &["東", "京・", "大", "阪"]);
+    }
+    check_locale(None, &["東", "京・", "大", "阪"]);
+
+    // Default (Strict, Normal) works for both `None` (no load) and `en` (falls back to missing `und`).
+    for loc in [None, Some(langid!("en"))] {
+        let mut options = LineBreakOptions::default();
+        options.content_locale = loc.as_ref();
+        check_line(
+            "東京・大阪",
+            &["東", "京・", "大", "阪"],
+            LineSegmenter::new_neo_for_non_complex_scripts(options),
+        );
+        let seg =
+            LineSegmenter::try_new_neo_for_non_complex_scripts_unstable(&provider::Baked, options)
+                .unwrap();
+        check_line("東京・大阪", &["東", "京・", "大", "阪"], seg.as_borrowed());
+    }
+}
