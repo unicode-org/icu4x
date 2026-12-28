@@ -22,6 +22,11 @@ pub trait Sealed {}
 /// trait, please consider using a type from the implementors listed below.
 /// </div>
 pub trait AbstractFormatter: core::fmt::Debug + Sealed {
+    /// Whether `format_unsigned` rounds the value to a precision of its own,
+    /// as compact formatting does.
+    #[doc(hidden)]
+    const ROUNDS_VALUE: bool;
+
     #[doc(hidden)]
     type FormattedUnsigned<'a>: Writeable
     where
@@ -43,6 +48,8 @@ pub trait AbstractFormatter: core::fmt::Debug + Sealed {
 
 impl Sealed for DecimalFormatter {}
 impl AbstractFormatter for DecimalFormatter {
+    const ROUNDS_VALUE: bool = false;
+
     type FormattedUnsigned<'a> = FormattedUnsignedDecimal<'a>;
 
     fn format_unsigned<'a>(&'a self, value: UnsignedDecimal) -> Self::FormattedUnsigned<'a> {
@@ -69,6 +76,8 @@ impl AbstractFormatter for DecimalFormatter {
 
 impl Sealed for CompactDecimalFormatter {}
 impl AbstractFormatter for CompactDecimalFormatter {
+    const ROUNDS_VALUE: bool = true;
+
     type FormattedUnsigned<'a> = FormattedUnsignedCompactDecimal<'a>;
 
     fn format_unsigned<'a>(&'a self, value: UnsignedDecimal) -> Self::FormattedUnsigned<'a> {

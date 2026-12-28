@@ -180,14 +180,12 @@ mod tests {
 
     #[test]
     pub fn test_tr35_rule_3_below_1000() {
-        // Per UTS #35 (LDML Part 3: Numbers, Section 3.8, Rule 3 in Compact Number Formatting):
-        // "If the element value of P is '0', then use the corresponding non-compact number formatting instead,"
+        // UTS #35 (Compact Number Formats), step 3: "If the element value of P is "0", then use
+        // the corresponding non-compact number formatting instead, and skip the rest of these
+        // steps — but adjust the precision as described below."
         //
-        // Specifically, for numbers below 1,000 (which map to the uncompacted pattern "0"):
-        // * Per UTS #35: Suffix division and compact abbreviation steps (like "K" or "M") are skipped in favor
-        //   of standard non-compact pattern structures.
-        // * Per current ICU4X `CompactDecimalFormatter` implementation: Maximum fractional digits are trimmed to 0
-        //   by default, stripping trailing zeros (so 12 USD formats as "$12" instead of "$12.00", and 990 USD as "$990").
+        // So an amount below 1,000 gets the standard currency pattern without "K" or "M", and
+        // the precision of compact formatting: 12 USD is `$12`, not `$12.00`.
         let fmt_usd = CurrencyFormatter::try_new_compact_symbol(
             locale!("en-US").into(),
             currency!("USD"),
@@ -203,6 +201,30 @@ mod tests {
         check(&fmt_usd, "-12", "-$12");
         check(&fmt_usd, "-990", "-$990");
         check(&fmt_usd, "-1200", "-$1.2K");
+    }
+
+    #[test]
+    pub fn test_rounds_once() {
+        // UTS #35 (Compact Number Formats): "the significant digits are adjusted for
+        // consistency, typically to 2 or 3 digits, and the maximum fractional digits are set
+        // to 0 (for both currencies and plain decimal)". The currency's digits do not apply.
+        let prefs = locale!("en-US").into();
+        let usd = currency!("USD");
+        let jpy = currency!("JPY");
+        let fmt_usd =
+            CurrencyFormatter::try_new_compact_symbol(prefs, usd, Default::default()).unwrap();
+        let fmt_jpy =
+            CurrencyFormatter::try_new_compact_symbol(prefs, jpy, Default::default()).unwrap();
+
+        // More fraction digits than the currency has.
+        check(&fmt_usd, "0.0083", "$0.0083");
+        check(&fmt_jpy, "1.2", "¥1.2");
+        check(&fmt_usd, "12.01", "$12");
+
+        // Rounding to the currency's digits first made a tie of these and rounded it up.
+        check(&fmt_usd, "1.3451", "$1.3");
+        check(&fmt_usd, "1349.996", "$1.3K");
+        check(&fmt_jpy, "1349.6", "¥1.3K");
     }
 
     #[test]
@@ -335,5 +357,14 @@ mod tests {
         // rounding to 0.05 shows there.
         check(&fmt, "0.97", "CHF 0.95");
         check(&fmt, "12345.67", "CHF 12K");
+
+        // Without cash rounding, the compact formatter alone rounds the amount.
+        let fmt_standard = CurrencyFormatter::try_new_compact_symbol(
+            locale!("en").into(),
+            currency!("CHF"),
+            Default::default(),
+        )
+        .unwrap();
+        check(&fmt_standard, "0.97", "CHF 0.97");
     }
 }

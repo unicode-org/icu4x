@@ -1592,16 +1592,16 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
     ) -> impl Writeable + Display + 'l {
         // TODO(#8146): Evaluate if FixedDecimal is the correct input type or if we should use
         // an exact decimal/money representation.
-        // Per UTS #35 (LDML Part 3: Numbers, Section 3.8, Rule 3 in Compact Number Formatting):
-        // "If the element value of P is '0', then use the corresponding non-compact number formatting instead,"
-        //
-        // Specifically, when compact formatters handle uncompacted fallback values below 1,000 ("0" pattern):
-        // * Per UTS #35: Suffix abbreviation and division steps ("K", "M") are skipped in favor of standard currency format.
-        // * Per current ICU4X implementation: `CompactDecimalFormatter` trims trailing fractional zeros by default
-        //   (rendering e.g. "$12" instead of "$12.00").
-        // * Currency fraction precision is applied uniformly without type-level switches, relying on the underlying
-        //   formatter (such as `CompactDecimalFormatter`) to handle magnitude-based trailing zero trimming.
-        let rounded_value = apply_precision(value.clone(), self.fraction_info, self.options.usage);
+        // A compact formatter rounds the amount itself. UTS #35 (Compact Number Formats) sets
+        // the default precision "for both currencies and plain decimal", also where the amount
+        // has no compact pattern: "the output would be $12, not $12.01". Rounding to the
+        // currency's digits first would round twice: 1349.6 JPY would become 1350 and then
+        // `¥1.4K`. Cash rounding is asked for by the caller, so it still applies.
+        let rounded_value = if V::ROUNDS_VALUE && self.options.usage == CurrencyUsage::Standard {
+            value.clone()
+        } else {
+            apply_precision(value.clone(), self.fraction_info, self.options.usage)
+        };
         let formatted_value = V::format_unsigned(&self.value_formatter, rounded_value.absolute);
 
         let (pattern, currency_str, sign, sign_position) = match &self.currency_data {
