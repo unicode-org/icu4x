@@ -3,7 +3,7 @@
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
 use crate::cal::iso::{IsoDateInner, IsoEra};
-use crate::calendar_arithmetic::{ArithmeticDate, DateFieldsResolver, PackWithMD};
+use crate::calendar_arithmetic::{ArithmeticDate, DateFieldsResolver, PackWithMD, VALID_RD_RANGE};
 use crate::error::{
     DateAddError, DateFromFieldsError, DateNewError, EcmaReferenceYearError, UnknownEraError,
 };
@@ -13,6 +13,7 @@ use crate::preferences::CalendarAlgorithm;
 use crate::types::EraYear;
 use crate::{Calendar, types};
 use calendrical_calculations::rata_die::RataDie;
+use core::ops::RangeInclusive;
 
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub(crate) struct AbstractGregorian<Y: GregorianYears>(pub Y);
@@ -134,6 +135,24 @@ impl<Y: GregorianYears> DateFieldsResolver for AbstractGregorian<Y> {
 
     fn to_rata_die_inner(year: Self::YearInfo, month: u8, day: u8) -> RataDie {
         calendrical_calculations::gregorian::fixed_from_gregorian(year.iso_year, month, day)
+    }
+
+    #[inline]
+    fn is_in_valid_rd_range(&self, year: Self::YearInfo, _month: u8, _day: u8) -> bool {
+        const VALID_ISO_YEAR_RANGE: RangeInclusive<i32> = {
+            let Ok((start_y, 1, 1)) =
+                calendrical_calculations::gregorian::gregorian_from_fixed(*VALID_RD_RANGE.start())
+            else {
+                unreachable!()
+            };
+            let Ok((end_y, 12, 31)) =
+                calendrical_calculations::gregorian::gregorian_from_fixed(*VALID_RD_RANGE.end())
+            else {
+                unreachable!()
+            };
+            start_y..=end_y
+        };
+        VALID_ISO_YEAR_RANGE.contains(&year.to_iso_year())
     }
 }
 

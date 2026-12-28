@@ -128,13 +128,8 @@ struct UncheckedArithmeticDate<C: DateFieldsResolver> {
 
 impl<C: DateFieldsResolver> UncheckedArithmeticDate<C> {
     fn into_checked(self, cal: &C) -> Option<ArithmeticDate<C>> {
-        // Dates in `CONSTRUCTOR_YEAR_RANGE` are always in `VALID_RD_RANGE` (constructors rely on
-        // this too, and `test_validity_ranges` checks it), so only other years need their R.D.
-        if !CONSTRUCTOR_YEAR_RANGE.contains(&cal.extended_from_year_info(self.year)) {
-            let rd = C::to_rata_die_inner(self.year, self.ordinal_month, self.day);
-            if !VALID_RD_RANGE.contains(&rd) {
-                return None;
-            }
+        if !cal.is_in_valid_rd_range(self.year, self.ordinal_month, self.day) {
+            return None;
         }
         // Invariant checked above
         Some(ArithmeticDate::new_unchecked(
@@ -286,6 +281,16 @@ pub(crate) trait DateFieldsResolver: Calendar {
     // Date-to-RD conversion
     // Used internally for implementing date arithmetic
     fn to_rata_die_inner(year: Self::YearInfo, month: u8, day: u8) -> RataDie;
+
+    /// Returns whether `(year, month, day)` (already validated for this calendar)
+    /// falls within [`VALID_RD_RANGE`].
+    #[inline]
+    fn is_in_valid_rd_range(&self, year: Self::YearInfo, month: u8, day: u8) -> bool {
+        // Dates in `CONSTRUCTOR_YEAR_RANGE` are always in `VALID_RD_RANGE` (constructors rely on
+        // this too, and `test_validity_ranges` checks it), so only other years need their R.D.
+        CONSTRUCTOR_YEAR_RANGE.contains(&self.extended_from_year_info(year))
+            || VALID_RD_RANGE.contains(&Self::to_rata_die_inner(year, month, day))
+    }
 }
 
 impl<C: DateFieldsResolver> ArithmeticDate<C> {
@@ -528,15 +533,15 @@ impl<C: DateFieldsResolver> ArithmeticDate<C> {
         } else {
             return Err(DateFromFieldsError::InvalidDay { max: max_day });
         };
-        let rd = C::to_rata_die_inner(year, month, day);
-
         // We early checked for a generous range of years, now we must check
         // to ensure we are actually in range for our core invariant.
-        if !VALID_RD_RANGE.contains(&rd) {
-            return Err(DateFromFieldsError::Overflow);
+        UncheckedArithmeticDate {
+            year,
+            ordinal_month: month,
+            day,
         }
-        // We just checked the RD range above
-        Ok(Self::new_unchecked(year, month, day))
+        .into_checked(calendar)
+        .ok_or(DateFromFieldsError::Overflow)
     }
 
     // Used by calendar-specific constructors (non-lunisolar), checks `CONSTRUCTOR_YEAR_RANGE`
