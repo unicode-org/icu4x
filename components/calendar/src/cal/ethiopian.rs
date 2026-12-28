@@ -189,14 +189,17 @@ impl Calendar for Ethiopian {
         false
     }
 
+    #[inline]
     fn months_in_year(&self, date: &Self::DateInner) -> u8 {
         Coptic.months_in_year(&date.0)
     }
 
+    #[inline]
     fn days_in_year(&self, date: &Self::DateInner) -> u16 {
         Coptic.days_in_year(&date.0)
     }
 
+    #[inline]
     fn days_in_month(&self, date: &Self::DateInner) -> u8 {
         Coptic.days_in_month(&date.0)
     }
@@ -226,6 +229,7 @@ impl Calendar for Ethiopian {
         Ok(())
     }
 
+    #[inline]
     fn year_info(&self, date: &Self::DateInner) -> Self::Year {
         let coptic_year = date.0.0.year();
         let extended_year = coptic_year.to_ethiopian_year(self.0);
@@ -249,18 +253,22 @@ impl Calendar for Ethiopian {
         }
     }
 
+    #[inline]
     fn is_in_leap_year(&self, date: &Self::DateInner) -> bool {
         Coptic.is_in_leap_year(&date.0)
     }
 
+    #[inline]
     fn month(&self, date: &Self::DateInner) -> types::MonthInfo {
         Coptic.month(&date.0)
     }
 
+    #[inline]
     fn day_of_month(&self, date: &Self::DateInner) -> types::DayOfMonth {
         Coptic.day_of_month(&date.0)
     }
 
+    #[inline]
     fn day_of_year(&self, date: &Self::DateInner) -> types::DayOfYear {
         Coptic.day_of_year(&date.0)
     }
@@ -292,6 +300,7 @@ impl Ethiopian {
     }
 
     /// Returns the [`EthiopianEraStyle`] used by this calendar.
+    #[inline]
     pub fn era_style(&self) -> EthiopianEraStyle {
         self.0
     }

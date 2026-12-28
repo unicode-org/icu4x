@@ -108,6 +108,7 @@ macro_rules! make_any_calendar {
                 })
             }
 
+            #[inline]
             fn has_cheap_iso_conversion(&self) -> bool {
                 match self {
                     $(
@@ -648,6 +649,7 @@ impl AnyCalendar {
     }
 
     /// The [`AnyCalendarKind`] corresponding to the calendar this contains
+    #[inline]
     pub fn kind(&self) -> AnyCalendarKind {
         match *self {
             Self::Buddhist(_) => AnyCalendarKind::Buddhist,

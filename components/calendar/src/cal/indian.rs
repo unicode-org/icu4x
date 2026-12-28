@@ -201,18 +201,22 @@ impl Calendar for Indian {
         date.0.to_rata_die()
     }
 
+    #[inline]
     fn has_cheap_iso_conversion(&self) -> bool {
         false
     }
 
+    #[inline]
     fn months_in_year(&self, date: &Self::DateInner) -> u8 {
         Self::months_in_provided_year(date.0.year())
     }
 
+    #[inline]
     fn days_in_year(&self, date: &Self::DateInner) -> u16 {
         if self.is_in_leap_year(date) { 366 } else { 365 }
     }
 
+    #[inline]
     fn days_in_month(&self, date: &Self::DateInner) -> u8 {
         Self::days_in_provided_month(date.0.year(), date.0.month())
     }
@@ -239,6 +243,7 @@ impl Calendar for Indian {
         Ok(())
     }
 
+    #[inline]
     fn year_info(&self, date: &Self::DateInner) -> Self::Year {
         let extended_year = date.0.year();
         types::EraYear {
@@ -250,18 +255,22 @@ impl Calendar for Indian {
         }
     }
 
+    #[inline]
     fn is_in_leap_year(&self, date: &Self::DateInner) -> bool {
         calendrical_calculations::gregorian::is_leap_year(date.0.year() + YEAR_OFFSET)
     }
 
+    #[inline]
     fn month(&self, date: &Self::DateInner) -> types::MonthInfo {
         types::MonthInfo::new(self, date.0)
     }
 
+    #[inline]
     fn day_of_month(&self, date: &Self::DateInner) -> types::DayOfMonth {
         types::DayOfMonth(date.0.day())
     }
 
+    #[inline]
     fn day_of_year(&self, date: &Self::DateInner) -> types::DayOfYear {
         types::DayOfYear(
             (
@@ -286,6 +295,7 @@ impl Calendar for Indian {
 
 impl Indian {
     /// Construct a new Indian Calendar
+    #[inline]
     pub fn new() -> Self {
         Self
     }

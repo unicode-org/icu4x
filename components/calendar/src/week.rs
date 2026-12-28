@@ -87,6 +87,7 @@ impl WeekInformation {
 
     /// Weekdays that are part of the 'weekend', for calendar purposes.
     /// Days may not be contiguous, and order is based off the first weekday.
+    #[inline]
     pub fn weekend(self) -> WeekdaySetIterator {
         WeekdaySetIterator::new(self.first_weekday, self.weekend)
     }

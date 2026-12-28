@@ -330,12 +330,14 @@ macro_rules! impl_with_abstract_gregorian {
                 crate::cal::abstract_gregorian::AbstractGregorian($eras_expr).to_rata_die(&date.0)
             }
 
+            #[inline]
             fn has_cheap_iso_conversion(&self) -> bool {
                 let $self_ident = self;
                 crate::cal::abstract_gregorian::AbstractGregorian($eras_expr)
                     .has_cheap_iso_conversion()
             }
 
+            #[inline]
             fn from_iso(&self, iso: crate::cal::iso::IsoDateInner) -> Self::DateInner {
                 let $self_ident = self;
                 $inner_date_ty(
@@ -343,22 +345,26 @@ macro_rules! impl_with_abstract_gregorian {
                 )
             }
 
+            #[inline]
             fn to_iso(&self, date: &Self::DateInner) -> crate::cal::iso::IsoDateInner {
                 let $self_ident = self;
                 crate::cal::abstract_gregorian::AbstractGregorian($eras_expr).to_iso(&date.0)
             }
 
+            #[inline]
             fn months_in_year(&self, date: &Self::DateInner) -> u8 {
                 let $self_ident = self;
                 crate::cal::abstract_gregorian::AbstractGregorian($eras_expr)
                     .months_in_year(&date.0)
             }
 
+            #[inline]
             fn days_in_year(&self, date: &Self::DateInner) -> u16 {
                 let $self_ident = self;
                 crate::cal::abstract_gregorian::AbstractGregorian($eras_expr).days_in_year(&date.0)
             }
 
+            #[inline]
             fn days_in_month(&self, date: &Self::DateInner) -> u8 {
                 let $self_ident = self;
                 crate::cal::abstract_gregorian::AbstractGregorian($eras_expr).days_in_month(&date.0)
@@ -398,27 +404,32 @@ macro_rules! impl_with_abstract_gregorian {
                 c1.check_date_compatibility(&c2)
             }
 
+            #[inline]
             fn year_info(&self, date: &Self::DateInner) -> Self::Year {
                 let $self_ident = self;
                 crate::cal::abstract_gregorian::AbstractGregorian($eras_expr).year_info(&date.0)
             }
 
+            #[inline]
             fn is_in_leap_year(&self, date: &Self::DateInner) -> bool {
                 let $self_ident = self;
                 crate::cal::abstract_gregorian::AbstractGregorian($eras_expr)
                     .is_in_leap_year(&date.0)
             }
 
+            #[inline]
             fn month(&self, date: &Self::DateInner) -> types::MonthInfo {
                 let $self_ident = self;
                 crate::cal::abstract_gregorian::AbstractGregorian($eras_expr).month(&date.0)
             }
 
+            #[inline]
             fn day_of_month(&self, date: &Self::DateInner) -> types::DayOfMonth {
                 let $self_ident = self;
                 crate::cal::abstract_gregorian::AbstractGregorian($eras_expr).day_of_month(&date.0)
             }
 
+            #[inline]
             fn day_of_year(&self, date: &Self::DateInner) -> types::DayOfYear {
                 let $self_ident = self;
                 crate::cal::abstract_gregorian::AbstractGregorian($eras_expr).day_of_year(&date.0)

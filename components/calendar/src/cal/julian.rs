@@ -216,18 +216,22 @@ impl Calendar for Julian {
         date.0.to_rata_die()
     }
 
+    #[inline]
     fn has_cheap_iso_conversion(&self) -> bool {
         false
     }
 
+    #[inline]
     fn months_in_year(&self, date: &Self::DateInner) -> u8 {
         Self::months_in_provided_year(date.0.year())
     }
 
+    #[inline]
     fn days_in_year(&self, date: &Self::DateInner) -> u16 {
         365 + calendrical_calculations::julian::is_leap_year(date.0.year()) as u16
     }
 
+    #[inline]
     fn days_in_month(&self, date: &Self::DateInner) -> u8 {
         Self::days_in_provided_month(date.0.year(), date.0.month())
     }
@@ -256,6 +260,7 @@ impl Calendar for Julian {
 
     /// The calendar-specific year represented by `date`
     /// Julian has the same era scheme as Gregorian
+    #[inline]
     fn year_info(&self, date: &Self::DateInner) -> Self::Year {
         let extended_year = date.0.year();
         if extended_year > 0 {
@@ -277,18 +282,22 @@ impl Calendar for Julian {
         }
     }
 
+    #[inline]
     fn is_in_leap_year(&self, date: &Self::DateInner) -> bool {
         calendrical_calculations::julian::is_leap_year(date.0.year())
     }
 
+    #[inline]
     fn month(&self, date: &Self::DateInner) -> types::MonthInfo {
         types::MonthInfo::new(self, date.0)
     }
 
+    #[inline]
     fn day_of_month(&self, date: &Self::DateInner) -> types::DayOfMonth {
         types::DayOfMonth(date.0.day())
     }
 
+    #[inline]
     fn day_of_year(&self, date: &Self::DateInner) -> types::DayOfYear {
         types::DayOfYear(
             calendrical_calculations::julian::days_before_month(date.0.year(), date.0.month())
@@ -307,6 +316,7 @@ impl Calendar for Julian {
 
 impl Julian {
     /// Construct a new Julian Calendar
+    #[inline]
     pub fn new() -> Self {
         Self
     }

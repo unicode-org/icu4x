@@ -290,6 +290,7 @@ impl YearInfo {
     /// Get *some* year number that can be displayed
     ///
     /// Gets the era year for era calendars, and the related ISO year for cyclic calendars.
+    #[inline]
     pub fn era_year_or_related_iso(self) -> i32 {
         match self {
             YearInfo::Era(e) => e.year,
@@ -307,6 +308,7 @@ impl YearInfo {
     /// as defined in <https://tc39.es/proposal-intl-era-monthcode/>.
     /// This is typically anchored with year 1 as the year 1 of either the most modern or
     /// otherwise some "major" era for the calendar.
+    #[inline]
     pub fn extended_year(self) -> i32 {
         match self {
             YearInfo::Era(e) => e.extended_year,
@@ -315,6 +317,7 @@ impl YearInfo {
     }
 
     /// Get the era year information, if available
+    #[inline]
     pub fn era(self) -> Option<EraYear> {
         match self {
             Self::Era(e) => Some(e),
@@ -323,6 +326,7 @@ impl YearInfo {
     }
 
     /// Get the cyclic year informat, if available
+    #[inline]
     pub fn cyclic(self) -> Option<CyclicYear> {
         match self {
             Self::Era(_) => None,
@@ -613,6 +617,7 @@ impl Month {
     /// assert_eq!(month_info.ordinal, 10);
     /// assert_eq!(month_info.number(), 9);
     /// ```
+    #[inline]
     pub fn number(self) -> u8 {
         self.number
     }
@@ -623,11 +628,13 @@ impl Month {
     ///
     /// [`Hebrew`]: crate::cal::Hebrew
     /// [`EastAsianTraditional`]: crate::cal::east_asian_traditional::EastAsianTraditional
+    #[inline]
     pub fn is_leap(self) -> bool {
         self.is_leap
     }
 
     /// Returns the [`MonthCode`] for this month.
+    #[inline]
     pub fn code(self) -> MonthCode {
         #[allow(clippy::unwrap_used)] // by construction
         MonthCode(
@@ -701,6 +708,7 @@ impl MonthInfo {
     ) -> Self {
         let ordinal = date.month();
         let value = c.month_from_ordinal(date.year(), ordinal);
+        let code = value.code();
         #[allow(deprecated)] // field-level allows don't work at 1.83 MSRV
         Self {
             ordinal,
@@ -711,9 +719,9 @@ impl MonthInfo {
                 LeapStatus::Normal
             },
             #[allow(deprecated)]
-            standard_code: value.code(),
+            standard_code: code,
             #[allow(deprecated)]
-            formatting_code: value.code(),
+            formatting_code: code,
         }
     }
 
@@ -737,11 +745,13 @@ impl MonthInfo {
     /// assert_eq!(month_info.ordinal, 10);
     /// assert_eq!(month_info.number(), 9);
     /// ```
+    #[inline]
     pub fn number(self) -> u8 {
         self.number
     }
 
     /// Returns the [`LeapStatus`] of this month.
+    #[inline]
     pub fn leap_status(self) -> LeapStatus {
         self.leap_status
     }
@@ -753,6 +763,7 @@ impl MonthInfo {
     ///
     /// [`Date::try_new`]: crate::Date::try_new
     /// [`Date::try_from_fields`]: crate::Date::try_from_fields
+    #[inline]
     pub fn to_input(&self) -> Month {
         Month::new_unchecked(self.number, self.leap_status == LeapStatus::Leap)
     }
@@ -872,6 +883,7 @@ impl Weekday {
     /// assert_eq!(Weekday::Sunday, Weekday::from_days_since_sunday(7));
     /// assert_eq!(Weekday::Monday, Weekday::from_days_since_sunday(8));
     /// ```
+    #[inline]
     pub fn from_days_since_sunday(input: isize) -> Self {
         (SUNDAY + input as i64).into()
     }

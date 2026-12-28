@@ -242,6 +242,7 @@ impl DateDuration {
     }
 
     /// Returns a new [`DateDuration`] representing a number of years.
+    #[inline]
     pub fn for_years(years: i32) -> Self {
         Self {
             is_negative: years.is_negative(),
@@ -251,6 +252,7 @@ impl DateDuration {
     }
 
     /// Returns a new [`DateDuration`] representing a number of months.
+    #[inline]
     pub fn for_months(months: i32) -> Self {
         Self {
             is_negative: months.is_negative(),
@@ -260,6 +262,7 @@ impl DateDuration {
     }
 
     /// Returns a new [`DateDuration`] representing a number of weeks.
+    #[inline]
     pub fn for_weeks(weeks: i32) -> Self {
         Self {
             is_negative: weeks.is_negative(),
@@ -269,6 +272,7 @@ impl DateDuration {
     }
 
     /// Returns a new [`DateDuration`] representing a number of days.
+    #[inline]
     pub fn for_days(days: i32) -> Self {
         Self {
             is_negative: days.is_negative(),

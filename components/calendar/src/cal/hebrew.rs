@@ -60,6 +60,7 @@ pub struct HebrewDateInner(ArithmeticDate<Hebrew>);
 
 impl Hebrew {
     /// Construct a new [`Hebrew`]
+    #[inline]
     pub fn new() -> Self {
         Hebrew
     }
