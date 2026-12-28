@@ -442,7 +442,7 @@ impl<'a, T: AsULE> ZeroVec<'a, T> {
         // &[u8] and &[T::ULE] are the same slice with different length metadata.
         Self::new_borrowed(core::slice::from_raw_parts(
             bytes.as_ptr() as *const T::ULE,
-            bytes.len() / size_of::<T::ULE>(),
+            ule_len::<T::ULE>(bytes),
         ))
     }
 
