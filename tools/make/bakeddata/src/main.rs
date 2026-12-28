@@ -523,6 +523,17 @@ impl ZeroCopyCheckExporter {
         icu::datetime::provider::names::DatetimeNamesYearJapaneseV1::INFO,
     ];
 
+    // `SerdeDFA::maybe_deserialize` returns `None` for non-human-readable formats on
+    // big-endian targets because `regex_automata` serialization is endian-sensitive.
+    const EXPECTED_SERDE_BIG_ENDIAN_VIOLATIONS: &[DataMarkerInfo] = &[
+        #[cfg(target_endian = "big")]
+        icu::list::provider::ListOrV1::INFO,
+        #[cfg(target_endian = "big")]
+        icu::list::provider::ListAndV1::INFO,
+        #[cfg(target_endian = "big")]
+        icu::list::provider::ListUnitV1::INFO,
+    ];
+
     fn check(&self) {
         let serde_roundtrip_errors = self
             .serde_roundtrip_errors
@@ -533,9 +544,10 @@ impl ZeroCopyCheckExporter {
             .collect::<Vec<_>>();
 
         assert!(
-            serde_roundtrip_errors
-                .iter()
-                .all(|e| Self::EXPECTED_SERDE_ROUNDTRIP_VIOLATIONS.contains(e)),
+            serde_roundtrip_errors.iter().all(|e| {
+                Self::EXPECTED_SERDE_ROUNDTRIP_VIOLATIONS.contains(e)
+                    || Self::EXPECTED_SERDE_BIG_ENDIAN_VIOLATIONS.contains(e)
+            }),
             "{serde_roundtrip_errors:?}"
         );
 
@@ -548,7 +560,9 @@ impl ZeroCopyCheckExporter {
             .collect::<Vec<_>>();
 
         assert!(
-            serde_baked_roundtrip_errors.is_empty(),
+            serde_baked_roundtrip_errors
+                .iter()
+                .all(|e| Self::EXPECTED_SERDE_BIG_ENDIAN_VIOLATIONS.contains(e)),
             "{serde_baked_roundtrip_errors:?}"
         );
 

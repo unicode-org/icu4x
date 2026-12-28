@@ -850,10 +850,37 @@ impl std::hash::Hasher for DataHasher {
         self.0.write(bytes);
     }
 
+    // Multi-byte integers must use little-endian byte order for portability
+    // across endiannesses. See icu4x#8801.
+    #[inline]
+    fn write_u16(&mut self, i: u16) {
+        self.write(&i.to_le_bytes());
+    }
+
+    #[inline]
+    fn write_u32(&mut self, i: u32) {
+        self.write(&i.to_le_bytes());
+    }
+
+    #[inline]
+    fn write_u64(&mut self, i: u64) {
+        self.write(&i.to_le_bytes());
+    }
+
+    #[inline]
+    fn write_u128(&mut self, i: u128) {
+        self.write(&i.to_le_bytes());
+    }
+
     // This override is important for portability, we always need to
     // hash a usize as the same number of bytes. See icu4x#8356.
     #[inline]
     fn write_usize(&mut self, i: usize) {
         self.write_u64(i as u64);
+    }
+
+    #[inline]
+    fn write_isize(&mut self, i: isize) {
+        self.write_i64(i as i64);
     }
 }
