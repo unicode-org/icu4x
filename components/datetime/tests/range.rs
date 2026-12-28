@@ -118,6 +118,109 @@ fn test_date_range_gregorian() {
     }
 }
 
+/// Verifies that date range variant selection inspects both endpoints (for both
+/// range patterns and fallback formatting) so an out-of-century or out-of-era
+/// endpoint is not truncated or missing its era.
+#[test]
+fn test_date_range_end_date_variant() {
+    use icu_datetime::options::YearStyle;
+
+    let fmt_en_ymd_short =
+        FixedCalendarDateRangeFormatter::try_new(locale!("en").into(), fieldsets::YMD::short())
+            .unwrap();
+    let fmt_en_ymd_medium =
+        FixedCalendarDateRangeFormatter::try_new(locale!("en").into(), fieldsets::YMD::medium())
+            .unwrap();
+    let fmt_en_ymd_short_no_era = FixedCalendarDateRangeFormatter::try_new(
+        locale!("en").into(),
+        fieldsets::YMD::short().with_year_style(YearStyle::NoEra),
+    )
+    .unwrap();
+    let fmt_en_ymdt_short = FixedCalendarDateRangeFormatter::try_new(
+        locale!("en").into(),
+        fieldsets::YMD::short().with_time_hm(),
+    )
+    .unwrap();
+
+    let y2025 = Date::try_new_gregorian(2025, 1, 1).unwrap();
+    let y2055 = Date::try_new_gregorian(2055, 1, 1).unwrap();
+    let y2125 = Date::try_new_gregorian(2125, 1, 1).unwrap();
+    let y1940 = Date::try_new_gregorian(1940, 1, 1).unwrap();
+    let y0900 = Date::try_new_gregorian(900, 1, 1).unwrap();
+    let y_bc100 = Date::try_new_gregorian(-99, 1, 1).unwrap();
+
+    assert_writeable_eq!(
+        fmt_en_ymd_short.format(&y2025, &y2055),
+        "1/1/2025\u{2009}–\u{2009}1/1/2055"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymd_short.format(&y2025, &y2125),
+        "1/1/2025\u{2009}–\u{2009}1/1/2125"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymd_short.format(&y1940, &y0900),
+        "1/1/1940\u{2009}–\u{2009}1/1/900 AD"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymd_medium.format(&y1940, &y0900),
+        "Jan 1, 1940\u{2009}–\u{2009}Jan 1, 900 AD"
+    );
+    // Standard vs. Variant1 (same era and Difference::Era)
+    assert_writeable_eq!(
+        fmt_en_ymd_short.format(&y2025, &y0900),
+        "1/1/2025\u{2009}–\u{2009}1/1/900 AD"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymd_medium.format(&y2025, &y0900),
+        "Jan 1, 2025\u{2009}–\u{2009}Jan 1, 900 AD"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymd_short.format(&y2025, &y_bc100),
+        "1/1/2025 AD\u{2009}–\u{2009}1/1/100 BC"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymd_medium.format(&y2025, &y_bc100),
+        "Jan 1, 2025 AD\u{2009}–\u{2009}Jan 1, 100 BC"
+    );
+    // YearStyle::NoEra never leaks an era, and uses full years on both sides in fallback
+    assert_writeable_eq!(
+        fmt_en_ymd_short_no_era.format(&y1940, &y0900),
+        "1/1/1940\u{2009}–\u{2009}1/1/900"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymd_short_no_era.format(&y_bc100, &y2025),
+        "1/1/100\u{2009}–\u{2009}1/1/2025"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymd_short_no_era.format(&y2025, &y_bc100),
+        "1/1/2025\u{2009}–\u{2009}1/1/100"
+    );
+
+    // Fallback formatting (mixed date+time with date diff) also shares the stricter date variant
+    let t = Time::try_new(9, 0, 0, 0).unwrap();
+    let dt = |date| DateTime { date, time: t };
+    assert_writeable_eq!(
+        fmt_en_ymdt_short.format(&dt(y2025), &dt(y2055)),
+        "1/1/2025, 9:00\u{202f}AM\u{2009}–\u{2009}1/1/2055, 9:00\u{202f}AM"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymdt_short.format(&dt(y2025), &dt(y2125)),
+        "1/1/2025, 9:00\u{202f}AM\u{2009}–\u{2009}1/1/2125, 9:00\u{202f}AM"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymdt_short.format(&dt(y_bc100), &dt(y2025)),
+        "1/1/100 BC, 9:00\u{202f}AM\u{2009}–\u{2009}1/1/2025 AD, 9:00\u{202f}AM"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymdt_short.format(&dt(y2025), &dt(y_bc100)),
+        "1/1/2025 AD, 9:00\u{202f}AM\u{2009}–\u{2009}1/1/100 BC, 9:00\u{202f}AM"
+    );
+    assert_writeable_eq!(
+        fmt_en_ymdt_short.format(&dt(y1940), &dt(y0900)),
+        "1/1/1940 AD, 9:00\u{202f}AM\u{2009}–\u{2009}1/1/900 AD, 9:00\u{202f}AM"
+    );
+}
+
 #[test]
 fn test_date_range_any_calendar_dynamic_conversion() {
     let start = DateTime {
@@ -1164,5 +1267,110 @@ fn test_narrow_weekday_range() {
     assert_writeable_eq!(
         fmt_et_fr_h23.format(&start, &end_same_day),
         "ven. 20:40\u{2009}–\u{2009}21:50"
+    );
+}
+
+#[test]
+fn test_time_range_hour_cycle_adjustment() {
+    use icu_datetime::options::TimePrecision;
+    use icu_datetime::range::NoCalendarRangeFormatter;
+
+    let t0 = Time::try_new(0, 0, 0, 0).unwrap();
+    let t1 = Time::try_new(0, 30, 0, 0).unwrap();
+    let t2 = Time::try_new(1, 0, 0, 0).unwrap();
+    let t_noon = Time::try_new(12, 0, 0, 0).unwrap();
+
+    // `ja-u-hc-h12` must use 1-based `h` (12:00–12:30 / 12–1) rather than 0-based `K`
+    // on both sides of the range pattern (FullRange and Symmetric).
+    let fmt_ja_h12 =
+        NoCalendarRangeFormatter::try_new(locale!("ja-u-hc-h12").into(), fieldsets::T::hm())
+            .unwrap();
+    assert_writeable_eq!(fmt_ja_h12.format(&t0, &t1), "午前12時00分～12時30分");
+    assert_writeable_eq!(
+        fmt_ja_h12.format(&t0, &t_noon),
+        "午前12時00分～午後12時00分"
+    );
+
+    let fmt_ja_h12_hour = NoCalendarRangeFormatter::try_new(
+        locale!("ja-u-hc-h12").into(),
+        fieldsets::T::medium().with_time_precision(TimePrecision::Hour),
+    )
+    .unwrap();
+    assert_writeable_eq!(fmt_ja_h12_hour.format(&t0, &t2), "午前12時～1時");
+
+    // `ja-u-hc-h11`, `ja-JP-u-hc-c12`, and `en-u-hc-h11` share the `"h"` data payload
+    // with `h12` and must apply `Hour::H11` at runtime (0-based midnight).
+    let fmt_ja_h11 =
+        NoCalendarRangeFormatter::try_new(locale!("ja-u-hc-h11").into(), fieldsets::T::hm())
+            .unwrap();
+    assert_writeable_eq!(fmt_ja_h11.format(&t0, &t1), "午前0時00分～0時30分");
+
+    let fmt_ja_c12 =
+        NoCalendarRangeFormatter::try_new(locale!("ja-JP-u-hc-c12").into(), fieldsets::T::hm())
+            .unwrap();
+    assert_writeable_eq!(fmt_ja_c12.format(&t0, &t1), "午前0時00分～0時30分");
+
+    let fmt_en_h11 =
+        NoCalendarRangeFormatter::try_new(locale!("en-u-hc-h11").into(), fieldsets::T::hm())
+            .unwrap();
+    assert_writeable_eq!(
+        fmt_en_h11.format(&t0, &t1),
+        "0:00\u{2009}–\u{2009}0:30\u{202f}AM"
+    );
+    assert_writeable_eq!(
+        fmt_en_h11.format(&t0, &t_noon),
+        "0:00\u{202f}AM\u{2009}–\u{2009}0:00\u{202f}PM"
+    );
+
+    // Mixed date+time ranges (`TimeRangeMixed`) must also apply runtime hour-cycle overrides.
+    let date = Date::try_new_gregorian(2024, 8, 9).unwrap();
+    let dt0 = DateTime { date, time: t0 };
+    let dt1 = DateTime { date, time: t1 };
+
+    let fmt_en_h11_ymdt = FixedCalendarDateRangeFormatter::try_new(
+        locale!("en-u-hc-h11").into(),
+        fieldsets::YMD::medium().with_time_hm(),
+    )
+    .unwrap();
+    assert_writeable_eq!(
+        fmt_en_h11_ymdt.format(&dt0, &dt1),
+        "Aug 9, 2024, 0:00\u{2009}–\u{2009}0:30\u{202f}AM"
+    );
+
+    let fmt_ja_h12_ymdt = FixedCalendarDateRangeFormatter::try_new(
+        locale!("ja-u-hc-h12").into(),
+        fieldsets::YMD::medium().with_time_hm(),
+    )
+    .unwrap();
+    assert_writeable_eq!(
+        fmt_ja_h12_ymdt.format(&dt0, &dt1),
+        "2024/08/09 午前12時00分～12時30分"
+    );
+}
+
+#[test]
+fn test_range_alignment_column() {
+    use icu_datetime::options::Alignment;
+    use icu_datetime::range::NoCalendarRangeFormatter;
+
+    let d1 = Date::try_new_gregorian(2023, 1, 5).unwrap();
+    let d2 = Date::try_new_gregorian(2023, 1, 9).unwrap();
+    let fmt_md = FixedCalendarDateRangeFormatter::try_new(
+        locale!("en").into(),
+        fieldsets::MD::short().with_alignment(Alignment::Column),
+    )
+    .unwrap();
+    assert_writeable_eq!(fmt_md.format(&d1, &d2), "01/05\u{2009}–\u{2009}01/09");
+
+    let t1 = Time::try_new(5, 0, 0, 0).unwrap();
+    let t2 = Time::try_new(6, 30, 0, 0).unwrap();
+    let fmt_t = NoCalendarRangeFormatter::try_new(
+        locale!("en").into(),
+        fieldsets::T::hm().with_alignment(Alignment::Column),
+    )
+    .unwrap();
+    assert_writeable_eq!(
+        fmt_t.format(&t1, &t2),
+        "05:00\u{2009}–\u{2009}06:30\u{202f}AM"
     );
 }

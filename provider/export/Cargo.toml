@@ -51,7 +51,6 @@ icu_provider_baked = { workspace = true, optional = true }
 
 [dev-dependencies]
 elsa = { workspace = true }
-postcard = { workspace = true }
 simple_logger = { workspace = true }
 icu = { path = "../../components/icu", default-features = false, features = ["datagen"] }
 icu_locale = { path = "../../components/locale" }

@@ -100,6 +100,8 @@ export { CompactDecimalFormatter } from "./CompactDecimalFormatter"
 
 export { CurrencyFormatter } from "./CurrencyFormatter"
 
+export { CurrencyNamesUnstable } from "./CurrencyNamesUnstable"
+
 export { Date } from "./Date"
 
 export { IsoDate } from "./IsoDate"

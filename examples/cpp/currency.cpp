@@ -5,6 +5,7 @@
 #include <icu4x/CurrencyFormatter.hpp>
 #include <icu4x/CurrencyFormatterError.hpp>
 #include <icu4x/CurrencyFormatterOptionsV1.hpp>
+#include <icu4x/CurrencyNamesUnstable.hpp>
 #include <icu4x/CurrencySign.hpp>
 #include <icu4x/CurrencyUsage.hpp>
 #include <icu4x/Decimal.hpp>
@@ -161,6 +162,32 @@ int main() {
         std::cout << "Currency (cash): " << out << std::endl;
         if (out != "$1.05") {
             std::cout << "Unexpected cash output: " << out << std::endl;
+            return 1;
+        }
+    }
+
+    // 8. CurrencyNamesUnstable
+    {
+        std::unique_ptr<Locale> fr = Locale::from_string("fr").ok().value();
+        auto usd_res = CurrencyNamesUnstable::for_currency(*fr, "USD");
+        if (!usd_res.has_value()) {
+            std::cout << "CurrencyNamesUnstable failed for USD" << std::endl;
+            return 1;
+        }
+        std::string usd_out = std::move(usd_res).value();
+        std::cout << "Currency display name (fr, USD): " << usd_out << std::endl;
+        if (usd_out != "dollar des États-Unis") {
+            std::cout << "Unexpected CurrencyNamesUnstable output: " << usd_out << std::endl;
+            return 1;
+        }
+
+        if (CurrencyNamesUnstable::for_currency(*fr, "XYZ").has_value()) {
+            std::cout << "CurrencyNamesUnstable unexpectedly succeeded for XYZ" << std::endl;
+            return 1;
+        }
+
+        if (CurrencyNamesUnstable::for_currency(*fr, "INVALID").has_value()) {
+            std::cout << "CurrencyNamesUnstable unexpectedly succeeded for INVALID" << std::endl;
             return 1;
         }
     }

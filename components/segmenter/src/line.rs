@@ -270,11 +270,15 @@ impl LineBreakOptions<'_> {
 pub struct LineSegmenter(LineSegmenterInner);
 
 #[derive(Debug)]
+#[allow(clippy::large_enum_variant)] // constructed once, not moved around in hot code
 enum LineSegmenterInner {
     V1 {
         options: ResolvedLineBreakOptions,
         data: DataPayload<SegmenterBreakLineV1>,
         complex: ComplexPayloads,
+    },
+    BreakAll {
+        grapheme: crate::GraphemeClusterSegmenter,
     },
     #[cfg(feature = "unstable")]
     V2 {
@@ -302,6 +306,9 @@ enum LineSegmenterBorrowedInner<'data> {
         options: ResolvedLineBreakOptions,
         data: &'data RuleBreakData<'data>,
         complex: ComplexPayloadsBorrowed<'data>,
+    },
+    BreakAll {
+        grapheme: crate::GraphemeClusterSegmenterBorrowed<'data>,
     },
     #[cfg(feature = "unstable")]
     V2 {
@@ -459,8 +466,14 @@ impl LineSegmenter {
     pub const fn new_for_non_complex_scripts(
         options: LineBreakOptions,
     ) -> LineSegmenterBorrowed<'static> {
+        let options = options.resolve();
+        if matches!(options.strictness, LineBreakStrictness::Anywhere) {
+            return LineSegmenterBorrowed(LineSegmenterBorrowedInner::BreakAll {
+                grapheme: crate::GraphemeClusterSegmenter::new(),
+            });
+        }
         LineSegmenterBorrowed(LineSegmenterBorrowedInner::V1 {
-            options: options.resolve(),
+            options,
             data: Baked::SINGLETON_SEGMENTER_BREAK_LINE_V1,
             complex: ComplexPayloadsBorrowed::new(),
         })
@@ -479,8 +492,14 @@ impl LineSegmenter {
     pub const fn new_17_for_non_complex_scripts(
         options: LineBreakOptions,
     ) -> LineSegmenterBorrowed<'static> {
+        let options = options.resolve();
+        if matches!(options.strictness, LineBreakStrictness::Anywhere) {
+            return LineSegmenterBorrowed(LineSegmenterBorrowedInner::BreakAll {
+                grapheme: crate::GraphemeClusterSegmenter::new(),
+            });
+        }
         LineSegmenterBorrowed(LineSegmenterBorrowedInner::V3 {
-            options: options.resolve(),
+            options,
             data: Baked::SINGLETON_SEGMENTER_BREAK_LINE_V3,
             complex: ComplexPayloadsBorrowed::new(),
         })
@@ -506,9 +525,15 @@ impl LineSegmenter {
             + DataProvider<SegmenterBreakGraphemeClusterV1>
             + ?Sized,
     {
+        let options = options.resolve();
+        if options.strictness == LineBreakStrictness::Anywhere {
+            return Ok(Self(LineSegmenterInner::BreakAll {
+                grapheme: crate::GraphemeClusterSegmenter::try_new_unstable(provider)?,
+            }));
+        }
         Ok(Self(LineSegmenterInner::V1 {
             data: provider.load(Default::default())?.payload,
-            options: options.resolve(),
+            options,
             complex: ComplexPayloads::try_new(provider)?,
         }))
     }
@@ -524,9 +549,15 @@ impl LineSegmenter {
             + DataProvider<SegmenterBreakGraphemeClusterV1>
             + ?Sized,
     {
+        let options = options.resolve();
+        if options.strictness == LineBreakStrictness::Anywhere {
+            return Ok(Self(LineSegmenterInner::BreakAll {
+                grapheme: crate::GraphemeClusterSegmenter::try_new_unstable(provider)?,
+            }));
+        }
         Ok(Self(LineSegmenterInner::V3 {
             data: provider.load(Default::default())?.payload,
-            options: options.resolve(),
+            options,
             complex: ComplexPayloads::try_new(provider)?,
         }))
     }
@@ -574,11 +605,8 @@ impl LineSegmenter {
                 }
                 (false, LineBreakStrictness::Strict, LineBreakWordOption::Normal) => None,
                 (_, LineBreakStrictness::Anywhere, _) => {
-                    // Return a line segmenter that is actually a grapheme cluster segmenter.
-                    return LineSegmenterBorrowed(LineSegmenterBorrowedInner::V2 {
-                        data: Baked::SINGLETON_SEGMENTER_BREAK_GRAPHEME_CLUSTER_V2,
-                        tailoring: None,
-                        complex: ComplexPayloadsBorrowed::new_neo(),
+                    return LineSegmenterBorrowed(LineSegmenterBorrowedInner::BreakAll {
+                        grapheme: crate::GraphemeClusterSegmenter::new_neo(),
                     });
                 }
             },
@@ -626,16 +654,8 @@ impl LineSegmenter {
             }
             (false, LineBreakStrictness::Strict, LineBreakWordOption::Normal) => None,
             (_, LineBreakStrictness::Anywhere, _) => {
-                // Return a line segmenter that is actually a grapheme cluster segmenter.
-                return Ok(Self(LineSegmenterInner::V2 {
-                    data: DataProvider::<SegmenterBreakGraphemeClusterV2>::load(
-                        provider,
-                        Default::default(),
-                    )?
-                    .payload
-                    .cast(),
-                    tailoring: None,
-                    complex: ComplexPayloads::try_new_neo(provider)?,
+                return Ok(Self(LineSegmenterInner::BreakAll {
+                    grapheme: crate::GraphemeClusterSegmenter::try_new_neo_unstable(provider)?,
                 }));
             }
         };
@@ -694,6 +714,7 @@ impl LineSegmenter {
             LineSegmenterInner::V2 {
                 ref mut complex, ..
             } => complex,
+            LineSegmenterInner::BreakAll { .. } => return Ok(()),
             #[cfg(feature = "unstable")]
             LineSegmenterInner::V3 {
                 ref mut complex, ..
@@ -735,6 +756,7 @@ impl LineSegmenter {
             LineSegmenterInner::V2 {
                 ref mut complex, ..
             } => complex,
+            LineSegmenterInner::BreakAll { .. } => return Ok(()),
             #[cfg(feature = "unstable")]
             LineSegmenterInner::V3 {
                 ref mut complex, ..
@@ -766,6 +788,7 @@ impl LineSegmenter {
             LineSegmenterInner::V2 {
                 ref mut complex, ..
             } => complex,
+            LineSegmenterInner::BreakAll { .. } => return Ok(()),
             #[cfg(feature = "unstable")]
             LineSegmenterInner::V3 {
                 ref mut complex, ..
@@ -798,6 +821,9 @@ impl LineSegmenter {
                 tailoring: tailoring.as_ref().map(|t| t.get()),
                 complex: complex.as_borrowed(),
             },
+            LineSegmenterInner::BreakAll { grapheme } => LineSegmenterBorrowedInner::BreakAll {
+                grapheme: grapheme.as_borrowed(),
+            },
             #[cfg(feature = "unstable")]
             LineSegmenterInner::V3 {
                 data,
@@ -818,6 +844,9 @@ impl<'data> LineSegmenterBorrowed<'data> {
     /// There are always breakpoints at 0 and the string length, or only at 0 for the empty string.
     pub fn segment_str<'s>(self, input: &'s str) -> LineBreakIterator<'data, 's, Utf8> {
         LineBreakIterator(match self.0 {
+            LineSegmenterBorrowedInner::BreakAll { grapheme } => {
+                LineBreakIteratorInner::BreakAll(grapheme.segment_str(input))
+            }
             LineSegmenterBorrowedInner::V1 {
                 options,
                 data,
@@ -866,6 +895,9 @@ impl<'data> LineSegmenterBorrowed<'data> {
         input: &'s [u8],
     ) -> LineBreakIterator<'data, 's, PotentiallyIllFormedUtf8> {
         LineBreakIterator(match self.0 {
+            LineSegmenterBorrowedInner::BreakAll { grapheme } => {
+                LineBreakIteratorInner::BreakAll(grapheme.segment_utf8(input))
+            }
             LineSegmenterBorrowedInner::V1 {
                 data,
                 options,
@@ -910,6 +942,9 @@ impl<'data> LineSegmenterBorrowed<'data> {
     /// There are always breakpoints at 0 and the string length, or only at 0 for the empty string.
     pub fn segment_latin1<'s>(self, input: &'s [u8]) -> LineBreakIterator<'data, 's, Latin1> {
         LineBreakIterator(match self.0 {
+            LineSegmenterBorrowedInner::BreakAll { grapheme } => {
+                LineBreakIteratorInner::BreakAll(grapheme.segment_latin1(input))
+            }
             LineSegmenterBorrowedInner::V1 {
                 data,
                 options,
@@ -952,6 +987,9 @@ impl<'data> LineSegmenterBorrowed<'data> {
     /// There are always breakpoints at 0 and the string length, or only at 0 for the empty string.
     pub fn segment_utf16<'s>(self, input: &'s [u16]) -> LineBreakIterator<'data, 's, Utf16> {
         LineBreakIterator(match self.0 {
+            LineSegmenterBorrowedInner::BreakAll { grapheme } => {
+                LineBreakIteratorInner::BreakAll(grapheme.segment_utf16(input))
+            }
             LineSegmenterBorrowedInner::V1 {
                 data,
                 options,
@@ -1014,6 +1052,7 @@ impl LineSegmenterBorrowed<'static> {
             LineSegmenterBorrowedInner::V2 {
                 ref mut complex, ..
             } => complex,
+            LineSegmenterBorrowedInner::BreakAll { .. } => return,
             #[cfg(feature = "unstable")]
             LineSegmenterBorrowedInner::V3 {
                 ref mut complex, ..
@@ -1042,6 +1081,7 @@ impl LineSegmenterBorrowed<'static> {
             LineSegmenterBorrowedInner::V2 {
                 ref mut complex, ..
             } => complex,
+            LineSegmenterBorrowedInner::BreakAll { .. } => return,
             #[cfg(feature = "unstable")]
             LineSegmenterBorrowedInner::V3 {
                 ref mut complex, ..
@@ -1075,6 +1115,9 @@ impl LineSegmenterBorrowed<'static> {
                 complex: complex.static_to_owned(),
                 tailoring: tailoring.map(DataPayload::from_static_ref),
             },
+            LineSegmenterBorrowedInner::BreakAll { grapheme } => LineSegmenterInner::BreakAll {
+                grapheme: grapheme.static_to_owned(),
+            },
             #[cfg(feature = "unstable")]
             LineSegmenterBorrowedInner::V3 {
                 data,
@@ -1107,6 +1150,8 @@ pub struct LineBreakIterator<'data, 's, Y: RuleBreakType>(LineBreakIteratorInner
 #[derive(Debug)]
 enum LineBreakIteratorInner<'data, 's, Y: RuleBreakType> {
     V1(v1::LineBreakIteratorV1<'data, 's, Y>),
+    /// [`LineBreakStrictness::Anywhere`]
+    BreakAll(crate::grapheme::GraphemeClusterBreakIterator<'data, 's, Y>),
     #[cfg(feature = "unstable")]
     V2(crate::rule_segmenter_v2::RuleBreakIterator<'data, 's, Y, ComplexLine<Y>>),
     #[cfg(feature = "unstable")]
@@ -1119,6 +1164,7 @@ impl<Y: RuleBreakType> Iterator for LineBreakIterator<'_, '_, Y> {
     fn next(&mut self) -> Option<Self::Item> {
         match self.0 {
             LineBreakIteratorInner::V1(ref mut iter) => iter.next(),
+            LineBreakIteratorInner::BreakAll(ref mut iter) => iter.next(),
             #[cfg(feature = "unstable")]
             LineBreakIteratorInner::V2(ref mut iter) => iter.next(),
             #[cfg(feature = "unstable")]
@@ -1133,6 +1179,7 @@ impl<Y: RuleBreakType> LineBreakIterator<'_, '_, Y> {
     pub fn is_mandatory(&self) -> bool {
         match self.0 {
             LineBreakIteratorInner::V1(_) => false,
+            LineBreakIteratorInner::BreakAll(_) => false,
             #[cfg(feature = "unstable")]
             LineBreakIteratorInner::V2(ref iter) => iter.last_accepting_status() == (true as u8),
             #[cfg(feature = "unstable")]

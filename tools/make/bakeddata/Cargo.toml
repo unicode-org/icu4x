@@ -18,7 +18,6 @@ icu_provider_registry = { workspace = true }
 log = { workspace = true }
 simple_logger = { workspace = true }
 crlify = { workspace = true }
-postcard = { workspace = true, features = ["alloc"] }
 
 [package.metadata.cargo-all-features]
 # Unpublished internal tool; skip

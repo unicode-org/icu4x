@@ -154,14 +154,13 @@ fn test_singleton() {
     {
         use icu_provider::dynutil::UpcastDataPayload;
         use icu_provider::export::{DataExporter, ExportMarker, FlushMetadata};
-        use icu_provider_fs::export::{
-            FilesystemExporter, Options, OverwriteOption, serializers::Json,
-        };
+        use icu_provider_fs::export::{FilesystemExporter, Options, OverwriteOption};
 
         let mut options = Options::default();
         options.root = tmp_dir.clone();
         options.overwrite = OverwriteOption::RemoveAndReplace;
-        let exporter = FilesystemExporter::try_new(Box::new(Json::default()), options).unwrap();
+        let exporter =
+            FilesystemExporter::try_new2(icu_provider::buf::BufferFormat::Json, options).unwrap();
 
         let payload: DataPayload<HelloSingletonV1> = DataPayload::from_owned(HelloWorld {
             message: "Hello, Singleton!".into(),

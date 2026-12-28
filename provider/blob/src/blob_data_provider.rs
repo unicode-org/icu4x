@@ -101,9 +101,7 @@ impl BlobDataProvider {
     #[cfg(feature = "alloc")]
     pub fn try_new_from_blob(blob: Box<[u8]>) -> Result<Self, DataError> {
         Ok(Self {
-            data: Cart::try_make_yoke(blob, |bytes| {
-                BlobSchema::deserialize_and_check(&mut postcard::Deserializer::from_bytes(bytes))
-            })?,
+            data: Cart::try_make_yoke(blob, |bytes| BlobSchema::deserialize_and_check(bytes))?,
         })
     }
 
@@ -111,9 +109,7 @@ impl BlobDataProvider {
     /// [`try_new_from_blob`](BlobDataProvider::try_new_from_blob) and is allocation-free.
     pub fn try_new_from_static_blob(blob: &'static [u8]) -> Result<Self, DataError> {
         Ok(Self {
-            data: Yoke::new_owned(BlobSchema::deserialize_and_check(
-                &mut postcard::Deserializer::from_bytes(blob),
-            )?),
+            data: Yoke::new_owned(BlobSchema::deserialize_and_check(blob)?),
         })
     }
 

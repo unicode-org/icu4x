@@ -204,6 +204,9 @@ pub mod ffi {
         /// The `"literal"` part in category `"datetimeRelative"`.
         #[diplomat::rust_link(icu::experimental::relativetime::parts::LITERAL, Constant)]
         RelativetimeLiteral = 0x7_00,
+        /// The `"number"` part in category `"datetimeRelative"`.
+        #[diplomat::rust_link(icu::experimental::relativetime::parts::NUMBER, Constant)]
+        RelativetimeNumber = 0x7_01,
 
         // Category: "duration" (`icu_experimental::duration::parts`)
         /// The `"literal"` part in category `"duration"`.
@@ -288,7 +291,9 @@ pub mod ffi {
                 PartKind::DatetimeRangeStart | PartKind::DatetimeRangeEnd => {
                     PartCategory::DatetimeRange
                 }
-                PartKind::RelativetimeLiteral => PartCategory::Relativetime,
+                PartKind::RelativetimeLiteral | PartKind::RelativetimeNumber => {
+                    PartCategory::Relativetime
+                }
                 PartKind::DurationLiteral
                 | PartKind::DurationYear
                 | PartKind::DurationMonth
@@ -372,6 +377,10 @@ pub mod ffi {
                 #[cfg(feature = "experimental")]
                 PartKind::RelativetimeLiteral => {
                     Some(icu_experimental::relativetime::parts::LITERAL.value)
+                }
+                #[cfg(feature = "experimental")]
+                PartKind::RelativetimeNumber => {
+                    Some(icu_experimental::relativetime::parts::NUMBER.value)
                 }
 
                 #[cfg(feature = "experimental")]
@@ -572,6 +581,10 @@ pub(crate) fn writeable_part_to_ffi(part: writeable::Part) -> (ffi::PartCategory
         #[cfg(feature = "experimental")]
         p if p == icu_experimental::relativetime::parts::LITERAL => {
             ffi::PartKind::RelativetimeLiteral
+        }
+        #[cfg(feature = "experimental")]
+        p if p == icu_experimental::relativetime::parts::NUMBER => {
+            ffi::PartKind::RelativetimeNumber
         }
 
         #[cfg(feature = "experimental")]
@@ -982,6 +995,10 @@ mod tests {
             ffi::PartCategory::Relativetime
         );
         assert_eq!(
+            ffi::PartKind::RelativetimeNumber.category(),
+            ffi::PartCategory::Relativetime
+        );
+        assert_eq!(
             ffi::PartKind::DurationLiteral.category(),
             ffi::PartCategory::Duration
         );
@@ -1004,6 +1021,16 @@ mod tests {
             (
                 ffi::PartCategory::Relativetime,
                 ffi::PartKind::RelativetimeLiteral
+            )
+        );
+        assert_eq!(
+            writeable_part_to_ffi(Part {
+                category: "datetimeRelative",
+                value: "number",
+            }),
+            (
+                ffi::PartCategory::Relativetime,
+                ffi::PartKind::RelativetimeNumber
             )
         );
         assert_eq!(parts.get(4), None);
@@ -1072,6 +1099,7 @@ mod tests {
             PartKind::DatetimeRangeStart,
             PartKind::DatetimeRangeEnd,
             PartKind::RelativetimeLiteral,
+            PartKind::RelativetimeNumber,
             PartKind::DurationLiteral,
             PartKind::DurationYear,
             PartKind::DurationMonth,

@@ -328,6 +328,16 @@ where
 {
 }
 
+impl<M> core::hash::Hash for DataPayload<M>
+where
+    M: DynamicDataMarker,
+    for<'a> <M::DataStruct as Yokeable<'a>>::Output: core::hash::Hash,
+{
+    fn hash<H: core::hash::Hasher>(&self, state: &mut H) {
+        self.get().hash(state);
+    }
+}
+
 #[test]
 fn test_clone_eq() {
     use crate::hello_world::*;

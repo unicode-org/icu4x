@@ -717,12 +717,11 @@ fn run(cli: Cli) -> eyre::Result<()> {
         Format::Fs => driver.export(&provider, {
             use icu_provider_export::fs_exporter::*;
 
-            FilesystemExporter::try_new(
+            FilesystemExporter::try_new2(
                 match cli.syntax {
-                    Syntax::Bincode => Box::<serializers::Bincode>::default(),
-                    Syntax::Postcard => Box::<serializers::Postcard>::default(),
-                    Syntax::Json if cli.pretty => Box::new(serializers::Json::pretty()),
-                    Syntax::Json => Box::<serializers::Json>::default(),
+                    Syntax::Bincode => BufferFormat::Bincode1,
+                    Syntax::Postcard => BufferFormat::Postcard1,
+                    Syntax::Json => BufferFormat::Json,
                 },
                 {
                     let mut options = Options::default();
@@ -730,6 +729,7 @@ fn run(cli: Cli) -> eyre::Result<()> {
                     if cli.overwrite {
                         options.overwrite = OverwriteOption::RemoveAndReplace
                     }
+                    options.pretty = cli.pretty;
                     options
                 },
             )?

@@ -100,7 +100,7 @@ fn families(
         .map(DataLocaleFamily::with_descendants)
 }
 
-fn export_to_map(driver: ExportDriver, provider: &TestingProvider) -> BTreeMap<String, Vec<u8>> {
+fn locales_for_export(driver: ExportDriver, provider: &TestingProvider) -> Vec<String> {
     let _ = simple_logger::SimpleLogger::new()
         .env()
         .with_level(log::LevelFilter::Trace)
@@ -114,7 +114,7 @@ fn export_to_map(driver: ExportDriver, provider: &TestingProvider) -> BTreeMap<S
 
 #[test]
 fn all_preferred() {
-    let exported = export_to_map(
+    let exported = locales_for_export(
         ExportDriver::new(
             [DataLocaleFamily::FULL],
             DeduplicationStrategy::None.into(),
@@ -153,12 +153,12 @@ fn all_preferred() {
     ];
 
     // Should return exactly the supported locales set.
-    assert_eq!(exported.keys().collect::<Vec<_>>(), locales);
+    assert_eq!(exported, locales);
 }
 
 #[test]
 fn all_hybrid() {
-    let exported = export_to_map(
+    let exported = locales_for_export(
         ExportDriver::new(
             [DataLocaleFamily::FULL],
             DeduplicationStrategy::None.into(),
@@ -197,12 +197,12 @@ fn all_hybrid() {
     ];
 
     // Should return exactly the supported locales set.
-    assert_eq!(exported.keys().collect::<Vec<_>>(), locales);
+    assert_eq!(exported, locales);
 }
 
 #[test]
 fn all_runtime() {
-    let exported = export_to_map(
+    let exported = locales_for_export(
         ExportDriver::new(
             [DataLocaleFamily::FULL],
             DeduplicationStrategy::Maximal.into(),
@@ -243,12 +243,12 @@ fn all_runtime() {
     ];
 
     // Should return the supported locales set with deduplication.
-    assert_eq!(exported.keys().collect::<Vec<_>>(), locales);
+    assert_eq!(exported, locales);
 }
 
 #[test]
 fn all_runtime_retain_base() {
-    let exported = export_to_map(
+    let exported = locales_for_export(
         ExportDriver::new(
             [DataLocaleFamily::FULL],
             DeduplicationStrategy::RetainBaseLanguages.into(),
@@ -289,7 +289,7 @@ fn all_runtime_retain_base() {
     ];
 
     // Should return the supported locales set with deduplication.
-    assert_eq!(exported.keys().collect::<Vec<_>>(), locales);
+    assert_eq!(exported, locales);
 }
 
 #[test]
@@ -304,7 +304,7 @@ fn explicit_preferred() {
         langid!("ru-Cyrl-RU"),
         langid!("tlh-001"), // Klingon, not in supported list
     ];
-    let exported = export_to_map(
+    let exported = locales_for_export(
         ExportDriver::new(
             families(SELECTED_LOCALES),
             DeduplicationStrategy::None.into(),
@@ -338,7 +338,7 @@ fn explicit_preferred() {
     ];
 
     // Should return the expanded explicit locales set above.
-    assert_eq!(exported.keys().collect::<Vec<_>>(), locales);
+    assert_eq!(exported, locales);
 }
 
 #[test]
@@ -353,7 +353,7 @@ fn explicit_hybrid() {
         langid!("ru-Cyrl-RU"),
         langid!("tlh-001"), // Klingon, not in supported list
     ];
-    let exported = export_to_map(
+    let exported = locales_for_export(
         ExportDriver::new(
             families(SELECTED_LOCALES),
             DeduplicationStrategy::None.into(),
@@ -389,7 +389,7 @@ fn explicit_hybrid() {
     ];
 
     // Should return the expanded explicit locales set above.
-    assert_eq!(exported.keys().collect::<Vec<_>>(), locales);
+    assert_eq!(exported, locales);
 }
 
 #[test]
@@ -404,7 +404,7 @@ fn explicit_runtime() {
         langid!("ru-Cyrl-RU"),
         langid!("tlh-001"), // Klingon, not in supported list
     ];
-    let exported = export_to_map(
+    let exported = locales_for_export(
         ExportDriver::new(
             families(SELECTED_LOCALES),
             DeduplicationStrategy::Maximal.into(),
@@ -440,7 +440,7 @@ fn explicit_runtime() {
     ];
 
     // Should return the expanded then deduplicated explicit locales set above.
-    assert_eq!(exported.keys().collect::<Vec<_>>(), locales);
+    assert_eq!(exported, locales);
 }
 
 #[test]
@@ -455,7 +455,7 @@ fn explicit_runtime_retain_base() {
         langid!("ru-Cyrl-RU"),
         langid!("tlh-001"), // Klingon, not in supported list
     ];
-    let exported = export_to_map(
+    let exported = locales_for_export(
         ExportDriver::new(
             families(SELECTED_LOCALES),
             DeduplicationStrategy::RetainBaseLanguages.into(),
@@ -489,7 +489,7 @@ fn explicit_runtime_retain_base() {
     ];
 
     // Should return the expanded then deduplicated explicit locales set above.
-    assert_eq!(exported.keys().collect::<Vec<_>>(), locales);
+    assert_eq!(exported, locales);
 }
 
 #[test]
@@ -504,7 +504,7 @@ fn explicit_preresolved() {
         langid!("ru-Cyrl-RU"),
         langid!("tlh-001"), // Klingon, not in supported list
     ];
-    let exported = export_to_map(
+    let exported = locales_for_export(
         ExportDriver::new(
             SELECTED_LOCALES
                 .into_iter()
@@ -531,7 +531,7 @@ fn explicit_preresolved() {
     ];
 
     // Should return the exact explicit locales set.
-    assert_eq!(exported.keys().collect::<Vec<_>>(), locales);
+    assert_eq!(exported, locales);
 }
 
 #[test]
@@ -545,7 +545,7 @@ fn explicit_hybrid_without_descendants() {
         DataLocaleFamily::without_descendants(data_locale!("sr-ME")),
         DataLocaleFamily::without_descendants(data_locale!("ru-Cyrl-RU")),
     ];
-    let exported = export_to_map(
+    let exported = locales_for_export(
         ExportDriver::new(
             selected_locales,
             DeduplicationStrategy::None.into(),
@@ -578,7 +578,7 @@ fn explicit_hybrid_without_descendants() {
     ];
 
     // Should return the exact explicit locales set.
-    assert_eq!(exported.keys().collect::<Vec<_>>(), locales);
+    assert_eq!(exported, locales);
 }
 
 #[test]
@@ -592,7 +592,7 @@ fn explicit_hybrid_without_ancestors() {
         DataLocaleFamily::without_ancestors(data_locale!("sr-ME")),
         DataLocaleFamily::without_ancestors(data_locale!("ru-Cyrl-RU")),
     ];
-    let exported = export_to_map(
+    let exported = locales_for_export(
         ExportDriver::new(
             selected_locales,
             DeduplicationStrategy::None.into(),
@@ -625,7 +625,7 @@ fn explicit_hybrid_without_ancestors() {
     ];
 
     // Should return the exact explicit locales set.
-    assert_eq!(exported.keys().collect::<Vec<_>>(), locales);
+    assert_eq!(exported, locales);
 }
 
 #[test]
@@ -640,7 +640,7 @@ fn explicit_hybrid_mixed_families() {
         DataLocaleFamily::without_descendants(data_locale!("es")),
         DataLocaleFamily::with_descendants(data_locale!("es")), // duplicate entry for es
     ];
-    let exported = export_to_map(
+    let exported = locales_for_export(
         ExportDriver::new(
             selected_locales,
             DeduplicationStrategy::None.into(),
@@ -672,12 +672,12 @@ fn explicit_hybrid_mixed_families() {
     ];
 
     // Should return the exact explicit locales set.
-    assert_eq!(exported.keys().collect::<Vec<_>>(), locales);
+    assert_eq!(exported, locales);
 }
 
 #[test]
 fn explicit_runtime_und() {
-    let exported = export_to_map(
+    let exported = locales_for_export(
         ExportDriver::new(
             [
                 DataLocaleFamily::with_descendants(Default::default()),
@@ -696,12 +696,12 @@ fn explicit_runtime_und() {
     let locales = ["und"];
 
     // Should return the exact explicit locales set.
-    assert_eq!(exported.keys().collect::<Vec<_>>(), locales);
+    assert_eq!(exported, locales);
 }
 
 #[test]
 fn explicit_runtime_und_retain_base() {
-    let exported = export_to_map(
+    let exported = locales_for_export(
         ExportDriver::new(
             [DataLocaleFamily::with_descendants(Default::default())],
             DeduplicationStrategy::RetainBaseLanguages.into(),
@@ -714,12 +714,12 @@ fn explicit_runtime_und_retain_base() {
     let locales = ["und"];
 
     // Should return the exact explicit locales set.
-    assert_eq!(exported.keys().collect::<Vec<_>>(), locales);
+    assert_eq!(exported, locales);
 }
 
 #[test]
 fn explicit_hybrid_und() {
-    let exported = export_to_map(
+    let exported = locales_for_export(
         ExportDriver::new(
             [DataLocaleFamily::with_descendants(Default::default())],
             DeduplicationStrategy::None.into(),
@@ -732,12 +732,12 @@ fn explicit_hybrid_und() {
     let locales = ["und"];
 
     // Should return the exact explicit locales set.
-    assert_eq!(exported.keys().collect::<Vec<_>>(), locales);
+    assert_eq!(exported, locales);
 }
 
 #[test]
 fn explicit_preresolved_und() {
-    let exported = export_to_map(
+    let exported = locales_for_export(
         ExportDriver::new(
             [DataLocaleFamily::single(Default::default())],
             DeduplicationStrategy::None.into(),
@@ -750,12 +750,12 @@ fn explicit_preresolved_und() {
     let locales = ["und"];
 
     // Should return the exact explicit locales set.
-    assert_eq!(exported.keys().collect::<Vec<_>>(), locales);
+    assert_eq!(exported, locales);
 }
 
 #[test]
 fn explicit_runtime_empty() {
-    let exported = export_to_map(
+    let exported = locales_for_export(
         ExportDriver::new(
             [],
             DeduplicationStrategy::Maximal.into(),
@@ -765,12 +765,12 @@ fn explicit_runtime_empty() {
     );
 
     // Should return the empty explicit locales set.
-    assert!(exported.keys().collect::<Vec<_>>().is_empty());
+    assert!(exported.is_empty());
 }
 
 #[test]
 fn explicit_runtime_empty_retain_base() {
-    let exported = export_to_map(
+    let exported = locales_for_export(
         ExportDriver::new(
             [],
             DeduplicationStrategy::RetainBaseLanguages.into(),
@@ -780,12 +780,12 @@ fn explicit_runtime_empty_retain_base() {
     );
 
     // Should return the empty explicit locales set.
-    assert!(exported.keys().collect::<Vec<_>>().is_empty());
+    assert!(exported.is_empty());
 }
 
 #[test]
 fn explicit_hybrid_empty() {
-    let exported = export_to_map(
+    let exported = locales_for_export(
         ExportDriver::new(
             [],
             DeduplicationStrategy::None.into(),
@@ -795,12 +795,12 @@ fn explicit_hybrid_empty() {
     );
 
     // Should return the empty explicit locales set.
-    assert!(exported.keys().collect::<Vec<_>>().is_empty());
+    assert!(exported.is_empty());
 }
 
 #[test]
 fn explicit_preresolved_empty() {
-    let exported = export_to_map(
+    let exported = locales_for_export(
         ExportDriver::new(
             [],
             DeduplicationStrategy::None.into(),
@@ -813,5 +813,5 @@ fn explicit_preresolved_empty() {
     let locales: [&str; 0] = [];
 
     // Should return the exact explicit locales set.
-    assert_eq!(exported.keys().collect::<Vec<_>>(), locales);
+    assert_eq!(exported, locales);
 }

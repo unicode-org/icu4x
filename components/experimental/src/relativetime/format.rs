@@ -6,6 +6,7 @@ use core::fmt::Write;
 
 use fixed_decimal::Decimal;
 use writeable::Writeable;
+use writeable::adapters::WithPart;
 
 use crate::relativetime::{
     options::{Numeric, RelativeTimeFormatterOptions},
@@ -13,14 +14,69 @@ use crate::relativetime::{
 };
 
 /// [`Part`](writeable::Part)s used by [`FormattedRelativeTime`].
+///
+/// [`FormattedRelativeTime`] emits [`parts::LITERAL`] for [`Numeric::Auto`] special
+/// relative phrases (such as `"yesterday"` or `"today"`) and [`parts::NUMBER`] around
+/// the inner [`icu::decimal::parts`](icu_decimal::parts) parts.
+///
+/// # Examples
+///
+/// ```
+/// use icu::decimal::parts as decimal_parts;
+/// use icu::experimental::relativetime::input::Decimal;
+/// use icu::experimental::relativetime::options::{
+///     Numeric, RelativeTimeFormatterOptions,
+/// };
+/// use icu::experimental::relativetime::{RelativeTimeFormatter, parts};
+/// use icu::locale::locale;
+/// use writeable::assert_writeable_parts_eq;
+///
+/// let mut options = RelativeTimeFormatterOptions::default();
+/// options.numeric = Some(Numeric::Auto);
+///
+/// let formatter =
+///     RelativeTimeFormatter::try_new_long_day(locale!("en").into(), options)
+///         .expect("locale should be present");
+///
+/// let minus_one = Decimal::from(-1);
+/// assert_writeable_parts_eq!(
+///     formatter.format(&minus_one),
+///     "yesterday",
+///     [(0, 9, parts::LITERAL)]
+/// );
+///
+/// let five = Decimal::from(5);
+/// assert_writeable_parts_eq!(
+///     formatter.format(&five),
+///     "in 5 days",
+///     [
+///         (3, 4, decimal_parts::INTEGER),
+///         (3, 4, parts::NUMBER),
+///     ]
+/// );
+/// ```
 pub mod parts {
     use writeable::Part;
 
-    /// The [`Part`] used by [`FormattedRelativeTime`](crate::relativetime::FormattedRelativeTime) to mark the
-    /// part of the string that is without a placeholder.
+    /// The [`Part`] used by [`FormattedRelativeTime`](crate::relativetime::FormattedRelativeTime) to mark
+    /// a [`Numeric::Auto`](crate::relativetime::options::Numeric::Auto) special relative phrase
+    /// (such as `"yesterday"` or `"today"`).
+    ///
+    /// * `category`: `"datetimeRelative"`
+    /// * `value`: `"literal"`
     pub const LITERAL: Part = Part {
         category: "datetimeRelative",
         value: "literal",
+    };
+
+    /// The [`Part`] used by [`FormattedRelativeTime`](crate::relativetime::FormattedRelativeTime) to mark the
+    /// formatted number in a relative time string.
+    ///
+    /// * `category`: `"datetimeRelative"`
+    /// * `value`: `"number"`
+    pub const NUMBER: Part = Part {
+        category: "datetimeRelative",
+        value: "number",
     };
 }
 
@@ -57,10 +113,13 @@ impl Writeable for FormattedRelativeTime<'_> {
             &self.formatter.rt.get().future
         }
         .get(self.value.into(), &self.formatter.plural_rules)
-        .interpolate((self
-            .formatter
-            .decimal_formatter
-            .format_unsigned(&self.value.absolute),))
+        .interpolate((WithPart {
+            part: parts::NUMBER,
+            writeable: self
+                .formatter
+                .decimal_formatter
+                .format_unsigned(&self.value.absolute),
+        },))
         .write_to_parts(sink)
     }
 }

@@ -29,10 +29,13 @@ pub(crate) const REQUEST_SEPARATOR: char = '\x1E';
 pub(crate) const CHECKSUM_KEY: &[u8] = b"\0c";
 
 impl<'data> BlobSchema<'data> {
-    pub fn deserialize_and_check<D: serde::Deserializer<'data>>(
-        de: D,
-    ) -> Result<BlobSchema<'data>, D::Error> {
-        let blob = Self::deserialize(de)?;
+    pub fn deserialize_and_check(blob: &'data [u8]) -> Result<BlobSchema<'data>, DataError> {
+        let blob =
+            Self::deserialize(&mut postcard::Deserializer::from_bytes(blob)).map_err(|e| {
+                DataErrorKind::Deserialize
+                    .with_str_context("blob deserialize")
+                    .with_display_context(&e)
+            })?;
         #[cfg(debug_assertions)]
         blob.check_invariants();
         Ok(blob)

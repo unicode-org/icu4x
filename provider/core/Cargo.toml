@@ -73,7 +73,7 @@ deserialize_postcard_1 = ["serde", "dep:postcard"]
 baked = ["dep:zerotrie", "dep:writeable"]
 
 # Dependencies for running data generation
-export = ["serde", "dep:erased-serde", "dep:databake", "std", "sync", "dep:postcard", "zerovec/databake"]
+export = ["baked", "serde", "dep:erased-serde", "dep:databake", "std", "sync", "dep:postcard", "postcard/alloc", "zerovec/databake"]
 
 # added by accident
 zerotrie = []

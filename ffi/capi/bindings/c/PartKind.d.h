@@ -39,6 +39,7 @@ typedef enum PartKind {
   PartKind_DatetimeRangeStart = 1536,
   PartKind_DatetimeRangeEnd = 1537,
   PartKind_RelativetimeLiteral = 1792,
+  PartKind_RelativetimeNumber = 1793,
   PartKind_DurationLiteral = 2048,
   PartKind_DurationYear = 2049,
   PartKind_DurationMonth = 2050,

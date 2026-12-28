@@ -519,9 +519,10 @@ mod tests {
         check_cash("CHF", "0.98", "CHF 0.98", "CHF 1.00");
         check_cash("CHF", "1234.56", "CHF 1,234.56", "CHF 1,234.55");
 
-        // DKK and MRU: cash amounts are multiples of 0.50 and of 0.20.
-        check_cash("DKK", "12.34", "DKK 12.34", "DKK 12.5");
-        check_cash("MRU", "12.34", "MRU 12.34", "MRU 12.4");
+        // DKK and MRU: cash amounts are multiples of 0.50 and of 0.20, with both
+        // fraction digits.
+        check_cash("DKK", "12.34", "DKK 12.34", "DKK 12.50");
+        check_cash("MRU", "12.34", "MRU 12.34", "MRU 12.40");
 
         // HUF has no fraction digits: cash amounts are multiples of 5.
         check_cash("HUF", "123", "HUF 123", "HUF 125");

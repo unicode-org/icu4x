@@ -29,6 +29,32 @@ define_preferences!(
         ///
         /// To get the resolved numbering system, you can inspect the data provider.
         /// See the [`provider`] module for an example.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        /// use icu::experimental::relativetime::RelativeTimeFormatter;
+        /// use icu::experimental::relativetime::input::Decimal;
+        /// use icu::experimental::relativetime::options::RelativeTimeFormatterOptions;
+        /// use icu::locale::locale;
+        /// use writeable::assert_writeable_eq;
+        ///
+        /// let bn_default = RelativeTimeFormatter::try_new_long_day(
+        ///     locale!("bn").into(),
+        ///     RelativeTimeFormatterOptions::default(),
+        /// )
+        /// .expect("locale should be present");
+        ///
+        /// let bn_latn = RelativeTimeFormatter::try_new_long_day(
+        ///     locale!("bn-u-nu-latn").into(),
+        ///     RelativeTimeFormatterOptions::default(),
+        /// )
+        /// .expect("locale should be present");
+        ///
+        /// let fifty_five = Decimal::from(55);
+        /// assert_writeable_eq!(bn_default.format(&fifty_five), "৫৫ দিনের মধ্যে");
+        /// assert_writeable_eq!(bn_latn.format(&fifty_five), "55 দিনের মধ্যে");
+        /// ```
         numbering_system: preferences::NumberingSystem
     }
 );
@@ -51,10 +77,9 @@ pub mod preferences {
 /// # Example
 ///
 /// ```
+/// use icu::experimental::relativetime::RelativeTimeFormatter;
 /// use icu::experimental::relativetime::input::Decimal;
-/// use icu::experimental::relativetime::{
-///     RelativeTimeFormatter, RelativeTimeFormatterOptions,
-/// };
+/// use icu::experimental::relativetime::options::RelativeTimeFormatterOptions;
 /// use icu::locale::locale;
 /// use writeable::assert_writeable_eq;
 ///
@@ -76,17 +101,19 @@ pub mod preferences {
 /// # Example
 ///
 /// ```
+/// use icu::experimental::relativetime::RelativeTimeFormatter;
 /// use icu::experimental::relativetime::input::Decimal;
-/// use icu::experimental::relativetime::options::Numeric;
-/// use icu::experimental::relativetime::{
-///     RelativeTimeFormatter, RelativeTimeFormatterOptions,
+/// use icu::experimental::relativetime::options::{
+///     Numeric, RelativeTimeFormatterOptions,
 /// };
 /// use icu::locale::locale;
 /// use writeable::assert_writeable_eq;
 ///
+/// let mut options = RelativeTimeFormatterOptions::default();
+/// options.numeric = Some(Numeric::Auto);
 /// let relative_time_formatter = RelativeTimeFormatter::try_new_short_day(
 ///     locale!("es").into(),
-///     RelativeTimeFormatterOptions::default().with_numeric(Numeric::Auto),
+///     options,
 /// )
 /// .expect("locale should be present");
 ///
@@ -108,10 +135,9 @@ pub mod preferences {
 ///
 /// # Example
 /// ```
+/// use icu::experimental::relativetime::RelativeTimeFormatter;
 /// use icu::experimental::relativetime::input::Decimal;
-/// use icu::experimental::relativetime::{
-///     RelativeTimeFormatter, RelativeTimeFormatterOptions,
-/// };
+/// use icu::experimental::relativetime::options::RelativeTimeFormatterOptions;
 /// use icu::locale::locale;
 /// use writeable::assert_writeable_eq;
 ///

@@ -2,7 +2,7 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-//! Parser for MF2 simple messages, following `spec/message.abnf` of LDML 48.2.
+//! Parser for MF2 messages, following `spec/message.abnf` of LDML 48.2.
 
 use core::fmt;
 use core::ops::Range;
@@ -16,6 +16,18 @@ use writeable::{LengthHint, Writeable};
 #[derive(Debug)]
 #[cfg_attr(test, derive(PartialEq, Eq))]
 pub(crate) enum Event<'a> {
+    /// The `.input` keyword. The expression that follows holds the declared variable.
+    InputDeclaration,
+    /// `.local $name =`. The expression that follows holds the value of the variable.
+    LocalDeclaration(&'a str),
+    /// A variable that `.match` selects on.
+    Selector(&'a str),
+    /// A key of a variant that is a literal.
+    LiteralKey(Literal<'a>),
+    /// The `*` key of a variant.
+    CatchAllKey,
+    /// The `{{` after the keys of a variant. The events of its pattern follow.
+    VariantPattern,
     /// Text to output verbatim.
     Text(&'a str),
     /// The `{` that opens an expression.
@@ -113,14 +125,14 @@ pub(crate) enum ParseErrorKind {
     UnexpectedChar(char),
     /// A byte sequence that is not valid UTF-8.
     InvalidUtf8,
-    /// The message ended inside an expression or an escape sequence.
+    /// The message ended before it was complete.
     Eof,
     /// Parsing reached syntax outside the supported subset.
     /// The remaining input has not been validated.
     Unsupported,
 }
 
-/// Yields the events of a simple message, each with the byte range of the source it came from.
+/// Yields the events of a message, each with the byte range of the source it came from.
 ///
 /// The source does not need to be validated as UTF-8 beforehand: the parser validates
 /// every byte it reads.
@@ -132,14 +144,38 @@ pub(crate) struct Parser<'a> {
     source: &'a [u8],
     /// The unread end of `source`.
     rest: &'a [u8],
-    state: State,
+    section: Section,
+    /// `None` outside of declarations and expressions.
+    state: Option<State>,
 }
 
-/// Where the parser is in the message, named after the last event it yielded.
+/// The part of the message that the parser is in.
+#[derive(Clone, Copy)]
+enum Section {
+    Start,
+    /// The pattern of a simple message.
+    SimplePattern,
+    /// Before the body of a complex message.
+    Declarations,
+    QuotedPattern,
+    /// After a selector.
+    Selectors,
+    /// After a key.
+    Keys,
+    VariantPattern,
+    /// After the pattern of a variant.
+    Variants,
+    /// After the body of a complex message, or after an error.
+    End,
+}
+
+/// Where the parser is in a declaration or expression, named after the last event it yielded.
 #[derive(Clone, Copy)]
 enum State {
-    /// In a pattern, outside of any expression.
-    Pattern,
+    InputDeclaration,
+    LocalDeclaration,
+    /// After the `{` of an input declaration.
+    InputExpressionStart,
     ExpressionStart,
     Operand,
     /// After a function or one of its options.
@@ -152,7 +188,8 @@ impl<'a> Parser<'a> {
         Self {
             source,
             rest: source,
-            state: State::Pattern,
+            section: Section::Start,
+            state: None,
         }
     }
 
@@ -203,54 +240,235 @@ impl<'a> Parser<'a> {
         }
     }
 
-    fn next_event(&mut self) -> Result<Option<(Event<'a>, Range<usize>)>, ParseError> {
-        match self.state {
-            State::Pattern => self.parse_pattern_part(),
-            State::ExpressionStart => self.parse_expression_start().map(Some),
-            State::Operand | State::Function | State::Attribute => {
-                self.parse_expression_part().map(Some)
+    /// Consumes the next character, which must be `expected`.
+    fn expect_char(&mut self, expected: char) -> Result<(), ParseError> {
+        match self.peek()? {
+            Some(p) if p.c == expected => {
+                p.consume();
+                Ok(())
             }
+            Some(p) => Err(p.unexpected()),
+            None => Err(self.eof()),
+        }
+    }
+
+    /// The error for the next character not being allowed, or for being at the end.
+    fn unexpected_next(&mut self) -> ParseError {
+        match self.peek() {
+            Ok(Some(p)) => p.unexpected(),
+            Ok(None) => self.eof(),
+            Err(e) => e,
+        }
+    }
+
+    fn next_event(&mut self) -> Result<Option<(Event<'a>, Range<usize>)>, ParseError> {
+        let Some(state) = self.state else {
+            return match self.section {
+                Section::Start => self.parse_message_start(),
+                Section::Declarations => self.parse_declaration_or_body(),
+                Section::SimplePattern | Section::QuotedPattern | Section::VariantPattern => {
+                    self.parse_pattern_part()
+                }
+                Section::Selectors => self.parse_selector_or_key().map(Some),
+                Section::Keys => self.parse_key_or_pattern().map(Some),
+                Section::Variants => self.parse_variant_or_end(),
+                Section::End => self.parse_message_end(),
+            };
+        };
+        match state {
+            State::InputDeclaration => {
+                self.parse_declaration_expression(State::InputExpressionStart)
+            }
+            State::LocalDeclaration => self.parse_declaration_expression(State::ExpressionStart),
+            State::InputExpressionStart => self.parse_input_variable(),
+            State::ExpressionStart => self.parse_expression_start(),
+            State::Operand | State::Function | State::Attribute => self.parse_expression_part(),
+        }
+        .map(Some)
+    }
+
+    // message         = simple-message / complex-message
+    // simple-message  = o [simple-start pattern]
+    // complex-message = o *(declaration o) complex-body o
+    // simple-start-char excludes `.`, so a first non-whitespace `.` or `{{`
+    // can only begin a complex-message.
+    fn parse_message_start(&mut self) -> Result<Option<(Event<'a>, Range<usize>)>, ParseError> {
+        let start = self.rest;
+        self.skip_o()?;
+        if self.rest.starts_with(b".") || self.rest.starts_with(b"{{") {
+            self.section = Section::Declarations;
+            self.parse_declaration_or_body()
+        } else {
+            // The whitespace is part of the text of a simple message.
+            self.rest = start;
+            self.section = Section::SimplePattern;
+            self.parse_pattern_part()
+        }
+    }
+
+    // declaration       = input-declaration / local-declaration
+    // input-declaration = input o variable-expression
+    // complex-body      = quoted-pattern / matcher
+    // quoted-pattern    = "{{" pattern "}}"
+    // matcher           = match-statement s variant *(o variant)
+    // match-statement   = match 1*(s selector)
+    fn parse_declaration_or_body(
+        &mut self,
+    ) -> Result<Option<(Event<'a>, Range<usize>)>, ParseError> {
+        self.skip_o()?;
+        let start = self.offset();
+        let event = if let Some(rest) = self.rest.strip_prefix(b"{{") {
+            self.rest = rest;
+            self.section = Section::QuotedPattern;
+            return self.parse_pattern_part();
+        } else if let Some(rest) = self.rest.strip_prefix(b".input") {
+            self.rest = rest;
+            self.state = Some(State::InputDeclaration);
+            Event::InputDeclaration
+        } else if let Some(rest) = self.rest.strip_prefix(b".local") {
+            self.rest = rest;
+            self.parse_local_declaration()?
+        } else if let Some(rest) = self.rest.strip_prefix(b".match") {
+            self.rest = rest;
+            self.expect_s()?;
+            return self.parse_selector().map(Some);
+        } else {
+            return Err(self.unexpected_next());
+        };
+        Ok(Some((event, start..self.offset())))
+    }
+
+    // local-declaration = local s variable o "=" o expression
+    // The keyword has been consumed. The expression is yielded as separate events.
+    fn parse_local_declaration(&mut self) -> Result<Event<'a>, ParseError> {
+        self.expect_s()?;
+        self.expect_char('$')?;
+        let name = self.parse_name()?;
+        self.skip_o()?;
+        self.expect_char('=')?;
+        self.state = Some(State::LocalDeclaration);
+        Ok(Event::LocalDeclaration(name))
+    }
+
+    // The `o "{"` before the expression of a declaration.
+    fn parse_declaration_expression(
+        &mut self,
+        next: State,
+    ) -> Result<(Event<'a>, Range<usize>), ParseError> {
+        self.skip_o()?;
+        let start = self.offset();
+        self.expect_char('{')?;
+        self.state = Some(next);
+        Ok((Event::ExpressionStart, start..self.offset()))
+    }
+
+    // The `o variable` after the "{" of an input-declaration.
+    fn parse_input_variable(&mut self) -> Result<(Event<'a>, Range<usize>), ParseError> {
+        self.skip_o()?;
+        let start = self.offset();
+        self.expect_char('$')?;
+        let name = self.parse_name()?;
+        self.state = Some(State::Operand);
+        Ok((Event::Operand(Value::Variable(name)), start..self.offset()))
+    }
+
+    // selector = variable
+    fn parse_selector(&mut self) -> Result<(Event<'a>, Range<usize>), ParseError> {
+        let start = self.offset();
+        self.expect_char('$')?;
+        let name = self.parse_name()?;
+        self.section = Section::Selectors;
+        Ok((Event::Selector(name), start..self.offset()))
+    }
+
+    // The `s selector` or `s key` after a selector.
+    fn parse_selector_or_key(&mut self) -> Result<(Event<'a>, Range<usize>), ParseError> {
+        self.expect_s()?;
+        match self.peek()? {
+            Some(p) if p.c == '$' => self.parse_selector(),
+            _ => self.parse_key(),
+        }
+    }
+
+    // key = literal / "*"
+    fn parse_key(&mut self) -> Result<(Event<'a>, Range<usize>), ParseError> {
+        let start = self.offset();
+        let event = match self.peek()? {
+            Some(p) if p.c == '*' => {
+                p.consume();
+                Event::CatchAllKey
+            }
+            _ => Event::LiteralKey(self.parse_literal()?),
+        };
+        self.section = Section::Keys;
+        Ok((event, start..self.offset()))
+    }
+
+    // variant = key *(s key) o quoted-pattern
+    // The `s key`, or the `o "{{"` of the quoted-pattern, after a key.
+    fn parse_key_or_pattern(&mut self) -> Result<(Event<'a>, Range<usize>), ParseError> {
+        let saw_ws = self.skip_o()?;
+        let start = self.offset();
+        if let Some(rest) = self.rest.strip_prefix(b"{{") {
+            self.rest = rest;
+            self.section = Section::VariantPattern;
+            Ok((Event::VariantPattern, start..self.offset()))
+        } else if saw_ws {
+            self.parse_key()
+        } else {
+            Err(self.unexpected_next())
+        }
+    }
+
+    // The `o variant` after a variant, or the `o` after the last one.
+    fn parse_variant_or_end(&mut self) -> Result<Option<(Event<'a>, Range<usize>)>, ParseError> {
+        self.skip_o()?;
+        if self.rest.is_empty() {
+            return Ok(None);
+        }
+        self.parse_key().map(Some)
+    }
+
+    // The `o` after the body of a complex-message.
+    fn parse_message_end(&mut self) -> Result<Option<(Event<'a>, Range<usize>)>, ParseError> {
+        self.skip_o()?;
+        match self.peek()? {
+            Some(p) => Err(p.unexpected()),
+            None => Ok(None),
         }
     }
 
     // pattern = *(text-char / escaped-char / placeholder)
     // One run of text-char, one escaped-char, or the "{" of a placeholder.
     fn parse_pattern_part(&mut self) -> Result<Option<(Event<'a>, Range<usize>)>, ParseError> {
-        if self.offset() == 0 {
-            self.check_simple_start()?;
-        }
+        let quoted = !matches!(self.section, Section::SimplePattern);
         let start = self.offset();
         let event = match self.rest {
+            [] if quoted => return Err(self.eof()),
             [] => return Ok(None),
+            [b'}', b'}', rest @ ..] if quoted => {
+                self.rest = rest;
+                return if matches!(self.section, Section::VariantPattern) {
+                    self.section = Section::Variants;
+                    self.parse_variant_or_end()
+                } else {
+                    self.section = Section::End;
+                    self.parse_message_end()
+                };
+            }
             [b'\\', rest @ ..] => {
                 self.rest = rest;
                 Event::Text(self.parse_escaped_char()?)
             }
             [b'{', rest @ ..] => {
                 self.rest = rest;
-                self.state = State::ExpressionStart;
+                self.state = Some(State::ExpressionStart);
                 Event::ExpressionStart
             }
             [b @ (b'}' | b'\0'), ..] => return Err(self.unexpected(char::from(*b))),
             _ => self.parse_text()?,
         };
         Ok(Some((event, start..self.offset())))
-    }
-
-    // simple-message = o [simple-start pattern]
-    // simple-start-char excludes `.`, so a first non-whitespace `.` or `{{`
-    // can only begin a complex-message.
-    fn check_simple_start(&self) -> Result<(), ParseError> {
-        let mut lookahead = Self {
-            source: self.source,
-            rest: self.rest,
-            state: State::Pattern,
-        };
-        lookahead.skip_o()?;
-        if lookahead.rest.starts_with(b".") || lookahead.rest.starts_with(b"{{") {
-            return Err(lookahead.unsupported());
-        }
-        Ok(())
     }
 
     // A run of text-char.
@@ -298,6 +516,7 @@ impl<'a> Parser<'a> {
     // function-expression = "{" o function *(s attribute) o "}"
     // The `o literal`, `o variable` or `o function` after the "{".
     fn parse_expression_start(&mut self) -> Result<(Event<'a>, Range<usize>), ParseError> {
+        let in_pattern = !matches!(self.section, Section::Declarations);
         self.skip_o()?;
         let start = self.offset();
         let event = match self.peek()? {
@@ -305,11 +524,11 @@ impl<'a> Parser<'a> {
                 p.consume();
                 self.parse_function()?
             }
-            // The start of markup.
-            Some(p) if matches!(p.c, '#' | '/') => return Err(self.unsupported()),
+            // The start of markup, which only a pattern can contain.
+            Some(p) if in_pattern && matches!(p.c, '#' | '/') => return Err(self.unsupported()),
             _ => {
                 let operand = self.parse_value()?;
-                self.state = State::Operand;
+                self.state = Some(State::Operand);
                 Event::Operand(operand)
             }
         };
@@ -331,10 +550,10 @@ impl<'a> Parser<'a> {
         let event = match (p.c, state) {
             ('}', _) => {
                 p.consume();
-                self.state = State::Pattern;
+                self.state = None;
                 Event::ExpressionEnd
             }
-            (':', State::Operand) if saw_ws => {
+            (':', Some(State::Operand)) if saw_ws => {
                 p.consume();
                 self.parse_function()?
             }
@@ -342,7 +561,7 @@ impl<'a> Parser<'a> {
                 p.consume();
                 self.parse_attribute()?
             }
-            (_, State::Function) if saw_ws => self.parse_option()?,
+            (_, Some(State::Function)) if saw_ws => self.parse_option()?,
             _ => return Err(p.unexpected()),
         };
         Ok((event, start..self.offset()))
@@ -352,7 +571,7 @@ impl<'a> Parser<'a> {
     // The ":" has been consumed. The options are yielded as separate events.
     fn parse_function(&mut self) -> Result<Event<'a>, ParseError> {
         let name = self.parse_identifier()?;
-        self.state = State::Function;
+        self.state = Some(State::Function);
         Ok(Event::Function(name))
     }
 
@@ -360,11 +579,7 @@ impl<'a> Parser<'a> {
     fn parse_option(&mut self) -> Result<Event<'a>, ParseError> {
         let name = self.parse_identifier()?;
         self.skip_o()?;
-        match self.peek()? {
-            Some(p) if p.c == '=' => p.consume(),
-            Some(p) => return Err(p.unexpected()),
-            None => return Err(self.eof()),
-        }
+        self.expect_char('=')?;
         self.skip_o()?;
         let value = self.parse_value()?;
         Ok(Event::OptionPair { name, value })
@@ -389,7 +604,7 @@ impl<'a> Parser<'a> {
                 None
             }
         };
-        self.state = State::Attribute;
+        self.state = Some(State::Attribute);
         Ok(Event::Attribute { name, value })
     }
 
@@ -511,6 +726,15 @@ impl<'a> Parser<'a> {
             })
     }
 
+    // s = *bidi ws o
+    fn expect_s(&mut self) -> Result<(), ParseError> {
+        if self.skip_o()? {
+            Ok(())
+        } else {
+            Err(self.unexpected_next())
+        }
+    }
+
     // o = *(ws / bidi)
     // Returns whether any ws was skipped.
     fn skip_o(&mut self) -> Result<bool, ParseError> {
@@ -554,7 +778,8 @@ impl<'a> Iterator for Parser<'a> {
         let result = self.next_event().transpose();
         if let Some(Err(_)) = result {
             self.rest = &[];
-            self.state = State::Pattern;
+            self.section = Section::End;
+            self.state = None;
         }
         result
     }
@@ -678,6 +903,31 @@ mod tests {
         events.extend(parts);
         events.push((ExpressionEnd, close..close + 1));
         events
+    }
+
+    /// The events of an expression without whitespace that has only an operand.
+    fn expr(operand: Event<'_>, span: Range<usize>) -> Events<'_> {
+        vec![
+            (ExpressionStart, span.start..span.start + 1),
+            (operand, span.start + 1..span.end - 1),
+            (ExpressionEnd, span.end - 1..span.end),
+        ]
+    }
+
+    fn input(offset: usize) -> Events<'static> {
+        vec![(InputDeclaration, offset..offset + 6)]
+    }
+
+    fn local(name: &str, span: Range<usize>) -> Events<'_> {
+        vec![(LocalDeclaration(name), span)]
+    }
+
+    fn key(raw: &str) -> Event<'_> {
+        LiteralKey(Literal { raw })
+    }
+
+    fn text(text: &str, span: Range<usize>) -> Events<'_> {
+        vec![(Text(text), span)]
     }
 
     #[test]
@@ -826,20 +1076,222 @@ mod tests {
     }
 
     #[test]
-    fn leading_dot_is_unsupported() {
-        assert_eq!(parse(".input {$x}"), error(0, Unsupported));
+    fn quoted_pattern_keeps_only_inner_whitespace() {
         assert_eq!(
-            parse(" \u{200E}.local $x = {1} {{}}"),
-            error(4, Unsupported)
+            parse("\t\u{200E}{{ a\n}}\u{2069} "),
+            Ok(vec![(Text(" a\n"), 6..9)])
         );
-        // Malformed, but past the supported subset: not diagnosed as a syntax error yet.
-        assert_eq!(parse(".foo"), error(0, Unsupported));
     }
 
     #[test]
-    fn leading_quoted_pattern_is_unsupported() {
-        assert_eq!(parse("{{hi}}"), error(0, Unsupported));
-        assert_eq!(parse("\t{{hi}}"), error(1, Unsupported));
+    fn escapes_in_quoted_pattern() {
+        assert_eq!(parse("{{\\}}}"), Ok(vec![(Text("}"), 2..4)]));
+    }
+
+    #[test]
+    fn unclosed_quoted_pattern() {
+        assert_eq!(parse("{{a"), error(3, Eof));
+        assert_eq!(parse("{{{$x}"), error(6, Eof));
+        assert_eq!(parse("{{a}b}}"), error(3, UnexpectedChar('}')));
+        assert_eq!(parse("{{a}\u{200E}}"), error(3, UnexpectedChar('}')));
+    }
+
+    #[test]
+    fn quoted_pattern_inside_quoted_pattern() {
+        assert_eq!(parse("{{a{{b}}}}"), error(4, UnexpectedChar('{')));
+    }
+
+    #[test]
+    fn content_after_quoted_pattern() {
+        assert_eq!(parse("{{}}{{}}"), error(4, UnexpectedChar('{')));
+        assert_eq!(parse("{{}} .input {$x}"), error(5, UnexpectedChar('.')));
+    }
+
+    #[test]
+    fn input_declaration_with_function_and_attribute() {
+        assert_eq!(
+            parse(".input { $x :f k=v @a } {{}}"),
+            Ok(vec![
+                (InputDeclaration, 0..6),
+                (ExpressionStart, 7..8),
+                (var("x"), 9..11),
+                (function("f"), 12..14),
+                (option("k", literal("v")), 15..18),
+                (attribute("a", None), 19..21),
+                (ExpressionEnd, 22..23),
+            ])
+        );
+    }
+
+    #[test]
+    fn input_declaration_requires_variable() {
+        assert_eq!(parse(".input {42} {{}}"), error(8, UnexpectedChar('4')));
+        assert_eq!(parse(".input {:f} {{}}"), error(8, UnexpectedChar(':')));
+        assert_eq!(parse(".input {} {{}}"), error(8, UnexpectedChar('}')));
+        assert_eq!(parse(".input $x {{}}"), error(7, UnexpectedChar('$')));
+        assert_eq!(parse(".input {{}}"), error(8, UnexpectedChar('{')));
+    }
+
+    #[test]
+    fn local_declaration_with_function_expression() {
+        assert_eq!(
+            parse(".local $x\u{200F}={:f}{{}}"),
+            Ok(vec![
+                (LocalDeclaration("x"), 0..13),
+                (ExpressionStart, 13..14),
+                (function("f"), 14..16),
+                (ExpressionEnd, 16..17),
+            ])
+        );
+    }
+
+    #[test]
+    fn local_declaration_requires_whitespace() {
+        assert_eq!(parse(".local$x={1}{{}}"), error(6, UnexpectedChar('$')));
+        assert_eq!(
+            parse(".local\u{200E}$x={1}{{}}"),
+            error(9, UnexpectedChar('$'))
+        );
+    }
+
+    #[test]
+    fn incomplete_declarations() {
+        for source in [
+            ".input",
+            ".input {",
+            ".input {$x",
+            ".local",
+            ".local ",
+            ".local $",
+            ".local $x",
+            ".local $x =",
+            ".local $x = {",
+            ".local $x = {1",
+            ".local $x = {1} ",
+        ] {
+            assert_eq!(parse(source), error(source.len(), Eof), "{source:?}");
+        }
+    }
+
+    #[test]
+    fn declaration_followed_by_pattern_without_quotes() {
+        assert_eq!(parse(".input {$x} a"), error(12, UnexpectedChar('a')));
+        assert_eq!(parse(".input {$x} {a}"), error(12, UnexpectedChar('{')));
+    }
+
+    #[test]
+    fn unknown_keywords() {
+        assert_eq!(parse(".Input {$x} {{}}"), error(0, UnexpectedChar('.')));
+        assert_eq!(parse(".inputs {$x} {{}}"), error(6, UnexpectedChar('s')));
+        assert_eq!(
+            parse(".input {$x} .foo {{}}"),
+            error(12, UnexpectedChar('.'))
+        );
+    }
+
+    #[test]
+    fn selectors_and_keys() {
+        assert_eq!(
+            parse(".match $\u{200E}x\u{200F} $名 |a b| 名{{}}"),
+            Ok(vec![
+                (Selector("x"), 7..15),
+                (Selector("名"), 16..20),
+                (key("a b"), 21..26),
+                (key("名"), 27..30),
+                (VariantPattern, 30..32),
+            ])
+        );
+    }
+
+    #[test]
+    fn two_variants_differ_from_two_keys() {
+        assert_eq!(
+            parse(".match $x 1 {{}}*{{a}}"),
+            Ok(vec![
+                (Selector("x"), 7..9),
+                (key("1"), 10..11),
+                (VariantPattern, 12..14),
+                (CatchAllKey, 16..17),
+                (VariantPattern, 17..19),
+                (Text("a"), 19..20),
+            ])
+        );
+        assert_eq!(
+            parse(".match $x 1 *{{a}}"),
+            Ok(vec![
+                (Selector("x"), 7..9),
+                (key("1"), 10..11),
+                (CatchAllKey, 12..13),
+                (VariantPattern, 13..15),
+                (Text("a"), 15..16),
+            ])
+        );
+    }
+
+    #[test]
+    fn quoted_star_is_a_literal_key() {
+        assert_eq!(
+            parse(".match $x |*|{{}}"),
+            Ok(vec![
+                (Selector("x"), 7..9),
+                (key("*"), 10..13),
+                (VariantPattern, 13..15),
+            ])
+        );
+    }
+
+    #[test]
+    fn matcher_requires_whitespace() {
+        assert_eq!(parse(".matcher $x * {{}}"), error(6, UnexpectedChar('e')));
+        assert_eq!(
+            parse(".match\u{200E}$x * {{}}"),
+            error(9, UnexpectedChar('$'))
+        );
+        assert_eq!(
+            parse(".match $x |a|\u{200E}* {{}}"),
+            error(16, UnexpectedChar('*'))
+        );
+    }
+
+    #[test]
+    fn incomplete_matchers() {
+        for source in [
+            ".match",
+            ".match ",
+            ".match $",
+            ".match $x",
+            ".match $x ",
+            ".match $x *",
+            ".match $x * ",
+            ".match $x * {{",
+            ".match $x * {{}} a",
+            ".match $x * {{}} a ",
+        ] {
+            assert_eq!(parse(source), error(source.len(), Eof), "{source:?}");
+        }
+    }
+
+    #[test]
+    fn variant_without_key() {
+        assert_eq!(parse(".match $x {{a}}"), error(10, UnexpectedChar('{')));
+        assert_eq!(
+            parse(".match $x * {{a}} {{b}}"),
+            error(18, UnexpectedChar('{'))
+        );
+    }
+
+    #[test]
+    fn variant_pattern_without_quotes() {
+        assert_eq!(parse(".match $x * {a}"), error(12, UnexpectedChar('{')));
+    }
+
+    #[test]
+    fn declaration_after_matcher() {
+        // `.local` is a key here.
+        assert_eq!(
+            parse(".match $x * {{a}} .local $y = {1} {{}}"),
+            error(25, UnexpectedChar('$'))
+        );
     }
 
     #[test]
@@ -1056,6 +1508,15 @@ mod tests {
             (b"{:f\xFF}", 3),
             (b"{:f k=\xFF}", 6),
             (b"{$x @a \xFF}", 7),
+            // After a keyword, in a quoted pattern and after it.
+            (b".local\xFF", 6),
+            (b"{{a\xFF}}", 3),
+            (b"{{}}\xFF", 4),
+            // After `.match`, a selector, a key and a variant.
+            (b".match\xFF", 6),
+            (b".match $x \xFF", 10),
+            (b".match $x *\xFF", 11),
+            (b".match $x *{{}}\xFF", 15),
         ] {
             assert_eq!(
                 Parser::new(source).collect::<Result<Events, _>>(),
@@ -1234,9 +1695,24 @@ mod tests {
 
     #[test]
     fn markup_is_unsupported() {
-        for (source, offset) in [("{#b}", 1), ("{/b}", 1), ("{ #b}", 2)] {
+        for (source, offset) in [
+            ("{#b}", 1),
+            ("{/b}", 1),
+            ("{ #b}", 2),
+            ("{{{#b}}}", 3),
+            (".match $x *{{{#b}}}", 14),
+        ] {
             assert_eq!(parse(source), error(offset, Unsupported), "{source:?}");
         }
+    }
+
+    #[test]
+    fn markup_in_declaration() {
+        assert_eq!(parse(".input {#b} {{}}"), error(8, UnexpectedChar('#')));
+        assert_eq!(
+            parse(".local $x = {#b} {{}}"),
+            error(13, UnexpectedChar('#'))
+        );
     }
 
     #[test]
@@ -1283,11 +1759,27 @@ mod tests {
     }
 
     #[test]
+    fn unclosed_quoted_pattern_is_reported_once() {
+        let mut parser = Parser::new(b"{{");
+        assert_eq!(
+            parser.next(),
+            Some(Err(ParseError {
+                offset: 2,
+                kind: Eof
+            }))
+        );
+        assert_eq!(parser.next(), None);
+        assert_eq!(parser.next(), None);
+    }
+
+    #[test]
     fn none_after_end() {
-        let mut parser = Parser::new(b"a");
-        assert_eq!(parser.next(), Some(Ok((Text("a"), 0..1))));
-        assert_eq!(parser.next(), None);
-        assert_eq!(parser.next(), None);
+        for source in [&b"a"[..], b"{{a}} "] {
+            let mut parser = Parser::new(source);
+            assert!(parser.next().is_some());
+            assert_eq!(parser.next(), None);
+            assert_eq!(parser.next(), None);
+        }
     }
 
     // Fixtures from unicode-org/message-format-wg at tag LDML48.2,
@@ -1474,6 +1966,333 @@ mod tests {
         }
     }
 
+    // Fixtures from test/tests/syntax.json and bidi.json at the same commit.
+    // Those about the normalization of names are left out: the parser does not normalize.
+    #[test]
+    fn conformance_valid_declarations_and_quoted_patterns() {
+        #[rustfmt::skip]
+        let fixtures = [
+            ("{{}}", vec![]),
+            (".input{$x}{{}}", vec![input(0), expr(var("x"), 6..10)]),
+            ("\t.input{$x}{{}}\n", vec![input(1), expr(var("x"), 7..11)]),
+            (
+                ".input{$x}.input{$y}{{}}",
+                vec![
+                    input(0), expr(var("x"), 6..10), input(10), expr(var("y"), 16..20),
+                ],
+            ),
+            (
+                ".input{$x} .input{$y}{{}}",
+                vec![
+                    input(0), expr(var("x"), 6..10), input(11), expr(var("y"), 17..21),
+                ],
+            ),
+            ("  {{}}  ", vec![]),
+            (
+                ".local $x ={a}.input{$y}{{}}",
+                vec![
+                    local("x", 0..11), expr(lit("a"), 11..14), input(14), expr(var("y"), 20..24),
+                ],
+            ),
+            (".input {$x}{{}}", vec![input(0), expr(var("x"), 7..11)]),
+            (".local $x ={a}{{}}", vec![local("x", 0..11), expr(lit("a"), 11..14)]),
+            (".local $x= {a}{{}}", vec![local("x", 0..10), expr(lit("a"), 11..14)]),
+            (".local $x = {a}{{}}", vec![local("x", 0..11), expr(lit("a"), 12..15)]),
+            ("{{.input {$x}}}", vec![text(".input ", 2..9), expr(var("x"), 9..13)]),
+            ("{{ .local $x = {$y}}}", vec![text(" .local $x = ", 2..15), expr(var("y"), 15..19)]),
+            (
+                ".local $foo = {bar} {{bar {$foo}}}",
+                vec![
+                    local("foo", 0..13), expr(lit("bar"), 14..19), text("bar ", 22..26),
+                    expr(var("foo"), 26..32),
+                ],
+            ),
+            (
+                ".local $foo = {|bar|} {{bar {$foo}}}",
+                vec![
+                    local("foo", 0..13), expr(lit("bar"), 14..21), text("bar ", 24..28),
+                    expr(var("foo"), 28..34),
+                ],
+            ),
+            (
+                ".local $foo = {$bar} {{bar {$foo}}}",
+                vec![
+                    local("foo", 0..13), expr(var("bar"), 14..20), text("bar ", 23..27),
+                    expr(var("foo"), 27..33),
+                ],
+            ),
+            (
+                ".local $foo = {$baz} .local $bar = {$foo} {{bar {$bar}}}",
+                vec![
+                    local("foo", 0..13), expr(var("baz"), 14..20), local("bar", 21..34),
+                    expr(var("foo"), 35..41), text("bar ", 44..48), expr(var("bar"), 48..54),
+                ],
+            ),
+            (
+                ".input {$foo} {{bar {$foo}}}",
+                vec![
+                    input(0), expr(var("foo"), 7..13), text("bar ", 16..20),
+                    expr(var("foo"), 20..26),
+                ],
+            ),
+            (
+                ".input {$foo} .local $bar = {$foo} {{bar {$bar}}}",
+                vec![
+                    input(0), expr(var("foo"), 7..13), local("bar", 14..27),
+                    expr(var("foo"), 28..34), text("bar ", 37..41), expr(var("bar"), 41..47),
+                ],
+            ),
+            (
+                ".local $x = {42} .local $y = {$x} {{{$x} {$y}}}",
+                vec![
+                    local("x", 0..11), expr(lit("42"), 12..16), local("y", 17..28),
+                    expr(var("x"), 29..33), expr(var("x"), 36..40), text(" ", 40..41),
+                    expr(var("y"), 41..45),
+                ],
+            ),
+            ("{{trailing whitespace}} \n", vec![text("trailing whitespace", 2..21)]),
+            (
+                "\u{200E} .local $x = {1} {{ {$x}}}",
+                vec![
+                    local("x", 4..15), expr(lit("1"), 16..19), text(" ", 22..23),
+                    expr(var("x"), 23..27),
+                ],
+            ),
+            (
+                ".local $x = {1} \u{200F} {{ {$x}}}",
+                vec![
+                    local("x", 0..11), expr(lit("1"), 12..15), text(" ", 22..23),
+                    expr(var("x"), 23..27),
+                ],
+            ),
+            (
+                ".local $x = {1} {{ {$x}}} \u{2066}",
+                vec![
+                    local("x", 0..11), expr(lit("1"), 12..15), text(" ", 18..19),
+                    expr(var("x"), 19..23),
+                ],
+            ),
+            (
+                ".input \u{2067} {$x :number} {{hello}}",
+                vec![
+                    input(0),
+                    vec![
+                        (ExpressionStart, 11..12), (var("x"), 12..14),
+                        (function("number"), 15..22), (ExpressionEnd, 22..23),
+                    ],
+                    text("hello", 26..31),
+                ],
+            ),
+            (
+                ".local $x \u{2068} = \u{2069} {1} {{hello}}",
+                vec![
+                    local("x", 0..15), expr(lit("1"), 20..23), text("hello", 26..31),
+                ],
+            ),
+            (
+                ".local \u{2067} $x = {1} {{hello}}",
+                vec![
+                    local("x", 0..15), expr(lit("1"), 16..19), text("hello", 22..27),
+                ],
+            ),
+            (
+                ".local\u{2067} $x = {1} {{hello}}",
+                vec![
+                    local("x", 0..14), expr(lit("1"), 15..18), text("hello", 21..26),
+                ],
+            ),
+            ("\u{2067} {{hello}}", vec![text("hello", 6..11)]),
+            (
+                ".local $x = {1} {{ {\u{200E} $x \u{200F}} }}",
+                vec![
+                    local("x", 0..11), expr(lit("1"), 12..15), text(" ", 18..19),
+                    vec![(ExpressionStart, 19..20), (var("x"), 24..26), (ExpressionEnd, 30..31)],
+                    text(" ", 31..32),
+                ],
+            ),
+            (
+                ".local $\u{61C}foo = {1} {{ {$\u{61C}foo} }}",
+                vec![
+                    local("foo", 0..15), expr(lit("1"), 16..19), text(" ", 22..23),
+                    expr(var("foo"), 23..31), text(" ", 31..32),
+                ],
+            ),
+            (
+                ".local $\u{200E}foo\u{200F} = {3} {{{$\u{200E}foo\u{200F}}}}",
+                vec![
+                    local("foo", 0..19), expr(lit("3"), 20..23), expr(var("foo"), 26..38),
+                ],
+            ),
+            (
+                ".local $foo = {4} {{{$\u{200E}foo\u{200F}}}}",
+                vec![
+                    local("foo", 0..13), expr(lit("4"), 14..17), expr(var("foo"), 20..32),
+                ],
+            ),
+            (
+                ".local $\u{200E}foo\u{200F} = {5} {{{$foo}}}",
+                vec![
+                    local("foo", 0..19), expr(lit("5"), 20..23), expr(var("foo"), 26..32),
+                ],
+            ),
+        ];
+        for (source, parts) in fixtures {
+            let expected: Events = parts.into_iter().flatten().collect();
+            assert_eq!(parse(source), Ok(expected), "{source:?}");
+        }
+    }
+
+    // Fixtures from test/tests/syntax.json and bidi.json at the same commit.
+    #[test]
+    fn conformance_valid_matchers() {
+        #[rustfmt::skip]
+        let fixtures = [
+            (
+                ".local $a={a :f}.match $a a{{}}*{{}}",
+                vec![
+                    (LocalDeclaration("a"), 0..10), (ExpressionStart, 10..11), (lit("a"), 11..12),
+                    (function("f"), 13..15), (ExpressionEnd, 15..16), (Selector("a"), 23..25),
+                    (key("a"), 26..27), (VariantPattern, 27..29), (CatchAllKey, 31..32),
+                    (VariantPattern, 32..34),
+                ],
+            ),
+            (
+                ".local $a={a :f}.local $b={b :f}.match $a $b a b{{}}* *{{}}",
+                vec![
+                    (LocalDeclaration("a"), 0..10), (ExpressionStart, 10..11), (lit("a"), 11..12),
+                    (function("f"), 13..15), (ExpressionEnd, 15..16),
+                    (LocalDeclaration("b"), 16..26), (ExpressionStart, 26..27), (lit("b"), 27..28),
+                    (function("f"), 29..31), (ExpressionEnd, 31..32), (Selector("a"), 39..41),
+                    (Selector("b"), 42..44), (key("a"), 45..46), (key("b"), 47..48),
+                    (VariantPattern, 48..50), (CatchAllKey, 52..53), (CatchAllKey, 54..55),
+                    (VariantPattern, 55..57),
+                ],
+            ),
+            (
+                ".local $a={a :f}.match $a a{{}}b{{}}*{{}}",
+                vec![
+                    (LocalDeclaration("a"), 0..10), (ExpressionStart, 10..11), (lit("a"), 11..12),
+                    (function("f"), 13..15), (ExpressionEnd, 15..16), (Selector("a"), 23..25),
+                    (key("a"), 26..27), (VariantPattern, 27..29), (key("b"), 31..32),
+                    (VariantPattern, 32..34), (CatchAllKey, 36..37), (VariantPattern, 37..39),
+                ],
+            ),
+            (
+                ".local $a={a :f}.match $a a {{}}*{{}}",
+                vec![
+                    (LocalDeclaration("a"), 0..10), (ExpressionStart, 10..11), (lit("a"), 11..12),
+                    (function("f"), 13..15), (ExpressionEnd, 15..16), (Selector("a"), 23..25),
+                    (key("a"), 26..27), (VariantPattern, 28..30), (CatchAllKey, 32..33),
+                    (VariantPattern, 33..35),
+                ],
+            ),
+            (
+                ".local $a={a :f}.local $b={b :f}.match $a $b a b {{}}* *{{}}",
+                vec![
+                    (LocalDeclaration("a"), 0..10), (ExpressionStart, 10..11), (lit("a"), 11..12),
+                    (function("f"), 13..15), (ExpressionEnd, 15..16),
+                    (LocalDeclaration("b"), 16..26), (ExpressionStart, 26..27), (lit("b"), 27..28),
+                    (function("f"), 29..31), (ExpressionEnd, 31..32), (Selector("a"), 39..41),
+                    (Selector("b"), 42..44), (key("a"), 45..46), (key("b"), 47..48),
+                    (VariantPattern, 49..51), (CatchAllKey, 53..54), (CatchAllKey, 55..56),
+                    (VariantPattern, 56..58),
+                ],
+            ),
+            (
+                ".local $a={a :f}.match $a *{{}}",
+                vec![
+                    (LocalDeclaration("a"), 0..10), (ExpressionStart, 10..11), (lit("a"), 11..12),
+                    (function("f"), 13..15), (ExpressionEnd, 15..16), (Selector("a"), 23..25),
+                    (CatchAllKey, 26..27), (VariantPattern, 27..29),
+                ],
+            ),
+            (
+                ".local $x = {1 :number}\n.match $x\n1 {{one}}\n\u{61C} * {{other}}",
+                vec![
+                    (LocalDeclaration("x"), 0..11), (ExpressionStart, 12..13), (lit("1"), 13..14),
+                    (function("number"), 15..22), (ExpressionEnd, 22..23), (Selector("x"), 31..33),
+                    (key("1"), 34..35), (VariantPattern, 36..38), (Text("one"), 38..41),
+                    (CatchAllKey, 47..48), (VariantPattern, 49..51), (Text("other"), 51..56),
+                ],
+            ),
+            (
+                ".local $x = {1 :number}.match $x \u{61C}1 {{one}}* {{other}}",
+                vec![
+                    (LocalDeclaration("x"), 0..11), (ExpressionStart, 12..13), (lit("1"), 13..14),
+                    (function("number"), 15..22), (ExpressionEnd, 22..23), (Selector("x"), 30..32),
+                    (key("1"), 35..36), (VariantPattern, 37..39), (Text("one"), 39..42),
+                    (CatchAllKey, 44..45), (VariantPattern, 46..48), (Text("other"), 48..53),
+                ],
+            ),
+            (
+                ".local $x = {1 :number} .local $y = {$x :number}.match $x $y\n1 \u{200E} 1 {{one}}* * {{other}}",
+                vec![
+                    (LocalDeclaration("x"), 0..11), (ExpressionStart, 12..13), (lit("1"), 13..14),
+                    (function("number"), 15..22), (ExpressionEnd, 22..23),
+                    (LocalDeclaration("y"), 24..35), (ExpressionStart, 36..37), (var("x"), 37..39),
+                    (function("number"), 40..47), (ExpressionEnd, 47..48), (Selector("x"), 55..57),
+                    (Selector("y"), 58..60), (key("1"), 61..62), (key("1"), 67..68),
+                    (VariantPattern, 69..71), (Text("one"), 71..74), (CatchAllKey, 76..77),
+                    (CatchAllKey, 78..79), (VariantPattern, 80..82), (Text("other"), 82..87),
+                ],
+            ),
+            (
+                ".local $x = {1 :number} .local $y = {$x :number}.match $x $y\n1\u{200E} 1 {{one}}* * {{other}}",
+                vec![
+                    (LocalDeclaration("x"), 0..11), (ExpressionStart, 12..13), (lit("1"), 13..14),
+                    (function("number"), 15..22), (ExpressionEnd, 22..23),
+                    (LocalDeclaration("y"), 24..35), (ExpressionStart, 36..37), (var("x"), 37..39),
+                    (function("number"), 40..47), (ExpressionEnd, 47..48), (Selector("x"), 55..57),
+                    (Selector("y"), 58..60), (key("1"), 61..62), (key("1"), 66..67),
+                    (VariantPattern, 68..70), (Text("one"), 70..73), (CatchAllKey, 75..76),
+                    (CatchAllKey, 77..78), (VariantPattern, 79..81), (Text("other"), 81..86),
+                ],
+            ),
+        ];
+        for (source, expected) in fixtures {
+            assert_eq!(parse(source), Ok(expected), "{source:?}");
+        }
+    }
+
+    // Fixtures from test/tests/data-model-errors.json at the same commit.
+    #[test]
+    fn invalid_matchers_are_not_a_syntax_error() {
+        for source in [
+            ".input {$foo :x} .match $foo * * {{foo}}",
+            ".input {$foo :x} .input {$bar :x} .match $foo $bar * {{foo}}",
+            ".input {$foo :x} .match $foo 1 {{_}}",
+            ".input {$foo :x} .match $foo other {{_}}",
+            ".input {$foo :x} .input {$bar :x} .match $foo $bar * 1 {{_}} 1 * {{_}}",
+            ".input {$foo} .match $foo one {{one}} * {{other}}",
+            ".local $foo = {$bar} .match $foo one {{one}} * {{other}}",
+            ".input {$bar} .local $foo = {$bar} .match $foo one {{one}} * {{other}}",
+            ".input {$var :string} .match $var * {{The first default}} * {{The second default}}",
+            ".input {$x :string} .input {$y :string} .match $x $y * foo {{The first foo variant}} bar * {{The bar variant}} * |foo| {{The second foo variant}} * * {{The default variant}}",
+            ".local $star = {star :string} .match $star |*| {{Literal star}} * {{The default}}",
+        ] {
+            assert!(parse(source).is_ok(), "{source:?}");
+        }
+    }
+
+    // Fixtures from test/tests/data-model-errors.json at the same commit.
+    #[test]
+    fn duplicate_declarations_are_not_a_syntax_error() {
+        for source in [
+            ".input {$foo} .input {$foo} {{_}}",
+            ".input {$foo} .local $foo = {42} {{_}}",
+            ".local $foo = {42} .input {$foo} {{_}}",
+            ".local $foo = {:unknown} .local $foo = {42} {{_}}",
+            ".local $foo = {$bar} .local $bar = {42} {{_}}",
+            ".local $foo = {$foo} {{_}}",
+            ".local $foo = {$bar} .local $bar = {$baz} {{_}}",
+            ".local $foo = {$bar :func} .local $bar = {$baz} {{_}}",
+            ".local $foo = {42 :func opt=$foo} {{_}}",
+            ".local $foo = {42 :func opt=$bar} .local $bar = {42} {{_}}",
+        ] {
+            assert!(parse(source).is_ok(), "{source:?}");
+        }
+    }
+
     // A fixture from test/tests/data-model-errors.json at the same commit.
     // Duplicate option names are for the data model to reject.
     #[test]
@@ -1567,6 +2386,80 @@ mod tests {
             ("{ @misplaced = attribute }", 2, UnexpectedChar('@')),
             ("no {:placeholder end", 20, Eof),
             ("foo {?reserved @a @b=c}", 5, UnexpectedChar('?')),
+            (".", 0, UnexpectedChar('.')),
+            ("{{", 2, Eof),
+            ("{{}", 2, UnexpectedChar('}')),
+            ("{{}}}", 4, UnexpectedChar('}')),
+            ("{{missing end brace}", 19, UnexpectedChar('}')),
+            ("{{missing end braces", 20, Eof),
+            ("{{missing end {$braces", 22, Eof),
+            ("{{extra}} content", 10, UnexpectedChar('c')),
+            (".local bar = {|foo|} {{_}}", 7, UnexpectedChar('b')),
+            (".local #bar = {|foo|} {{_}}", 7, UnexpectedChar('#')),
+            (".local $bar {|foo|} {{_}}", 12, UnexpectedChar('{')),
+            (".local $bar = |foo| {{_}}", 14, UnexpectedChar('|')),
+            (".n{a}{{}}", 0, UnexpectedChar('.')),
+            (".n .{a}{{}}", 0, UnexpectedChar('.')),
+            (".n. {a}{{}}", 0, UnexpectedChar('.')),
+            (".n.{a}{b}{{}}", 0, UnexpectedChar('.')),
+            (".foo {42} {{bar}}", 0, UnexpectedChar('.')),
+            (".foo{42}{{bar}}", 0, UnexpectedChar('.')),
+            (".foo |}lit{| {42}{{bar}}", 0, UnexpectedChar('.')),
+            (".i {1} {{}}", 0, UnexpectedChar('.')),
+            (".l $y = {|bar|} {{}}", 0, UnexpectedChar('.')),
+            (".l $x.y = {|bar|} {{}}", 0, UnexpectedChar('.')),
+            (".input{ $n ~ }{{{$n}}}", 11, UnexpectedChar('~')),
+            (".match {{foo}}", 7, UnexpectedChar('{')),
+            (".match * {{foo}}", 7, UnexpectedChar('*')),
+            (".match x * {{foo}}", 7, UnexpectedChar('x')),
+            (".match |x| * {{foo}}", 7, UnexpectedChar('|')),
+            (".match :x * {{foo}}", 7, UnexpectedChar(':')),
+            (".match {$foo} * {{foo}}", 7, UnexpectedChar('{')),
+            (".match {#foo} * {{foo}}", 7, UnexpectedChar('{')),
+            (
+                ".input {$x :x} .match {$x} * {{foo}}",
+                22,
+                UnexpectedChar('{'),
+            ),
+            (".input {$x :x} .match$x * {{foo}}", 21, UnexpectedChar('$')),
+            (".input {$x :x} .match $x* {{foo}}", 24, UnexpectedChar('*')),
+            (
+                ".input {$x :x} .match $x|x| {{foo}} * {{foo}}",
+                24,
+                UnexpectedChar('|'),
+            ),
+            (
+                ".input {$x :x} .local $y = {y :y} .match $x$y * * {{foo}}",
+                43,
+                UnexpectedChar('$'),
+            ),
+            (
+                ".input {$x :x} .local $y = {y :y} .match $x $y ** {{foo}}",
+                48,
+                UnexpectedChar('*'),
+            ),
+            (".input {$x :x} .match $x", 24, Eof),
+            (".input {$x :x} .match $x *", 26, Eof),
+            (".input {$x :x} .match $x * foo", 30, Eof),
+            (".input {$x :x} .match $x * {{foo}} extra", 40, Eof),
+            (
+                ".local $bar = {$none ~plural} .match {foo :string}  * {{{$bar}}}",
+                21,
+                UnexpectedChar('~'),
+            ),
+            // From bidi.json: a bidi mark is not whitespace.
+            (
+                ".local $x = {1 :number}.match $x\u{61C}1 {{one}}* {{other}}",
+                34,
+                UnexpectedChar('1'),
+            ),
+            // From bidi.json: a bidi mark cannot be inside a name.
+            (".local $foo\u{61C}bar = {2} {{ }}", 13, UnexpectedChar('b')),
+            (
+                ".local $foo\u{200E}bar = {5} {{{$foo\u{200E}bar}}}",
+                14,
+                UnexpectedChar('b'),
+            ),
         ] {
             assert_eq!(parse(source), error(offset, kind), "{source:?}");
         }

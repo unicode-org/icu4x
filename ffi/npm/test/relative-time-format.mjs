@@ -65,11 +65,13 @@ test('format relative time to parts', t => {
 
   const outNum = formatter.formatToParts(Decimal.fromNumber(1234), parts);
   t.is(outNum, 'in 1,234 days');
-  t.is(parts.length, 2);
+  t.is(parts.length, 3);
   t.is(outNum.slice(parts.get(0).start, parts.get(0).end), '1,234');
-  t.is(parts.get(0).kind, PartKind.DecimalDigitsInteger);
-  t.is(outNum.slice(parts.get(1).start, parts.get(1).end), ',');
-  t.is(parts.get(1).kind, PartKind.DecimalSymbolsGroup);
+  t.is(parts.get(0).kind, PartKind.RelativetimeNumber);
+  t.is(outNum.slice(parts.get(1).start, parts.get(1).end), '1,234');
+  t.is(parts.get(1).kind, PartKind.DecimalDigitsInteger);
+  t.is(outNum.slice(parts.get(2).start, parts.get(2).end), ',');
+  t.is(parts.get(2).kind, PartKind.DecimalSymbolsGroup);
 
   const bn = Locale.fromString('bn');
   const bnFormatter = RelativeTimeFormatter.createNarrowYear(bn, {
@@ -77,8 +79,12 @@ test('format relative time to parts', t => {
   });
   const bnOut = bnFormatter.formatToParts(Decimal.fromNumber(3), parts);
   t.is(bnOut, '৩ বছরে');
-  t.is(parts.length, 1);
+  t.is(parts.length, 2);
   t.is(parts.get(0).start, 0);
   t.is(parts.get(0).end, 1);
+  t.is(parts.get(0).kind, PartKind.RelativetimeNumber);
+  t.is(parts.get(1).start, 0);
+  t.is(parts.get(1).end, 1);
+  t.is(parts.get(1).kind, PartKind.DecimalDigitsInteger);
   t.is(bnOut.slice(parts.get(0).start, parts.get(0).end), '৩');
 });
