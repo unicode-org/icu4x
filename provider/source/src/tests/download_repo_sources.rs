@@ -60,6 +60,14 @@ impl RscdCache {
     }
 }
 
+/// Writes a file with the line endings of the platform, so that Git does not see it as
+/// changed on Windows.
+fn write_file(path: impl AsRef<Path>, content: impl AsRef<[u8]>) {
+    crlify::BufWriterWithLineEndingFix::new(File::create(path).unwrap())
+        .write_all(content.as_ref())
+        .unwrap();
+}
+
 #[test]
 #[ignore]
 fn download_repo_sources() {
@@ -253,15 +261,14 @@ pub fn tzdb_data() -> AbstractFs {{
             "components/segmenter/tests/testdata/WordBreakTest.txt",
         ),
     ] {
-        std::fs::write(
+        write_file(
             crate_root.join("../..").join(repo_path),
             provider
                 .rscd()
                 .unwrap()
                 .read_to_string(rscd_path)
                 .expect(rscd_path),
-        )
-        .unwrap();
+        );
     }
 
     for (cldr_path, repo_path) in [
@@ -294,7 +301,7 @@ pub fn tzdb_data() -> AbstractFs {{
             "components/experimental/tests/transliterate/data/fixtures/und-t-und-latn-d0-ascii.txt",
         ),
     ] {
-        std::fs::write(
+        write_file(
             crate_root.join("../..").join(repo_path),
             AbstractFs::new_from_url(format!(
                 "https://raw.githubusercontent.com/unicode-org/cldr/refs/tags/release-{}/",
@@ -305,8 +312,7 @@ pub fn tzdb_data() -> AbstractFs {{
             ))
             .read_to_string(cldr_path)
             .expect(cldr_path),
-        )
-        .unwrap();
+        );
     }
 
     // Download CLDR JSON files for the units codegen
@@ -320,7 +326,7 @@ pub fn tzdb_data() -> AbstractFs {{
             "components/experimental/data/dimension/en/units.json",
         ),
     ] {
-        std::fs::write(
+        write_file(
             crate_root.join("../..").join(repo_path),
             provider
                 .cldr()
@@ -329,8 +335,7 @@ pub fn tzdb_data() -> AbstractFs {{
                 .root
                 .read_to_buf(cldr_json_path)
                 .expect(cldr_json_path),
-        )
-        .unwrap();
+        );
     }
 
     #[allow(clippy::single_element_loop)]
@@ -352,7 +357,7 @@ pub fn tzdb_data() -> AbstractFs {{
             "components/collator/tests/data/CollationTest_CLDR_NON_IGNORABLE_SHORT.txt",
         ),
     ] {
-        std::fs::write(
+        write_file(
             crate_root.join("../..").join(repo_path),
             AbstractFs::new_from_url(format!(
                 "https://raw.githubusercontent.com/unicode-org/icu/refs/tags/{}/",
@@ -360,7 +365,6 @@ pub fn tzdb_data() -> AbstractFs {{
             ))
             .read_to_string(icu_path)
             .expect(icu_path),
-        )
-        .unwrap();
+        );
     }
 }
