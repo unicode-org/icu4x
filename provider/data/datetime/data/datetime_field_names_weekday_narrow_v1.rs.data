@@ -1,0 +1,70 @@
+// @generated
+/// Implement `DataProvider<DatetimeFieldNamesWeekdayNarrowV1>` on the given struct using the data
+/// hardcoded in this file. This allows the struct to be used with
+/// `icu`'s `_unstable` constructors.
+///
+/// Using this implementation will embed the following data in the binary's data segment:
+/// * 129B for the lookup data structure (21 data identifiers)
+/// * 699B[^1] for the actual data (21 unique structs)
+///
+/// [^1]: these numbers can be smaller in practice due to linker deduplication
+///
+/// This macro requires the following crates:
+/// * `icu`
+/// * `icu_provider`
+/// * `icu_provider/baked`
+/// * `zerovec`
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __impl_datetime_field_names_weekday_narrow_v1 {
+    ($ provider : ty) => {
+        #[clippy::msrv = "1.88"]
+        const _: () = <$provider>::MUST_USE_MAKE_PROVIDER_MACRO;
+        #[clippy::msrv = "1.88"]
+        impl $provider {
+            const DATA_DATETIME_FIELD_NAMES_WEEKDAY_NARROW_V1: icu_provider::baked::zerotrie::DataForVarULEs<icu::datetime::provider::field_names::DatetimeFieldNamesWeekdayNarrowV1> = {
+                const TRIE: icu_provider::baked::zerotrie::ZeroTrieSimpleAscii<&'static [u8]> = icu_provider::baked::zerotrie::ZeroTrieSimpleAscii { store: b"\xD0bcdeghikmnprstuy\x03\x05\x0B\r\x0F\x16\x1C$&/147:=lo\x80s\x81e\x82-CH\x83o\x84d\x85\xC2rs\x01\x86b\x87\xC2at\x01\x88\x89ok-Latn\x8Ai\x8B\xC3lno\x01\x02\x8C\x8D\x8El\x8Fu\x90\0v\x90\x01i\x90\x02k\x90\x03rl\x90\x04" };
+                const VALUES: &'static zerovec::VarZeroSlice<<<icu::datetime::provider::field_names::DatetimeFieldNamesWeekdayNarrowV1 as icu_provider::baked::zerotrie::DynamicDataMarker>::DataStruct as icu_provider::ule::MaybeAsVarULE>::EncodedStruct, zerovec::vecs::Index32> = unsafe { zerovec::vecs::VarZeroSlice32::from_bytes_unchecked(b"\x15\0\0\0\x08\0\0\0\x12\0\0\0\x1A\0\0\0#\0\0\0&\0\0\0-\0\0\x006\0\0\0D\0\0\0J\0\0\0V\0\0\0b\0\0\0k\0\0\0v\0\0\0|\0\0\0\x81\0\0\0\x89\0\0\0\x96\0\0\0\x98\0\0\0\xB0\0\0\0\xBB\0\0\0bk k\xCA\x8Ashd. v t\xC3\xBDd.Wochent.Wochentagst.l\xC3\xA0 sn.dan u tj.d\xC5\xBA. tyd\xC5\xBAenjad.d.s.giorno sett.sumanacho d.r\xC4\x81 o t wdag v.d. wkveked.uked.dz. tyg.\xD0\xB4\xD0\xBD. \xD0\xBD\xD0\xB5\xD0\xB4.vd\xE1\x88\x98\xE1\x8B\x93\xE1\x88\x8D\xE1\x89\xB2 \xE1\x8A\x93\xE1\x8B\xAD \xE1\x88\xB0.\xD0\xB4. \xD1\x82\xD0\xB8\xD0\xB6.ara s.s.") };
+                unsafe { icu_provider::baked::zerotrie::DataForVarULEs::from_trie_and_values_unchecked(TRIE, VALUES) }
+            };
+        }
+        #[clippy::msrv = "1.88"]
+        impl icu_provider::DataProvider<icu::datetime::provider::field_names::DatetimeFieldNamesWeekdayNarrowV1> for $provider {
+            fn load(&self, req: icu_provider::DataRequest) -> Result<icu_provider::DataResponse<icu::datetime::provider::field_names::DatetimeFieldNamesWeekdayNarrowV1>, icu_provider::DataError> {
+                let mut metadata = icu_provider::DataResponseMetadata::default();
+                let payload = if let Some(payload) = icu_provider::baked::DataStore::get(&Self::DATA_DATETIME_FIELD_NAMES_WEEKDAY_NARROW_V1, req.id, req.metadata.attributes_prefix_match) {
+                    payload
+                } else {
+                    const FALLBACKER: icu_locale_fallback::LocaleFallbackerWithConfig<'static> = icu_locale_fallback::LocaleFallbacker::new().for_config(<icu::datetime::provider::field_names::DatetimeFieldNamesWeekdayNarrowV1 as icu_provider::DataMarker>::INFO.fallback_config);
+                    let mut fallback_iterator = FALLBACKER.fallback_for(req.id.locale.clone());
+                    loop {
+                        if let Some(payload) = icu_provider::baked::DataStore::get(&Self::DATA_DATETIME_FIELD_NAMES_WEEKDAY_NARROW_V1, icu_provider::DataIdentifierBorrowed::for_marker_attributes_and_locale(req.id.marker_attributes, fallback_iterator.get()), req.metadata.attributes_prefix_match) {
+                            metadata.locale = Some(fallback_iterator.take());
+                            break payload;
+                        }
+                        if fallback_iterator.get().is_unknown() {
+                            return Err(icu_provider::DataErrorKind::IdentifierNotFound.with_req(<icu::datetime::provider::field_names::DatetimeFieldNamesWeekdayNarrowV1 as icu_provider::DataMarker>::INFO, req));
+                        }
+                        fallback_iterator.step();
+                    }
+                };
+                Ok(icu_provider::DataResponse { payload, metadata })
+            }
+        }
+    };
+    ($ provider : ty , ITER) => {
+        __impl_datetime_field_names_weekday_narrow_v1!($provider);
+        #[clippy::msrv = "1.88"]
+        impl icu_provider::IterableDataProvider<icu::datetime::provider::field_names::DatetimeFieldNamesWeekdayNarrowV1> for $provider {
+            fn iter_ids(&self) -> Result<std::collections::BTreeSet<icu_provider::DataIdentifierCow<'static>>, icu_provider::DataError> {
+                Ok(icu_provider::baked::DataStore::iter(&Self::DATA_DATETIME_FIELD_NAMES_WEEKDAY_NARROW_V1).collect())
+            }
+        }
+    };
+    ($ provider : ty , DRY) => {};
+    ($ provider : ty , DRY , ITER) => {
+        __impl_datetime_field_names_weekday_narrow_v1!($provider, ITER);
+    };
+}
+#[doc(inline)]
+pub use __impl_datetime_field_names_weekday_narrow_v1 as impl_datetime_field_names_weekday_narrow_v1;

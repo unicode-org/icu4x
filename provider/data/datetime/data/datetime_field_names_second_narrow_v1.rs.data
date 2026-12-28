@@ -1,0 +1,70 @@
+// @generated
+/// Implement `DataProvider<DatetimeFieldNamesSecondNarrowV1>` on the given struct using the data
+/// hardcoded in this file. This allows the struct to be used with
+/// `icu`'s `_unstable` constructors.
+///
+/// Using this implementation will embed the following data in the binary's data segment:
+/// * 234B for the lookup data structure (45 data identifiers)
+/// * 493B[^1] for the actual data (18 unique structs)
+///
+/// [^1]: these numbers can be smaller in practice due to linker deduplication
+///
+/// This macro requires the following crates:
+/// * `icu`
+/// * `icu_provider`
+/// * `icu_provider/baked`
+/// * `zerovec`
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __impl_datetime_field_names_second_narrow_v1 {
+    ($ provider : ty) => {
+        #[clippy::msrv = "1.88"]
+        const _: () = <$provider>::MUST_USE_MAKE_PROVIDER_MACRO;
+        #[clippy::msrv = "1.88"]
+        impl $provider {
+            const DATA_DATETIME_FIELD_NAMES_SECOND_NARROW_V1: icu_provider::baked::zerotrie::DataForVarULEs<icu::datetime::provider::field_names::DatetimeFieldNamesSecondNarrowV1> = {
+                const TRIE: icu_provider::baked::zerotrie::ZeroTrieSimpleAscii<&'static [u8]> = icu_provider::baked::zerotrie::ZeroTrieSimpleAscii { store: b"\xD4abcdefghiklmnoprstvx\x02\x11\x1C#/8>ENcmou{}\x84\x94\x9C\x9Fz\x80\xC3als\x01\x03\x81o\x82-Cyrl\x81\xC3ehv\x02\x04b\x83r\x84\x85\xC2as\x01\x86b\x86\xC4lnot\x01\x02\x03\x87\x88\x86\x86\xC2or\x01\x89-HT\x8A\xC2ad\x01\x86\x8B\xC2su\x02b\x86\x8C\xC3ade\x01\x02\x89\x8B\x86\xC3eos\x06\r\xC2ak\x01\x86\x8Dk-Latn\x8Eh\x89\xC3ltv\x02\x03d\x88\x86\x86t\x86\xC2lo\x01\x86\x86\xC2mr\x01\x8E\x8Fl\x86\xC2ou\x01\x86\x90\0\xC3lrv\x01\t\x86\x90\0-Latn\x86\x86\xC2oy\x01\x86v\x90\0ec\x86h\x90\x01" };
+                const VALUES: &'static zerovec::VarZeroSlice<<<icu::datetime::provider::field_names::DatetimeFieldNamesSecondNarrowV1 as icu_provider::baked::zerotrie::DynamicDataMarker>::DataStruct as icu_provider::ule::MaybeAsVarULE>::EncodedStruct, zerovec::vecs::Index32> = unsafe { zerovec::vecs::VarZeroSlice32::from_bytes_unchecked(b"\x12\0\0\0\x03\0\0\0\t\0\0\0\x0B\0\0\0\x0E\0\0\0\x14\0\0\0\x16\0\0\0\x17\0\0\0\x1A\0\0\0\x1D\0\0\0\x1F\0\0\0#\0\0\0$\0\0\0&\0\0\0*\0\0\0-\0\0\x004\0\0\x006\0\0\0san\xD1\x81\xD0\xB5\xD0\xBAgpseg\xE1\x8E\xA0\xE1\x8F\x8E\xD2\xABs\xCE\xB4.secs.sec.dmpkk\xCA\xBCsek\xE0\xAC\xB8\xE0\xAD\x87.\xD1\x81mzuzwa.") };
+                unsafe { icu_provider::baked::zerotrie::DataForVarULEs::from_trie_and_values_unchecked(TRIE, VALUES) }
+            };
+        }
+        #[clippy::msrv = "1.88"]
+        impl icu_provider::DataProvider<icu::datetime::provider::field_names::DatetimeFieldNamesSecondNarrowV1> for $provider {
+            fn load(&self, req: icu_provider::DataRequest) -> Result<icu_provider::DataResponse<icu::datetime::provider::field_names::DatetimeFieldNamesSecondNarrowV1>, icu_provider::DataError> {
+                let mut metadata = icu_provider::DataResponseMetadata::default();
+                let payload = if let Some(payload) = icu_provider::baked::DataStore::get(&Self::DATA_DATETIME_FIELD_NAMES_SECOND_NARROW_V1, req.id, req.metadata.attributes_prefix_match) {
+                    payload
+                } else {
+                    const FALLBACKER: icu_locale_fallback::LocaleFallbackerWithConfig<'static> = icu_locale_fallback::LocaleFallbacker::new().for_config(<icu::datetime::provider::field_names::DatetimeFieldNamesSecondNarrowV1 as icu_provider::DataMarker>::INFO.fallback_config);
+                    let mut fallback_iterator = FALLBACKER.fallback_for(req.id.locale.clone());
+                    loop {
+                        if let Some(payload) = icu_provider::baked::DataStore::get(&Self::DATA_DATETIME_FIELD_NAMES_SECOND_NARROW_V1, icu_provider::DataIdentifierBorrowed::for_marker_attributes_and_locale(req.id.marker_attributes, fallback_iterator.get()), req.metadata.attributes_prefix_match) {
+                            metadata.locale = Some(fallback_iterator.take());
+                            break payload;
+                        }
+                        if fallback_iterator.get().is_unknown() {
+                            return Err(icu_provider::DataErrorKind::IdentifierNotFound.with_req(<icu::datetime::provider::field_names::DatetimeFieldNamesSecondNarrowV1 as icu_provider::DataMarker>::INFO, req));
+                        }
+                        fallback_iterator.step();
+                    }
+                };
+                Ok(icu_provider::DataResponse { payload, metadata })
+            }
+        }
+    };
+    ($ provider : ty , ITER) => {
+        __impl_datetime_field_names_second_narrow_v1!($provider);
+        #[clippy::msrv = "1.88"]
+        impl icu_provider::IterableDataProvider<icu::datetime::provider::field_names::DatetimeFieldNamesSecondNarrowV1> for $provider {
+            fn iter_ids(&self) -> Result<std::collections::BTreeSet<icu_provider::DataIdentifierCow<'static>>, icu_provider::DataError> {
+                Ok(icu_provider::baked::DataStore::iter(&Self::DATA_DATETIME_FIELD_NAMES_SECOND_NARROW_V1).collect())
+            }
+        }
+    };
+    ($ provider : ty , DRY) => {};
+    ($ provider : ty , DRY , ITER) => {
+        __impl_datetime_field_names_second_narrow_v1!($provider, ITER);
+    };
+}
+#[doc(inline)]
+pub use __impl_datetime_field_names_second_narrow_v1 as impl_datetime_field_names_second_narrow_v1;

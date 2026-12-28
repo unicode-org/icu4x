@@ -1,0 +1,70 @@
+// @generated
+/// Implement `DataProvider<DatetimeFieldNamesHourLongV1>` on the given struct using the data
+/// hardcoded in this file. This allows the struct to be used with
+/// `icu`'s `_unstable` constructors.
+///
+/// Using this implementation will embed the following data in the binary's data segment:
+/// * 480B for the lookup data structure (91 data identifiers)
+/// * 2431B[^1] for the actual data (75 unique structs)
+///
+/// [^1]: these numbers can be smaller in practice due to linker deduplication
+///
+/// This macro requires the following crates:
+/// * `icu`
+/// * `icu_provider`
+/// * `icu_provider/baked`
+/// * `zerovec`
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __impl_datetime_field_names_hour_long_v1 {
+    ($ provider : ty) => {
+        #[clippy::msrv = "1.88"]
+        const _: () = <$provider>::MUST_USE_MAKE_PROVIDER_MACRO;
+        #[clippy::msrv = "1.88"]
+        impl $provider {
+            const DATA_DATETIME_FIELD_NAMES_HOUR_LONG_V1: icu_provider::baked::zerotrie::DataForVarULEs<icu::datetime::provider::field_names::DatetimeFieldNamesHourLongV1> = {
+                const TRIE: icu_provider::baked::zerotrie::ZeroTrieSimpleAscii<&'static [u8]> = icu_provider::baked::zerotrie::ZeroTrieSimpleAscii { store: b"\xE1wabcdefghiklmnoprstuwxyz\0\0\0\0\0\0\0\0\0\0\0\0\0\x01\x01\x01\x01\x01\x01\x01\x01\x01\n$1@Shs\x8A\x95\xCF\xE4\xF7\xFF\x07\x0E\x19<`cfos\xC3fsz\x01\x03\x80t\x81\x82\xC6aeglrs\x08\t\n\x0C\r\x83l-Latn\x84\x85\x86o\x87\x88\x89\xC4ahsv\x01\x03\x04\x81r\x8A\x8B\x8C\xC4aeos\x01\x02\x04\x8D\x8Ei\x8Fb\x90\0\xC5lnstu\x02\x04\x05\x07\x90\x01\x90\x02\x81\x90\x03\x90\x04\xC4fior\x07\t\x0B-Adlm\x90\x05\x90\x06\x90\x07\x90\x08\xC3dlu\x02\x03\x90\t\x81\x90\n\xC4irsy\t\n\r\x90\x0B-Latn\x90\x0C\x89b\x90\r\x90\x0E\xC3ast\x01\x03\x81\x90\x0F\x90\x10\xC8aegksuxy\x02\x05\x08\n\r\x0F(\x90\x11k\x90\x12p\x90\x13\x90\x14h\x90\x15\x90\x16v\x90\x17-\xC3DOT\x05\neva\x90\x18rya\x90\x19elu\x90\x1A\x90\x1B\xC5blotv\x02\x05\x07\t\x90\x1Cd\x90\x10\x90\x1D\x90\x1E\x90\x1F\xC5iklnr\x02\x03\x05\x07\x90 \x86\x90!\x90\"\x90#\xC2oq\x01\x8Do\x90$\xC2mr\x02\x90%\x90&\xC2lt\x02\x90'\x81\xC3mou\x02\x04\x90(\x90)\x86\xC7ckoruvy\x03\x04\x06\x0E\x10\x12n\x90(\x8B\x90*\x90+-Latn\x89\x90,\x90-r\x90.\xC9aeghkorty\x02\x04\x06\x08\n\x0C\r\x0F\x90/\x90\x1A\x900\x901\x902\x903\x82\x904v\x905k\x906o\x907\xC2hn\x02\x908r\x90\x0Brl\x909h-Hant\x90:" };
+                const VALUES: &'static zerovec::VarZeroSlice<<<icu::datetime::provider::field_names::DatetimeFieldNamesHourLongV1 as icu_provider::baked::zerotrie::DynamicDataMarker>::DataStruct as icu_provider::ule::MaybeAsVarULE>::EncodedStruct, zerovec::vecs::Index32> = unsafe { zerovec::vecs::VarZeroSlice32::from_bytes_unchecked(b"K\0\0\0\x03\0\0\0\x07\0\0\0\x0B\0\0\0\x15\0\0\0\x1C\0\0\0*\0\0\x000\0\0\0@\0\0\0C\0\0\0F\0\0\0R\0\0\0X\0\0\0b\0\0\0f\0\0\0l\0\0\0{\0\0\0\x83\0\0\0\x89\0\0\0\x8D\0\0\0\x91\0\0\0\x96\0\0\0\xAE\0\0\0\xB3\0\0\0\xB8\0\0\0\xBD\0\0\0\xCA\0\0\0\xD6\0\0\0\xE2\0\0\0\xE8\0\0\0\xF0\0\0\0\xF6\0\0\0\x01\x01\0\0\x04\x01\0\0\x13\x01\0\0\x17\x01\0\0\x1B\x01\0\0%\x01\0\0,\x01\0\x000\x01\0\x005\x01\0\0A\x01\0\0M\x01\0\0V\x01\0\0^\x01\0\0c\x01\0\0x\x01\0\0\x7F\x01\0\0\x86\x01\0\0\x8C\x01\0\0\xA4\x01\0\0\xAA\x01\0\0\xB3\x01\0\0\xC5\x01\0\0\xCF\x01\0\0\xDE\x01\0\0\xE5\x01\0\0\xE8\x01\0\0\xEC\x01\0\0\xF2\x01\0\0\xF8\x01\0\0\xFB\x01\0\0\0\x02\0\0\x08\x02\0\0 \x02\0\0(\x02\0\0=\x02\0\0B\x02\0\0F\x02\0\0R\x02\0\0X\x02\0\0d\x02\0\0h\x02\0\0m\x02\0\0q\x02\0\0uurhorasaat\xD1\x81\xD3\x99\xD2\x93\xD3\x99\xD1\x82Ganthah\xD0\xB3\xD0\xB0\xD0\xB4\xD0\xB7\xD1\x96\xD0\xBD\xD0\xB0\xD1\x87\xD0\xB0\xD1\x81gak\xC9\x94\xC5\x8Bk\xC9\x94\xC5\x8B\xC9\x94\xCC\x80eursat\xE1\x8F\x91\xE1\x8F\x9F\xE1\x8E\xB6\xE1\x8F\x93hodina\xD1\x81\xD0\xB5\xD1\x85\xD0\xB5\xD1\x82timeStunde\xE0\xA4\x98\xE0\xA5\x88\xE0\xA4\x82\xE0\xA4\x9F\xE0\xA4\xBEg\xC3\xB3\xC5\xBAina\xCF\x8E\xCF\x81\xCE\xB1hourtundordua\xF0\x9E\xA4\xB2\xF0\x9E\xA4\xB6\xF0\x9E\xA4\xA2\xF0\x9E\xA4\xA5\xF0\x9E\xA4\xA3\xF0\x9E\xA4\xADtuntit\xC3\xADmiheureuair a th\xC3\xACde\xE0\xAA\x95\xE0\xAA\xB2\xE0\xAA\xBE\xE0\xAA\x95\xE0\xA4\x98\xE0\xA4\x82\xE0\xA4\x9F\xE0\xA4\xBEghantahod\xC5\xBAina\xD5\xAA\xD5\xA1\xD5\xB4klukkustundora\xE1\x83\xA1\xE1\x83\x90\xE1\x83\x90\xE1\x83\x97\xE1\x83\x98hoor\xC3\xB3ra\xD1\x81\xD0\xB0\xD2\x93\xD0\xB0\xD1\x82Schtundsaetbel\xC4\x81\xE0\xA4\xAC\xE0\xA5\x87\xE0\xA4\xB2\xE0\xA4\xBE\xE0\xAC\xAC\xE0\xAD\x87\xE0\xAC\xB2\xE0\xAC\xBE\xE0\xB0\x97\xE0\xB0\x82\xE0\xB0\x9F\xD1\x81\xD0\xB0\xD0\xB0\xD1\x82Stonn\xE0\xBA\x8A\xE0\xBA\xBB\xE0\xBB\x88\xE0\xBA\xA7\xE0\xBB\x82\xE0\xBA\xA1\xE0\xBA\x87valandastundash\xC4\x81ora\xE0\xB4\xAE\xE0\xB4\xA3\xE0\xB4\xBF\xE0\xB4\x95\xE0\xB5\x8D\xE0\xB4\x95\xE0\xB5\x82\xE0\xB5\xBC\xD1\x86\xD0\xB0\xD0\xB3\xE0\xA4\xA4\xE0\xA4\xBE\xE0\xA4\xB8\xDF\x95\xDF\x8E\xDF\xAC\xDF\xA1\xDF\x8A\xDF\xAC\xDF\x99\xDF\x8B\xDF\xB2sa\xE2\x80\x99aatii\xE0\xAC\x98\xE0\xAC\xA3\xE0\xAD\x8D\xE0\xAC\x9F\xE0\xAC\xBEgodzinauraor\xC4\x83Saacad\xD1\x81\xD0\xB0\xD1\x82jamtimme\xDC\xAB\xDC\xA5\xDC\xAC\xDC\x90\xE0\xAE\xAE\xE0\xAE\xA3\xE0\xAE\xBF\xE0\xAE\xA8\xE0\xAF\x87\xE0\xAE\xB0\xE0\xAE\xAE\xE0\xAF\x8D\xD1\x81\xD0\xBE\xD0\xB0\xD1\x82\xE0\xB8\x8A\xE0\xB8\xB1\xE0\xB9\x88\xE0\xB8\xA7\xE0\xB9\x82\xE0\xB8\xA1\xE0\xB8\x87sagathoua\xD1\x81\xD3\x99\xD0\xB3\xD0\xB0\xD1\x82\xD1\x8C\xD1\x88\xD0\xB0\xD0\xBA\xD0\xB3\xD0\xBE\xD0\xB4\xD0\xB8\xD0\xBD\xD0\xB0waxtiyurehura\xE5\xB0\x8F\xE6\x99\x82") };
+                unsafe { icu_provider::baked::zerotrie::DataForVarULEs::from_trie_and_values_unchecked(TRIE, VALUES) }
+            };
+        }
+        #[clippy::msrv = "1.88"]
+        impl icu_provider::DataProvider<icu::datetime::provider::field_names::DatetimeFieldNamesHourLongV1> for $provider {
+            fn load(&self, req: icu_provider::DataRequest) -> Result<icu_provider::DataResponse<icu::datetime::provider::field_names::DatetimeFieldNamesHourLongV1>, icu_provider::DataError> {
+                let mut metadata = icu_provider::DataResponseMetadata::default();
+                let payload = if let Some(payload) = icu_provider::baked::DataStore::get(&Self::DATA_DATETIME_FIELD_NAMES_HOUR_LONG_V1, req.id, req.metadata.attributes_prefix_match) {
+                    payload
+                } else {
+                    const FALLBACKER: icu_locale_fallback::LocaleFallbackerWithConfig<'static> = icu_locale_fallback::LocaleFallbacker::new().for_config(<icu::datetime::provider::field_names::DatetimeFieldNamesHourLongV1 as icu_provider::DataMarker>::INFO.fallback_config);
+                    let mut fallback_iterator = FALLBACKER.fallback_for(req.id.locale.clone());
+                    loop {
+                        if let Some(payload) = icu_provider::baked::DataStore::get(&Self::DATA_DATETIME_FIELD_NAMES_HOUR_LONG_V1, icu_provider::DataIdentifierBorrowed::for_marker_attributes_and_locale(req.id.marker_attributes, fallback_iterator.get()), req.metadata.attributes_prefix_match) {
+                            metadata.locale = Some(fallback_iterator.take());
+                            break payload;
+                        }
+                        if fallback_iterator.get().is_unknown() {
+                            return Err(icu_provider::DataErrorKind::IdentifierNotFound.with_req(<icu::datetime::provider::field_names::DatetimeFieldNamesHourLongV1 as icu_provider::DataMarker>::INFO, req));
+                        }
+                        fallback_iterator.step();
+                    }
+                };
+                Ok(icu_provider::DataResponse { payload, metadata })
+            }
+        }
+    };
+    ($ provider : ty , ITER) => {
+        __impl_datetime_field_names_hour_long_v1!($provider);
+        #[clippy::msrv = "1.88"]
+        impl icu_provider::IterableDataProvider<icu::datetime::provider::field_names::DatetimeFieldNamesHourLongV1> for $provider {
+            fn iter_ids(&self) -> Result<std::collections::BTreeSet<icu_provider::DataIdentifierCow<'static>>, icu_provider::DataError> {
+                Ok(icu_provider::baked::DataStore::iter(&Self::DATA_DATETIME_FIELD_NAMES_HOUR_LONG_V1).collect())
+            }
+        }
+    };
+    ($ provider : ty , DRY) => {};
+    ($ provider : ty , DRY , ITER) => {
+        __impl_datetime_field_names_hour_long_v1!($provider, ITER);
+    };
+}
+#[doc(inline)]
+pub use __impl_datetime_field_names_hour_long_v1 as impl_datetime_field_names_hour_long_v1;
