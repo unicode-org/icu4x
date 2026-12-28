@@ -70,7 +70,7 @@ where
         // &[u8] and &[T::ULE] are the same slice with different length metadata.
         Self::from_ule_slice(core::slice::from_raw_parts(
             bytes.as_ptr() as *const T::ULE,
-            bytes.len() / size_of::<T::ULE>(),
+            ule_len::<T::ULE>(bytes),
         ))
     }
 
@@ -664,6 +664,31 @@ mod test {
             923
         );
         assert_eq!(calls, 2);
+    }
+
+    #[test]
+    fn test_zst_from_bytes() {
+        fn check<T: AsULE>() {
+            assert!(ZeroSlice::<T>::parse_bytes(&[]).unwrap().is_empty());
+            assert!(ZeroSlice::<T>::parse_bytes(&[0]).is_err());
+            // Safety: an empty slice is the output of `as_bytes` for every ZST slice
+            unsafe {
+                assert!(T::ULE::slice_from_bytes_unchecked(&[]).is_empty());
+                assert!(ZeroSlice::<T>::from_bytes_unchecked(&[]).is_empty());
+                assert!(ZeroVec::<T>::from_bytes_unchecked(&[]).is_empty());
+            }
+        }
+        check::<()>();
+        check::<((), ())>();
+        check::<((), (), ())>();
+    }
+
+    #[test]
+    #[cfg(feature = "alloc")]
+    fn test_zst_encode_var_ule() {
+        use crate::ule::{encode_varule_to_box, VarULE};
+        let boxed: Box<ZeroSlice<()>> = encode_varule_to_box(&&[(), ()][..]);
+        assert!(VarULE::as_bytes(&*boxed).is_empty());
     }
 
     #[test]

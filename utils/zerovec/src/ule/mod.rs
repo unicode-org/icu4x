@@ -103,7 +103,7 @@ where
     /// means that the returned slice can span the entire byte slice.
     fn parse_bytes_to_slice(bytes: &[u8]) -> Result<&[Self], UleError> {
         Self::validate_bytes(bytes)?;
-        debug_assert_eq!(bytes.len() % size_of::<Self>(), 0);
+        debug_assert_eq!(ule_len::<Self>(bytes) * size_of::<Self>(), bytes.len());
         Ok(unsafe { Self::slice_from_bytes_unchecked(bytes) })
     }
 
@@ -134,8 +134,8 @@ where
     #[inline]
     unsafe fn slice_from_bytes_unchecked(bytes: &[u8]) -> &[Self] {
         let data = bytes.as_ptr();
-        let len = bytes.len() / size_of::<Self>();
-        debug_assert_eq!(bytes.len() % size_of::<Self>(), 0);
+        let len = ule_len::<Self>(bytes);
+        debug_assert_eq!(len * size_of::<Self>(), bytes.len());
         slice::from_raw_parts(data as *const Self, len)
     }
 
@@ -152,6 +152,17 @@ where
     #[inline]
     fn slice_as_bytes(slice: &[Self]) -> &[u8] {
         unsafe { slice::from_raw_parts(slice as *const [Self] as *const u8, size_of_val(slice)) }
+    }
+}
+
+/// The number of `T`s stored in `bytes`.
+///
+/// This is 0 when `T` is zero-sized: its byte slices are always empty, so the original
+/// length cannot be recovered.
+pub(crate) const fn ule_len<T: ULE>(bytes: &[u8]) -> usize {
+    match bytes.len().checked_div(size_of::<T>()) {
+        Some(len) => len,
+        None => 0,
     }
 }
 

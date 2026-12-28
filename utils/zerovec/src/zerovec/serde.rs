@@ -192,6 +192,19 @@ mod test {
     }
 
     #[test]
+    fn test_serde_zst() {
+        let zerovec_orig = ZeroVec::from_slice_or_alloc(&[(), ()]);
+        // JSON writes every item, so the length survives
+        let json_str = serde_json::to_string(&zerovec_orig).expect("serialize");
+        let from_json: ZeroVec<()> = serde_json::from_str(&json_str).expect("deserialize");
+        assert_eq!(from_json.len(), 2);
+        // Bincode writes the bytes, and there are none
+        let bincode_buf = bincode::serialize(&zerovec_orig).expect("serialize");
+        let from_bincode: ZeroVec<()> = bincode::deserialize(&bincode_buf).expect("deserialize");
+        assert!(from_bincode.is_empty());
+    }
+
+    #[test]
     fn test_serde_bincode() {
         let zerovec_orig = ZeroVec::from_slice_or_alloc(TEST_SLICE);
         let bincode_buf = bincode::serialize(&zerovec_orig).expect("serialize");
