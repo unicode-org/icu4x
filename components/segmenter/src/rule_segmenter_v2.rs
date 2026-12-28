@@ -9,6 +9,7 @@ use crate::provider::{
     Acceptance, ComplexScript, SegmenterStateMachine, SegmenterStateMachineOverride, Symbol,
 };
 use crate::scaffold::RuleBreakType;
+use icu_collections::codepointtrie::TypedCodePointTrie;
 use smallvec::SmallVec;
 
 pub(crate) trait ComplexHandler<Y: RuleBreakType> {

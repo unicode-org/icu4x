@@ -18,6 +18,8 @@ use icu::collections::codepointinvlist::CodePointInversionList;
 use icu::collections::codepointinvlist::CodePointInversionListBuilder;
 use icu::collections::codepointtrie::CodePointTrieBuilder;
 #[cfg(feature = "unstable")]
+use icu::collections::codepointtrie::FastCodePointTrie;
+#[cfg(feature = "unstable")]
 use icu::collections::codepointtrie::TrieType;
 #[cfg(feature = "unstable")]
 use icu::locale::extensions::unicode::key;
@@ -1668,7 +1670,7 @@ impl SourceDataProvider {
         }
         let missing_codepoints = missing_codepoints.build();
         assert!(missing_codepoints.is_empty(), "{missing_codepoints:?}");
-        let symbols = builder.build();
+        let symbols = FastCodePointTrie::try_from(builder.build()).expect("TrieType::Fast");
 
         let states = states
             .iter()
