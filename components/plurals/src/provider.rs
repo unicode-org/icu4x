@@ -718,6 +718,7 @@ struct PluralCategoryAndMetadataPackedULE(
 impl From<PluralCategoryAndMetadata> for PluralCategoryAndMetadataPackedULE {
     fn from(value: PluralCategoryAndMetadata) -> Self {
         debug_assert!(value.metadata.get() <= 0x0F);
+        // Mask so FourBitMetadata's 4-bit correctness invariant does not become a safety invariant.
         let byte = ((value.plural_category as u8) << 4) | (value.metadata.get() & 0x0F);
         debug_assert!(
             PluralCategoryAndMetadata::try_from_unpacked(Self::unpack_byte(byte)).is_some()
@@ -891,6 +892,7 @@ where
         #[expect(clippy::unwrap_used)] // by trait invariant
         let (lead_byte, remainder) = dst.split_first_mut().unwrap();
         debug_assert!(builder.default.0.get() <= 0x0F);
+        // Mask so FourBitMetadata's 4-bit correctness invariant does not become a safety invariant.
         *lead_byte = builder.default.0.get() & 0x0F;
         if let Some(specials) = builder.specials {
             *lead_byte |= 0x80;
