@@ -19,6 +19,7 @@
 //!
 //! ```rust
 //! # use zoneinfo64::{Offset, PossibleOffset, ZoneInfo64, UtcOffset};
+//! # if cfg!(target_endian = "little") {
 //!
 //! // Needs to be u32-aligned
 //! let resb = resb::include_bytes_as_u32!("./data/2026a.res");
@@ -48,6 +49,7 @@
 //! assert_eq!(after.offset, offset_eight);
 //! assert!(!after.rule_applies);
 //! assert_eq!(transition, 1762074000);
+//! # }
 //! ```
 
 extern crate alloc;
@@ -70,7 +72,7 @@ mod rule;
 use rule::*;
 mod deserialize;
 
-/// A bundled zoneinfo64.res that can be used for testing. No guarantee is made
+/// A bundled little-endian `zoneinfo64.res` that can be used for testing. No guarantee is made
 /// as to the version in use; though we will try to keep it up to date.
 pub const ZONEINFO64_RES_FOR_TESTING: &[u32] = resb::include_bytes_as_u32!("./data/2026a.res");
 
@@ -182,6 +184,7 @@ impl<'a> ZoneInfo64<'a> {
         deserialize::deserialize(resb)
     }
     #[cfg(test)]
+    #[cfg(target_endian = "little")]
     fn iter(&'a self) -> impl Iterator<Item = Zone<'a>> {
         (0..self.names.len()).map(move |i| Zone::from_raw_parts((i as u16, self)))
     }
@@ -709,6 +712,7 @@ impl<'a> Zone<'a> {
 }
 
 #[cfg(test)]
+#[cfg(target_endian = "little")]
 mod tests {
     use super::*;
     use itertools::Itertools;

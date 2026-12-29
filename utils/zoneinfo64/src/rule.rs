@@ -451,11 +451,14 @@ impl Rule<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(target_endian = "little")]
     use crate::tests::TZDB;
+    #[cfg(target_endian = "little")]
     use crate::PossibleOffset;
 
     /// Tests an invariant we rely on in our code
     #[test]
+    #[cfg(target_endian = "little")]
     fn test_last_transition_not_in_rule_year() {
         for zone in TZDB.iter() {
             let iana = zone.name();
@@ -478,6 +481,7 @@ mod tests {
 
     /// Tests an invariant we rely on in our code
     #[test]
+    #[cfg(target_endian = "little")]
     fn test_rule_stays_inside_year() {
         for zone in TZDB.iter() {
             let iana = zone.name();
@@ -510,6 +514,7 @@ mod tests {
 
     /// Tests an invariant we rely on in our code
     #[test]
+    #[cfg(target_endian = "little")]
     fn test_rule_offset_positive() {
         for zone in TZDB.iter() {
             let iana = zone.name();
@@ -526,6 +531,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(target_endian = "little")]
     fn test_offset_before_rule_is_second_offset() {
         for zone in TZDB.iter() {
             let iana = zone.name();
@@ -556,6 +562,7 @@ mod tests {
         }
     }
 
+    #[cfg(target_endian = "little")]
     fn test_single_year(
         tz: &str,
         year: i32,
@@ -618,6 +625,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(target_endian = "little")]
     fn test_los_angeles() {
         // This is a Wall rule
         // so the transition happens at the same time in the
@@ -633,6 +641,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(target_endian = "little")]
     fn test_london() {
         // This is a Standard rule, so the transition happens
         // at the same time in the standard timezone
@@ -640,6 +649,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(target_endian = "little")]
     fn test_santiago() {
         // This is a Utc rule, so the transition happens
         // at the same time in UTC
