@@ -28,9 +28,55 @@ pub const fn split_hash64(hash: u64, m: usize) -> (usize, u32, u32) {
     )
 }
 
+/// Portable wrapper around [`XxHash64`] that hashes multi-byte integers in
+/// little-endian order and `usize`/`isize` as 64-bit integers.
+struct ZeroHashMapHasher(XxHash64);
+
+impl Hasher for ZeroHashMapHasher {
+    #[inline]
+    fn finish(&self) -> u64 {
+        self.0.finish()
+    }
+
+    #[inline]
+    fn write(&mut self, bytes: &[u8]) {
+        self.0.write(bytes);
+    }
+
+    #[inline]
+    fn write_u16(&mut self, i: u16) {
+        self.write(&i.to_le_bytes());
+    }
+
+    #[inline]
+    fn write_u32(&mut self, i: u32) {
+        self.write(&i.to_le_bytes());
+    }
+
+    #[inline]
+    fn write_u64(&mut self, i: u64) {
+        self.write(&i.to_le_bytes());
+    }
+
+    #[inline]
+    fn write_u128(&mut self, i: u128) {
+        self.write(&i.to_le_bytes());
+    }
+
+    #[inline]
+    fn write_usize(&mut self, i: usize) {
+        self.write_u64(i as u64);
+    }
+
+    #[inline]
+    fn write_isize(&mut self, i: isize) {
+        self.write_i64(i as i64);
+    }
+}
+
 /// Compute hash using [`XxHash64`].
 pub fn compute_hash<K: Hash + ?Sized>(key: &K) -> u64 {
-    let mut hasher = XxHash64::with_seed(SEED);
+    let mut hasher = ZeroHashMapHasher(XxHash64::with_seed(SEED));
     key.hash(&mut hasher);
     hasher.finish()
 }
@@ -171,4 +217,37 @@ pub fn compute_displacements(
     }
 
     (displacements, reverse_mapping)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_compute_hash_portable() {
+        let hash_bytes = |bytes: &[u8]| {
+            let mut h = XxHash64::with_seed(SEED);
+            h.write(bytes);
+            h.finish()
+        };
+
+        assert_eq!(compute_hash(&0x0102u16), hash_bytes(&[0x02, 0x01]));
+        assert_eq!(
+            compute_hash(&0x0102_0304u32),
+            hash_bytes(&[0x04, 0x03, 0x02, 0x01])
+        );
+        assert_eq!(
+            compute_hash(&0x0102_0304_0506_0708u64),
+            hash_bytes(&[0x08, 0x07, 0x06, 0x05, 0x04, 0x03, 0x02, 0x01])
+        );
+        assert_eq!(
+            compute_hash(&0x0102_0304_0506_0708_090a_0b0c_0d0e_0f10u128),
+            hash_bytes(&0x0102_0304_0506_0708_090a_0b0c_0d0e_0f10u128.to_le_bytes())
+        );
+        assert_eq!(compute_hash(&-1isize), hash_bytes(&(-1i64).to_le_bytes()));
+        assert_eq!(
+            compute_hash(b"abc".as_slice()),
+            hash_bytes(&[3, 0, 0, 0, 0, 0, 0, 0, b'a', b'b', b'c'])
+        );
+    }
 }
