@@ -23,6 +23,7 @@ property/binary/emoji/modifier/base/v1, <singleton>, 272B, 243B, e0e0244241a6252
 property/binary/emoji/modifier/v1, <singleton>, 38B, 8B, cadeb95c8e9b1b65
 property/binary/emoji/presentation/v1, <singleton>, 512B, 483B, 930ca2ae1f4b2dec
 property/binary/emoji/v1, <singleton>, 932B, 903B, 385733934f819489
+property/binary/emoji/variations/v1, <singleton>, 1154B, 1102B, 77a351e897c2e3ae
 property/binary/extended/pictographic/v1, <singleton>, 968B, 939B, bfacf9cf652e5854
 property/binary/extender/v1, <singleton>, 290B, 261B, 45b6c4d5f645a895
 property/binary/full/composition/exclusion/v1, <singleton>, 470B, 441B, ac31e127ffe68ba1

@@ -1,0 +1,86 @@
+// @generated
+/// Implement `DataProvider<PropertyBinaryEmojiVariationsV1>` on the given struct using the data
+/// hardcoded in this file. This allows the struct to be used with
+/// `icu`'s `_unstable` constructors.
+///
+/// Using this implementation will embed the following data in the binary's data segment:
+/// * 1154B[^1] for the singleton data struct
+///
+/// [^1]: these numbers can be smaller in practice due to linker deduplication
+///
+/// This macro requires the following crates:
+/// * `icu`
+/// * `icu_provider`
+/// * `zerovec`
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __impl_property_binary_emoji_variations_v1 {
+    ($ provider : ty) => {
+        #[clippy::msrv = "1.88"]
+        const _: () = <$provider>::MUST_USE_MAKE_PROVIDER_MACRO;
+        #[clippy::msrv = "1.88"]
+        impl $provider {
+            #[doc(hidden)]
+            pub const SINGLETON_PROPERTY_BINARY_EMOJI_VARIATIONS_V1: &'static <icu::properties::provider::PropertyBinaryEmojiVariationsV1 as icu_provider::DynamicDataMarker>::DataStruct = &icu::properties::provider::PropertyUnicodeSet::CPInversionListStrList(icu::collections::codepointinvliststringlist::CodePointInversionListAndStringList::from_parts_unchecked(
+                unsafe {
+                    #[allow(unused_unsafe)]
+                    icu::collections::codepointinvlist::CodePointInversionList::from_parts_unchecked(unsafe { zerovec::ZeroVec::from_bytes_unchecked(b"#\0\0$\0\0*\0\0+\0\x000\0\0:\0\0\xA9\0\0\xAA\0\0\xAE\0\0\xAF\0\0< \0= \0I \0J \0\"!\0#!\09!\0:!\0\x94!\0\x9A!\0\xA9!\0\xAB!\0\x1A#\0\x1C#\0(#\0)#\0\xCF#\0\xD0#\0\xE9#\0\xF4#\0\xF8#\0\xFB#\0\xC2$\0\xC3$\0\xAA%\0\xAC%\0\xB6%\0\xB7%\0\xC0%\0\xC1%\0\xFB%\0\xFF%\0\0&\0\x05&\0\x0E&\0\x0F&\0\x11&\0\x12&\0\x14&\0\x16&\0\x18&\0\x19&\0\x1D&\0\x1E&\0 &\0!&\0\"&\0$&\0&&\0'&\0*&\0+&\0.&\x000&\08&\0;&\0@&\0A&\0B&\0C&\0H&\0T&\0_&\0a&\0c&\0d&\0e&\0g&\0h&\0i&\0{&\0|&\0~&\0\x80&\0\x92&\0\x98&\0\x99&\0\x9A&\0\x9B&\0\x9D&\0\xA0&\0\xA2&\0\xA7&\0\xA8&\0\xAA&\0\xAC&\0\xB0&\0\xB2&\0\xBD&\0\xBF&\0\xC4&\0\xC6&\0\xC8&\0\xC9&\0\xCE&\0\xD0&\0\xD1&\0\xD2&\0\xD3&\0\xD5&\0\xE9&\0\xEB&\0\xF0&\0\xF6&\0\xF7&\0\xFB&\0\xFD&\0\xFE&\0\x02'\0\x03'\0\x05'\0\x06'\0\x08'\0\x0E'\0\x0F'\0\x10'\0\x12'\0\x13'\0\x14'\0\x15'\0\x16'\0\x17'\0\x1D'\0\x1E'\0!'\0\"'\0('\0)'\x003'\x005'\0D'\0E'\0G'\0H'\0L'\0M'\0N'\0O'\0S'\0V'\0W'\0X'\0c'\0e'\0\x95'\0\x98'\0\xA1'\0\xA2'\0\xB0'\0\xB1'\0\xBF'\0\xC0'\x004)\x006)\0\x05+\0\x08+\0\x1B+\0\x1D+\0P+\0Q+\0U+\0V+\x0000\x0010\0=0\0>0\0\x972\0\x982\0\x992\0\x9A2\0\x04\xF0\x01\x05\xF0\x01p\xF1\x01r\xF1\x01~\xF1\x01\x80\xF1\x01\x02\xF2\x01\x03\xF2\x01\x1A\xF2\x01\x1B\xF2\x01/\xF2\x010\xF2\x017\xF2\x018\xF2\x01\r\xF3\x01\x10\xF3\x01\x15\xF3\x01\x16\xF3\x01\x1C\xF3\x01\x1D\xF3\x01!\xF3\x01\"\xF3\x01$\xF3\x01-\xF3\x016\xF3\x017\xF3\x01x\xF3\x01y\xF3\x01}\xF3\x01~\xF3\x01\x93\xF3\x01\x94\xF3\x01\x96\xF3\x01\x98\xF3\x01\x99\xF3\x01\x9C\xF3\x01\x9E\xF3\x01\xA0\xF3\x01\xA7\xF3\x01\xA8\xF3\x01\xAC\xF3\x01\xAF\xF3\x01\xC2\xF3\x01\xC3\xF3\x01\xC4\xF3\x01\xC5\xF3\x01\xC6\xF3\x01\xC7\xF3\x01\xCA\xF3\x01\xCF\xF3\x01\xD4\xF3\x01\xE1\xF3\x01\xED\xF3\x01\xEE\xF3\x01\xF3\xF3\x01\xF4\xF3\x01\xF5\xF3\x01\xF6\xF3\x01\xF7\xF3\x01\xF8\xF3\x01\x08\xF4\x01\t\xF4\x01\x15\xF4\x01\x16\xF4\x01\x1F\xF4\x01 \xF4\x01&\xF4\x01'\xF4\x01?\xF4\x01@\xF4\x01A\xF4\x01C\xF4\x01F\xF4\x01J\xF4\x01M\xF4\x01O\xF4\x01S\xF4\x01T\xF4\x01j\xF4\x01k\xF4\x01}\xF4\x01~\xF4\x01\xA3\xF4\x01\xA4\xF4\x01\xB0\xF4\x01\xB1\xF4\x01\xB3\xF4\x01\xB4\xF4\x01\xBB\xF4\x01\xBC\xF4\x01\xBF\xF4\x01\xC0\xF4\x01\xCB\xF4\x01\xCC\xF4\x01\xDA\xF4\x01\xDB\xF4\x01\xDF\xF4\x01\xE0\xF4\x01\xE4\xF4\x01\xE7\xF4\x01\xEA\xF4\x01\xEE\xF4\x01\xF7\xF4\x01\xF8\xF4\x01\xF9\xF4\x01\xFC\xF4\x01\xFD\xF4\x01\xFE\xF4\x01\x08\xF5\x01\t\xF5\x01\r\xF5\x01\x0E\xF5\x01\x12\xF5\x01\x14\xF5\x01I\xF5\x01K\xF5\x01P\xF5\x01h\xF5\x01o\xF5\x01q\xF5\x01s\xF5\x01z\xF5\x01\x87\xF5\x01\x88\xF5\x01\x8A\xF5\x01\x8E\xF5\x01\x90\xF5\x01\x91\xF5\x01\xA5\xF5\x01\xA6\xF5\x01\xA8\xF5\x01\xA9\xF5\x01\xB1\xF5\x01\xB3\xF5\x01\xBC\xF5\x01\xBD\xF5\x01\xC2\xF5\x01\xC5\xF5\x01\xD1\xF5\x01\xD4\xF5\x01\xDC\xF5\x01\xDF\xF5\x01\xE1\xF5\x01\xE2\xF5\x01\xE3\xF5\x01\xE4\xF5\x01\xE8\xF5\x01\xE9\xF5\x01\xEF\xF5\x01\xF0\xF5\x01\xF3\xF5\x01\xF4\xF5\x01\xFA\xF5\x01\xFB\xF5\x01\x10\xF6\x01\x11\xF6\x01\x87\xF6\x01\x88\xF6\x01\x8D\xF6\x01\x8E\xF6\x01\x91\xF6\x01\x92\xF6\x01\x94\xF6\x01\x95\xF6\x01\x98\xF6\x01\x99\xF6\x01\xAD\xF6\x01\xAE\xF6\x01\xB2\xF6\x01\xB3\xF6\x01\xB9\xF6\x01\xBB\xF6\x01\xBC\xF6\x01\xBD\xF6\x01\xCB\xF6\x01\xCC\xF6\x01\xCD\xF6\x01\xD0\xF6\x01\xE0\xF6\x01\xE6\xF6\x01\xE9\xF6\x01\xEA\xF6\x01\xF0\xF6\x01\xF1\xF6\x01\xF3\xF6\x01\xF4\xF6\x01") }, 371u32)
+                },
+                zerovec::vecs::VarZeroVec16::new(),
+            ));
+        }
+        #[clippy::msrv = "1.88"]
+        impl icu_provider::DataProvider<icu::properties::provider::PropertyBinaryEmojiVariationsV1> for $provider {
+            fn load(&self, req: icu_provider::DataRequest) -> Result<icu_provider::DataResponse<icu::properties::provider::PropertyBinaryEmojiVariationsV1>, icu_provider::DataError> {
+                if req.id.locale.is_unknown() {
+                    Ok(icu_provider::DataResponse { payload: icu_provider::DataPayload::from_static_ref(Self::SINGLETON_PROPERTY_BINARY_EMOJI_VARIATIONS_V1), metadata: icu_provider::DataResponseMetadata::default() })
+                } else {
+                    Err(icu_provider::DataErrorKind::InvalidRequest.with_req(<icu::properties::provider::PropertyBinaryEmojiVariationsV1 as icu_provider::DataMarker>::INFO, req))
+                }
+            }
+        }
+    };
+    ($ provider : ty , ITER) => {
+        __impl_property_binary_emoji_variations_v1!($provider);
+        #[clippy::msrv = "1.88"]
+        impl icu_provider::IterableDataProvider<icu::properties::provider::PropertyBinaryEmojiVariationsV1> for $provider {
+            fn iter_ids(&self) -> Result<std::collections::BtreeSet<icu_provider::DataIdentifierCow<'static>>, icu_provider::DataError> {
+                Ok([Default::default()].into_iter().collect())
+            }
+        }
+    };
+    ($ provider : ty , DRY) => {
+        __impl_property_binary_emoji_variations_v1!($provider);
+        #[clippy::msrv = "1.88"]
+        impl icu_provider::DryDataProvider<icu::properties::provider::PropertyBinaryEmojiVariationsV1> for $provider {
+            fn dry_load(&self, req: icu_provider::DataRequest) -> Result<icu_provider::DataResponseMetadata, icu_provider::DataError> {
+                if req.id.locale.is_unknown() {
+                    Ok(icu_provider::DataResponseMetadata::default())
+                } else {
+                    Err(icu_provider::DataErrorKind::InvalidRequest.with_req(<icu::properties::provider::PropertyBinaryEmojiVariationsV1 as icu_provider::DataMarker>::INFO, req))
+                }
+            }
+        }
+    };
+    ($ provider : ty , DRY , ITER) => {
+        __impl_property_binary_emoji_variations_v1!($provider);
+        #[clippy::msrv = "1.88"]
+        impl icu_provider::DryDataProvider<icu::properties::provider::PropertyBinaryEmojiVariationsV1> for $provider {
+            fn dry_load(&self, req: icu_provider::DataRequest) -> Result<icu_provider::DataResponseMetadata, icu_provider::DataError> {
+                if req.id.locale.is_unknown() {
+                    Ok(icu_provider::DataResponseMetadata::default())
+                } else {
+                    Err(icu_provider::DataErrorKind::InvalidRequest.with_req(<icu::properties::provider::PropertyBinaryEmojiVariationsV1 as icu_provider::DataMarker>::INFO, req))
+                }
+            }
+        }
+        #[clippy::msrv = "1.88"]
+        impl icu_provider::IterableDataProvider<icu::properties::provider::PropertyBinaryEmojiVariationsV1> for $provider {
+            fn iter_ids(&self) -> Result<std::collections::BtreeSet<icu_provider::DataIdentifierCow<'static>>, icu_provider::DataError> {
+                Ok([Default::default()].into_iter().collect())
+            }
+        }
+    };
+}
+#[doc(inline)]
+pub use __impl_property_binary_emoji_variations_v1 as impl_property_binary_emoji_variations_v1;

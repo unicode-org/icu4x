@@ -59,10 +59,36 @@ impl SourceDataProvider {
         )
         .expect("invariants upheld"))
     }
+
+    fn get_emoji_variation_bases(
+        &self,
+        name: &str,
+        short_name: &str,
+    ) -> Result<CodePointInversionListAndStringList<'static>, DataError> {
+        self.validate_property_name(name, short_name)?;
+
+        let mut inv_list = CodePointInversionListBuilder::new();
+
+        // Each base is listed twice, once with U+FE0E and once with U+FE0F.
+        for line in self
+            .rscd()?
+            .parse_ucd_lines("ucd/emoji/emoji-variation-sequences.txt")?
+            .filter_map(|line| line.skip_missing_rule())
+        {
+            let seq = line.fields().next().unwrap();
+            let base = seq.split_whitespace().next().unwrap();
+            inv_list.add32(ucd_helpers::parse_cp(base));
+        }
+
+        Ok(
+            CodePointInversionListAndStringList::try_from(inv_list.build(), VarZeroVec::new())
+                .expect("invariants upheld"),
+        )
+    }
 }
 
 macro_rules! expand {
-    ($(($prop:ty, $marker:ident)),+) => {
+    ($(($prop:ty, $marker:ident, $getter:ident)),+) => {
         $(
             impl DataProvider<$marker> for SourceDataProvider {
                 fn load(
@@ -70,7 +96,7 @@ macro_rules! expand {
                     req: DataRequest,
                 ) -> Result<DataResponse<$marker>, DataError> {
                     self.check_req::<$marker>(req)?;
-                    let data = self.get_unicodeset_property(
+                    let data = self.$getter(
                         str::from_utf8(<$prop as EmojiSet>::NAME).unwrap(),
                         str::from_utf8(<$prop as EmojiSet>::SHORT_NAME).unwrap(),
                     )?;
@@ -91,10 +117,18 @@ macro_rules! expand {
     };
 }
 
-expand!((
-    icu::properties::props::BasicEmoji,
-    PropertyBinaryBasicEmojiV1
-));
+expand!(
+    (
+        icu::properties::props::BasicEmoji,
+        PropertyBinaryBasicEmojiV1,
+        get_unicodeset_property
+    ),
+    (
+        icu::properties::props::EmojiVariations,
+        PropertyBinaryEmojiVariationsV1,
+        get_emoji_variation_bases
+    )
+);
 
 #[test]
 fn test_basic() {
@@ -113,4 +147,23 @@ fn test_basic() {
     assert!(basic_emoji.contains_str("\u{1F983}"));
     assert!(basic_emoji.contains_str("\u{1F6E4}\u{FE0F}")); // railway track
     assert!(!basic_emoji.contains_str("\u{0033}\u{FE0F}\u{20E3}")); // Emoji_Keycap_Sequence, keycap 3
+}
+
+#[test]
+fn test_emoji_variations() {
+    use icu::properties::{EmojiSetData, props::EmojiVariations};
+
+    let provider = SourceDataProvider::new_testing();
+
+    let emoji_variations = EmojiSetData::try_new_unstable::<EmojiVariations>(&provider).unwrap();
+    let emoji_variations = emoji_variations
+        .as_code_point_inversion_list_string_list()
+        .unwrap();
+
+    assert_eq!(emoji_variations.size(), 371);
+    assert!(!emoji_variations.has_strings());
+    assert!(emoji_variations.contains('#'));
+    assert!(emoji_variations.contains('\u{231A}')); // WATCH
+    assert!(!emoji_variations.contains('\u{1F600}')); // GRINNING FACE
+    assert!(!emoji_variations.contains('\u{FE0F}'));
 }
