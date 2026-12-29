@@ -147,6 +147,46 @@ impl Date<Gregorian> {
             .map(GregorianDateInner)
             .map(|i| Date::from_raw(i, Gregorian))
     }
+
+    /// Construct a new Gregorian [`Date`] without checking the validity of the fields.
+    ///
+    /// Years are arithmetic, meaning there is a year 0 preceded by negative years.
+    /// The caller must ensure that `(year, month, day)` is a valid Gregorian date within
+    /// [`types::VALID_RD_RANGE`] (see [`Date#date-ranges`]).
+    ///
+    /// Calling this with an invalid or out-of-range date is sound, but may panic in debug
+    /// builds and calendar operations are not expected to produce sensible results.
+    ///
+    /// ```rust
+    /// use icu::calendar::Date;
+    ///
+    /// let date_gregorian = Date::new_gregorian_unchecked(1970, 1, 2);
+    ///
+    /// assert_eq!(date_gregorian.era_year().year, 1970);
+    /// assert_eq!(date_gregorian.month().ordinal, 1);
+    /// assert_eq!(date_gregorian.day_of_month().0, 2);
+    /// ```
+    #[inline]
+    pub fn new_gregorian_unchecked(year: i32, month: u8, day: u8) -> Date<Gregorian> {
+        debug_assert!(
+            Date::try_from_fields(
+                types::DateFields {
+                    extended_year: Some(year),
+                    ordinal_month: Some(month),
+                    day: Some(day),
+                    ..Default::default()
+                },
+                Default::default(),
+                Gregorian,
+            )
+            .is_ok(),
+            "invalid Gregorian date: {year}-{month:02}-{day:02}",
+        );
+        Date::from_raw(
+            GregorianDateInner::new_unchecked(year, month, day),
+            Gregorian,
+        )
+    }
 }
 
 impl Gregorian {
@@ -342,5 +382,38 @@ mod test {
                 rd
             );
         }
+    }
+
+    #[test]
+    fn test_new_gregorian_unchecked() {
+        for (year, month, day) in [
+            (-999_999, 1, 1),
+            (-271_821, 4, 20),
+            (0, 2, 29),
+            (1970, 1, 1),
+            (2024, 2, 29),
+            (275_760, 9, 13),
+            (999_999, 12, 31),
+        ] {
+            let date = Date::new_gregorian_unchecked(year, month, day);
+            assert_eq!(date.year().extended_year(), year);
+            assert_eq!(date.month().ordinal, month);
+            assert_eq!(date.day_of_month().0, day);
+            assert_eq!(Date::from_rata_die(date.to_rata_die(), Gregorian), date);
+        }
+    }
+
+    #[test]
+    #[cfg(debug_assertions)]
+    #[should_panic]
+    fn test_new_gregorian_unchecked_invalid_day() {
+        let _ = Date::new_gregorian_unchecked(2023, 2, 29);
+    }
+
+    #[test]
+    #[cfg(debug_assertions)]
+    #[should_panic]
+    fn test_new_gregorian_unchecked_invalid_year() {
+        let _ = Date::new_gregorian_unchecked(1_000_000, 1, 1);
     }
 }

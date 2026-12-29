@@ -4,7 +4,6 @@
 
 use crate::Date;
 use crate::Gregorian;
-use crate::cal::gregorian::GregorianDateInner;
 
 impl From<time::Date> for Date<Gregorian> {
     #[inline]
@@ -15,7 +14,7 @@ impl From<time::Date> for Date<Gregorian> {
         let (m, d) = calendrical_calculations::gregorian::year_day(y, day_of_year);
 
         // time's MIN/MAX value are inside VALID_RD_RANGE
-        Self::from_raw(GregorianDateInner::new_unchecked(y, m, d), Gregorian)
+        Self::new_gregorian_unchecked(y, m, d)
     }
 }
 

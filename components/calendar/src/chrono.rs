@@ -4,7 +4,6 @@
 
 use crate::Date;
 use crate::Gregorian;
-use crate::cal::gregorian::GregorianDateInner;
 
 impl From<chrono::NaiveDate> for Date<Gregorian> {
     #[inline]
@@ -17,7 +16,7 @@ impl From<chrono::NaiveDate> for Date<Gregorian> {
         let (m, d) = calendrical_calculations::gregorian::year_day(y, chrono.ordinal() as u16);
 
         // chrono's MIN/MAX value are inside VALID_RD_RANGE
-        Self::from_raw(GregorianDateInner::new_unchecked(y, m, d), Gregorian)
+        Self::new_gregorian_unchecked(y, m, d)
     }
 }
 

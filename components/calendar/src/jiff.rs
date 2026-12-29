@@ -4,20 +4,12 @@
 
 use crate::Date;
 use crate::Gregorian;
-use crate::cal::gregorian::GregorianDateInner;
 
 impl From<jiff::civil::Date> for Date<Gregorian> {
     #[inline]
     fn from(jiff: jiff::civil::Date) -> Self {
         // jiff's MIN/MAX value are inside VALID_RD_RANGE
-        Self::from_raw(
-            GregorianDateInner::new_unchecked(
-                jiff.year() as i32,
-                jiff.month() as u8,
-                jiff.day() as u8,
-            ),
-            Gregorian,
-        )
+        Self::new_gregorian_unchecked(jiff.year() as i32, jiff.month() as u8, jiff.day() as u8)
     }
 }
 
