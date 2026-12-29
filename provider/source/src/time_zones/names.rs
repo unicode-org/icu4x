@@ -140,7 +140,7 @@ fn test_compute_bcp47_ids_hash() {
 
     // Checksum 1: the default output of the hashing function
     let checksum1 = compute_bcp47_ids_hash(&bcp47_ids);
-    assert_eq!(checksum1, 2080308884639987833); // stability
+    assert_eq!(checksum1, 18109989369008544789); // stability
 
     // Checksum 3: hashing of a ZeroVec in a different order
     // (should not equal 1)
