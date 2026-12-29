@@ -477,3 +477,53 @@ fn read_u16(input: &[u8]) -> Result<(u16, &[u8]), BinaryDeserializerError> {
     let rest = get_subslice(input, size_of::<u16>()..)?;
     Ok((value, rest))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn header(endianness: Endianness, size: u16) -> [u8; 24] {
+        let mut bytes = [0u8; 24];
+        let (sz, repr_sz) = match endianness {
+            Endianness::Little => (size.to_le_bytes(), 20u16.to_le_bytes()),
+            Endianness::Big => (size.to_be_bytes(), 20u16.to_be_bytes()),
+        };
+        bytes[0..2].copy_from_slice(&sz);
+        bytes[2..4].copy_from_slice(&[0xda, 0x27]);
+        bytes[4..6].copy_from_slice(&repr_sz);
+        bytes[8] = endianness.into();
+        bytes[10] = 2;
+        bytes[12..16].copy_from_slice(b"ResB");
+        bytes[16..20].copy_from_slice(&[2, 0, 0, 0]);
+        bytes[20..24].copy_from_slice(&[1, 4, 0, 0]);
+        bytes
+    }
+
+    #[test]
+    fn test_determine_endianness() {
+        assert_eq!(
+            determine_endianness(&header(Endianness::Little, 32)).unwrap(),
+            Endianness::Little
+        );
+        assert_eq!(
+            determine_endianness(&header(Endianness::Big, 32)).unwrap(),
+            Endianness::Big
+        );
+        assert!(determine_endianness(&header(Endianness::Little, 16)).is_err());
+        assert!(determine_endianness(&header(Endianness::Big, 16)).is_err());
+
+        let other = if cfg!(target_endian = "little") {
+            Endianness::Big
+        } else {
+            Endianness::Little
+        };
+        let words = header(other, 32)
+            .chunks_exact(4)
+            .map(|c| u32::from_ne_bytes(c.try_into().unwrap()))
+            .collect::<Vec<_>>();
+        assert!(matches!(
+            from_words::<()>(&words).unwrap_err().kind,
+            ErrorKind::UnsupportedFormat
+        ));
+    }
+}
