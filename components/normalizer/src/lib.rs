@@ -2481,11 +2481,46 @@ impl<'data> DecomposingNormalizerBorrowed<'data> {
     /// This constructor is intended for use by collations.
     ///
     /// [📚 Help choosing a constructor](icu_provider::constructors)
+    ///
+    /// # Safety
+    ///
+    /// Unlike the `try_new_*_unstable` constructors, this one cannot validate
+    /// `decompositions`, because it is not fallible. The caller must uphold the
+    /// invariants that those constructors check:
+    ///
+    /// 1. The trie of `decompositions` must have the fast type, which is the type
+    ///    the normalization code assumes. A trie of another type causes a panic
+    ///    on the first normalization call.
+    /// 2. U+FFFD must have [`DecompositionData::NON_ROUND_TRIP_MARKER`] set in the
+    ///    trie. This is a memory-safety invariant: UTF-8 decoding errors yield
+    ///    U+FFFD, and the flag keeps them out of the `normalize_utf8_to` and
+    ///    `split_normalized_utf8` fast paths that call
+    ///    [`str::from_utf8_unchecked`](core::str::from_utf8_unchecked).
+    /// 3. `tables` must be the NFD expansion tables that go with `decompositions`,
+    ///    and their combined length must not exceed
+    ///    [`DecompositionTables::MAX_COMBINED_LEN`].
+    ///
+    /// Data from a `DataProvider` through [`NormalizerNfdDataV1`] and
+    /// [`NormalizerNfdTablesV1`] upholds these invariants once it has been
+    /// validated by [`DecompositionData`]'s provider-side checks, which is how
+    /// this constructor is used in practice.
     #[doc(hidden)]
-    pub fn new_with_data(
+    pub unsafe fn new_with_data(
         decompositions: &'data DecompositionData<'data>,
         tables: &'data DecompositionTables<'data>,
     ) -> Self {
+        // The fast paths that call `str::from_utf8_unchecked` require this; see
+        // the safety comment on `try_new_nfd_unstable`.
+        debug_assert!(
+            (decompositions.trie.get(char::REPLACEMENT_CHARACTER)
+                & DecompositionData::NON_ROUND_TRIP_MARKER)
+                != 0,
+            "U+FFFD must have NON_ROUND_TRIP_MARKER set"
+        );
+        debug_assert!(
+            <&Trie>::try_from(&decompositions.trie).is_ok(),
+            "the decomposition trie must have the fast type"
+        );
         Self {
             decompositions,
             tables,
