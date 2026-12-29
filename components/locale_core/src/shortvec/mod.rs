@@ -52,7 +52,10 @@ use core::ops::DerefMut;
 
 /// A boxed slice that supports no-allocation, constant values if length 0 or 1.
 /// Using `ZeroOne(Option<T>)` saves 8 bytes in [`ShortBoxSlice`] via niche optimization.
-#[derive(Debug, Clone)]
+// Derive `PartialEq`/`Eq` so `ShortBoxSlice` keeps `StructuralPartialEq` (required to match
+// `const` `LanguageIdentifier`s, `Locale`s, etc.). This matches `[T]::eq` because the
+// representation is canonical (`Multi` always has len >= 2).
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum ShortBoxSliceInner<T> {
     ZeroOne(Option<T>),
     #[cfg(feature = "alloc")]
@@ -71,17 +74,8 @@ impl<T> Default for ShortBoxSliceInner<T> {
 /// A boxed slice that supports no-allocation, constant values if length 0 or 1.
 ///
 /// Supports mutation but always reallocs when mutated.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct ShortBoxSlice<T>(ShortBoxSliceInner<T>);
-
-impl<T: PartialEq> PartialEq for ShortBoxSlice<T> {
-    #[inline]
-    fn eq(&self, other: &Self) -> bool {
-        **self == **other
-    }
-}
-
-impl<T: Eq> Eq for ShortBoxSlice<T> {}
 
 impl<T: PartialOrd> PartialOrd for ShortBoxSlice<T> {
     #[inline]
@@ -440,5 +434,8 @@ mod tests {
         let b = ShortBoxSlice::new_single(9);
         assert!(a < b);
         assert_eq!(a.cmp(&b), [1, 2].as_slice().cmp([9].as_slice()));
+        // Ensure `StructuralPartialEq` is preserved for matching `const` values.
+        const EMPTY: ShortBoxSlice<i32> = ShortBoxSlice::new();
+        assert!(matches!(ShortBoxSlice::new(), EMPTY));
     }
 }
