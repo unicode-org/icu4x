@@ -94,12 +94,22 @@ extern crate alloc;
 pub use alloc::borrow::Cow;
 
 #[cfg(not(feature = "alloc"))]
-#[derive(Debug, PartialEq, Eq, Clone)]
+#[derive(Debug, Clone)]
 #[doc(hidden)] // TODO(#3647): should be private
 pub enum Cow<'a, T> {
     Borrowed(&'a T),
     Owned(T),
 }
+
+#[cfg(not(feature = "alloc"))]
+impl<T: PartialEq> PartialEq for Cow<'_, T> {
+    fn eq(&self, other: &Self) -> bool {
+        **self == **other
+    }
+}
+
+#[cfg(not(feature = "alloc"))]
+impl<T: Eq> Eq for Cow<'_, T> {}
 
 #[cfg(not(feature = "alloc"))]
 impl<'a, T> core::ops::Deref for Cow<'a, T> {

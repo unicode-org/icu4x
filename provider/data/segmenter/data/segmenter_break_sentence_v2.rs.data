@@ -33,7 +33,7 @@ macro_rules! __impl_segmenter_break_sentence_v2 {
                 pseudo_symbol_map: unsafe { zerovec::ZeroVec::from_bytes_unchecked(b"\t\0") },
             };
             #[doc(hidden)]
-            pub const SEGMENTER_BREAK_SENTENCE_V2_CHECKSUM: u64 = 16472444131872713346u64;
+            pub const SEGMENTER_BREAK_SENTENCE_V2_CHECKSUM: u64 = 13487580107500649502u64;
         }
         #[clippy::msrv = "1.88"]
         impl icu_provider::DataProvider<icu::segmenter::provider::SegmenterBreakSentenceV2> for $provider {

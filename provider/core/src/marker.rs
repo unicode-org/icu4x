@@ -425,7 +425,7 @@ impl DataMarkerId {
 /// Executables can be searched for [`DataMarkerInfo`] instances to produce optimized data files.
 /// Therefore, users should not generally create [`DataMarkerInfo`] instances; they should instead use
 /// the ones exported by a component.
-#[derive(Copy, Clone, PartialEq, Eq)]
+#[derive(Copy, Clone, Eq)]
 #[non_exhaustive]
 pub struct DataMarkerInfo {
     /// The ID of this marker.
@@ -443,6 +443,13 @@ pub struct DataMarkerInfo {
     /// Whether to create constants for each data struct in baked data.
     #[cfg(feature = "export")]
     pub expose_baked_consts: bool,
+}
+
+impl PartialEq for DataMarkerInfo {
+    #[inline]
+    fn eq(&self, other: &Self) -> bool {
+        self.id == other.id
+    }
 }
 
 impl PartialOrd for DataMarkerInfo {
@@ -662,4 +669,15 @@ fn test_id_hash() {
         DataMarkerId::from_name("BarV1").unwrap().hashed(),
         DataMarkerIdHash([212, 77, 158, 241]),
     );
+}
+
+#[test]
+fn test_marker_info_eq_ord() {
+    let a = DataMarkerInfo::from_id(DataMarkerId::from_name("BarV1").unwrap());
+    let mut b = a;
+    b.is_singleton = !b.is_singleton;
+    b.has_checksum = !b.has_checksum;
+    assert_eq!(a, b);
+    assert_eq!(a.cmp(&b), core::cmp::Ordering::Equal);
+    assert_eq!(a.partial_cmp(&b), Some(core::cmp::Ordering::Equal));
 }

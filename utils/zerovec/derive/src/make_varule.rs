@@ -282,7 +282,7 @@ pub fn make_varule_impl(ule_name: Ident, mut input: DeriveInput) -> TokenStream2
             #[expect(clippy::derive_hash_xor_eq)]
             impl core::hash::Hash for #ule_name {
                 fn hash<H>(&self, state: &mut H) where H: core::hash::Hasher {
-                    state.write(<#ule_name as zerovec::ule::VarULE>::as_bytes(&self));
+                    core::hash::Hash::hash(<#ule_name as zerovec::ule::VarULE>::as_bytes(self), state);
                 }
             }
         )

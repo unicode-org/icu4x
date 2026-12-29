@@ -9,11 +9,12 @@ use crate::ParseError;
 use alloc::string::String;
 use core::borrow::Borrow;
 use core::fmt;
+use core::hash::{Hash, Hasher};
 use core::ops::Deref;
 use core::str::FromStr;
 
 #[repr(transparent)]
-#[derive(PartialEq, Eq, Ord, PartialOrd, Copy, Clone, Hash)]
+#[derive(PartialEq, Eq, Ord, PartialOrd, Copy, Clone)]
 pub struct TinyAsciiStr<const N: usize> {
     bytes: [AsciiByte; N],
 }
@@ -862,6 +863,14 @@ impl<const N: usize> Borrow<str> for TinyAsciiStr<N> {
     }
 }
 
+// Must match `str::hash` to satisfy the `Borrow<str>` contract.
+impl<const N: usize> Hash for TinyAsciiStr<N> {
+    #[inline]
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.as_str().hash(state);
+    }
+}
+
 impl<const N: usize> FromStr for TinyAsciiStr<N> {
     type Err = ParseError;
     #[inline]
@@ -1273,5 +1282,48 @@ mod test {
     fn from_utf8_lossy_rejects_null_replacement() {
         // Null (0x00) is also invalid — it's the TinyAsciiStr terminator.
         let _ = TinyAsciiStr::<4>::from_utf8_lossy(b"\xFF", 0x00);
+    }
+
+    #[test]
+    fn borrow_str_contract() {
+        use std::collections::HashMap;
+        use std::hash::DefaultHasher;
+
+        fn hash_of<T: Hash + ?Sized>(value: &T) -> u64 {
+            let mut hasher = DefaultHasher::new();
+            value.hash(&mut hasher);
+            hasher.finish()
+        }
+
+        fn check<const N: usize>() {
+            let samples: Vec<&str> = core::iter::once("")
+                .chain(["a", "ab", "abc", "abcdefgh"])
+                .chain(STRINGS)
+                .filter(|s| s.len() <= N)
+                .collect();
+
+            let mut map = HashMap::new();
+            for &s in &samples {
+                let t = TinyAsciiStr::<N>::try_from_str(s).unwrap();
+                assert_eq!(hash_of(&t), hash_of(s), "TinyAsciiStr<{N}>: {s:?}");
+                map.insert(t, s);
+            }
+            for &s in &samples {
+                assert_eq!(map.get(s), Some(&s), "TinyAsciiStr<{N}>: {s:?}");
+            }
+            for &a in &samples {
+                let ta = TinyAsciiStr::<N>::try_from_str(a).unwrap();
+                for &b in &samples {
+                    let tb = TinyAsciiStr::<N>::try_from_str(b).unwrap();
+                    assert_eq!(ta == tb, a == b);
+                    assert_eq!(ta.cmp(&tb), a.cmp(b));
+                }
+            }
+        }
+
+        check::<2>();
+        check::<4>();
+        check::<8>();
+        check::<16>();
     }
 }

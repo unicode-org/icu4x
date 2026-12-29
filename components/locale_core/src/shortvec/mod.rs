@@ -45,12 +45,17 @@ use alloc::boxed::Box;
 use alloc::vec;
 #[cfg(feature = "alloc")]
 use alloc::vec::Vec;
+use core::cmp::Ordering;
+use core::hash::{Hash, Hasher};
 use core::ops::Deref;
 use core::ops::DerefMut;
 
 /// A boxed slice that supports no-allocation, constant values if length 0 or 1.
 /// Using `ZeroOne(Option<T>)` saves 8 bytes in [`ShortBoxSlice`] via niche optimization.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+// Derive `PartialEq`/`Eq` so `ShortBoxSlice` keeps `StructuralPartialEq` (required to match
+// `const` `LanguageIdentifier`s, `Locale`s, etc.). This matches `[T]::eq` because the
+// representation is canonical (`Multi` always has len >= 2).
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum ShortBoxSliceInner<T> {
     ZeroOne(Option<T>),
     #[cfg(feature = "alloc")]
@@ -69,8 +74,29 @@ impl<T> Default for ShortBoxSliceInner<T> {
 /// A boxed slice that supports no-allocation, constant values if length 0 or 1.
 ///
 /// Supports mutation but always reallocs when mutated.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct ShortBoxSlice<T>(ShortBoxSliceInner<T>);
+
+impl<T: PartialOrd> PartialOrd for ShortBoxSlice<T> {
+    #[inline]
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        (**self).partial_cmp(&**other)
+    }
+}
+
+impl<T: Ord> Ord for ShortBoxSlice<T> {
+    #[inline]
+    fn cmp(&self, other: &Self) -> Ordering {
+        (**self).cmp(&**other)
+    }
+}
+
+impl<T: Hash> Hash for ShortBoxSlice<T> {
+    #[inline]
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        (**self).hash(state);
+    }
+}
 
 impl<T> Default for ShortBoxSlice<T> {
     fn default() -> Self {
@@ -398,5 +424,18 @@ mod tests {
 
         vec.push(200);
         assert!(matches!(vec.single(), None));
+    }
+
+    #[test]
+    fn test_ord_and_hash_match_slice() {
+        let mut a = ShortBoxSlice::new();
+        a.push(1);
+        a.push(2);
+        let b = ShortBoxSlice::new_single(9);
+        assert!(a < b);
+        assert_eq!(a.cmp(&b), [1, 2].as_slice().cmp([9].as_slice()));
+        // Ensure `StructuralPartialEq` is preserved for matching `const` values.
+        const EMPTY: ShortBoxSlice<i32> = ShortBoxSlice::new();
+        assert!(matches!(ShortBoxSlice::new(), EMPTY));
     }
 }

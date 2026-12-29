@@ -13,6 +13,7 @@ use core::fmt;
 ///
 /// The main advantage of this type over `[u8; N]` is that it serializes as a string in
 /// human-readable formats like JSON.
+#[repr(transparent)]
 #[derive(PartialEq, PartialOrd, Eq, Ord, Clone, Copy)]
 pub struct UnvalidatedTinyAsciiStr<const N: usize>(pub(crate) [u8; N]);
 

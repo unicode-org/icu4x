@@ -429,15 +429,7 @@ where
 {
     #[inline]
     fn eq(&self, other: &VarZeroVec<'b, T, F>) -> bool {
-        // VZV::from_elements used to produce a non-canonical representation of the
-        // empty VZV, so we cannot use byte equality for empty vecs.
-        if self.is_empty() || other.is_empty() {
-            return self.is_empty() && other.is_empty();
-        }
-        // VarULE has an API guarantee that byte equality is semantic equality.
-        // For non-empty VZVs, there's only a single metadata representation,
-        // so this guarantee extends to the whole VZV representation.
-        self.as_bytes().eq(other.as_bytes())
+        self.as_slice().eq(other.as_slice())
     }
 }
 
@@ -516,6 +508,11 @@ fn weird_empty_representation_equality() {
         VarZeroVec::<str>::parse_bytes(&[0, 0, 0, 0]).unwrap(),
         VarZeroVec::<str>::parse_bytes(&[]).unwrap()
     );
+    let weird = VarZeroSlice::<str>::parse_bytes(&[0, 0, 0, 0]).unwrap();
+    let empty = VarZeroSlice::<str>::parse_bytes(&[]).unwrap();
+    assert_eq!(weird, empty);
+    assert_eq!(weird.cmp(empty), Ordering::Equal);
+    assert_eq!(weird.partial_cmp(empty), Some(Ordering::Equal));
 }
 
 #[test]
