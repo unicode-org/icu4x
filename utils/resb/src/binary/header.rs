@@ -2,7 +2,7 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-use super::{read_u16, BinaryDeserializerError, CharsetFamily, Endianness, FormatVersion};
+use super::{BinaryDeserializerError, CharsetFamily, Endianness, FormatVersion};
 
 /// The `BinHeader` struct represents the in-memory layout of a binary resource
 /// bundle header.
@@ -67,7 +67,7 @@ impl TryFrom<&[u8]> for BinHeader {
             ));
         }
 
-        let (size, value) = read_u16(value)?;
+        let (size_bytes, value) = ([value[0], value[1]], &value[2..]);
 
         // If the magic word does not match, we are not reading a valid resource
         // bundle and will not be able to proceed.
@@ -82,6 +82,11 @@ impl TryFrom<&[u8]> for BinHeader {
         }
 
         let repr_info = BinReprInfo::try_from(value)?;
+
+        let size = match repr_info.endianness {
+            Endianness::Little => u16::from_le_bytes(size_bytes),
+            Endianness::Big => u16::from_be_bytes(size_bytes),
+        };
 
         if (size as usize) < size_of::<BinHeader>() {
             return Err(BinaryDeserializerError::invalid_data(
@@ -110,15 +115,21 @@ impl TryFrom<&[u8]> for BinReprInfo {
             ));
         }
 
-        let (size, value) = read_u16(value)?;
-        let (reserved_word, value) = read_u16(value)?;
+        let (size_bytes, value) = ([value[0], value[1]], &value[2..]);
+        let (reserved_word_bytes, value) = ([value[0], value[1]], &value[2..]);
 
         let (endianness, value) = (Endianness::try_from(value[0])?, &value[1..]);
-        if (endianness == Endianness::Little) != cfg!(target_endian = "little") {
-            return Err(BinaryDeserializerError::unsupported_format(
-                "bundle endianness does not match platform endianness",
-            ));
-        }
+
+        let (size, reserved_word) = match endianness {
+            Endianness::Little => (
+                u16::from_le_bytes(size_bytes),
+                u16::from_le_bytes(reserved_word_bytes),
+            ),
+            Endianness::Big => (
+                u16::from_be_bytes(size_bytes),
+                u16::from_be_bytes(reserved_word_bytes),
+            ),
+        };
 
         let (charset_family, value) = (CharsetFamily::try_from(value[0])?, &value[1..]);
         let (size_of_char, value) = (value[0], &value[1..]);

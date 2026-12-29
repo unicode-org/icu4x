@@ -8,7 +8,7 @@ use crate::MASK_28_BIT;
 
 use super::{
     get_subslice, header::BinHeader, read_u16, BinIndex, BinaryDeserializerError, CharsetFamily,
-    FormatVersion, ResDescriptor, ResourceReprType,
+    Endianness, FormatVersion, ResDescriptor, ResourceReprType,
 };
 
 extern crate alloc;
@@ -80,6 +80,12 @@ impl<'de> ResourceTreeDeserializer<'de> {
 
         // Verify that the representation in the resource bundle is one we're
         // prepared to read.
+        if (header.repr_info.endianness == Endianness::Little) != cfg!(target_endian = "little") {
+            return Err(BinaryDeserializerError::unsupported_format(
+                "bundle endianness does not match platform endianness",
+            ));
+        }
+
         if header.repr_info.charset_family != SYSTEM_CHARSET_FAMILY {
             return Err(BinaryDeserializerError::unsupported_format(
                 "bundle and system character set families do not match",
