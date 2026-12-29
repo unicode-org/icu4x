@@ -139,7 +139,7 @@ impl<Y: GregorianYears> DateFieldsResolver for AbstractGregorian<Y> {
             };
             start_y..=end_y
         };
-        VALID_ISO_YEAR_RANGE.contains(&(year_info.iso_year - Y::EXTENDED_YEAR_OFFSET))
+        VALID_ISO_YEAR_RANGE.contains(&year_info.iso_year)
     }
 }
 
