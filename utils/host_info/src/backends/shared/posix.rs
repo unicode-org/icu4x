@@ -200,6 +200,7 @@ pub(crate) fn raw_locale_categories() -> Result<HashMap<LocaleCategory, String>,
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::locale::PosixLocale;
     use icu_locale_core::Locale;
 
     // Testing fetching of locale, as `get_locales` fetches the locales for category
@@ -218,18 +219,13 @@ mod tests {
 
     #[test]
     fn test_converting_locales() {
-        let locale_res: std::collections::HashMap<LocaleCategory, String> =
-            raw_locale_categories().unwrap();
+        let locale_res = raw_locale_categories().unwrap();
         for locale in locale_res.into_values() {
-            let parts: Vec<&str> = locale.split('.').collect();
-
-            // Skipping "C" and those ending with "UTF-8", as they cannot be converted
-            // into the locale
-            if !parts.contains(&"C") && (parts.len() > 1 && parts[parts.len() - 1] != "UTF-8") {
-                let mut locale_converted: Locale = locale.parse().unwrap();
-                locale_converted.extensions.unicode.clear();
-                assert_eq!(locale_converted, locale.parse().unwrap());
-            }
+            let converted = PosixLocale::try_from_str(&locale)
+                .ok()
+                .and_then(|posix| Locale::try_from(posix).ok())
+                .or_else(|| locale.parse().ok());
+            assert!(converted.is_some(), "Failed to convert locale: {locale}");
         }
     }
 }
