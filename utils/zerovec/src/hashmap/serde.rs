@@ -123,8 +123,6 @@ mod test {
         );
     }
 
-    // TODO(#6588): Fix sensitivity to host endianness.
-    #[cfg(target_endian = "little")]
     #[test]
     fn test_serde_valid_deser_zhm() {
         let hm = make_zerohashmap();
@@ -136,10 +134,11 @@ mod test {
             hm.iter().collect::<Vec<_>>(),
             deserialized_hm.iter().collect::<Vec<_>>()
         );
+        assert_eq!(deserialized_hm.get(&0), Some("a"));
+        assert_eq!(deserialized_hm.get(&1), Some("b"));
+        assert_eq!(deserialized_hm.get(&2), Some("c"));
     }
 
-    // TODO(#6588): Fix sensitivity to host endianness.
-    #[cfg(target_endian = "little")]
     #[test]
     fn test_bincode_zhm() {
         let hm = make_zerohashmap();
@@ -151,5 +150,8 @@ mod test {
             hm.iter().collect::<Vec<_>>(),
             deserialized_hm.iter().collect::<Vec<_>>()
         );
+        assert_eq!(deserialized_hm.get(&0), Some("a"));
+        assert_eq!(deserialized_hm.get(&1), Some("b"));
+        assert_eq!(deserialized_hm.get(&2), Some("c"));
     }
 }
