@@ -334,12 +334,12 @@ impl Fraction {
         }
     }
 
-    /// Returns a `u32` representing the `Fraction` as it's computed
+    /// Returns a `u32` representing the `Fraction` as its computed
     /// nanosecond value, truncating any value beyond 9 digits to
     /// nanoseconds.
     ///
-    /// This method will return `None` if the value exceeds a represented
-    /// range or the underlying `Fraction` is malformed.
+    /// The first 9 digits of the fraction are always present in the stored
+    /// value, so this method works for arbitrarily long fractions.
     ///
     /// ```rust
     /// use ixdtf::parsers::IxdtfParser;
@@ -353,9 +353,18 @@ impl Fraction {
     ///
     /// assert_eq!(fraction.to_truncated_nanoseconds(), 123456789);
     /// assert_eq!(fraction.to_nanoseconds(), None);
+    ///
+    /// // Fraction is 19 digits.
+    /// let fraction_str = "2025-02-17T05:41:32.1111111111111111111";
+    /// let result = IxdtfParser::from_str(fraction_str).parse().unwrap();
+    /// let time = result.time.unwrap();
+    /// let fraction = time.fraction.unwrap();
+    ///
+    /// assert_eq!(fraction.to_truncated_nanoseconds(), 111111111);
     /// ```
     pub fn to_truncated_nanoseconds(&self) -> u32 {
-        self.to_nanoseconds()
-            .unwrap_or_else(|| (self.value / 10u64.pow(u32::from(self.digits.get() - 9))) as u32)
+        self.to_nanoseconds().unwrap_or_else(|| {
+            (self.value / 10u64.pow(u32::from(self.digits.get().min(18) - 9))) as u32
+        })
     }
 }
