@@ -1370,7 +1370,7 @@ impl Astronomical {
             .zip(args_solar_anomaly.iter())
             .zip(args_lunar_anomaly.iter())
             .zip(args_moon_node.iter())
-            .map(|((((&v, &w), &x), &y), &z)| {
+            .map(|((((&v, &w), &x), &y), &z): (((_, &f64), _), _)| {
                 v * cap_e.powf(x.abs())
                     * (w * cap_d + x * cap_m + y * cap_m_prime + z * cap_f)
                         .to_radians()

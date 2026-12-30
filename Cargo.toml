@@ -251,7 +251,7 @@ diplomat-runtime = { version = "0.16.3", default-features = false }
 # EXTRA_FS_DEPS
 chrono = { version = "0.4", default-features = false }
 chrono-tz = { version = "0.10", default-features = false }
-core_maths = { version = "0.1.0", default-features = false }
+core_maths = { version = "0.2.0", default-features = false }
 displaydoc = { version = "0.2.3", default-features = false }
 either = { version = "1.9.0", default-features = false }
 harfbuzz-traits = { version = "0.6.0", default-features = false }
