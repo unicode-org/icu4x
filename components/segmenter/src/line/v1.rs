@@ -191,6 +191,8 @@ impl<Y: RuleBreakType> Iterator for LineBreakIteratorV1<'_, '_, Y> {
         // Whether LB9 was applied to a ZWJ, so that breaks at the current
         // position must be suppressed.
         let mut lb8a_after_lb9 = false;
+        // The property of the current character, if it is already known.
+        let mut current_prop: Option<u8> = None;
 
         'a: loop {
             debug_assert!(!self.is_eof());
@@ -201,12 +203,15 @@ impl<Y: RuleBreakType> Iterator for LineBreakIteratorV1<'_, '_, Y> {
                 return Some(self.len);
             };
 
-            let left_prop = lb9_left.unwrap_or_else(|| self.get_linebreak_property(left_codepoint));
+            let left_codepoint_prop =
+                current_prop.unwrap_or_else(|| self.get_linebreak_property(left_codepoint));
+            let left_prop = lb9_left.unwrap_or(left_codepoint_prop);
             let right_prop = self.get_linebreak_property(right_codepoint);
+            current_prop = Some(right_prop);
 
             // UAX14 doesn't have Thai etc, so use another way.
             if Y::CAN_CONTAIN_SA
-                && self.get_linebreak_property(left_codepoint) == self.data.complex_property
+                && left_codepoint_prop == self.data.complex_property
                 && right_prop == self.data.complex_property
             {
                 let result = (self.handle_complex)(self, left_codepoint);
@@ -214,7 +219,8 @@ impl<Y: RuleBreakType> Iterator for LineBreakIteratorV1<'_, '_, Y> {
                     return result;
                 }
                 // The iterator is now on the last character of the run, and
-                // the break after it is left to the rules.
+                // the break after it is left to the rules. That character has
+                // the complex property too, so `current_prop` stays valid.
                 continue 'a;
             }
 
@@ -306,6 +312,7 @@ impl<Y: RuleBreakType> Iterator for LineBreakIteratorV1<'_, '_, Y> {
                 }
                 BreakState::Keep => continue,
                 BreakState::Index(mut index) | BreakState::Intermediate(mut index) => {
+                    current_prop = None;
                     let mut previous_iter = self.iter.clone();
                     let mut previous_pos_data = self.current_pos_data;
                     let mut previous_is_after_zwj = after_zwj;
