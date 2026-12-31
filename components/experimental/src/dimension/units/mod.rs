@@ -3,4 +3,5 @@
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
 pub mod categorized_formatter;
+pub mod display_name;
 pub mod format;

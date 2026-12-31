@@ -4,5 +4,6 @@
 
 pub mod categorized_display_names;
 pub mod display_names;
+pub mod displayname;
 pub mod essentials;
 pub mod pattern_key;

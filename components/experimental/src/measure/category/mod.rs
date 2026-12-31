@@ -30,6 +30,16 @@ use crate::{
             UnitsNamesVolumeShortTinyV1,
         },
         display_names::UnitsDisplayNames,
+        displayname::{
+            UnitsDisplayname, UnitsDisplaynameAreaLongV1, UnitsDisplaynameAreaNarrowV1,
+            UnitsDisplaynameAreaShortV1, UnitsDisplaynameDurationLongV1,
+            UnitsDisplaynameDurationNarrowV1, UnitsDisplaynameDurationShortV1,
+            UnitsDisplaynameLengthLongV1, UnitsDisplaynameLengthNarrowV1,
+            UnitsDisplaynameLengthShortV1, UnitsDisplaynameMassLongV1,
+            UnitsDisplaynameMassNarrowV1, UnitsDisplaynameMassShortV1,
+            UnitsDisplaynameVolumeLongV1, UnitsDisplaynameVolumeNarrowV1,
+            UnitsDisplaynameVolumeShortV1,
+        },
     },
     measure::measureunit::MeasureUnit,
 };
@@ -43,7 +53,8 @@ pub mod volume;
 /// A category of measure units, such as length or mass.
 ///
 /// It has one data marker for each width (long, short, narrow)
-/// and each tier (tiny, light, heavy) of the unit names.
+/// and each tier (tiny, light, heavy) of the unit names,
+/// and one data marker for each width of the display names on their own.
 pub trait MeasureUnitCategory {
     type DataMarkerLongTiny: DynamicDataMarker<DataStruct = UnitsDisplayNames<'static>> + DataMarker;
     type DataMarkerLongLight: DynamicDataMarker<DataStruct = UnitsDisplayNames<'static>>
@@ -61,6 +72,12 @@ pub trait MeasureUnitCategory {
     type DataMarkerNarrowLight: DynamicDataMarker<DataStruct = UnitsDisplayNames<'static>>
         + DataMarker;
     type DataMarkerNarrowHeavy: DynamicDataMarker<DataStruct = UnitsDisplayNames<'static>>
+        + DataMarker;
+    type DataMarkerDisplayNameLong: DynamicDataMarker<DataStruct = UnitsDisplayname<'static>>
+        + DataMarker;
+    type DataMarkerDisplayNameShort: DynamicDataMarker<DataStruct = UnitsDisplayname<'static>>
+        + DataMarker;
+    type DataMarkerDisplayNameNarrow: DynamicDataMarker<DataStruct = UnitsDisplayname<'static>>
         + DataMarker;
 }
 
@@ -119,6 +136,9 @@ impl MeasureUnitCategory for Area {
     type DataMarkerNarrowTiny = UnitsNamesAreaNarrowTinyV1;
     type DataMarkerNarrowLight = UnitsNamesAreaNarrowLightV1;
     type DataMarkerNarrowHeavy = UnitsNamesAreaNarrowHeavyV1;
+    type DataMarkerDisplayNameLong = UnitsDisplaynameAreaLongV1;
+    type DataMarkerDisplayNameShort = UnitsDisplaynameAreaShortV1;
+    type DataMarkerDisplayNameNarrow = UnitsDisplaynameAreaNarrowV1;
 }
 impl MeasureUnitCategory for Duration {
     type DataMarkerLongTiny = UnitsNamesDurationLongTinyV1;
@@ -130,6 +150,9 @@ impl MeasureUnitCategory for Duration {
     type DataMarkerNarrowTiny = UnitsNamesDurationNarrowTinyV1;
     type DataMarkerNarrowLight = UnitsNamesDurationNarrowLightV1;
     type DataMarkerNarrowHeavy = UnitsNamesDurationNarrowHeavyV1;
+    type DataMarkerDisplayNameLong = UnitsDisplaynameDurationLongV1;
+    type DataMarkerDisplayNameShort = UnitsDisplaynameDurationShortV1;
+    type DataMarkerDisplayNameNarrow = UnitsDisplaynameDurationNarrowV1;
 }
 impl MeasureUnitCategory for Length {
     type DataMarkerLongTiny = UnitsNamesLengthLongTinyV1;
@@ -141,6 +164,9 @@ impl MeasureUnitCategory for Length {
     type DataMarkerNarrowTiny = UnitsNamesLengthNarrowTinyV1;
     type DataMarkerNarrowLight = UnitsNamesLengthNarrowLightV1;
     type DataMarkerNarrowHeavy = UnitsNamesLengthNarrowHeavyV1;
+    type DataMarkerDisplayNameLong = UnitsDisplaynameLengthLongV1;
+    type DataMarkerDisplayNameShort = UnitsDisplaynameLengthShortV1;
+    type DataMarkerDisplayNameNarrow = UnitsDisplaynameLengthNarrowV1;
 }
 impl MeasureUnitCategory for Mass {
     type DataMarkerLongTiny = UnitsNamesMassLongTinyV1;
@@ -152,6 +178,9 @@ impl MeasureUnitCategory for Mass {
     type DataMarkerNarrowTiny = UnitsNamesMassNarrowTinyV1;
     type DataMarkerNarrowLight = UnitsNamesMassNarrowLightV1;
     type DataMarkerNarrowHeavy = UnitsNamesMassNarrowHeavyV1;
+    type DataMarkerDisplayNameLong = UnitsDisplaynameMassLongV1;
+    type DataMarkerDisplayNameShort = UnitsDisplaynameMassShortV1;
+    type DataMarkerDisplayNameNarrow = UnitsDisplaynameMassNarrowV1;
 }
 impl MeasureUnitCategory for Volume {
     type DataMarkerLongTiny = UnitsNamesVolumeLongTinyV1;
@@ -163,4 +192,7 @@ impl MeasureUnitCategory for Volume {
     type DataMarkerNarrowTiny = UnitsNamesVolumeNarrowTinyV1;
     type DataMarkerNarrowLight = UnitsNamesVolumeNarrowLightV1;
     type DataMarkerNarrowHeavy = UnitsNamesVolumeNarrowHeavyV1;
+    type DataMarkerDisplayNameLong = UnitsDisplaynameVolumeLongV1;
+    type DataMarkerDisplayNameShort = UnitsDisplaynameVolumeShortV1;
+    type DataMarkerDisplayNameNarrow = UnitsDisplaynameVolumeNarrowV1;
 }
