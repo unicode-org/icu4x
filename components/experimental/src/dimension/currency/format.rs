@@ -542,6 +542,57 @@ mod tests {
     }
 
     #[test]
+    pub fn test_own_pattern() {
+        // `en-150` has the symbol after the number, but `EUR` has its own pattern there
+        // (`pattern` in CLDR), with the symbol before it.
+        let prefs = locale!("en-150").into();
+        let eur = currency!("EUR");
+        let usd = currency!("USD");
+        let symbol = |prefs, currency| {
+            CurrencyFormatter::try_new_symbol(prefs, currency, Default::default()).unwrap()
+        };
+        check(&symbol(prefs, eur), "1234.5", "€1,234.50");
+        check(&symbol(prefs, eur), "-1234.5", "-€1,234.50");
+        check(&symbol(prefs, usd), "1234.5", "1,234.50 US$");
+
+        // A code has a space, as in the `alphaNextToNumber` patterns.
+        let code = CurrencyFormatter::try_new_code(prefs, eur, Default::default()).unwrap();
+        check(&code, "1234.5", "EUR 1,234.50");
+
+        // Names have a pattern for names, so they don't use it.
+        let name = CurrencyFormatter::try_new_name(prefs, eur).unwrap();
+        check(&name, "1234.5", "1,234.50 euros");
+
+        // It replaces the accounting pattern too, which has parentheses in `ca`.
+        let ca = locale!("ca").into();
+        let esp = CurrencyFormatter::try_new_symbol(ca, currency!("ESP"), accounting()).unwrap();
+        check(&esp, "1234.5", "₧ 1.235");
+        check(&esp, "-1234.5", "-₧ 1.235");
+        let eur_in_ca = CurrencyFormatter::try_new_symbol(ca, eur, accounting()).unwrap();
+        check(&eur_in_ca, "-1234.5", "(1.234,50 €)");
+
+        // `TRY` has its own pattern in `tr`, but it is the same as the standard one, so the
+        // accounting pattern stays.
+        let tr = locale!("tr").into();
+        let lira = CurrencyFormatter::try_new_symbol(tr, currency!("TRY"), accounting()).unwrap();
+        check(&lira, "-1234.5", "(₺1.234,50)");
+
+        // The children of `en-150` inherit it. In `en-AT`, it is `¤ #,##0.00`, which is also
+        // the standard pattern.
+        check(&symbol(locale!("en-DE").into(), eur), "1234.5", "€1.234,50");
+        check(
+            &symbol(locale!("en-AT").into(), eur),
+            "1234.5",
+            "€ 1.234,50",
+        );
+
+        // It is the same for all numbering systems.
+        let arab = locale!("en-150-u-nu-arab").into();
+        check(&symbol(arab, eur), "1234.5", "€١,٢٣٤.٥٠");
+        check(&symbol(arab, usd), "1234.5", "١,٢٣٤.٥٠ US$");
+    }
+
+    #[test]
     pub fn test_cash() {
         /// Formats `value` in `en` with the standard and with the cash usage.
         #[track_caller]

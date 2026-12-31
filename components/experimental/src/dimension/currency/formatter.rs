@@ -153,7 +153,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
         let req_id = decimal_prefs.nu_id(&locale);
         let default_id = DataIdentifierBorrowed::for_locale(&locale);
         let ids = req_id.into_iter().chain(core::iter::once(default_id));
-        let essential = load_with_fallback::<CurrencyEssentialsV1>(provider, ids.clone())?.payload;
+        let essential = load_essentials(provider, currency, &locale, req_id)?;
         let fractions: DataPayload<CurrencyFractionsV1> =
             provider.load(Default::default())?.payload;
         let fraction_info = fractions.get().resolve(currency);
@@ -216,11 +216,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
         let decimal_prefs = DecimalFormatterPreferences::from(&prefs);
 
         let req_id = decimal_prefs.nu_id(&locale);
-        let default_id = DataIdentifierBorrowed::for_locale(&locale);
-        let ids = req_id.into_iter().chain(core::iter::once(default_id));
-        let essential =
-            load_with_fallback::<CurrencyEssentialsV1>(&crate::provider::Baked, ids.clone())?
-                .payload;
+        let essential = load_essentials(&crate::provider::Baked, currency, &locale, req_id)?;
         let fractions: DataPayload<CurrencyFractionsV1> =
             crate::provider::Baked.load(Default::default())?.payload;
         let fraction_info = fractions.get().resolve(currency);
@@ -250,9 +246,7 @@ impl<V: AbstractFormatter> CurrencyFormatter<V> {
         let decimal_prefs = DecimalFormatterPreferences::from(&prefs);
 
         let req_id = decimal_prefs.nu_id(&locale);
-        let default_id = DataIdentifierBorrowed::for_locale(&locale);
-        let ids = req_id.into_iter().chain(core::iter::once(default_id));
-        let essential = load_with_fallback::<CurrencyEssentialsV1>(provider, ids.clone())?.payload;
+        let essential = load_essentials(provider, currency, &locale, req_id)?;
         let fractions: DataPayload<CurrencyFractionsV1> =
             provider.load(Default::default())?.payload;
         let fraction_info = fractions.get().resolve(currency);
@@ -1748,6 +1742,28 @@ fn select_essentials_pattern<'a>(
         essentials.get_positive(letters)
     };
     (positive_pattern, sign)
+}
+
+/// Loads the patterns for a currency.
+///
+/// These are the currency's own patterns, if it has them in the locale (`EUR` in `en-150`),
+/// and otherwise the ones for the numbering system in `nu_id`, or the locale's default ones.
+fn load_essentials(
+    provider: &(impl DataProvider<CurrencyEssentialsV1> + ?Sized),
+    currency: CurrencyType,
+    locale: &DataLocale,
+    nu_id: Option<DataIdentifierBorrowed>,
+) -> Result<DataPayload<CurrencyEssentialsV1>, DataError> {
+    let iso_code = currency.iso_code();
+    let currency_id = DataMarkerAttributes::try_from_str(&iso_code)
+        .ok()
+        .map(|attributes| {
+            DataIdentifierBorrowed::for_marker_attributes_and_locale(attributes, locale)
+        });
+    let default_id = DataIdentifierBorrowed::for_locale(locale);
+
+    let ids = currency_id.into_iter().chain(nu_id).chain([default_id]);
+    Ok(load_with_fallback(provider, ids)?.payload)
 }
 
 // TODO: Discuss reusing the `load_with_fallback` helper from `icu_decimal`

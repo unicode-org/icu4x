@@ -94,6 +94,17 @@ mod tests {
     }
 
     #[test]
+    pub fn test_own_pattern() {
+        // `EUR` has its own pattern in `en-150`, with the symbol before the number.
+        let prefs = locale!("en-150").into();
+        let symbol = |currency| {
+            CurrencyFormatter::try_new_compact_symbol(prefs, currency, Default::default()).unwrap()
+        };
+        check(&symbol(currency!("EUR")), "12345.67", "€12K");
+        check(&symbol(currency!("USD")), "12345.67", "12K US$");
+    }
+
+    #[test]
     pub fn test_code() {
         let prefs = locale!("en-US").into();
         let usd = currency!("USD");

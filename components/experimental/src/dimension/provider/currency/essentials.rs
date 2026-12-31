@@ -14,7 +14,11 @@ use icu_pattern::{DoublePlaceholderKey, DoublePlaceholderPattern, PatternItem};
 icu_provider::data_marker!(
     /// Provides standard and accounting currency patterns for currency formatting.
     ///
-    /// This data is keyed by locale (with an optional numbering system marker attribute), not by currency.
+    /// The marker attributes are one of:
+    /// - empty, for the patterns of the locale's default numbering system,
+    /// - `<numbering system>`, for the patterns of another numbering system,
+    /// - `<currency>`, for a currency that has its own pattern in the locale (CLDR's
+    ///   `<pattern>` in `<currency>`), such as `EUR` in `en-150`.
     CurrencyEssentialsV1,
     CurrencyEssentials<'static>
 );
