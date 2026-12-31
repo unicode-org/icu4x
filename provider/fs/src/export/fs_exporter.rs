@@ -152,7 +152,7 @@ impl DataExporter for FilesystemExporter {
         fs::create_dir_all(&path_buf)
             .map_err(|e| DataError::from(e).with_path_context(&path_buf))?;
         let mut string_path = path_buf.into_os_string();
-        write!(&mut string_path, "/{}", id.locale).expect("infallible");
+        let _infallible = write!(&mut string_path, "/{}", id.locale);
         path_buf = PathBuf::from(string_path);
 
         self.create_file(

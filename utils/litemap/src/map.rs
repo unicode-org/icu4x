@@ -726,26 +726,17 @@ where
     /// ```
     /// use litemap::LiteMap;
     ///
-    /// /// Helper function to unwrap an `Infallible` result from the insertion function
-    /// fn unwrap_infallible<T>(result: Result<T, core::convert::Infallible>) -> T {
-    ///     result.unwrap_or_else(|never| match never {})
-    /// }
-    ///
     /// let mut map = LiteMap::new_vec();
     /// map.insert(1, "one");
     /// map.insert(3, "three");
     ///
     /// // 2 is not yet in the map...
-    /// let result1 = unwrap_infallible(
-    ///     map.try_get_or_insert(2, |_| Ok("two"))
-    /// );
+    /// let Ok(result1) = map.try_get_or_insert(2, |_| Ok::<_, core::convert::Infallible>("two"));
     /// assert_eq!(result1.1, &"two");
     /// assert_eq!(map.len(), 3);
     ///
     /// // ...but now it is.
-    /// let result1 = unwrap_infallible(
-    ///     map.try_get_or_insert(2, |_| Ok("TWO"))
-    /// );
+    /// let Ok(result1) = map.try_get_or_insert(2, |_| Ok::<_, core::convert::Infallible>("TWO"));
     /// assert_eq!(result1.1, &"two");
     /// assert_eq!(map.len(), 3);
     /// ```
