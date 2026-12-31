@@ -27,15 +27,15 @@ pub struct DigitalDurationData<'data> {
     pub separator: Cow<'data, str>,
 
     /// The number of digits to pad hours when hour, minutes and seconds must be displayed.
-    /// Calculated from the hms pattern.
+    /// Calculated from the `hms` pattern.
     pub hms_padding: HmsPadding,
 
     /// The number of digits to pad hours when only hour and minutes must be displayed.
-    /// Calculated from the hm pattern.
+    /// Calculated from the `hm` pattern.
     pub hm_padding: HmPadding,
 
     /// The number of digits to pad minutes when only minutes and seconds must be displayed.
-    /// Calculated from the ms pattern.
+    /// Calculated from the `ms` pattern.
     pub ms_padding: MsPadding,
 }
 

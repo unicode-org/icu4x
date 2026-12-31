@@ -15,7 +15,7 @@ pub use icu_decimal::options::GroupingStrategy;
 #[non_exhaustive]
 pub struct RelativeTimeFormatterOptions {
     /// Whether to always use numeric formatting for time, or to allow
-    /// locale-specific non-numeric phrases like `"yesterday"` or `"today"`.
+    /// locale-specific non-numeric phrases like `yesterday` or `today`.
     ///
     /// Default is [`Numeric::Always`].
     ///
@@ -142,13 +142,13 @@ impl From<RelativeTimeFormatterOptions> for DecimalFormatterOptions {
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Default, Hash)]
 #[non_exhaustive]
 pub enum Numeric {
-    /// Always use numeric formatting (for example, `"1 day ago"` or `"in 0 days"`).
+    /// Always use numeric formatting (for example, `1 day ago` or `in 0 days`).
     ///
     /// This is the default.
     #[default]
     Always,
 
     /// Automatically select special non-numeric formatting when available (for example,
-    /// `"yesterday"` or `"today"`), falling back to numeric formatting otherwise.
+    /// `yesterday` or `today`), falling back to numeric formatting otherwise.
     Auto,
 }

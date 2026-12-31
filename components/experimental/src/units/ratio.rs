@@ -30,31 +30,31 @@ pub enum RatioFromStrError {
 
     /// The ratio string contains multiple slashes.
     ///
-    /// For example, "1/2/3".
+    /// For example, `1/2/3`.
     #[displaydoc("The ratio string contains multiple slashes")]
     MultipleSlashes,
 
     /// The ratio string contains non-numeric characters in fractions.
     ///
-    /// For example, "1/2A".
+    /// For example, `1/2A`.
     #[displaydoc("The ratio string contains non-numeric characters in fractions")]
     NonNumericCharactersInFractions,
 
     /// The ratio string contains multiple scientific notations.
     ///
-    /// For example, "1.5E6E6".
+    /// For example, `1.5E6E6`.
     #[displaydoc("The ratio string contains multiple scientific notations")]
     MultipleScientificNotations,
 
     /// The ratio string contains multiple decimal points.
     ///
-    /// For example, "1.5.6".
+    /// For example, `1.5.6`.
     #[displaydoc("The ratio string contains multiple decimal points")]
     MultipleDecimalPoints,
 
     /// The exponent part of the ratio string is not an integer.
     ///
-    /// For example, "1.5E6.5".
+    /// For example, `1.5E6.5`.
     #[displaydoc("The exponent part of the ratio string is not an integer")]
     ExponentPartIsNotAnInteger,
 

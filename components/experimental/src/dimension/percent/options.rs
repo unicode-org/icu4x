@@ -24,15 +24,15 @@ impl From<Display> for PercentFormatterOptions {
 pub enum Display {
     /// Format the Percent to display with the standard formatting for the locale.
     ///
-    /// For example 123 -> 123% in en-US.
+    /// For example `123` -> `123%` in `en-US`.
     #[default]
     Standard,
     /// Format the Percent to display as an approximate value.
     ///
-    /// For example 123 -> ~123% in en-US.
+    /// For example `123` -> `~123%` in `en-US`.
     Approximate,
     /// Format the Percent to display with an explicit sign.
     ///
-    /// For example 123 -> +123% in en-US.
+    /// For example `123` -> `+123%` in `en-US`.
     ExplicitSign,
 }

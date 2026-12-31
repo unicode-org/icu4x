@@ -2,7 +2,7 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-//! This module contains types and implementations for the Displaynames component.
+//! This module contains types and implementations for the display names component.
 
 use crate::displaynames::options::*;
 use crate::displaynames::provider::*;

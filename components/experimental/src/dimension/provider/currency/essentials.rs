@@ -73,7 +73,7 @@ pub enum SymbolEdgeLetters {
     Neither,
     /// Only the first character is a letter, like `US$`.
     First,
-    /// Only the last character is a letter, like `$US` (USD in `fr`).
+    /// Only the last character is a letter, like `$US` (`USD` in `fr`).
     Last,
     /// Both ends are letters, like an ISO code (`USD`).
     Both,

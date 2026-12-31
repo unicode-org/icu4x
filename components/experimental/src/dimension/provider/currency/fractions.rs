@@ -44,7 +44,7 @@ impl CurrencyFractions<'_> {
     /// Resolves fraction and rounding information for a given currency code.
     ///
     /// The resolution follows a 2-step hierarchy per UTS #35 supplemental `<currencyData>`:
-    /// 1. Currency-specific override in the global map (e.g., JPY = 0 decimals).
+    /// 1. Currency-specific override in the global map (e.g., `JPY` = 0 decimals).
     /// 2. Global default precision (`DEFAULT` in supplemental currency data).
     pub fn resolve(&self, currency: crate::dimension::currency::CurrencyType) -> FractionInfo {
         let iso_code = currency.iso_code().to_unvalidated();

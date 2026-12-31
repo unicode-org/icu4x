@@ -35,7 +35,7 @@ icu_provider::data_marker!(
 /// as we enforce uniqueness on some tags where the documentation doesn't specify any of these
 /// constraints.
 ///
-/// e.g. : initialPattern has no upper bound, DTD allows for the element to be specified any number
+/// e.g. : `initialPattern` has no upper bound, DTD allows for the element to be specified any number
 /// of times, while in this implementation we are restraining it to the 2 documented types
 /// (`initial`, `initialSequence`).
 #[derive(Debug, PartialEq, Clone, yoke::Yokeable, zerofrom::ZeroFrom)]
@@ -80,7 +80,7 @@ pub struct PersonNamesFormat<'data> {
 icu_provider::data_struct!(PersonNamesFormat<'_>, #[cfg(feature = "datagen")]);
 
 /// Person Name Attributes.
-/// {order=givenFirst, length=long, usage=referring, formality=formal}
+/// `{order=givenFirst, length=long, usage=referring, formality=formal}`
 #[derive(Debug)]
 pub enum PersonNamesFormattingAttributes {
     GivenFirst,

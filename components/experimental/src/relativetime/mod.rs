@@ -5,8 +5,8 @@
 //! Locale-sensitive relative time formatting.
 //!
 //! This module provides [`RelativeTimeFormatter`], which formats signed numeric time
-//! offsets into localized strings such as `"in 5 seconds"`, `"2 hours ago"`, or
-//! `"yesterday"`.
+//! offsets into localized strings such as `in 5 seconds`, `2 hours ago`, or
+//! `yesterday`.
 //!
 //! Each [`RelativeTimeFormatter`] constructor selects a specific time unit and width,
 //! while [`options::RelativeTimeFormatterOptions`] controls
@@ -15,7 +15,7 @@
 //!
 //! This module is part of [`icu_experimental`](crate) and its API is still unstable.
 //! To track stabilization progress or share feedback, see
-//! [icu4x#802](https://github.com/unicode-org/icu4x/issues/802).
+//! [`icu4x#802`](https://github.com/unicode-org/icu4x/issues/802).
 //!
 //! # Examples
 //!

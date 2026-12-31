@@ -674,21 +674,21 @@ mod sealed {
 
 /// A forward match.
 ///
-/// For example, forward-matching `"aft"` on the input `"previous|after"`, with the cursor at the `'|'`,
-/// would return a match, forward-matching `"fter"` would not.
+/// For example, forward-matching `aft` on the input `previous|after`, with the cursor at the `'|'`,
+/// would return a match, forward-matching `fter` would not.
 pub(super) struct Forward;
 /// A reverse match.
 ///
-/// For example, reverse-matching `"ious"` on the input `"previous|after"`, with the cursor at the `'|'`,
-/// would return a match, reverse-matching `"prev"` would not.
+/// For example, reverse-matching `ious` on the input `previous|after`, with the cursor at the `'|'`,
+/// would return a match, reverse-matching `prev` would not.
 pub(super) struct Reverse;
 /// The direction a match can be applied. Used in [`Utf8Matcher`].
 ///
-/// See [`Forward`] and [`Reverse`] for implementors.
+/// See [`Forward`] and [`Reverse`] for implementers.
 ///
 /// <div class="stab unstable">
 /// 🚫 This trait is sealed; it cannot be implemented by user code. If an API requests an item that implements this
-/// trait, please consider using a type from the implementors listed below.
+/// trait, please consider using a type from the implementers listed below.
 /// </div>
 pub(super) trait MatchDirection: sealed::Sealed {}
 impl MatchDirection for Forward {}
@@ -751,7 +751,7 @@ struct MatchLengths {
 ///
 /// A noteworthy feature of `Insertable`'s are getting back a *valid* sub-`Replaceable` for
 /// full-blown transliteration of the replacement. This means that despite the grow-only
-/// nature of this Insertable, we can do arbitrary replacements.
+/// nature of this `Insertable`, we can do arbitrary replacements.
 ///
 /// Furthermore, an `Insertable` takes care of updating its parent's cursor.
 ///

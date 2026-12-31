@@ -16,7 +16,7 @@ use crate::relativetime::{
 /// [`Part`](writeable::Part)s used by [`FormattedRelativeTime`].
 ///
 /// [`FormattedRelativeTime`] emits [`parts::LITERAL`] for [`Numeric::Auto`] special
-/// relative phrases (such as `"yesterday"` or `"today"`) and [`parts::NUMBER`] around
+/// relative phrases (such as `yesterday` or `today`) and [`parts::NUMBER`] around
 /// the inner [`icu::decimal::parts`](icu_decimal::parts) parts.
 ///
 /// # Examples
@@ -60,10 +60,10 @@ pub mod parts {
 
     /// The [`Part`] used by [`FormattedRelativeTime`](crate::relativetime::FormattedRelativeTime) to mark
     /// a [`Numeric::Auto`](crate::relativetime::options::Numeric::Auto) special relative phrase
-    /// (such as `"yesterday"` or `"today"`).
+    /// (such as `yesterday` or `today`).
     ///
-    /// * `category`: `"datetimeRelative"`
-    /// * `value`: `"literal"`
+    /// * `category`: `datetimeRelative`
+    /// * `value`: `literal`
     pub const LITERAL: Part = Part {
         category: "datetimeRelative",
         value: "literal",
@@ -72,8 +72,8 @@ pub mod parts {
     /// The [`Part`] used by [`FormattedRelativeTime`](crate::relativetime::FormattedRelativeTime) to mark the
     /// formatted number in a relative time string.
     ///
-    /// * `category`: `"datetimeRelative"`
-    /// * `value`: `"number"`
+    /// * `category`: `datetimeRelative`
+    /// * `value`: `number`
     pub const NUMBER: Part = Part {
         category: "datetimeRelative",
         value: "number",

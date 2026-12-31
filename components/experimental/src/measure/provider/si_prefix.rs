@@ -5,7 +5,7 @@
 use alloc::string::String;
 use core::fmt::Write;
 
-/// Represents the base of an si prefix.
+/// Represents the base of an SI prefix.
 #[zerovec::make_ule(BaseULE)]
 #[cfg_attr(feature = "datagen", derive(serde::Serialize, databake::Bake))]
 #[cfg_attr(feature = "datagen", databake(path = icu_experimental::measure::provider::si_prefix))]
@@ -13,11 +13,11 @@ use core::fmt::Write;
 #[derive(Copy, Clone, Debug, PartialOrd, Ord, PartialEq, Eq, Default)]
 #[repr(u8)]
 pub enum Base {
-    /// The base of the si prefix is 10.
+    /// The base of the SI prefix is 10.
     #[default]
     Decimal = 0,
 
-    /// The base of the si prefix is 2.
+    /// The base of the SI prefix is 2.
     Binary = 1,
 }
 
@@ -29,15 +29,15 @@ pub enum Base {
 #[cfg_attr(feature = "datagen", databake(path = icu_experimental::measure::provider::si_prefix))]
 #[cfg_attr(feature = "serde", derive(serde::Deserialize))]
 pub struct SiPrefix {
-    /// The absolute value of the power of the si prefix.
+    /// The absolute value of the power of the SI prefix.
     pub power: i8,
 
-    /// The base of the si prefix.
+    /// The base of the SI prefix.
     pub base: Base,
 }
 
 impl SiPrefix {
-    /// Appends the short representation of the si prefix to the given string.
+    /// Appends the short representation of the SI prefix to the given string.
     pub(crate) fn append_short_representation(self, buff: &mut String) {
         buff.push(match self.base {
             Base::Decimal => 'D',

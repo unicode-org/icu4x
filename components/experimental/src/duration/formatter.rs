@@ -56,7 +56,7 @@ prefs_convert!(DurationFormatterPreferences, ListFormatterPreferences);
 ///
 /// 1. Rendering with different styles for each unit
 /// 2. Digital formatting style
-/// 3. Positive and negative duraitons
+/// 3. Positive and negative durations
 ///
 /// Read more about the options in the [`options`](super::options) module.
 ///

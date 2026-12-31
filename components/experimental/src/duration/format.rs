@@ -73,7 +73,7 @@ pub struct FormattedDuration<'l> {
 }
 
 /// Exists to allow creating lists of heterogeneous [`Writeable`]s to pass to [`ListFormatter`].
-/// The (Unit, Decimal) pair is used to crerate [`FormattedUnit`]s.
+/// The (Unit, Decimal) pair is used to create [`FormattedUnit`]s.
 type HeterogenousToFormatter = Either<DigitalDuration, (Unit, Decimal)>;
 
 /// Describes a formatted duration.
@@ -227,8 +227,8 @@ impl FormattedDuration<'_> {
     }
 
     /// Section 1.1.7
-    /// Computes the sum of all values in durationFormat units with "fractional" style,
-    /// expressed as a fraction of the smallest unit of durationFormat that does not use "fractional" style.
+    /// Computes the sum of all values in `durationFormat` units with "fractional" style,
+    /// expressed as a fraction of the smallest unit of `durationFormat` that does not use "fractional" style.
     /// then adds the first non-fractional unit and returns it.
     ///
     /// Divergence from standard: adds the first non-fractional unit as well.
@@ -579,8 +579,8 @@ impl FormattedDuration<'_> {
         self.list_format_parts(parts_list, sink)
     }
 
-    /// 1.1.13 `ListFormatParts` ( durationFormat, partitionedPartsList )
-    /// Given a partitioned part list of formatted duration parts, it creates and returns a List with all the corresponding parts according to the effective locale and the formatting options of durationFormat.
+    /// 1.1.13 `ListFormatParts ( durationFormat, partitionedPartsList )`
+    /// Given a partitioned part list of formatted duration parts, it creates and returns a List with all the corresponding parts according to the effective locale and the formatting options of `durationFormat`.
     fn list_format_parts<V: PartsWrite + ?Sized, const CAP: usize>(
         &self,
         parts_list: SmallVec<[HeterogenousToFormatter; CAP]>,

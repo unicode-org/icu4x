@@ -28,8 +28,8 @@
 //! Conversion rules are encoded using `str`s, and private use code points are used to represent
 //! the special constructs that can appear in a conversion rule (`UnicodeSets`, quantifiers, ...).
 //! This works as follows:
-//! * We use PUP (15), code points U+F0000 to U+FFFFD (inclusive)
-//! * A private use code point simply encodes an integer, obtained by subtracting U+F0000 from it
+//! * We use PUP (15), code points `U+F0000` to `U+FFFFD` (inclusive)
+//! * A private use code point simply encodes an integer, obtained by subtracting `U+F0000` from it
 //! * The integer is used as an index into `VarTable`
 //! * As a `VarTable` has multiple `VarZeroVec`s (one for each special construct), an index
 //!   overflows into the following `VZV`s:

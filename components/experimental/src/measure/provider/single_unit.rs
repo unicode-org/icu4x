@@ -19,10 +19,10 @@ pub struct SingleUnit {
     /// The power of the unit.
     pub power: i8,
 
-    /// The si base of the unit.
+    /// The SI base of the unit.
     pub si_prefix: SiPrefix,
 
-    /// The id of the unit.
+    /// The ID of the unit.
     pub unit_id: UnitID,
 }
 
@@ -31,7 +31,7 @@ impl SingleUnit {
     ///
     /// The format of the short representation is as follows:
     /// 1. If the power is not 1, the power is prefixed with "P" followed by the power value.
-    /// 2. If the si prefix power is not 0, the si prefix is represented by its base character ('D' for Decimal, 'B' for Binary) followed by the prefix power value.
+    /// 2. If the SI prefix power is not 0, the SI prefix is represented by its base character ('D' for Decimal, 'B' for Binary) followed by the prefix power value.
     /// 3. The unit ID is prefixed with "I" and appended to the string.
     pub(crate) fn append_short_representation(self, buff: &mut String) {
         if self.power != 1 {

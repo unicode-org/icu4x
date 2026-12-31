@@ -53,7 +53,7 @@ pub mod multi {
     //! This submodule is useful for applications that need to display multiple names
     //! of the same type, such as a list of regions or scripts.
     //!
-    //! See [the parent module](mod@super) for a comparison of single and multi.
+    //! See [the parent module](mod@super) for a comparison of `single` and `multi`.
     use super::displaynames;
     pub use displaynames::LanguageDisplayNames;
     pub use displaynames::LocaleDisplayNamesFormatter;
@@ -62,7 +62,7 @@ pub mod multi {
     pub use displaynames::VariantDisplayNames;
 }
 
-/// The single displaynames APIs have been moved to `icu_locale::names`.
+/// The single display names APIs have been moved to `icu_locale::names`.
 pub mod single {}
 
 pub use displaynames::DisplayNamesPreferences;

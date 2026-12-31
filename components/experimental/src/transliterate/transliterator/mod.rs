@@ -585,7 +585,7 @@ impl Transliterator {
     /// See [`CustomTransliterator`].
     ///
     /// # Example
-    /// Overriding `"de-t-de-d0-ascii"`'s dependency on `"und-t-und-Latn-d0-ascii"`:
+    /// Overriding `de-t-de-d0-ascii`'s dependency on `und-t-und-Latn-d0-ascii`:
     /// ```
     /// use core::ops::Range;
     /// use icu::experimental::transliterate::{

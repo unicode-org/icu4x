@@ -166,7 +166,7 @@ impl CurrencySymbol<'_> {
 
     /// Returns the symbol as a string slice.
     ///
-    /// Returns `""` for the ISO-code and no-currency markers, so check
+    /// Returns empty for the ISO-code and no-currency markers, so check
     /// [`Self::is_iso_code`] and [`Self::is_no_currency`] first.
     pub fn as_str(&self) -> &str {
         &self.0.variable
@@ -177,9 +177,9 @@ impl CurrencySymbol<'_> {
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum CurrencySymbolWidth {
-    /// Standard or short currency symbol (e.g. `"$"` or `"CA$"`).
+    /// Standard or short currency symbol (e.g. `$` or `CA$`).
     Short,
-    /// Narrow currency symbol (e.g. `"$"`).
+    /// Narrow currency symbol (e.g. `$`).
     ///
     /// Data for this width falls back to the standard symbol at datagen time: if CLDR
     /// defines no narrow symbol for a currency, the narrow entry carries the standard

@@ -81,12 +81,12 @@ pub(crate) enum CurrencyFormatterData {
     },
 }
 
-/// Determines the behavior when the locale's symbol is intentionally empty (U+200B as a
-/// CLDR hack, stored as `""` by datagen). See CLDR-19771 and CLDR-19798.
+/// Determines the behavior when the locale's symbol is intentionally empty (`U+200B` as a
+/// CLDR hack, stored as empty by datagen). See CLDR-19771 and CLDR-19798.
 ///
 /// Right now, decimal currency formatting uses [`Self::NoCurrency`] (`12,345$67`).
 /// TODO(#8454): Compact currency formatting uses [`Self::IsoCode`]
-/// (`"1,3\u{a0}mil\u{a0}PTE"`) until CLDR-19798 is fixed.
+/// (`1,3\u{a0}mil\u{a0}PTE`) until CLDR-19798 is fixed.
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum EmptySymbolFallback {
     /// Use the no-currency pattern.

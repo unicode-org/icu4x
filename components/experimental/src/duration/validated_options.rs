@@ -278,7 +278,7 @@ impl ValidatedDurationFormatterOptions {
     }
 }
 
-/// Validated options builder for [DurationFormatter](DurationFormatter).
+/// Validated options builder for [`DurationFormatter`](crate::duration::DurationFormatter).
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 struct ValidatedDurationFormatterOptionsBuilder {
     base: BaseStyle,

@@ -35,27 +35,27 @@ pub enum PatternKey {
 ///
 /// The serialization model packages the pattern item in a single byte.
 ///
-/// The first two bits (b7 & b6) determine the variant of the pattern key:
+/// The first two bits (`b7` & `b6`) determine the variant of the pattern key:
 /// - `00`: `Binary`
 /// - `01`: `Decimal`
 /// - `10`: `Power`
 /// - `11`: Forbidden
 ///
-/// The next 6 bits (b5 to b0) determine the value of the pattern key:
+/// The next 6 bits (`b5` to `b0`) determine the value of the pattern key:
 /// - For `Binary`, the value is mapped directly to the pattern value.
 /// - For `Decimal`:
-///     - b5 is determining the sign of the value. if b5 is 0, the value is positive. if b5 is 1, the value is negative.
-///     - b4 to b0 are determining the magnitude of the value.
+///     - `b5` is determining the sign of the value. if `b5` is 0, the value is positive. if `b5` is 1, the value is negative.
+///     - `b4` to `b0` are determining the magnitude of the value.
 /// - For `Power`:
-///     - b5 and b4 represent the power value, which can be `10` to represent `Two` and `11` to represent `Three`.
-///     - b3 to b0 represent the count value, which can be:
+///     - `b5` and `b4` represent the power value, which can be `10` to represent `Two` and `11` to represent `Three`.
+///     - `b3` to `b0` represent the count value, which can be:
 ///         - `0000`: Zero
 ///         - `0001`: One
 ///         - `0010`: Two
 ///         - `0011`: Few
 ///         - `0100`: Many
 ///         - `0101`: Other
-///     - Note: In the `Power` case, b3 is always 0, and when b2 is 1, b1 must be 0.
+///     - Note: In the `Power` case, `b3` is always 0, and when `b2` is 1, `b1` must be 0.
 #[derive(Copy, Clone, PartialOrd, Ord, PartialEq, Eq, Debug)]
 pub struct PatternKeyULE(u8);
 
