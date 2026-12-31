@@ -71,7 +71,7 @@ impl<'a> ParseState<'a> {
     }
 }
 
-/// # nom Input Adapters
+/// # `nom` Input Adapters
 ///
 /// These trait implementations provide access to the internal input string for
 /// functions originating in [`nom`].

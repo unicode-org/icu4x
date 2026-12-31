@@ -52,7 +52,7 @@ macro_rules! type_id {
 }
 
 type_id!(
-    /// Reads a root table resource type ID. Note that `"(nofallback)"` may only
+    /// Reads a root table resource type ID. Note that `(nofallback)` may only
     /// appear on the root resource.
     root_table_type,
     "table(nofallback)",
@@ -357,7 +357,7 @@ where
     Ok((input, (is_fallback_enabled, resource)))
 }
 
-/// Reads an array resource consisting of any number of hetereogeneously-typed
+/// Reads an array resource consisting of any number of heterogeneously-typed
 /// resources, optionally separated by commas.
 fn array_resource<'a, E>(input: ParseState<'a>) -> IResult<ParseState<'a>, Resource<'a>, E>
 where
@@ -511,7 +511,7 @@ where
 /// a string representing the contents of a text-based resource bundle file.
 ///
 /// Note that the partial [specification] of the text-based format allows for
-/// files to be in encodings other than UTF-8 and indicates that autodetection
+/// files to be in encodings other than UTF-8 and indicates that auto-detection
 /// of encoding should occur. At present, `Reader` only supports input as
 /// UTF-8.
 ///

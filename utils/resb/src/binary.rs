@@ -151,7 +151,7 @@ primitive_enum!(
     /// A family of character sets used to represent the characters of key strings.
     #[derive(Clone, Copy, Debug, Eq, PartialEq)]
     enum CharsetFamily {
-        /// The ASCII family of character sets, such as ASCII, latin1, and
+        /// The ASCII family of character sets, such as ASCII, Latin-1, and
         /// UTF-8.
         Ascii = 0,
 
@@ -170,8 +170,8 @@ primitive_enum!(
     ///
     /// The representation is distinct from the resource type as presented to
     /// consumers. Some resource types may have multiple possible
-    /// representations, depending on the [`FormatVersion`] and—in the case of
-    /// collections—number and type of their constituent resources.
+    /// representations, depending on the [`FormatVersion`] and — in the case of
+    /// collections — number and type of their constituent resources.
     enum ResourceReprType {
         /// A string resource. Not yet supported.
         _String = 0,
@@ -190,7 +190,7 @@ primitive_enum!(
         /// boundary), and `n` 32-bit resource descriptors. For details on the
         /// representation of resource descriptors, see [`ResDescriptor`].
         ///
-        /// The `i`th entry in the resulting table is a a pair of the `i`th key
+        /// The `i`th entry in the resulting table is a pair of the `i`th key
         /// and the `i`th resource.
         Table = 2,
 
