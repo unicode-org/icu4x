@@ -4,9 +4,8 @@
 
 use core::str::FromStr;
 
-use crate::cal::abstract_gregorian::AbstractGregorianYear;
 use crate::cal::iso::IsoDateInner;
-use crate::calendar_arithmetic::{ArithmeticDate, VALID_RD_RANGE};
+use crate::calendar_arithmetic::VALID_RD_RANGE;
 use crate::types::RataDie;
 use crate::{AsCalendar, Calendar, Date, Iso, RangeError};
 use calendrical_calculations::gregorian::fixed_from_gregorian;
@@ -168,11 +167,11 @@ impl<A: AsCalendar> Date<A> {
                     <= VALID_RD_RANGE.end().to_i64_date()
         );
 
-        Ok(IsoDateInner(ArithmeticDate::new_unchecked(
-            AbstractGregorianYear::from_iso_year(date_record.year),
+        Ok(IsoDateInner::new_unchecked(
+            date_record.year,
             date_record.month,
             date_record.day,
-        )))
+        ))
     }
 }
 

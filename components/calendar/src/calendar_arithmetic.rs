@@ -23,12 +23,14 @@ use core::ops::Sub;
 /// Internally we don't care about this invariant.
 pub(crate) const CONSTRUCTOR_YEAR_RANGE: RangeInclusive<i32> = -9999..=9999;
 
-/// This is a fundamental invariant of `ArithmeticDate` and by extension all our
-/// date types. Constructors that don't check [`CONSTRUCTOR_YEAR_RANGE`] check this range.
+/// The valid [`RataDie`] range for [`Date`](crate::Date).
 ///
-/// This is the range used by `Date::from_rata_die`, `Date::try_from_fields`,
-/// and Date arithmetic operations.
-pub(crate) const VALID_RD_RANGE: RangeInclusive<RataDie> =
+/// This is a fundamental invariant of all date types (see [`Date#date-ranges`](crate::Date#date-ranges)).
+/// This is the range used by [`Date::from_rata_die`](crate::Date::from_rata_die),
+/// [`Date::try_from_fields`](crate::Date::try_from_fields),
+/// [`Date::new_gregorian_unchecked`](crate::Date::new_gregorian_unchecked),
+/// and date arithmetic operations.
+pub const VALID_RD_RANGE: RangeInclusive<RataDie> =
     calendrical_calculations::gregorian::fixed_from_gregorian(-999999, 1, 1)
         ..=calendrical_calculations::gregorian::fixed_from_gregorian(999999, 12, 31);
 

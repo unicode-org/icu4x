@@ -14,6 +14,8 @@
 # Please check in with @Manishearth, @robertbastian, or @sffc if you have questions
 
 
+icu::calendar::Date::new_gregorian_unchecked#FnInStruct
+icu::calendar::types::VALID_RD_RANGE#Constant
 icu::collator::CollationKeySink::finish#FnInTrait
 icu::collator::CollationKeySink::write#FnInTrait
 icu::collator::CollationKeySink::write_byte#FnInTrait

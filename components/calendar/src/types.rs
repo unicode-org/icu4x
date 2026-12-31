@@ -14,6 +14,8 @@ use zerovec::ule::AsULE;
 pub use crate::duration::DateDuration;
 use crate::{calendar_arithmetic::ArithmeticDate, error::MonthCodeParseError};
 
+pub use crate::calendar_arithmetic::VALID_RD_RANGE;
+
 #[cfg(doc)]
 use crate::Date;
 
