@@ -124,7 +124,7 @@ impl UtcOffsetRecord {
         matches!(self, Self::MinutePrecision(_))
     }
 
-    /// Returrns a zerod UTC Offset in minute precision
+    /// Returns a zeroed UTC Offset in minute precision
     pub fn zero() -> Self {
         Self::MinutePrecision(MinutePrecisionOffset::zero())
     }
@@ -170,7 +170,7 @@ impl UtcOffsetRecord {
     }
 }
 
-/// A minute preicision UTC offset
+/// A minute precision UTC offset
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[allow(clippy::exhaustive_structs)] // Minute precision offset can only be a sign, hour and minute field
 pub struct MinutePrecisionOffset {
@@ -214,7 +214,7 @@ pub enum UtcOffsetRecordOrZ {
 }
 
 impl UtcOffsetRecordOrZ {
-    /// Resolves to a [`UtcOffsetRecord`] according to RFC9557: "Z" == "-00:00"
+    /// Resolves to a [`UtcOffsetRecord`] according to RFC 9557: "Z" == "-00:00"
     pub fn resolve_rfc_9557(self) -> UtcOffsetRecord {
         match self {
             UtcOffsetRecordOrZ::Offset(o) => o,

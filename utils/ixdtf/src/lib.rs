@@ -17,8 +17,8 @@
 
 //! Parsers for extended date time string and Duration parsing.
 //!
-//! The [Internet Extended Date/Time Fmt (IXDTF)][rfc9557] is laid out by RFC 9557. RFC 9557
-//! builds on RFC 3339's time stamp specification and ISO 8601 to provide an optional extension
+//! The [Internet Extended Date/Time Format (IXDTF)][rfc9557] is laid out by RFC 9557. RFC 9557
+//! builds on the RFC 3339 timestamp specification and ISO 8601 to provide an optional extension
 //! syntax for date/time strings.
 //!
 //! RFC 9557 also updates the interpretation of `Z` from RFC 3339.
@@ -66,7 +66,7 @@
 //! ## Date/Time Strings
 //!
 //! The extended suffixes laid out by RFC 9557 are optional, so the `IxdtfParser`
-//! will also still parse any valid date time strings described by RFC3339.
+//! will also still parse any valid date time strings described by RFC 3339.
 //!
 //! Example Valid Date Time Strings:
 //!
@@ -250,7 +250,7 @@
 //!
 //! This example shows a duplicate registered key; however, in this case, one
 //! of the registered keys is flagged as critical, which throws an error as
-//! the ixdtf string must be treated as erroneous
+//! the IXDTF string must be treated as erroneous
 //!
 //! ```rust
 //! use ixdtf::{parsers::IxdtfParser, ParseError};
@@ -334,7 +334,7 @@
 //! results in a no-op for that annotation.
 //!
 //! Unless the user’s application has a specific reason to bypass action on an annotation,
-//! such as, custom unknown key handling or superceding a calendar based on it’s critical
+//! such as, custom unknown key handling or superseding a calendar based on its critical
 //! flag, it is recommended to return the annotation value.
 //!
 //! ##### Handler Example
@@ -373,12 +373,12 @@
 //!
 //! ## Additional grammar resources
 //!
-//! Additional resources for Date and Time string grammar can be found in [RFC3339][rfc3339]
+//! Additional resources for Date and Time string grammar can be found in [RFC 3339][rfc3339]
 //! and the [Temporal proposal][temporal-grammar].
 //!
 //! ## Additional Feature
 //!
-//! The `ixdtf` crate also implements an ISO8601 Duration parser (`IsoDurationParser`) that is available under
+//! The `ixdtf` crate also implements an ISO 8601 Duration parser (`IsoDurationParser`) that is available under
 //! the `duration` feature flag. The API for `IsoDurationParser` is the same as `IxdtfParser`, but
 //! parses duration strings over date/time strings.
 //!

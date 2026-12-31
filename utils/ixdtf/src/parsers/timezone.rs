@@ -190,7 +190,7 @@ pub(crate) fn parse_utc_offset_minute_precision_strict<T: EncodingType>(
 
 /// Parse an `UtcOffsetMinutePrecision` node
 ///
-/// Returns the offset and whether the utc parsing includes a minute separator.
+/// Returns the offset and whether the UTC parsing includes a minute separator.
 pub(crate) fn parse_utc_offset_minute_precision<T: EncodingType>(
     cursor: &mut Cursor<T>,
 ) -> ParserResult<Option<(MinutePrecisionOffset, bool)>> {
@@ -205,7 +205,7 @@ pub(crate) fn parse_utc_offset_minute_precision<T: EncodingType>(
     // Advance cursor beyond any TimeSeparator
     let separated = cursor.next_if(is_time_separator)?.is_some();
 
-    // If at the end of the utc, then return.
+    // If at the end of the UTC, then return.
     let Some(minute) = parse_minute_second(cursor, false, separated)? else {
         let offset = MinutePrecisionOffset {
             sign,

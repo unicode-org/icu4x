@@ -7,9 +7,9 @@
 use crate::encoding::EncodingType;
 use crate::{ParseError, ParserResult};
 
-// ==== Mini cursor implementation for Iso8601 targets ====
+// ==== Mini cursor implementation for ISO 8601 targets ====
 
-/// `Cursor` is a small cursor implementation for parsing Iso8601 grammar.
+/// `Cursor` is a small cursor implementation for parsing ISO 8601 grammar.
 #[derive(Debug)]
 pub(crate) struct Cursor<'a, T: EncodingType> {
     pos: usize,
@@ -25,7 +25,7 @@ impl<T: EncodingType> Clone for Cursor<'_, T> {
 }
 
 impl<'a, T: EncodingType> Cursor<'a, T> {
-    /// Create a new cursor from a source UTF8 string.
+    /// Create a new cursor from a source UTF-8 string.
     #[must_use]
     pub fn new(source: &'a [T::CodeUnit]) -> Self {
         Self { pos: 0, source }

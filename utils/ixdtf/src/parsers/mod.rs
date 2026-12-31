@@ -25,8 +25,8 @@ pub(crate) mod timezone;
 #[cfg(test)]
 mod tests;
 
-/// `assert_syntax!` is a parser specific utility macro for asserting a syntax test, and returning the
-/// the provided provided error if the assertion fails.
+/// `assert_syntax!` is a parser specific utility macro for asserting a syntax test, and returning
+/// the provided error if the assertion fails.
 #[macro_export]
 macro_rules! assert_syntax {
     ($cond:expr, $err:ident $(,)?) => {
@@ -39,7 +39,7 @@ macro_rules! assert_syntax {
 /// `IxdtfParser` is the primary parser implementation of `ixdtf`.
 ///
 /// This parser provides various options for parsing date/time strings with the extended notation
-/// laid out in [RFC9557][rfc9557] along with other variations laid out in the [`Temporal`][temporal-proposal].
+/// laid out in [RFC 9557][rfc9557] along with other variations laid out in the [`Temporal`][temporal-proposal].
 ///
 /// ```rust
 /// use ixdtf::{
@@ -89,7 +89,7 @@ impl<'a> IxdtfParser<'a, Utf8> {
         Self::from_utf8(source.as_bytes())
     }
 
-    /// Creates a new `IxdtfParser` from a slice of utf-8 bytes.
+    /// Creates a new `IxdtfParser` from a slice of UTF-8 bytes.
     #[inline]
     #[must_use]
     pub fn from_utf8(source: &'a [u8]) -> Self {
@@ -98,7 +98,7 @@ impl<'a> IxdtfParser<'a, Utf8> {
 }
 
 impl<'a> IxdtfParser<'a, Utf16> {
-    /// Creates a new `IxdtfParser` from a slice of utf-16 bytes.
+    /// Creates a new `IxdtfParser` from a slice of UTF-16 bytes.
     pub fn from_utf16(source: &'a [u16]) -> Self {
         Self::new(source)
     }
@@ -137,7 +137,7 @@ impl<'a, T: EncodingType> IxdtfParser<'a, T> {
         datetime::parse_annotated_date_time(&mut self.cursor, handler)
     }
 
-    /// Parses the source as an extended [YearMonth string][temporal-ym].
+    /// Parses the source as an extended [`YearMonth` string][temporal-ym].
     ///
     /// # Example
     ///
@@ -171,7 +171,7 @@ impl<'a, T: EncodingType> IxdtfParser<'a, T> {
         datetime::parse_annotated_year_month(&mut self.cursor, handler)
     }
 
-    /// Parses the source as an extended [MonthDay string][temporal-md].
+    /// Parses the source as an extended [`MonthDay` string][temporal-md].
     ///
     /// # Example
     ///
@@ -264,7 +264,7 @@ impl<'a> TimeZoneParser<'a, Utf8> {
         Self::from_utf8(source.as_bytes())
     }
 
-    /// Creates a new `TimeZoneParser` from a slice of utf-8 bytes.
+    /// Creates a new `TimeZoneParser` from a slice of UTF-8 bytes.
     #[inline]
     #[must_use]
     pub fn from_utf8(source: &'a [u8]) -> Self {
@@ -273,7 +273,7 @@ impl<'a> TimeZoneParser<'a, Utf8> {
 }
 
 impl<'a> TimeZoneParser<'a, Utf16> {
-    /// Creates a new `TimeZoneParser` from a slice of utf-16 bytes.
+    /// Creates a new `TimeZoneParser` from a slice of UTF-16 bytes.
     pub fn from_utf16(source: &'a [u16]) -> Self {
         Self::new(source)
     }
@@ -290,7 +290,7 @@ impl<'a, T: EncodingType> TimeZoneParser<'a, T> {
     }
 
     /// Parse a time zone identifier that can be either an
-    /// IANA identifer name or minute precision offset.
+    /// IANA identifier name or minute precision offset.
     ///
     /// ## IANA identifier example
     ///
@@ -421,7 +421,7 @@ impl<'a, T: EncodingType> TimeZoneParser<'a, T> {
     }
 }
 
-/// A parser for ISO8601 Duration strings.
+/// A parser for ISO 8601 Duration strings.
 ///
 /// ✨ *Enabled with the `duration` Cargo feature.*
 ///
@@ -472,7 +472,7 @@ impl<'a> IsoDurationParser<'a, Utf8> {
         Self::from_utf8(source.as_bytes())
     }
 
-    /// Creates a new `IsoDurationParser` from a slice of utf-8 bytes.
+    /// Creates a new `IsoDurationParser` from a slice of UTF-8 bytes.
     #[inline]
     #[must_use]
     pub fn from_utf8(source: &'a [u8]) -> Self {
@@ -482,7 +482,7 @@ impl<'a> IsoDurationParser<'a, Utf8> {
 
 #[cfg(feature = "duration")]
 impl<'a> IsoDurationParser<'a, Utf16> {
-    /// Creates a new `IsoDurationParser` from a slice of utf-16 bytes.
+    /// Creates a new `IsoDurationParser` from a slice of UTF-16 bytes.
     #[inline]
     #[must_use]
     pub fn from_utf8(source: &'a [u16]) -> Self {
