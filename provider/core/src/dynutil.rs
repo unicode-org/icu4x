@@ -63,7 +63,7 @@ pub use __impl_casting_upcast as impl_casting_upcast;
 /// [`DynamicDataProvider`] or [`DataProvider`] for one or more `M`, where `M` is a concrete type
 /// that is convertible to `S` via [`UpcastDataPayload`].
 ///
-/// ## Wrapping DataProvider
+/// ## Wrapping `DataProvider`
 ///
 /// If your type implements [`DataProvider`], pass a list of markers as the second argument.
 /// This results in a `DynamicDataProvider` that delegates to a specific marker if the marker

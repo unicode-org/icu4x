@@ -3,11 +3,11 @@
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
 //! This module contains scaffolding for baked providers, typically generated using
-//! databake.
+//! `databake`.
 //!
 //! It can be glob-imported, and includes the [`icu_provider`](crate) prelude.
 //!
-//! This needs the `"baked"` feature to be enabled.
+//! This needs the `baked` feature to be enabled.
 
 pub mod zerotrie;
 use crate::prelude::{DataIdentifierBorrowed, DataMarker, DataPayload};

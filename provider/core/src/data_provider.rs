@@ -225,7 +225,7 @@ where
     }
 }
 
-/// A dynanmic data provider that can determine whether it can load a particular data identifier,
+/// A dynamic data provider that can determine whether it can load a particular data identifier,
 /// potentially cheaper than actually performing the load.
 pub trait DynamicDryDataProvider<M: DynamicDataMarker>: DynamicDataProvider<M> {
     /// This method goes through the motions of [`load_data`], but only returns the metadata.

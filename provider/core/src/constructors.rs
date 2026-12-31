@@ -77,7 +77,7 @@
 //! # Data Providers Over FFI
 //!
 //! Over FFI, there is only one data provider type: [`ICU4XDataProvider`]. Internally, it is an
-//! `enum` between`dyn `[`BufferProvider`] and a unit compiled data variant.
+//! `enum` between `dyn `[`BufferProvider`] and a unit compiled data variant.
 //!
 //! To control for code size, there are two Cargo features, `compiled_data` and `buffer_provider`,
 //! that enable the corresponding items in the enum.
@@ -85,7 +85,7 @@
 //! In Rust ICU4X, a similar enum approach was not taken because:
 //!
 //! 1. Feature-gating the enum branches gets complex across crates.
-//! 2. Without feature gating, users need to carry Serde code even if they're not using it,
+//! 2. Without feature gating, users need to carry `serde` code even if they're not using it,
 //!    violating one of the core value propositions of ICU4X.
 //! 3. We could reduce the number of constructors from 4 to 2 but not to 1, so the educational
 //!    benefit is limited.

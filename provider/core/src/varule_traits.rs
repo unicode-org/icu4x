@@ -36,7 +36,7 @@ pub trait MaybeEncodeAsVarULE: MaybeAsVarULE {
     type EncodeableStruct<'a>: EncodeAsVarULE<Self::EncodedStruct>
     where
         Self: 'a;
-    /// Returns something encodeable to the [`MaybeAsVarULE::EncodedStruct`] that represents
+    /// Returns something encodable to the [`MaybeAsVarULE::EncodedStruct`] that represents
     /// this data struct, or `None` if the data struct does not support this representation.
     fn maybe_as_encodeable<'a>(&'a self) -> Option<Self::EncodeableStruct<'a>>;
 }

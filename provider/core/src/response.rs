@@ -26,7 +26,7 @@ use alloc::sync::Arc as SelectedRc;
 #[derive(Debug, Clone, PartialEq, Default)]
 #[non_exhaustive]
 pub struct DataResponseMetadata {
-    /// The resolved locale of the returned data, if locale fallbacking was performed.
+    /// The resolved locale of the returned data, if locale fallback was performed.
     pub locale: Option<DataLocale>,
     /// The format of the buffer for buffer-backed data, if known (for example, JSON).
     pub buffer_format: Option<crate::buf::BufferFormat>,
@@ -92,7 +92,7 @@ pub struct DataPayload<M: DynamicDataMarker>(pub(crate) DataPayloadInner<M>);
 ///
 /// The type parameter `O` is stored as part of the interior enum, leading to
 /// better stack size optimization. `O` can be as large as the [`DataPayload`]
-/// minus two usizes without impacting stack size.
+/// minus two `usize`s without impacting stack size.
 ///
 /// # Examples
 ///
@@ -397,7 +397,7 @@ where
 
     /// Construct a [`DataPayload`] from a static reference.
     ///
-    /// This is mainly used by databake.
+    /// This is mainly used by `databake`.
     #[inline]
     pub const fn from_static_ref(data: &'static M::DataStruct) -> Self {
         Self(DataPayloadInner::StaticRef(data))

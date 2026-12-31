@@ -2,7 +2,7 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-//! Provides the [`DeserializingBufferProvider`] wrapper, which deserializes data using Serde.
+//! Provides the [`DeserializingBufferProvider`] wrapper, which deserializes data using `serde`.
 //!
 //! Providers that produce opaque buffers that need to be deserialized into concrete data structs,
 //! such as `FsDataProvider`, should implement [`BufferProvider`]. These can be converted into
@@ -19,7 +19,7 @@ use crate::prelude::*;
 use serde::de::Deserialize;
 use yoke::Yokeable;
 
-/// A [`BufferProvider`] that deserializes its data using Serde.
+/// A [`BufferProvider`] that deserializes its data using `serde`.
 #[derive(Debug)]
 pub struct DeserializingBufferProvider<'a, P: ?Sized>(&'a P);
 
@@ -354,7 +354,7 @@ impl DataPayload<crate::export::ExportMarker> {
         serialized_size_impl(self, format, pretty)
     }
 
-    /// Serializes this [`DataPayload`] using a custom serde serializer.
+    /// Serializes this [`DataPayload`] using a custom `serde` serializer.
     #[deprecated(since = "2.5.0", note = "use into_serialized")]
     pub fn serialize<S>(&self, serializer: S) -> Result<(), DataError>
     where

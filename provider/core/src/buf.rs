@@ -25,8 +25,8 @@ impl DynamicDataMarker for BufferMarker {
 
 /// A data provider that returns opaque bytes.
 ///
-/// Generally, these bytes are expected to be deserializable with Serde. To get an object
-/// implementing [`DataProvider`] via Serde, use [`as_deserializing()`].
+/// Generally, these bytes are expected to be deserializable with `serde`. To get an object
+/// implementing [`DataProvider`] via `serde`, use [`as_deserializing()`].
 ///
 /// Passing a  `BufferProvider` to a `*_with_buffer_provider` constructor requires enabling
 /// the deserialization Cargo feature for the expected format(s):
@@ -97,7 +97,7 @@ pub trait BufferProvider: DynamicDataProvider<BufferMarker> {}
 
 impl<P: DynamicDataProvider<BufferMarker> + ?Sized> BufferProvider for P {}
 
-/// An enum expressing all Serde formats known to ICU4X.
+/// An enum expressing all `serde` formats known to ICU4X.
 #[derive(Debug, PartialEq, Eq, Hash, Copy, Clone)]
 #[cfg_attr(feature = "serde", derive(::serde::Serialize, ::serde::Deserialize))]
 #[non_exhaustive]
