@@ -251,7 +251,7 @@ impl<const N: usize> TinyAsciiStr<N> {
     /// digits are truncated, and the lowest-magnitude digits are returned
     /// as the error.
     ///
-    /// Note: this function takes a u32. Larger integer types should probably
+    /// Note: this function takes a `u32`. Larger integer types should probably
     /// not be stored in a `TinyAsciiStr`.
     ///
     /// # Examples
@@ -489,8 +489,8 @@ macro_rules! check_is {
 impl<const N: usize> TinyAsciiStr<N> {
     /// Checks if the value is composed of ASCII alphabetic characters:
     ///
-    ///  * U+0041 'A' ..= U+005A 'Z', or
-    ///  * U+0061 'a' ..= U+007A 'z'.
+    ///  * `U+0041 'A' ..= U+005A 'Z'`, or
+    ///  * `U+0061 'a' ..= U+007A 'z'`.
     ///
     /// # Examples
     ///
@@ -511,9 +511,9 @@ impl<const N: usize> TinyAsciiStr<N> {
 
     /// Checks if the value is composed of ASCII alphanumeric characters:
     ///
-    ///  * U+0041 'A' ..= U+005A 'Z', or
-    ///  * U+0061 'a' ..= U+007A 'z', or
-    ///  * U+0030 '0' ..= U+0039 '9'.
+    ///  * `U+0041 'A' ..= U+005A 'Z'`, or
+    ///  * `U+0061 'a' ..= U+007A 'z'`, or
+    ///  * `U+0030 '0' ..= U+0039 '9'`.
     ///
     /// # Examples
     ///
@@ -534,7 +534,7 @@ impl<const N: usize> TinyAsciiStr<N> {
 
     /// Checks if the value is composed of ASCII decimal digits:
     ///
-    ///  * U+0030 '0' ..= U+0039 '9'.
+    ///  * `U+0030 '0' ..= U+0039 '9'`.
     ///
     /// # Examples
     ///
@@ -640,7 +640,7 @@ impl<const N: usize> TinyAsciiStr<N> {
 
     /// Checks if the value is composed of ASCII alphabetic lower case characters:
     ///
-    ///  * U+0061 'a' ..= U+007A 'z',
+    ///  * `U+0061 'a' ..= U+007A 'z'`,
     ///
     /// # Examples
     ///
@@ -702,7 +702,7 @@ impl<const N: usize> TinyAsciiStr<N> {
 
     /// Checks if the value is composed of ASCII alphabetic upper case characters:
     ///
-    ///  * U+0041 'A' ..= U+005A 'Z',
+    ///  * `U+0041 'A' ..= U+005A 'Z'`,
     ///
     /// # Examples
     ///
@@ -768,7 +768,7 @@ macro_rules! to {
 impl<const N: usize> TinyAsciiStr<N> {
     /// Converts this type to its ASCII lower case equivalent in-place.
     ///
-    /// ASCII letters 'A' to 'Z' are mapped to 'a' to 'z', other characters are unchanged.
+    /// ASCII letters `'A'` to `'Z'` are mapped to `'a'` to `'z'`, other characters are unchanged.
     ///
     /// # Examples
     ///
@@ -812,7 +812,7 @@ impl<const N: usize> TinyAsciiStr<N> {
 
     /// Converts this type to its ASCII upper case equivalent in-place.
     ///
-    /// ASCII letters 'a' to 'z' are mapped to 'A' to 'Z', other characters are unchanged.
+    /// ASCII letters `'a'` to `'z'` are mapped to `'A'` to `'Z'`, other characters are unchanged.
     ///
     /// # Examples
     ///
