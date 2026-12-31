@@ -42,7 +42,7 @@ impl Wasmi32Ptr {
     }
 }
 
-#[allow(non_snake_case)] // keep function names the same as in WASM/C
+#[allow(non_snake_case)] // keep function names the same as in Wasm/C
 impl WasmWrap {
     pub(crate) fn create() -> Self {
         let mut store = Store::new(WASM_MODULE.engine(), ());

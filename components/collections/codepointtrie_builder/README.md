@@ -17,11 +17,11 @@ to be panic-free.
 ## Build configuration
 
 This crate has two primary modes it can be used in: `"wasm"` and `"icu4c"`, exposed as
-Cargo features. If both are enabled, the code will internally use the wasm codepath.
+Cargo features. If both are enabled, the code will internally use the Wasm code path.
 
 The `"wasm"` mode uses a Wasm module packaged into this Rust crate that contains
 pre-compiled ICU4C [`CodePointTrie`] builder code. It evaluates the Wasm module using
-the Wasmer runtime, which "just works", but it requires a large number of
+the `wasmi` runtime, which "just works", but it requires a large number of
 Rust/Cargo dependencies.
 
 The `"icu4c"` mode reduces the number of Rust dependencies, but it requires having a local copy
