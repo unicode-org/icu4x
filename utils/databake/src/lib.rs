@@ -152,7 +152,7 @@ pub trait BakeSize: Sized + Bake {
 ///
 /// ## `Const`
 ///
-/// We usually want baked output to be const constructible. To test this, add the `const:` prefix to
+/// We usually want baked output to be `const`-constructible. To test this, add the `const:` prefix to
 /// the expression:
 ///
 /// ```
