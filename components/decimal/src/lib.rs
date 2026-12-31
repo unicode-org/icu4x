@@ -8,7 +8,7 @@
 //! and as part of the [`icu`](https://docs.rs/icu/latest/icu/) crate. See the latter for more details on the ICU4X project.
 //!
 //! Support for currencies, measurement units, and compact notation is planned. To track progress,
-//! follow [icu4x#275](https://github.com/unicode-org/icu4x/issues/275).
+//! follow [`icu4x#275`](https://github.com/unicode-org/icu4x/issues/275).
 //!
 //! # Examples
 //!

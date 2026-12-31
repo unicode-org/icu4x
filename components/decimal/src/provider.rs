@@ -361,15 +361,15 @@ icu_provider::data_marker!(
 ///
 /// If all plural patterns are compatible across consecutive types, the
 /// larger types are omitted, thus given
-/// > (3, other) ↦ 0K, (4, other) ↦ 00K, (5, other) ↦ 000K
+/// > (3, other) ↦ `0K`, (4, other) ↦ `00K`, (5, other) ↦ `000K`
 ///
 /// only
-/// > (3, other) ↦ 0K
+/// > (3, other) ↦ `0K`
 ///
 /// is stored.
 ///
-/// Finally, the pattern indicating noncompact notation for the first few powers
-/// of ten might be omitted; that is, there is an implicit (0, other) ↦ 0.
+/// Finally, the pattern indicating non-compact notation for the first few powers
+/// of ten might be omitted; that is, there is an implicit (0, other) ↦ `0`.
 ///
 /// The plural patterns are stored with the 4-bit metadata representing the exponent
 /// shift (number of zeros in the pattern minus 1).
@@ -422,7 +422,7 @@ impl<P: PatternBackend> CompactPatterns<'static, P> {
     /// Creates a new [`CompactPatterns`] from a map of patterns.
     /// The values contains an additional `u8` that contains the
     /// magnitude of the pattern, which can be different from the
-    /// magnitude key (e.g. for the maginute 5 there might be a
+    /// magnitude key (e.g. for the magnitude 5 there might be a
     /// magnitude 3 pattern).
     #[allow(clippy::type_complexity)]
     pub fn new(
