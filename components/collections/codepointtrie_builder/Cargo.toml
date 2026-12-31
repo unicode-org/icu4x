@@ -15,7 +15,11 @@ wat = { workspace = true }
 zerovec = { workspace = true, features = ["alloc"] }
 
 [dev-dependencies]
-icu = { path = "../../icu" }
+icu = { path = "../../icu", features = ["compiled_data", "unstable"] }
+icu_collator_data = { workspace = true }
+icu_locale_fallback = { workspace = true, features = ["compiled_data"] }
+icu_provider = { workspace = true, features = ["baked", "alloc"] }
+icu_segmenter_data = { workspace = true }
 
 [lints]
 workspace = true
