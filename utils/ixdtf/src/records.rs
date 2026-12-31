@@ -41,7 +41,10 @@ pub struct Annotation<'a, T: EncodingType> {
     pub value: &'a [T::CodeUnit],
 }
 
-#[allow(clippy::exhaustive_structs)] // DateRecord only allows for a year, month, and day value.
+#[expect(
+    clippy::exhaustive_structs,
+    reason = "DateRecord only allows for a year, month, and day value."
+)]
 #[derive(Default, Debug, Clone, Copy, PartialEq)]
 /// The record of a parsed date.
 pub struct DateRecord {
@@ -54,7 +57,10 @@ pub struct DateRecord {
 }
 
 /// Parsed Time info
-#[allow(clippy::exhaustive_structs)] // TimeRecord only allows for a hour, minute, second, and sub-second value.
+#[expect(
+    clippy::exhaustive_structs,
+    reason = "TimeRecord only allows for a hour, minute, second, and sub-second value."
+)]
 #[derive(Debug, Default, Clone, Copy, PartialEq)]
 pub struct TimeRecord {
     /// An hour
@@ -89,7 +95,10 @@ pub enum TimeZoneRecord<'a, T: EncodingType> {
 
 /// The parsed sign value, representing whether its struct is positive or negative.
 #[repr(i8)]
-#[allow(clippy::exhaustive_enums)] // Sign can only be positive or negative.
+#[expect(
+    clippy::exhaustive_enums,
+    reason = "Sign can only be positive or negative."
+)]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Sign {
     /// A negative value sign, representable as either -1 or false.
@@ -172,7 +181,10 @@ impl UtcOffsetRecord {
 
 /// A minute preicision UTC offset
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[allow(clippy::exhaustive_structs)] // Minute precision offset can only be a sign, hour and minute field
+#[expect(
+    clippy::exhaustive_structs,
+    reason = "Minute precision offset can only be a sign, hour and minute field"
+)]
 pub struct MinutePrecisionOffset {
     /// The `Sign` value of the `UtcOffsetRecord`.
     pub sign: Sign,
@@ -185,7 +197,10 @@ pub struct MinutePrecisionOffset {
 /// A full precision UTC offset represented by a `MinutePrecisionOffset`
 /// with seconds and an optional fractional seconds
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[allow(clippy::exhaustive_structs)] // Full precision offset is only these five component fields
+#[expect(
+    clippy::exhaustive_structs,
+    reason = "Full precision offset is only these five component fields"
+)]
 pub struct FullPrecisionOffset {
     /// The minute precision offset of a `FullPrecisionOffset`.
     pub minute_precision_offset: MinutePrecisionOffset,
@@ -207,7 +222,7 @@ impl MinutePrecisionOffset {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[allow(clippy::exhaustive_enums)] // explicitly A or B
+#[expect(clippy::exhaustive_enums, reason = "explicitly A or B")]
 pub enum UtcOffsetRecordOrZ {
     Offset(UtcOffsetRecord),
     Z,
@@ -228,7 +243,7 @@ impl UtcOffsetRecordOrZ {
 }
 
 /// The resulting record of parsing a `Duration` string.
-#[allow(clippy::exhaustive_structs)]
+#[expect(clippy::exhaustive_structs)]
 // A duration can only be a Sign, a DateDuration part, and a TimeDuration part that users need to match on.
 #[cfg(feature = "duration")]
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -242,7 +257,7 @@ pub struct DurationParseRecord {
 }
 
 /// A `DateDurationRecord` represents the result of parsing the date component of a Duration string.
-#[allow(clippy::exhaustive_structs)]
+#[expect(clippy::exhaustive_structs)]
 // A `DateDurationRecord` by spec can only be made up of years, months, weeks, and days parts that users need to match on.
 #[cfg(feature = "duration")]
 #[derive(Default, Debug, Clone, Copy, PartialEq)]
@@ -258,7 +273,7 @@ pub struct DateDurationRecord {
 }
 
 /// A `TimeDurationRecord` represents the result of parsing the time component of a Duration string.
-#[allow(clippy::exhaustive_enums)]
+#[expect(clippy::exhaustive_enums)]
 // A `TimeDurationRecord` by spec can only be made up of the valid parts up to a present fraction that users need to match on.
 #[cfg(feature = "duration")]
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -299,7 +314,6 @@ pub enum TimeDurationRecord {
 /// `ixdtf` parses a fraction value to a precision of 18 digits of precision, but
 /// preserves the fraction's digit length
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[allow(clippy::exhaustive_structs)] // A fraction is only a value and its digit length.
 pub struct Fraction {
     // The count of fraction digits, i.e. the fraction's digit length.
     pub(crate) digits: NonZeroU8,

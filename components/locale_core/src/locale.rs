@@ -98,7 +98,10 @@ use core::str::FromStr;
 /// [`Unicode Locale Identifier`]: https://unicode.org/reports/tr35/tr35.html#Unicode_locale_identifier
 /// [tr35-bcp]: https://unicode.org/reports/tr35/#BCP_47_Conformance
 #[derive(PartialEq, Eq, Clone, Hash)] // no Ord or PartialOrd: see docs
-#[allow(clippy::exhaustive_structs)] // This struct is stable (and invoked by a macro)
+#[expect(
+    clippy::exhaustive_structs,
+    reason = "This struct is stable (and invoked by a macro)"
+)]
 pub struct Locale {
     /// The basic language/script/region components in the locale identifier along with any variants.
     pub id: LanguageIdentifier,
@@ -513,7 +516,13 @@ impl core::fmt::Debug for Locale {
     }
 }
 
-impl_writeable_for_each_subtag_str_no_test!(Locale, selff, selff.extensions.is_empty() => selff.id.writeable_borrow());
+impl_writeable_for_each_subtag_str_no_test!(
+    Locale,
+    selff,
+    if selff.extensions.is_empty() {
+        return selff.id.writeable_borrow();
+    }
+);
 
 #[test]
 fn test_writeable() {

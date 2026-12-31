@@ -437,14 +437,12 @@ impl serde::Serialize for TimezonePeriods<'_> {
                         &[ZoneNameTimestamp::far_in_past()]
                             .into_iter()
                             .chain(value.variable.iter().map(|(t, _, _)| t.0))
-                            .map(|t| {
+                            .filter_map(|t| {
                                 use icu_locale_core::subtags::Subtag;
 
-                                #[allow(clippy::unwrap_used)] // JSON debug format
-                                let (os, mz_info) = self
-                                    .get(TimeZone(Subtag::try_from_str(&tz).unwrap()), t)
-                                    .unwrap();
-                                (t, (os, mz_info))
+                                let (os, mz_info) =
+                                    self.get(TimeZone(Subtag::try_from_str(&tz).ok()?), t)?;
+                                Some((t, (os, mz_info)))
                             })
                             .collect::<alloc::collections::BTreeMap<_, _>>(),
                     )?;

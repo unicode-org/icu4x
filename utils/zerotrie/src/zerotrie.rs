@@ -114,14 +114,14 @@ pub(crate) enum ZeroTrieFlavor<Store> {
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 #[cfg_attr(feature = "databake", derive(databake::Bake))]
 #[cfg_attr(feature = "databake", databake(path = zerotrie))]
-#[allow(clippy::exhaustive_structs)] // databake hidden fields
+#[expect(clippy::exhaustive_structs, reason = "databake hidden fields")]
 pub struct ZeroTrieSimpleAscii<Store: ?Sized> {
     #[doc(hidden)] // for databake, but there are no invariants
     pub store: Store,
 }
 
 impl<Store: ?Sized> ZeroTrieSimpleAscii<Store> {
-    #[allow(unsafe_code)] // transparent newtype casts are documented
+    #[expect(unsafe_code, reason = "transparent newtype casts are documented")]
     fn transparent_ref_from_store(s: &Store) -> &Self {
         unsafe {
             // Safety: Self is transparent over Store
@@ -182,14 +182,14 @@ impl<Store> ZeroTrieSimpleAscii<Store> {
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 #[cfg_attr(feature = "databake", derive(databake::Bake))]
 #[cfg_attr(feature = "databake", databake(path = zerotrie))]
-#[allow(clippy::exhaustive_structs)] // databake hidden fields
+#[expect(clippy::exhaustive_structs, reason = "databake hidden fields")]
 pub struct ZeroAsciiIgnoreCaseTrie<Store: ?Sized> {
     #[doc(hidden)] // for databake, but there are no invariants
     pub store: Store,
 }
 
 impl<Store: ?Sized> ZeroAsciiIgnoreCaseTrie<Store> {
-    #[allow(unsafe_code)] // transparent newtype casts are documented
+    #[expect(unsafe_code, reason = "transparent newtype casts are documented")]
     fn transparent_ref_from_store(s: &Store) -> &Self {
         unsafe {
             // Safety: Self is transparent over Store
@@ -228,14 +228,14 @@ impl<Store: ?Sized> ZeroAsciiIgnoreCaseTrie<Store> {
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 #[cfg_attr(feature = "databake", derive(databake::Bake))]
 #[cfg_attr(feature = "databake", databake(path = zerotrie))]
-#[allow(clippy::exhaustive_structs)] // databake hidden fields
+#[expect(clippy::exhaustive_structs, reason = "databake hidden fields")]
 pub struct ZeroTriePerfectHash<Store: ?Sized> {
     #[doc(hidden)] // for databake, but there are no invariants
     pub store: Store,
 }
 
 impl<Store: ?Sized> ZeroTriePerfectHash<Store> {
-    #[allow(unsafe_code)] // transparent newtype casts are documented
+    #[expect(unsafe_code, reason = "transparent newtype casts are documented")]
     fn transparent_ref_from_store(s: &Store) -> &Self {
         unsafe {
             // Safety: Self is transparent over Store
@@ -259,14 +259,14 @@ impl<Store> ZeroTriePerfectHash<Store> {
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 #[cfg_attr(feature = "databake", derive(databake::Bake))]
 #[cfg_attr(feature = "databake", databake(path = zerotrie))]
-#[allow(clippy::exhaustive_structs)] // databake hidden fields
+#[expect(clippy::exhaustive_structs, reason = "databake hidden fields")]
 pub struct ZeroTrieExtendedCapacity<Store: ?Sized> {
     #[doc(hidden)] // for databake, but there are no invariants
     pub store: Store,
 }
 
 impl<Store: ?Sized> ZeroTrieExtendedCapacity<Store> {
-    #[allow(unsafe_code)] // transparent newtype casts are documented
+    #[expect(unsafe_code, reason = "transparent newtype casts are documented")]
     fn transparent_ref_from_store(s: &Store) -> &Self {
         unsafe {
             // Safety: Self is transparent over Store

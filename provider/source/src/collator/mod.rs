@@ -543,7 +543,7 @@ impl collator_serde::CollationDiacritics {
         "_dia"
     }
 
-    #[allow(clippy::unnecessary_wraps)]
+    #[expect(clippy::unnecessary_wraps)]
     fn convert(&self, _has_tailoring: bool) -> Result<CollationDiacritics<'static>, DataError> {
         Ok(CollationDiacritics {
             secondaries: ZeroVec::alloc_from_slice(&self.secondaries),
@@ -556,7 +556,7 @@ impl collator_serde::CollationJamo {
         "_jamo"
     }
 
-    #[allow(clippy::unnecessary_wraps)]
+    #[expect(clippy::unnecessary_wraps)]
     fn convert(&self, _has_tailoring: bool) -> Result<CollationJamo<'static>, DataError> {
         Ok(CollationJamo {
             ce32s: ZeroVec::alloc_from_slice(&self.ce32s),
@@ -569,7 +569,7 @@ impl collator_serde::CollationMetadata {
         "_meta"
     }
 
-    #[allow(clippy::unnecessary_wraps)]
+    #[expect(clippy::unnecessary_wraps)]
     fn convert(&self, has_tailoring: bool) -> Result<CollationMetadata, DataError> {
         if has_tailoring {
             // ICU seems to not be setting the tailoring bit correctly.
@@ -587,7 +587,7 @@ impl collator_serde::CollationReordering {
         "_reord"
     }
 
-    #[allow(clippy::unnecessary_wraps)]
+    #[expect(clippy::unnecessary_wraps)]
     fn convert(&self, _has_tailoring: bool) -> Result<CollationReordering<'static>, DataError> {
         Ok(CollationReordering {
             min_high_no_reorder: self.min_high_no_reorder,
@@ -602,7 +602,7 @@ impl collator_serde::CollationSpecialPrimaries {
         "_prim"
     }
 
-    #[allow(clippy::unnecessary_wraps)]
+    #[expect(clippy::unnecessary_wraps)]
     fn convert(
         &self,
         _has_tailoring: bool,

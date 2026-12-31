@@ -136,7 +136,6 @@ impl<S: TrieBuilderStore> ZeroTrieBuilder<S> {
         items: ByteSliceWithIndices,
         options: ZeroTrieBuilderOptions,
     ) -> Result<Self, ZeroTrieBuildError> {
-        #[allow(clippy::indexing_slicing)] // a debug assertion only
         let mut i = 0;
         while i + 1 < items.len() {
             let ab0 = items.get_or_panic(i);
@@ -310,7 +309,7 @@ impl<S: TrieBuilderStore> ZeroTrieBuilder<S> {
                 for c in original_keys.as_const_slice().as_slice() {
                     if c.is_ascii_alphabetic() {
                         let i = (c.to_ascii_lowercase() - b'a') as usize;
-                        #[allow(clippy::indexing_slicing)] // 26 letters
+                        #[expect(clippy::indexing_slicing, reason = "26 letters")]
                         if seen_ascii_alpha[i] {
                             return Err(ZeroTrieBuildError::MixedCase);
                         } else {

@@ -71,7 +71,7 @@ pub unsafe trait IntegerULE: ULE {
 /// to be unrepresentable (and error on construction). Should probably be used
 /// for known-small arrays, where all but the last field are known-small.
 #[derive(Copy, Clone, Debug, Hash, PartialEq, Eq, PartialOrd, Ord)]
-#[allow(clippy::exhaustive_structs)] // marker
+#[expect(clippy::exhaustive_structs, reason = "marker")]
 pub struct Index8;
 
 /// This is a [`VarZeroVecFormat`] that stores u16s in the index array, and a u16 for a length.
@@ -81,14 +81,14 @@ pub struct Index8;
 ///
 /// This is the default index size used by all [`VarZeroVec`](super::VarZeroVec) types.
 #[derive(Copy, Clone, Debug, Hash, PartialEq, Eq, PartialOrd, Ord)]
-#[allow(clippy::exhaustive_structs)] // marker
+#[expect(clippy::exhaustive_structs, reason = "marker")]
 pub struct Index16;
 
 /// This is a [`VarZeroVecFormat`] that stores u32s in the index array, and a u32 for a length.
 /// Will have a larger data size, but will support large arrays without
 /// problems.
 #[derive(Copy, Clone, Debug, Hash, PartialEq, Eq, PartialOrd, Ord)]
-#[allow(clippy::exhaustive_structs)] // marker
+#[expect(clippy::exhaustive_structs, reason = "marker")]
 pub struct Index32;
 
 impl VarZeroVecFormat for Index8 {
@@ -500,7 +500,7 @@ impl<'a, T: VarULE + ?Sized, F: VarZeroVecFormat> VarZeroVecComponents<'a, T, F>
     }
 
     // Dump a debuggable representation of this type
-    #[allow(unused)] // useful for debugging
+    #[expect(unused, reason = "useful for debugging")]
     #[cfg(feature = "alloc")]
     pub(crate) fn dump(&self) -> alloc::string::String {
         let indices = self

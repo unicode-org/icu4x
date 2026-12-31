@@ -108,7 +108,6 @@ use core::ops::RangeInclusive;
 use zerovec::ZeroVec;
 
 /// Builder for a [`CodePointTrie`].
-#[allow(clippy::exhaustive_structs)]
 #[derive(Debug)]
 pub struct CodePointTrieBuilder<T: TrieValue> {
     inner: MutableCodePointTrie,

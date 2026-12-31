@@ -153,7 +153,7 @@ pub(crate) fn unlikely(b: bool) -> bool {
 struct CanonicalCombiningClass(u8);
 
 #[cfg(not(feature = "icu_properties"))]
-#[allow(non_upper_case_globals)]
+#[expect(non_upper_case_globals)]
 impl CanonicalCombiningClass {
     // See https://www.unicode.org/reports/tr44/#Canonical_Combining_Class_Values
     const NotReordered: Self = Self(0);

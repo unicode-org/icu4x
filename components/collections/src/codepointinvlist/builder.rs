@@ -180,7 +180,6 @@ impl CodePointInversionListBuilder {
     /// let check = builder.build();
     /// assert_eq!(check.iter_chars().next(), Some('A'));
     /// ```
-    #[allow(unused_assignments)]
     pub fn add_set(&mut self, set: &CodePointInversionList) {
         #[expect(clippy::indexing_slicing)] // chunks
         set.as_inversion_list()

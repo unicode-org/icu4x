@@ -451,7 +451,6 @@ struct EnumPropSerializedCPTStruct {
 // the `CodePointTrie`, and test the constructed struct against the test file's
 // "check ranges" (inversion map ranges) using `check_trie` to verify the
 // validity of the `CodePointTrie`'s behavior for all code points.
-#[allow(dead_code)]
 fn run_deserialize_test_from_test_data(test_file: &str) {
     // The following structs are specific to the TOML format files for dumped ICU
     // test data.

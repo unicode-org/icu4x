@@ -8,9 +8,8 @@ use zerotrie::ZeroTriePerfectHash;
 use zerotrie::ZeroTrieSimpleAscii;
 use zerovec::ZeroMap;
 
-mod testdata {
-    include!("data/data.rs");
-}
+#[path = "data/data.rs"]
+mod testdata;
 
 #[test]
 fn test_basic() {

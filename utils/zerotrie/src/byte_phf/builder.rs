@@ -16,8 +16,8 @@ const MAX_L2_SEARCH_MISSES: usize = 24;
 /// Directly compute the perfect hash function.
 ///
 /// Returns `(p, [q_0, q_1, ..., q_(N-1)])`, or an error if the PHF could not be computed.
-#[allow(unused_labels)] // for readability
-#[allow(clippy::indexing_slicing)] // carefully reviewed to not panic
+#[expect(unused_labels, reason = "readability")]
+#[expect(clippy::indexing_slicing, reason = "carefully reviewed")]
 pub fn find(bytes: &[u8]) -> Result<(u8, Vec<u8>), ZeroTrieBuildError> {
     let n_usize = bytes.len();
 
@@ -29,7 +29,7 @@ pub fn find(bytes: &[u8]) -> Result<(u8, Vec<u8>), ZeroTrieBuildError> {
     let max_allowable_p = P_FAST_MAX;
     let mut max_allowable_q = Q_FAST_MAX;
 
-    #[allow(non_snake_case)]
+    #[expect(non_snake_case)]
     let N = if n_usize > 0 && n_usize < 256 {
         n_usize as u8
     } else {
@@ -122,7 +122,7 @@ impl PerfectByteHashMap<Vec<u8>> {
     /// Computes a new [`PerfectByteHashMap`].
     ///
     /// (this is a doc-hidden API)
-    #[allow(clippy::indexing_slicing)] // carefully reviewed to not panic
+    #[expect(clippy::indexing_slicing)] // carefully reviewed to not panic
     pub fn try_new(keys: &[u8]) -> Result<Self, ZeroTrieBuildError> {
         let n_usize = keys.len();
         let n = n_usize as u8;
@@ -197,7 +197,7 @@ mod tests {
 
         let bytes = random_alphanums(0, 16);
 
-        #[allow(non_snake_case)]
+        #[expect(non_snake_case)]
         let N = u8::try_from(bytes.len()).unwrap();
 
         let (p, qq) = find(bytes.as_slice()).unwrap();

@@ -83,7 +83,10 @@ fn skip_node_value(pos: usize, lead: u16) -> usize {
 #[cfg_attr(feature = "databake", derive(databake::Bake))]
 #[cfg_attr(feature = "databake", databake(path = icu_collections::char16trie))]
 #[derive(Clone, Debug, PartialEq, Eq, ZeroFrom, Yokeable)]
-#[allow(clippy::exhaustive_structs)] // effectively exhaustive, struct-constructible for baking
+#[expect(
+    clippy::exhaustive_structs,
+    reason = "effectively exhaustive, struct-constructible for baking"
+)]
 pub struct Char16Trie<'data> {
     /// An array of u16 containing the trie data.
     #[cfg_attr(feature = "serde", serde(borrow, alias = "trie_data"))]
@@ -106,7 +109,7 @@ impl<'data> Char16Trie<'data> {
 
     /// Returns a new [`Char16TrieIterator`] backed by borrowed data from the `trie` data
     #[deprecated(since = "2.4.0", note = "use `Char16Trie::cursor`")]
-    #[allow(deprecated)]
+    #[expect(deprecated)]
     #[inline]
     pub fn iter(&self) -> Char16TrieIterator<'_> {
         Char16TrieIterator::new(&self.data)
@@ -203,7 +206,7 @@ pub struct Char16TrieIterator<'a>(Char16TrieCursor<'a>);
 /// An enum representing the return value from a lookup in [`Char16Trie`].
 #[deprecated(since = "2.4.0", note = "use `Char16TrieCursor`")]
 #[derive(Clone, Copy, Debug, PartialEq)]
-#[allow(clippy::exhaustive_enums)]
+#[expect(clippy::exhaustive_enums)]
 pub enum TrieResult {
     /// The input unit(s) did not continue a matching string.
     /// Once `next()` returns `TrieResult::NoMatch`, all further calls to `next()`
@@ -630,7 +633,7 @@ impl core::fmt::Write for Char16TrieCursor<'_> {
     }
 }
 
-#[allow(deprecated)]
+#[expect(deprecated)]
 impl<'a> Char16TrieIterator<'a> {
     /// Returns a new [`Char16TrieIterator`] backed by borrowed data for the `trie` array
     #[inline]

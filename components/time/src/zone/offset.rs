@@ -16,7 +16,7 @@ use super::ZoneNameTimestamp;
 
 /// The time zone offset was invalid. Must be within ±18:00:00.
 #[derive(Display, Debug, Copy, Clone, PartialEq)]
-#[allow(clippy::exhaustive_structs)]
+#[expect(clippy::exhaustive_structs)]
 pub struct InvalidOffsetError;
 
 /// An offset from Coordinated Universal Time (UTC).
@@ -252,14 +252,14 @@ pub struct VariantOffsetsCalculatorBorrowed<'a> {
 }
 
 #[cfg(feature = "compiled_data")]
-#[allow(deprecated)]
+#[expect(deprecated)]
 impl Default for VariantOffsetsCalculatorBorrowed<'static> {
     fn default() -> Self {
         VariantOffsetsCalculator::new()
     }
 }
 
-#[allow(deprecated)]
+#[expect(deprecated)]
 impl VariantOffsetsCalculator {
     /// Constructs a `VariantOffsetsCalculator` using compiled data.
     ///
@@ -329,7 +329,7 @@ impl VariantOffsetsCalculator {
     }
 }
 
-#[allow(deprecated)]
+#[expect(deprecated)]
 impl VariantOffsetsCalculatorBorrowed<'static> {
     /// Constructs a `VariantOffsetsCalculatorBorrowed` using compiled data.
     ///
@@ -361,7 +361,7 @@ impl VariantOffsetsCalculatorBorrowed<'static> {
     }
 }
 
-#[allow(deprecated)]
+#[expect(deprecated)]
 impl VariantOffsetsCalculatorBorrowed<'_> {
     /// Calculate zone offsets from timezone and local datetime.
     ///
@@ -438,7 +438,7 @@ impl VariantOffsetsCalculatorBorrowed<'_> {
 pub use crate::provider::VariantOffsets;
 
 #[test]
-#[allow(deprecated)]
+#[expect(deprecated)]
 pub fn test_legacy_offsets_data() {
     use icu_locale_core::subtags::subtag;
     use icu_provider_blob::BlobDataProvider;
@@ -482,7 +482,6 @@ pub fn test_legacy_offsets_data() {
 
 #[cfg(all(test, feature = "serde", feature = "alloc"))]
 #[test]
-#[allow(deprecated)]
 fn test_variant_offsets_serde_roundtrip() {
     for (std_secs, dst_secs, expected_json) in [
         (5 * 3600, None, "\"+05:00\""),

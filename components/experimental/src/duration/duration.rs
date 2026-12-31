@@ -16,7 +16,10 @@
 ///     ..Default::default()
 /// };
 /// ```
-#[allow(clippy::exhaustive_structs)] // this type should be stable (and is intended to be constructed manually)
+#[expect(
+    clippy::exhaustive_structs,
+    reason = "this type should be stable (and is intended to be constructed manually)"
+)]
 #[derive(Debug, Default, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Duration {
     /// Whether the duration is positive.
@@ -83,7 +86,7 @@ impl Duration {
 
 /// Describes whether a [`Duration`] is positive or negative.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-#[allow(clippy::exhaustive_enums)] // bool newtype
+#[expect(clippy::exhaustive_enums, reason = "bool newtype")]
 pub enum DurationSign {
     #[default]
     /// A positive duration.

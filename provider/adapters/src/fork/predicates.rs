@@ -123,7 +123,7 @@ impl ForkByErrorPredicate for MarkerNotFoundPredicate {
 /// .expect_err("No English data");
 /// ```
 #[derive(Debug, PartialEq, Eq)]
-#[allow(clippy::exhaustive_structs)] // empty type
+#[expect(clippy::exhaustive_structs, reason = "empty type")]
 pub struct IdentifierNotFoundPredicate;
 
 impl ForkByErrorPredicate for IdentifierNotFoundPredicate {

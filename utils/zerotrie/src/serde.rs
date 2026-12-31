@@ -347,9 +347,8 @@ where
 }
 
 #[cfg(test)]
-mod testdata {
-    include!("../tests/data/data.rs");
-}
+#[path = "../tests/data/data.rs"]
+mod testdata;
 
 #[cfg(test)]
 mod tests {

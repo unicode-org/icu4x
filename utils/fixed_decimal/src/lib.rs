@@ -53,7 +53,7 @@ mod compact;
 mod decimal;
 mod integer;
 mod ops;
-#[allow(missing_docs)] // todo
+#[expect(missing_docs, reason = "todo")]
 mod rounding;
 mod scientific;
 mod signed_decimal;
@@ -106,7 +106,7 @@ pub(crate) use rounding::NoIncrement;
 /// assert!(dec1.is_zero());
 /// ```
 #[derive(Display, Debug, Copy, Clone, PartialEq)]
-#[allow(clippy::exhaustive_structs)]
+#[expect(clippy::exhaustive_structs)]
 #[displaydoc("Magnitude or number of digits exceeded")]
 pub struct LimitError;
 

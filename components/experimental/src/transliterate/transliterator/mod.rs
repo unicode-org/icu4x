@@ -526,11 +526,10 @@ impl Transliterator {
     /// assert_eq!(output, "اكاريتانايا");
     /// ```
     #[cfg(feature = "compiled_data")]
-    #[allow(unused_qualifications)]
     pub fn try_new(locale: &Locale) -> Result<Self, DataError> {
         Self::try_new_unstable(
             &crate::provider::Baked,
-            &icu_normalizer::provider::Baked,
+            &Baked,
             &icu_casemap::provider::Baked,
             locale,
         )
@@ -618,14 +617,13 @@ impl Transliterator {
     /// assert_eq!(output, "This is an overridden example");
     /// ```
     #[cfg(feature = "compiled_data")]
-    #[allow(unused_qualifications)]
     pub fn try_new_with_override<F>(locale: &Locale, lookup: F) -> Result<Self, DataError>
     where
         F: Fn(&Locale) -> Option<Result<Box<dyn CustomTransliterator>, DataError>>,
     {
         Self::try_new_with_override_unstable(
             &crate::provider::Baked,
-            &icu_normalizer::provider::Baked,
+            &Baked,
             &icu_casemap::provider::Baked,
             locale,
             lookup,

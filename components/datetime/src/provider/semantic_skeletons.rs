@@ -16,7 +16,7 @@ use icu_provider::prelude::*;
 /// including in SemVer minor releases. While the serde representation of data structs is guaranteed
 /// to be stable, their Rust representation might not be. Use with caution.
 /// </div>
-#[allow(missing_docs)]
+#[expect(missing_docs)]
 pub mod marker_attrs {
     use icu_provider::{DataMarkerAttributes, data_marker_attributes};
 
@@ -110,7 +110,6 @@ pub mod marker_attrs {
     ///
     /// [`pattern`]: crate::pattern
     #[derive(Copy, Clone, Debug, PartialEq, Eq)]
-    #[allow(clippy::exhaustive_enums)] // documented as unstable
     pub enum Length {
         Abbr,
         Narrow,
@@ -149,7 +148,6 @@ pub mod marker_attrs {
     ///
     /// [`fields`]: crate::provider::fields
     #[derive(Copy, Clone, Debug, PartialEq, Eq)]
-    #[allow(clippy::exhaustive_enums)] // documented as unstable
     pub enum Context {
         Format,
         Standalone,
@@ -165,7 +163,6 @@ pub mod marker_attrs {
     ///
     /// [`fields`]: crate::provider::fields
     #[derive(Copy, Clone, Debug, PartialEq, Eq)]
-    #[allow(clippy::exhaustive_enums)] // documented as unstable
     pub enum GlueType {
         DateTime,
         DateZone,

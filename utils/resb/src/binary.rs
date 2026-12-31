@@ -138,8 +138,8 @@ primitive_enum!(
     #[derive(Clone, Copy, Debug, PartialEq)]
     // The resource bundle format doesn't support any sort of mixed-endian or
     // middle-endian encodings.
-    #[allow(clippy::exhaustive_enums)]
-    #[allow(missing_docs)]
+    #[expect(clippy::exhaustive_enums)]
+    #[expect(missing_docs)]
     pub enum Endianness {
         Little = 0,
         Big = 1,

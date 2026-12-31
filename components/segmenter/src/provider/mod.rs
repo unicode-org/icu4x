@@ -18,7 +18,7 @@
 mod v1;
 pub use v1::*;
 #[cfg(feature = "unstable")]
-#[allow(missing_docs)]
+#[expect(missing_docs)]
 mod v2;
 #[cfg(feature = "unstable")]
 pub use v2::*;
@@ -113,7 +113,7 @@ pub const MARKERS: &[DataMarkerInfo] = &[
 ];
 
 /// A complex script that requires special handling in the segmenter.
-#[allow(missing_docs)] // trivial
+#[expect(missing_docs, reason = "trivial")]
 #[zerovec::make_ule(ComplexScriptULE)]
 #[derive(PartialEq, Debug, Copy, Clone, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Deserialize))]

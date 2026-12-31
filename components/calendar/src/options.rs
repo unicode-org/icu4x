@@ -356,7 +356,7 @@ pub enum MissingFieldsStrategy {
 /// A "duration unit" used to specify the minimum or maximum duration of time to
 /// care about.
 #[derive(Copy, Clone, Eq, PartialEq, Debug)]
-#[allow(clippy::exhaustive_enums)] // this type should be stable
+#[expect(clippy::exhaustive_enums, reason = "this type should be stable")]
 pub enum DateDurationUnit {
     /// Duration in years
     Years,
@@ -381,7 +381,10 @@ mod tests {
     use super::*;
 
     #[test]
-    #[allow(clippy::field_reassign_with_default)] // want out-of-crate code style
+    #[expect(
+        clippy::field_reassign_with_default,
+        reason = "want out-of-crate code style"
+    )]
     fn test_missing_fields_strategy() {
         // The sets of fields that identify a year, according to the table in the docs
         let valid_year_field_sets = [

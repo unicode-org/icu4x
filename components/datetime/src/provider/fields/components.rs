@@ -186,7 +186,7 @@ impl Bag {
         }
 
         if let Some(week) = self.week {
-            #[allow(
+            #[expect(
                 unreachable_code,
                 reason = "Uninhabited MultipleVariants (due to pivot_field), see #7118"
             )]

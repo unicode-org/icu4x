@@ -98,7 +98,7 @@ impl Prop {
     }
 }
 
-#[allow(clippy::type_complexity)]
+#[expect(clippy::type_complexity)]
 static VARIANTS: LazyLock<BTreeMap<&str, BTreeMap<u32, (&str, &str, Vec<&str>, bool)>>> =
     LazyLock::new(|| {
         let mut discriminants = BTreeMap::<_, BTreeMap<_, _>>::new();

@@ -25,7 +25,10 @@ use zerovec::ZeroMap;
 #[cfg_attr(feature = "serde", derive(serde::Deserialize))]
 #[yoke(prove_covariance_manually)]
 #[non_exhaustive]
-#[allow(clippy::large_enum_variant)] // loaded once per model, not moved around in hot code
+#[expect(
+    clippy::large_enum_variant,
+    reason = "loaded once per model, not moved around in hot code"
+)]
 pub enum AdaboostData<'data> {
     /// Scalar and radical features, used by the Chinese model.
     ///

@@ -11,9 +11,8 @@ use zerotrie::ZeroTrieSimpleAscii;
 use zerovec::ZeroHashMap;
 use zerovec::ZeroMap;
 
-mod testdata {
-    include!("../tests/data/data.rs");
-}
+#[path = "../tests/data/data.rs"]
+mod testdata;
 
 fn get_basic_bench(c: &mut Criterion) {
     let mut g = c.benchmark_group("get/basic");

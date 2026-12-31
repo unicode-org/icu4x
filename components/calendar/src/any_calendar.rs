@@ -4,8 +4,6 @@
 
 //! Module for working with multiple calendars at once
 
-#![allow(clippy::unit_arg)]
-
 use crate::cal::*;
 use crate::provider::CalendarPreferredV1;
 use crate::{AsCalendar, Calendar, Date, Ref};
@@ -29,7 +27,7 @@ macro_rules! make_any_calendar {
     ) => {
         $(#[$any_calendar_meta])*
         #[derive(Debug)]
-        #[allow(deprecated)]
+        #[allow(deprecated)] // derive forwards #[allow], not #[expect]
         pub enum $any_calendar_ident {
             $(
                 #[doc = concat!("A [`", stringify!($ty), "`] calendar")]
@@ -41,7 +39,7 @@ macro_rules! make_any_calendar {
         // TODO: replace with `#[derive(Clone)]` once rustc optimizes cloning this enum to a copy:
         // - https://github.com/rust-lang/rust/issues/168316
         // - https://github.com/rust-lang/rust/issues/168318
-        #[allow(deprecated)]
+        #[expect(deprecated)]
         impl Clone for $any_calendar_ident {
             #[inline]
             fn clone(&self) -> Self {
@@ -60,7 +58,7 @@ macro_rules! make_any_calendar {
         $(#[$any_date_meta])*
         #[doc = concat!("The inner date type for [`", stringify!($any_calendar_ident), "`]")]
         #[derive(Clone, PartialEq, Eq, Debug, Copy)]
-        #[allow(deprecated)]
+        #[allow(deprecated)] // derive forwards #[allow], not #[expect]
         pub enum $any_date_ident {
             $(
                 #[doc = concat!("A date for a [`", stringify!($variant), "`] calendar")]
@@ -81,7 +79,7 @@ macro_rules! make_any_calendar {
         }
 
         impl $crate::cal::scaffold::UnstableSealed for $any_calendar_ident {}
-        #[allow(deprecated)]
+        #[expect(deprecated)]
         impl $crate::Calendar for $any_calendar_ident {
             type DateInner = $any_date_ident;
             type Year = $crate::types::YearInfo;
@@ -344,7 +342,7 @@ macro_rules! make_any_calendar_impls {
             }
         )+
 
-        #[allow(deprecated)]
+        #[expect(deprecated)]
         impl<C: AsCalendar<Calendar = AnyCalendar>> Date<C> {
             /// Convert this `Date<AnyCalendar>` to another [`AnyCalendar`], if conversion is needed
             pub fn convert_any<'a>(&self, calendar: &'a AnyCalendar) -> Date<Ref<'a, AnyCalendar>> {
@@ -471,7 +469,7 @@ impl AnyCalendar {
             }
             AnyCalendarKind::Gregorian => AnyCalendar::Gregorian(Gregorian),
             AnyCalendarKind::Hebrew => AnyCalendar::Hebrew(Hebrew),
-            #[allow(deprecated)]
+            #[expect(deprecated)]
             AnyCalendarKind::HijriSimulatedMecca => {
                 AnyCalendar::HijriSimulated(Hijri::new_simulated_mecca())
             }
@@ -492,7 +490,7 @@ impl AnyCalendar {
             }
             AnyCalendarKind::Indian => AnyCalendar::Indian(Indian),
             AnyCalendarKind::Iso => AnyCalendar::Iso(Iso),
-            #[allow(deprecated)]
+            #[expect(deprecated)]
             AnyCalendarKind::Japanese | AnyCalendarKind::JapaneseExtended => {
                 AnyCalendar::Japanese(Japanese::new())
             }
@@ -524,7 +522,7 @@ impl AnyCalendar {
             }
             AnyCalendarKind::Gregorian => AnyCalendar::Gregorian(Gregorian),
             AnyCalendarKind::Hebrew => AnyCalendar::Hebrew(Hebrew),
-            #[allow(deprecated)]
+            #[expect(deprecated)]
             AnyCalendarKind::HijriSimulatedMecca => {
                 AnyCalendar::HijriSimulated(Hijri::new_simulated_mecca())
             }
@@ -545,7 +543,7 @@ impl AnyCalendar {
             }
             AnyCalendarKind::Indian => AnyCalendar::Indian(Indian),
             AnyCalendarKind::Iso => AnyCalendar::Iso(Iso),
-            #[allow(deprecated)]
+            #[expect(deprecated)]
             AnyCalendarKind::Japanese | AnyCalendarKind::JapaneseExtended => {
                 AnyCalendar::Japanese(Japanese::try_new_with_buffer_provider(provider)?)
             }
@@ -579,7 +577,7 @@ impl AnyCalendar {
                     hijri::TabularAlgorithmEpoch::Friday,
                 ))
             }
-            #[allow(deprecated)]
+            #[expect(deprecated)]
             AnyCalendarKind::HijriSimulatedMecca => {
                 AnyCalendar::HijriSimulated(Hijri::new_simulated_mecca())
             }
@@ -594,7 +592,7 @@ impl AnyCalendar {
             }
             AnyCalendarKind::Indian => AnyCalendar::Indian(Indian),
             AnyCalendarKind::Iso => AnyCalendar::Iso(Iso),
-            #[allow(deprecated)]
+            #[expect(deprecated)]
             AnyCalendarKind::Japanese | AnyCalendarKind::JapaneseExtended => {
                 AnyCalendar::Japanese(Japanese::try_new_unstable(provider)?)
             }
@@ -627,7 +625,7 @@ impl AnyCalendar {
                     hijri::TabularAlgorithmEpoch::Friday,
                 ))
             }
-            #[allow(deprecated)]
+            #[expect(deprecated)]
             AnyCalendarKind::HijriSimulatedMecca => {
                 AnyCalendar::HijriSimulated(Hijri::new_simulated_mecca())
             }
@@ -642,7 +640,7 @@ impl AnyCalendar {
             }
             AnyCalendarKind::Indian => AnyCalendar::Indian(Indian),
             AnyCalendarKind::Iso => AnyCalendar::Iso(Iso),
-            #[allow(deprecated)]
+            #[expect(deprecated)]
             AnyCalendarKind::Japanese | AnyCalendarKind::JapaneseExtended => {
                 AnyCalendar::Japanese(Japanese::default())
             }
@@ -666,7 +664,7 @@ impl AnyCalendar {
             },
             Self::Gregorian(_) => AnyCalendarKind::Gregorian,
             Self::Hebrew(_) => AnyCalendarKind::Hebrew,
-            #[allow(deprecated)]
+            #[expect(deprecated)]
             Self::HijriSimulated(_) => AnyCalendarKind::HijriSimulatedMecca,
             Self::HijriTabular(ref c) => match c.0 {
                 hijri::TabularAlgorithm {
@@ -681,7 +679,7 @@ impl AnyCalendar {
             Self::HijriUmmAlQura(_) => AnyCalendarKind::HijriUmmAlQura,
             Self::Indian(_) => AnyCalendarKind::Indian,
             Self::Iso(_) => AnyCalendarKind::Iso,
-            #[allow(deprecated)]
+            #[expect(deprecated)]
             Self::Japanese(_) | Self::JapaneseExtended(_) => AnyCalendarKind::Japanese,
             Self::Julian(_) => AnyCalendarKind::Julian,
             Self::Persian(_) => AnyCalendarKind::Persian,
@@ -774,7 +772,7 @@ impl AnyCalendarKind {
     #[deprecated(since = "2.2.0", note = "use `AnyCalendarKind::try_new`")]
     /// Selects the [`AnyCalendarKind`] appropriate for the given [`CalendarPreferences`].
     pub fn new(prefs: CalendarPreferences) -> Self {
-        #[allow(deprecated)]
+        #[expect(deprecated)]
         prefs
             .resolved_algorithm()
             .try_into()

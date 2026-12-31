@@ -172,7 +172,7 @@ pub struct BakedExporter {
 }
 
 #[derive(Default, Debug, Clone)]
-#[allow(clippy::exhaustive_structs)] // forgot in 2.0
+#[expect(clippy::exhaustive_structs, reason = "forgot in 2.0")]
 /// Size heuristics for a data marker
 pub struct Statistics {
     /// The sum of all deduplicated structs' sizes, in bytes
@@ -938,7 +938,7 @@ impl DataExporter for BakedExporter {
 
 /// Metadata of a bake export
 #[derive(Debug, Clone)]
-#[allow(clippy::exhaustive_structs)] // forgot in 2.0
+#[expect(clippy::exhaustive_structs, reason = "forgot in 2.0")]
 pub struct BakedExporterCloseMetadata {
     /// Per-marker size heuristics
     pub statistics: BTreeMap<DataMarkerInfo, Statistics>,

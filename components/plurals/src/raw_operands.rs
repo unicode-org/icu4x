@@ -32,7 +32,7 @@ use crate::PluralOperands;
 /// <a href="https://github.com/unicode-org/icu4x/issues/1091">#1091</a>
 /// </div>
 #[cfg(feature = "unstable")]
-#[allow(clippy::exhaustive_structs)] // unstable
+#[expect(clippy::exhaustive_structs, reason = "unstable")]
 #[derive(Debug)]
 pub struct RawPluralOperands {
     /// Integer value of input

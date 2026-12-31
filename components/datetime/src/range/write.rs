@@ -20,7 +20,10 @@ use zerovec::ule::AsULE;
 pub struct FormattedDateRange<'l>(pub(crate) FormattedDateRangeInner<'l>);
 
 #[derive(Debug)]
-#[allow(clippy::large_enum_variant)] // Short-lived formatting result, avoid heap allocation
+#[expect(
+    clippy::large_enum_variant,
+    reason = "Short-lived formatting result, avoid heap allocation"
+)]
 pub(crate) enum FormattedDateRangeInner<'l> {
     /// The range resolved to a single date/time (start and end are equal).
     Single(FormattedDateTime<'l>),

@@ -90,7 +90,6 @@ const LIMIT_18_DIGITS: u64 = 1_000_000_000_000_000_000;
 /// );
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
-#[allow(clippy::exhaustive_structs)] // mostly stable, new operands may be added at the cadence of ICU's release cycle
 pub struct PluralOperands {
     /// Integer value of input
     pub(crate) i: u64,

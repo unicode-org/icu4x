@@ -30,7 +30,6 @@ use core::fmt;
 /// );
 /// ```
 #[repr(transparent)]
-#[allow(clippy::exhaustive_structs)] // transparent newtype
 #[derive(PartialEq, Eq, Clone, Copy, Hash)]
 pub struct PotentialCodePoint([u8; 3]);
 

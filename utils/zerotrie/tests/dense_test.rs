@@ -13,9 +13,8 @@ use zerotrie::dense::ZeroAsciiDenseSparse2dTrieVarULE;
 use zerotrie::ZeroTrieSimpleAscii;
 use zerovec::VarZeroCow;
 
-mod testdata {
-    include!("data/data.rs");
-}
+#[path = "data/data.rs"]
+mod testdata;
 
 const BASIC_DATA: &[&str] = &[
     "ar/FR", "ar/IR", "ar/SA", "ar/UK", "ar/US", "en/AU", "en/FR", "en/UK", "en/US", "fr/FR",

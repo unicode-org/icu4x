@@ -4,9 +4,8 @@
 
 use zerotrie::ZeroAsciiIgnoreCaseTrie;
 
-mod testdata {
-    include!("data/data.rs");
-}
+#[path = "data/data.rs"]
+mod testdata;
 
 use testdata::strings_to_litemap;
 

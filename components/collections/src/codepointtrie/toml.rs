@@ -54,7 +54,7 @@ pub struct CodePointTrieToml {
 ///
 /// ICU4C exports data as either `u8`, `u16`, or `u32`, which may be converted
 /// to other types as appropriate.
-#[allow(clippy::exhaustive_enums)] // based on a stable serialized form
+#[expect(clippy::exhaustive_enums, reason = "based on a stable serialized form")]
 #[derive(Debug)]
 pub enum CodePointDataSlice<'a> {
     /// A serialized [`CodePointTrie`] data array 8-bit values.

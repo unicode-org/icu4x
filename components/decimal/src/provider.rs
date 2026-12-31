@@ -424,7 +424,7 @@ impl<P: PatternBackend> CompactPatterns<'static, P> {
     /// magnitude of the pattern, which can be different from the
     /// magnitude key (e.g. for the maginute 5 there might be a
     /// magnitude 3 pattern).
-    #[allow(clippy::type_complexity)]
+    #[expect(clippy::type_complexity)]
     pub fn new(
         patterns: alloc::collections::BTreeMap<
             u8,
@@ -487,7 +487,10 @@ impl<P: PatternBackend> CompactPatterns<'static, P> {
             deduplicated_patterns.push((log10_type, map.map(|p| (metadata, p))))
         }
 
-        #[allow(clippy::unwrap_used)] // keyed by u8, so it cannot exceed usize/2
+        #[expect(
+            clippy::unwrap_used,
+            reason = "keyed by u8, so it cannot exceed usize/2"
+        )]
         Ok(Self(
             VarZeroVecOwned::try_from_elements(
                 &deduplicated_patterns

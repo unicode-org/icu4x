@@ -8,7 +8,7 @@
 // TODO: move to sign.rs
 /// A specification of the sign used when formatting a number.
 #[derive(Copy, Clone, PartialEq, Eq, Debug, Default)]
-#[allow(clippy::exhaustive_enums)]
+#[expect(clippy::exhaustive_enums)]
 // There are only 3 sign values, and they correspond to the low-level data model of FixedDecimal and UTS 35.
 pub enum Sign {
     /// No sign (implicitly positive, e.g., 1729).

@@ -14,7 +14,6 @@ use samples::*;
 use zerovec::ZeroVec;
 
 /// Generate a large list of u32s for stress testing.
-#[allow(dead_code)]
 fn random_numbers(count: usize) -> Vec<u32> {
     // Lcg64Xsh32 is a small, fast PRNG for reproducible benchmarks.
     // LogNormal(10, 1) generates numbers with mean 36315 and mode 8103, a distribution that, in

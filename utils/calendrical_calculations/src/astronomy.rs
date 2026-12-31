@@ -36,7 +36,6 @@ fn div_euclid_f64(n: f64, d: f64) -> f64 {
 /// A Location on the Earth given as a latitude, longitude, elevation, and standard time zone.
 /// Latitude is given in degrees from -90 to 90, longitude in degrees from -180 to 180,
 /// elevation in meters, and zone as a UTC offset in fractional days (ex. UTC+1 would have zone = 1.0 / 24.0)
-#[allow(clippy::exhaustive_structs)] // This is all that is needed by the book algorithms
 pub struct Location {
     /// latitude from -90 to 90
     pub(crate) latitude: f64,
@@ -109,25 +108,25 @@ impl Location {
     }
 
     /// Get the longitude of a Location
-    #[allow(dead_code)]
+    #[cfg_attr(not(test), expect(dead_code))]
     pub(crate) fn longitude(&self) -> f64 {
         self.longitude
     }
 
     /// Get the latitude of a Location
-    #[allow(dead_code)]
+    #[cfg_attr(not(test), expect(dead_code))]
     pub(crate) fn latitude(&self) -> f64 {
         self.latitude
     }
 
     /// Get the elevation of a Location
-    #[allow(dead_code)]
+    #[expect(dead_code)]
     pub(crate) fn elevation(&self) -> f64 {
         self.elevation
     }
 
     /// Get the utc-offset of a Location
-    #[allow(dead_code)]
+    #[expect(dead_code)]
     pub(crate) fn zone(&self) -> f64 {
         self.utc_offset
     }
@@ -144,7 +143,6 @@ impl Location {
     ///
     /// Based on functions from _Calendrical Calculations_ by Reingold & Dershowitz.
     /// Reference lisp code: <https://github.com/EdReingold/calendar-code2/blob/9afc1f3/calendar.l#L3501-L3506>
-    #[allow(dead_code)]
     pub(crate) fn standard_from_local(standard_time: Moment, location: Location) -> Moment {
         Self::standard_from_universal(
             Self::universal_from_local(standard_time, location),
@@ -164,7 +162,7 @@ impl Location {
     ///
     /// Based on functions from _Calendrical Calculations_ by Reingold & Dershowitz.
     /// Reference lisp code: <https://github.com/EdReingold/calendar-code2/blob/9afc1f3/calendar.l#L3491-L3494>
-    #[allow(dead_code)] // TODO: Remove dead_code tag after use
+    #[expect(dead_code)] // TODO: Remove dead_code tag after use
     pub(crate) fn local_from_universal(universal_time: Moment, location: Location) -> Moment {
         universal_time + Self::zone_from_longitude(location.longitude)
     }
@@ -187,7 +185,6 @@ impl Location {
     ///
     /// Based on functions from _Calendrical Calculations_ by Reingold & Dershowitz.
     /// Reference lisp code: <https://github.com/EdReingold/calendar-code2/blob/9afc1f3/calendar.l#L3473-L3477>
-    #[allow(dead_code)]
     pub(crate) fn standard_from_universal(standard_time: Moment, location: Location) -> Moment {
         debug_assert!(location.utc_offset > MIN_UTC_OFFSET && location.utc_offset < MAX_UTC_OFFSET, "UTC offset {0} was not within the possible range of offsets (see astronomy::MIN_UTC_OFFSET and astronomy::MAX_UTC_OFFSET)", location.utc_offset);
         standard_time + location.utc_offset
@@ -197,7 +194,6 @@ impl Location {
 #[derive(Debug)]
 /// The Astronomical struct provides functions which support astronomical
 /// calculations used by many observational calendars.
-#[allow(clippy::exhaustive_structs)] // only exists to collect methods
 pub struct Astronomical;
 
 impl Astronomical {
@@ -744,7 +740,6 @@ impl Astronomical {
     /// Based on functions from _Calendrical Calculations_ by Reingold & Dershowitz,
     /// originally from _Astronomical Algorithms_ by Meeus, 2nd edition (1988), p. 88.
     /// Reference lisp code: <https://github.com/EdReingold/calendar-code2/blob/9afc1f3/calendar.l#L3860-L3870>
-    #[allow(dead_code)] // TODO: Remove dead code tag after use
     pub fn sidereal_from_moment(moment: Moment) -> f64 {
         let c = (moment - J2000) / 36525.0;
         let coefficients = &[
@@ -1264,7 +1259,6 @@ impl Astronomical {
     /// Based on functions from _Calendrical Calculations_ by Reingold & Dershowitz,
     /// originally from _Astronomical Algorithms_ by Jean Meeus, 2nd edn., 1998, pp. 338-342.
     /// Lisp code reference: <https://github.com/EdReingold/calendar-code2/blob/9afc1f3/calendar.l#L4568-L4617>
-    #[allow(dead_code)]
     pub fn lunar_distance(moment: Moment) -> f64 {
         let c = Self::julian_centuries(moment);
         let cap_d = Self::lunar_elongation(c);
@@ -1466,7 +1460,6 @@ impl Astronomical {
     ///
     /// Based on functions from _Calendrical Calculations_ by Reingold & Dershowitz.
     /// Lisp code reference: <https://github.com/EdReingold/calendar-code2/blob/9afc1f3/calendar.l#L4655-L4681>
-    #[allow(dead_code)] // TODO: Remove dead code tag after use
     fn moonset(date: Moment, location: Location) -> Option<Moment> {
         let moment = Location::universal_from_standard(date, location);
         let waxing = Self::lunar_phase(date, Self::julian_centuries(date)) < 180.0;
@@ -1512,7 +1505,6 @@ impl Astronomical {
     ///
     /// Based on functions from _Calendrical Calculations_ by Reingold & Dershowitz.
     /// Lisp code reference: <https://github.com/EdReingold/calendar-code2/blob/9afc1f3/calendar.l#L3700-L3706>
-    #[allow(dead_code)]
     pub fn sunset(date: Moment, location: Location) -> Option<Moment> {
         let alpha = Self::refraction(location) + (16.0 / 60.0);
         Self::dusk(date.inner(), location, alpha)

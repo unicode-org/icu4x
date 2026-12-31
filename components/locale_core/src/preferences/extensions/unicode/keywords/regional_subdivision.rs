@@ -2,12 +2,9 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
+use crate::extensions::unicode::{SubdivisionId, Value};
 use crate::preferences::extensions::unicode::errors::PreferencesParseError;
 use crate::preferences::extensions::unicode::struct_keyword;
-use crate::{
-    extensions::unicode::{SubdivisionId, Value},
-    subtags::Subtag,
-};
 
 struct_keyword!(
     /// A Unicode Subdivision Identifier defines a regional subdivision used for locales.

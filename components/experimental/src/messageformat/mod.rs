@@ -3,5 +3,5 @@
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
 // The parser has no consumer outside tests until the message builder exists.
-#[allow(dead_code)]
+#[expect(dead_code)]
 mod parser;

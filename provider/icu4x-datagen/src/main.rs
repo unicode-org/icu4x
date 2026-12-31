@@ -568,7 +568,7 @@ fn run(cli: Cli) -> eyre::Result<()> {
                 (None, _) => p,
             };
 
-            #[allow(deprecated)]
+            #[expect(deprecated)]
             if cli.unihan_root.is_some() {
                 log::warn!("Ignoring --unihan-root, use --unicode-rscd-root instead")
             }
@@ -919,8 +919,8 @@ fn test_attributes_regex() {
 
 #[cfg(test)]
 #[cfg_attr(icu4x_nightly_tests, deny(non_exhaustive_omitted_patterns))]
-#[allow(unreachable_patterns)]
 mod test_consistency {
+    #![allow(unreachable_patterns)]
     #[test]
     fn test_deduplication_consistency() {
         use crate::Deduplication;

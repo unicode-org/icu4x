@@ -149,7 +149,7 @@ impl RuleCollection {
     ///
     /// ✨ *Enabled with the `compiled_data` Cargo feature.*
     #[cfg(feature = "compiled_data")]
-    #[allow(unused_qualifications)]
+    #[expect(unused_qualifications)]
     pub fn as_provider(
         &self,
     ) -> RuleCollectionProvider<

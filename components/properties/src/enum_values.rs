@@ -2112,11 +2112,10 @@ impl EastAsianWidth {
 
 #[derive(Copy, Clone, PartialEq, Eq, Debug, Ord, PartialOrd, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[allow(clippy::exhaustive_enums)] // this type is stable
+#[expect(clippy::exhaustive_enums, reason = "this type is stable")]
 #[zerovec::make_ule(GeneralCategoryULE)]
 #[cfg_attr(not(feature = "alloc"), zerovec::skip_derive(ZeroMapKV))]
 #[repr(u8)]
-#[allow(missing_docs)] // These variants don't need individual documentation.
 pub enum GeneralCategory {
     Unassigned = 0,
     UppercaseLetter = 1,

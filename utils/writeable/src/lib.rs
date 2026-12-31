@@ -118,7 +118,7 @@ pub mod adapters {
     /// and ignores any errors.
     #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
     #[repr(transparent)]
-    #[allow(clippy::exhaustive_structs)] // newtype
+    #[expect(clippy::exhaustive_structs, reason = "newtype")]
     pub struct LossyWrap<T>(pub T);
 
     impl<T: TryWriteable> Writeable for LossyWrap<T> {
@@ -260,8 +260,8 @@ impl LengthHint {
 /// That said, consumers should not usually have to inspect `Part` internals. Instead,
 /// formatters should expose the `Part`s they produces as constants.
 #[derive(Clone, Copy, Debug, PartialEq)]
-#[allow(clippy::exhaustive_structs)] // stable
-#[allow(missing_docs)] // behavior not defined, explained in type docs
+#[expect(clippy::exhaustive_structs, reason = "stable")]
+#[expect(missing_docs, reason = "behavior not defined, explained in type docs")]
 pub struct Part {
     pub category: &'static str,
     pub value: &'static str,

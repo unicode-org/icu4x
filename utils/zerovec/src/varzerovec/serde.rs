@@ -204,12 +204,12 @@ where
 }
 
 #[cfg(test)]
-#[allow(non_camel_case_types)]
+#[expect(non_camel_case_types)]
 mod test {
     use crate::{VarZeroSlice, VarZeroVec};
 
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[allow(
+    #[expect(
         dead_code,
         reason = "Tests compatibility of custom impl with Serde derive."
     )]
@@ -219,7 +219,7 @@ mod test {
     }
 
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[allow(
+    #[expect(
         dead_code,
         reason = "Tests compatibility of custom impl with Serde derive."
     )]
@@ -229,7 +229,7 @@ mod test {
     }
 
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[allow(
+    #[expect(
         dead_code,
         reason = "Tests compatibility of custom impl with Serde derive."
     )]

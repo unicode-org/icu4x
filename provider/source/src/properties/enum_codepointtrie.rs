@@ -139,7 +139,7 @@ impl SourceDataProvider {
     }
 
     // The second element is a potential default value declared in PropertyValueAliases.txt
-    #[allow(clippy::type_complexity)] // just a tuple
+    #[expect(clippy::type_complexity, reason = "just a tuple")]
     fn enumerated_prop_names<'a>(
         &'a self,
         name: &str,
@@ -232,7 +232,7 @@ fn validate_dense<T: TrieValue + Debug, V: Debug + Copy>(
     Ok(map.into_values().collect())
 }
 
-#[allow(clippy::unnecessary_wraps)] // signature required by macro
+#[expect(clippy::unnecessary_wraps, reason = "signature required by macro")]
 fn convert_sparse<T: TrieValue>(
     map: HashMap<T, &str>,
 ) -> Result<PropertyEnumToValueNameSparseMap<'static>, DataError> {

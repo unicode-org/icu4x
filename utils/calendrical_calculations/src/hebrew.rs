@@ -18,7 +18,7 @@ pub const HEBREW_EPOCH: RataDie = crate::julian::fixed_from_julian_book_version(
 /// Biblical Hebrew dates. The months are reckoned a bit strangely, with the new year occurring on
 /// Tishri (as in the civil calendar) but the months being numbered in a different order
 #[derive(Copy, Clone, Debug, Default, Hash, Eq, PartialEq, PartialOrd, Ord)]
-#[allow(clippy::exhaustive_structs)]
+#[expect(clippy::exhaustive_structs)]
 pub struct BookHebrew {
     /// The year
     pub year: i32,
@@ -103,7 +103,7 @@ impl BookHebrew {
     }
     // Moment of mean conjunction (New Moon) of h_month in BookHebrew
     /// Lisp code reference: <https://github.com/EdReingold/calendar-code2/blob/main/calendar.l#L2244>
-    #[allow(dead_code)]
+    #[cfg_attr(not(test), expect(dead_code))]
     pub(crate) fn molad(book_year: i32, book_month: u8) -> Moment {
         let y = if book_month < TISHRI {
             book_year + 1
@@ -122,7 +122,6 @@ impl BookHebrew {
 
     // ADAR = 12, ADARII = 13
     /// Lisp code reference: <https://github.com/EdReingold/calendar-code2/blob/main/calendar.l#L2217>
-    #[allow(dead_code)]
     fn last_month_of_book_hebrew_year(book_year: i32) -> u8 {
         if Self::is_hebrew_leap_year(book_year) {
             ADARII
@@ -183,7 +182,6 @@ impl BookHebrew {
 
     // True if the month Marheshvan is going to be long in given BookHebrew year
     /// Lisp code reference: <https://github.com/EdReingold/calendar-code2/blob/main/calendar.l#L2321>
-    #[allow(dead_code)]
     fn is_long_marheshvan(book_year: i32) -> bool {
         let long_marheshavan_year_lengths = [355, 385];
         long_marheshavan_year_lengths.contains(&Self::days_in_book_hebrew_year(book_year))
@@ -191,7 +189,6 @@ impl BookHebrew {
 
     // True if the month Kislve is going to be short in given BookHebrew year
     /// Lisp code reference: <https://github.com/EdReingold/calendar-code2/blob/main/calendar.l#L2326>
-    #[allow(dead_code)]
     fn is_short_kislev(book_year: i32) -> bool {
         let short_kislev_year_lengths = [353, 383];
         short_kislev_year_lengths.contains(&Self::days_in_book_hebrew_year(book_year))
@@ -545,7 +542,7 @@ mod tests {
         30, 30, 30, 30, 30, 30, 29, 29, 29, 30,
     ];
 
-    #[allow(dead_code)]
+    #[expect(dead_code)]
     static CIVIL_EXPECTED_DAY_IN_MONTH: [u8; 33] = [
         30, 30, 30, 30, 29, 30, 29, 29, 29, 30, 30, 30, 29, 29, 30, 29, 30, 29, 29, 30, 30, 29, 30,
         30, 30, 30, 30, 29, 30, 30, 29, 29, 30,

@@ -176,7 +176,7 @@ impl ScriptDisplayNames {
 /// ```
 #[derive(Default, Debug)]
 pub struct VariantDisplayNames {
-    #[allow(dead_code)] //TODO: Add DisplayNamesOptions support for Variants.
+    #[expect(dead_code)] // TODO: Add DisplayNamesOptions support for Variants.
     options: DisplayNamesOptions,
     variant_data: DataPayload<LocaleNamesVariantV0>,
 }

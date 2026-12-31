@@ -38,7 +38,7 @@ pub mod ffi {
         }
 
         // These will be unused if almost *all* components are turned off, which is tedious and unproductive to gate for
-        #[allow(unused)]
+        #[expect(unused)]
         pub(crate) fn get_unstable(
             &self,
         ) -> Result<
@@ -160,7 +160,6 @@ pub mod ffi {
             Struct,
             compact
         )]
-        #[allow(unused_variables)] // feature-gated
         #[cfg(feature = "locale")]
         pub fn enable_locale_fallback_with(
             &mut self,

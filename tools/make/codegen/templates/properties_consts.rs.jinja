@@ -40,11 +40,10 @@ impl {{ prop.name.to_upper_camel_case() }} {
 
 #[derive(Copy, Clone, PartialEq, Eq, Debug, Ord, PartialOrd, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[allow(clippy::exhaustive_enums)] // this type is stable
+#[expect(clippy::exhaustive_enums, reason = "this type is stable")]
 #[zerovec::make_ule({{ prop.name.to_upper_camel_case() }}ULE)]
 #[cfg_attr(not(feature = "alloc"), zerovec::skip_derive(ZeroMapKV))]
 #[repr(u8)]
-#[allow(missing_docs)] // These variants don't need individual documentation.
 pub enum {{ prop.name.to_upper_camel_case() }} {
     {%- for (discriminant, (short_name, long_name, _)) in prop.variants() %}
     {{prop.transform_ident(long_name)}} = {{discriminant}},

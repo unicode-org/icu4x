@@ -45,7 +45,6 @@ enum Enum {
 #[make_ule(OutOfOrderMissingZeroEnumULE)]
 #[repr(u8)]
 #[derive(Copy, Clone, PartialEq, Eq, Ord, PartialOrd, Debug)]
-#[allow(unused)]
 enum OutOfOrderMissingZeroEnum {
     E = 3,
     B = 1,

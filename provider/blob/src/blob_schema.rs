@@ -204,7 +204,6 @@ impl<'data, LocaleVecFormat: VarZeroVecFormat> BlobSchemaV1<'data, LocaleVecForm
         Ok(ZeroTrieSimpleAscii::from_store(zerotrie)
             .iter()
             .filter_map(|(s, _)| {
-                #[allow(unused_imports)]
                 use alloc::borrow::ToOwned;
                 if let Some((locale, attrs)) = s.split_once(REQUEST_SEPARATOR) {
                     Some(DataIdentifierCow::from_owned(

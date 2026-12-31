@@ -231,7 +231,7 @@ where
 }
 
 #[cfg(test)]
-#[allow(non_camel_case_types)]
+#[expect(non_camel_case_types)]
 mod test {
     use crate::{map::ZeroMapBorrowed, ZeroMap};
 

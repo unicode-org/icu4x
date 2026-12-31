@@ -84,7 +84,10 @@ use alloc::borrow::Cow;
 ///
 /// [`Unicode BCP47 Language Identifier`]: https://unicode.org/reports/tr35/tr35.html#Unicode_language_identifier
 #[derive(PartialEq, Eq, Clone, Hash)] // no Ord or PartialOrd: see docs
-#[allow(clippy::exhaustive_structs)] // This struct is stable (and invoked by a macro)
+#[expect(
+    clippy::exhaustive_structs,
+    reason = "This struct is stable (and invoked by a macro)"
+)]
 pub struct LanguageIdentifier {
     /// Language subtag of the language identifier.
     pub language: subtags::Language,
@@ -534,7 +537,13 @@ impl FromStr for LanguageIdentifier {
     }
 }
 
-impl_writeable_for_each_subtag_str_no_test!(LanguageIdentifier, selff, selff.script.is_none() && selff.region.is_none() && selff.variants.is_empty() => Some(selff.language.as_str()));
+impl_writeable_for_each_subtag_str_no_test!(
+    LanguageIdentifier,
+    selff,
+    if selff.script.is_none() && selff.region.is_none() && selff.variants.is_empty() {
+        return Some(selff.language.as_str());
+    }
+);
 
 #[test]
 fn test_writeable() {

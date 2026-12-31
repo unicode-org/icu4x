@@ -343,7 +343,7 @@ impl YearInfo {
 /// For example 2024 AD can be formatted as `2024`, or even `24`, but 1931 AD
 /// should not be formatted as `31`, and 2024 BC should not be formatted as `2024`.
 #[derive(Copy, Clone, Debug, PartialEq)]
-#[allow(clippy::exhaustive_enums)] // logically complete
+#[expect(clippy::exhaustive_enums, reason = "logically complete")]
 pub enum YearAmbiguity {
     /// The year is unambiguous without a century or era.
     Unambiguous,
@@ -388,7 +388,7 @@ pub struct CyclicYear {
 
 /// String representation of a [`Month`]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-#[allow(clippy::exhaustive_structs)] // this is a newtype
+#[expect(clippy::exhaustive_structs, reason = "newtype")]
 #[cfg_attr(feature = "datagen", derive(serde::Serialize, databake::Bake))]
 #[cfg_attr(feature = "datagen", databake(path = icu_calendar::types))]
 #[cfg_attr(feature = "serde", derive(serde::Deserialize))]
@@ -439,7 +439,7 @@ impl MonthCode {
 
 #[test]
 fn test_get_normal_month_code_if_leap() {
-    #![allow(deprecated)]
+    #![expect(deprecated)]
     assert_eq!(
         MonthCode::new_leap(1).unwrap().get_normal_if_leap(),
         MonthCode::new_normal(1)
@@ -650,7 +650,7 @@ impl Month {
     /// Returns the [`MonthCode`] for this month.
     #[inline]
     pub fn code(self) -> MonthCode {
-        #[allow(clippy::unwrap_used)] // by construction
+        #[expect(clippy::unwrap_used, reason = "by construction")]
         MonthCode(
             TinyAsciiStr::try_from_raw([
                 b'M',
@@ -723,7 +723,6 @@ impl MonthInfo {
         let ordinal = date.month();
         let value = c.month_from_ordinal(date.year(), ordinal);
         let code = value.code();
-        #[allow(deprecated)] // field-level allows don't work at 1.83 MSRV
         Self {
             ordinal,
             number: value.number,
@@ -732,9 +731,9 @@ impl MonthInfo {
             } else {
                 LeapStatus::Normal
             },
-            #[allow(deprecated)]
+            #[expect(deprecated)]
             standard_code: code,
-            #[allow(deprecated)]
+            #[expect(deprecated)]
             formatting_code: code,
         }
     }
@@ -801,17 +800,17 @@ impl MonthInfo {
 
 /// The current day of the year, 1-based.
 #[derive(Copy, Clone, Debug, PartialEq)]
-#[allow(clippy::exhaustive_structs)] // this is a newtype
+#[expect(clippy::exhaustive_structs, reason = "newtype")]
 pub struct DayOfYear(pub u16);
 
 /// A 1-based day number in a month.
-#[allow(clippy::exhaustive_structs)] // this is a newtype
+#[expect(clippy::exhaustive_structs, reason = "newtype")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DayOfMonth(pub u8);
 
 /// A week number in a year
 #[derive(Clone, Copy, Debug, PartialEq)]
-#[allow(clippy::exhaustive_structs)] // this is a newtype
+#[expect(clippy::exhaustive_structs, reason = "newtype")]
 pub struct IsoWeekOfYear {
     /// The 1-based ISO week number
     pub week_number: u8,
@@ -821,7 +820,7 @@ pub struct IsoWeekOfYear {
 
 /// A day of week in month. 1-based.
 #[derive(Clone, Copy, Debug, PartialEq)]
-#[allow(clippy::exhaustive_structs)] // this is a newtype
+#[expect(clippy::exhaustive_structs, reason = "newtype")]
 pub struct DayOfWeekInMonth(pub u8);
 
 impl From<DayOfMonth> for DayOfWeekInMonth {
@@ -851,12 +850,12 @@ fn test_day_of_week_in_month() {
 /// assert_eq!(7, Weekday::Sunday as usize);
 /// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[allow(missing_docs)] // The weekday variants should be self-obvious.
+#[expect(missing_docs, reason = "The weekday variants should be self-obvious.")]
 #[repr(i8)]
 #[cfg_attr(feature = "datagen", derive(serde::Serialize, databake::Bake))]
 #[cfg_attr(feature = "datagen", databake(path = icu_calendar::types))]
 #[cfg_attr(feature = "serde", derive(serde::Deserialize))]
-#[allow(clippy::exhaustive_enums)] // This is stable
+#[expect(clippy::exhaustive_enums, reason = "stable")]
 pub enum Weekday {
     Monday = 1,
     Tuesday,

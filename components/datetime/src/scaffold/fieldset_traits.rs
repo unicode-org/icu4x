@@ -275,7 +275,6 @@ where
 /// Trait to consolidate data provider markers defined by this crate
 /// for datetime range skeleton patterns with a fixed calendar.
 #[rustfmt::skip]
-#[allow(dead_code)]
 pub trait AllFixedCalendarRangePatternDataMarkers<C: CldrCalendar, FSet: DateTimeMarkers>:
     DataProvider<<FSet::D as TypedDateDataMarkers<C>>::DateRangeSkeletonPatternsV1>
     + DataProvider<<FSet::T as TimeMarkers>::TimeRangeSkeletonPatternsV1>
@@ -421,7 +420,6 @@ where
 /// Trait to consolidate data provider markers defined by this crate
 /// for datetime range skeleton patterns with any calendar.
 #[rustfmt::skip]
-#[allow(dead_code)]
 pub trait AllAnyCalendarRangePatternDataMarkers<FSet: DateTimeMarkers>:
     DataProvider<<<FSet::D as DateDataMarkers>::RangeSkel as CalMarkers<ErasedPackedRangePatterns>>::Buddhist>
     + DataProvider<<<FSet::D as DateDataMarkers>::RangeSkel as CalMarkers<ErasedPackedRangePatterns>>::Chinese>

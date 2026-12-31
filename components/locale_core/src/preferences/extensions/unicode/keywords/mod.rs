@@ -4,8 +4,6 @@
 
 //! A list of Preferences derived from Locale unicode extension keywords.
 
-#![allow(unused_imports)]
-
 mod calendar;
 pub use calendar::*;
 mod collation;

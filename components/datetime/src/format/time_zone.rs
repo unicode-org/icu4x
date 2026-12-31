@@ -24,7 +24,7 @@ pub(super) enum TimeZoneFormatterUnit {
     SpecificNonLocation(FieldLength),
     GenericLocation,
     ExemplarCity,
-    #[allow(dead_code)]
+    #[expect(dead_code)]
     GenericPartialLocation(FieldLength),
     LocalizedOffset(FieldLength),
     Iso8601(Iso8601Format),

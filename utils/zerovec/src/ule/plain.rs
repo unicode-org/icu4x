@@ -2,7 +2,6 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-#![allow(clippy::upper_case_acronyms)]
 //! ULE implementation for Plain Old Data types, including all sized integers.
 
 use super::*;
@@ -13,7 +12,7 @@ use core::num::{NonZeroI8, NonZeroU8};
 /// A u8 array of little-endian data with infallible conversions to and from &[u8].
 #[repr(transparent)]
 #[derive(Debug, PartialEq, Eq, Clone, Copy, PartialOrd, Ord, Hash)]
-#[allow(clippy::exhaustive_structs)] // newtype
+#[expect(clippy::exhaustive_structs, reason = "newtype")]
 pub struct RawBytesULE<const N: usize>(pub [u8; N]);
 
 impl<const N: usize> RawBytesULE<N> {
@@ -132,7 +131,7 @@ macro_rules! impl_const_constructors {
             pub const fn try_from_bytes(bytes: &[u8]) -> Result<&Self, UleError> {
                 let len = bytes.len();
                 const STRIDE: usize = size_of::<$base>();
-                #[allow(clippy::modulo_one)]
+                #[allow(clippy::modulo_one, reason = "not actually happening")]
                 if (if STRIDE <= 1 { len } else { len % STRIDE }) == 0 {
                     Ok(unsafe { Self::from_bytes_unchecked(bytes) })
                 } else {

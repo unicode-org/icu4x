@@ -19,7 +19,7 @@ use zerovec::ZeroVec;
 // ndarray data structure in LSTM JSON data.
 #[derive(serde::Deserialize, Debug)]
 struct RawLstmMatrix {
-    #[allow(dead_code)]
+    #[expect(dead_code)]
     pub(crate) v: i16,
     pub(crate) dim: Vec<usize>,
     pub(crate) data: Vec<f32>,

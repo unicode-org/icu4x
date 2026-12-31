@@ -36,7 +36,7 @@ pub struct DisplayNamesOptions {
 }
 
 /// An enum for formatting style.
-#[allow(missing_docs)] // The variants are self explanatory.
+#[expect(missing_docs, reason = "The variants are self explanatory.")]
 #[non_exhaustive]
 #[derive(Debug, Eq, PartialEq, Clone, Copy)]
 pub enum Style {
@@ -48,7 +48,6 @@ pub enum Style {
 
 /// An enum for fallback return when the system does not have the
 /// requested display name.
-#[allow(missing_docs)]
 #[non_exhaustive]
 #[derive(Debug, Default, Eq, PartialEq, Clone, Copy)]
 pub enum Fallback {
@@ -60,7 +59,7 @@ pub enum Fallback {
 }
 
 /// An enum for the language display kind.
-#[allow(missing_docs)] // The variants are self explanatory.
+#[expect(missing_docs, reason = "The variants are self explanatory.")]
 #[non_exhaustive]
 #[derive(Debug, Default, Eq, PartialEq, Clone, Copy)]
 pub enum LanguageDisplay {

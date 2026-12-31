@@ -453,13 +453,12 @@ mod check_convenience_constructors {
         Date::try_new_buddhist(*CONSTRUCTOR_YEAR_RANGE.end() + 1, 1, 1).unwrap_err();
     }
     #[test]
-    #[allow(deprecated)]
     fn chinese_traditional() {
         Date::try_new_chinese_traditional(*CONSTRUCTOR_YEAR_RANGE.start() - 1, Month::new(1), 1)
             .unwrap_err();
         Date::try_new_chinese_traditional(*CONSTRUCTOR_YEAR_RANGE.end() + 1, Month::new(1), 1)
             .unwrap_err();
-        #[allow(deprecated)]
+        #[expect(deprecated)]
         {
             let c = ChineseTraditional::new();
             Date::try_new_chinese_with_calendar(*CONSTRUCTOR_YEAR_RANGE.start() - 1, 1, 1, c)
@@ -479,7 +478,7 @@ mod check_convenience_constructors {
             .unwrap_err();
         Date::try_new_korean_traditional(*CONSTRUCTOR_YEAR_RANGE.end() + 1, Month::new(1), 1)
             .unwrap_err();
-        #[allow(deprecated)]
+        #[expect(deprecated)]
         {
             let c = KoreanTraditional::new();
             Date::try_new_dangi_with_calendar(*CONSTRUCTOR_YEAR_RANGE.start() - 1, 1, 1, c)
@@ -531,7 +530,7 @@ mod check_convenience_constructors {
     fn hebrew() {
         Date::try_new_hebrew_v2(*CONSTRUCTOR_YEAR_RANGE.start() - 1, Month::new(1), 1).unwrap_err();
         Date::try_new_hebrew_v2(*CONSTRUCTOR_YEAR_RANGE.end() + 1, Month::new(1), 1).unwrap_err();
-        #[allow(deprecated)]
+        #[expect(deprecated)]
         {
             Date::try_new_hebrew(*CONSTRUCTOR_YEAR_RANGE.start() - 1, 1, 1).unwrap_err();
             Date::try_new_hebrew(*CONSTRUCTOR_YEAR_RANGE.end() + 1, 1, 1).unwrap_err();

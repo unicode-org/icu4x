@@ -133,19 +133,17 @@ struct TzZoneData<'a> {
     /// An index into the Rules table,
     /// its `standard_offset_seconds`, and its starting year.
     final_rule_offset_year: Option<(u32, i32, i32)>,
-    #[allow(dead_code)]
     links: &'a [u32],
 }
 
 impl Debug for TzZoneData<'_> {
+    #[expect(clippy::indexing_slicing, reason = "by invariants")]
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        #![allow(clippy::indexing_slicing)] // by invariants
-
         write!(f, "TzZoneData {{ ")?;
 
         fn dbg_timestamp(f: &mut core::fmt::Formatter<'_>, t: i64) -> core::fmt::Result {
             #[cfg(feature = "chrono")]
-            #[allow(clippy::unwrap_used)] // in range for chrono
+            #[expect(clippy::unwrap_used, reason = "valid nanoseconds")]
             let t = chrono::DateTime::from_timestamp(t, 0).unwrap();
             write!(f, "{t:?}, ")
         }

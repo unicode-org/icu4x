@@ -8,7 +8,7 @@ use alloc::vec::Vec;
 /// Const function to evaluate `a < b` lexicographically.
 const fn is_less_than(a: &[u8], b: &[u8]) -> bool {
     let mut i = 0;
-    #[allow(clippy::indexing_slicing, reason = "bounds checked in while loop")]
+    #[expect(clippy::indexing_slicing, reason = "bounds checked in while loop")]
     while i < a.len() && i < b.len() {
         if a[i] < b[i] {
             return true;
@@ -28,7 +28,7 @@ const fn is_less_than(a: &[u8], b: &[u8]) -> bool {
 /// Panics if `prefix_len` is longer than either `a` or `b`.
 pub(crate) const fn prefix_eq_or_panic(a: &[u8], b: &[u8], prefix_len: usize) -> bool {
     let mut i = 0;
-    #[allow(clippy::indexing_slicing, reason = "documented panic")]
+    #[expect(clippy::indexing_slicing, reason = "documented panic")]
     while i < prefix_len {
         if a[i] != b[i] {
             return false;
@@ -67,7 +67,7 @@ impl<'a> ByteSliceWithIndices<'a> {
     /// # Panics
     ///
     /// Panics when `index >= self.len()`
-    #[allow(clippy::indexing_slicing, reason = "documented")]
+    #[expect(clippy::indexing_slicing, reason = "documented")]
     pub const fn get_or_panic(&self, index: usize) -> (&'a [u8], usize) {
         match self {
             Self::Bytes(s) => s[index],

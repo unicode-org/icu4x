@@ -85,7 +85,7 @@ enum TimeMode {
 }
 
 #[derive(Debug, PartialEq, Copy, Clone)]
-#[allow(non_camel_case_types, clippy::upper_case_acronyms)]
+#[expect(non_camel_case_types, clippy::upper_case_acronyms)]
 /// How to interpret `{day}` `{weekday}` and `{month}`
 enum RuleMode {
     /// The {day}th {weekday} in {month}

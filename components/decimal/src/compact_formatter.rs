@@ -637,7 +637,7 @@ mod tests {
     use icu_plurals::PluralElements;
     use writeable::assert_writeable_eq;
 
-    #[allow(non_snake_case)]
+    #[expect(non_snake_case)]
     #[test]
     fn test_grouping() {
         // https://unicode-org.atlassian.net/browse/ICU-22254

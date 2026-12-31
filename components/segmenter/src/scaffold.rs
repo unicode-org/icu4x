@@ -102,7 +102,7 @@ impl RuleBreakType for Utf8 {
         past_complex: &Self::IterAttr<'s>,
     ) -> ComplexIterator<'data, 's, Self> {
         let complex_offset = complex.offset();
-        #[allow(clippy::indexing_slicing)] // valid offset
+        // valid offset
         let complex = &complex.as_str()[..(past_complex.offset() - complex_offset)];
         lang.segment_str(complex, grapheme, complex_offset)
     }
@@ -159,7 +159,7 @@ impl RuleBreakType for PotentiallyIllFormedUtf8 {
         past_complex: &Self::IterAttr<'s>,
     ) -> ComplexIterator<'data, 's, Self> {
         let offset = complex.offset();
-        #[allow(clippy::indexing_slicing)] // valid offset
+        #[expect(clippy::indexing_slicing, reason = "valid offset")]
         let complex = &complex.as_slice()[..(past_complex.offset() - offset)];
         lang.segment_utf8(complex, grapheme, offset)
     }
@@ -267,7 +267,7 @@ impl RuleBreakType for Utf16 {
         past_complex: &Self::IterAttr<'s>,
     ) -> ComplexIterator<'data, 's, Utf16> {
         let complex_offset = complex.offset();
-        #[allow(clippy::indexing_slicing)] // valid offset
+        #[expect(clippy::indexing_slicing, reason = "valid offset")]
         let complex = &complex.as_slice()[..(past_complex.offset() - complex_offset)];
         lang.segment_utf16(complex, grapheme, complex_offset)
     }

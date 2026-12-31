@@ -108,7 +108,7 @@ pub use fallback::LocaleFallbacker;
 
 /// Used to track the result of a transformation operation that potentially modifies its argument in place.
 #[derive(Debug, PartialEq)]
-#[allow(clippy::exhaustive_enums)] // this enum is stable
+#[expect(clippy::exhaustive_enums, reason = "this enum is stable")]
 pub enum TransformResult {
     /// The canonicalization operation modified the locale.
     Modified,

@@ -125,7 +125,7 @@ use provider::UnvalidatedPluralRange;
 #[cfg_attr(feature = "serde", derive(serde::Deserialize))]
 #[repr(u8)]
 #[zerovec::make_ule(PluralCategoryULE)]
-#[allow(clippy::exhaustive_enums)] // this type is mostly stable. new categories may potentially be added in the future,
+#[expect(clippy::exhaustive_enums)] // this type is mostly stable. new categories may potentially be added in the future,
 // but at a cadence slower than the ICU4X release cycle
 pub enum PluralCategory {
     /// CLDR "zero" plural category. Used in Arabic and Latvian, among others.

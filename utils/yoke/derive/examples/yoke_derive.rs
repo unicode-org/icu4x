@@ -202,7 +202,7 @@ struct Wrapper<T>(T);
 
 #[derive(Yokeable)]
 #[yoke(prove_covariance_manually)]
-#[allow(clippy::type_complexity)]
+#[expect(clippy::type_complexity)]
 struct ManualCovariantWrappers<'a> {
     wrapped_ref: Wrapper<&'a str>,
     vec_ref: Vec<&'a str>,

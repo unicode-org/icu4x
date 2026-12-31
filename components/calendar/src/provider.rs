@@ -690,7 +690,7 @@ fn japanese_eras_bake() {
 #[cfg_attr(feature = "datagen", derive(serde::Serialize, databake::Bake))]
 #[cfg_attr(feature = "datagen", databake(path = icu_calendar::provider))]
 #[cfg_attr(feature = "serde", derive(serde::Deserialize))]
-#[allow(clippy::exhaustive_structs)] // used in data provider
+#[expect(clippy::exhaustive_structs, reason = "used in data provider")]
 pub struct WeekData {
     /// The first day of a week.
     pub first_weekday: Weekday,

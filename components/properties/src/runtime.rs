@@ -28,8 +28,7 @@ use icu_provider::prelude::*;
 ///
 /// The values are intended to be identical to ICU4C's `UProperty` enum
 #[non_exhaustive]
-#[allow(missing_docs)]
-#[allow(dead_code)]
+#[expect(dead_code)]
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 enum BinaryProperty {
     Alnum = 44,
@@ -111,8 +110,7 @@ enum BinaryProperty {
 /// The values are intended to be identical to ICU4C's `UProperty` enum
 #[non_exhaustive]
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-#[allow(dead_code)]
-#[allow(missing_docs)]
+#[expect(dead_code)]
 enum StringBinaryProperty {
     BasicEmoji = 65,
     EmojiKeycapSequence = 66,
@@ -131,8 +129,7 @@ enum StringBinaryProperty {
 /// The values are intended to be identical to ICU4C's `UProperty` enum
 #[non_exhaustive]
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-#[allow(dead_code)]
-#[allow(missing_docs)]
+#[expect(dead_code)]
 enum EnumeratedProperty {
     BidiClass = 0x1000,
     BidiPairedBracketType = 0x1015,
@@ -170,8 +167,7 @@ enum EnumeratedProperty {
 /// The values are intended to be identical to ICU4C's `UProperty` enum
 #[non_exhaustive]
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-#[allow(dead_code)]
-#[allow(missing_docs)]
+#[expect(dead_code)]
 enum MaskProperty {
     GeneralCategoryMask = 0x2000,
 }
@@ -184,8 +180,7 @@ enum MaskProperty {
 /// The values are intended to be identical to ICU4C's `UProperty` enum
 #[non_exhaustive]
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-#[allow(dead_code)]
-#[allow(missing_docs)]
+#[expect(dead_code)]
 enum NumericProperty {
     NumericValue = 0x3000,
 }
@@ -198,8 +193,7 @@ enum NumericProperty {
 /// The values are intended to be identical to ICU4C's `UProperty` enum
 #[non_exhaustive]
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-#[allow(dead_code)]
-#[allow(missing_docs)]
+#[expect(dead_code)]
 enum StringProperty {
     Age = 0x4000,
     BidiMirroringGlyph = 0x4001,
@@ -219,8 +213,7 @@ enum StringProperty {
 
 #[non_exhaustive]
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-#[allow(dead_code)]
-#[allow(missing_docs)]
+#[expect(dead_code)]
 enum MiscProperty {
     ScriptExtensions = 0x7000,
 }
@@ -268,7 +261,7 @@ impl CodePointSetData {
             BidiControl::NAME | BidiControl::SHORT_NAME => Self::new::<BidiControl>(),
             BidiMirrored::NAME | BidiMirrored::SHORT_NAME => Self::new::<BidiMirrored>(),
             CaseIgnorable::NAME | CaseIgnorable::SHORT_NAME => Self::new::<CaseIgnorable>(),
-            #[allow(unreachable_patterns)] // no short name
+            #[expect(unreachable_patterns, reason = "no short name")]
             Cased::NAME | Cased::SHORT_NAME => Self::new::<Cased>(),
             ChangesWhenCasefolded::NAME | ChangesWhenCasefolded::SHORT_NAME => {
                 Self::new::<ChangesWhenCasefolded>()
@@ -288,14 +281,14 @@ impl CodePointSetData {
             ChangesWhenUppercased::NAME | ChangesWhenUppercased::SHORT_NAME => {
                 Self::new::<ChangesWhenUppercased>()
             }
-            #[allow(unreachable_patterns)] // no short name
+            #[expect(unreachable_patterns, reason = "no short name")]
             Dash::NAME | Dash::SHORT_NAME => Self::new::<Dash>(),
             DefaultIgnorableCodePoint::NAME | DefaultIgnorableCodePoint::SHORT_NAME => {
                 Self::new::<DefaultIgnorableCodePoint>()
             }
             Deprecated::NAME | Deprecated::SHORT_NAME => Self::new::<Deprecated>(),
             Diacritic::NAME | Diacritic::SHORT_NAME => Self::new::<Diacritic>(),
-            #[allow(unreachable_patterns)] // no short name
+            #[expect(unreachable_patterns, reason = "no short name")]
             Emoji::NAME | Emoji::SHORT_NAME => Self::new::<Emoji>(),
             EmojiComponent::NAME | EmojiComponent::SHORT_NAME => Self::new::<EmojiComponent>(),
             EmojiModifier::NAME | EmojiModifier::SHORT_NAME => Self::new::<EmojiModifier>(),
@@ -326,7 +319,7 @@ impl CodePointSetData {
                 Self::new::<LogicalOrderException>()
             }
             Lowercase::NAME | Lowercase::SHORT_NAME => Self::new::<Lowercase>(),
-            #[allow(unreachable_patterns)] // no short name
+            #[expect(unreachable_patterns, reason = "no short name")]
             Math::NAME | Math::SHORT_NAME => Self::new::<Math>(),
             NoncharacterCodePoint::NAME | NoncharacterCodePoint::SHORT_NAME => {
                 Self::new::<NoncharacterCodePoint>()
@@ -336,7 +329,7 @@ impl CodePointSetData {
                 Self::new::<PatternWhiteSpace>()
             }
             QuotationMark::NAME | QuotationMark::SHORT_NAME => Self::new::<QuotationMark>(),
-            #[allow(unreachable_patterns)] // no short name
+            #[expect(unreachable_patterns, reason = "no short name")]
             Radical::NAME | Radical::SHORT_NAME => Self::new::<Radical>(),
             RegionalIndicator::NAME | RegionalIndicator::SHORT_NAME => {
                 Self::new::<RegionalIndicator>()
@@ -448,7 +441,7 @@ impl CodePointSetData {
             CaseIgnorable::NAME | CaseIgnorable::SHORT_NAME => {
                 Self::try_new_unstable::<CaseIgnorable>(provider)
             }
-            #[allow(unreachable_patterns)] // no short name
+            #[expect(unreachable_patterns, reason = "no short name")]
             Cased::NAME | Cased::SHORT_NAME => Self::try_new_unstable::<Cased>(provider),
             ChangesWhenCasefolded::NAME | ChangesWhenCasefolded::SHORT_NAME => {
                 Self::try_new_unstable::<ChangesWhenCasefolded>(provider)
@@ -468,7 +461,7 @@ impl CodePointSetData {
             ChangesWhenUppercased::NAME | ChangesWhenUppercased::SHORT_NAME => {
                 Self::try_new_unstable::<ChangesWhenUppercased>(provider)
             }
-            #[allow(unreachable_patterns)] // no short name
+            #[expect(unreachable_patterns, reason = "no short name")]
             Dash::NAME | Dash::SHORT_NAME => Self::try_new_unstable::<Dash>(provider),
             DefaultIgnorableCodePoint::NAME | DefaultIgnorableCodePoint::SHORT_NAME => {
                 Self::try_new_unstable::<DefaultIgnorableCodePoint>(provider)
@@ -479,7 +472,7 @@ impl CodePointSetData {
             Diacritic::NAME | Diacritic::SHORT_NAME => {
                 Self::try_new_unstable::<Diacritic>(provider)
             }
-            #[allow(unreachable_patterns)] // no short name
+            #[expect(unreachable_patterns, reason = "no short name")]
             Emoji::NAME | Emoji::SHORT_NAME => Self::try_new_unstable::<Emoji>(provider),
             EmojiComponent::NAME | EmojiComponent::SHORT_NAME => {
                 Self::try_new_unstable::<EmojiComponent>(provider)
@@ -526,7 +519,7 @@ impl CodePointSetData {
             Lowercase::NAME | Lowercase::SHORT_NAME => {
                 Self::try_new_unstable::<Lowercase>(provider)
             }
-            #[allow(unreachable_patterns)] // no short name
+            #[expect(unreachable_patterns, reason = "no short name")]
             Math::NAME | Math::SHORT_NAME => Self::try_new_unstable::<Math>(provider),
             NoncharacterCodePoint::NAME | NoncharacterCodePoint::SHORT_NAME => {
                 Self::try_new_unstable::<NoncharacterCodePoint>(provider)
@@ -540,7 +533,7 @@ impl CodePointSetData {
             QuotationMark::NAME | QuotationMark::SHORT_NAME => {
                 Self::try_new_unstable::<QuotationMark>(provider)
             }
-            #[allow(unreachable_patterns)] // no short name
+            #[expect(unreachable_patterns, reason = "no short name")]
             Radical::NAME | Radical::SHORT_NAME => Self::try_new_unstable::<Radical>(provider),
             RegionalIndicator::NAME | RegionalIndicator::SHORT_NAME => {
                 Self::try_new_unstable::<RegionalIndicator>(provider)

@@ -2,6 +2,8 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
+#![allow(dead_code)]
+
 use litemap::LiteMap;
 
 const fn single_byte_intermediate_value(x: u8) -> u8 {
@@ -18,7 +20,6 @@ const fn single_byte_branch_equal(x: u8) -> u8 {
 
 use single_byte_branch_equal as single_byte_short_match;
 
-#[allow(dead_code)]
 pub fn strings_to_litemap<'a>(strings: &[&'a str]) -> LiteMap<&'a [u8], usize> {
     strings
         .iter()
@@ -29,7 +30,6 @@ pub fn strings_to_litemap<'a>(strings: &[&'a str]) -> LiteMap<&'a [u8], usize> {
         .collect()
 }
 
-#[allow(dead_code)]
 pub mod basic {
     use super::*;
     pub static TRIE_ASCII: &[u8] = &[
@@ -112,21 +112,20 @@ pub mod basic {
         "{\"trie\":{\"das\":1,\"der\":2,\"die\":3,\"für\":4,\"groß\":5,\"können\":6}}";
     pub static JSON_STR_BINARY: &str = "{\"trie\":[[[0,144],3],[[129,130],1],[[129,131],2],[[144,144],4],[[240,255],5],[[240,255,255],6]]}";
     pub static BINCODE_BYTES_ASCII: &[u8] = &[
-        97, 98, 129, 99, 130, 195, 100, 101, 102, 5, 8, 131, 103, 104,
-        105, 132, 106, 107, 133, 194, 108, 109, 1, 134, 110, 135,
+        97, 98, 129, 99, 130, 195, 100, 101, 102, 5, 8, 131, 103, 104, 105, 132, 106, 107, 133,
+        194, 108, 109, 1, 134, 110, 135,
     ];
     pub static BINCODE_BYTES_UNICODE: &[u8] = &[
-        196, 100, 102, 103, 107, 12, 17, 23, 195, 97, 101, 105, 2, 4, 115,
-        129, 114, 130, 101, 131, 162, 195, 188, 114, 132, 114, 111, 162, 195, 159, 133, 162, 195,
-        182, 110, 110, 101, 110, 134,
+        196, 100, 102, 103, 107, 12, 17, 23, 195, 97, 101, 105, 2, 4, 115, 129, 114, 130, 101, 131,
+        162, 195, 188, 114, 132, 114, 111, 162, 195, 159, 133, 162, 195, 182, 110, 110, 101, 110,
+        134,
     ];
     pub static BINCODE_BYTES_BINARY: &[u8] = &[
-        196, 0, 129, 144, 240, 3, 9, 12, 161, 144, 131, 194, 130, 131, 1,
-        129, 130, 161, 144, 132, 161, 255, 133, 161, 255, 134,
+        196, 0, 129, 144, 240, 3, 9, 12, 161, 144, 131, 194, 130, 131, 1, 129, 130, 161, 144, 132,
+        161, 255, 133, 161, 255, 134,
     ];
 }
 
-#[allow(dead_code)]
 pub mod short_subtags {
     pub static STRINGS: &[&str] = &[
         "aa",
@@ -2009,7 +2008,6 @@ pub mod short_subtags {
     ];
 }
 
-#[allow(dead_code)]
 pub mod short_subtags_10pct {
     pub static STRINGS: &[&str] = &[
         "aa",
@@ -2203,7 +2201,6 @@ pub mod short_subtags_10pct {
     ];
 }
 
-#[allow(dead_code)]
 pub mod locales_with_aux {
     pub static NUM_UNIQUE_BLOBS: usize = 411;
     pub static STRINGS: &[&str] = &[

@@ -562,7 +562,7 @@ impl<'data> CollationJamo<'data> {
     pub(crate) fn as_array(
         &'data self,
     ) -> &'data [<u32 as AsULE>::ULE; crate::elements::JAMO_COUNT] {
-        #[allow(clippy::unwrap_used)] // by invariant
+        #[expect(clippy::unwrap_used, reason = "by invariant")]
         self.ce32s.as_ule_slice().try_into().unwrap()
     }
 }
@@ -956,7 +956,6 @@ impl CollationSpecialPrimaries<'_> {
         (u32::from(self.last_primaries.get(max_variable as usize).unwrap()) << 16) - 1
     }
 
-    #[allow(dead_code)]
     pub(crate) fn is_compressible(&self, b: u8) -> bool {
         let field = self
             .compressible_bytes

@@ -344,7 +344,6 @@ impl AbstractFs {
         }
     }
 
-    #[allow(dead_code)]
     pub(crate) fn read_to_string(&self, path: &str) -> Result<String, DataError> {
         let vec = self.read_to_buf(path)?;
         let s = String::from_utf8(vec)
@@ -566,13 +565,11 @@ pub(crate) struct RscdCache {
     // Cache of enumerated properties CPTs, indexed by short property name.
     //
     // CPT building is a big bottleneck, so we don't want to build the same one twice.
-    #[allow(dead_code)]
     pub(crate) cpt_cache: FrozenMap<&'static str, Box<dyn Any + Send + Sync>>,
     // Cache of computed normalization data.
     pub(crate) normalizer_cache: OnceLock<Result<crate::normalizer::NormalizerData, DataError>>,
 
     #[cfg(feature = "unstable")]
-    #[allow(dead_code)]
     pub(crate) segmenter_cache: crate::segmenter::NeoSegmenters,
 }
 
@@ -645,7 +642,7 @@ impl RscdCache {
             .as_ref()
     }
 
-    #[allow(dead_code)]
+    #[cfg_attr(not(test), expect(dead_code))]
     pub fn file_exists(&self, file: &str) -> Result<bool, DataError> {
         if self.file_cache.get(file).is_some() {
             return Ok(true);
@@ -671,7 +668,6 @@ impl RscdCache {
         }
     }
 
-    #[allow(dead_code)] // only used with CodePointTrieBuilder, which is feature-gated
     pub fn read_to_string(&self, file: &str) -> Result<&str, DataError> {
         if let Some(x) = self.file_cache.get(file) {
             return Ok(x);

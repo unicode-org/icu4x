@@ -662,7 +662,7 @@ pub(crate) mod _serde {
         }
     }
 
-    #[allow(private_bounds)] // https://github.com/rust-lang/rust/issues/139158
+    #[expect(private_bounds)] // https://github.com/rust-lang/rust/issues/139158
     impl<'de, 'data, T> GenericPackedPatterns<'data, T>
     where
         'de: 'data,
@@ -729,7 +729,7 @@ pub(crate) mod _serde {
         }
     }
 
-    #[allow(private_bounds)] // https://github.com/rust-lang/rust/issues/139158
+    #[expect(private_bounds)] // https://github.com/rust-lang/rust/issues/139158
     #[cfg(feature = "datagen")]
     impl<T> GenericPackedPatterns<'_, T>
     where

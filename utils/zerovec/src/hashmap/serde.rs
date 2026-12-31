@@ -71,7 +71,7 @@ mod test {
     ];
 
     #[derive(Serialize, Deserialize)]
-    #[allow(
+    #[expect(
         dead_code,
         reason = "Tests compatibility of custom impl with Serde derive."
     )]

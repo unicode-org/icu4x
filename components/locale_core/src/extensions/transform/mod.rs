@@ -86,7 +86,10 @@ pub(crate) const TRANSFORM_EXT_STR: &str = "t";
 /// [`RFC 6497`]: https://www.ietf.org/rfc/rfc6497.txt
 /// [`Unicode Locale Identifier`]: https://unicode.org/reports/tr35/#Unicode_locale_identifier
 #[derive(Clone, PartialEq, Eq, Debug, Default, Hash)]
-#[allow(clippy::exhaustive_structs)] // spec-backed stable datastructure
+#[expect(
+    clippy::exhaustive_structs,
+    reason = "spec-backed stable datastructure"
+)]
 pub struct Transform {
     /// The [`LanguageIdentifier`] specified with this locale extension, or `None` if not present.
     pub lang: Option<LanguageIdentifier>,

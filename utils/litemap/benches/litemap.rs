@@ -39,7 +39,7 @@ const POSTCARD: [u8; 176] = [
 ];
 
 /// Run this function to print new data to the console.
-#[allow(dead_code)]
+#[expect(dead_code)]
 fn generate() {
     let map = build_litemap(false);
     let buf = postcard::to_stdvec(&map).unwrap();

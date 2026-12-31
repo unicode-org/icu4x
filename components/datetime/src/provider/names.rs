@@ -794,7 +794,7 @@ fn leap_pattern_to_leap_linear(l: &VarZeroVec<'_, str>) -> VarZeroVec<'static, s
             .collect::<Vec<_>>()
     };
 
-    #[allow(clippy::unwrap_used)] // small enough
+    #[expect(clippy::unwrap_used, reason = "small enough")]
     VarZeroVecOwned::try_from_elements(&r).unwrap().into()
 }
 

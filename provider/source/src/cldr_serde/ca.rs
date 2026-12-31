@@ -286,7 +286,6 @@ pub(crate) struct DateTimeFormats {
 }
 
 #[derive(PartialEq, Debug, Deserialize, Clone)]
-#[allow(dead_code)]
 pub struct AppendItems {
     #[serde(rename = "Day")]
     pub(crate) day: String,
@@ -338,7 +337,6 @@ pub(crate) struct AvailableFormats(pub(crate) BTreeMap<String, CldrPatternString
 pub(crate) struct IntervalFormats {
     #[serde(rename = "intervalFormatFallback")]
     pub(crate) fallback: CldrGenericPatternString,
-    #[allow(dead_code)]
     #[serde(rename = "intervalFormatRanges")]
     pub(crate) interval_format_ranges: HashMap<String, String>,
     #[serde(flatten)]
