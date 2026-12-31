@@ -7,7 +7,7 @@
 //! It depends on [`CodePointInversionList`] to efficiently represent Unicode code points, while
 //! it also maintains a list of strings in the set.
 //!
-//! It is an implementation of the existing [ICU4C UnicodeSet API](https://unicode-org.github.io/icu-docs/apidoc/released/icu4c/classicu_1_1UnicodeSet.html).
+//! It is an implementation of the existing [ICU4C `UnicodeSet` API](https://unicode-org.github.io/icu-docs/apidoc/released/icu4c/classicu_1_1UnicodeSet.html).
 
 #[cfg(feature = "alloc")]
 use crate::codepointinvlist::CodePointInversionListBuilder;
@@ -131,7 +131,7 @@ impl<'data> CodePointInversionListAndStringList<'data> {
     }
 
     /// Returns the number of elements in this set (its cardinality).
-    /// Note than the elements of a set may include both individual
+    /// Note that the elements of a set may include both individual
     /// codepoints and strings.
     pub fn size(&self) -> usize {
         self.cp_inv_list.size() + self.str_list.len()

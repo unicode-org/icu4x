@@ -76,7 +76,7 @@ impl CodePointInversionListBuilder {
     /// Add the range to the [`CodePointInversionListBuilder`]
     ///
     /// Accomplishes this through binary search for the start and end indices and merges intervals
-    /// in between with inplace memory. Performs `O(1)` operation if adding to end of list, and `O(N)` otherwise,
+    /// in between with in-place memory. Performs `O(1)` operation if adding to end of list, and `O(N)` otherwise,
     /// where `N` is the number of endpoints.
     fn add(&mut self, start: u32, end: u32) {
         if start >= end {
@@ -144,7 +144,7 @@ impl CodePointInversionListBuilder {
         self.add(start, end);
     }
 
-    /// Add the range of characters, represented as u32, to the [`CodePointInversionListBuilder`]
+    /// Add the range of characters, represented as `u32`, to the [`CodePointInversionListBuilder`]
     ///
     /// # Examples
     ///

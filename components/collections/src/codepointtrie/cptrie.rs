@@ -194,13 +194,13 @@ pub enum TrieType {
 /// A trait representing the values stored in the data array of a [`CodePointTrie`].
 /// This trait is used as a type parameter in constructing a `CodePointTrie`.
 ///
-/// This trait can be implemented on anything that can be represented as a u32s worth of data.
+/// This trait can be implemented on anything that can be represented as a `u32`'s worth of data.
 pub trait TrieValue: Copy + Eq + PartialEq + AsULE + 'static {
     /// Last-resort fallback value to return if we cannot read data from the trie.
     ///
     /// In most cases, the error value is read from the last element of the `data` array,
-    /// this value is used for empty codepointtrie arrays
-    /// Error type when converting from a u32 to this `TrieValue`.
+    /// this value is used for empty code point trie arrays
+    /// Error type when converting from a `u32` to this `TrieValue`.
     type TryFromU32Error: Display;
     /// A parsing function that is primarily motivated by deserialization contexts.
     /// When the serialization type width is smaller than 32 bits, then it is expected
@@ -328,7 +328,7 @@ pub struct CodePointTrieHeader {
     /// For the property value data for many Unicode properties,
     /// often times, `high_start` is `U+10000` or lower. In such cases, not
     /// reserving space in the `index` array for duplicate values is a large
-    /// savings. The "highValue" associated with the `high_start` range is
+    /// savings. The "`highValue`" associated with the `high_start` range is
     /// stored at the second-to-last position of the `data` array.
     /// (See `impl_const::HIGH_VALUE_NEG_DATA_OFFSET`.)
     pub high_start: u32,
@@ -486,7 +486,7 @@ impl<'trie, T: TrieValue> CodePointTrie<'trie, T> {
         // more items for the small lookup case afterwards. The check here
         // only looks at the prefixes relevant to the fast case.
         //
-        // In the fast lookup case, the bits of the of the code point are
+        // In the fast lookup case, the bits of the code point are
         // partitioned into a bit prefix and a bit suffix. First, a value
         // is read from `index` by indexing into it using the bit prefix.
         // Then `data` is accessed by the value just read from `index` plus
@@ -738,7 +738,7 @@ impl<'trie, T: TrieValue> CodePointTrie<'trie, T> {
         // sizes, since `base_offset_to_data` was extended from `u16` and
         // `bit_suffix` is at most `FAST_TYPE_DATA_MASK`, which is well
         // under what it takes to reach the 32-bit (or 64-bit) max with
-        // additon from the max of `u16`.
+        // addition from the max of `u16`.
         let offset_to_data = w!(base_offset_to_data + bit_suffix);
         debug_assert!(offset_to_data < self.data.len());
         // SAFETY: Relying on the length invariant of `self.data` having
@@ -760,7 +760,7 @@ impl<'trie, T: TrieValue> CodePointTrie<'trie, T> {
     ///
     /// # Intended Precondition
     ///
-    /// `code_point` must be at most `CODE_POINT_MAX` AND greter than
+    /// `code_point` must be at most `CODE_POINT_MAX` AND greater than
     /// `FAST_TYPE_FAST_INDEXING_MAX` if the trie type is fast or greater
     /// than `SMALL_TYPE_FAST_INDEXING_MAX` if the trie type is small.
     /// This is checked when debug assertions are enabled. If this
@@ -901,7 +901,7 @@ impl<'trie, T: TrieValue> CodePointTrie<'trie, T> {
 
     /// Lookup trie value by non-Basic Multilingual Plane Scalar Value.
     ///
-    /// The return value may be bogus (not necessarily `error_value`) is the argument is actually in
+    /// The return value may be bogus (not necessarily `error_value`) if the argument is actually in
     /// the Basic Multilingual Plane or above the Unicode Scalar Value
     /// range (panics instead with debug assertions enabled).
     #[inline(always)]
@@ -1635,7 +1635,7 @@ trait Seal {}
 
 impl<'trie, T: TrieValue> Seal for CodePointTrie<'trie, T> {}
 
-/// Trait for the the UTF-8-related accessors that logically belong on
+/// Trait for the UTF-8-related accessors that logically belong on
 /// `TypedCodePointTrie` but that we don't want to offer as a public API
 /// since they are `unsafe` and don't make much sense except from within
 /// the `utf8_iter::Utf8Handler` implementations in the `iter` module.
@@ -1728,7 +1728,7 @@ where
         }
     }
 
-    /// Lookup trie value by Latin1 Code Point without branching on trie type.
+    /// Lookup trie value by `Latin1` Code Point without branching on trie type.
     #[inline(always)]
     fn get8(&self, latin1: u8) -> T {
         self.as_untyped_ref().get8(latin1)
@@ -1797,8 +1797,8 @@ where
 }
 
 /// Type-safe wrapper for a fast trie guaranteeing
-/// the the getters don't branch on the trie type
-/// and for guarenteeing that `get16` is branchless
+/// that the getters don't branch on the trie type
+/// and for guaranteeing that `get16` is branchless
 /// in release builds.
 #[derive(Debug, Eq, PartialEq, Yokeable, ZeroFrom, Clone)]
 #[repr(transparent)]
@@ -1939,7 +1939,7 @@ impl<T: TrieValue + databake::Bake> databake::BakeSize for FastCodePointTrie<'_,
 }
 
 /// Type-safe wrapper for a small trie guaranteeing
-/// the the getters don't branch on the trie type.
+/// that the getters don't branch on the trie type.
 #[derive(Debug, Eq, PartialEq, Yokeable, ZeroFrom, Clone)]
 #[repr(transparent)]
 pub struct SmallCodePointTrie<'trie, T: TrieValue> {
@@ -2065,7 +2065,7 @@ pub enum Typed<F, S> {
     Small(S),
 }
 
-/// Trait for the the UTF-8-related accessors that logically belong on
+/// Trait for the UTF-8-related accessors that logically belong on
 /// `AbstractCodePointTrie` but that we don't want to offer as a public API
 /// since they are `unsafe` and don't make much sense except from within
 /// the `utf8_iter::Utf8Handler` implementations in the `iter` module.
@@ -2091,7 +2091,7 @@ where
     /// Look up trie value by an ASCII character.
     fn ascii(&self, ascii: Ascii) -> T;
 
-    /// Look up trie value by a Latin1 character.
+    /// Look up trie value by a `Latin1` character.
     fn latin1(&self, latin1: u8) -> T;
 
     /// Look up trie value by a Basic Multilingual Plane character.

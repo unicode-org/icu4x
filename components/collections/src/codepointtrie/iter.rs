@@ -1575,7 +1575,7 @@ where
 
 // --
 
-/// Iterator over Latin1 `[u8]` by `char` and `TrieValue`.
+/// Iterator over `Latin1` `[u8]` by `char` and `TrieValue`.
 #[derive(Debug)]
 pub struct Latin1CharsWithTrie<'slice, 'trie, T, V>
 where
@@ -1694,7 +1694,7 @@ where
 
 // --
 
-/// Iterator over Latin1 `[u8]` by index, `char` and `TrieValue`.
+/// Iterator over `Latin1` `[u8]` by index, `char` and `TrieValue`.
 #[derive(Debug)]
 pub struct Latin1CharIndicesWithTrie<'slice, 'trie, T, V>
 where
@@ -1829,14 +1829,14 @@ where
     T: AbstractCodePointTrie<'trie, V>,
 {
     /// Method for easily creating `Latin1CharsWithTrie` on `[u8]` analogously to `chars()` on `str`.
-    /// (The name is prefixed with `latin1_` to avoid ambiguity with interpreting [u8] as UTF-8.)
+    /// (The name is prefixed with `latin1_` to avoid ambiguity with interpreting `[u8]` as UTF-8.)
     fn latin1_chars_with_trie(
         &'slice self,
         trie: &'trie T,
     ) -> Latin1CharsWithTrie<'slice, 'trie, T, V>;
 
     /// Method for easily creating `Latin1CharIndicesWithTrie` on `[u8]` analogously to `char_indices()` on `str`.
-    /// (The name is prefixed with `latin1_` to avoid ambiguity with interpreting [u8] as UTF-8.)
+    /// (The name is prefixed with `latin1_` to avoid ambiguity with interpreting `[u8]` as UTF-8.)
     fn latin1_char_indices_with_trie(
         &'slice self,
         trie: &'trie T,
@@ -1849,7 +1849,7 @@ where
     T: AbstractCodePointTrie<'trie, V>,
 {
     /// Method for easily creating `Latin1CharsWithTrie` on `[u8]` analogously to `chars()` on `str`.
-    /// (The name is prefixed with `latin1_` to avoid ambiguity with interpreting [u8] as UTF-8.)
+    /// (The name is prefixed with `latin1_` to avoid ambiguity with interpreting `[u8]` as UTF-8.)
     #[inline(always)]
     fn latin1_chars_with_trie(
         &'slice self,
@@ -1859,7 +1859,7 @@ where
     }
 
     /// Method for easily creating `Latin1CharIndicesWithTrie` on `[u8]` analogously to `char_indices()` on `str`.
-    /// (The name is prefixed with `latin1_` to avoid ambiguity with interpreting [u8] as UTF-8.)
+    /// (The name is prefixed with `latin1_` to avoid ambiguity with interpreting `[u8]` as UTF-8.)
     #[inline(always)]
     fn latin1_char_indices_with_trie(
         &'slice self,

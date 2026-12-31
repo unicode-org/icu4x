@@ -77,15 +77,15 @@ fn skip_node_value(pos: usize, lead: u16) -> usize {
 /// sequences to non-negative integer values.
 ///
 /// For more information:
-/// - [ICU4C UCharsTrie](https://unicode-org.github.io/icu-docs/apidoc/released/icu4c/classicu_1_1UCharsTrie.html)
-/// - [ICU4J CharsTrie](https://unicode-org.github.io/icu-docs/apidoc/released/icu4j/com/ibm/icu/util/CharsTrie.html) API.
+/// - [ICU4C `UCharsTrie`](https://unicode-org.github.io/icu-docs/apidoc/released/icu4c/classicu_1_1UCharsTrie.html)
+/// - [ICU4J `CharsTrie`](https://unicode-org.github.io/icu-docs/apidoc/released/icu4j/com/ibm/icu/util/CharsTrie.html) API.
 #[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
 #[cfg_attr(feature = "databake", derive(databake::Bake))]
 #[cfg_attr(feature = "databake", databake(path = icu_collections::char16trie))]
 #[derive(Clone, Debug, PartialEq, Eq, ZeroFrom, Yokeable)]
 #[allow(clippy::exhaustive_structs)] // effectively exhaustive, struct-constructible for baking
 pub struct Char16Trie<'data> {
-    /// An array of u16 containing the trie data.
+    /// An array of `u16` containing the trie data.
     #[cfg_attr(feature = "serde", serde(borrow, alias = "trie_data"))]
     #[doc(hidden)] // #2417
     pub data: ZeroVec<'data, u16>,

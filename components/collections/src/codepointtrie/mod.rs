@@ -2,11 +2,11 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-//! This module provides a data structure for an time-efficient lookup of values
+//! This module provides a data structure for a time-efficient lookup of values
 //! associated to code points.
 //!
-//! It is an implementation of the existing [ICU4C UCPTrie](https://unicode-org.github.io/icu-docs/apidoc/released/icu4c/ucptrie_8h.html)
-//! / [ICU4J CodePointTrie](https://unicode-org.github.io/icu-docs/apidoc/dev/icu4j/) API.
+//! It is an implementation of the existing [ICU4C `UCPTrie`](https://unicode-org.github.io/icu-docs/apidoc/released/icu4c/ucptrie_8h.html)
+//! / [ICU4J `CodePointTrie`](https://unicode-org.github.io/icu-docs/apidoc/dev/icu4j/) API.
 //!
 //! # Architecture
 //!
