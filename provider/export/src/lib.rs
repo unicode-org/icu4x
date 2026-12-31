@@ -147,7 +147,7 @@ impl core::fmt::Debug for ExportDriver {
 impl ExportDriver {
     /// Creates a [`ExportDriver`].
     ///
-    /// The fallbacker is used to resolve locale families, and to dedpulicate data if requested.
+    /// The fallbacker is used to resolve locale families, and to deduplicate data if requested.
     /// Make sure to use the same fallback data when loading from the provider at runtime.
     /// Commonly, you will export the fallback markers, in which case you should construct
     /// your fallbacker with the source provider (i.e. [`LocaleFallbacker::try_new_unstable`]).
@@ -215,9 +215,9 @@ impl ExportDriver {
 
     /// This option is only relevant if using `icu::collator`.
     ///
-    /// By default, collations starting with `search` are excluded. This method can be used to reennable them.
+    /// By default, collations starting with `search` are excluded. This method can be used to re-enable them.
     ///
-    /// The special string `"search*"` causes all search collation tables to be included.
+    /// The special string `search*` causes all search collation tables to be included.
     pub fn with_additional_collations(
         self,
         additional_collations: impl IntoIterator<Item = String>,

@@ -23,11 +23,11 @@ impl DataLocaleFamily {
     ///
     /// For example, the family `::with_descendants("en-001")` contains:
     ///
-    /// - Self: "en-001"
-    /// - Ancestors: "und", "en"
-    /// - Descendants: "en-GB", "en-ZA", ...
+    /// - Self: `en-001`
+    /// - Ancestors: `und`, `en`
+    /// - Descendants: `en-GB`, `en-ZA`, ...
     ///
-    /// Stylized on the CLI as: "en-US"
+    /// Stylized on the CLI as: `en-US`
     ///
     /// The `und` locale is treated specially and behaves like `::single("und")`.
     pub fn with_descendants(locale: DataLocale) -> Self {
@@ -50,10 +50,10 @@ impl DataLocaleFamily {
     ///
     /// For example, the family `::without_descendants("en-001")` contains:
     ///
-    /// - Self: "en-001"
-    /// - Ancestors: "und", "en"
+    /// - Self: `en-001`
+    /// - Ancestors: `und`, `en`
     ///
-    /// Stylized on the CLI as: "^en-US"
+    /// Stylized on the CLI as: `^en-US`
     ///
     /// The `und` locale is treated specially and behaves like `::single("und")`.
     pub fn without_descendants(locale: DataLocale) -> Self {
@@ -74,12 +74,12 @@ impl DataLocaleFamily {
     ///
     /// For example, the family `::without_ancestors("en-001")` contains:
     ///
-    /// - Self: "en-001"
-    /// - Descendants: "en-GB", "en-ZA", ...
+    /// - Self: `en-001`
+    /// - Descendants: `en-GB`, `en-ZA`, ...
     ///
-    /// but it does _not_ contain the ancestors "en" and "und".
+    /// but it does _not_ contain the ancestors `en` and `und`.
     ///
-    /// Stylized on the CLI as: "%en-US"
+    /// Stylized on the CLI as: `%en-US`
     ///
     /// The `und` locale is treated specially and behaves like `::single("und")`.
     pub fn without_ancestors(locale: DataLocale) -> Self {
@@ -96,9 +96,9 @@ impl DataLocaleFamily {
 
     /// The family containing only the selected locale.
     ///
-    /// For example, the family `::single("en-001")` contains only "en-001".
+    /// For example, the family `::single("en-001")` contains only `en-001`.
     ///
-    /// Stylized on the CLI as: "@en-US"
+    /// Stylized on the CLI as: `@en-US`
     pub const fn single(locale: DataLocale) -> Self {
         Self {
             locale: Some(locale),
@@ -108,7 +108,7 @@ impl DataLocaleFamily {
 
     /// The family containing all locales.
     ///
-    /// Stylized on the CLI as: "full"
+    /// Stylized on the CLI as: `full`
     pub const FULL: Self = Self {
         locale: None,
         annotations: DataLocaleFamilyAnnotations {
