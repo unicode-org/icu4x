@@ -233,12 +233,12 @@ final class CheckoutMode extends BuildMode {
 
     // TODO: use build.sh
 
-    final isNoStd = _isNoStdTarget(rustTarget);
+    final isNoStd = buildStatic || _isNoStdTarget(rustTarget);
 
     final nightly =
         Platform.environment['PINNED_CI_NIGHTLY'] ?? 'nightly-2026-06-01';
 
-    if (buildStatic || isNoStd) {
+    if (isNoStd) {
       await runProcess('rustup', [
         'toolchain',
         'install',
@@ -247,14 +247,13 @@ final class CheckoutMode extends BuildMode {
         '--component',
         'rust-src',
       ], workingDirectory: workingDirectory);
+    } else {
+      await runProcess('rustup', [
+        'target',
+        'add',
+        rustTarget,
+      ], workingDirectory: workingDirectory);
     }
-
-    await runProcess('rustup', [
-      'target',
-      'add',
-      rustTarget,
-      if (buildStatic || isNoStd) ...['--toolchain', nightly],
-    ], workingDirectory: workingDirectory);
 
     final existingRustflags = Platform.environment['RUSTFLAGS'];
     final rustflags = [
@@ -268,12 +267,12 @@ final class CheckoutMode extends BuildMode {
         existingRustflags,
     ];
     final additionalFeatures = isNoStd
-        ? ['libc_alloc', 'looping_panic_handler']
+        ? ['system_alloc', 'looping_panic_handler']
         : ['simple_logger'];
     await runProcess(
       'cargo',
       [
-        if (buildStatic || isNoStd) '+$nightly',
+        if (isNoStd) '+$nightly',
         'rustc',
         '-m=ffi/capi/Cargo.toml',
         '--crate-type=${buildStatic ? 'staticlib' : 'cdylib'}',
@@ -286,19 +285,14 @@ final class CheckoutMode extends BuildMode {
           ...['default_components', 'experimental', 'unstable', 'buffer_provider', 'compiled_data'],
           ...additionalFeatures,
         }.join(',')}',
-        if (isNoStd)
-          '-Zbuild-std=core,alloc'
-        else if (buildStatic)
-          '-Zbuild-std=std,panic_abort',
+        if (isNoStd) '-Zbuild-std=core,alloc',
         '--target=$rustTarget',
         '--',
         '--emit',
         'link=${out.toFilePath(windows: Platform.isWindows)}',
       ],
       workingDirectory: workingDirectory,
-      environment: {
-        if (buildStatic || isNoStd) 'RUSTFLAGS': rustflags.join(' '),
-      },
+      environment: {if (isNoStd) 'RUSTFLAGS': rustflags.join(' ')},
     );
     return out;
   }

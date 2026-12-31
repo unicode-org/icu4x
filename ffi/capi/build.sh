@@ -1,15 +1,18 @@
 NIGHTLY="${PINNED_CI_NIGHTLY:=nightly-2026-06-01}"
 
 case $TARGET in
-    "riscv64-linux-android" | "riscv64gc-unknown-linux-gnu" | "wasm32-unknown-unknown") 
+    "riscv64-linux-android" | "riscv64gc-unknown-linux-gnu" | "wasm32-unknown-unknown")
         NO_STD="1" ;;
-    *) 
-        NO_STD="0" ;;
+    *)
+        if [[ "$TYPE" = "static" ]]; then
+            NO_STD="1"
+        else
+            NO_STD="0"
+        fi ;;
 esac
 
 if [[ "$TYPE" = "static" ]] || [[ $NO_STD == 1 ]]; then
     rustup toolchain install --no-self-update $NIGHTLY --component rust-src
-    rustup target add $TARGET --toolchain $NIGHTLY
 else
     rustup target add $TARGET
 fi
@@ -52,7 +55,7 @@ cargo \
     "--config=profile.release.lto=true" \
     "--config=profile.release.codegen-units=1" \
     "--no-default-features" \
-    "--features=$( [[ $NO_STD == 1 ]] && echo "libc_alloc,looping_panic_handler" || echo "simple_logger"),$FEATURES" \
+    "--features=$( [[ $NO_STD == 1 ]] && echo "system_alloc,looping_panic_handler" || echo "simple_logger"),$FEATURES" \
     ${BUILD_STD:+"$BUILD_STD"} \
     "--target=$TARGET" \
     "--" \

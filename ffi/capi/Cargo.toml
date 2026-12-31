@@ -31,7 +31,7 @@ all-features = true
 
 [package.metadata.cargo-all-features]
 # These features don't build on std targets
-denylist = ["looping_panic_handler", "libc_alloc"]
+denylist = ["looping_panic_handler", "libc_alloc", "system_alloc"]
 # This has a lot of features, run a reduced test that is likely to catch 99% of bugs
 max_combination_size = 2
 
@@ -118,6 +118,8 @@ std = []
 looping_panic_handler = []
 # Uses malloc as the global allocator (useful for no_std targets)
 libc_alloc = ["dep:libc_alloc"]
+# Uses the OS allocator (posix_memalign/free on Unix, HeapAlloc/HeapFree on Windows) as the global allocator (useful for no_std targets)
+system_alloc = []
 
 [dependencies]
 # Mandatory ICU4X components and utils

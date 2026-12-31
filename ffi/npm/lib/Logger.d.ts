@@ -18,7 +18,7 @@ export class Logger {
      *
      * Requires the `simple_logger` Cargo feature.
      *
-     * Returns `false` if there was already a logger set.
+     * Returns `false` if there was already a logger set, or if `simple_logger` is not enabled.
      */
     static initSimpleLogger(): boolean;
 }
