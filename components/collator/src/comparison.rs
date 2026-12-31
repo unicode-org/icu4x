@@ -79,7 +79,7 @@ const LEVEL_SEPARATOR_BYTE: u8 = 1;
 
 /// Merge-sort-key separator.
 ///
-/// Same as the unique primary and identical-level weights of U+FFFE.  Must not
+/// Same as the unique primary and identical-level weights of `U+FFFE`.  Must not
 /// be used as primary compression low terminator.  Otherwise usable.
 const MERGE_SEPARATOR: char = '\u{fffe}';
 const MERGE_SEPARATOR_BYTE: u8 = 2;
@@ -226,7 +226,7 @@ fn in_inclusive_range16(i: u16, start: u16, end: u16) -> bool {
 }
 
 /// Finds the identical prefix of `left` and `right` containing
-/// Latin1.
+/// `Latin1`.
 ///
 /// Returns the identical prefix, the part of `left` after the
 /// prefix, and the part of `right` after the prefix.
@@ -247,7 +247,7 @@ fn split_prefix_latin1<'a, 'b>(left: &'a [u8], right: &'b [u8]) -> (&'a [u8], &'
     (&[], left, right)
 }
 
-/// Finds the identical prefix of `left` containing Latin1
+/// Finds the identical prefix of `left` containing `Latin1`
 /// and `right` containing potentially ill-formed UTF-16.
 ///
 /// Returns the identical prefix, the part of `left` after the
@@ -348,7 +348,7 @@ fn split_prefix_u8<'a, 'b>(left: &'a [u8], right: &'b [u8]) -> (&'a [u8], &'a [u
 }
 
 /// Finds the identical prefix of `left` and `right` containing
-/// guaranteed well-format UTF-8.
+/// guaranteed well-formed UTF-8.
 ///
 /// Returns the identical prefix, the part of `left` after the
 /// prefix, and the part of `right` after the prefix.
@@ -365,7 +365,7 @@ fn split_prefix<'a, 'b>(left: &'a str, right: &'b str) -> (&'a str, &'a str, &'b
         // byte.
 
         // Since the inputs are valid UTF-8, the first byte
-        // of either input slice cannot be a contination slice,
+        // of either input slice cannot be a continuation slice,
         // so we may rely on finding a lead byte when walking
         // backwards.
 
@@ -418,26 +418,26 @@ icu_locale_core::preferences::define_preferences!(
     /// ## Case First
     ///
     /// See the [spec](https://www.unicode.org/reports/tr35/tr35-collation.html#Case_Parameters).
-    /// This is the BCP47 key `kf`. Three possibilities: [`CollationCaseFirst::False`] (default,
+    /// This is the BCP-47 key `kf`. Three possibilities: [`CollationCaseFirst::False`] (default,
     /// except for Danish and Maltese), [`CollationCaseFirst::Lower`], and [`CollationCaseFirst::Upper`]
     /// (default for Danish and Maltese).
     ///
     /// ## Numeric
     ///
-    /// This is the BCP47 key `kn`. When set to [`CollationNumericOrdering::True`], any sequence of decimal
-    /// digits (General_Category = Nd) is sorted at the primary level according to the
+    /// This is the BCP-47 key `kn`. When set to [`CollationNumericOrdering::True`], any sequence of decimal
+    /// digits (`General_Category = Nd`) is sorted at the primary level according to the
     /// numeric value. The default is [`CollationNumericOrdering::False`].
     [Copy]
     CollatorPreferences,
     {
         /// The collation type. This corresponds to the `-u-co` BCP-47 tag.
         collation_type: CollationType,
-        /// Treatment of case. (Large and small kana differences are treated as case differences.)
+        /// Treatment of case. (Large and small Kana differences are treated as case differences.)
         /// This corresponds to the `-u-kf` BCP-47 tag.
         case_first: CollationCaseFirst,
         /// When set to `True`, any sequence of decimal digits is sorted at a primary level according
         /// to the numeric value.
-        /// This corresponds to the `-u-kn` BPC-47 tag.
+        /// This corresponds to the `-u-kn` BCP-47 tag.
         numeric_ordering: CollationNumericOrdering
     }
 );
@@ -446,7 +446,7 @@ impl LocaleSpecificDataHolder {
     /// The constructor code reused between owned and borrowed cases.
     ///
     /// Tailorings are loaded via `load_tailoring` so that the buffer
-    /// provider case can upgrade v1 data.
+    /// provider case can upgrade `v1` data.
     fn try_new_unstable<D>(
         provider: &D,
         prefs: CollatorPreferences,
@@ -547,7 +547,7 @@ impl LocaleSpecificDataHolder {
     }
 }
 
-/// Loads `V2` data. If that fails, loads `V1` data and upgrades it to v2
+/// Loads `V2` data. If that fails, loads `V1` data and upgrades it to `v2`
 /// using `ccc`.
 #[cfg(feature = "serde")]
 fn load_v2_or_upgrade_v1<V2, V1, D>(
@@ -619,8 +619,8 @@ impl Collator {
 
     /// Creates `Collator` for the given locale and options from a buffer provider.
     ///
-    /// Root and tailoring data is loaded as v2 if available. Otherwise, v1 data
-    /// is loaded and upgraded to v2.
+    /// Root and tailoring data is loaded as `v2` if available. Otherwise, `v1` data
+    /// is loaded and upgraded to `v2`.
     #[cfg(feature = "serde")]
     #[doc = icu_provider::gen_buffer_unstable_docs!(BUFFER, Self::try_new)]
     pub fn try_new_with_buffer_provider(
@@ -680,7 +680,7 @@ impl Collator {
     ///
     /// `load_root` and `load_tailoring` get the canonical combining class
     /// map backed by the NFD data that has already been loaded, so that
-    /// they can upgrade v1 data without loading the NFD data again.
+    /// they can upgrade `v1` data without loading the NFD data again.
     fn try_new_with_loaders<D>(
         provider: &D,
         prefs: CollatorPreferences,
@@ -1036,7 +1036,7 @@ impl<'data> CollatorBorrowed<'data> {
 
     compare!(
         /// Compare potentially ill-formed UTF-8 slices. Ill-formed input is compared
-        /// as if errors had been replaced with REPLACEMENT CHARACTERs according
+        /// as if errors had been replaced with `REPLACEMENT CHARACTER`s according
         /// to the WHATWG Encoding Standard.
         ,
         compare_utf8,
@@ -1099,7 +1099,7 @@ impl<'data> CollatorBorrowed<'data> {
     );
 
     compare!(
-        /// Compare Latin1 slices.
+        /// Compare `Latin1` slices.
         ///
         /// ✨ *Enabled with the `latin1` Cargo feature.*
         #[cfg(feature = "latin1")]
@@ -1157,11 +1157,11 @@ impl<'data> CollatorBorrowed<'data> {
     );
 
     compare!(
-        /// Compare Latin1 slice with potentially ill-formed UTF-16
+        /// Compare `Latin1` slice with potentially ill-formed UTF-16
         /// slice.
         ///
         /// If you need to compare a potentially ill-formed UTF-16
-        /// slice with a Latin1 slice, swap the arguments and
+        /// slice with a `Latin1` slice, swap the arguments and
         /// call `reverse()` on the return value.
         ///
         /// ✨ *Enabled with the `latin1` Cargo feature.*
@@ -2156,7 +2156,7 @@ impl<'data> CollatorBorrowed<'data> {
 
     /// Given valid UTF-8, write the sort key bytes up to the collator's strength.
     ///
-    /// The bytes are written to an implementor of [`CollationKeySink`], a no-std version of `std::io::Write`.
+    /// The bytes are written to an implementer of [`CollationKeySink`], a no-std version of `std::io::Write`.
     /// This trait is currently unstable, but it is implemented by `Vec<u8>`, `VecDeque<u8>`,
     /// `SmallVec<[u8; N]>`, and `&mut [u8]` (returning an error if the slice is too small).
     ///

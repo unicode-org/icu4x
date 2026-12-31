@@ -41,7 +41,7 @@ use crate::provider::CollationData;
 
 /// The number of full 64-bit collation units that get buffered
 /// in the primary comparison loop so that they can be examined
-/// by the subsequent comparison stregths.
+/// by the subsequent comparison strengths.
 ///
 /// Note 1: If a primary difference is found, the comparison
 /// returns early, so these buffers end up holding all the
@@ -56,7 +56,7 @@ use crate::provider::CollationData;
 /// optimization, most comparisons return after a couple of
 /// primary comparisons or increased to 32 on the logic that
 /// such a buffer could better hold a file or human name that
-/// differs on secordary or higher level.
+/// differs on secondary or higher level.
 pub(crate) const CE_BUFFER_SIZE: usize = 8;
 
 /// The number of extra full 64-bit collation units that have
@@ -84,52 +84,52 @@ const PENDING_REMOVALS_SIZE: usize = 1;
 
 /// Marker that the decomposition does not round trip via NFC.
 ///
-/// See components/normalizer/trie-value-format.md
+/// See `components/normalizer/trie-value-format.md`
 pub(crate) const NON_ROUND_TRIP_MARKER: u32 = 1 << 30;
 
 /// Marker that the first character of the decomposition
 /// can combine backwards.
 ///
-/// See components/normalizer/trie-value-format.md
+/// See `components/normalizer/trie-value-format.md`
 pub(crate) const BACKWARD_COMBINING_MARKER: u32 = 1 << 31;
 
 /// Mask for the bits have to be zero for this to be a BMP
 /// singleton decomposition, or value baked into the surrogate
 /// range.
 ///
-/// See components/normalizer/trie-value-format.md
+/// See `components/normalizer/trie-value-format.md`
 pub(crate) const HIGH_ZEROS_MASK: u32 = 0x3FFF0000;
 
 /// Mask for the bits have to be zero for this to be a complex
 /// decomposition.
 ///
-/// See components/normalizer/trie-value-format.md
+/// See `components/normalizer/trie-value-format.md`
 pub(crate) const LOW_ZEROS_MASK: u32 = 0xFFE0;
 
 /// Marker value for U+FDFA in NFKD. (Unified with
 /// `HANGUL_SYLLABLE_MARKER`, but they differ by
 /// `NON_ROUND_TRIP_MARKER`.)
 ///
-/// See components/normalizer/trie-value-format.md
+/// See `components/normalizer/trie-value-format.md`
 const FDFA_MARKER: u16 = 1;
 
 /// Marker value for Hangul syllables. (Unified with `FDFA_MARKER`,
 /// but they differ by `NON_ROUND_TRIP_MARKER`.)
 ///
-/// See components/normalizer/trie-value-format.md
+/// See `components/normalizer/trie-value-format.md`
 pub(crate) const HANGUL_SYLLABLE_MARKER: u32 = 1;
 
 /// Checks if a trie value carries a (non-zero) canonical
 /// combining class.
 ///
-/// See components/normalizer/trie-value-format.md
+/// See `components/normalizer/trie-value-format.md`
 fn trie_value_has_ccc(trie_value: u32) -> bool {
     (trie_value & 0x3FFFFE00) == 0xD800
 }
 
 /// Checks if the trie signifies a special non-starter decomposition.
 ///
-/// See components/normalizer/trie-value-format.md
+/// See `components/normalizer/trie-value-format.md`
 fn trie_value_indicates_special_non_starter_decomposition(trie_value: u32) -> bool {
     (trie_value & 0x3FFFFF00) == 0xD900
 }
@@ -137,14 +137,14 @@ fn trie_value_indicates_special_non_starter_decomposition(trie_value: u32) -> bo
 /// Checks if a trie value signifies a character whose decomposition
 /// starts with a non-starter.
 ///
-/// See components/normalizer/trie-value-format.md
+/// See `components/normalizer/trie-value-format.md`
 fn decomposition_starts_with_non_starter(trie_value: u32) -> bool {
     trie_value_has_ccc(trie_value)
 }
 
 /// Extracts a canonical combining class (possibly zero) from a trie value.
 ///
-/// See components/normalizer/trie-value-format.md
+/// See `components/normalizer/trie-value-format.md`
 fn ccc_from_trie_value(trie_value: u32) -> CanonicalCombiningClass {
     if trie_value_has_ccc(trie_value) {
         CanonicalCombiningClass(trie_value as u8)
@@ -173,8 +173,8 @@ pub(crate) const CASE_MASK: u16 = 0xC000;
 pub(crate) const TERTIARY_MASK: u16 = 0x3F3F; // ONLY_TERTIARY_MASK in ICU4C
 pub(crate) const QUATERNARY_MASK: u16 = 0xC0;
 
-/// A CE32 is special if its low byte is this or greater.
-/// Impossible case bits 11 mark special CE32s.
+/// A `CE32` is special if its low byte is this or greater.
+/// Impossible case bits 11 mark special `CE32`s.
 pub const SPECIAL_CE32_LOW_BYTE: u8 = 0xC0;
 /// This value itself is used to indicate a fallback to the root collation.
 pub(crate) const FALLBACK_CE32: CollationElement32 =
@@ -183,7 +183,7 @@ const LONG_PRIMARY_CE32_LOW_BYTE: u8 = 0xC1; // SPECIAL_CE32_LOW_BYTE | LONG_PRI
 /// Like `LONG_PRIMARY_CE32_LOW_BYTE` but for reorderables.
 pub const LONG_PRIMARY_FOR_REORDERABLE_CE32_LOW_BYTE: u8 = 0xCB; // SPECIAL_CE32_LOW_BYTE | LONG_PRIMARY_FOR_REORDERABLE_TAG
 /// Used only as a placeholder on the identical prefix path.
-/// The requirement is that this CE32 fails the quick mapping to a primary,
+/// The requirement is that this `CE32` fails the quick mapping to a primary,
 /// which it does, because the tag byte is higher than
 /// `LONG_PRIMARY_CE32_LOW_BYTE`.
 pub(crate) const IDENTICAL_PREFIX_HANGUL_MARKER_CE32: CollationElement32 = CollationElement32(0xC2);
@@ -191,7 +191,7 @@ const COMMON_SECONDARY_CE: u64 = 0x05000000;
 const COMMON_TERTIARY_CE: u64 = 0x0500;
 const COMMON_SEC_AND_TER_CE: u64 = COMMON_SECONDARY_CE | COMMON_TERTIARY_CE;
 
-/// The ce32 packing of `COMMON_SEC_AND_TER_CE`.
+/// The `ce32` packing of `COMMON_SEC_AND_TER_CE`.
 #[cfg(feature = "serde")]
 pub const COMMON_SEC_AND_TER_CE32: u16 = 0x0505;
 
@@ -208,9 +208,9 @@ const UNASSIGNED_IMPLICIT_BYTE: u8 = 0xFE;
 // /// The default CE32 is used anyway if there is no suffix match.
 // const CONTRACT_SINGLE_CP_NO_MATCH: u32 = 0x100;
 
-/// Set if the first character of every contraction suffix has lccc!=0.
+/// Set if the first character of every contraction suffix has `lccc!=0`.
 const CONTRACT_NEXT_CCC: u32 = 0x200;
-/// Set if any contraction suffix ends with lccc!=0.
+/// Set if any contraction suffix ends with `lccc!=0`.
 const CONTRACT_TRAILING_CCC: u32 = 0x400;
 /// Set if at least one contraction suffix contains a starter
 const CONTRACT_HAS_STARTER: u32 = 0x800;
@@ -276,7 +276,7 @@ fn in_inclusive_range(c: char, start: char, end: char) -> bool {
 
 /// Special-CE32 tags, from bits 3..0 of a special 32-bit CE.
 /// Bits 31..8 are available for tag-specific data.
-/// Bits  5..4: Reserved. May be used in the future to indicate lccc!=0 and tccc!=0.
+/// Bits  5..4: Reserved. May be used in the future to indicate `lccc!=0` and `tccc!=0`.
 #[derive(Eq, PartialEq, Debug)]
 #[allow(dead_code)]
 #[repr(u8)] // This repr is necessary for transmute safety
@@ -300,23 +300,23 @@ pub enum Tag {
     /// Bits 15.. 8: Tertiary weight.
     LongSecondary = 2,
     /// Unused.
-    /// May be used in the future for single-byte secondary CEs (`SHORT_SECONDARY_TAG`),
-    /// storing the secondary in bits 31..24, the ccc in bits 23..16,
+    /// May be used in the future for single-byte secondary `CE`s (`SHORT_SECONDARY_TAG`),
+    /// storing the secondary in bits 31..24, the `ccc` in bits 23..16,
     /// and the tertiary in bits 15..8.
     Reserved3 = 3,
-    /// Latin mini expansions of two simple CEs [pp, 05, tt] [00, ss, 05].
-    /// Bits 31..24: Single-byte primary weight pp of the first CE.
-    /// Bits 23..16: Tertiary weight tt of the first CE.
-    /// Bits 15.. 8: Secondary weight ss of the second CE.
-    /// Unused by ICU4X, may get repurposed for jamo expansions is Korean search.
+    /// Latin mini expansions of two simple `CE`s `[pp, 05, tt]` `[00, ss, 05]`.
+    /// Bits 31..24: Single-byte primary weight `pp` of the first CE.
+    /// Bits 23..16: Tertiary weight `tt` of the first CE.
+    /// Bits 15.. 8: Secondary weight `ss` of the second CE.
+    /// Unused by ICU4X, may get repurposed for Jamo expansions in Korean search.
     LatinExpansion = 4,
-    /// Points to one or more simple/long-primary/long-secondary 32-bit CE32s.
+    /// Points to one or more simple/long-primary/long-secondary 32-bit `CE32`s.
     /// Bits 31..13: Index into `uint32_t` table.
     /// Bits 12.. 8: Length=1..31.
     Expansion32 = 5,
-    /// Points to one or more 64-bit CEs.
+    /// Points to one or more 64-bit `CE`s.
     ///
-    /// When this occurs directly in the trie (not behind an further lookup like
+    /// When this occurs directly in the trie (not behind a further lookup like
     /// `Expansion32`) and we know we haven't loaded old-format data, this further
     /// signals that the canonical combining class of the character is zero.
     /// See also [`ExpansionForReorderable`].
@@ -330,8 +330,8 @@ pub enum Tag {
     /// Bits 31..13: Index to the builder's list of `ConditionalCE32` for this character.
     /// Bits 12.. 9: Unused, 0.
     ///
-    /// If bit 8 is 1 (`IS_BUILDER_JAMO_CE32`): Builder-only jamoCE32 value.
-    /// The builder fetches the Jamo CE32 from the trie.
+    /// If bit 8 is 1 (`IS_BUILDER_JAMO_CE32`): Builder-only `jamoCE32` value.
+    /// The builder fetches the Jamo `CE32` from the trie.
     /// Bits 31..13: Jamo code point.
     /// Bits 12.. 9: Unused, 0.
     BuilderData = 7,
@@ -347,15 +347,15 @@ pub enum Tag {
     /// Bit       8: `CONTRACT_SINGLE_CP_NO_MATCH` flag.
     Contraction = 9,
     /// Decimal digit.
-    /// Bits 31..13: Index into `uint32_t` table for non-numeric-collation CE32.
+    /// Bits 31..13: Index into `uint32_t` table for non-numeric-collation `CE32`.
     /// Bit      12: Unused, 0.
     /// Bits 11.. 8: Digit value 0..9.
     Digit = 10,
-    /// The same as `LongPrimary` but if ccc!=0.
+    /// The same as `LongPrimary` but if `ccc!=0`.
     ///
     /// In ICU4C, this is `U0000_TAG`, which is not used by ICU4X:
     /// Tag for U+0000, for moving the NUL-termination handling
-    /// from the regular fastpath into specials-handling code.
+    /// from the regular fast path into specials-handling code.
     /// Bits 31..8: Unused, 0.
     LongPrimaryForReorderable = 11,
     /// Tag for a Hangul syllable.
@@ -363,7 +363,7 @@ pub enum Tag {
     /// Bit      8: `HANGUL_NO_SPECIAL_JAMO` flag.
     /// Not used by ICU4X, may get reused for compressing Hanja expansions.
     Hangul = 12,
-    /// The same as `Expansion` but if ccc!=0.
+    /// The same as `Expansion` but if `ccc!=0`.
     ///
     /// In ICU4C, this is `LEAD_SURROGATE_TAG`, which is not used by ICU4X:
     /// Optional optimization for UTF-16 string processing.
@@ -372,14 +372,14 @@ pub enum Tag {
     ///              =1: All associated supplementary code points fall back to the base data.
     ///              else: (Normally 2) Look up the data for the supplementary code point.
     ExpansionForReorderable = 13,
-    /// Tag for CEs with primary weights in code point order.
+    /// Tag for `CE`s with primary weights in code point order.
     /// Bits 31..13: Index into CE table, for one data "CE".
     /// Bits 12.. 8: Unused, 0.
     ///
     /// This data "CE" has the following bit fields:
-    /// Bits 63..32: Three-byte primary pppppp00.
+    /// Bits 63..32: Three-byte primary `pppppp00`.
     ///      31.. 8: Start/base code point of the in-order range.
-    ///           7: Flag isCompressible primary.
+    ///           7: Flag `isCompressible` primary.
     ///       6.. 0: Per-code point primary-weight increment.
     Offset = 14,
     /// Implicit CE tag. Compute an unassigned-implicit CE.
@@ -395,7 +395,7 @@ pub enum Tag {
 /// both is an impossible case bit combination. Hence, "special"
 /// `CollationElement32`s are marked by setting both case bits
 /// to 1. This is equivalent with the low byte being less than
-/// `SPECIAL_CE32_LOW_BYTE` (0xC0, i.e. 0b11000000) in the "normal"
+/// `SPECIAL_CE32_LOW_BYTE` (`0xC0`, i.e. `0b11000000`) in the "normal"
 /// case and equal to or greater in the "special" case.
 ///
 /// For the normal case:
@@ -409,7 +409,7 @@ pub enum Tag {
 /// For the special case:
 /// Bits 31..8: tag-specific; see the documentation for `Tag`.
 /// Bits  7..6: The specialness marker; both bits set to 1
-/// Bits  5..4: Reserved. May be used in the future to indicate lccc!=0 and tccc!=0.
+/// Bits  5..4: Reserved. May be used in the future to indicate `lccc!=0` and `tccc!=0`.
 /// Bits  3..0: the tag (bit-compatible with `Tag`)
 #[derive(Copy, Clone, PartialEq, Debug)]
 pub(crate) struct CollationElement32(u32);
@@ -464,7 +464,7 @@ impl CollationElement32 {
         unsafe { core::mem::transmute::<u8, Tag>(self.low_byte() & 0xF) }
     }
 
-    /// Simplest possible check for the Latin1 fast path.
+    /// Simplest possible check for the `Latin1` fast path.
     ///
     /// A return value of zero means no primary.
     #[cfg(feature = "latin1")]
@@ -572,13 +572,13 @@ impl CollationElement32 {
         }
     }
 
-    /// Returns `false` if the first collation element that this CE32 maps to
+    /// Returns `false` if the first collation element that this `CE32` maps to
     /// is known to have a non-zero primary weight and `true` otherwise.
     #[inline(always)]
     pub(crate) fn may_start_with_primary_ignorable(self, data: &CollationData) -> bool {
         if self == IDENTICAL_PREFIX_HANGUL_MARKER_CE32 {
             // If `IDENTICAL_PREFIX_HANGUL_MARKER_CE32` was read from data,
-            // this is a GIGO case and we don't guarentee anything.
+            // this is a GIGO case and we don't guarantee anything.
             return false;
         }
         let mut ce32 = self;
@@ -594,7 +594,7 @@ impl CollationElement32 {
                 Tag::LongPrimary => false,
                 Tag::Digit => {
                     // In the numeric case, digits get a non-zero numeric
-                    // primary, which is checked in the deseriazation.
+                    // primary, which is checked in the deserialization.
                     // Bogus data can map digits to primary-ignorables in
                     // the non-numeric case, but that's GIGO for practical
                     // purposes, and we don't guarantee coherent behavior.
@@ -659,7 +659,7 @@ impl CollationElement32 {
     }
 
     /// Expands to 64 bits if the expansion is to a single 64-bit collation
-    /// element or otherwise returns the collation element for U+FFFD.
+    /// element or otherwise returns the collation element for `U+FFFD`.
     #[inline(always)]
     pub(crate) fn to_ce_self_contained_or_gigo(self) -> CollationElement {
         unwrap_or_gigo(self.to_ce_self_contained(), FFFD_CE)
@@ -861,12 +861,12 @@ impl NonPrimary {
     pub fn secondary(self) -> u16 {
         (self.0 >> 16) as u16
     }
-    /// Get the case bits as the high two bits of a u16
+    /// Get the case bits as the high two bits of a `u16`
     #[inline(always)]
     pub fn case(self) -> u16 {
         (self.0 as u16) & CASE_MASK
     }
-    /// Get the tertiary weight as u16 with the high
+    /// Get the tertiary weight as `u16` with the high
     /// two bits of each half zeroed.
     #[inline(always)]
     pub fn tertiary(self) -> u16 {
@@ -914,9 +914,9 @@ impl Default for NonPrimary {
 /// This struct makes the handling of the `upcoming` buffer
 /// easily so that trie lookups are done at most once. However,
 /// when `upcoming[0]` is an undecomposed starter, we don't
-/// need the ccc yet, and when lookahead has already done the
+/// need the `ccc` yet, and when lookahead has already done the
 /// trie lookups, we don't need `trie_value`, as it is implied
-/// by ccc.
+/// by `ccc`.
 //
 // TODO(#2386): This struct carries redundant information, and
 // `upcoming` should be split into a buffer of `CharacterAndClass`
@@ -1010,7 +1010,7 @@ fn sort_by_ccc_large<T: HasCcc>(slice: &mut [T]) {
 /// Stable insertion sort for small combining-character buffers.
 ///
 /// Preserves the relative order of items with equal combining class per
-/// Unicode D109. Real combining runs are almost always tiny, typically 2
+/// Unicode `D109`. Real combining runs are almost always tiny, typically 2
 /// items, so sorting small runs (`<= 32` items) in place avoids calling into
 /// `slice::sort_by_key` and needing scratch space, while sharing a single
 /// `HasCcc`-based fallback avoids duplicating driftsort code across call sites
@@ -1042,7 +1042,7 @@ fn sort_by_ccc<T: HasCcc>(slice: &mut [T]) {
 /// Pack a `char` and a `CanonicalCombiningClass` in
 /// 32 bits (the former in the lower 24 bits and the
 /// latter in the high 8 bits). The latter can be
-/// initialized to 0xFF upon creation, in which case
+/// initialized to `0xFF` upon creation, in which case
 /// it can be actually set later by calling
 /// `set_ccc_from_trie_if_not_already_set`. This is
 /// a micro optimization to avoid the Canonical
@@ -1053,8 +1053,8 @@ fn sort_by_ccc<T: HasCcc>(slice: &mut [T]) {
 /// instance on which it is intended to be set
 /// and not on a temporary copy.
 ///
-/// Note that 0xFF is won't be assigned to an actual
-/// canonical combining class per definition D104
+/// Note that `0xFF` won't be assigned to an actual
+/// canonical combining class per definition `D104`
 /// in The Unicode Standard.
 //
 // NOTE: The Pernosco debugger has special knowledge
@@ -1140,7 +1140,7 @@ where
     T: AbstractCodePointTrie<'data, u32>,
     Mode: SpanMode,
 {
-    /// See components/normalizer/trie-value-format.md for the trie wrapped in `iter`.
+    /// See `components/normalizer/trie-value-format.md` for the trie wrapped in `iter`.
     iter: I,
     /// Already computed but not yet returned `CollationElement`s.
     pending: SmallVec<[Spanned<CollationElement, Mode::Span>; PENDING_CE_BUFFER_SIZE]>, // TODO(#2005): Figure out good length
@@ -1150,7 +1150,7 @@ where
     /// The characters most previously seen (or never-matching placeholders)
     /// CLDR, as of 40, has two kinds of prefixes:
     /// Prefixes that contain a single starter
-    /// Prefixes that contain a starter followed by either U+3099 or U+309A
+    /// Prefixes that contain a starter followed by either `U+3099` or `U+309A`
     /// Last-pushed is at index 0 and previously-pushed at index 1
     prefix: [char; 2],
     /// `upcoming` holds the characters that have already been read from
@@ -1170,9 +1170,9 @@ where
     /// if `upcoming` isn't empty (with `iter` having been exhausted), the
     /// first `char` in `upcoming` must have its decomposition start with a
     /// starter.
-    ///
-    /// TODO: Reverse the order, since now `insert(0, x)` and `remove(0)`
-    /// are used more often than `push()` and `pop()`.
+    //
+    // TODO: Reverse the order, since now `insert(0, x)` and `remove(0)`
+    // are used more often than `push()` and `pop()`.
     upcoming: SmallVec<
         [Spanned<CharacterAndClassAndTrieValue, Mode::Span>; UPCOMING_CHARACTER_BUFFER_SIZE],
     >,
@@ -1182,7 +1182,7 @@ where
     tailoring: &'data CollationData<'data>,
     /// The `CollationElement32` mapping for the Hangul Jamo block.
     ///
-    /// Note: in ICU4C the jamo table contains only modern jamo. Here, the jamo table contains the whole Unicode block.
+    /// Note: in ICU4C the Jamo table contains only modern Jamo. Here, the Jamo table contains the whole Unicode block.
     jamo: &'data [<u32 as AsULE>::ULE; JAMO_COUNT],
     /// The `CollationElement32` mapping for the Combining Diacritical Marks block.
     diacritics: &'data ZeroSlice<u16>,
@@ -1894,7 +1894,7 @@ where
 
     /// Micro optimization for doing a simpler write when
     /// we know the most recent character was a non-starter
-    /// that is not a kana voicing mark.
+    /// that is not a Kana voicing mark.
     fn mark_prefix_unmatchable(&mut self) {
         self.prefix[0] = '\u{FFFF}';
     }

@@ -16,19 +16,19 @@ use crate::{
 };
 
 /// The collation strength that indicates how many levels to compare. The primary
-/// level considers base letters, i.e. 'a' and 'b' are unequal but 'E' and 'é'
+/// level considers base letters, i.e. `'a'` and `'b'` are unequal but `'E'` and `'é'`
 /// are equal, with further levels dealing with distinctions such as accents
 /// and case.
 ///
 /// Note that what constitutes a base letter depends on the language and
-/// not on Unicode character properties. For example, 'ö' is analyzed as a base letter
+/// not on Unicode character properties. For example, `'ö'` is analyzed as a base letter
 /// for various languages (e.g. Estonian, Finnish, Icelandic, Swedish, and Turkish),
-/// so it is distinct from 'o' even on the primary level in such languages.
+/// so it is distinct from `'o'` even on the primary level in such languages.
 /// Inputs that are equal in fold case (as tailored for e.g. Turkish) are expected
-/// to be equal on the primary level. For example, "ß" is primary-equal with "ss".
+/// to be equal on the primary level. For example, `ß` is primary-equal with `ss`.
 /// Characters that are graphically ligature-like can be primary-equal with what
 /// they appear to be ligatures of. For example, in the root collation (but not
-/// in e.g. Danish and Norwegian) "æ" is primary-equal with "ae".
+/// in e.g. Danish and Norwegian) `æ` is primary-equal with `ae`.
 ///
 /// If an earlier level isn't equal, the earlier level is decisive.
 /// If the result is equal on a level, but the strength is higher,
@@ -47,9 +47,9 @@ use crate::{
 /// provide the stability property) affect the relative order of strings that
 /// do have user-perceptible differences particularly in accents or case.
 ///
-/// Lowering the strength is less of a perfomance optimization that it may seem
+/// Lowering the strength is less of a performance optimization than it may seem
 /// directly from the above description. As described above, in the case
-/// of identical strings to be compared, the algorithm has to work though all
+/// of identical strings to be compared, the algorithm has to work through all
 /// the levels included in the strength without an early exit. However, this
 /// collator implements an identical prefix optimization, which examines the
 /// code units of the strings to be compared to skip the identical prefix before
@@ -189,7 +189,7 @@ pub enum Strength {
     /// not be used in the general case. However, it can be used
     /// to distinguish full-width and half-width forms when the
     /// Japanese tailoring is in use and to distinguish e.g.
-    /// Hebrew cantillation markse. Use this level if you need
+    /// Hebrew cantillation marks. Use this level if you need
     /// JIS X 4061-1996 compliance for Japanese on the level of
     /// distinguishing full-width and half-width forms.
     ///
@@ -279,7 +279,7 @@ pub enum CaseLevel {
 
 /// Options settable by the user of the API.
 ///
-/// With the exception of reordering (BCP47 `kr`), options that can by implied by locale are
+/// With the exception of reordering (BCP-47 `kr`), options that can be implied by locale are
 /// set via [`CollatorPreferences`].
 ///
 /// See the [spec](https://www.unicode.org/reports/tr35/tr35-collation.html#Setting_Options).
@@ -307,11 +307,11 @@ pub enum CaseLevel {
 ///
 /// ## Strength
 ///
-/// This is the BCP47 key `ks`. The default is [`Strength::Tertiary`].
+/// This is the BCP-47 key `ks`. The default is [`Strength::Tertiary`].
 ///
 /// ## Alternate Handling
 ///
-/// This is the BCP47 key `ka`. Note that `AlternateHandling::ShiftTrimmed` and
+/// This is the BCP-47 key `ka`. Note that `AlternateHandling::ShiftTrimmed` and
 /// `AlternateHandling::Blanked` are unimplemented. The default is
 /// [`AlternateHandling::NonIgnorable`], except
 /// for Thai, whose default is [`AlternateHandling::Shifted`].
@@ -319,25 +319,25 @@ pub enum CaseLevel {
 /// ## Case Level
 ///
 /// See the [spec](https://www.unicode.org/reports/tr35/tr35-collation.html#Case_Parameters).
-/// This is the BCP47 key `kc`. The default is [`CaseLevel::Off`].
+/// This is the BCP-47 key `kc`. The default is [`CaseLevel::Off`].
 ///
-/// # Unsupported BCP47 options
+/// # Unsupported BCP-47 options
 ///
-/// Reordering (BCP47 `kr`) currently cannot be set via the API and is implied
+/// Reordering (BCP-47 `kr`) currently cannot be set via the API and is implied
 /// by the locale of the collation. `kr` is prohibited by ECMA-402.
 ///
-/// Backward second level (BCP47 `kb`) cannot be set via the API and is implied
+/// Backward second level (BCP-47 `kb`) cannot be set via the API and is implied
 /// by the locale of the collation (in practice only `fr-CA` turns it on and it's
 /// off otherwise). `kb` is prohibited by ECMA-402.
 ///
 /// Normalization is always enabled and cannot be turned off. Therefore, there
-/// is no option corresponding to BCP47 `kk`. `kk` is prohibited by ECMA-402.
+/// is no option corresponding to BCP-47 `kk`. `kk` is prohibited by ECMA-402.
 ///
 /// Hiragana quaternary handling is part of the strength for the Japanese
-/// tailoring. The BCP47 key `kh` is unsupported. `kh` is deprecated and
+/// tailoring. The BCP-47 key `kh` is unsupported. `kh` is deprecated and
 /// prohibited by ECMA-402.
 ///
-/// Variable top (BCP47 `vt`) is unsupported (use Max Variable instead). `vt`
+/// Variable top (BCP-47 `vt`) is unsupported (use Max Variable instead). `vt`
 /// is deprecated and prohibited by ECMA-402.
 ///
 /// ## ECMA-402 Usage
@@ -403,7 +403,7 @@ impl From<ResolvedCollatorOptions> for CollatorPreferences {
     /// existing collator into a new one.
     ///
     /// Note that some preferences may not be fully preserved when recovering them
-    /// from an already initialized collator e.g [`LocalePreferences`] and [`CollationType`], because
+    /// from an already initialized collator e.g. [`LocalePreferences`] and [`CollationType`], because
     /// those are only relevant when loading the collation data.
     ///
     /// [`LocalePreferences`]: icu_locale_core::preferences::LocalePreferences
@@ -518,7 +518,7 @@ impl CollatorOptionsBitField {
         Self(Strength::Tertiary as u32)
     }
 
-    /// This is the BCP47 key `ks`.
+    /// This is the BCP-47 key `ks`.
     pub fn strength(self) -> Strength {
         let mut bits = self.0 & CollatorOptionsBitField::STRENGTH_MASK;
         if !(bits <= 3 || bits == 7) {
@@ -532,7 +532,7 @@ impl CollatorOptionsBitField {
         unsafe { core::mem::transmute::<u8, Strength>(bits as u8) }
     }
 
-    /// This is the BCP47 key `ks`. See the enum for examples.
+    /// This is the BCP-47 key `ks`. See the enum for examples.
     const fn set_strength(&mut self, strength: Option<Strength>) {
         self.0 &= !CollatorOptionsBitField::STRENGTH_MASK;
         if let Some(strength) = strength {

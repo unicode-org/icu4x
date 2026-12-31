@@ -109,9 +109,9 @@ icu_provider::data_marker!(
     attributes_domain = "collator",
 );
 icu_provider::data_marker!(
-    /// Data marker for singleton root collation data, v2.
+    /// Data marker for singleton root collation data, `v2`.
     ///
-    /// Compared to v1, the struct is the same, but v2 has the additional
+    /// Compared to `v1`, the struct is the same, but `v2` has the additional
     /// invariant that characters that have a non-zero canonical combining
     /// class don't pass the quick primary check.
     CollationRootV2,
@@ -120,9 +120,9 @@ icu_provider::data_marker!(
     is_singleton = true,
 );
 icu_provider::data_marker!(
-    /// Data marker for collation tailorings, v2.
+    /// Data marker for collation tailorings, `v2`.
     ///
-    /// Compared to v1, the struct is the same, but v2 has the additional
+    /// Compared to `v1`, the struct is the same, but `v2` has the additional
     /// invariant that characters that have a non-zero canonical combining
     /// class don't pass the quick primary check.
     CollationTailoringV2,
@@ -144,7 +144,7 @@ icu_provider::data_marker!(
     expose_baked_consts = true,
 );
 icu_provider::data_marker!(
-    /// Data marker for collation jamo data.
+    /// Data marker for collation Jamo data.
     CollationJamoV1,
     "collation/jamo/v1",
     CollationJamo<'static>,
@@ -171,7 +171,7 @@ icu_provider::data_marker!(
     expose_baked_consts = true,
 );
 icu_provider::data_marker!(
-    /// Data marker for collcation special primaries data.
+    /// Data marker for collation special primaries data.
     CollationSpecialPrimariesV1,
     "collation/special/primaries/v1",
     CollationSpecialPrimaries<'static>,
@@ -260,7 +260,7 @@ pub struct CollationData<'data> {
     /// as its `u32` bits).
     #[cfg_attr(feature = "serde", serde(borrow))]
     pub trie: SmallCodePointTrie<'data, u32>,
-    /// `CollationElement`s used in expansions and offset CE32s
+    /// `CollationElement`s used in expansions and offset `CE32`s
     /// (represented as their `u64` bits)
     #[cfg_attr(feature = "serde", serde(borrow))]
     pub ces: ZeroVec<'data, u64>,
@@ -374,8 +374,8 @@ impl<'data> CollationData<'data> {
         CollationElement::new_from_primary(self.primary_from_offset_ce32(c, ce32))
     }
 
-    /// Upgrade v1 data to v2 data. The struct looks the same, but
-    /// v2 has the additional invariant that characters that have
+    /// Upgrade `v1` data to `v2` data. The struct looks the same, but
+    /// `v2` has the additional invariant that characters that have
     /// a non-zero canonical combining class (according to the
     /// normalization data passed as an argument), are not allowed
     /// to return non-zero from the `to_primary_in_quick_check`
@@ -529,8 +529,8 @@ fn rewrite_reorderable(
 #[cfg_attr(feature = "datagen", databake(path = icu_collator::provider))]
 #[cfg_attr(feature = "serde", derive(serde::Deserialize))]
 pub struct CollationDiacritics<'data> {
-    /// Secondary weights for characters starting from U+0300 up
-    /// to but not including U+034F. May be shorter than that;
+    /// Secondary weights for characters starting from `U+0300` up
+    /// to but not including `U+034F`. May be shorter than that;
     /// zero-length when a tailoring opts out of using this
     /// feature altogether.
     #[cfg_attr(feature = "serde", serde(borrow))]
@@ -621,28 +621,28 @@ pub struct CollationReordering<'data> {
     /// bytes; NULL if no reordering. A 0 entry at a non-zero index means
     /// that the primary lead byte is "split" (there are different offsets
     /// for primaries that share that lead byte) and the reordering offset
-    /// must be determined via the reorderRanges.
+    /// must be determined via the `reorderRanges`.
     ///
     /// Comment from ICU4C's `collationsettings.h`
     #[cfg_attr(feature = "serde", serde(borrow))]
     pub reorder_table: ZeroVec<'data, u8>, // len always 256
     /// Primary-weight ranges for script reordering, to be used by
-    /// reorder(p) for split-reordered primary lead bytes.
+    /// `reorder(p)` for split-reordered primary lead bytes.
     ///
     /// Each entry is a (limit, offset) pair. The upper 16 bits of the
     /// entry are the upper 16 bits of the exclusive primary limit of
     /// a range. Primaries between the previous limit and this one have
-    /// their lead bytes modified by the signed offset (-0xff..+0xff)
+    /// their lead bytes modified by the signed offset (`-0xff..+0xff`)
     /// stored in the lower 16 bits.
     ///
     /// `CollationData::makeReorderRanges()` writes a full list where the
     /// first range (at least for terminators and separators) has a 0
-    /// offset. The last range has a non-zero offset. minHighNoReorder
+    /// offset. The last range has a non-zero offset. `minHighNoReorder`
     /// is set to the limit of that last range.
     ///
     /// In the settings object, the initial ranges before the first
     /// split lead byte are omitted for efficiency; they are handled
-    /// by reorder(p) via the reorderTable. If there are no
+    /// by `reorder(p)` via the `reorderTable`. If there are no
     /// split-reordered lead bytes, then no ranges are needed.
     ///
     /// Comment from ICU4C's `collationsettings.h`; names refer to
@@ -827,10 +827,10 @@ pub struct CollationSpecialPrimaries<'data> {
     pub last_primaries: ZeroVec<'data, u16>,
     /// The high 8 bits of the numeric primary
     pub numeric_primary: u8,
-    /// 256 bits (packed in 16 u16s) to classify every possible
+    /// 256 bits (packed in 16 `u16`s) to classify every possible
     /// byte into compressible or non-compressible.
     ///
-    /// In the serde encoding, this is appended to `last_primaries`,
+    /// In the `serde` encoding, this is appended to `last_primaries`,
     /// or might be missing.
     pub compressible_bytes: ZeroVec<'data, u16>,
 }

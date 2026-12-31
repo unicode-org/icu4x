@@ -34,8 +34,8 @@
 //! and they are stored in `tests/data/`.
 //! New versions of collation data from CLDR/ICU are kept in sync with these collation test data files.
 //! When updating ICU4X to pick up new Unicode data, including collation data, from ICU,
-//! the copies of collation test data files in maintained in ICU4X's icu::collator will need to be overridden with their newer corresponding versions.
-//! See the Readme in `/tests/data/README.md` for details.
+//! the copies of collation test data files in maintained in ICU4X's `icu::collator` will need to be overridden with their newer corresponding versions.
+//! See the `README` in `/tests/data/README.md` for details.
 //!
 //! ### Fuzzing
 //!
@@ -64,9 +64,9 @@
 //! * The collation element design comes from ICU4C. Some parts of the ICU4C design, notably,
 //!   `Tag::BuilderDataTag`, `Tag::LeadSurrogateTag`, `Tag::LatinExpansionTag`, `Tag::U0000Tag`,
 //!   and `Tag::HangulTag` are unused.
-//!   - `Tag::LatinExpansionTag` might be reallocated to search expansions for archaic jamo
+//!   - `Tag::LatinExpansionTag` might be reallocated to search expansions for archaic Jamo
 //!     in the future.
-//!   - `Tag::HangulTag` might be reallocated to compressed hanja expansions in the future.
+//!   - `Tag::HangulTag` might be reallocated to compressed Hanja expansions in the future.
 //!     See [issue 1315](https://github.com/unicode-org/icu4x/issues/1315).
 //! * The key design difference between ICU4C and ICU4X is that ICU4C puts the canonical
 //!   closure in the data (larger data) to enable lookup directly by precomposed characters
@@ -92,34 +92,34 @@
 //!   buffered is novel to ICU4X.
 //! * ICU4C can iterate backwards but ICU4X cannot. ICU4X keeps a buffer of the two most
 //!   recent characters for handling prefixes. As of CLDR 40, there were only two kinds
-//!   of prefixes: a single starter and a starter followed by a kana voicing mark.
+//!   of prefixes: a single starter and a starter followed by a Kana voicing mark.
 //! * ICU4C sorts unpaired surrogates in their lexical order. ICU4X operates on Unicode
 //!   [scalar values](https://unicode.org/glossary/#unicode_scalar_value) (any Unicode
 //!   code point except high-surrogate and low-surrogate code points), so unpaired
-//!   surrogates sort as REPLACEMENT CHARACTERs. Therefore, all unpaired
+//!   surrogates sort as `REPLACEMENT CHARACTER`s. Therefore, all unpaired
 //!   surrogates are equal with each other.
 //! * Skipping over a bit-identical prefix and then going back over "backward-unsafe"
 //!   characters is currently unimplemented but isn't architecturally precluded.
 //! * Hangul is handled specially:
 //!   - Precomposed syllables are checked for as the first step of processing an
 //!     incoming character.
-//!   - Individual jamo are lookup up from a linear table instead of a trie. Unlike
+//!   - Individual Jamo are looked up from a linear table instead of a trie. Unlike
 //!     in ICU4C, this table covers the whole Unicode block whereas in ICU4C it covers
-//!     only modern jamo for use in decomposing the precomposed syllables. The point
+//!     only modern Jamo for use in decomposing the precomposed syllables. The point
 //!     is that search collations have a lot of duplicative (across multiple search)
-//!     collations data for making archaic jamo searchable by modern jamo.
+//!     collations data for making archaic Jamo searchable by modern Jamo.
 //!     Unfortunately, the shareable part isn't currently actually shareable, because
-//!     the tailored CE32s refer to the expansions table in each collation. To make
-//!     them truly shareable, the archaic jamo expansions need to become self-contained
+//!     the tailored `CE32`s refer to the expansions table in each collation. To make
+//!     them truly shareable, the archaic Jamo expansions need to become self-contained
 //!     the way Latin mini expansions in ICU4C are self-contained.
 //!
-//!     One possible alternative to loading a different table for "search" would be
-//!     performing the mapping of archaic jamo to the modern approximations as a
+//!     One possible alternative to loading a different table for `search` would be
+//!     performing the mapping of archaic Jamo to the modern approximations as a
 //!     special preprocessing step for the incoming characters, which would allow
-//!     the lookup of the resulting modern jamo from the normal root jamo table.
+//!     the lookup of the resulting modern Jamo from the normal root Jamo table.
 //!
-//!     "searchjl" is even more problematic than "search", since "searchjl" uses
-//!     prefixes matches with jamo, and currently Hangul is assumed not to participate
+//!     `searchjl` is even more problematic than `search`, since `searchjl` uses
+//!     prefixes matches with Jamo, and currently Hangul is assumed not to participate
 //!     in prefix or contraction matching.
 //!
 //! # Notes about index generation
@@ -131,7 +131,7 @@
 //! (or when that's missing, plain `<exemplarCharacters>`).
 //!
 //! Of the collations, `zh-u-co-pinyin`, `zh-u-co-stroke`, `zh-u-co-zhuyin`, and
-//! `*-u-co-unihan` are special: They bake a contraction of U+FDD0 and an index
+//! `*-u-co-unihan` are special: They bake a contraction of `U+FDD0` and an index
 //! character in the collation order. ICU4X collation data already includes this.
 //! For `*-u-co-unihan` this index character data is repeated in all three tailorings
 //! instead of being in the root. If it was in the root, code for extracting the
