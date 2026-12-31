@@ -79,7 +79,7 @@ pub fn semi_for(f: &Fields) -> TokenStream2 {
     }
 }
 
-/// Returns the repr attribute to be applied to the resultant ULE or `VarULE` type
+/// Returns the `repr` attribute to be applied to the resultant ULE or `VarULE` type
 pub fn repr_for(f: &Fields) -> TokenStream2 {
     if f.len() == 1 {
         quote!(transparent)
@@ -93,8 +93,8 @@ fn suffixed_ident(name: &str, suffix: usize, s: Span) -> Ident {
 }
 
 /// Given an iterator over ULE or `AsULE` struct fields, returns code that calculates field sizes and generates a line
-/// of code per field based on the `per_field_code` function (whose parameters are the field, the identifier of the const
-/// for the previous offset, the identifier for the const for the next offset, and the field index)
+/// of code per field based on the `per_field_code` function (whose parameters are the field, the identifier of the `const`
+/// for the previous offset, the identifier for the `const` for the next offset, and the field index)
 pub(crate) fn generate_per_field_offsets<'a>(
     fields: &[FieldInfo<'a>],
     // Whether the fields are ULE types or AsULE (and need conversion)
@@ -162,7 +162,7 @@ impl<'a> FieldInfo<'a> {
         }
     }
 
-    /// Get the code for setting this field in struct decl/brace syntax
+    /// Get the code for setting this field in struct declaration/brace syntax
     ///
     /// Use self.accessor for dot-notation accesses
     pub fn setter(&self) -> TokenStream2 {
@@ -321,7 +321,7 @@ pub struct ZeroVecAttrs {
     pub vzv_format: Option<TokenStream2>,
 }
 
-/// Removes all known `zerovec::` attributes from struct attrs and validates them
+/// Removes all known `zerovec::` attributes from struct `attrs` and validates them
 pub fn extract_attributes_common(
     attrs: &mut Vec<Attribute>,
     span: Span,

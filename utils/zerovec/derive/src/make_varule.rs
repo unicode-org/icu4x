@@ -483,7 +483,7 @@ fn make_encode_impl(
 enum OwnULETy<'a> {
     /// `[T] where T: AsULE<ULE = Self>`
     Slice(&'a Type),
-    /// str
+    /// `str`
     Str,
 }
 
@@ -515,7 +515,7 @@ struct UnsizedFields<'a> {
 }
 
 impl<'a> UnsizedFields<'a> {
-    /// The `format_param` is an optional tokenstream describing a `VZVFormat` argument needed by `MultiFieldsULE`
+    /// The `format_param` is an optional token stream describing a `VZVFormat` argument needed by `MultiFieldsULE`
     fn new(fields: Vec<UnsizedField<'a>>, format_param: Option<TokenStream2>) -> Self {
         assert!(!fields.is_empty(), "Must have at least one unsized field");
 
