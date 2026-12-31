@@ -299,9 +299,12 @@ mod test {
             .map(|skeleton_string| Skeleton::try_from(*skeleton_string).unwrap())
             .collect();
 
-        for (strings, fields) in skeletons_strings.windows(2).zip(skeleton_fields.windows(2)) {
-            if fields[0].cmp(&fields[1]) != core::cmp::Ordering::Less {
-                panic!("Expected {:?} < {:?}", strings[0], strings[1]);
+        for ([s0, s1], [f0, f1]) in skeletons_strings
+            .array_windows()
+            .zip(skeleton_fields.array_windows())
+        {
+            if f0.cmp(f1) != core::cmp::Ordering::Less {
+                panic!("Expected {s0:?} < {s1:?}");
             }
         }
     }

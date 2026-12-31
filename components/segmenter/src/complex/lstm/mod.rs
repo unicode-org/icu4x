@@ -86,16 +86,9 @@ impl<'data> LstmSegmenter<'data> {
             grapheme
                 .segment_str(input)
                 .collect::<Vec<usize>>()
-                .windows(2)
-                .map(|chunk| {
-                    let range = if let [first, second, ..] = chunk {
-                        *first..*second
-                    } else {
-                        unreachable!()
-                    };
-                    let grapheme_cluster = if let Some(grapheme_cluster) = input.get(range) {
-                        grapheme_cluster
-                    } else {
+                .array_windows()
+                .map(|&[first, second]| {
+                    let Some(grapheme_cluster) = input.get(first..second) else {
                         return self.dic.len() as u16;
                     };
 
@@ -129,16 +122,9 @@ impl<'data> LstmSegmenter<'data> {
             grapheme
                 .segment_utf8(input)
                 .collect::<Vec<usize>>()
-                .windows(2)
-                .map(|chunk| {
-                    let range = if let [first, second, ..] = chunk {
-                        *first..*second
-                    } else {
-                        unreachable!()
-                    };
-                    let grapheme_cluster = if let Some(grapheme_cluster) = input.get(range) {
-                        grapheme_cluster
-                    } else {
+                .array_windows()
+                .map(|&[first, second]| {
+                    let Some(grapheme_cluster) = input.get(first..second) else {
                         return self.dic.len() as u16;
                     };
 
@@ -171,16 +157,9 @@ impl<'data> LstmSegmenter<'data> {
             grapheme
                 .segment_utf16(input)
                 .collect::<Vec<usize>>()
-                .windows(2)
-                .map(|chunk| {
-                    let range = if let [first, second, ..] = chunk {
-                        *first..*second
-                    } else {
-                        unreachable!()
-                    };
-                    let grapheme_cluster = if let Some(grapheme_cluster) = input.get(range) {
-                        grapheme_cluster
-                    } else {
+                .array_windows()
+                .map(|&[first, second]| {
+                    let Some(grapheme_cluster) = input.get(first..second) else {
                         return self.dic.len() as u16;
                     };
 
