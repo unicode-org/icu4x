@@ -74,8 +74,8 @@ impl From<QuoteMode> for ParserOptions {
 /// with placeholders.
 ///
 /// The [`Parser`] is generic over any placeholder which implements [`FromStr`]
-/// allowing the consumer to parse placeholder patterns such as "{0}, {1}",
-/// "{date}, {time}" or any other. A placeholder must be enclosed in `{` and `}`
+/// allowing the consumer to parse placeholder patterns such as `{0}, {1}`,
+/// `{date}, {time}` or any other. A placeholder must be enclosed in `{` and `}`
 /// characters in the input pattern string.
 ///
 /// At the moment the parser is written as a custom fallible iterator.
@@ -158,18 +158,18 @@ impl From<QuoteMode> for ParserOptions {
 /// The parser is written in an intentionally generic way to enable use against wide range
 /// of potential placeholder pattern models and use cases.
 ///
-/// Serveral design decisions have been made that the reader should be aware of when using the API.
+/// Several design decisions have been made that the reader should be aware of when using the API.
 ///
 /// ## Zero copy
 ///
-/// The parser is intended for runtime use and is optimized for performance and low memory overhad.
+/// The parser is intended for runtime use and is optimized for performance and low memory overhead.
 ///
 /// Zero copy parsing is a model which allows the parser to produce tokens that are de-facto
 /// slices of the input without ever having to modify the input or copy from it.
 ///
 /// In case of ICU patterns that decision brings a trade-off around handling of quoted literals.
 /// A parser that copies bytes from the input when generating the output can take a pattern literal
-/// that contains a quoted portion and concatenace the parts, effectively generating a single
+/// that contains a quoted portion and concatenate the parts, effectively generating a single
 /// literal out of a series of syntactical literal quoted and unquoted nodes.
 /// A zero copy parser sacrifices that convenience for marginal performance gains.
 ///
@@ -218,10 +218,10 @@ impl From<QuoteMode> for ParserOptions {
 ///
 /// ## Fallible Iterator
 ///
-/// Rust providers a strong support for iterators and iterator combinators, which
+/// Rust provides a strong support for iterators and iterator combinators, which
 /// fits very well into the design of this parser/interpolator model.
 ///
-/// Unfortunately, Rust iterators at the moment are infallible, while parsers are inhereantely
+/// Unfortunately, Rust iterators at the moment are infallible, while parsers are inherently
 /// fallible. As such, the decision has been made to design the API in line with what
 /// we hope will become a trait signature of a fallible iterator in the future, rather
 /// than implementing a reversed infallible iterator (where the [`Item`] would be
@@ -233,11 +233,11 @@ impl From<QuoteMode> for ParserOptions {
 ///
 /// ## Generic Placeholder
 ///
-/// To handle generic placeholder design, the only constrain necessary in the parser
+/// To handle generic placeholder design, the only constraint necessary in the parser
 /// is that a placeholder must be parsed from a string slice.
 /// At the moment of writing, Rust is [preparing to deprecate][`RFC 2924`] [`FromStr`] in favor of
 /// [`TryFrom<&str>`][`TryFrom`].
-/// Among many benfits of such transition would be the auto-trait behavior of [`From`] and
+/// Among many benefits of such transition would be the auto-trait behavior of [`From`] and
 /// a [`TryFrom<&str>`][`TryFrom`] for [`&str`] allowing for placeholders to be [`&str`] themselves.
 ///
 /// Unfortunately, at the moment [`TryFrom<&str>`][`TryFrom`] for [`usize`] is not implemented, which would

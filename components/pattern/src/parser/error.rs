@@ -32,7 +32,7 @@ where
     #[displaydoc("Illegal character: {0}.")]
     IllegalCharacter(char),
 
-    /// Placeholder hould not be parsed from the given string slice.
+    /// Placeholder could not be parsed from the given string slice.
     #[displaydoc("Invalid placeholder: {0:?}")]
     InvalidPlaceholder(E),
 

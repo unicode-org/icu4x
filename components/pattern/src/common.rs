@@ -64,7 +64,7 @@ where
 ///
 /// <div class="stab unstable">
 /// 🚫 This trait is sealed; it cannot be implemented by user code. If an API requests an item that implements this
-/// trait, please consider using a type from the implementors listed below.
+/// trait, please consider using a type from the implementers listed below.
 /// </div>
 ///
 /// [`Pattern`]: crate::Pattern
@@ -73,7 +73,7 @@ pub trait PatternBackend: crate::private::Sealed + 'static + core::fmt::Debug {
     /// The type to be used as the placeholder key in code.
     type PlaceholderKey<'a>;
 
-    /// Cowable version of the type to be used as the placeholder key in code.
+    /// Borrowed-or-owned (`Cow`) version of the type to be used as the placeholder key in code.
     // Note: it is not good practice to feature-gate trait methods, but this trait is sealed
     #[cfg(feature = "alloc")]
     type PlaceholderKeyCow<'a>;

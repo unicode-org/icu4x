@@ -32,13 +32,13 @@ use writeable::{PartsWrite, TryWriteable, Writeable, adapters::TryWriteableInfal
 ///
 /// The following backends are available:
 ///
-/// - [`SinglePlaceholder`] for patterns with up to one placeholder: `"{0} days ago"`
-/// - [`DoublePlaceholder`] for patterns with up to two placeholders: `"{0} days, {1} hours ago"`
-/// - [`MultiNamedPlaceholder`] for patterns with named placeholders: `"{name} sent you a message"`
+/// - [`SinglePlaceholder`] for patterns with up to one placeholder: `{0} days ago`
+/// - [`DoublePlaceholder`] for patterns with up to two placeholders: `{0} days, {1} hours ago`
+/// - [`MultiNamedPlaceholder`] for patterns with named placeholders: `{name} sent you a message`
 ///
 /// # Format to Parts
 ///
-/// [`Pattern`] propagates [`Part`]s from inner writeables. In addition, it supports annotating
+/// [`Pattern`] propagates [`Part`]s from inner [`Writeable`]s. In addition, it supports annotating
 /// [`Part`]s for individual literals or placeholders via the [`PlaceholderValueProvider`] trait.
 ///
 /// # Examples
@@ -144,7 +144,7 @@ where
 impl<B: PatternBackend> Pattern<B> {
     #[cfg(feature = "alloc")]
     pub(crate) fn from_boxed_store_unchecked(store: Box<B::Store>) -> Box<Self> {
-        // Safety: Box::into_raw fulfils Box::from_raw's requirements, as Pattern<B> is
+        // Safety: Box::into_raw fulfills Box::from_raw's requirements, as Pattern<B> is
         // repr(transparent) over B::Store, and does not have further validity constraints
         unsafe { Box::from_raw(Box::into_raw(store) as *mut Self) }
     }

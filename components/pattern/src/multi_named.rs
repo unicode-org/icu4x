@@ -53,7 +53,7 @@ use crate::common::*;
 #[allow(clippy::exhaustive_structs)] // transparent newtype
 pub struct MultiNamedPlaceholderKey<'a>(pub &'a str);
 
-/// Cowable version of [`MultiNamedPlaceholderKey`], used during construction.
+/// Borrowed-or-owned (`Cow`) version of [`MultiNamedPlaceholderKey`], used during construction.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 #[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
 #[repr(transparent)]
@@ -157,7 +157,7 @@ where
 /// The placeholder is [`MultiNamedPlaceholderKey`].
 ///
 /// In [`Pattern::interpolate()`], pass a map-like structure. Missing keys will be replaced
-/// with the Unicode replacement character U+FFFD.
+/// with the Unicode replacement character `U+FFFD`.
 ///
 /// # Encoding Details
 ///

@@ -201,7 +201,7 @@ impl DoublePlaceholderInfo {
             offset: 0,
         }
     }
-    /// Changes Place0 to Place1 and vice-versa
+    /// Changes `Place0` to `Place1` and vice-versa
     pub fn swap(self) -> Self {
         Self {
             key: match self.key {
