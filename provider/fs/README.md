@@ -51,8 +51,8 @@ The exact form of the directory structure may change over time. ICU4X uses metad
 `ICU4X` data can be stored in different formats. At the moment there are:
 
 * JSON - Textual format, easy to read
-* Postcard - Binary, small `#[no_std]` resource format
-* Bincode - Binary, fast resource format
+* `postcard` - Binary, small `#[no_std]` resource format
+* `bincode` - Binary, fast resource format
 
 The directory passed to the [`FsDataProvider`] constructor may contain either of them.
 
