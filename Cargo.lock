@@ -568,9 +568,9 @@ checksum = "773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b"
 
 [[package]]
 name = "core_maths"
-version = "0.1.1"
+version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "77745e017f5edba1a9c1d854f6f3a52dac8a12dd5af5d2f54aecf61e43d80d30"
+checksum = "05066a9f85b72bd8eb076bc8b3c22eaeeb5d53eeb44c58ea397f4d7a4c062009"
 dependencies = [
  "libm",
 ]
