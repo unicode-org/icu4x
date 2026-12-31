@@ -73,6 +73,9 @@ impl DataPayload<crate::export::ExportMarker> {
 
 /// A backing store for baked data
 pub trait DataStore<M: DataMarker>: private::Sealed {
+    /// Check whether a key is present
+    fn contains(&self, req: DataIdentifierBorrowed, attributes_prefix_match: bool) -> bool;
+
     /// Get the value for a key
     fn get(
         &self,

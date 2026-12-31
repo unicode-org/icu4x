@@ -107,6 +107,11 @@ impl<M: DataMarker> Data<M> {
 
 impl<M: DataMarker> super::private::Sealed for Data<M> {}
 impl<M: DataMarker> super::DataStore<M> for Data<M> {
+    #[inline]
+    fn contains(&self, id: DataIdentifierBorrowed, attributes_prefix_match: bool) -> bool {
+        get_index(self.trie, id, attributes_prefix_match).is_some()
+    }
+
     fn get(
         &self,
         id: DataIdentifierBorrowed,
@@ -152,6 +157,11 @@ impl<M: DataMarker> DataRef<M> {
 
 impl<M: DataMarker> super::private::Sealed for DataRef<M> {}
 impl<M: DataMarker> super::DataStore<M> for DataRef<M> {
+    #[inline]
+    fn contains(&self, id: DataIdentifierBorrowed, attributes_prefix_match: bool) -> bool {
+        get_index(self.trie, id, attributes_prefix_match).is_some()
+    }
+
     fn get(
         &self,
         id: DataIdentifierBorrowed,
@@ -216,6 +226,11 @@ where
     M::DataStruct: MaybeAsVarULE,
     M::DataStruct: ZeroFrom<'static, <M::DataStruct as MaybeAsVarULE>::EncodedStruct>,
 {
+    #[inline]
+    fn contains(&self, id: DataIdentifierBorrowed, attributes_prefix_match: bool) -> bool {
+        get_index(self.trie, id, attributes_prefix_match).is_some()
+    }
+
     fn get(
         &self,
         id: DataIdentifierBorrowed,
