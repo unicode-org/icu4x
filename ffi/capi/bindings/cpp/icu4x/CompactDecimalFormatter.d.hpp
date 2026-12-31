@@ -19,6 +19,8 @@ namespace capi { struct Decimal; }
 class Decimal;
 namespace capi { struct Locale; }
 class Locale;
+namespace capi { struct Parts; }
+class Parts;
 struct CompactDecimalFormatterOptionsV1;
 struct CompactExponentError;
 class DataError;
@@ -92,6 +94,28 @@ public:
   inline void format_write(const icu4x::Decimal& value, W& writeable_output) const;
 
   /**
+   * Formats a {@link Decimal} by automatically scaling and rounding it, recording part spans into {@link Parts}.
+   *
+   * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/decimal/struct.CompactDecimalFormatter.html#method.format) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline std::string format_to_parts(const icu4x::Decimal& value, icu4x::Parts& parts) const;
+  template<typename W>
+  inline void format_to_parts_write(const icu4x::Decimal& value, icu4x::Parts& parts, W& writeable_output) const;
+
+  /**
+   * Formats a {@link Decimal} by automatically scaling and rounding it as UTF-16, recording part spans into {@link Parts}.
+   *
+   * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/decimal/struct.CompactDecimalFormatter.html#method.format) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline std::u16string format_to_parts16(const icu4x::Decimal& value, icu4x::Parts& parts) const;
+  template<typename W>
+  inline void format_to_parts16_write(const icu4x::Decimal& value, icu4x::Parts& parts, W& writeable_output) const;
+
+  /**
    * Formats a pre-scaled {@link Decimal} significand together with its compact `exponent`
    * using the locale's compact pattern for that magnitude.
    *
@@ -106,6 +130,38 @@ public:
   inline icu4x::diplomat::result<std::string, icu4x::CompactExponentError> format_with_exponent(const icu4x::Decimal& significand, uint8_t exponent) const;
   template<typename W>
   inline icu4x::diplomat::result<std::monostate, icu4x::CompactExponentError> format_with_exponent_write(const icu4x::Decimal& significand, uint8_t exponent, W& writeable_output) const;
+
+  /**
+   * Formats a pre-scaled {@link Decimal} significand together with its compact `exponent`,
+   * recording part spans into {@link Parts}.
+   *
+   * `exponent` must match the value returned by {@link Self::compact_exponent_for_magnitude}
+   * for the unscaled number's base-10 magnitude; otherwise this returns
+   * {@link CompactExponentError}.
+   *
+   * See the [Rust documentation for `format_with_exponent`](https://docs.rs/icu/2.4.0/icu/decimal/struct.CompactDecimalFormatter.html#method.format_with_exponent) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline icu4x::diplomat::result<std::string, icu4x::CompactExponentError> format_with_exponent_to_parts(const icu4x::Decimal& significand, uint8_t exponent, icu4x::Parts& parts) const;
+  template<typename W>
+  inline icu4x::diplomat::result<std::monostate, icu4x::CompactExponentError> format_with_exponent_to_parts_write(const icu4x::Decimal& significand, uint8_t exponent, icu4x::Parts& parts, W& writeable_output) const;
+
+  /**
+   * Formats a pre-scaled {@link Decimal} significand together with its compact `exponent`
+   * as UTF-16, recording part spans into {@link Parts}.
+   *
+   * `exponent` must match the value returned by {@link Self::compact_exponent_for_magnitude}
+   * for the unscaled number's base-10 magnitude; otherwise this returns
+   * {@link CompactExponentError}.
+   *
+   * See the [Rust documentation for `format_with_exponent`](https://docs.rs/icu/2.4.0/icu/decimal/struct.CompactDecimalFormatter.html#method.format_with_exponent) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline icu4x::diplomat::result<std::u16string, icu4x::CompactExponentError> format_with_exponent_to_parts16(const icu4x::Decimal& significand, uint8_t exponent, icu4x::Parts& parts) const;
+  template<typename W>
+  inline icu4x::diplomat::result<std::monostate, icu4x::CompactExponentError> format_with_exponent_to_parts16_write(const icu4x::Decimal& significand, uint8_t exponent, icu4x::Parts& parts, W& writeable_output) const;
 
   /**
    * Returns the compact decimal exponent that should be used for a number of

@@ -28,7 +28,8 @@ enum class PartCategory {
     DatetimeRange,
     Relativetime,
     Duration,
-    Percent;
+    Percent,
+    DecimalCompact;
 
     fun toNative(): Int {
         return this.ordinal

@@ -71,3 +71,20 @@ pub const DECIMAL: Part = Part {
     category: "decimal",
     value: "decimal",
 };
+
+/// A [`Part`] used by [`CompactDecimalFormatter`](super::CompactDecimalFormatter) for compact
+/// notation affixes.
+///
+/// <div class="stab unstable">
+/// 🚧 This code is considered unstable; it may change at any time, in breaking or non-breaking ways,
+/// including in SemVer minor releases. Do not use this type unless you are prepared for things to occasionally break.
+///
+/// Graduation tracking issue: [issue #3647](https://github.com/unicode-org/icu4x/issues/3647).
+/// </div>
+///
+/// ✨ *Enabled with the `unstable` Cargo feature.*
+#[cfg(feature = "unstable")]
+pub const COMPACT_LITERAL: Part = Part {
+    category: "decimalCompact",
+    value: "literal",
+};

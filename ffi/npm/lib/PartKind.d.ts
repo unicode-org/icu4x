@@ -350,6 +350,14 @@ export class PartKind {
      * @experimental
      */
     static PercentApproximatelySign : PartKind;
+    /**
+     * The `"literal"` part in category `"decimalCompact"`.
+     *
+     * See the [Rust documentation for `COMPACT_LITERAL`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.COMPACT_LITERAL.html) for more information.
+     *
+     * @experimental
+     */
+    static DecimalCompactLiteral : PartKind;
 
 
     /**

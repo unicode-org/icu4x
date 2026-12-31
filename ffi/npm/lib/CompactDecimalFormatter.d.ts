@@ -6,6 +6,7 @@ import type { DataError } from "./DataError"
 import type { DataProvider } from "./DataProvider"
 import type { Decimal } from "./Decimal"
 import type { Locale } from "./Locale"
+import type { Parts } from "./Parts"
 import type { pointer, codepoint } from "./diplomat-runtime.d.ts";
 
 
@@ -71,6 +72,15 @@ export class CompactDecimalFormatter {
     format(value: Decimal): string;
 
     /**
+     * Formats a {@link Decimal} by automatically scaling and rounding it as UTF-16, recording part spans into {@link Parts}.
+     *
+     * See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/decimal/struct.CompactDecimalFormatter.html#method.format) for more information.
+     *
+     * @experimental
+     */
+    formatToParts(value: Decimal, parts: Parts): string;
+
+    /**
      * Formats a pre-scaled {@link Decimal} significand together with its compact `exponent`
      * using the locale's compact pattern for that magnitude.
      *
@@ -83,6 +93,20 @@ export class CompactDecimalFormatter {
      * @experimental
      */
     formatWithExponent(significand: Decimal, exponent: number): string;
+
+    /**
+     * Formats a pre-scaled {@link Decimal} significand together with its compact `exponent`
+     * as UTF-16, recording part spans into {@link Parts}.
+     *
+     * `exponent` must match the value returned by {@link Self::compact_exponent_for_magnitude}
+     * for the unscaled number's base-10 magnitude; otherwise this returns
+     * {@link CompactExponentError}.
+     *
+     * See the [Rust documentation for `format_with_exponent`](https://docs.rs/icu/2.4.0/icu/decimal/struct.CompactDecimalFormatter.html#method.format_with_exponent) for more information.
+     *
+     * @experimental
+     */
+    formatWithExponentToParts(significand: Decimal, exponent: number, parts: Parts): string;
 
     /**
      * Returns the compact decimal exponent that should be used for a number of

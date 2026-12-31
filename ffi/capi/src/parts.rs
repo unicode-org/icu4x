@@ -49,6 +49,9 @@ pub mod ffi {
         /// The `"percent"` category (`icu_experimental::dimension::percent::parts`).
         #[diplomat::rust_link(icu::experimental::dimension::percent::format::parts, Mod)]
         Percent = 0x9,
+        /// The `"decimalCompact"` category (`icu_decimal::parts`).
+        #[diplomat::rust_link(icu::decimal::parts, Mod)]
+        DecimalCompact = 0xA,
     }
 
     impl PartCategory {
@@ -86,6 +89,8 @@ pub mod ffi {
                 PartCategory::Percent => {
                     Some(icu_experimental::dimension::percent::parts::PERCENT_SIGN.category)
                 }
+                #[cfg(feature = "decimal")]
+                PartCategory::DecimalCompact => Some(icu_decimal::parts::COMPACT_LITERAL.category),
                 #[cfg(not(all(
                     feature = "list",
                     feature = "decimal",
@@ -256,6 +261,11 @@ pub mod ffi {
             Constant
         )]
         PercentApproximatelySign = 0x9_01,
+
+        // Category: "decimalCompact" (`icu_decimal::parts`, unstable)
+        /// The `"literal"` part in category `"decimalCompact"`.
+        #[diplomat::rust_link(icu::decimal::parts::COMPACT_LITERAL, Constant)]
+        DecimalCompactLiteral = 0xA_00,
     }
 
     impl PartKind {
@@ -308,6 +318,7 @@ pub mod ffi {
                 PartKind::PercentPercentSign | PartKind::PercentApproximatelySign => {
                     PartCategory::Percent
                 }
+                PartKind::DecimalCompactLiteral => PartCategory::DecimalCompact,
             }
         }
 
@@ -420,6 +431,9 @@ pub mod ffi {
                 PartKind::PercentApproximatelySign => {
                     Some(icu_experimental::dimension::percent::parts::APPROXIMATELY_SIGN.value)
                 }
+
+                #[cfg(feature = "decimal")]
+                PartKind::DecimalCompactLiteral => Some(icu_decimal::parts::COMPACT_LITERAL.value),
 
                 #[cfg(not(all(
                     feature = "list",
@@ -624,6 +638,9 @@ pub(crate) fn writeable_part_to_ffi(part: writeable::Part) -> (ffi::PartCategory
         p if p == icu_experimental::dimension::percent::parts::APPROXIMATELY_SIGN => {
             ffi::PartKind::PercentApproximatelySign
         }
+
+        #[cfg(feature = "decimal")]
+        p if p == icu_decimal::parts::COMPACT_LITERAL => ffi::PartKind::DecimalCompactLiteral,
 
         _ => ffi::PartKind::Unknown,
     };
@@ -1033,6 +1050,21 @@ mod tests {
                 ffi::PartKind::RelativetimeNumber
             )
         );
+        assert_eq!(
+            writeable_part_to_ffi(icu_decimal::parts::COMPACT_LITERAL),
+            (
+                ffi::PartCategory::DecimalCompact,
+                ffi::PartKind::DecimalCompactLiteral
+            )
+        );
+        assert_eq!(
+            ffi::PartCategory::DecimalCompact.as_str(),
+            Some("decimalCompact")
+        );
+        assert_eq!(
+            ffi::PartKind::DecimalCompactLiteral.as_str(),
+            Some("literal")
+        );
         assert_eq!(parts.get(4), None);
 
         // Verify reusing `Parts` clears prior spans
@@ -1111,6 +1143,7 @@ mod tests {
             PartKind::DurationMillisecond,
             PartKind::DurationMicrosecond,
             PartKind::DurationNanosecond,
+            PartKind::DecimalCompactLiteral,
         ];
         for kind in all_kinds {
             assert_eq!(

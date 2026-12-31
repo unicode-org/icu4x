@@ -13,6 +13,7 @@ pub mod ffi {
     use crate::unstable::fixed_decimal::ffi::Decimal;
     #[cfg(any(feature = "compiled_data", feature = "buffer_provider"))]
     use crate::unstable::locale_core::ffi::Locale;
+    use crate::unstable::parts::ffi::Parts;
     #[cfg(feature = "buffer_provider")]
     use crate::unstable::provider::ffi::DataProvider;
     use diplomat_runtime::DiplomatOption;
@@ -149,6 +150,39 @@ pub mod ffi {
             let _infallible = self.0.format(&value.0).write_to(write);
         }
 
+        /// Formats a [`Decimal`] by automatically scaling and rounding it, recording part spans into [`Parts`].
+        #[diplomat::rust_link(icu::decimal::CompactDecimalFormatter::format, FnInStruct)]
+        #[diplomat::attr(not(supports = utf8_strings), disable)]
+        pub fn format_to_parts(
+            &self,
+            value: &Decimal,
+            parts: &mut Parts,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) {
+            let _infallible =
+                crate::unstable::parts::write_to_parts(&self.0.format(&value.0), parts, write);
+        }
+
+        /// Formats a [`Decimal`] by automatically scaling and rounding it as UTF-16, recording part spans into [`Parts`].
+        #[diplomat::rust_link(icu::decimal::CompactDecimalFormatter::format, FnInStruct)]
+        #[diplomat::attr(not(any(supports = utf8_strings, kotlin)), rename = "format_to_parts")]
+        #[diplomat::attr(kotlin, rename = "formatToParts")]
+        #[diplomat::attr(supports = utf8_strings, rename = "format_to_parts16")]
+        #[diplomat::cfg(supports = utf16_writeables)]
+        #[diplomat::attr(demo_gen, disable)]
+        pub fn format_to_parts_utf16(
+            &self,
+            value: &Decimal,
+            parts: &mut Parts,
+            write: &mut diplomat_runtime::DiplomatWrite16,
+        ) {
+            let _infallible = crate::unstable::parts::write_to_parts_utf16(
+                &self.0.format(&value.0),
+                parts,
+                write,
+            );
+        }
+
         /// Formats a pre-scaled [`Decimal`] significand together with its compact `exponent`
         /// using the locale's compact pattern for that magnitude.
         ///
@@ -170,6 +204,63 @@ pub mod ffi {
                 .format_with_exponent(&significand.0, exponent)
                 .map_err(|_| CompactExponentError)?;
             let _infallible = formatted.write_to(write);
+            Ok(())
+        }
+
+        /// Formats a pre-scaled [`Decimal`] significand together with its compact `exponent`,
+        /// recording part spans into [`Parts`].
+        ///
+        /// `exponent` must match the value returned by [`Self::compact_exponent_for_magnitude`]
+        /// for the unscaled number's base-10 magnitude; otherwise this returns
+        /// [`CompactExponentError`].
+        #[diplomat::rust_link(
+            icu::decimal::CompactDecimalFormatter::format_with_exponent,
+            FnInStruct
+        )]
+        #[diplomat::attr(not(supports = utf8_strings), disable)]
+        pub fn format_with_exponent_to_parts(
+            &self,
+            significand: &Decimal,
+            exponent: u8,
+            parts: &mut Parts,
+            write: &mut diplomat_runtime::DiplomatWrite,
+        ) -> Result<(), CompactExponentError> {
+            let formatted = self
+                .0
+                .format_with_exponent(&significand.0, exponent)
+                .map_err(|_| CompactExponentError)?;
+            let _infallible = crate::unstable::parts::write_to_parts(&formatted, parts, write);
+            Ok(())
+        }
+
+        /// Formats a pre-scaled [`Decimal`] significand together with its compact `exponent`
+        /// as UTF-16, recording part spans into [`Parts`].
+        ///
+        /// `exponent` must match the value returned by [`Self::compact_exponent_for_magnitude`]
+        /// for the unscaled number's base-10 magnitude; otherwise this returns
+        /// [`CompactExponentError`].
+        #[diplomat::rust_link(
+            icu::decimal::CompactDecimalFormatter::format_with_exponent,
+            FnInStruct
+        )]
+        #[diplomat::attr(not(any(supports = utf8_strings, kotlin)), rename = "format_with_exponent_to_parts")]
+        #[diplomat::attr(kotlin, rename = "formatWithExponentToParts")]
+        #[diplomat::attr(supports = utf8_strings, rename = "format_with_exponent_to_parts16")]
+        #[diplomat::cfg(supports = utf16_writeables)]
+        #[diplomat::attr(demo_gen, disable)]
+        pub fn format_with_exponent_to_parts_utf16(
+            &self,
+            significand: &Decimal,
+            exponent: u8,
+            parts: &mut Parts,
+            write: &mut diplomat_runtime::DiplomatWrite16,
+        ) -> Result<(), CompactExponentError> {
+            let formatted = self
+                .0
+                .format_with_exponent(&significand.0, exponent)
+                .map_err(|_| CompactExponentError)?;
+            let _infallible =
+                crate::unstable::parts::write_to_parts_utf16(&formatted, parts, write);
             Ok(())
         }
 

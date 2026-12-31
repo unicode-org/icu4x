@@ -25,6 +25,7 @@ namespace capi {
       PartCategory_Relativetime = 7,
       PartCategory_Duration = 8,
       PartCategory_Percent = 9,
+      PartCategory_DecimalCompact = 10,
     };
 
     typedef struct PartCategory_option {union { PartCategory ok; }; bool is_ok; } PartCategory_option;
@@ -122,6 +123,14 @@ public:
          * 🚧 This API is unstable and may experience breaking changes outside major releases.
          */
         Percent = 9,
+        /**
+         * The `"decimalCompact"` category (`icu_decimal::parts`).
+         *
+         * See the [Rust documentation for `parts`](https://docs.rs/icu/2.4.0/icu/decimal/parts/index.html) for more information.
+         *
+         * 🚧 This API is unstable and may experience breaking changes outside major releases.
+         */
+        DecimalCompact = 10,
     };
 
     PartCategory(): value(Value::Unknown) {}

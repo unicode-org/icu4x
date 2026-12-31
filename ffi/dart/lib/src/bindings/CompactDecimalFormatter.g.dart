@@ -102,6 +102,16 @@ final class CompactDecimalFormatter implements ffi.Finalizable {
     return write.finalize();
   }
 
+  /// Formats a [Decimal] by automatically scaling and rounding it as UTF-16, recording part spans into [Parts].
+  ///
+  /// See the [Rust documentation for `format`](https://docs.rs/icu/2.4.0/icu/decimal/struct.CompactDecimalFormatter.html#method.format) for more information.
+  @meta.experimental
+  String formatToParts(Decimal value, Parts parts) {
+    final write = _Write();
+    _icu4x_CompactDecimalFormatter_format_to_parts_utf16_mv1(_ffi, value._ffi, parts._ffi, write._ffi);
+    return write.finalize16();
+  }
+
   /// Formats a pre-scaled [Decimal] significand together with its compact `exponent`
   /// using the locale's compact pattern for that magnitude.
   ///
@@ -120,6 +130,26 @@ final class CompactDecimalFormatter implements ffi.Finalizable {
       throw CompactExponentError();
     }
     return write.finalize();
+  }
+
+  /// Formats a pre-scaled [Decimal] significand together with its compact `exponent`
+  /// as UTF-16, recording part spans into [Parts].
+  ///
+  /// `exponent` must match the value returned by [Self::compact_exponent_for_magnitude]
+  /// for the unscaled number's base-10 magnitude; otherwise this returns
+  /// [CompactExponentError].
+  ///
+  /// See the [Rust documentation for `format_with_exponent`](https://docs.rs/icu/2.4.0/icu/decimal/struct.CompactDecimalFormatter.html#method.format_with_exponent) for more information.
+  ///
+  /// Throws [CompactExponentError] on failure.
+  @meta.experimental
+  String formatWithExponentToParts(Decimal significand, int exponent, Parts parts) {
+    final write = _Write();
+    final result = _icu4x_CompactDecimalFormatter_format_with_exponent_to_parts_utf16_mv1(_ffi, significand._ffi, exponent, parts._ffi, write._ffi);
+    if (!result.isOk) {
+      throw CompactExponentError();
+    }
+    return write.finalize16();
   }
 
   /// Returns the compact decimal exponent that should be used for a number of
@@ -172,9 +202,21 @@ external void _icu4x_CompactDecimalFormatter_format_mv1(ffi.Pointer<ffi.Opaque> 
 
 // ignore: experimental_member_use
 @meta.RecordUse()
+@ffi.Native<ffi.Void Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_CompactDecimalFormatter_format_to_parts_utf16_mv1')
+// ignore: non_constant_identifier_names
+external void _icu4x_CompactDecimalFormatter_format_to_parts_utf16_mv1(ffi.Pointer<ffi.Opaque> self, ffi.Pointer<ffi.Opaque> value, ffi.Pointer<ffi.Opaque> parts, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
 @ffi.Native<_ResultVoidCompactExponentErrorFfi Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Uint8, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_CompactDecimalFormatter_format_with_exponent_mv1')
 // ignore: non_constant_identifier_names
 external _ResultVoidCompactExponentErrorFfi _icu4x_CompactDecimalFormatter_format_with_exponent_mv1(ffi.Pointer<ffi.Opaque> self, ffi.Pointer<ffi.Opaque> significand, int exponent, ffi.Pointer<ffi.Opaque> write);
+
+// ignore: experimental_member_use
+@meta.RecordUse()
+@ffi.Native<_ResultVoidCompactExponentErrorFfi Function(ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>, ffi.Uint8, ffi.Pointer<ffi.Opaque>, ffi.Pointer<ffi.Opaque>)>(isLeaf: true, symbol: 'icu4x_CompactDecimalFormatter_format_with_exponent_to_parts_utf16_mv1')
+// ignore: non_constant_identifier_names
+external _ResultVoidCompactExponentErrorFfi _icu4x_CompactDecimalFormatter_format_with_exponent_to_parts_utf16_mv1(ffi.Pointer<ffi.Opaque> self, ffi.Pointer<ffi.Opaque> significand, int exponent, ffi.Pointer<ffi.Opaque> parts, ffi.Pointer<ffi.Opaque> write);
 
 // ignore: experimental_member_use
 @meta.RecordUse()
