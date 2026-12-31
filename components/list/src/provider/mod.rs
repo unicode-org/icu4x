@@ -187,7 +187,7 @@ impl<'data> SpecialCasePattern<'data> {
     }
 }
 
-/// A pattern containing two numeric placeholders ("{0}, and {1}.")
+/// A pattern containing two numeric placeholders (`{0}, and {1}.`)
 ///
 /// <div class="stab unstable">
 /// 🚧 This code is considered unstable; it may change at any time, in breaking or non-breaking ways,
@@ -237,7 +237,7 @@ impl<'de: 'data, 'data> serde::Deserialize<'de> for ListJoinerPattern<'data> {
 }
 
 impl<'a> ListJoinerPattern<'a> {
-    /// Constructs a [`ListJoinerPattern`] from raw parts. Used by databake.
+    /// Constructs a [`ListJoinerPattern`] from raw parts. Used by `databake`.
     ///
     /// # Panics
     /// If `string[..index_1]` panics.

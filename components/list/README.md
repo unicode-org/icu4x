@@ -57,7 +57,7 @@ assert_writeable_eq!(
     "1ft, 2in",
 );
 ```
-Note: this last example is not fully internationalized. See [icu4x/2192](https://github.com/unicode-org/icu4x/issues/2192)
+Note: this last example is not fully internationalized. See [`icu4x/2192`](https://github.com/unicode-org/icu4x/issues/2192)
 for full unit handling.
 
 <!-- cargo-rdme end -->

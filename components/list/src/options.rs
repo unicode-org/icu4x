@@ -31,7 +31,7 @@ impl ListFormatterOptions {
         Self { length: None }
     }
 
-    /// Auguments the struct with the set [`ListLength`].
+    /// Augments the struct with the set [`ListLength`].
     pub const fn with_length(mut self, length: ListLength) -> Self {
         self.length = Some(length);
         self

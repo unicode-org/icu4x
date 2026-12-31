@@ -123,7 +123,7 @@ impl<'data> SerdeDFA<'data> {
 }
 
 impl<'data> SerdeDFA<'data> {
-    /// Creates a `SerdeDFA` from raw bytes. Used internally by databake.
+    /// Creates a `SerdeDFA` from raw bytes. Used internally by `databake`.
     ///
     /// # Safety
     ///
