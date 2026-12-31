@@ -9,7 +9,7 @@
 	"license": "ISC",
 	"dependencies": {
 		"icu": "file:../../ffi/npm",
-		"js-beautify": "^2.0.3",
+		"js-beautify": "^2.1.0",
 		"prismjs": "^1.30.0"
 	},
 	"devDependencies": {
