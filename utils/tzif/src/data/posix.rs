@@ -17,9 +17,9 @@ pub struct TimeZoneVariantInfo {
 /// A struct to hold a DST transition date.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TransitionDate {
-    /// The day on which the transition occurrs.
+    /// The day on which the transition occurs.
     pub day: TransitionDay,
-    /// The time in seconds in which the transition occurrs.
+    /// The time in seconds in which the transition occurs.
     pub time: Seconds,
 }
 

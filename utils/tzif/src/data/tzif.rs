@@ -9,14 +9,14 @@ use crate::data::posix::PosixTzString;
 /// See <https://datatracker.ietf.org/doc/html/rfc8536> for more information.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TzifHeader {
-    /// An byte identifying the version of the file's format.
+    /// A byte identifying the version of the file's format.
     /// The value MUST be one of the following:
     ///
-    /// NUL (0x00)  Version 1 - The file contains only the version 1
+    /// NUL (`0x00`)  Version 1 - The file contains only the version 1
     /// header and data block.  Version 1 files MUST NOT contain a
     /// version-2+ header, data block, or footer.
     ///
-    /// '2' (0x32)  Version 2 - The file MUST contain the version 1 header
+    /// '2' (`0x32`)  Version 2 - The file MUST contain the version 1 header
     /// and data block, a version-2+ header and data block, and a
     /// footer.  The TZ string in the footer (Section 3.3), if
     /// nonempty, MUST strictly adhere to the requirements for the TZ
@@ -24,7 +24,7 @@ pub struct TzifHeader {
     /// Definitions" volume of \[POSIX\] and MUST encode the POSIX
     /// portable character set as ASCII.
     ///
-    /// '3' (0x33)  Version 3 - The file MUST contain the version 1 header
+    /// '3' (`0x33`)  Version 3 - The file MUST contain the version 1 header
     /// and data block, a version-2+ header and data block, and a
     /// footer.  The TZ string in the footer (Section 3.3), if
     /// nonempty, MUST conform to POSIX requirements with ASCII
@@ -34,12 +34,12 @@ pub struct TzifHeader {
 
     /// A four-byte unsigned integer specifying the number of UT/
     /// local indicators contained in the data block -- MUST either be
-    /// zero or equal to "typecnt".
+    /// zero or equal to `typecnt`.
     pub isutcnt: usize,
 
     /// A four-byte unsigned integer specifying the number of
     /// standard/wall indicators contained in the data block -- MUST
-    /// either be zero or equal to "typecnt".
+    /// either be zero or equal to `typecnt`.
     pub isstdcnt: usize,
 
     /// A four-byte unsigned integer specifying the number of
@@ -61,7 +61,7 @@ pub struct TzifHeader {
     /// A four-byte unsigned integer specifying the total number
     /// of bytes used by the set of time zone designations contained in
     /// the data block - MUST NOT be zero.  The count includes the
-    /// trailing NUL (0x00) byte at the end of the last time zone
+    /// trailing NUL (`0x00`) byte at the end of the last time zone
     /// designation.
     pub charcnt: usize,
 }
@@ -121,7 +121,7 @@ pub struct TzifData {
     pub data_block1: DataBlock,
     /// The version-2+ header, which is present only in version 2 and 3 `TZif` files.
     pub header2: Option<TzifHeader>,
-    /// The vesrion-2+ data block, which is present only in version 2 and 3 `TZif` files.
+    /// The version-2+ data block, which is present only in version 2 and 3 `TZif` files.
     pub data_block2: Option<DataBlock>,
     /// The version-2+ footer, which is present only in version 2 and 3 `TZif` files.
     pub footer: Option<PosixTzString>,
@@ -174,15 +174,15 @@ pub struct LocalTimeTypeRecord {
     /// An unsigned integer specifying a zero-based
     /// index into the series of time zone designation bytes, thereby
     /// selecting a particular designation string.  Each index MUST be
-    /// in the range [0, "charcnt" - 1]; it designates the
-    /// NUL-terminated string of bytes starting at position "idx" in
+    /// in the range `[0, charcnt - 1]`; it designates the
+    /// NUL-terminated string of bytes starting at position `idx` in
     /// the time zone designations.  (This string MAY be empty.)  A NUL
     /// byte MUST exist in the time zone designations at or after
-    /// position "idx".
+    /// position `idx`.
     pub idx: usize,
 }
 
-/// A record specifying the corrections that need to be applied to the UTC in
+/// A record specifying the corrections that need to be applied to UTC
 /// in order to determine TAI.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct LeapSecondRecord {
@@ -195,11 +195,11 @@ pub struct LeapSecondRecord {
     pub occurrence: Seconds,
 
     /// A signed integer specifying the value of
-    /// LEAPCORR on or after the occurrence.  The correction value in
+    /// `LEAPCORR` on or after the occurrence.  The correction value in
     /// the first leap-second record, if present, MUST be either one
     /// (1) or minus one (-1).  The correction values in adjacent leap-
     /// second records MUST differ by exactly one (1).  The value of
-    /// LEAPCORR is zero for timestamps that occur before the
+    /// `LEAPCORR` is zero for timestamps that occur before the
     /// occurrence time in the first leap-second record (or for all
     /// timestamps if there are no leap-second records).
     pub correction: i32,
@@ -268,7 +268,7 @@ pub struct DataBlock {
     /// A series of four- or eight-byte UNIX leap-time
     /// values sorted in strictly ascending order.  Each value is used as
     /// a transition time at which the rules for computing local time may
-    /// change.  The number of time values is specified by the "timecnt"
+    /// change.  The number of time values is specified by the `timecnt`
     /// field in the header.  Each time value SHOULD be at least -2**59.
     ///
     /// (-2**59 is the greatest negated power of 2 that predates the Big
@@ -280,14 +280,14 @@ pub struct DataBlock {
     /// the type of local time of the corresponding transition time.
     /// These values serve as zero-based indices into the array of local
     /// time type records.  The number of type indices is specified by the
-    /// "timecnt" field in the header.  Each type index MUST be in the
-    /// range [0, "typecnt" - 1].
+    /// `timecnt` field in the header.  Each type index MUST be in the
+    /// range `[0, typecnt - 1]`.
     pub transition_types: Vec<usize>,
 
     /// A series of [`LocalTimeTypeRecord`] objects.
     pub local_time_type_records: Vec<LocalTimeTypeRecord>,
 
-    /// The string representations for a time-zone desigation, such as "PST" or "PDT".
+    /// The string representations for a time-zone designation, such as "PST" or "PDT".
     pub time_zone_designations: Vec<String>,
 
     /// A series of [`LeapSecondRecord`] objects.

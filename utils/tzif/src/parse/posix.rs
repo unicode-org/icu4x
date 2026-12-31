@@ -86,7 +86,7 @@ where
     byte(b'+').or(byte(b'-'))
 }
 
-/// Parses one ore more digits.
+/// Parses one or more digits.
 fn digits<Input>() -> impl Parser<Input, Output = Vec<u8>>
 where
     Input: Stream<Token = u8>,
@@ -95,7 +95,7 @@ where
     many1(digit())
 }
 
-/// Parses a natural number as an i64.
+/// Parses a natural number as an `i64`.
 fn natural<Input>() -> impl Parser<Input, Output = i64>
 where
     Input: Stream<Token = u8>,
@@ -112,7 +112,7 @@ where
     })
 }
 
-/// Parses a natural number as an i64 and esnures that it falls within `[lower_bound, upper_bound]`.
+/// Parses a natural number as an `i64` and ensures that it falls within `[lower_bound, upper_bound]`.
 fn bounded_natural<Input>(lower_bound: i64, upper_bound: i64) -> impl Parser<Input, Output = i64>
 where
     Input: Stream<Token = u8>,
@@ -131,7 +131,7 @@ where
     })
 }
 
-/// Parses an integer as an i64 and esnures that it falls within `[lower_bound, upper_bound]`.
+/// Parses an integer as an `i64` and ensures that it falls within `[lower_bound, upper_bound]`.
 fn bounded_integer<Input>(lower_bound: i64, upper_bound: i64) -> impl Parser<Input, Output = i64>
 where
     Input: Stream<Token = u8>,
@@ -265,7 +265,7 @@ where
 /// Parses the DST time-zone variant info including the variant name and the offset in seconds.
 ///
 /// This differs from [`std_variant_info`] in that it takes a predetermined STD offset
-/// offset as an argument. If no explicit DST offset is parsed, it will default to the
+/// as an argument. If no explicit DST offset is parsed, it will default to the
 /// STD offset minus one hour.
 fn dst_variant_info<Input>(std_offset: Seconds) -> impl Parser<Input, Output = TimeZoneVariantInfo>
 where

@@ -16,7 +16,7 @@ use combine::{
     any, between, choice, count_min_max, one_of, skip_count, value, ParseError, Parser, Stream,
 };
 
-/// Parses the four-byte ASCII \[RFC20\] sequence `"TZif"` (0x54 0x5A 0x69 0x42),
+/// Parses the four-byte ASCII \[RFC 20\] sequence `TZif` (`0x54 0x5A 0x69 0x42`),
 /// which identifies the file as utilizing the Time Zone Information Format.
 fn magic_sequence<Input>() -> impl Parser<Input, Output = u8>
 where
@@ -33,11 +33,11 @@ where
 /// > A byte identifying the version of the file's format.
 /// > The value MUST be one of the following:
 /// >
-/// > NUL (0x00)  Version 1
+/// > NUL (`0x00`)  Version 1
 /// >
-/// > '2' (0x32)  Version 2
+/// > '2' (`0x32`)  Version 2
 /// >
-/// > '3' (0x33)  Version 3
+/// > '3' (`0x33`)  Version 3
 fn version<Input>() -> impl Parser<Input, Output = usize>
 where
     Input: Stream<Token = u8>,
@@ -51,7 +51,7 @@ where
 /// Parse the `TZif` `isutcnt` value specified by <https://datatracker.ietf.org/doc/html/rfc8536>
 /// > A four-byte unsigned integer specifying the number of UT/
 /// > local indicators contained in the data block -- MUST either be
-/// > zero or equal to "typecnt".
+/// > zero or equal to `typecnt`.
 fn isutcnt<Input>() -> impl Parser<Input, Output = usize>
 where
     Input: Stream<Token = u8>,
@@ -63,7 +63,7 @@ where
 /// Parse the `TZif` `isstdcnt` value specified by <https://datatracker.ietf.org/doc/html/rfc8536>
 /// > A four-byte unsigned integer specifying the number of
 /// > standard/wall indicators contained in the data block -- MUST
-/// > either be zero or equal to "typecnt".
+/// > either be zero or equal to `typecnt`.
 fn isstdcnt<Input>() -> impl Parser<Input, Output = usize>
 where
     Input: Stream<Token = u8>,
@@ -138,7 +138,7 @@ where
 /// > A four-byte unsigned integer specifying the total number
 /// > of bytes used by the set of time zone designations contained in
 /// > the data block - MUST NOT be zero. The count includes the
-/// > trailing NUL (0x00) byte at the end of the last time zone
+/// > trailing NUL (`0x00`) byte at the end of the last time zone
 /// > designation.
 fn charcnt<Input>() -> impl Parser<Input, Output = usize>
 where
@@ -324,11 +324,11 @@ where
 /// A one-byte unsigned integer specifying a zero-based
 /// index into the series of time zone designation bytes, thereby
 /// selecting a particular designation string. Each index MUST be
-/// in the range [0, charcnt - 1]; it designates the
-/// NUL-terminated string of bytes starting at position "idx" in
+/// in the range `[0, charcnt - 1]`; it designates the
+/// NUL-terminated string of bytes starting at position `idx` in
 /// the time zone designations. (This string MAY be empty.) A NUL
 /// byte MUST exist in the time zone designations at or after
-/// position "idx".
+/// position `idx`.
 fn idx<Input>(charcnt: usize) -> impl Parser<Input, Output = usize>
 where
     Input: Stream<Token = u8>,
@@ -364,7 +364,7 @@ where
 }
 
 /// A series of local time type records.
-/// The number of records is specified by the "typecnt" field in the header.
+/// The number of records is specified by the `typecnt` field in the header.
 fn local_time_type_records<Input>(
     typecnt: usize,
     charcnt: usize,
@@ -377,11 +377,11 @@ where
 }
 
 /// A series of bytes constituting an array of
-/// NUL-terminated (0x00) time zone designation strings. The total
-/// number of bytes is specified by the "charcnt" field in the
+/// NUL-terminated (`0x00`) time zone designation strings. The total
+/// number of bytes is specified by the `charcnt` field in the
 /// header.
 ///
-/// Splits the list of bytes by the NULL-terminator (0x00) character
+/// Splits the list of bytes by the NULL-terminator (`0x00`) character
 /// and puts each designation into a [`String`].
 ///
 /// > e.g.
@@ -399,7 +399,7 @@ where
 /// more than six (6) ASCII characters from the set of alphanumerics,
 /// '-', and '+'. This is for compatibility with POSIX requirements
 /// for time zone abbreviations, so this parser enforces a UTF-8 ASCII encoding,
-/// to ensure compatability with Rust strings.
+/// to ensure compatibility with Rust strings.
 fn time_zone_designations<Input>(charcnt: usize) -> impl Parser<Input, Output = Vec<String>>
 where
     Input: Stream<Token = u8>,
@@ -427,7 +427,7 @@ where
     .map(Seconds)
 }
 
-/// A four-byte signed integer specifying the value of LEAPCORR on or after the
+/// A four-byte signed integer specifying the value of `LEAPCORR` on or after the
 /// occurrence. The correction value in the first leap-second record, if present,
 /// MUST be either one (1) or minus one (-1).
 fn leap_second_correction<Input>() -> impl Parser<Input, Output = i32>
@@ -442,7 +442,7 @@ where
 /// specifying the corrections that need to be applied to UTC in order
 /// to determine TAI. The records are sorted by the occurrence time
 /// in strictly ascending order. The number of records is specified
-/// by the "leapcnt" field in the header. Each record has one of the
+/// by the `leapcnt` field in the header. Each record has one of the
 /// following structures (the lengths of multi-byte fields are shown
 /// in parentheses):
 ///
@@ -476,7 +476,7 @@ where
 
 /// A series of leap second records.
 ///
-/// Regarding the "occurence" value:
+/// Regarding the "occurrence" value:
 /// > The first value, if present, MUST be nonnegative, and each
 /// > later value MUST be at least 2419199 greater than the previous
 /// > value. (This is 28 days' worth of seconds, minus a potential
@@ -488,7 +488,7 @@ where
 /// >
 /// > The correction values in adjacent leap-second
 /// > records MUST differ by exactly one (1). The value of
-/// > LEAPCORR is zero for timestamps that occur before the
+/// > `LEAPCORR` is zero for timestamps that occur before the
 /// > occurrence time in the first leap-second record (or for all
 /// > timestamps if there are no leap-second records).
 fn leap_second_records<const V: usize, Input>(
@@ -568,8 +568,8 @@ where
 }
 
 /// A series of standard/wall indicators.
-/// The number of values is specified by the "isstdcnt" field in the
-/// header. If "isstdcnt" is zero (0), all transition times
+/// The number of values is specified by the `isstdcnt` field in the
+/// header. If `isstdcnt` is zero (0), all transition times
 /// associated with local time types are assumed to be specified as
 /// wall time.
 fn standard_wall_indicators<Input>(
@@ -602,9 +602,9 @@ where
     })
 }
 
-/// A series of ut/local indicators
+/// A series of UT/local indicators
 /// The number of values is specified by the
-/// "isutcnt" field in the header. If "isutcnt" is zero (0), all
+/// `isutcnt` field in the header. If `isutcnt` is zero (0), all
 /// transition times associated with local time types are assumed to
 /// be specified as local time.
 fn ut_local_indicators<Input>(isstdcnt: usize) -> impl Parser<Input, Output = Vec<UtLocalIndicator>>
@@ -680,8 +680,8 @@ where
 ///
 /// The elements of the footer are defined as follows:
 ///
-/// > NL:
-/// > > An ASCII new line character (0x0A).
+/// > `NL`:
+/// > > An ASCII new line character (`0x0A`).
 /// >
 /// > TZ string:
 /// > > A rule for computing local time changes after the last
