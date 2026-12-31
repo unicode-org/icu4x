@@ -24,7 +24,7 @@ pub mod ffi {
     }
 
     #[diplomat::opaque]
-    /// An ICU4X Bidi object, containing loaded bidi data
+    /// An ICU4X Bidi object, containing loaded Bidi data
     #[diplomat::rust_link(icu::properties::props::BidiClass, Struct)]
     #[diplomat::attr(demo_gen, disable)] // TODO needs custom page
     pub struct Bidi(pub icu_properties::CodePointMapData<icu_properties::props::BidiClass>);
@@ -47,7 +47,7 @@ pub mod ffi {
                 icu_properties::CodePointMapData::try_new_unstable(&provider.get_unstable()?)?,
             )))
         }
-        /// Use the data loaded in this object to process a string and calculate bidi information
+        /// Use the data loaded in this object to process a string and calculate Bidi information
         ///
         /// Takes in a Level for the default level, if it is an invalid value or None it will default to Auto.
         ///
@@ -76,7 +76,7 @@ pub mod ffi {
             )))
         }
 
-        /// Use the data loaded in this object to process a string and calculate bidi information
+        /// Use the data loaded in this object to process a string and calculate Bidi information
         ///
         /// Takes in a Level for the default level, if it is an invalid value it will default to LTR
         #[diplomat::rust_link(unicode_bidi::BidiInfo::new_with_data_source, FnInStruct)]
@@ -186,7 +186,7 @@ pub mod ffi {
         }
     }
 
-    /// An object containing bidi information for a given string, produced by `for_text()` on `Bidi`
+    /// An object containing Bidi information for a given string, produced by `for_text()` on `Bidi`
     #[diplomat::rust_link(unicode_bidi::BidiInfo, Struct)]
     #[diplomat::opaque]
     #[diplomat::attr(demo_gen, disable)] // TODO needs custom page

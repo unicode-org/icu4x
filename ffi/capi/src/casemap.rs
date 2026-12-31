@@ -587,7 +587,7 @@ pub mod ffi {
         }
     }
 
-    /// A type that provides access to preconstructred Locales, to avoid
+    /// A type that provides access to preconstructed Locales, to avoid
     /// needing to parse user locales when the code knows what locale it wants.
     ///
     /// In most cases, you should be taking a locale from the user, but in some
@@ -602,32 +602,32 @@ pub mod ffi {
     pub struct CaseMapLocales;
 
     impl CaseMapLocales {
-        /// Returns a borrowed "az" [`Locale`], without allocating.
+        /// Returns a borrowed `az` [`Locale`], without allocating.
         pub fn az() -> &'static Locale {
             static AZ: Locale = Locale(locale!("az"));
             &AZ
         }
-        /// Returns a borrowed "el" [`Locale`], without allocating.
+        /// Returns a borrowed `el` [`Locale`], without allocating.
         pub fn el() -> &'static Locale {
             static EL: Locale = Locale(locale!("el"));
             &EL
         }
-        /// Returns a borrowed "hy" [`Locale`], without allocating.
+        /// Returns a borrowed `hy` [`Locale`], without allocating.
         pub fn hy() -> &'static Locale {
             static HY: Locale = Locale(locale!("hy"));
             &HY
         }
-        /// Returns a borrowed "lt" [`Locale`], without allocating.
+        /// Returns a borrowed `lt` [`Locale`], without allocating.
         pub fn lt() -> &'static Locale {
             static LT: Locale = Locale(locale!("lt"));
             &LT
         }
-        /// Returns a borrowed "nl" [`Locale`], without allocating.
+        /// Returns a borrowed `nl` [`Locale`], without allocating.
         pub fn nl() -> &'static Locale {
             static NL: Locale = Locale(locale!("nl"));
             &NL
         }
-        /// Returns a borrowed "tr" [`Locale`], without allocating.
+        /// Returns a borrowed `tr` [`Locale`], without allocating.
         pub fn tr() -> &'static Locale {
             static TR: Locale = Locale(locale!("tr"));
             &TR

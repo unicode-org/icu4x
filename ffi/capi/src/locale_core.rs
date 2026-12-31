@@ -12,7 +12,7 @@ pub mod ffi {
     use writeable::Writeable;
 
     #[diplomat::opaque_mut]
-    /// An ICU4X Locale, capable of representing strings like `"en-US"`.
+    /// An ICU4X Locale, capable of representing strings like `en-US`.
     #[diplomat::rust_link(icu::locale::Locale, Struct)]
     #[diplomat::rust_link(icu::locale::DataLocale, Struct, hidden)]
     #[diplomat::rust_link(icu::locale::DataLocale::into_locale, FnInStruct, hidden)]
@@ -40,7 +40,7 @@ pub mod ffi {
             )?)))
         }
 
-        /// Construct a unknown [`Locale`] "und".
+        /// Construct an unknown [`Locale`] `und`.
         #[diplomat::rust_link(icu::locale::Locale::UNKNOWN, AssociatedConstantInStruct)]
         #[diplomat::rust_link(icu::locale::DataLocale::default, FnInStruct, hidden)]
         #[diplomat::rust_link(icu::locale::DataLocale::is_unknown, FnInStruct, hidden)]
@@ -49,7 +49,7 @@ pub mod ffi {
             Box::new(Locale(icu_locale_core::Locale::UNKNOWN))
         }
 
-        /// Returns a borrowed unknown ("und") [`Locale`], without allocating.
+        /// Returns a borrowed unknown (`und`) [`Locale`], without allocating.
         //
         // (Can potentially be exposed to other backends if they gain static support)
         #[diplomat::attr(not(cpp), disable)]
@@ -73,7 +73,7 @@ pub mod ffi {
             let _infallible = self.0.id.write_to(write);
         }
 
-        /// Returns a string representation of the unicode extension.
+        /// Returns a string representation of the Unicode extension.
         #[diplomat::rust_link(icu::locale::Locale::extensions, StructField)]
         pub fn get_unicode_extension(
             &self,

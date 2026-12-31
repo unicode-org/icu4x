@@ -145,7 +145,7 @@ pub mod ffi {
         }
         /// Compare two strings.
         ///
-        /// Ill-formed input is treated as if errors had been replaced with REPLACEMENT CHARACTERs according
+        /// Ill-formed input is treated as if errors had been replaced with `REPLACEMENT CHARACTER`s according
         /// to the WHATWG Encoding Standard.
         #[diplomat::rust_link(icu::collator::CollatorBorrowed::compare_utf8, FnInStruct)]
         #[diplomat::rust_link(icu::collator::CollatorBorrowed::compare, FnInStruct, hidden)]
@@ -161,7 +161,7 @@ pub mod ffi {
 
         /// Compare two strings.
         ///
-        /// Ill-formed input is treated as if errors had been replaced with REPLACEMENT CHARACTERs according
+        /// Ill-formed input is treated as if errors had been replaced with `REPLACEMENT CHARACTER`s according
         /// to the WHATWG Encoding Standard.
         #[diplomat::rust_link(icu::collator::CollatorBorrowed::compare_utf16, FnInStruct)]
         #[diplomat::attr(not(supports = utf8_strings), rename = "compare")]

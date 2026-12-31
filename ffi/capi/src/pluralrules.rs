@@ -31,7 +31,7 @@ pub mod ffi {
 
     impl PluralCategory {
         /// Construct from a string in the format
-        /// [specified in TR35](https://unicode.org/reports/tr35/tr35-numbers.html#Language_Plural_Rules)
+        /// [specified in UTS 35](https://unicode.org/reports/tr35/tr35-numbers.html#Language_Plural_Rules)
         #[diplomat::rust_link(icu::plurals::PluralCategory::get_for_cldr_string, FnInEnum)]
         #[diplomat::rust_link(icu::plurals::PluralCategory::get_for_cldr_bytes, FnInEnum)]
         pub fn get_for_cldr_string(s: &DiplomatUnvalidatedUtf8) -> Option<PluralCategory> {

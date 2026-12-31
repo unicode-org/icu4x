@@ -14,7 +14,7 @@ pub mod ffi {
     use crate::unstable::{errors::ffi::DataError, provider::ffi::DataProvider};
 
     #[diplomat::opaque]
-    /// An ICU4X `ScriptWithExtensions` map object, capable of holding a map of codepoints to scriptextensions values
+    /// An ICU4X `ScriptWithExtensions` map object, capable of holding a map of codepoints to `Script_Extensions` values
     #[diplomat::rust_link(icu::properties::script::ScriptWithExtensions, Struct)]
     pub struct ScriptWithExtensions(pub icu_properties::script::ScriptWithExtensions);
 

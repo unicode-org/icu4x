@@ -19,7 +19,7 @@ pub mod ffi {
     #[diplomat::rust_link(icu::calendar::AnyCalendarKind, Enum)]
     #[non_exhaustive]
     pub enum CalendarKind {
-        /// The kind of an Iso calendar
+        /// The kind of an ISO-8601 calendar
         // AnyCalendarKind in Rust doesn't have a default, but it is useful to have one
         // here for consistent behavior.
         #[diplomat::attr(auto, default)]
@@ -59,7 +59,7 @@ pub mod ffi {
         Julian = 19,
         /// The kind of a Persian calendar
         Persian = 16,
-        /// The kind of a Roc calendar
+        /// The kind of an ROC calendar
         Roc = 17,
     }
 

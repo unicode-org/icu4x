@@ -64,7 +64,7 @@ pub mod ffi {
         }
         /// Segments a string.
         ///
-        /// Ill-formed input is treated as if errors had been replaced with REPLACEMENT CHARACTERs according
+        /// Ill-formed input is treated as if errors had been replaced with `REPLACEMENT CHARACTER`s according
         /// to the WHATWG Encoding Standard.
         #[diplomat::rust_link(
             icu::segmenter::GraphemeClusterSegmenterBorrowed::segment_str,
@@ -88,7 +88,7 @@ pub mod ffi {
 
         /// Segments a string.
         ///
-        /// Ill-formed input is treated as if errors had been replaced with REPLACEMENT CHARACTERs according
+        /// Ill-formed input is treated as if errors had been replaced with `REPLACEMENT CHARACTER`s according
         /// to the WHATWG Encoding Standard.
         #[diplomat::rust_link(
             icu::segmenter::GraphemeClusterSegmenterBorrowed::segment_utf16,

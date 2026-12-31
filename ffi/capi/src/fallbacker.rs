@@ -123,7 +123,7 @@ pub mod ffi {
     }
 
     impl<'a> LocaleFallbackerWithConfig<'a> {
-        /// Returns the associated config.
+        /// Returns the associated configuration.
         #[diplomat::rust_link(
             icu::locale::fallback::LocaleFallbackerWithConfig::config,
             FnInStruct

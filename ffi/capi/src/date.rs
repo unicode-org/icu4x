@@ -488,7 +488,7 @@ pub mod ffi {
         }
 
         /// Returns the month code for this date. Typically something
-        /// like "M01", "M02", but can be more complicated for lunar calendars.
+        /// like `M01`, `M02`, but can be more complicated for lunar calendars.
         #[diplomat::rust_link(icu::calendar::types::Month::code, FnInStruct)]
         #[diplomat::rust_link(icu::calendar::types::MonthInfo::standard_code, StructField)]
         #[diplomat::rust_link(icu::calendar::Date::month, FnInStruct, compact)]

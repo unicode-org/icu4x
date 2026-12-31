@@ -54,7 +54,7 @@ pub mod ffi {
 
         /// Constructs an `FsDataProvider` and returns it as an [`DataProvider`].
         /// Requires the `provider_fs` Cargo feature.
-        /// Not supported in WASM.
+        /// Not supported in Wasm.
         #[diplomat::rust_link(icu_provider_fs::FsDataProvider, Struct)]
         #[cfg(all(
             feature = "provider_fs",

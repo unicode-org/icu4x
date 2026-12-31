@@ -22,7 +22,7 @@ pub mod ffi {
     }
 
     impl IsoDateTime {
-        /// Creates a new [`IsoDateTime`] from an IXDTF string.
+        /// Creates a new [`IsoDateTime`] from an RFC-9557 string.
         #[diplomat::rust_link(icu::time::DateTime::try_from_str, FnInStruct)]
         #[diplomat::rust_link(icu::time::DateTime::try_from_utf8, FnInStruct, hidden)]
         #[diplomat::rust_link(icu::time::DateTime::from_str, FnInStruct, hidden)]
@@ -45,7 +45,7 @@ pub mod ffi {
     }
 
     impl DateTime {
-        /// Creates a new [`DateTime`] from an IXDTF string.
+        /// Creates a new [`DateTime`] from an RFC-9557 string.
         #[diplomat::rust_link(icu::time::DateTime::try_from_str, FnInStruct)]
         #[diplomat::rust_link(icu::time::DateTime::try_from_utf8, FnInStruct, hidden)]
         #[diplomat::rust_link(icu::time::DateTime::from_str, FnInStruct, hidden)]

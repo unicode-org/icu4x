@@ -18,42 +18,42 @@ pub mod ffi {
         /// An unknown part category.
         #[diplomat::attr(auto, default)]
         Unknown = 0x0,
-        /// The `"writeable"` category (used for [`PartKind::WriteableError`]).
+        /// The `writeable` category (used for [`PartKind::WriteableError`]).
         #[diplomat::rust_link(writeable::Part::ERROR, AssociatedConstantInStruct, compact)]
         Writeable = 0x1,
-        /// The `"list"` category (`icu_list::parts`).
+        /// The `list` category (`icu_list::parts`).
         #[diplomat::rust_link(icu::list::parts, Mod)]
         List = 0x2,
-        /// The `"decimalDigits"` category (`icu_decimal::parts`; split from `"decimal"` in FFI early,
+        /// The `decimalDigits` category (`icu_decimal::parts`; split from `decimal` in FFI early,
         /// see <https://github.com/unicode-org/icu4x/issues/8811>).
         #[diplomat::rust_link(icu::decimal::parts, Mod)]
         DecimalDigits = 0x3,
-        /// The `"decimalSymbols"` category (`icu_decimal::parts`; split from `"decimal"` in FFI early,
+        /// The `decimalSymbols` category (`icu_decimal::parts`; split from `decimal` in FFI early,
         /// see <https://github.com/unicode-org/icu4x/issues/8811>).
         #[diplomat::rust_link(icu::decimal::parts, Mod)]
         DecimalSymbols = 0x4,
-        /// The `"datetime"` category (`icu_datetime::parts`).
+        /// The `datetime` category (`icu_datetime::parts`).
         #[diplomat::rust_link(icu::datetime::parts, Mod)]
         Datetime = 0x5,
         // NOTE: The variants below correspond to unstable Rust/FFI APIs. Do not stabilize
         // `PartCategory` / `PartKind` / `Parts` over FFI without either removing these variants
         // or stabilizing their corresponding FFI APIs too.
-        /// The `"datetimeRange"` category (`icu_datetime::parts`).
+        /// The `datetimeRange` category (`icu_datetime::parts`).
         DatetimeRange = 0x6,
-        /// The `"datetimeRelative"` category (`icu_experimental::relativetime::parts`).
+        /// The `datetimeRelative` category (`icu_experimental::relativetime::parts`).
         #[diplomat::rust_link(icu::experimental::relativetime::parts, Mod)]
         Relativetime = 0x7,
-        /// The `"duration"` category (`icu_experimental::duration::parts`).
+        /// The `duration` category (`icu_experimental::duration::parts`).
         #[diplomat::rust_link(icu::experimental::duration::parts, Mod)]
         Duration = 0x8,
-        /// The `"percent"` category (`icu_experimental::dimension::percent::parts`).
+        /// The `percent` category (`icu_experimental::dimension::percent::parts`).
         #[diplomat::rust_link(icu::experimental::dimension::percent::format::parts, Mod)]
         Percent = 0x9,
     }
 
     impl PartCategory {
         /// Returns the string name of this [`PartCategory`], corresponding to
-        /// [`writeable::Part::category`] (for example `"list"`, `"decimalDigits"`, `"datetime"`).
+        /// [`writeable::Part::category`] (for example `list`, `decimalDigits`, `datetime`).
         ///
         /// Returns `None` for [`PartCategory::Unknown`] or if the corresponding component feature
         /// is not enabled in this build.
@@ -64,8 +64,8 @@ pub mod ffi {
                 PartCategory::Writeable => Some(writeable::Part::ERROR.category),
                 #[cfg(feature = "list")]
                 PartCategory::List => Some(icu_list::parts::ELEMENT.category),
-                // In ICU4X 2.x, `icu_decimal::parts` emits category `"decimal"`; FFI adopts the
-                // planned 3.0 split into `"decimalDigits"` / `"decimalSymbols"` early
+                // In ICU4X 2.x, `icu_decimal::parts` emits category `decimal`; FFI adopts the
+                // planned 3.0 split into `decimalDigits` / `decimalSymbols` early
                 // (https://github.com/unicode-org/icu4x/issues/8811). In 3.0, reference
                 // `icu_decimal::parts::INTEGER.category` and `PLUS_SIGN.category` here.
                 #[cfg(feature = "decimal")]
@@ -110,81 +110,81 @@ pub mod ffi {
         Unknown = 0x0_00,
 
         // Category: "writeable" (`writeable::Part::ERROR`)
-        /// The `"error"` part in category `"writeable"`.
+        /// The `error` part in category `writeable`.
         #[diplomat::rust_link(writeable::Part::ERROR, AssociatedConstantInStruct)]
         WriteableError = 0x1_00,
 
         // Category: "list" (`icu_list::parts`)
-        /// The `"element"` part in category `"list"`.
+        /// The `element` part in category `list`.
         #[diplomat::rust_link(icu::list::parts::ELEMENT, Constant)]
         ListElement = 0x2_00,
-        /// The `"literal"` part in category `"list"`.
+        /// The `literal` part in category `list`.
         #[diplomat::rust_link(icu::list::parts::LITERAL, Constant)]
         ListLiteral = 0x2_01,
 
         // Category: "decimalDigits" (`icu_decimal::parts`, see #8811)
-        /// The `"integer"` part in category `"decimalDigits"` (category `"decimal"` in Rust 2.x).
+        /// The `integer` part in category `decimalDigits` (category `decimal` in Rust 2.x).
         #[diplomat::rust_link(icu::decimal::parts::INTEGER, Constant)]
         DecimalDigitsInteger = 0x3_00,
-        /// The `"fraction"` part in category `"decimalDigits"` (category `"decimal"` in Rust 2.x).
+        /// The `fraction` part in category `decimalDigits` (category `decimal` in Rust 2.x).
         #[diplomat::rust_link(icu::decimal::parts::FRACTION, Constant)]
         DecimalDigitsFraction = 0x3_01,
 
         // Category: "decimalSymbols" (`icu_decimal::parts`, see #8811)
-        /// The `"plusSign"` part in category `"decimalSymbols"` (category `"decimal"` in Rust 2.x).
+        /// The `plusSign` part in category `decimalSymbols` (category `decimal` in Rust 2.x).
         #[diplomat::rust_link(icu::decimal::parts::PLUS_SIGN, Constant)]
         DecimalSymbolsPlusSign = 0x4_00,
-        /// The `"minusSign"` part in category `"decimalSymbols"` (category `"decimal"` in Rust 2.x).
+        /// The `minusSign` part in category `decimalSymbols` (category `decimal` in Rust 2.x).
         #[diplomat::rust_link(icu::decimal::parts::MINUS_SIGN, Constant)]
         DecimalSymbolsMinusSign = 0x4_01,
-        /// The `"group"` part in category `"decimalSymbols"` (category `"decimal"` in Rust 2.x).
+        /// The `group` part in category `decimalSymbols` (category `decimal` in Rust 2.x).
         #[diplomat::rust_link(icu::decimal::parts::GROUP, Constant)]
         DecimalSymbolsGroup = 0x4_02,
-        /// The `"decimal"` part in category `"decimalSymbols"` (category `"decimal"` in Rust 2.x).
+        /// The `decimal` part in category `decimalSymbols` (category `decimal` in Rust 2.x).
         #[diplomat::rust_link(icu::decimal::parts::DECIMAL, Constant)]
         DecimalSymbolsDecimal = 0x4_03,
 
         // Category: "datetime" (`icu_datetime::parts`)
-        /// The `"era"` part in category `"datetime"`.
+        /// The `era` part in category `datetime`.
         #[diplomat::rust_link(icu::datetime::parts::ERA, Constant)]
         DatetimeEra = 0x5_00,
-        /// The `"year"` part in category `"datetime"`.
+        /// The `year` part in category `datetime`.
         #[diplomat::rust_link(icu::datetime::parts::YEAR, Constant)]
         DatetimeYear = 0x5_01,
-        /// The `"relatedYear"` part in category `"datetime"`.
+        /// The `relatedYear` part in category `datetime`.
         #[diplomat::rust_link(icu::datetime::parts::RELATED_YEAR, Constant)]
         DatetimeRelatedYear = 0x5_02,
-        /// The `"yearName"` part in category `"datetime"`.
+        /// The `yearName` part in category `datetime`.
         #[diplomat::rust_link(icu::datetime::parts::YEAR_NAME, Constant)]
         DatetimeYearName = 0x5_03,
-        /// The `"month"` part in category `"datetime"`.
+        /// The `month` part in category `datetime`.
         #[diplomat::rust_link(icu::datetime::parts::MONTH, Constant)]
         DatetimeMonth = 0x5_04,
-        /// The `"day"` part in category `"datetime"`.
+        /// The `day` part in category `datetime`.
         #[diplomat::rust_link(icu::datetime::parts::DAY, Constant)]
         DatetimeDay = 0x5_05,
-        /// The `"extendedYear"` part in category `"datetime"`.
+        /// The `extendedYear` part in category `datetime`.
         #[diplomat::rust_link(icu::datetime::parts::EXTENDED_YEAR, Constant)]
         DatetimeExtendedYear = 0x5_06,
-        /// The `"julianDay"` part in category `"datetime"`.
+        /// The `julianDay` part in category `datetime`.
         #[diplomat::rust_link(icu::datetime::parts::JULIAN_DAY, Constant)]
         DatetimeJulianDay = 0x5_07,
-        /// The `"weekday"` part in category `"datetime"`.
+        /// The `weekday` part in category `datetime`.
         #[diplomat::rust_link(icu::datetime::parts::WEEKDAY, Constant)]
         DatetimeWeekday = 0x5_08,
-        /// The `"dayPeriod"` part in category `"datetime"`.
+        /// The `dayPeriod` part in category `datetime`.
         #[diplomat::rust_link(icu::datetime::parts::DAY_PERIOD, Constant)]
         DatetimeDayPeriod = 0x5_09,
-        /// The `"hour"` part in category `"datetime"`.
+        /// The `hour` part in category `datetime`.
         #[diplomat::rust_link(icu::datetime::parts::HOUR, Constant)]
         DatetimeHour = 0x5_0A,
-        /// The `"minute"` part in category `"datetime"`.
+        /// The `minute` part in category `datetime`.
         #[diplomat::rust_link(icu::datetime::parts::MINUTE, Constant)]
         DatetimeMinute = 0x5_0B,
-        /// The `"second"` part in category `"datetime"`.
+        /// The `second` part in category `datetime`.
         #[diplomat::rust_link(icu::datetime::parts::SECOND, Constant)]
         DatetimeSecond = 0x5_0C,
-        /// The `"timeZoneName"` part in category `"datetime"`.
+        /// The `timeZoneName` part in category `datetime`.
         #[diplomat::rust_link(icu::datetime::parts::TIME_ZONE_NAME, Constant)]
         DatetimeTimeZoneName = 0x5_0D,
 
@@ -193,64 +193,64 @@ pub mod ffi {
         // or stabilizing their corresponding FFI APIs too.
 
         // Category: "datetimeRange" (`icu_datetime::parts`, unstable)
-        /// The `"start"` part in category `"datetimeRange"`.
+        /// The `start` part in category `datetimeRange`.
         #[diplomat::rust_link(icu::datetime::parts::RANGE_START, Constant)]
         DatetimeRangeStart = 0x6_00,
-        /// The `"end"` part in category `"datetimeRange"`.
+        /// The `end` part in category `datetimeRange`.
         #[diplomat::rust_link(icu::datetime::parts::RANGE_END, Constant)]
         DatetimeRangeEnd = 0x6_01,
 
         // Category: "datetimeRelative" (`icu_experimental::relativetime::parts`)
-        /// The `"literal"` part in category `"datetimeRelative"`.
+        /// The `literal` part in category `datetimeRelative`.
         #[diplomat::rust_link(icu::experimental::relativetime::parts::LITERAL, Constant)]
         RelativetimeLiteral = 0x7_00,
-        /// The `"number"` part in category `"datetimeRelative"`.
+        /// The `number` part in category `datetimeRelative`.
         #[diplomat::rust_link(icu::experimental::relativetime::parts::NUMBER, Constant)]
         RelativetimeNumber = 0x7_01,
 
         // Category: "duration" (`icu_experimental::duration::parts`)
-        /// The `"literal"` part in category `"duration"`.
+        /// The `literal` part in category `duration`.
         #[diplomat::rust_link(icu::experimental::duration::parts::LITERAL, Constant)]
         DurationLiteral = 0x8_00,
-        /// The `"year"` part in category `"duration"`.
+        /// The `year` part in category `duration`.
         #[diplomat::rust_link(icu::experimental::duration::parts::YEAR, Constant)]
         DurationYear = 0x8_01,
-        /// The `"month"` part in category `"duration"`.
+        /// The `month` part in category `duration`.
         #[diplomat::rust_link(icu::experimental::duration::parts::MONTH, Constant)]
         DurationMonth = 0x8_02,
-        /// The `"week"` part in category `"duration"`.
+        /// The `week` part in category `duration`.
         #[diplomat::rust_link(icu::experimental::duration::parts::WEEK, Constant)]
         DurationWeek = 0x8_03,
-        /// The `"day"` part in category `"duration"`.
+        /// The `day` part in category `duration`.
         #[diplomat::rust_link(icu::experimental::duration::parts::DAY, Constant)]
         DurationDay = 0x8_04,
-        /// The `"hour"` part in category `"duration"`.
+        /// The `hour` part in category `duration`.
         #[diplomat::rust_link(icu::experimental::duration::parts::HOUR, Constant)]
         DurationHour = 0x8_05,
-        /// The `"minute"` part in category `"duration"`.
+        /// The `minute` part in category `duration`.
         #[diplomat::rust_link(icu::experimental::duration::parts::MINUTE, Constant)]
         DurationMinute = 0x8_06,
-        /// The `"second"` part in category `"duration"`.
+        /// The `second` part in category `duration`.
         #[diplomat::rust_link(icu::experimental::duration::parts::SECOND, Constant)]
         DurationSecond = 0x8_07,
-        /// The `"millisecond"` part in category `"duration"`.
+        /// The `millisecond` part in category `duration`.
         #[diplomat::rust_link(icu::experimental::duration::parts::MILLISECOND, Constant)]
         DurationMillisecond = 0x8_08,
-        /// The `"microsecond"` part in category `"duration"`.
+        /// The `microsecond` part in category `duration`.
         #[diplomat::rust_link(icu::experimental::duration::parts::MICROSECOND, Constant)]
         DurationMicrosecond = 0x8_09,
-        /// The `"nanosecond"` part in category `"duration"`.
+        /// The `nanosecond` part in category `duration`.
         #[diplomat::rust_link(icu::experimental::duration::parts::NANOSECOND, Constant)]
         DurationNanosecond = 0x8_0A,
 
         // Category: "percent" (`icu_experimental::dimension::percent::parts`)
-        /// The `"percentSign"` part in category `"percent"`.
+        /// The `percentSign` part in category `percent`.
         #[diplomat::rust_link(
             icu::experimental::dimension::percent::format::parts::PERCENT_SIGN,
             Constant
         )]
         PercentPercentSign = 0x9_00,
-        /// The `"approximatelySign"` part in category `"percent"`.
+        /// The `approximatelySign` part in category `percent`.
         #[diplomat::rust_link(
             icu::experimental::dimension::percent::format::parts::APPROXIMATELY_SIGN,
             Constant
@@ -312,7 +312,7 @@ pub mod ffi {
         }
 
         /// Returns the string value of this [`PartKind`], corresponding to
-        /// [`writeable::Part::value`] (for example `"element"`, `"literal"`, `"integer"`).
+        /// [`writeable::Part::value`] (for example `element`, `literal`, `integer`).
         ///
         /// Returns `None` for [`PartKind::Unknown`] or if the corresponding component feature
         /// is not enabled in this build.
@@ -527,7 +527,7 @@ pub(crate) fn writeable_part_to_ffi(part: writeable::Part) -> (ffi::PartCategory
         #[cfg(feature = "list")]
         p if p == icu_list::parts::LITERAL => ffi::PartKind::ListLiteral,
 
-        // In ICU4X 2.x, `icu_decimal::parts` emits category `"decimal"` for all decimal parts
+        // In ICU4X 2.x, `icu_decimal::parts` emits category `decimal` for all decimal parts
         // (so `GROUP` nests inside `INTEGER` under the same category). Because FFI parts are
         // unstable, we adopt the planned 3.0 split into `decimalDigits` / `decimalSymbols` early:
         // https://github.com/unicode-org/icu4x/issues/8811

@@ -83,7 +83,7 @@ pub mod ffi {
         }
         /// Normalize a string
         ///
-        /// Ill-formed input is treated as if errors had been replaced with REPLACEMENT CHARACTERs according
+        /// Ill-formed input is treated as if errors had been replaced with `REPLACEMENT CHARACTER`s according
         /// to the WHATWG Encoding Standard.
         #[diplomat::rust_link(
             icu::normalizer::ComposingNormalizerBorrowed::normalize_utf8,
@@ -112,7 +112,7 @@ pub mod ffi {
 
         /// Normalize a string
         ///
-        /// Ill-formed input is treated as if errors had been replaced with REPLACEMENT CHARACTERs according
+        /// Ill-formed input is treated as if errors had been replaced with `REPLACEMENT CHARACTER`s according
         /// to the WHATWG Encoding Standard.
         #[diplomat::rust_link(
             icu::normalizer::ComposingNormalizerBorrowed::normalize_utf16,
@@ -135,7 +135,7 @@ pub mod ffi {
 
         /// Check if a string is normalized
         ///
-        /// Ill-formed input is treated as if errors had been replaced with REPLACEMENT CHARACTERs according
+        /// Ill-formed input is treated as if errors had been replaced with `REPLACEMENT CHARACTER`s according
         /// to the WHATWG Encoding Standard.
         #[diplomat::rust_link(
             icu::normalizer::ComposingNormalizerBorrowed::is_normalized_utf8,
@@ -154,7 +154,7 @@ pub mod ffi {
 
         /// Check if a string is normalized
         ///
-        /// Ill-formed input is treated as if errors had been replaced with REPLACEMENT CHARACTERs according
+        /// Ill-formed input is treated as if errors had been replaced with `REPLACEMENT CHARACTER`s according
         /// to the WHATWG Encoding Standard.
         #[diplomat::rust_link(
             icu::normalizer::ComposingNormalizerBorrowed::is_normalized_utf16,
@@ -270,7 +270,7 @@ pub mod ffi {
 
         /// Normalize a string
         ///
-        /// Ill-formed input is treated as if errors had been replaced with REPLACEMENT CHARACTERs according
+        /// Ill-formed input is treated as if errors had been replaced with `REPLACEMENT CHARACTER`s according
         /// to the WHATWG Encoding Standard.
         #[diplomat::rust_link(
             icu::normalizer::DecomposingNormalizerBorrowed::normalize_utf8,
@@ -299,7 +299,7 @@ pub mod ffi {
 
         /// Normalize a string
         ///
-        /// Ill-formed input is treated as if errors had been replaced with REPLACEMENT CHARACTERs according
+        /// Ill-formed input is treated as if errors had been replaced with `REPLACEMENT CHARACTER`s according
         /// to the WHATWG Encoding Standard.
         #[diplomat::rust_link(
             icu::normalizer::DecomposingNormalizerBorrowed::normalize_utf16,
@@ -322,7 +322,7 @@ pub mod ffi {
 
         /// Check if a string is normalized
         ///
-        /// Ill-formed input is treated as if errors had been replaced with REPLACEMENT CHARACTERs according
+        /// Ill-formed input is treated as if errors had been replaced with `REPLACEMENT CHARACTER`s according
         /// to the WHATWG Encoding Standard.
         #[diplomat::rust_link(
             icu::normalizer::DecomposingNormalizerBorrowed::is_normalized_utf8,
@@ -342,7 +342,7 @@ pub mod ffi {
 
         /// Check if a string is normalized
         ///
-        /// Ill-formed input is treated as if errors had been replaced with REPLACEMENT CHARACTERs according
+        /// Ill-formed input is treated as if errors had been replaced with `REPLACEMENT CHARACTER`s according
         /// to the WHATWG Encoding Standard.
         #[diplomat::rust_link(
             icu::normalizer::DecomposingNormalizerBorrowed::is_normalized_utf16,
