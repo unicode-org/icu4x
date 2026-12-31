@@ -47,9 +47,7 @@ impl<'data> BlobSchema<'data> {
         req: DataRequest,
     ) -> Result<(&'data [u8], Option<u64>), DataError> {
         match self {
-            BlobSchema::V001(..) | BlobSchema::V002(..) | BlobSchema::V002Bigger(..) => {
-                unreachable!("Unreachable blob schema")
-            }
+            BlobSchema::V001(n) | BlobSchema::V002(n) | BlobSchema::V002Bigger(n) => match *n {},
             BlobSchema::V003(s) => s.load(marker, req),
             BlobSchema::V003Bigger(s) => s.load(marker, req),
         }
@@ -61,9 +59,7 @@ impl<'data> BlobSchema<'data> {
         marker: DataMarkerInfo,
     ) -> Result<alloc::collections::BTreeSet<DataIdentifierCow<'_>>, DataError> {
         match self {
-            BlobSchema::V001(..) | BlobSchema::V002(..) | BlobSchema::V002Bigger(..) => {
-                unreachable!("Unreachable blob schema")
-            }
+            BlobSchema::V001(n) | BlobSchema::V002(n) | BlobSchema::V002Bigger(n) => match *n {},
             BlobSchema::V003(s) => s.iter_ids(marker),
             BlobSchema::V003Bigger(s) => s.iter_ids(marker),
         }
@@ -72,7 +68,7 @@ impl<'data> BlobSchema<'data> {
     #[cfg(debug_assertions)]
     fn check_invariants(&self) {
         match self {
-            BlobSchema::V001(..) | BlobSchema::V002(..) | BlobSchema::V002Bigger(..) => (),
+            BlobSchema::V001(n) | BlobSchema::V002(n) | BlobSchema::V002Bigger(n) => match *n {},
             BlobSchema::V003(s) => s.check_invariants(),
             BlobSchema::V003Bigger(s) => s.check_invariants(),
         }

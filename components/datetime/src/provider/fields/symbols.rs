@@ -299,7 +299,6 @@ impl FieldSymbol {
             // TODO(#5643): Add week fields back
             // Self::Week(Week::WeekOfYear) => 8,
             // Self::Week(Week::WeekOfMonth) => 9,
-            Self::Week(_) => unreachable!(), // ZST references aren't uninhabited
             Self::Day(Day::DayOfMonth) => 10,
             Self::Day(Day::DayOfYear) => 11,
             Self::Day(Day::DayOfWeekInMonth) => 12,
@@ -433,10 +432,6 @@ macro_rules! field_type {
             )*
         }
 
-        $(
-            #[allow(path_statements)] // #5643 impl conditional on $ule_name
-            const _: () = { $ule_name; };
-
         impl $i {
             /// Retrieves an index of the field variant.
             ///
@@ -455,7 +450,11 @@ macro_rules! field_type {
             /// versions.
             #[inline]
             pub(crate) fn idx(self) -> u8 {
-                self as u8
+                match self {
+                    $(
+                        Self::$val => $idx,
+                    )*
+                }
             }
 
             /// Retrieves a field variant from an index.
@@ -475,11 +474,14 @@ macro_rules! field_type {
             /// versions.
             #[inline]
             pub(crate) fn from_idx(idx: u8) -> Result<Self, SymbolError> {
-                Self::new_from_u8(idx)
-                    .ok_or(SymbolError::InvalidIndex(idx))
+                match idx {
+                    $(
+                        $idx => Ok(Self::$val),
+                    )*
+                    _ => Err(SymbolError::InvalidIndex(idx)),
+                }
             }
         }
-        )?
 
         impl TryFrom<char> for $i {
             type Error = SymbolError;
@@ -757,48 +759,6 @@ field_type!(
     // TODO(#5643): Recover ULE once the type is inhabited
     // WeekULE
 );
-
-impl Week {
-    /// Retrieves an index of the field variant.
-    ///
-    /// # Examples
-    ///
-    /// ```ignore
-    /// use icu::datetime::fields::Month;
-    ///
-    /// assert_eq!(Month::StandAlone::idx(), 1);
-    /// ```
-    ///
-    /// # Stability
-    ///
-    /// This is mostly useful for serialization,
-    /// and does not guarantee index stability between ICU4X
-    /// versions.
-    #[inline]
-    pub(crate) fn idx(self) -> u8 {
-        0
-    }
-
-    /// Retrieves a field variant from an index.
-    ///
-    /// # Examples
-    ///
-    /// ```ignore
-    /// use icu::datetime::fields::Month;
-    ///
-    /// assert_eq!(Month::from_idx(0), Month::Format);
-    /// ```
-    ///
-    /// # Stability
-    ///
-    /// This is mostly useful for serialization,
-    /// and does not guarantee index stability between ICU4X
-    /// versions.
-    #[inline]
-    pub(crate) fn from_idx(idx: u8) -> Result<Self, SymbolError> {
-        Err(SymbolError::InvalidIndex(idx))
-    }
-}
 
 field_type!(
     /// An enum for the possible symbols of a weekday field in a date pattern.

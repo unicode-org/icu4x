@@ -52,12 +52,8 @@ fn assert_all_comparisons(
     let mut sort_key_left_buffer = Vec::new();
     let mut sort_key_right_buffer = Vec::new();
 
-    collator
-        .write_sort_key_to(left, &mut sort_key_left_buffer)
-        .unwrap();
-    collator
-        .write_sort_key_to(right, &mut sort_key_right_buffer)
-        .unwrap();
+    let Ok(()) = collator.write_sort_key_to(left, &mut sort_key_left_buffer);
+    let Ok(()) = collator.write_sort_key_to(right, &mut sort_key_right_buffer);
 
     assert_eq!(sort_key_left_buffer.cmp(&sort_key_right_buffer), expected);
 

@@ -117,17 +117,15 @@ fn bake_derive_impl(input: &DeriveInput) -> TokenStream2 {
         gen impl databake::Bake for @Self {
             fn bake(&self, env: &databake::CrateEnv) -> databake::TokenStream {
                 env.insert(#crate_name);
-                match self {
+                match *self {
                     #bake_body
-                    &_ => unreachable!() // ZST references aren't uninhabited
                 }
             }
         }
         gen impl databake::BakeSize for @Self {
             fn borrows_size(&self) -> usize {
-                match self {
+                match *self {
                     #borrows_size_body
-                    &_ => unreachable!() // ZST references aren't uninhabited
                 }
             }
         }

@@ -295,20 +295,14 @@ where
 {
     #[inline]
     fn write_to<W: fmt::Write + ?Sized>(&self, sink: &mut W) -> fmt::Result {
-        match self.0.try_write_to(sink) {
-            Ok(Ok(())) => Ok(()),
-            Ok(Err(infallible)) => match infallible {},
-            Err(e) => Err(e),
-        }
+        let Ok(()) = self.0.try_write_to(sink)?;
+        Ok(())
     }
 
     #[inline]
     fn write_to_parts<S: PartsWrite + ?Sized>(&self, sink: &mut S) -> fmt::Result {
-        match self.0.try_write_to_parts(sink) {
-            Ok(Ok(())) => Ok(()),
-            Ok(Err(infallible)) => match infallible {},
-            Err(e) => Err(e),
-        }
+        let Ok(()) = self.0.try_write_to_parts(sink)?;
+        Ok(())
     }
 
     #[inline]
@@ -325,10 +319,8 @@ where
     #[inline]
     #[cfg(feature = "alloc")]
     fn write_to_string(&self) -> Cow<'_, str> {
-        match self.0.try_write_to_string() {
-            Ok(s) => s,
-            Err((infallible, _)) => match infallible {},
-        }
+        let Ok(s) = self.0.try_write_to_string();
+        s
     }
 }
 

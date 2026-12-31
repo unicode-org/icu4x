@@ -340,7 +340,7 @@ macro_rules! impl_writeable_for_each_subtag_str_no_test {
             fn writeable_length_hint(&self) -> writeable::LengthHint {
                 let mut result = writeable::LengthHint::exact(0);
                 let mut initial = true;
-                self.for_each_subtag_str::<core::convert::Infallible, _>(&mut |subtag| {
+                let Ok(()) = self.for_each_subtag_str::<core::convert::Infallible, _>(&mut |subtag| {
                     if initial {
                         initial = false;
                     } else {
@@ -348,8 +348,7 @@ macro_rules! impl_writeable_for_each_subtag_str_no_test {
                     }
                     result += subtag.len();
                     Ok(())
-                })
-                .expect("infallible");
+                });
                 result
             }
 
