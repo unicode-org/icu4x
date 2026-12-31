@@ -356,7 +356,7 @@ pub enum MissingFieldsStrategy {
 /// A "duration unit" used to specify the minimum or maximum duration of time to
 /// care about.
 #[derive(Copy, Clone, Eq, PartialEq, Debug)]
-#[allow(clippy::exhaustive_enums)] // this type should be stable
+#[expect(clippy::exhaustive_enums, reason = "this type should be stable")]
 pub enum DateDurationUnit {
     /// Duration in years
     Years,

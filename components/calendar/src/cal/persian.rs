@@ -44,7 +44,7 @@ use calendrical_calculations::rata_die::RataDie;
 /// As leap years are determined with respect to the solar year, this calendar stays anchored
 /// to the seasons.
 #[derive(Copy, Clone, Debug, Default, Hash, Eq, PartialEq, PartialOrd, Ord)]
-#[allow(clippy::exhaustive_structs)]
+#[expect(clippy::exhaustive_structs)]
 pub struct Persian;
 
 #[derive(Copy, Clone, Debug, Hash, Eq, PartialEq, PartialOrd, Ord)]

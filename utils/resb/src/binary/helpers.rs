@@ -80,7 +80,7 @@ pub fn option_u32<'de, D: Deserializer<'de>>(
 ///
 /// This ensures that casting a correctly aligned 4-byte raw byte slice of size `8 * N` to `&[I32Pair]` is fully sound and stable.
 #[repr(C)]
-#[allow(
+#[expect(
     clippy::exhaustive_structs,
     reason = "Stable struct representing a specific C layout"
 )]

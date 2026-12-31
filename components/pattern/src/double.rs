@@ -50,7 +50,7 @@ use alloc::{boxed::Box, string::String};
 /// ```
 #[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord)]
 #[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
-#[allow(clippy::exhaustive_enums)] // Defined to have two entries
+#[expect(clippy::exhaustive_enums, reason = "Defined to have two entries")]
 pub enum DoublePlaceholderKey {
     /// The placeholder `{0}`.
     Place0,
@@ -330,7 +330,7 @@ impl DoublePlaceholderInfo {
 ///
 /// [`Pattern::interpolate()`]: crate::Pattern::interpolate
 #[derive(Debug, Copy, Clone, PartialEq, Eq)]
-#[allow(clippy::exhaustive_enums)] // Empty Enum
+#[expect(clippy::exhaustive_enums, reason = "Empty Enum")]
 pub enum DoublePlaceholder {}
 
 impl crate::private::Sealed for DoublePlaceholder {}

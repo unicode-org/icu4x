@@ -100,7 +100,7 @@ impl DecimalFormat {
 mod tests {
     use super::*;
 
-    #[allow(clippy::type_complexity)]
+    #[expect(clippy::type_complexity)]
     fn convert_for_test(
         data: CompactPatterns<SinglePlaceholder>,
     ) -> Box<[(u8, PluralElements<(u8, Box<SinglePlaceholderPattern>)>)]> {

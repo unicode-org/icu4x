@@ -12,7 +12,7 @@ use icu_calendar::{
 };
 
 #[rustfmt::skip]
-#[allow(clippy::type_complexity)]
+#[expect(clippy::type_complexity)]
 const ISO_DATE_PAIRS: &[(&str, &str, u32, (u32, u32), (u32, u32), (u32, u32, u32))] = &[
     //         d0,           d1, D,    (W, D),   (M, D),   (Y, M, D)
     ("2020-01-03", "2020-02-15", 43,   (6, 1),   (1, 12),  (0, 1, 12)),
@@ -153,7 +153,7 @@ fn test_hebrew() {
     let m07b_20 = Date::try_new_hebrew_v2(5785, Month::new(7), 20).unwrap();
 
     #[rustfmt::skip]
-    #[allow(clippy::type_complexity)]
+    #[expect(clippy::type_complexity)]
     let cases: &[(&Date<Hebrew>, &Date<Hebrew>, u32, (u32, u32), (u32, u32), (u32, u32, u32))] = &[
         (&m06z_20, &m05l_15, 348, (49, 5), (11, 25), (0, 11, 25)),
         (&m06z_20, &m05l_30, 363, (51, 6), (12, 10), (0, 12, 10)),

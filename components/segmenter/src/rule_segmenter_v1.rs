@@ -50,7 +50,7 @@ impl ComplexRunSegmenter for Utf8 {
         start: usize,
         end: usize,
     ) -> Vec<usize> {
-        #[allow(clippy::indexing_slicing)] // valid offsets from CharIndices
+        // valid offsets from CharIndices
         let input = &input.as_str()[start..end];
         let mut result = Vec::new();
         let mut offset = 0;
@@ -72,7 +72,10 @@ impl ComplexRunSegmenter for PotentiallyIllFormedUtf8 {
         start: usize,
         end: usize,
     ) -> Vec<usize> {
-        #[allow(clippy::indexing_slicing)] // valid offsets from Utf8CharIndices
+        #[expect(
+            clippy::indexing_slicing,
+            reason = "valid offsets from Utf8CharIndices"
+        )]
         let input = &input.as_slice()[start..end];
         let mut result = Vec::new();
         let mut offset = 0;
@@ -94,7 +97,7 @@ impl ComplexRunSegmenter for Utf16 {
         start: usize,
         end: usize,
     ) -> Vec<usize> {
-        #[allow(clippy::indexing_slicing)] // valid offsets from Utf16Indices
+        #[expect(clippy::indexing_slicing, reason = "valid offsets from Utf16Indices")]
         let input = &input.as_slice()[start..end];
         let mut result = Vec::new();
         let mut offset = 0;

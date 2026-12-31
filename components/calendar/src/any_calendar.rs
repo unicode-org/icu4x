@@ -4,8 +4,6 @@
 
 //! Module for working with multiple calendars at once
 
-#![allow(clippy::unit_arg)]
-
 use crate::cal::*;
 use crate::provider::CalendarPreferredV1;
 use crate::{AsCalendar, Calendar, Date, Ref};

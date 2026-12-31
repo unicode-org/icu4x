@@ -11,9 +11,8 @@ use zerotrie::ZeroTriePerfectHash;
 use zerotrie::ZeroTrieSimpleAscii;
 use zerovec::VarZeroVec;
 
-mod testdata {
-    include!("data/data.rs");
-}
+#[path = "data/data.rs"]
+mod testdata;
 
 use testdata::locales_with_aux::{NUM_UNIQUE_BLOBS, STRINGS};
 use testdata::strings_to_litemap;

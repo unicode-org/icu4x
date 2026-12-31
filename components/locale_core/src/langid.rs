@@ -84,7 +84,10 @@ use alloc::borrow::Cow;
 ///
 /// [`Unicode BCP47 Language Identifier`]: https://unicode.org/reports/tr35/tr35.html#Unicode_language_identifier
 #[derive(PartialEq, Eq, Clone, Hash)] // no Ord or PartialOrd: see docs
-#[allow(clippy::exhaustive_structs)] // This struct is stable (and invoked by a macro)
+#[expect(
+    clippy::exhaustive_structs,
+    reason = "This struct is stable (and invoked by a macro)"
+)]
 pub struct LanguageIdentifier {
     /// Language subtag of the language identifier.
     pub language: subtags::Language,

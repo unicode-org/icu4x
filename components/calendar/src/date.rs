@@ -157,7 +157,7 @@ impl<A: AsCalendar> Date<A> {
         day: u8,
         calendar: A,
     ) -> Result<Self, DateError> {
-        #[allow(deprecated, reason = "internal usage")]
+        #[expect(deprecated, reason = "internal usage")]
         let inner = calendar
             .as_calendar()
             .from_codes(era, year, month_code, day)?;

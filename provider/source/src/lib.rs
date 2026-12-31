@@ -90,7 +90,6 @@ mod tests;
 /// * [`is_missing_segmenter_lstm_error`](Self::is_missing_segmenter_lstm_error)
 /// * [`is_missing_rscd_error`](Self::is_missing_rscd_error)
 /// * [`is_missing_tzdb_error`](Self::is_missing_tzdb_error)
-#[allow(clippy::exhaustive_structs)] // any information will be added to SourceData
 #[derive(Debug, Clone)]
 pub struct SourceDataProvider {
     cldr_paths: Option<Arc<CldrCache>>,
@@ -581,14 +580,14 @@ fn test_check_req() {
     use icu::locale::data_locale;
     use icu_provider::hello_world::*;
 
-    #[allow(non_local_definitions)] // test-scoped, only place that uses it
+    #[expect(non_local_definitions, reason = "test-scoped, only place that uses it")]
     impl DataProvider<HelloWorldV1> for SourceDataProvider {
         fn load(&self, req: DataRequest) -> Result<DataResponse<HelloWorldV1>, DataError> {
             HelloWorldProvider.load(req)
         }
     }
 
-    #[allow(non_local_definitions)] // test-scoped, only place that uses it
+    #[expect(non_local_definitions, reason = "test-scoped, only place that uses it")]
     impl IterableDataProviderCached<HelloWorldV1> for SourceDataProvider {
         fn iter_ids_cached(&self) -> Result<HashSet<DataIdentifierCow<'static>>, DataError> {
             Ok(HelloWorldProvider.iter_ids()?.into_iter().collect())

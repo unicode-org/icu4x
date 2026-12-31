@@ -87,7 +87,10 @@ pub(crate) const UNICODE_EXT_STR: &str = "u";
 /// );
 /// ```
 #[derive(Clone, PartialEq, Eq, Debug, Default, Hash)]
-#[allow(clippy::exhaustive_structs)] // spec-backed stable datastructure
+#[expect(
+    clippy::exhaustive_structs,
+    reason = "spec-backed stable datastructure"
+)]
 pub struct Unicode {
     /// The key-value pairs present in this locale extension, with each extension key subtag
     /// associated to its provided value subtag.

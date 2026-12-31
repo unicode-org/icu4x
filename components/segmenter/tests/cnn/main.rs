@@ -42,7 +42,7 @@ pub(crate) struct CnnDataFloat32<'data> {
 }
 
 impl<'data> CnnDataFloat32<'data> {
-    #[allow(clippy::too_many_arguments)]
+    #[expect(clippy::too_many_arguments)]
     pub(crate) fn try_from_parts(
         model: ModelType,
         dic: HashMap<char, u16>,

@@ -37,7 +37,6 @@ impl RuleBreakData<'_> {
     pub const LINE_PROPERTY_ZWJ: u8 = 54;
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 #[doc(hidden)]
 impl RuleBreakData<'_> {
     pub const LINE_PROPERTY_AK: u8 = 2;
@@ -239,7 +238,6 @@ impl<Y: RuleBreakType> Iterator for LineBreakIteratorV1<'_, '_, Y> {
             }
 
             // CSS word-break property handling
-            #[allow(clippy::single_match)]
             if self.options.word_option == LineBreakWordOption::KeepAll {
                 //  typographic letter units shouldn't be break
                 if matches!(

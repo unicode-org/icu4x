@@ -192,7 +192,10 @@ impl<const D: usize> MatrixBorrowedMut<'_, D> {
         Some(())
     }
 
-    #[allow(dead_code)] // maybe needed for more complicated bies calculations
+    #[expect(
+        dead_code,
+        reason = "maybe needed for more complicated bies calculations"
+    )]
     /// Mutates this matrix by applying a softmax transformation.
     pub(super) fn softmax_transform(&mut self) {
         for v in self.data.iter_mut() {
@@ -258,7 +261,7 @@ impl<const D: usize> MatrixBorrowedMut<'_, D> {
 }
 
 impl MatrixBorrowed<'_, 1> {
-    #[allow(dead_code)] // could be useful
+    #[expect(dead_code, reason = "could be useful")]
     pub(super) fn dot_1d(&self, other: MatrixZero<1>) -> f32 {
         debug_assert_eq!(self.dims, other.dims);
         unrolled_dot_1(self.data, other.data)

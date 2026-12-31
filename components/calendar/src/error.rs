@@ -562,7 +562,7 @@ impl core::error::Error for DateAddError {}
 /// ```
 #[derive(Clone, Copy, PartialEq, Debug, Display)]
 #[displaydoc("Attempted to interact two `Date`s with different calendars")]
-#[allow(
+#[expect(
     clippy::exhaustive_structs,
     reason = "This is the only possible error with multi-calendar operations"
 )]
@@ -832,7 +832,7 @@ impl From<EcmaReferenceYearError> for DateFromFieldsError {
 #[derive(Debug, Copy, Clone, PartialEq, Display)]
 /// An argument is out of range for its domain.
 #[displaydoc("The {field} = {value} argument is out of range {min}..={max}")]
-#[allow(clippy::exhaustive_structs)]
+#[expect(clippy::exhaustive_structs)]
 pub struct RangeError {
     /// The argument that is out of range, such as "year"
     pub field: &'static str,

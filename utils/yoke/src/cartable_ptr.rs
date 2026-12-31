@@ -90,7 +90,7 @@ pub unsafe trait CartablePointerLike: StableDeref + Sealed {
     /// Extracts the raw pointer from `KindaSortaDangling<Option<Self>>` without
     /// invalidating existing references to the [`StableDeref`] target.
     #[doc(hidden)]
-    #[allow(private_interfaces)]
+    #[expect(private_interfaces)]
     fn option_into_raw(opt: KindaSortaDangling<Option<Self>>) -> Option<NonNull<Self::Raw>>
     where
         Self: Sized;
@@ -146,7 +146,7 @@ unsafe impl<'a, T> CartablePointerLike for &'a T {
     fn into_raw(self) -> NonNull<T> {
         self.into()
     }
-    #[allow(private_interfaces)]
+    #[expect(private_interfaces)]
     #[inline]
     fn option_into_raw(opt: KindaSortaDangling<Option<Self>>) -> Option<NonNull<T>> {
         opt.into_inner().map(CartablePointerLike::into_raw)
@@ -186,7 +186,7 @@ unsafe impl<T> CartablePointerLike for Box<T> {
     fn into_raw(self) -> NonNull<T> {
         NonNull::from(Box::leak(self))
     }
-    #[allow(private_interfaces)]
+    #[expect(private_interfaces)]
     #[inline]
     fn option_into_raw(opt: KindaSortaDangling<Option<Self>>) -> Option<NonNull<T>> {
         const {
@@ -238,7 +238,7 @@ unsafe impl<T> CartablePointerLike for Rc<T> {
         unsafe { NonNull::new_unchecked(Rc::into_raw(self) as *mut T) }
     }
 
-    #[allow(private_interfaces)]
+    #[expect(private_interfaces)]
     #[inline]
     fn option_into_raw(opt: KindaSortaDangling<Option<Self>>) -> Option<NonNull<T>> {
         opt.into_inner().map(CartablePointerLike::into_raw)
@@ -293,7 +293,7 @@ unsafe impl<T> CartablePointerLike for Arc<T> {
         // Safety: Arcs must contain data (and not be null)
         unsafe { NonNull::new_unchecked(Arc::into_raw(self) as *mut T) }
     }
-    #[allow(private_interfaces)]
+    #[expect(private_interfaces)]
     #[inline]
     fn option_into_raw(opt: KindaSortaDangling<Option<Self>>) -> Option<NonNull<T>> {
         opt.into_inner().map(CartablePointerLike::into_raw)

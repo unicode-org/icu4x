@@ -75,7 +75,7 @@ impl DayPeriodRules {
             raw as u8 & 0b0000_0111,
         ];
 
-        #[allow(clippy::unwrap_used)] // all ascii
+        #[expect(clippy::unwrap_used, reason = "all ascii")]
         String::from(str::from_utf8(&bytes).unwrap())
     }
 }
@@ -100,7 +100,7 @@ impl DayPeriodRules {
         let mut hour_periods = [None; 24];
         for (id, (&(start, end), _)) in entries.iter().enumerate() {
             let mut h = start % 24;
-            #[allow(clippy::indexing_slicing)] // h in 0..=24
+            #[expect(clippy::indexing_slicing, reason = "h in 0..=24")]
             loop {
                 if hour_periods[h as usize].is_some() {
                     return Err("overlapping period");
@@ -121,7 +121,7 @@ impl DayPeriodRules {
 
         // TODO: change this to use array_try_map
         // <https://github.com/rust-lang/rust/issues/79711>
-        #[allow(clippy::unwrap_used)] // just checked
+        #[expect(clippy::unwrap_used, reason = "just checked")]
         let hour_periods = hour_periods.map(|p| p.unwrap());
 
         let mut current_period = entries.len() - 1;

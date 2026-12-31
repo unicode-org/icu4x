@@ -171,7 +171,7 @@ pub mod models {
 #[cfg_attr(feature = "datagen", derive(serde::Serialize, databake::Bake))]
 #[cfg_attr(feature = "datagen", databake(path = icu_time::provider))]
 #[cfg_attr(feature = "serde", derive(serde::Deserialize))]
-#[allow(clippy::exhaustive_structs)] // This is a stable newtype
+#[expect(clippy::exhaustive_structs, reason = "This is a stable newtype")]
 pub struct TimeZone(pub Subtag);
 
 impl TimeZone {
@@ -292,7 +292,6 @@ impl<'a> zerovec::maps::ZeroMapKV<'a> for TimeZone {
 /// });
 /// ```
 #[derive(Debug, PartialEq, Eq)]
-#[allow(clippy::exhaustive_structs)] // these four fields fully cover the needs of UTS 35
 pub struct TimeZoneInfo<Model: models::TimeZoneModel> {
     id: TimeZone,
     offset: Option<UtcOffset>,

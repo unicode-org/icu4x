@@ -278,9 +278,8 @@ fn in_inclusive_range(c: char, start: char, end: char) -> bool {
 /// Bits 31..8 are available for tag-specific data.
 /// Bits  5..4: Reserved. May be used in the future to indicate lccc!=0 and tccc!=0.
 #[derive(Eq, PartialEq, Debug)]
-#[allow(dead_code)]
+#[expect(dead_code)]
 #[repr(u8)] // This repr is necessary for transmute safety
-#[allow(clippy::exhaustive_enums)] // All 16 values of the 4-bit tag are assigned
 pub enum Tag {
     /// Fall back to the base collator.
     /// This is the tag value in [`SPECIAL_CE32_LOW_BYTE`] and [`FALLBACK_CE32`].
@@ -543,7 +542,7 @@ impl CollationElement32 {
                 Tag::LongSecondary | Tag::Contraction | Tag::Prefix => 0,
                 Tag::Implicit => {
                     let hangul_offset = u32::from(c).wrapping_sub(HANGUL_S_BASE); // SIndex in the spec
-                    #[allow(clippy::indexing_slicing)] // In range by construction
+                    #[expect(clippy::indexing_slicing, reason = "In range by construction")]
                     if hangul_offset < HANGUL_S_COUNT {
                         // Hangul syllable
                         // The math here comes from page 144 of Unicode 14.0

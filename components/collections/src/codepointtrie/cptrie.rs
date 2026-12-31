@@ -705,7 +705,7 @@ impl<'trie, T: TrieValue> CodePointTrie<'trie, T> {
     /// should use small-path lookup or is above the supported range.
     #[inline(always)] // "always" to make the `Option` collapse away
     fn get32_by_fast_index(&self, code_point: u32) -> Option<T> {
-        #[allow(clippy::manual_map)]
+        #[expect(clippy::manual_map)]
         if let Some(bmp_bits) = BmpCodePointBits::try_new(code_point, self.header.trie_type) {
             // SAFETY: `BmpCodePointBits::try_new` checked the invariant of
             // `get_bmp_bits_assuming_fast_index`.
@@ -1645,7 +1645,7 @@ impl<'trie, T: TrieValue> Seal for CodePointTrie<'trie, T> {}
 /// `TypedCodePointTrie` but that we don't want to offer as a public API
 /// since they are `unsafe` and don't make much sense except from within
 /// the `utf8_iter::Utf8Handler` implementations in the `iter` module.
-#[allow(private_bounds)] // Permit sealing
+#[expect(private_bounds, reason = "Permit sealing")]
 pub(crate) trait TypedCodePointTriePrivate<'trie, T: TrieValue>: Seal {
     /// The `TrieType` associated with this `TypedCodePointTrie`
     ///
@@ -1702,7 +1702,7 @@ pub(crate) trait TypedCodePointTriePrivate<'trie, T: TrieValue>: Seal {
 
 /// Trait for writing trait bounds for monomorphizing over either
 /// [`FastCodePointTrie`] or [`SmallCodePointTrie`].
-#[allow(private_bounds)] // Permit sealing
+#[expect(private_bounds, reason = "Permit sealing")]
 pub trait TypedCodePointTrie<'trie, T>: TypedCodePointTriePrivate<'trie, T>
 where
     T: TrieValue,
@@ -1778,7 +1778,7 @@ where
     #[inline(always)] // "always" to make the `Option` collapse away
     fn get32_by_fast_index(&self, code_point: u32) -> Option<T> {
         debug_assert_eq!(Self::TRIE_TYPE, self.as_untyped_ref().header.trie_type);
-        #[allow(clippy::manual_map)]
+        #[expect(clippy::manual_map)]
         if let Some(bmp_bits) = BmpCodePointBits::try_new(code_point, Self::TRIE_TYPE) {
             // SAFETY: `BmpCodePointBits::try_new` checked the invariant of
             // `get_bmp_bits_assuming_fast_index`.
@@ -2062,7 +2062,7 @@ pub struct TypedCodePointTrieError;
 
 /// Holder for either fast or small trie with the trie
 /// type encoded into the Rust type.
-#[allow(clippy::exhaustive_enums)]
+#[expect(clippy::exhaustive_enums)]
 #[derive(Debug)]
 pub enum Typed<F, S> {
     /// The trie type is fast.
@@ -2075,7 +2075,7 @@ pub enum Typed<F, S> {
 /// `AbstractCodePointTrie` but that we don't want to offer as a public API
 /// since they are `unsafe` and don't make much sense except from within
 /// the `utf8_iter::Utf8Handler` implementations in the `iter` module.
-#[allow(private_bounds)] // Permit sealing
+#[expect(private_bounds, reason = "Permit sealing")]
 pub(crate) trait AbstractCodePointTriePrivate<'trie, T: TrieValue>: Seal {
     /// Look up trie value by a two-byte UTF-8 sequence.
     fn utf8_two_byte(&self, sequence: TwoByteSequence) -> T;
@@ -2089,7 +2089,7 @@ pub(crate) trait AbstractCodePointTriePrivate<'trie, T: TrieValue>: Seal {
 ///
 /// Method naming intentionally differs from the method naming on
 /// those types in order to disambiguate.
-#[allow(private_bounds)] // Permit sealing
+#[expect(private_bounds, reason = "Permit sealing")]
 pub trait AbstractCodePointTrie<'trie, T>: AbstractCodePointTriePrivate<'trie, T>
 where
     T: TrieValue,

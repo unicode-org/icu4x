@@ -54,13 +54,13 @@ fn format_hanidec<W: fmt::Write + ?Sized>(number: u32, w: &mut W) -> fmt::Result
     let mut n = number;
     let mut buf = [0u8; u32::MAX.ilog10() as usize + 1];
     let mut i = 10;
-    #[allow(clippy::indexing_slicing, reason = "i is < 10")]
+    #[expect(clippy::indexing_slicing, reason = "i is < 10")]
     while n > 0 && i > 0 {
         i -= 1;
         buf[i] = (n % 10) as u8;
         n /= 10;
     }
-    #[allow(
+    #[expect(
         clippy::indexing_slicing,
         reason = "buf is sliced with an index < 10 and digits are within 0-9"
     )]
@@ -80,7 +80,7 @@ fn format_hanidays<W: fmt::Write + ?Sized>(number: u32, w: &mut W) -> fmt::Resul
     const THIRTY_ABBR: char = '丗';
     const FORTY: &str = "四十";
     const FORTY_ABBR: char = '卌';
-    #[allow(
+    #[expect(
         clippy::indexing_slicing,
         reason = "We are always indexing a 10-element array with a digit"
     )]

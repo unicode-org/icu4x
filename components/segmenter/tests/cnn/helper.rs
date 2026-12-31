@@ -84,7 +84,7 @@ pub(super) struct MatrixBorrowed<'a, const D: usize> {
 
 impl<'a, const D: usize> MatrixBorrowed<'a, D> {
     #[cfg(debug_assertions)]
-    #[allow(dead_code)]
+    #[expect(dead_code)]
     pub(super) fn debug_assert_dims(&self, dims: [usize; D]) {
         debug_assert_eq!(dims, self.dims);
         let expected_len = dims.iter().product::<usize>();
@@ -174,7 +174,7 @@ impl<const D: usize> MatrixBorrowedMut<'_, D> {
         self.data
     }
 
-    #[allow(dead_code)]
+    #[expect(dead_code)]
     pub(super) fn copy_submatrix<const M: usize>(&mut self, from: usize, to: usize) {
         let (range_from, _) = self.as_borrowed().submatrix_range::<M>(from);
         let (range_to, _) = self.as_borrowed().submatrix_range::<M>(to);
@@ -188,7 +188,7 @@ impl<const D: usize> MatrixBorrowedMut<'_, D> {
     }
 
     // #[must_use]
-    #[allow(dead_code)]
+    #[expect(dead_code)]
     pub(super) fn add(&mut self, other: MatrixZero<'_, D>) -> Option<()> {
         debug_assert_eq!(self.dims, other.dims);
         // TODO: Vectorize?
@@ -198,7 +198,10 @@ impl<const D: usize> MatrixBorrowedMut<'_, D> {
         Some(())
     }
 
-    #[allow(dead_code)] // maybe needed for more complicated bies calculations
+    #[expect(
+        dead_code,
+        reason = "maybe needed for more complicated bies calculations"
+    )]
     /// Mutates this matrix by applying a softmax transformation.
     pub(super) fn softmax_transform(&mut self) {
         for v in self.data.iter_mut() {
@@ -210,21 +213,21 @@ impl<const D: usize> MatrixBorrowedMut<'_, D> {
         }
     }
 
-    #[allow(dead_code)]
+    #[expect(dead_code)]
     pub(super) fn sigmoid_transform(&mut self) {
         for x in &mut self.data.iter_mut() {
             *x = 1.0 / (1.0 + (-*x).exp());
         }
     }
 
-    #[allow(dead_code)]
+    #[expect(dead_code)]
     pub(super) fn tanh_transform(&mut self) {
         for x in &mut self.data.iter_mut() {
             *x = x.tanh();
         }
     }
 
-    #[allow(dead_code)]
+    #[expect(dead_code)]
     pub(super) fn convolve(
         &mut self,
         i: MatrixBorrowed<'_, D>,
@@ -248,7 +251,7 @@ impl<const D: usize> MatrixBorrowedMut<'_, D> {
         }
     }
 
-    #[allow(dead_code)]
+    #[expect(dead_code)]
     pub(super) fn mul_tanh(&mut self, o: MatrixBorrowed<'_, D>, c: MatrixBorrowed<'_, D>) {
         let o = o.as_slice();
         let c = c.as_slice();
@@ -268,7 +271,7 @@ impl<const D: usize> MatrixBorrowedMut<'_, D> {
 }
 
 impl MatrixBorrowed<'_, 1> {
-    #[allow(dead_code)] // could be useful
+    #[expect(dead_code, reason = "could be useful")]
     pub(super) fn dot_1d(&self, other: MatrixZero<1>) -> f32 {
         debug_assert_eq!(self.dims, other.dims);
         unrolled_dot_1(self.data, other.data)
@@ -280,7 +283,7 @@ impl MatrixBorrowedMut<'_, 1> {
     ///
     /// Note: For better dot product efficiency, if `b` is `MxN`, then `a` should be `N`;
     /// this is the opposite of standard practice.
-    #[allow(dead_code)]
+    #[expect(dead_code)]
     pub(super) fn add_dot_2d(&mut self, a: MatrixBorrowed<1>, b: MatrixZero<2>) {
         let m = a.dim();
         let n = self.as_borrowed().dim();
@@ -315,7 +318,7 @@ impl MatrixBorrowedMut<'_, 2> {
     /// Calculate the dot product of a and b, adding the result to self.
     ///
     /// Self should be `MxN`; `a`, `O`; and `b`, `MxNxO`.
-    #[allow(dead_code)]
+    #[expect(dead_code)]
     pub(super) fn add_dot_3d_1(&mut self, a: MatrixBorrowed<1>, b: MatrixZero<3>) {
         let m = a.dim();
         let n = self.as_borrowed().dim().0 * self.as_borrowed().dim().1;
@@ -356,7 +359,7 @@ impl MatrixBorrowedMut<'_, 2> {
     /// Calculate the dot product of a and b, adding the result to self.
     ///
     /// Self should be `MxN`; `a`, `O`; and `b`, `MxNxO`.
-    #[allow(dead_code)]
+    #[expect(dead_code)]
     pub(super) fn add_dot_3d_2(&mut self, a: MatrixZero<1>, b: MatrixZero<3>) {
         let m = a.dim();
         let n = self.as_borrowed().dim().0 * self.as_borrowed().dim().1;
@@ -468,7 +471,7 @@ impl<'a, const D: usize> MatrixZero<'a, D> {
     }
 
     #[cfg(debug_assertions)]
-    #[allow(dead_code)]
+    #[expect(dead_code)]
     pub(super) fn debug_assert_dims(&self, dims: [usize; D]) {
         debug_assert_eq!(dims, self.dims);
         let expected_len = dims.iter().product::<usize>();

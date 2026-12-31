@@ -51,7 +51,7 @@ use core::cmp::Ordering;
 ///
 /// Standard years thus have 353-355 days, and leap years 383-385.
 #[derive(Copy, Clone, Debug, Hash, Eq, PartialEq, PartialOrd, Ord, Default)]
-#[allow(clippy::exhaustive_structs)] // unit struct
+#[expect(clippy::exhaustive_structs, reason = "unit struct")]
 pub struct Hebrew;
 
 /// The inner date type used for representing [`Date`]s of [`Hebrew`]. See [`Date`] and [`Hebrew`] for more details.
@@ -414,7 +414,7 @@ impl Calendar for Hebrew {
         // the actual leap base is M06.
         if m.number() == 6 && m.ordinal == 7 {
             m.leap_status = LeapStatus::Base;
-            #[allow(deprecated)]
+            #[expect(deprecated)]
             {
                 // This is an ICU4X invention, it's not needed by
                 // formatting anymore, but we keep producing it

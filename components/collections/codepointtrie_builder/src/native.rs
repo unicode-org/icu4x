@@ -6,8 +6,6 @@
 // don't want it to bother the linker. In that case, we leave this unused, and silence the warning
 #![allow(unused)]
 
-use crate::CodePointTrieBuilder;
-
 use icu_collections::codepointtrie::TrieType;
 use icu_collections::codepointtrie::TrieValue;
 use icu_collections::codepointtrie::{CodePointTrie, CodePointTrieHeader};
@@ -21,7 +19,7 @@ use core::slice;
 enum UMutableCPTrie {}
 
 #[repr(C)]
-#[allow(non_snake_case)]
+#[expect(non_snake_case)]
 pub struct UCPTrie {
     pub index: *const u16,
     pub data: UCPTrieData,

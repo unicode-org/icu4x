@@ -804,7 +804,6 @@ pub(crate) struct RawDateTimeNamesBorrowed<'l> {
 
 impl<'l> RawDateTimeNamesBorrowed<'l> {
     #[cfg(feature = "unstable")]
-    #[allow(dead_code)]
     pub(crate) fn dayperiod_names(&self) -> Option<&'l DayPeriodNames<'l>> {
         self.dayperiod_names.get_any()
     }
@@ -3459,8 +3458,11 @@ impl<FSet: DateTimeNamesMarker> RawDateTimeNames<FSet> {
         )
     }
 
-    #[allow(non_snake_case)] // this is a private function named after the case-sensitive CLDR field
-    #[allow(clippy::unnecessary_wraps)] // consistency
+    #[expect(
+        non_snake_case,
+        reason = "this is a private function named after the case-sensitive CLDR field"
+    )]
+    #[expect(clippy::unnecessary_wraps, reason = "consistency")]
     pub(crate) fn load_time_zone_field_V(
         &mut self,
         _prefs: DateTimeFormatterPreferences,
@@ -3469,7 +3471,10 @@ impl<FSet: DateTimeNamesMarker> RawDateTimeNames<FSet> {
         Ok(())
     }
 
-    #[allow(non_snake_case)] // this is a private function named after the case-sensitive CLDR field
+    #[expect(
+        non_snake_case,
+        reason = "this is a private function named after the case-sensitive CLDR field"
+    )]
     pub(crate) fn load_time_zone_field_VVV(
         &mut self,
         locations_provider: &(impl BoundDataProvider<tz::LocationsOverrideV1> + ?Sized),
@@ -3486,7 +3491,10 @@ impl<FSet: DateTimeNamesMarker> RawDateTimeNames<FSet> {
         )
     }
 
-    #[allow(non_snake_case)] // this is a private function named after the case-sensitive CLDR field
+    #[expect(
+        non_snake_case,
+        reason = "this is a private function named after the case-sensitive CLDR field"
+    )]
     pub(crate) fn load_time_zone_field_VVVV_except_decimals(
         &mut self,
         zone_essentials_provider: &(impl BoundDataProvider<tz::EssentialsV1> + ?Sized),
@@ -3498,7 +3506,10 @@ impl<FSet: DateTimeNamesMarker> RawDateTimeNames<FSet> {
         self.load_time_zone_location_names(locations_provider, locations_root_provider, prefs)
     }
 
-    #[allow(non_snake_case)] // this is a private function named after the case-sensitive CLDR field
+    #[expect(
+        non_snake_case,
+        reason = "this is a private function named after the case-sensitive CLDR field"
+    )]
     pub(crate) fn load_time_zone_field_O_except_decimals(
         &mut self,
         zone_essentials_provider: &(impl BoundDataProvider<tz::EssentialsV1> + ?Sized),
@@ -3507,8 +3518,11 @@ impl<FSet: DateTimeNamesMarker> RawDateTimeNames<FSet> {
         self.load_time_zone_essentials(zone_essentials_provider, prefs)
     }
 
-    #[allow(non_snake_case)] // this is a private function named after the case-sensitive CLDR field
-    #[allow(clippy::unnecessary_wraps)] // consistency
+    #[expect(
+        non_snake_case,
+        reason = "this is a private function named after the case-sensitive CLDR field"
+    )]
+    #[expect(clippy::unnecessary_wraps, reason = "consistency")]
     pub(crate) fn load_time_zone_field_X(
         &mut self,
         _prefs: DateTimeFormatterPreferences,

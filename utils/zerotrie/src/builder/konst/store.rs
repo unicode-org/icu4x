@@ -137,7 +137,7 @@ impl<const N: usize, T> ConstArrayBuilder<N, T> {
     }
 
     /// Whether there are no initialized elements in the builder.
-    #[allow(dead_code)]
+    #[expect(dead_code)]
     pub const fn is_empty(&self) -> bool {
         self.len() == 0
     }

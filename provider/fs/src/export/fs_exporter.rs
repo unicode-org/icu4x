@@ -74,7 +74,7 @@ impl FilesystemExporter {
     /// [serializer]: crate::export::serializers
     /// [options]: Options
     #[deprecated(since = "2.5.0", note = "use try_new2")]
-    #[allow(deprecated)]
+    #[expect(deprecated)]
     pub fn try_new(
         serializer: Box<dyn super::serializers::AbstractSerializer + Sync>,
         options: Options,

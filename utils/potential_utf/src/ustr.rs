@@ -43,7 +43,7 @@ use core::ops::Deref;
 /// [`ZeroMap`]: zerovec::ZeroMap
 #[repr(transparent)]
 #[derive(PartialEq, Eq, PartialOrd, Ord)]
-#[allow(clippy::exhaustive_structs)] // transparent newtype
+#[expect(clippy::exhaustive_structs, reason = "transparent newtype")]
 pub struct PotentialUtf8(pub [u8]);
 
 impl fmt::Debug for PotentialUtf8 {
@@ -261,7 +261,7 @@ where
 /// See [`PotentialUtf8`] for more info.
 #[repr(transparent)]
 #[derive(PartialEq, Eq, PartialOrd, Ord)]
-#[allow(clippy::exhaustive_structs)] // transparent newtype
+#[expect(clippy::exhaustive_structs, reason = "transparent newtype")]
 pub struct PotentialUtf16(pub [u16]);
 
 impl fmt::Debug for PotentialUtf16 {

@@ -175,7 +175,7 @@ impl CanonicalComposition {
 }
 
 /// The outcome of non-recursive canonical decomposition of a character.
-#[allow(clippy::exhaustive_enums)]
+#[expect(clippy::exhaustive_enums)]
 #[derive(Debug, PartialEq, Eq)]
 pub enum Decomposed {
     /// The character is its own canonical decomposition.

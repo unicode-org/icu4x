@@ -15,7 +15,6 @@ use crate::provider::pattern::{
     runtime::{self, PatternMetadata},
 };
 #[cfg(feature = "unstable")]
-#[allow(unused_imports)]
 use crate::provider::range_patterns::{
     DateGreatestDifferenceField, DatetimePatternsRangeGlueV1, ErasedPackedRangePatterns,
     RangePatternInfoBorrowed, TimeGreatestDifferenceField,
@@ -277,14 +276,12 @@ impl DatePatternSelectionData {
 /// This struct holds the patterns used to format the date portion of a range.
 #[derive(Debug, Clone)]
 #[cfg(feature = "unstable")]
-#[allow(dead_code)]
 pub(crate) struct DateRangePatternSelectionData {
     /// The loaded date range patterns, or `None` if date range formatting is not supported.
     pub(crate) payload: DataPayloadOr<ErasedPackedRangePatterns, ()>,
 }
 
 #[cfg(feature = "unstable")]
-#[allow(dead_code)]
 impl DateRangePatternSelectionData {
     pub(crate) fn none() -> Self {
         Self {
@@ -570,14 +567,12 @@ impl<'a> TimePatternDataBorrowed<'a> {
 /// This struct holds the patterns used to format the time portion of a range.
 #[derive(Debug, Clone)]
 #[cfg(feature = "unstable")]
-#[allow(dead_code)]
 pub(crate) struct TimeRangePatternSelectionData {
     /// The loaded time range patterns, or `None` if time range formatting is not supported.
     pub(crate) payload: DataPayloadOr<ErasedPackedRangePatterns, ()>,
 }
 
 #[cfg(feature = "unstable")]
-#[allow(dead_code)]
 impl TimeRangePatternSelectionData {
     pub(crate) fn none() -> Self {
         Self {
@@ -987,7 +982,6 @@ impl DateTimeZonePatternSelectionData {
 /// fallback range glue used when no specific greatest-difference pattern is available.
 #[derive(Debug, Clone)]
 #[cfg(feature = "unstable")]
-#[allow(dead_code)]
 pub(crate) struct DateTimeZoneRangePatternSelectionData {
     /// Data for selecting date range patterns.
     pub(crate) date_range: DateRangePatternSelectionData,
@@ -998,7 +992,6 @@ pub(crate) struct DateTimeZoneRangePatternSelectionData {
 }
 
 #[cfg(feature = "unstable")]
-#[allow(dead_code)]
 impl DateTimeZoneRangePatternSelectionData {
     pub(crate) fn try_new_with_skeleton(
         date_range_provider: &(impl BoundDataProvider<ErasedPackedRangePatterns> + ?Sized),

@@ -106,7 +106,7 @@ use crate::error::DateDurationParseError;
 /// assert_eq!(mutated_date_iso.day_of_month().0, 27);
 /// ```
 #[derive(Debug, Copy, Clone, Eq, PartialEq, Default)]
-#[allow(clippy::exhaustive_structs)] // spec-defined in Temporal
+#[expect(clippy::exhaustive_structs, reason = "spec-defined in Temporal")]
 pub struct DateDuration {
     /// Whether the duration is negative.
     ///

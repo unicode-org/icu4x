@@ -16,7 +16,7 @@ use super::ZoneNameTimestamp;
 
 /// The time zone offset was invalid. Must be within ±18:00:00.
 #[derive(Display, Debug, Copy, Clone, PartialEq)]
-#[allow(clippy::exhaustive_structs)]
+#[expect(clippy::exhaustive_structs)]
 pub struct InvalidOffsetError;
 
 /// An offset from Coordinated Universal Time (UTC).
@@ -482,7 +482,6 @@ pub fn test_legacy_offsets_data() {
 
 #[cfg(all(test, feature = "serde", feature = "alloc"))]
 #[test]
-#[allow(deprecated)]
 fn test_variant_offsets_serde_roundtrip() {
     for (std_secs, dst_secs, expected_json) in [
         (5 * 3600, None, "\"+05:00\""),

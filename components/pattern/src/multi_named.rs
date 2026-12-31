@@ -50,14 +50,13 @@ use crate::common::*;
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 #[repr(transparent)]
-#[allow(clippy::exhaustive_structs)] // transparent newtype
+#[expect(clippy::exhaustive_structs, reason = "transparent newtype")]
 pub struct MultiNamedPlaceholderKey<'a>(pub &'a str);
 
 /// Cowable version of [`MultiNamedPlaceholderKey`], used during construction.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 #[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
 #[repr(transparent)]
-#[allow(clippy::exhaustive_structs)] // transparent newtype
 #[cfg(feature = "alloc")]
 pub struct MultiNamedPlaceholderKeyCow<'a>(pub Cow<'a, str>);
 
@@ -317,7 +316,7 @@ where
 /// [`Pattern::try_interpolate()`]: crate::Pattern::try_interpolate
 /// [`TryWriteable`]: writeable::TryWriteable
 #[derive(Debug, Copy, Clone, PartialEq, Eq)]
-#[allow(clippy::exhaustive_enums)] // Empty Enum
+#[expect(clippy::exhaustive_enums, reason = "Empty Enum")]
 pub enum MultiNamedPlaceholder {}
 
 impl crate::private::Sealed for MultiNamedPlaceholder {}

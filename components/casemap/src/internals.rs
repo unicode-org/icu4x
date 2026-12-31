@@ -233,7 +233,7 @@ impl<'data> CaseMap<'data> {
 
     // Returns true if this code point is is case-sensitive.
     // This is not currently exposed.
-    #[allow(dead_code)]
+    #[expect(dead_code)]
     fn is_case_sensitive(&self, c: char) -> bool {
         let data = self.lookup_data(c);
         if !data.has_exception() {
@@ -816,7 +816,7 @@ pub enum FullMappingResult<'a> {
 }
 
 impl FullMappingResult<'_> {
-    #[allow(dead_code)]
+    #[expect(dead_code)]
     fn add_to_set<S: ClosureSink>(&self, set: &mut S) {
         match *self {
             FullMappingResult::CodePoint(c) => set.add_char(c),
@@ -1219,7 +1219,7 @@ fn dutch_ij_pair_at_beginning_count(s: &str, mapping: &CaseMap) -> Option<usize>
 
 #[test]
 fn test_dutch_i_at_beginning() {
-    #[allow(
+    #[expect(
         clippy::unnecessary_wraps,
         reason = "this is a convenience function for testing"
     )]

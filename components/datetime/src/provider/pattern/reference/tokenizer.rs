@@ -41,7 +41,7 @@ pub(crate) enum Token<'a> {
     /// # Examples
     /// - `b"'foo "` produces `Token::UnclosedLiteral(b"foo ")`.
     /// - `b"'"` at the end of input produces `Token::UnclosedLiteral(b"")`.
-    #[cfg_attr(not(test), allow(unused))]
+    #[cfg_attr(not(test), expect(unused))]
     UnclosedLiteral(&'a [u8]),
 }
 

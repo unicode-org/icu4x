@@ -16,7 +16,7 @@ use icu_provider::prelude::*;
 /// including in SemVer minor releases. While the serde representation of data structs is guaranteed
 /// to be stable, their Rust representation might not be. Use with caution.
 /// </div>
-#[allow(missing_docs)]
+#[expect(missing_docs)]
 pub mod marker_attrs {
     use icu_provider::{DataMarkerAttributes, data_marker_attributes};
 

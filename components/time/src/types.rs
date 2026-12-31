@@ -520,7 +520,7 @@ impl ZonedDateTime<Iso, UtcOffset> {
 ///
 /// ✨ *Enabled with the `unstable` Cargo feature.*
 #[derive(Debug, PartialEq, Eq, Copy, Clone)]
-#[allow(clippy::exhaustive_structs)] // this type is stable
+#[expect(clippy::exhaustive_structs, reason = "this type is stable")]
 #[cfg(feature = "unstable")]
 pub struct ZonedTime<Z> {
     /// The time, local to the time zone

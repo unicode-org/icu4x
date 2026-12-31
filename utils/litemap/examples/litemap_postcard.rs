@@ -34,7 +34,7 @@ const POSTCARD: [u8; 117] = [
 ];
 
 /// Run this function to print new data to the console.
-#[allow(dead_code)]
+#[expect(dead_code)]
 fn generate() {
     let mut map = LiteMap::new_vec();
     for (lang, name) in DATA.iter() {

@@ -12,7 +12,7 @@ use alloc::{borrow::Cow, boxed::Box};
 ///
 /// [`Pattern`]: crate::Pattern
 #[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord)]
-#[allow(clippy::exhaustive_enums)] // Part of core data model
+#[expect(clippy::exhaustive_enums, reason = "Part of core data model")]
 pub enum PatternItem<'a, T> {
     /// A placeholder of the type specified on this [`PatternItem`].
     Placeholder(T),
@@ -30,7 +30,7 @@ pub enum PatternItem<'a, T> {
 ///
 /// [`Pattern`]: crate::Pattern
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
-#[allow(clippy::exhaustive_enums)] // Part of core data model
+#[expect(clippy::exhaustive_enums, reason = "Part of core data model")]
 #[cfg(feature = "alloc")]
 #[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
 pub enum PatternItemCow<'a, T> {
@@ -310,7 +310,7 @@ where
 /// );
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
-#[allow(clippy::exhaustive_structs)] // newtype
+#[expect(clippy::exhaustive_structs, reason = "newtype")]
 pub struct TryWrap<T>(pub T);
 
 /// Types that implement backing data models for [`Pattern`] and support placeholder extraction

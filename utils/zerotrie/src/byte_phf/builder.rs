@@ -29,7 +29,7 @@ pub fn find(bytes: &[u8]) -> Result<(u8, Vec<u8>), ZeroTrieBuildError> {
     let max_allowable_p = P_FAST_MAX;
     let mut max_allowable_q = Q_FAST_MAX;
 
-    #[allow(non_snake_case)]
+    #[expect(non_snake_case)]
     let N = if n_usize > 0 && n_usize < 256 {
         n_usize as u8
     } else {
@@ -197,7 +197,7 @@ mod tests {
 
         let bytes = random_alphanums(0, 16);
 
-        #[allow(non_snake_case)]
+        #[expect(non_snake_case)]
         let N = u8::try_from(bytes.len()).unwrap();
 
         let (p, qq) = find(bytes.as_slice()).unwrap();

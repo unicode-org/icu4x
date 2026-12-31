@@ -24,7 +24,6 @@ const DATA: [(&str, &str); 11] = [
     ("tr", "Turkish"),
 ];
 
-#[allow(dead_code)]
 const BINCODE: [u8; 278] = [
     11, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 97, 114, 6, 0, 0, 0, 0, 0, 0, 0, 65, 114, 97,
     98, 105, 99, 2, 0, 0, 0, 0, 0, 0, 0, 98, 110, 6, 0, 0, 0, 0, 0, 0, 0, 66, 97, 110, 103, 108,
@@ -40,7 +39,7 @@ const BINCODE: [u8; 278] = [
 ];
 
 /// Run this function to print new data to the console.
-#[allow(dead_code)]
+#[expect(dead_code)]
 fn generate() {
     let mut map = LiteMap::new_vec();
     for (lang, name) in DATA.iter() {

@@ -3,7 +3,7 @@
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
 #[repr(u8)]
-#[allow(dead_code)]
+#[expect(dead_code)]
 #[derive(PartialEq, Eq, Ord, PartialOrd, Copy, Clone, Hash)]
 pub enum AsciiByte {
     B0 = 0,

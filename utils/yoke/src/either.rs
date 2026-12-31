@@ -46,7 +46,7 @@ use stable_deref_trait::StableDeref;
 /// assert_eq!(*y5.get(), "borrowed hello world");
 /// ```
 #[derive(Clone, PartialEq, Eq, Debug)]
-#[allow(clippy::exhaustive_enums)] // stable
+#[expect(clippy::exhaustive_enums, reason = "stable")]
 pub enum EitherCart<C0, C1> {
     A(C0),
     B(C1),

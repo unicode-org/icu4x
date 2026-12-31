@@ -343,7 +343,7 @@ impl YearInfo {
 /// For example 2024 AD can be formatted as `2024`, or even `24`, but 1931 AD
 /// should not be formatted as `31`, and 2024 BC should not be formatted as `2024`.
 #[derive(Copy, Clone, Debug, PartialEq)]
-#[allow(clippy::exhaustive_enums)] // logically complete
+#[expect(clippy::exhaustive_enums, reason = "logically complete")]
 pub enum YearAmbiguity {
     /// The year is unambiguous without a century or era.
     Unambiguous,
@@ -850,7 +850,7 @@ fn test_day_of_week_in_month() {
 /// assert_eq!(7, Weekday::Sunday as usize);
 /// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[allow(missing_docs)] // The weekday variants should be self-obvious.
+#[expect(missing_docs, reason = "The weekday variants should be self-obvious.")]
 #[repr(i8)]
 #[cfg_attr(feature = "datagen", derive(serde::Serialize, databake::Bake))]
 #[cfg_attr(feature = "datagen", databake(path = icu_calendar::types))]

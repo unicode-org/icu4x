@@ -111,7 +111,6 @@ impl Iterator for Candidates<'_> {
 
 #[cfg(all(test, feature = "compiled_data"))]
 mod tests {
-    #![allow(unused_qualifications)]
     use super::*;
     use crate::transliterate::provider::TransliteratorRulesV1;
     use crate::transliterate::{RuleCollection, Transliterator, TransliteratorBuilder};

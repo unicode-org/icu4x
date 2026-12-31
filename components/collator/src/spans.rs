@@ -36,7 +36,7 @@ impl SourceSpan {
         }
     }
 
-    #[allow(dead_code)]
+    #[expect(dead_code)]
     #[inline(always)]
     pub const fn is_empty(self) -> bool {
         self.start == self.end

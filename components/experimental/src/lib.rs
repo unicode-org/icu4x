@@ -14,6 +14,7 @@
     )
 )]
 #![warn(missing_docs)]
+#![allow(clippy::module_inception)]
 
 //! 🚧 The experimental development module of the `ICU4X` project.
 //!
@@ -22,8 +23,6 @@
 //!
 //! It will usually undergo a major `SemVer` bump for every ICU4X release. Components in this
 //! crate will eventually stabilize and move to their own top-level components.
-
-#![allow(clippy::module_inception)]
 
 extern crate alloc;
 

@@ -184,7 +184,7 @@ where
     }
 
     fn encode_var_ule_write(&self, dst: &mut [u8]) {
-        #[allow(non_snake_case)]
+        #[expect(non_snake_case)]
         let S = size_of::<T::ULE>();
         debug_assert_eq!(self.len() * S, dst.len());
         // `chunks_mut` panics on a chunk size of 0, and `dst` is empty for ZSTs

@@ -48,7 +48,7 @@ use alloc::{boxed::Box, string::String};
 /// ```
 #[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord)]
 #[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
-#[allow(clippy::exhaustive_enums)] // Singleton
+#[expect(clippy::exhaustive_enums, reason = "Singleton")]
 pub enum SinglePlaceholderKey {
     Singleton,
 }
@@ -226,7 +226,7 @@ where
 ///
 /// [`Pattern::interpolate()`]: crate::Pattern::interpolate
 #[derive(Debug, Copy, Clone, PartialEq, Eq)]
-#[allow(clippy::exhaustive_enums)] // Empty Enum
+#[expect(clippy::exhaustive_enums, reason = "Empty Enum")]
 pub enum SinglePlaceholder {}
 
 impl crate::private::Sealed for SinglePlaceholder {}

@@ -33,7 +33,10 @@ pub trait EncodingType: private::Sealed {
 
 /// A marker type that signals a parser should parse the source as UTF-16 bytes.
 #[derive(Debug, PartialEq, Clone)]
-#[allow(clippy::exhaustive_structs)] // ZST Marker trait, no fields should be added
+#[expect(
+    clippy::exhaustive_structs,
+    reason = "ZST Marker trait, no fields should be added"
+)]
 pub struct Utf16;
 
 impl private::Sealed for Utf16 {}
@@ -63,7 +66,10 @@ fn to_ascii_byte(b: u16) -> ParserResult<u8> {
 
 /// A marker type that signals a parser should parse the source as UTF-8 bytes.
 #[derive(Debug, PartialEq, Clone)]
-#[allow(clippy::exhaustive_structs)] // ZST Marker trait, no fields should be added.
+#[expect(
+    clippy::exhaustive_structs,
+    reason = "ZST Marker trait, no fields should be added."
+)]
 pub struct Utf8;
 
 impl private::Sealed for Utf8 {}

@@ -158,13 +158,13 @@ where
 }
 
 #[cfg(test)]
-#[allow(non_camel_case_types)]
+#[expect(non_camel_case_types)]
 mod test {
     use crate::samples::*;
     use crate::ZeroVec;
 
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[allow(
+    #[expect(
         dead_code,
         reason = "Tests compatibility of custom impl with Serde derive."
     )]

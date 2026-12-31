@@ -234,7 +234,7 @@ make_enumerated_property! {
 /// ```
 pub use crate::enum_values::GeneralCategory;
 
-#[allow(clippy::derivable_impls)] // declaration is codegen'd
+#[expect(clippy::derivable_impls, reason = "declaration is codegen'd")]
 impl Default for GeneralCategory {
     fn default() -> Self {
         Self::Unassigned
@@ -287,7 +287,7 @@ impl crate::private::Sealed for GeneralCategoryGroup {}
 use GeneralCategory as GC;
 use GeneralCategoryGroup as GCG;
 
-#[allow(non_upper_case_globals, missing_docs)]
+#[expect(non_upper_case_globals, missing_docs)]
 impl GeneralCategoryGroup {
     /// An uppercase letter
     pub const UppercaseLetter: GeneralCategoryGroup = GCG(1 << (GC::UppercaseLetter as u32));
@@ -698,15 +698,15 @@ impl Script {
     }
     /// Deprecated: non-canonical spelling
     #[deprecated(since = "2.3.0", note = "use Script::Ethiopic instead")]
-    #[allow(non_upper_case_globals)]
+    #[expect(non_upper_case_globals)]
     pub const Ethiopian: Self = Self::Ethiopic;
     /// Deprecated: non-canonical spelling
     #[deprecated(since = "2.3.0", note = "use Script::ArabicNastaliq instead")]
-    #[allow(non_upper_case_globals)]
+    #[expect(non_upper_case_globals)]
     pub const Nastaliq: Self = Self::ArabicNastaliq;
     /// Deprecated: non-canonical spelling
     #[deprecated(since = "2.4.0", note = "use Script::Blissymbols instead")]
-    #[allow(non_upper_case_globals)]
+    #[expect(non_upper_case_globals)]
     pub const BlisSymbols: Self = Self::Blissymbols;
 }
 
@@ -719,7 +719,7 @@ impl Default for Script {
 impl Script {
     // Doesn't actually exist!
     #[doc(hidden)]
-    #[allow(non_upper_case_globals)]
+    #[expect(non_upper_case_globals)]
     #[deprecated]
     // Some high value that ICU4C will not use anytime soon
     pub const Chisoi: Script = Self(60_000);
@@ -799,11 +799,11 @@ impl HangulSyllableType {
     }
     /// Deprecated: non-canonical spelling
     #[deprecated(since = "2.3.0", note = "use HangulSyllableType::LVSyllable instead")]
-    #[allow(non_upper_case_globals)]
+    #[expect(non_upper_case_globals)]
     pub const LeadingVowelSyllable: Self = Self::LVSyllable;
     /// Deprecated: non-canonical spelling
     #[deprecated(since = "2.3.0", note = "use HangulSyllableType::LVTSyllable instead")]
-    #[allow(non_upper_case_globals)]
+    #[expect(non_upper_case_globals)]
     pub const LeadingVowelTrailingSyllable: Self = Self::LVTSyllable;
 }
 

@@ -20,7 +20,6 @@ use zerovec::ZeroVec;
 struct AlignedBuffer(Vec<u8>);
 
 /// Generate a large list of u32s for stress testing.
-#[allow(dead_code)]
 fn get_needles_and_haystack() -> (Vec<u32>, Vec<u32>) {
     // Lcg64Xsh32 is a small, fast PRNG for reproducible benchmarks.
     // LogNormal(10, 1) generates numbers with mean 36315 and mode 8103, a distribution that, in
@@ -44,7 +43,6 @@ fn get_needles_and_haystack() -> (Vec<u32>, Vec<u32>) {
     (needles, haystack)
 }
 
-#[allow(dead_code, clippy::ptr_arg)]
 fn vec_to_unaligned_uvec<'a, T>(vec: &Vec<T>, buffer: &'a mut AlignedBuffer) -> ZeroVec<'a, T>
 where
     T: EqULE + Copy + PartialEq + fmt::Debug,

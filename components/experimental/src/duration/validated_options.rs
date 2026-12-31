@@ -219,7 +219,7 @@ impl ValidatedDurationFormatterOptions {
     /// Iterates over all unit fields of the struct, returning a tuple of the unit,
     /// and mutable references to its style and the visibility.
     /// See also: [`iter_units`](ValidatedDurationFormatterOptions::iter_units).
-    #[allow(dead_code)]
+    #[expect(dead_code)]
     pub(crate) fn iter_mut_units(&mut self) -> [(Unit, &mut FieldStyle, &mut FieldDisplay); 10] {
         [
             (Unit::Year, &mut self.year, &mut self.year_visibility),

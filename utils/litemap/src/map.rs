@@ -1322,7 +1322,7 @@ impl<K, V, I: DoubleEndedIterator<Item = (K, V)>> DoubleEndedIterator for Values
 }
 
 /// An entry in a `LiteMap`, which may be either occupied or vacant.
-#[allow(clippy::exhaustive_enums)]
+#[expect(clippy::exhaustive_enums)]
 pub enum Entry<'a, K, V, S> {
     Occupied(OccupiedEntry<'a, K, V, S>),
     Vacant(VacantEntry<'a, K, V, S>),

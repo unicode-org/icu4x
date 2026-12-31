@@ -268,7 +268,7 @@ where
         // Cast away the lifetime of Self
         // Safety: this is equivalent to f(transmute(self)), and the documentation of the trait
         // method explains why doing so is sound.
-        #[allow(clippy::unnecessary_cast)] // false positive, lifetimes differ
+        #[expect(clippy::unnecessary_cast, reason = "false positive, lifetimes differ")]
         let y = unsafe { &mut *(self as *mut Self as *mut Self::Output) };
         f(y)
     }
@@ -301,7 +301,7 @@ unsafe impl<'a, T: 'static + ?Sized> Yokeable<'a> for &'static T {
         // Cast away the lifetime of Self
         // Safety: this is equivalent to f(transmute(self)), and the documentation of the trait
         // method explains why doing so is sound.
-        #[allow(clippy::unnecessary_cast)] // false positive, lifetimes differ
+        #[expect(clippy::unnecessary_cast, reason = "false positive, lifetimes differ")]
         let y = unsafe { &mut *(self as *mut Self as *mut Self::Output) };
         f(y)
     }

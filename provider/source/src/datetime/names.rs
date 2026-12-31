@@ -162,7 +162,7 @@ impl SourceDataProvider {
     }
 }
 
-#[allow(clippy::unnecessary_wraps)] // signature required by macro
+#[expect(clippy::unnecessary_wraps, reason = "signature required by macro")]
 fn weekday_convert(
     _datagen: &SourceDataProvider,
     _locale: &DataLocale,
@@ -235,7 +235,6 @@ pub(super) fn needs_flexible_day_periods(
     false
 }
 
-#[allow(clippy::unnecessary_wraps)] // signature required by macro
 fn dayperiods_convert(
     datagen: &SourceDataProvider,
     locale: &DataLocale,
@@ -371,7 +370,7 @@ fn years_convert(
     }
 }
 
-#[allow(clippy::unnecessary_wraps)] // signature required by macro
+#[expect(clippy::unnecessary_wraps, reason = "signature required by macro")]
 fn months_convert(
     _datagen: &SourceDataProvider,
     _locale: &DataLocale,
@@ -606,7 +605,7 @@ pub(crate) fn apply_numeric_overrides(
     })
 }
 
-#[allow(clippy::unnecessary_wraps)] // signature required by macro
+#[expect(clippy::unnecessary_wraps, reason = "signature required by macro")]
 fn datetimepattern_convert(
     data: &ca::Dates,
     length: PatternLength,

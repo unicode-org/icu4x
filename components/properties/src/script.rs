@@ -45,8 +45,7 @@ const SCRIPT_X_SCRIPT_VAL: u16 = (1 << SCRIPT_VAL_LENGTH) - 1;
 #[expect(clippy::exhaustive_structs, reason = "stable")]
 pub struct ScriptWithExt(pub u16);
 
-#[allow(missing_docs)] // These constants don't need individual documentation.
-#[allow(non_upper_case_globals)]
+#[expect(non_upper_case_globals)]
 #[doc(hidden)] // `ScriptWithExt` not intended as public-facing but for `ScriptWithExtensionsProperty` constructor
 impl ScriptWithExt {
     pub const Unknown: ScriptWithExt = Self::single(Script::Unknown);

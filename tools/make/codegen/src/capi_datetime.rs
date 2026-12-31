@@ -77,7 +77,6 @@ enum FormatterFlavor {
     Date,
     Time,
     Zone,
-    #[allow(dead_code)] // temporary
     DateTime,
 }
 
@@ -219,7 +218,7 @@ struct DateTimeFormatterVariant {
 enum DateTimeFormatterVariantInner {
     Date(DateFields),
     Time,
-    #[allow(dead_code)] // temporary
+    #[expect(dead_code, reason = "temporary")]
     DateTime(DateFields),
 }
 

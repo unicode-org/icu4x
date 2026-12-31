@@ -48,7 +48,7 @@ mod trie;
 pub use builder::Char16TrieBuilder;
 pub use trie::Char16Trie;
 pub use trie::Char16TrieCursor;
-#[allow(deprecated)]
+#[expect(deprecated)]
 pub use trie::Char16TrieIterator;
-#[allow(deprecated)]
+#[expect(deprecated)]
 pub use trie::TrieResult;

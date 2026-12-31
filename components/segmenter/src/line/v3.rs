@@ -16,7 +16,6 @@ use crate::rule_segmenter_v1::ComplexRunSegmenter;
 use crate::scaffold::*;
 use alloc::vec::Vec;
 
-#[allow(dead_code)]
 #[doc(hidden)]
 impl RuleBreakData<'_> {
     pub const LINE_V3_PROPERTY_AI: u8 = 1;

@@ -65,7 +65,10 @@ impl<'buf> TransliteratorBuffer<'buf> {
         self.into_cow().into_owned()
     }
 
-    #[allow(clippy::expect_used)] // panic is strictly better than UB from from_utf8_unchecked
+    #[expect(
+        clippy::expect_used,
+        reason = "panic is strictly better than UB from from_utf8_unchecked"
+    )]
     pub(crate) fn into_cow(self) -> Cow<'buf, str> {
         match self {
             Self::Original(s) => Cow::Borrowed(s),
@@ -86,7 +89,7 @@ impl<'buf> TransliteratorBuffer<'buf> {
         }
     }
 
-    #[allow(clippy::unreachable)]
+    #[expect(clippy::unreachable)]
     fn to_mut(&mut self) -> &mut Vec<u8> {
         if let Self::Original(s) = *self {
             self.promote_to_owned(s);

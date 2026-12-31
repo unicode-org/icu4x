@@ -108,7 +108,7 @@ where
 }
 
 #[derive(yoke::Yokeable, Clone)]
-#[allow(missing_docs)]
+#[expect(missing_docs)]
 pub struct ExportBox {
     pub(crate) payload: Arc<dyn ExportableDataPayload + Sync + Send>,
 }
@@ -170,7 +170,7 @@ where
 }
 
 /// Marker type for [`ExportBox`].
-#[allow(clippy::exhaustive_structs)] // marker type
+#[expect(clippy::exhaustive_structs, reason = "marker type")]
 #[derive(Debug)]
 pub struct ExportMarker {}
 

@@ -31,12 +31,11 @@ use zerovec::VarZeroCow;
 
 /// An error returned when a display name was not found in data and has fallen back to the raw BCP-47 subtag code.
 #[derive(displaydoc::Display, Debug, Copy, Clone, PartialEq, Eq, Default)]
-#[allow(clippy::exhaustive_structs)]
+#[expect(clippy::exhaustive_structs)]
 pub struct LanguageIdentifierNameFallbackError;
 
 /// A data struct that is either [`MenuNameParts`] or a string
 #[derive(Debug, PartialEq, Clone, yoke::Yokeable, zerofrom::ZeroFrom)]
-#[allow(clippy::exhaustive_enums)] // provider-unstable
 enum MenuNamePartsOrString<'a> {
     /// A data struct that is [`MenuNameParts`]
     MenuNameParts(VarZeroCow<'a, MenuNamePartsULE>),

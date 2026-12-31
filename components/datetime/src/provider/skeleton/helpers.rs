@@ -94,7 +94,7 @@ const REQUESTED_SYMBOL_MISSING: u32 = 100000;
 /// to be stable, their Rust representation might not be. Use with caution.
 /// </div>
 #[derive(Debug, PartialEq, Clone)]
-#[allow(missing_docs)]
+#[expect(missing_docs)]
 pub enum BestSkeleton<T> {
     AllFieldsMatch(T, SkeletonQuality),
     MissingOrExtraFields(T, SkeletonQuality),

@@ -4,7 +4,6 @@
 
 use crate::extensions::unicode::{Key, key};
 use crate::preferences::extensions::unicode::errors::PreferencesParseError;
-use crate::preferences::extensions::unicode::struct_keyword;
 use crate::{extensions::unicode::Value, subtags::Subtag};
 use tinystr::TinyAsciiStr;
 
@@ -103,7 +102,6 @@ impl core::ops::Deref for CurrencyType {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use tinystr::tinystr;
 
     #[test]
     fn test_valid_currency_types() {

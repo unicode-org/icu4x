@@ -77,7 +77,7 @@ const POSTCARD_ZEROHASHMAP: [u8; 404] = [
 
 /// Run this function to print new data to the console.
 /// Requires the optional `serde` Cargo feature.
-#[allow(dead_code)]
+#[expect(dead_code)]
 fn generate_zeromap() {
     let map = build_zeromap(false);
     let buf = postcard::to_stdvec(&map).unwrap();
@@ -86,7 +86,7 @@ fn generate_zeromap() {
 
 /// Run this function to print new data to the console.
 /// Requires the optional `serde` Cargo feature.
-#[allow(dead_code)]
+#[expect(dead_code)]
 fn generate_hashmap() {
     let map = build_hashmap(false);
     let buf = postcard::to_stdvec(&map).unwrap();
@@ -95,7 +95,7 @@ fn generate_hashmap() {
 
 /// Run this function to print new data to the console.
 /// Requires the optional `serde` Cargo feature.
-#[allow(dead_code)]
+#[expect(dead_code)]
 fn generate_zerohashmap() {
     let map = build_zerohashmap(false);
     let buf = postcard::to_stdvec(&map).unwrap();

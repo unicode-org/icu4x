@@ -17,7 +17,7 @@ use displaydoc::Display;
 /// to be stable, their Rust representation might not be. Use with caution.
 /// </div>
 #[derive(Display, Debug, Copy, Clone, PartialEq)]
-#[allow(missing_docs)]
+#[expect(missing_docs)]
 #[non_exhaustive]
 pub enum SkeletonError {
     #[displaydoc("field too long in skeleton")]

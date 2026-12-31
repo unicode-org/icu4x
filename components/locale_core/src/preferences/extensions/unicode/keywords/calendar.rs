@@ -2,12 +2,9 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-#![allow(non_snake_case)]
-
 use crate::extensions::unicode::{Value, value};
 use crate::preferences::extensions::unicode::enum_keyword;
-use crate::preferences::extensions::unicode::errors::PreferencesParseError;
-use crate::subtags::{Subtag, subtag};
+use crate::subtags::subtag;
 
 enum_keyword!(
     /// Hijri Calendar sub-type

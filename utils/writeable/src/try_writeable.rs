@@ -286,7 +286,7 @@ where
 /// if [`TryWriteable::Error`] is [`Infallible`].
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[repr(transparent)]
-#[allow(clippy::exhaustive_structs)] // transparent newtype
+#[expect(clippy::exhaustive_structs, reason = "transparent newtype")]
 pub struct TryWriteableInfallibleAsWriteable<T>(pub T);
 
 impl<T> Writeable for TryWriteableInfallibleAsWriteable<T>
@@ -346,7 +346,7 @@ where
 /// with [`TryWriteable::Error`] set to [`Infallible`].
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[repr(transparent)]
-#[allow(clippy::exhaustive_structs)] // transparent newtype
+#[expect(clippy::exhaustive_structs, reason = "transparent newtype")]
 pub struct WriteableAsTryWriteableInfallible<T>(pub T);
 
 impl<T> TryWriteable for WriteableAsTryWriteableInfallible<T>

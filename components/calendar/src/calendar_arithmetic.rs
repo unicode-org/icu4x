@@ -147,7 +147,7 @@ impl<C: DateFieldsResolver> UncheckedArithmeticDate<C> {
 }
 
 /// Maximum number of iterations when iterating through the days of a month; can be increased if necessary
-#[allow(dead_code)] // TODO: Remove dead code tag after use
+#[expect(dead_code)] // TODO: Remove dead code tag after use
 pub(crate) const MAX_ITERS_FOR_DAYS_OF_MONTH: u8 = 33;
 
 pub(crate) trait PackWithMD: Copy {
@@ -690,7 +690,11 @@ impl<C: DateFieldsResolver> ArithmeticDate<C> {
     }
 
     /// Implements the Temporal abstract operation `CompareSurpasses` based on month code
-    #[allow(clippy::collapsible_if, clippy::collapsible_else_if)] // to match the spec
+    #[expect(
+        clippy::collapsible_if,
+        clippy::collapsible_else_if,
+        reason = "to match the spec"
+    )]
     fn compare_surpasses_lexicographic(
         sign: i32,
         year: C::YearInfo,
@@ -735,7 +739,7 @@ impl<C: DateFieldsResolver> ArithmeticDate<C> {
     }
 
     /// Implements the Temporal abstract operation `CompareSurpasses` based on month ordinal
-    #[allow(clippy::collapsible_if, clippy::collapsible_else_if)] // to match the spec
+    #[expect(clippy::collapsible_if, reason = "to match the spec")]
     fn compare_surpasses_ordinal(
         sign: i32,
         year: C::YearInfo,
@@ -775,7 +779,7 @@ impl<C: DateFieldsResolver> ArithmeticDate<C> {
     /// Note: This function is no longer used, but the code is retained for
     /// reference. The `until()` implementation uses `SurpassesChecker`, which
     /// implements the same spec, but with better performance.
-    #[allow(dead_code)] // TODO: remove surpasses() method when no longer needed
+    #[expect(dead_code)] // TODO: remove surpasses() method when no longer needed
     pub(crate) fn surpasses(
         &self,
         other: &Self,

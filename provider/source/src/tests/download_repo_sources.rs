@@ -338,7 +338,6 @@ pub fn tzdb_data() -> AbstractFs {{
         );
     }
 
-    #[allow(clippy::single_element_loop)]
     for (icu_path, repo_path) in [
         (
             "icu4c/source/test/testdata/riwords.txt",

@@ -206,7 +206,10 @@ fn molad_details(h_year: i32) -> (i64, i32, u8) {
 
 /// Everything about a given year. Can be conveniently packed down into an i64 if needed.
 #[derive(Copy, Clone, Eq, PartialEq, Debug)]
-#[allow(clippy::exhaustive_structs)] // This may change but we're fine breaking this crate
+#[expect(
+    clippy::exhaustive_structs,
+    reason = "This may change but we're fine breaking this crate"
+)]
 pub struct YearInfo {
     /// The Keviyah of the year
     pub keviyah: Keviyah,
@@ -299,7 +302,10 @@ impl YearInfo {
 /// can't start with a number, and secondly, sources differ on the Latin alphanumeric notation
 /// but use identical Hebrew notation)
 #[derive(Copy, Clone, Eq, PartialEq, Ord, PartialOrd, Debug)]
-#[allow(clippy::exhaustive_enums)] // There are only 14 keviyot (and always have been)
+#[expect(
+    clippy::exhaustive_enums,
+    reason = "There are only 14 keviyot (and always have been)"
+)]
 pub enum Keviyah {
     // Regular years
     /// 2D3
@@ -336,7 +342,7 @@ pub enum Keviyah {
 
 /// The type of year it is
 #[derive(Copy, Clone, Eq, PartialEq, Ord, PartialOrd, Debug)]
-#[allow(clippy::exhaustive_enums)] // This is intrinsic to the calendar
+#[expect(clippy::exhaustive_enums, reason = "This is intrinsic to the calendar")]
 pub enum YearType {
     /// חסרה: both Ḥeshvan and Kislev have 29 days
     Deficient = -1,
@@ -354,7 +360,7 @@ impl YearType {
 }
 /// The day of the new year. Only these four days are permitted.
 #[derive(Copy, Clone, Eq, PartialEq, Ord, PartialOrd, Debug)]
-#[allow(clippy::exhaustive_enums)] // This is intrinsic to the calendar
+#[expect(clippy::exhaustive_enums, reason = "This is intrinsic to the calendar")]
 pub enum StartOfYear {
     // Compiler forced me to document these, <https://en.wikipedia.org/wiki/Nowe_Ateny>
     /// Monday (everyone knows what Monday is)

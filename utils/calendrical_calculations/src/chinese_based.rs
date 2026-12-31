@@ -127,7 +127,10 @@ impl ChineseBased for Dangi {
 
 /// Marks the bounds of a lunar year
 #[derive(Debug, Copy, Clone)]
-#[allow(clippy::exhaustive_structs)] // we're comfortable making frequent breaking changes to this crate
+#[expect(
+    clippy::exhaustive_structs,
+    reason = "we're comfortable making frequent breaking changes to this crate"
+)]
 pub struct YearBounds {
     /// The date marking the start of the current lunar year
     pub new_year: RataDie,

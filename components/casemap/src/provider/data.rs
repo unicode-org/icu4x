@@ -138,7 +138,7 @@ impl CaseMapData {
 
     /// Creates a new [`CaseMapData`] for a code point, given the relevant data.
     #[cfg(feature = "datagen")]
-    #[allow(clippy::too_many_arguments)]
+    #[expect(clippy::too_many_arguments)]
     pub fn new(
         exceptions: &mut Vec<Exception<'_>>,
         c: char,

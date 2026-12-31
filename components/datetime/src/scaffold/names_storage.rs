@@ -24,7 +24,7 @@ use super::UnstableSealed;
 /// 🚧 This trait is considered unstable; it may change at any time, in breaking or non-breaking ways,
 /// including in SemVer minor releases. Do not implement this trait in userland unless you are prepared for things to occasionally break.
 /// </div>
-#[allow(missing_docs)]
+#[expect(missing_docs)]
 pub trait DateTimeNamesMarker: UnstableSealed {
     type YearNames: NamesContainer<YearNamesV1, YearNameLength>;
     type MonthNames: NamesContainer<MonthNamesV1, MonthNameLength>;
@@ -88,7 +88,7 @@ impl MaybeAsErrorField for DayPeriodNameLength {
 /// 🚧 This trait is considered unstable; it may change at any time, in breaking or non-breaking ways,
 /// including in SemVer minor releases. Do not implement this trait in userland unless you are prepared for things to occasionally break.
 /// </div>
-#[allow(missing_docs)]
+#[expect(missing_docs)]
 pub trait NamesContainer<M: DynamicDataMarker, Variables>: UnstableSealed
 where
     Variables: PartialEq + Copy + fmt::Debug,
@@ -132,7 +132,6 @@ impl_holder_trait!(tz::MzSpecificShortV1);
 impl_holder_trait!(tz::MzPeriodV1);
 
 /// An error returned by [`MaybePayload`].
-#[allow(missing_docs)]
 #[derive(Debug, Copy, Clone, displaydoc::Display)]
 #[non_exhaustive]
 pub enum MaybePayloadError {
@@ -165,7 +164,7 @@ impl MaybePayloadError {
 /// 🚧 This trait is considered unstable; it may change at any time, in breaking or non-breaking ways,
 /// including in SemVer minor releases. Do not implement this trait in userland unless you are prepared for things to occasionally break.
 /// </div>
-#[allow(missing_docs)]
+#[expect(missing_docs)]
 pub trait MaybePayload<M: DynamicDataMarker, Variables>: UnstableSealed {
     fn new_empty() -> Self;
     fn load_put<P>(
@@ -221,7 +220,6 @@ impl<M: DynamicDataMarker, Variables> From<()> for DataPayloadWithVariables<M, V
 }
 
 /// Borrowed version of [`DataPayloadWithVariables`].
-#[allow(missing_docs)]
 pub struct DataPayloadWithVariablesBorrowed<'data, M: DynamicDataMarker, Variables> {
     pub(crate) inner: OptionalNames<Variables, &'data <M::DataStruct as Yokeable<'data>>::Output>,
 }
@@ -430,7 +428,7 @@ where
 /// is_trait_implemented::<TimeFieldSet, CompositeDateTimeFieldSet>();
 /// is_trait_implemented::<TimeFieldSet, CompositeFieldSet>();
 /// ```
-#[allow(missing_docs)]
+#[expect(missing_docs)]
 // This trait is implicitly sealed due to sealed supertraits
 pub trait DateTimeNamesFrom<M: DateTimeNamesMarker>: DateTimeNamesMarker {
     fn map_year_names(

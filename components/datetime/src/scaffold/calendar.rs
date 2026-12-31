@@ -376,7 +376,7 @@ impl FormattableAnyCalendarKind {
 
 #[test]
 fn test_calendar_fallback() {
-    #[allow(non_local_definitions)] // only used in this test
+    #[expect(non_local_definitions, reason = "only used in this test")]
     impl PartialEq for FormattableAnyCalendar {
         fn eq(&self, other: &Self) -> bool {
             self.any_calendar.kind() == other.any_calendar.kind()

@@ -61,7 +61,7 @@ use super::{AsULE, EncodeAsVarULE, UleError, VarULE, ULE};
 ///
 /// See the module for examples.
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Clone)]
-#[allow(clippy::exhaustive_structs)] // well-defined type
+#[expect(clippy::exhaustive_structs, reason = "well-defined type")]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct VarTuple<A, B> {
     pub sized: A,
@@ -72,7 +72,7 @@ pub struct VarTuple<A, B> {
 ///
 /// See the module for examples.
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
-#[allow(clippy::exhaustive_structs)] // well-defined type
+#[expect(clippy::exhaustive_structs, reason = "well-defined type")]
 #[repr(C)]
 pub struct VarTupleULE<A: AsULE, V: VarULE + ?Sized> {
     pub sized: A::ULE,
