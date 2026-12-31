@@ -8,7 +8,7 @@ use crate::Yokeable;
 /// and passes it to `f`.
 ///
 /// See [`Yokeable::transform_mut`] for why this is safe, noting that no `'static` return type
-/// can leak data from the cart or Yokeable.
+/// can leak data from the cart or `Yokeable`.
 #[inline]
 pub(crate) fn transform_mut_yokeable<'a, Y, F, R>(yokeable: &'a mut Y, f: F) -> R
 where

@@ -16,7 +16,7 @@ use core::ops::{Deref, DerefMut};
 /// field retagging (`noalias` / `dereferenceable`) in `rustc` and Miri while preserving
 /// layout niches of `T` (unlike `MaybeUninit<T>`, which is a `union` and strips all niches).
 ///
-/// See [#3696] and [#2095] for testcases where `Yoke` fails under miri's field-retagging mode
+/// See [#3696] and [#2095] for test cases where `Yoke` fails under Miri's field-retagging mode
 /// if not using [`KindaSortaDangling`].
 ///
 /// After [RFC 3336] lands publicly we can use `MaybeDangling` directly instead.

@@ -12,7 +12,7 @@ use core::marker::PhantomData;
 /// example, `Cow<'static, T>` implements `Yokeable<'a>` (for all `'a`).
 ///
 /// One can use
-/// `Yokeable::Output` on this trait to obtain the "lifetime'd" value of the `Cow<'static, T>`,
+/// `Yokeable::Output` on this trait to obtain the `lifetime'd` value of the `Cow<'static, T>`,
 /// e.g. `<Cow<'static, T> as Yokeable<'a>'>::Output` is `Cow<'a, T>`.
 ///
 /// A [`Yokeable`] type is essentially one with a covariant lifetime parameter,
@@ -24,7 +24,7 @@ use core::marker::PhantomData;
 ///
 /// While Rust does not yet have GAT syntax, for the purpose of this documentation
 /// we shall refer to "`Self` with a lifetime `'a`" with the syntax `Self<'a>`.
-/// Self<'static> is a stand-in for the HKT Self<'_>: lifetime -> type.
+/// `Self<'static>` is a stand-in for the HKT `Self<'_>: lifetime -> type`.
 ///
 /// With this terminology, [`Yokeable`]  exposes ways to cast between `Self<'static>` and `Self<'a>` generically.
 /// This is useful for turning covariant lifetimes to _dynamic_ lifetimes, where `'static` is
@@ -222,16 +222,16 @@ pub unsafe trait Yokeable<'a>: 'static {
     /// ```
     ///
     /// More formally, a reference to an object that `f` assigns to a reference
-    /// in Self<'a> could be obtained from:
-    ///  - a local variable: the compiler rejects the assignment because 'a certainly
-    ///    outlives local variables in f.
-    ///  - a field in its argument: because of the for<'b> bound, the call to `f`
-    ///    must be valid for a particular 'b that is strictly shorter than 'a. Thus,
+    /// in `Self<'a>` could be obtained from:
+    ///  - a local variable: the compiler rejects the assignment because `'a` certainly
+    ///    outlives local variables in `f`.
+    ///  - a field in its argument: because of the `for<'b>` bound, the call to `f`
+    ///    must be valid for a particular `'b` that is strictly shorter than `'a`. Thus,
     ///    the compiler rejects the assignment.
-    ///  - a reference field in Self<'a>: this does not extend the set of
-    ///    non-static lifetimes reachable from Self<'a>, so this is fine.
-    ///  - one of f's captures: since F: 'static, the resulting reference must refer
-    ///    to 'static data.
+    ///  - a reference field in `Self<'a>`: this does not extend the set of
+    ///    non-static lifetimes reachable from `Self<'a>`, so this is fine.
+    ///  - one of `f`'s captures: since `F: 'static`, the resulting reference must refer
+    ///    to `'static` data.
     ///  - a static or `thread_local` variable: ditto.
     fn transform_mut<F>(&'a mut self, f: F)
     where

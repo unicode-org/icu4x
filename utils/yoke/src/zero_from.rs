@@ -18,7 +18,7 @@ where
     <C as Deref>::Target: 'static,
 {
     /// Construct a [`Yoke`]`<Y, C>` from a cart implementing `StableDeref` by zero-copy cloning
-    /// the cart to `Y` and then yokeing that object to the cart.
+    /// the cart to `Y` and then yoking that object to the cart.
     ///
     /// The type `Y` must implement [`ZeroFrom`]`<C::Target>`. This trait is auto-implemented
     /// on many common types and can be custom implemented or derived in order to make it easier

@@ -238,7 +238,7 @@ impl<Y: for<'a> Yokeable<'a>, C: StableDeref> Yoke<Y, C>
 where
     <C as Deref>::Target: 'static,
 {
-    /// Construct a [`Yoke`] by yokeing an object to a cart in a closure.
+    /// Construct a [`Yoke`] by yoking an object to a cart in a closure.
     ///
     /// The closure can read and write data outside of its scope, but data it returns
     /// may borrow only from the argument passed to the closure.
@@ -333,7 +333,7 @@ where
         }
     }
 
-    /// Construct a [`Yoke`] by yokeing an object to a cart. If an error occurs in the
+    /// Construct a [`Yoke`] by yoking an object to a cart. If an error occurs in the
     /// deserializer function, the error is passed up to the caller.
     ///
     /// Call sites for this function may not compile pre-1.61; if this still happens, use
@@ -836,7 +836,7 @@ impl<Y: for<'a> Yokeable<'a>, C: CartablePointerLike> Yoke<Y, CartableOptionPoin
 ///
 /// This trait can also be implemented on aggregates of such types like `Option<T: CloneableCart>` and `(T: CloneableCart, U: CloneableCart)`.
 ///
-/// Essentially, all data that could be referenced by a Yokeable (i.e. data that is referenced via a [`StableDeref`]) must retain the same
+/// Essentially, all data that could be referenced by a `Yokeable` (i.e. data that is referenced via a [`StableDeref`]) must retain the same
 /// pointer and ownership semantics once cloned.
 pub unsafe trait CloneableCart: Clone {}
 
@@ -855,7 +855,7 @@ unsafe impl<'a, T: ?Sized> CloneableCart for &'a T {}
 unsafe impl CloneableCart for () {}
 
 /// Clone requires that the cart type `C` derefs to the same address after it is cloned. This works for
-/// Rc, Arc, and &'a T.
+/// `Rc`, `Arc`, and `&'a T`.
 ///
 /// For other cart types, clone `.backing_cart()` and re-use `.attach_to_cart()`; however, doing
 /// so may lose mutations performed via `.with_mut()`.
@@ -1468,7 +1468,7 @@ where
     /// This is a bit more efficient than cloning the [`Yoke`] and then calling
     /// [`Yoke::try_map_with_cart`] because it will not clone fields that are going to be discarded.
     ///
-    /// If access to the old [`Yokeable`] `Y` is sufficient to producethe new [`Yokeable`] `P`,
+    /// If access to the old [`Yokeable`] `Y` is sufficient to produce the new [`Yokeable`] `P`,
     /// then [`Yoke::try_map_project_cloned`] should be preferred, as `try_map_with_cart_cloned`
     /// places additional constraints on the cart.
     pub fn try_map_with_cart_cloned<'this, P, F, E>(&'this self, f: F) -> Result<Yoke<P, C>, E>
@@ -1784,15 +1784,15 @@ impl<Y: for<'a> Yokeable<'a>, C> Yoke<Y, C> {
 
 /// # Safety docs for `*map_project*()`
 ///
-/// (Docs are on a private const to allow the use of `compile_fail` doctests)
+/// (Docs are on a private `const` to allow the use of `compile_fail` doctests)
 ///
 /// This is safe to perform because of the choice of lifetimes on `f`, that is,
 /// `for<a> fn(<Y as Yokeable<'a>>::Output, &'a ()) -> <P as Yokeable<'a>>::Output`.
 ///
 /// Note that correctness arguments are similar if you replace `fn` with `FnOnce`.
 ///
-/// What we want this function to do is take a Yokeable (`Y`) that is borrowing from the cart, and
-/// produce another Yokeable (`P`) that also borrows from the same cart. There are a couple potential
+/// What we want this function to do is take a `Yokeable` (`Y`) that is borrowing from the cart, and
+/// produce another `Yokeable` (`P`) that also borrows from the same cart. There are a couple potential
 /// hazards here:
 ///
 /// - `P` ends up borrowing data from `Y` (or elsewhere) that did _not_ come from the cart,
@@ -1924,8 +1924,8 @@ const _: () = ();
 /// write `&'a T`, an implied bound of `T: 'a` materializes and is stored alongside it, since references cannot refer
 /// to data that itself refers to data of shorter lifetimes. If a reference is valid, its referent must be valid for
 /// the duration of the reference's lifetime, so every reference *inside* its referent must also be valid, giving us `T: 'a`.
-/// This kind of constraint is often called a "well formedness" constraint: `&'a T` is not "well formed" without that
-/// bound, and rustc is being helpful by giving it to us for free.
+/// This kind of constraint is often called a "well-formedness" constraint: `&'a T` is not "well formed" without that
+/// bound, and `rustc` is being helpful by giving it to us for free.
 ///
 /// Unfortunately, this messes with our universal quantification. The `for<'de>` is no longer "For all lifetimes `'de`",
 /// it is "for all lifetimes `'de` *where `CT: 'de`*". And if `CT` borrows from somewhere (with lifetime `'ct`), then we get a
@@ -2013,7 +2013,7 @@ const _: () = ();
 /// println!("{:?}", yoke.get());
 /// ```
 ///
-/// It is dangerous if allowed to transform (testcase from #2926)
+/// It is dangerous if allowed to transform (test case from #2926)
 ///
 /// ```rust,compile_fail,E0597
 /// use yoke::Yoke;
