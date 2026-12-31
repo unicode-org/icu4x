@@ -127,7 +127,9 @@ pub struct RuleBreakIterator<'data, 's, Y: RuleBreakType> {
     pub(crate) input: Y::IterAttr<'s>,
     pub(crate) iter: Y::IterAttr<'s>,
     pub(crate) len: usize,
-    pub(crate) current_pos_data: Option<(usize, Y::CharType)>,
+    // The offset, the character, and its break property. The property is kept because
+    // each character is first the right side of a rule, and then the left side.
+    pub(crate) current_pos_data: Option<(usize, Y::CharType, u8)>,
     pub(crate) result_cache: ResultCache,
     pub(crate) data: &'data RuleBreakData<'data>,
     pub(crate) complex: Option<ComplexPayloadsBorrowed<'data>>,
@@ -156,20 +158,7 @@ impl<Y: RuleBreakType> Iterator for RuleBreakIterator<'_, '_, Y> {
     fn next(&mut self) -> Option<Self::Item> {
         // If we have break point cache by previous run, return this result
         if let Some(&first_result) = self.result_cache.as_slice().first() {
-            let mut i = 0;
-            loop {
-                if i == first_result {
-                    self.result_cache.next();
-                    return self.get_current_position();
-                }
-                i += self.get_current_codepoint().map_or(0, Y::char_len);
-                self.advance_iter();
-                if self.is_eof() {
-                    self.result_cache = Default::default();
-                    self.boundary_property = self.data.complex_property;
-                    return Some(self.len);
-                }
-            }
+            return Some(self.advance_to_cached_break(first_result));
         }
 
         if self.is_eof() {
@@ -197,15 +186,17 @@ impl<Y: RuleBreakType> Iterator for RuleBreakIterator<'_, '_, Y> {
             }
         }
 
-        'a: loop {
-            debug_assert!(!self.is_eof());
-            let left_codepoint = self.get_current_codepoint()?;
-            let left_prop = self.get_break_property(left_codepoint);
-            self.advance_iter();
+        debug_assert!(!self.is_eof());
+        let mut left_pos_data = self.current_pos_data?;
+        // The loop uses a local copy of the iterator. `stop_at` writes it back.
+        let mut iter = self.iter.clone();
 
-            let Some(right_prop) = self.get_current_break_property() else {
-                self.boundary_property = left_prop;
-                return Some(self.len);
+        'a: loop {
+            let (_, left_codepoint, left_prop) = left_pos_data;
+            let pos_data = self.next_pos_data(&mut iter);
+
+            let Some(right_pos_data @ (_, _, right_prop)) = pos_data else {
+                return Some(self.stop_at(iter, None, left_prop));
             };
 
             // Some scripts rules doesn't have segmentation rules, we have to use LSTM (or dictionary) segmenter.
@@ -213,9 +204,10 @@ impl<Y: RuleBreakType> Iterator for RuleBreakIterator<'_, '_, Y> {
             if Y::CAN_CONTAIN_SA && right_prop == self.data.complex_property {
                 if left_prop != self.data.complex_property {
                     // break before SA
-                    self.boundary_property = left_prop;
-                    return self.get_current_position();
+                    return Some(self.stop_at(iter, pos_data, left_prop));
                 }
+                self.iter = iter.clone();
+                self.current_pos_data = pos_data;
                 let break_offset = (self.handle_complex)(self, left_codepoint);
                 self.boundary_property = self.data.complex_property;
                 if break_offset.is_some() {
@@ -224,53 +216,57 @@ impl<Y: RuleBreakType> Iterator for RuleBreakIterator<'_, '_, Y> {
             }
 
             match self.data.get_break_state_from_table(left_prop, right_prop) {
-                BreakState::Keep => continue,
+                BreakState::Keep => {
+                    left_pos_data = right_pos_data;
+                }
                 BreakState::Break | BreakState::NoMatch => {
-                    self.boundary_property = left_prop;
-                    return self.get_current_position();
+                    return Some(self.stop_at(iter, pos_data, left_prop));
                 }
                 BreakState::Index(mut index) | BreakState::Intermediate(mut index) => {
                     // This isn't simple rule set. We need marker to restore iterator to previous position.
-                    let mut previous_iter = self.iter.clone();
-                    let mut previous_pos_data = self.current_pos_data;
+                    let mut previous_iter = iter.clone();
+                    let mut previous_pos_data = pos_data;
                     let mut previous_left_prop = left_prop;
 
                     loop {
-                        self.advance_iter();
+                        let pos_data = self.next_pos_data(&mut iter);
 
-                        let Some(prop) = self.get_current_break_property() else {
+                        let Some(right_pos_data @ (_, _, prop)) = pos_data else {
                             // Reached EOF. But we are analyzing multiple characters now, so next break may be previous point.
-                            self.boundary_property = index;
-                            if (self
+                            if self
                                 .data
-                                .get_break_state_from_table(index, self.data.eot_property))
+                                .get_break_state_from_table(index, self.data.eot_property)
                                 == BreakState::NoMatch
                             {
-                                self.boundary_property = previous_left_prop;
-                                self.iter = previous_iter;
-                                self.current_pos_data = previous_pos_data;
-                                return self.get_current_position();
+                                return Some(self.stop_at(
+                                    previous_iter,
+                                    previous_pos_data,
+                                    previous_left_prop,
+                                ));
                             }
                             // EOF
-                            return Some(self.len);
+                            return Some(self.stop_at(iter, None, index));
                         };
 
                         let previous_break_state_is_cp_prop =
                             index <= self.data.last_codepoint_property;
 
                         match self.data.get_break_state_from_table(index, prop) {
-                            BreakState::Keep => continue 'a,
+                            BreakState::Keep => {
+                                left_pos_data = right_pos_data;
+                                continue 'a;
+                            }
                             BreakState::NoMatch => {
-                                self.boundary_property = previous_left_prop;
-                                self.iter = previous_iter;
-                                self.current_pos_data = previous_pos_data;
-                                return self.get_current_position();
+                                return Some(self.stop_at(
+                                    previous_iter,
+                                    previous_pos_data,
+                                    previous_left_prop,
+                                ));
                             }
                             BreakState::Break => {
                                 // The property of the text before this break is the one kept with
                                 // the marker, e.g. ALetter for ALetter Extend* (WB4).
-                                self.boundary_property = previous_left_prop;
-                                return self.get_current_position();
+                                return Some(self.stop_at(iter, pos_data, previous_left_prop));
                             }
                             BreakState::Intermediate(i) => {
                                 index = i;
@@ -278,16 +274,16 @@ impl<Y: RuleBreakType> Iterator for RuleBreakIterator<'_, '_, Y> {
                                     // Move marker
                                     previous_left_prop = index;
                                 }
-                                previous_iter = self.iter.clone();
-                                previous_pos_data = self.current_pos_data;
+                                previous_iter = iter.clone();
+                                previous_pos_data = pos_data;
                             }
                             BreakState::Index(i) => {
                                 if previous_break_state_is_cp_prop {
                                     // Move marker. The text before it is in the state before this
                                     // character, e.g. ALetter Extend* is ALetter (WB4), not the
                                     // state this character starts, e.g. ALetter_MidNumLet.
-                                    previous_iter = self.iter.clone();
-                                    previous_pos_data = self.current_pos_data;
+                                    previous_iter = iter.clone();
+                                    previous_pos_data = pos_data;
                                     previous_left_prop = index;
                                 }
                                 index = i;
@@ -300,9 +296,55 @@ impl<Y: RuleBreakType> Iterator for RuleBreakIterator<'_, '_, Y> {
     }
 }
 
-impl<Y: RuleBreakType> RuleBreakIterator<'_, '_, Y> {
+impl<'s, Y: RuleBreakType> RuleBreakIterator<'_, 's, Y> {
+    /// Moves to a break and returns its offset. `pos_data` is `None` at the end of the text.
+    #[inline]
+    fn stop_at(
+        &mut self,
+        iter: Y::IterAttr<'s>,
+        pos_data: Option<(usize, Y::CharType, u8)>,
+        boundary_property: u8,
+    ) -> usize {
+        self.iter = iter;
+        self.current_pos_data = pos_data;
+        self.boundary_property = boundary_property;
+        pos_data.map_or(self.len, |(pos, _, _)| pos)
+    }
+
     pub(crate) fn advance_iter(&mut self) {
-        self.current_pos_data = self.iter.next();
+        let mut iter = self.iter.clone();
+        self.current_pos_data = self.next_pos_data(&mut iter);
+        self.iter = iter;
+    }
+
+    #[inline]
+    fn next_pos_data(&self, iter: &mut Y::IterAttr<'s>) -> Option<(usize, Y::CharType, u8)> {
+        iter.next()
+            .map(|(pos, codepoint)| (pos, codepoint, self.get_break_property(codepoint)))
+    }
+
+    /// Moves to the next break in `result_cache`, which is `distance` code units
+    /// after the current position, and returns its offset.
+    pub(crate) fn advance_to_cached_break(&mut self, distance: usize) -> usize {
+        let break_pos = self.get_current_position().unwrap_or(self.len) + distance;
+        let mut iter = self.iter.clone();
+        let mut pos_data = self.current_pos_data;
+        if distance > 0 {
+            pos_data = iter
+                .find(|&(pos, _)| pos >= break_pos)
+                .map(|(pos, codepoint)| (pos, codepoint, self.get_break_property(codepoint)));
+        }
+        debug_assert_eq!(
+            pos_data.map_or(self.len, |(pos, _, _)| pos),
+            break_pos,
+            "a complex break should be at a character boundary"
+        );
+        if pos_data.is_some() {
+            self.result_cache.next();
+        } else {
+            self.result_cache = Default::default();
+        }
+        self.stop_at(iter, pos_data, self.data.complex_property)
     }
 
     pub(crate) fn is_eof(&self) -> bool {
@@ -310,19 +352,14 @@ impl<Y: RuleBreakType> RuleBreakIterator<'_, '_, Y> {
     }
 
     pub(crate) fn get_current_break_property(&self) -> Option<u8> {
-        self.get_current_codepoint()
-            .map(|c| self.get_break_property(c))
+        self.current_pos_data.map(|(_, _, property)| property)
     }
 
     pub(crate) fn get_current_position(&self) -> Option<usize> {
-        self.current_pos_data.map(|(pos, _)| pos)
+        self.current_pos_data.map(|(pos, _, _)| pos)
     }
 
-    pub(crate) fn get_current_codepoint(&self) -> Option<Y::CharType> {
-        self.current_pos_data.map(|(_, codepoint)| codepoint)
-    }
-
-    fn get_break_property(&self, codepoint: Y::CharType) -> u8 {
+    pub(crate) fn get_break_property(&self, codepoint: Y::CharType) -> u8 {
         // Note: Default value is 0 == UNKNOWN
         if let Some(locale_override) = &self.locale_override {
             let property = locale_override
