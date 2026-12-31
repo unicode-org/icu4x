@@ -46,7 +46,7 @@ const LIMIT_18_DIGITS: u64 = 1_000_000_000_000_000_000;
 /// );
 /// ```
 ///
-/// From &str
+/// From `&str`
 ///
 /// ```
 /// use icu::plurals::PluralOperands;

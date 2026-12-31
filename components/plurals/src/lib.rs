@@ -132,42 +132,42 @@ pub enum PluralCategory {
     ///
     /// Examples of numbers having this category:
     ///
-    /// - 0 in Arabic (ar), Latvian (lv)
-    /// - 10~20, 30, 40, 50, ... in Latvian (lv)
+    /// - 0 in Arabic (`ar`), Latvian (`lv`)
+    /// - 10-20, 30, 40, 50, ... in Latvian (`lv`)
     Zero = 0,
     /// CLDR "one" plural category. Signifies the singular form in many languages.
     ///
     /// Examples of numbers having this category:
     ///
-    /// - 0 in French (fr), Portuguese (pt), ...
-    /// - 1 in English (en) and most other languages
-    /// - 2.1 in Filipino (fil), Croatian (hr), Latvian (lv), Serbian (sr)
-    /// - 2, 3, 5, 7, 8, ... in Filipino (fil)
+    /// - 0 in French (`fr`), Portuguese (`pt`), ...
+    /// - 1 in English (`en`) and most other languages
+    /// - 2.1 in Filipino (`fil`), Croatian (`hr`), Latvian (`lv`), Serbian (`sr`)
+    /// - 2, 3, 5, 7, 8, ... in Filipino (`fil`)
     One = 1,
     /// CLDR "two" plural category. Used in Arabic, Hebrew, and Slovenian, among others.
     ///
     /// Examples of numbers having this category:
     ///
-    /// - 2 in Arabic (ar), Hebrew (iw), Slovenian (sl)
-    /// - 2.0 in Arabic (ar)
+    /// - 2 in Arabic (`ar`), Hebrew (`iw`), Slovenian (`sl`)
+    /// - 2.0 in Arabic (`ar`)
     Two = 2,
     /// CLDR "few" plural category. Used in Romanian, Polish, Russian, and others.
     ///
     /// Examples of numbers having this category:
     ///
-    /// - 0 in Romanian (ro)
-    /// - 1.2 in Croatian (hr), Romanian (ro), Slovenian (sl), Serbian (sr)
-    /// - 2 in Polish (pl), Russian (ru), Czech (cs), ...
-    /// - 5 in Arabic (ar), Lithuanian (lt), Romanian (ro)
+    /// - 0 in Romanian (`ro`)
+    /// - 1.2 in Croatian (`hr`), Romanian (`ro`), Slovenian (`sl`), Serbian (`sr`)
+    /// - 2 in Polish (`pl`), Russian (`ru`), Czech (`cs`), ...
+    /// - 5 in Arabic (`ar`), Lithuanian (`lt`), Romanian (`ro`)
     Few = 3,
     /// CLDR "many" plural category. Used in Polish, Russian, Ukrainian, and others.
     ///
     /// Examples of numbers having this category:
     ///
-    /// - 0 in Polish (pl)
-    /// - 1.0 in Czech (cs), Slovak (sk)
-    /// - 1.1 in Czech (cs), Lithuanian (lt), Slovak (sk)
-    /// - 15 in Arabic (ar), Polish (pl), Russian (ru), Ukrainian (uk)
+    /// - 0 in Polish (`pl`)
+    /// - 1.0 in Czech (`cs`), Slovak (`sk`)
+    /// - 1.1 in Czech (`cs`), Lithuanian (`lt`), Slovak (`sk`)
+    /// - 15 in Arabic (`ar`), Polish (`pl`), Russian (`ru`), Ukrainian (`uk`)
     Many = 4,
     /// CLDR "other" plural category, used as a catch-all. Each language supports it, and it
     /// is also used as a fail safe result for in case no better match can be identified.
@@ -177,9 +177,9 @@ pub enum PluralCategory {
     ///
     /// Examples of numbers having this category:
     ///
-    /// - 0 in English (en), German (de), Spanish (es), ...
-    /// - 1 in Japanese (ja), Korean (ko), Chinese (zh), Thai (th), ...
-    /// - 2 in English (en), German (de), Spanish (es), ...
+    /// - 0 in English (`en`), German (`de`), Spanish (`es`), ...
+    /// - 1 in Japanese (`ja`), Korean (`ko`), Chinese (`zh`), Thai (`th`), ...
+    /// - 2 in English (`en`), German (`de`), Spanish (`es`), ...
     Other = 5,
 }
 
@@ -218,11 +218,11 @@ impl PluralCategory {
         .copied()
     }
 
-    /// Returns the [`PluralCategory`] corresponding to given TR35 string.
+    /// Returns the [`PluralCategory`] corresponding to given UTS 35 string.
     pub fn get_for_cldr_string(category: &str) -> Option<PluralCategory> {
         Self::get_for_cldr_bytes(category.as_bytes())
     }
-    /// Returns the [`PluralCategory`] corresponding to given TR35 string as bytes
+    /// Returns the [`PluralCategory`] corresponding to given UTS 35 string as bytes
     pub fn get_for_cldr_bytes(category: &[u8]) -> Option<PluralCategory> {
         match category {
             b"zero" => Some(PluralCategory::Zero),

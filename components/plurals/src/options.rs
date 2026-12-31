@@ -32,7 +32,7 @@ impl PluralRulesOptions {
         Self { rule_type: None }
     }
 
-    /// Auguments the struct with the set [`PluralRuleType`].
+    /// Augments the struct with the set [`PluralRuleType`].
     pub const fn with_type(mut self, rule_type: PluralRuleType) -> Self {
         self.rule_type = Some(rule_type);
         self
