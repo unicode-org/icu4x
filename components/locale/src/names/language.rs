@@ -1866,7 +1866,7 @@ impl QualifiersOwned {
 /// Borrowed variants representation to avoid heap allocation.
 ///
 /// Note: if a compiled-data-only constructor is added in the future,
-/// this will need a new variant for a vec of borrowed variant names.
+/// this will need a new variant for a `Vec` of borrowed variant names.
 #[derive(Debug, Clone, Copy)]
 enum BorrowedVariants<'a> {
     One(NameOrFallback<'a>),

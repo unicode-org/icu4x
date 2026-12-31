@@ -292,7 +292,7 @@ pub struct LanguageStrStrPair<'a>(
 /// field contains aliases for sign language and region, so that it is not
 /// necessary to search the data unless the input is a sign language.
 ///
-/// The algorithm in tr35 is not guaranteed to terminate on data other than what
+/// The algorithm in UTS #35 is not guaranteed to terminate on data other than what
 /// is currently in CLDR. For this reason, it is not a good idea to attempt to add
 /// or modify aliases for use in this structure.
 ///

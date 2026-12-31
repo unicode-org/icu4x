@@ -20,7 +20,7 @@ use icu_locale_fallback::provider::LocaleLikelySubtagsLanguageV1;
 use icu_provider::prelude::*;
 use tinystr::TinyAsciiStr;
 
-/// Implements the algorithm defined in *[UTS #35: Annex C, LocaleId Canonicalization]*.
+/// Implements the algorithm defined in *[UTS #35: Annex C, `LocaleId` Canonicalization]*.
 ///
 /// # Examples
 ///
@@ -35,7 +35,7 @@ use tinystr::TinyAsciiStr;
 /// assert_eq!(locale, "ja-Latn-alalc97-fonipa".parse().unwrap());
 /// ```
 ///
-/// [UTS #35: Annex C, LocaleId Canonicalization]: https://unicode.org/reports/tr35/#LocaleId_Canonicalization
+/// [UTS #35: Annex C, `LocaleId` Canonicalization]: https://unicode.org/reports/tr35/#LocaleId_Canonicalization
 #[derive(Debug)]
 pub struct LocaleCanonicalizer<Expander = LocaleExpander> {
     /// Data to support canonicalization.
@@ -301,10 +301,10 @@ impl<Expander: AsRef<LocaleExpander>> LocaleCanonicalizer<Expander> {
     /// depending up the results of running the canonicalization algorithm
     /// from <https://unicode.org/reports/tr35/#LocaleId_Canonicalization>.
     ///
-    /// Some BCP47 canonicalization data is not part of the CLDR json package. Because
+    /// Some BCP-47 canonicalization data is not part of the CLDR JSON package. Because
     /// of this, some canonicalizations are not performed, e.g. the canonicalization of
     /// `und-u-ca-islamicc` to `und-u-ca-islamic-civil`. This will be fixed in a future
-    /// release once the missing data has been added to the CLDR json data. See:
+    /// release once the missing data has been added to the CLDR JSON data. See:
     /// <https://github.com/unicode-org/icu4x/issues/746>
     ///
     /// # Examples
@@ -497,7 +497,7 @@ impl<Expander: AsRef<LocaleExpander>> LocaleCanonicalizer<Expander> {
     }
 
     fn canonicalize_language_variant_fallbacks(&self, lid: &mut LanguageIdentifier) -> bool {
-        // These language/variant comibnations have around 20 rules
+        // These language/variant combinations have around 20 rules
         for LanguageStrStrPair(lang, raw_variants, raw_to) in self
             .aliases
             .get()

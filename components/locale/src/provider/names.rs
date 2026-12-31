@@ -37,10 +37,10 @@ pub struct MenuNameParts<'data> {
 #[cfg_attr(feature = "datagen", derive(serde::Serialize, databake::Bake))]
 #[cfg_attr(feature = "datagen", databake(path = icu_locale::provider::names))]
 pub struct LocaleNamesEssentials<'data> {
-    /// The pattern used to combine the base language name with qualifiers (e.g., `"{0} ({1})"`).
+    /// The pattern used to combine the base language name with qualifiers (e.g., `{0} ({1})`).
     #[cfg_attr(feature = "serde", serde(borrow))]
     pub locale_pattern: VarZeroCow<'data, DoublePlaceholderPattern>,
-    /// The separator used to join multiple qualifiers (e.g., `"{0}, {1}"`).
+    /// The separator used to join multiple qualifiers (e.g., `{0}, {1}`).
     #[cfg_attr(feature = "serde", serde(borrow))]
     pub locale_separator: VarZeroCow<'data, DoublePlaceholderPattern>,
 }
