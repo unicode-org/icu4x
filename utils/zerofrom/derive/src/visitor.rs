@@ -3,7 +3,7 @@
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
 //! Visitor for determining whether a type has type and non-static lifetime parameters
-//! (duplicated in yoke/derive/src/visitor.rs)
+//! (duplicated in `yoke/derive/src/visitor.rs`)
 
 use std::collections::HashMap;
 use syn::visit::{visit_lifetime, visit_type, visit_type_path, Visit};
