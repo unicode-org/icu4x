@@ -173,6 +173,67 @@ export class EmojiSetData {
         }
     }
 
+    /**
+     * Create a map for the `Emoji_Variations` property, using compiled data.
+     *
+     * See the [Rust documentation for `EmojiVariations`](https://docs.rs/icu/2.4.0/icu/properties/props/struct.EmojiVariations.html) for more information.
+     */
+    static createVariations() {
+
+        const result = wasm.icu4x_EmojiSetData_create_variations_mv1();
+
+        try {
+            return new EmojiSetData(diplomatRuntime.internalConstructor, result, []);
+        }
+
+        finally {
+            diplomatRuntime.FUNCTION_PARAM_ALLOC.clean();
+        }
+    }
+
+    /**
+     * Create a map for the `Emoji_Variations` property, using a particular data source.
+     *
+     * See the [Rust documentation for `EmojiVariations`](https://docs.rs/icu/2.4.0/icu/properties/props/struct.EmojiVariations.html) for more information.
+     */
+    static createVariationsWithProvider(provider) {
+        const diplomatReceive = new diplomatRuntime.DiplomatReceiveBuf(wasm, 5, 4, true);
+
+
+        const result = wasm.icu4x_EmojiSetData_create_variations_with_provider_mv1(diplomatReceive.buffer, provider instanceof DataProvider ? provider.ffiValue : typeError('provider', 'DataProvider'));
+
+        try {
+            if (!diplomatReceive.resultFlag) {
+                const cause = new DataError(diplomatRuntime.internalConstructor, diplomatRuntime.enumDiscriminant(wasm, diplomatReceive.buffer));
+                throw new globalThis.Error('DataError.' + cause.value, { cause });
+            }
+            return new EmojiSetData(diplomatRuntime.internalConstructor, diplomatRuntime.ptrRead(wasm, diplomatReceive.buffer), []);
+        }
+
+        finally {
+            diplomatRuntime.FUNCTION_PARAM_ALLOC.clean();
+            diplomatReceive.free();
+        }
+    }
+
+    /**
+     * Get the `Emoji_Variations` value for a given character, using compiled data
+     *
+     * See the [Rust documentation for `for_char`](https://docs.rs/icu/2.4.0/icu/properties/props/trait.EmojiSet.html#tymethod.for_char) for more information.
+     */
+    static emojiVariationsForChar(ch) {
+
+        const result = wasm.icu4x_EmojiSetData_emoji_variations_for_char_mv1(ch);
+
+        try {
+            return result;
+        }
+
+        finally {
+            diplomatRuntime.FUNCTION_PARAM_ALLOC.clean();
+        }
+    }
+
     constructor(symbol, ptr, selfEdge) {
         return this.#internalConstructor(...arguments)
     }

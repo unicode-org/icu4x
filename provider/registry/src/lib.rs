@@ -224,6 +224,7 @@ macro_rules! registry(
             icu::properties::provider::PropertyEnumWordBreakV1: PropertyEnumWordBreakV1,
             icu::properties::provider::PropertyEnumBidiMirroringGlyphV1: PropertyEnumBidiMirroringGlyphV1,
             icu::properties::provider::PropertyBinaryBasicEmojiV1: PropertyBinaryBasicEmojiV1,
+            icu::properties::provider::PropertyBinaryEmojiVariationsV1: PropertyBinaryEmojiVariationsV1,
             icu::properties::provider::PropertyScriptWithExtensionsV1: PropertyScriptWithExtensionsV1,
             icu::segmenter::provider::SegmenterDictionaryExtendedV2: SegmenterDictionaryExtendedV2,
             icu::segmenter::provider::SegmenterDictionaryAutoV2: SegmenterDictionaryAutoV2,

@@ -136,6 +136,7 @@ const RSCD_GLOB: &[&str] = &[
     "ucd/DerivedCoreProperties.txt",
     "ucd/DerivedNormalizationProps.txt",
     "ucd/emoji/emoji-data.txt",
+    "ucd/emoji/emoji-variation-sequences.txt",
     "ucd/extracted/DerivedBidiClass.txt",
     "ucd/extracted/DerivedBinaryProperties.txt",
     "ucd/extracted/DerivedCombiningClass.txt",

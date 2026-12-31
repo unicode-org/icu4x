@@ -103,6 +103,7 @@ const _: () = {
     impl_property_binary_emoji_modifier_v1!(Baked);
     impl_property_binary_emoji_presentation_v1!(Baked);
     impl_property_binary_emoji_v1!(Baked);
+    impl_property_binary_emoji_variations_v1!(Baked);
     impl_property_binary_extended_pictographic_v1!(Baked);
     impl_property_binary_extender_v1!(Baked);
     impl_property_binary_full_composition_exclusion_v1!(Baked);
@@ -752,6 +753,12 @@ icu_provider::data_marker!(
     is_singleton = true
 );
 icu_provider::data_marker!(
+    /// `PropertyBinaryEmojiVariationsV1`
+    PropertyBinaryEmojiVariationsV1,
+    PropertyUnicodeSet<'static>,
+    is_singleton = true
+);
+icu_provider::data_marker!(
     /// `PropertyScriptWithExtensionsV1`
     PropertyScriptWithExtensionsV1,
     ScriptWithExtensionsProperty<'static>,
@@ -902,6 +909,7 @@ pub const MARKERS: &[DataMarkerInfo] = &[
     PropertyEnumWordBreakV1::INFO,
     PropertyEnumBidiMirroringGlyphV1::INFO,
     PropertyBinaryBasicEmojiV1::INFO,
+    PropertyBinaryEmojiVariationsV1::INFO,
     PropertyScriptWithExtensionsV1::INFO,
 ];
 

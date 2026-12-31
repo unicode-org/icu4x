@@ -3345,6 +3345,23 @@ let termini = Object.assign({
         ]
     },
 
+    "EmojiSetData.emojiVariationsForChar": {
+        func: (ch) => icu.EmojiSetData.emojiVariationsForChar(ch),
+        // For avoiding webpacking minifying issues:
+        funcName: "EmojiSetData.emojiVariationsForChar",
+        expr: (ch) => "icu.EmojiSetData.emojiVariationsForChar(ch)".replace(/([\( ])ch([,\) \n])/, '$1' + ch + '$2'),
+        display: displayBool,
+        parameters: [
+            
+            {
+                name: "ch",
+                type: "codepoint",
+                typeUse: "codepoint"
+            }
+            
+        ]
+    },
+
     "ScriptWithExtensions.getScriptVal": {
         func: (ch) => new icu.ScriptWithExtensions().getScriptVal(ch),
         // For avoiding webpacking minifying issues:

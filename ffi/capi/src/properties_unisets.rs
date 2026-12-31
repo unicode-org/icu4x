@@ -7,7 +7,7 @@
 pub mod ffi {
     use alloc::boxed::Box;
     #[cfg(any(feature = "compiled_data", feature = "buffer_provider"))]
-    use icu_properties::props::BasicEmoji;
+    use icu_properties::props::{BasicEmoji, EmojiVariations};
 
     #[cfg(feature = "buffer_provider")]
     use crate::unstable::{errors::ffi::DataError, provider::ffi::DataProvider};
@@ -80,6 +80,36 @@ pub mod ffi {
         #[cfg(feature = "compiled_data")]
         pub fn basic_emoji_for_str(s: &DiplomatUnvalidatedUtf8) -> bool {
             icu_properties::EmojiSetData::new::<BasicEmoji>().contains_utf8(s)
+        }
+
+        /// Create a map for the `Emoji_Variations` property, using compiled data.
+        #[diplomat::rust_link(icu::properties::props::EmojiVariations, Struct)]
+        #[diplomat::attr(auto, named_constructor = "variations")]
+        #[cfg(feature = "compiled_data")]
+        pub fn create_variations() -> Box<EmojiSetData> {
+            Box::new(EmojiSetData(
+                icu_properties::EmojiSetData::new::<EmojiVariations>().static_to_owned(),
+            ))
+        }
+        /// Create a map for the `Emoji_Variations` property, using a particular data source.
+        #[diplomat::rust_link(icu::properties::props::EmojiVariations, Struct)]
+        #[diplomat::attr(all(supports = fallible_constructors, supports = named_constructors), named_constructor = "variations_with_provider")]
+        #[cfg(feature = "buffer_provider")]
+        pub fn create_variations_with_provider(
+            provider: &DataProvider,
+        ) -> Result<Box<EmojiSetData>, DataError> {
+            Ok(Box::new(EmojiSetData(
+                icu_properties::EmojiSetData::try_new_unstable::<EmojiVariations>(
+                    &provider.get_unstable()?,
+                )?,
+            )))
+        }
+
+        /// Get the `Emoji_Variations` value for a given character, using compiled data
+        #[diplomat::rust_link(icu::properties::props::EmojiSet::for_char, FnInTrait)]
+        #[cfg(feature = "compiled_data")]
+        pub fn emoji_variations_for_char(ch: DiplomatChar) -> bool {
+            icu_properties::EmojiSetData::new::<EmojiVariations>().contains32(ch)
         }
     }
 }

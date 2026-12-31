@@ -64,4 +64,25 @@ export class EmojiSetData {
      * See the [Rust documentation for `for_str`](https://docs.rs/icu/2.4.0/icu/properties/props/trait.EmojiSet.html#tymethod.for_str) for more information.
      */
     static basicEmojiForStr(s: string): boolean;
+
+    /**
+     * Create a map for the `Emoji_Variations` property, using compiled data.
+     *
+     * See the [Rust documentation for `EmojiVariations`](https://docs.rs/icu/2.4.0/icu/properties/props/struct.EmojiVariations.html) for more information.
+     */
+    static createVariations(): EmojiSetData;
+
+    /**
+     * Create a map for the `Emoji_Variations` property, using a particular data source.
+     *
+     * See the [Rust documentation for `EmojiVariations`](https://docs.rs/icu/2.4.0/icu/properties/props/struct.EmojiVariations.html) for more information.
+     */
+    static createVariationsWithProvider(provider: DataProvider): EmojiSetData;
+
+    /**
+     * Get the `Emoji_Variations` value for a given character, using compiled data
+     *
+     * See the [Rust documentation for `for_char`](https://docs.rs/icu/2.4.0/icu/properties/props/trait.EmojiSet.html#tymethod.for_char) for more information.
+     */
+    static emojiVariationsForChar(ch: codepoint): boolean;
 }

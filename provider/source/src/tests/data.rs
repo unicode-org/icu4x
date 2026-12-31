@@ -728,6 +728,7 @@ pub fn rscd_data() -> AbstractFs {
         "ucd/auxiliary/SentenceBreakProperty.txt",
         "ucd/auxiliary/WordBreakProperty.txt",
         "ucd/emoji/emoji-data.txt",
+        "ucd/emoji/emoji-variation-sequences.txt",
         "ucd/extracted/DerivedBidiClass.txt",
         "ucd/extracted/DerivedBinaryProperties.txt",
         "ucd/extracted/DerivedCombiningClass.txt",

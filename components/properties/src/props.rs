@@ -2966,3 +2966,32 @@ make_emoji_set! {
     /// assert!(!basic_emoji.contains_str("\u{0033}\u{FE0F}\u{20E3}"));  // Emoji_Keycap_Sequence, keycap 3
     /// ```
 }
+
+make_emoji_set! {
+    name: "Emoji_Variations";
+    short_name: "Emoji_Variations";
+    ident: EmojiVariations;
+    data_marker: crate::provider::PropertyBinaryEmojiVariationsV1;
+    singleton: SINGLETON_PROPERTY_BINARY_EMOJI_VARIATIONS_V1;
+    /// Characters that have emoji variation sequences: both a text presentation sequence with
+    /// U+FE0E and an emoji presentation sequence with U+FE0F.
+    ///
+    /// This set contains only the base characters, not the sequences. See
+    /// [`Unicode Technical Standard #51`](https://www.unicode.org/reports/tr51/#Emoji_Variation_Sequences)
+    /// and [`emoji-variation-sequences.txt`](https://www.unicode.org/Public/UCD/latest/ucd/emoji/emoji-variation-sequences.txt)
+    /// for more details.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use icu::properties::EmojiSetData;
+    /// use icu::properties::props::EmojiVariations;
+    ///
+    /// let emoji_variations = EmojiSetData::new::<EmojiVariations>();
+    ///
+    /// assert!(emoji_variations.contains('#'));
+    /// assert!(emoji_variations.contains('\u{231A}')); // WATCH
+    /// assert!(!emoji_variations.contains('\u{1F600}')); // GRINNING FACE
+    /// assert!(!emoji_variations.contains_str("\u{231A}\u{FE0F}"));
+    /// ```
+}

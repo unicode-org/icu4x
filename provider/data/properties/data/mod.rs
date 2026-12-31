@@ -132,6 +132,7 @@ include!("property_name_parse_word_break_v1.rs.data");
 include!("property_binary_math_v1.rs.data");
 include!("property_binary_pattern_white_space_v1.rs.data");
 include!("property_binary_nfkd_inert_v1.rs.data");
+include!("property_binary_emoji_variations_v1.rs.data");
 include!("property_binary_id_compat_math_start_v1.rs.data");
 include!("property_binary_alphabetic_v1.rs.data");
 include!("property_enum_grapheme_cluster_break_v1.rs.data");
@@ -307,6 +308,7 @@ macro_rules! impl_data_provider {
         impl_property_binary_math_v1!($provider);
         impl_property_binary_pattern_white_space_v1!($provider);
         impl_property_binary_nfkd_inert_v1!($provider);
+        impl_property_binary_emoji_variations_v1!($provider);
         impl_property_binary_id_compat_math_start_v1!($provider);
         impl_property_binary_alphabetic_v1!($provider);
         impl_property_enum_grapheme_cluster_break_v1!($provider);
