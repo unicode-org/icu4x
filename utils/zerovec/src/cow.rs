@@ -15,7 +15,7 @@ use zerofrom::ZeroFrom;
 
 /// Copy-on-write type that efficiently represents [`VarULE`] types as their bitstream representation.
 ///
-/// The primary use case for [`VarULE`] types is the ability to store complex variable-length datastructures
+/// The primary use case for [`VarULE`] types is the ability to store complex variable-length data structures
 /// inside variable-length collections like [`crate::VarZeroVec`].
 ///
 /// Underlying this ability is the fact that [`VarULE`] types can be efficiently represented as a flat
@@ -28,7 +28,7 @@ use zerofrom::ZeroFrom;
 /// This type helps in this case: It is logically a `Cow<'a, V>`, with some optimizations, that is guaranteed
 /// to serialize as a byte stream in machine-readable scenarios.
 ///
-/// During human-readable serialization, it will fall back to the serde impls on `V`, which ought to have
+/// During human-readable serialization, it will fall back to the `serde` impls on `V`, which ought to have
 /// a human-readable variant.
 pub struct VarZeroCow<'a, V: ?Sized> {
     /// Safety invariant: Contained slice must be a valid V
@@ -40,7 +40,7 @@ pub struct VarZeroCow<'a, V: ?Sized> {
 }
 
 /// [`VarZeroCow`] without the `V` to simulate a dropck eyepatch
-/// (i.e., prove to rustc that the dtor is not able to observe V or 'a)
+/// (i.e., prove to `rustc` that the dtor is not able to observe `V` or `'a`)
 ///
 /// This is effectively `Cow<'a, [u8]>`, with the lifetime managed externally
 struct RawVarZeroCow {

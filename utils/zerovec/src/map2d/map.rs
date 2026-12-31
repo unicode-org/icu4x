@@ -15,7 +15,7 @@ use super::*;
 use crate::map::ZeroMapKV;
 use crate::map::{MutableZeroVecLike, ZeroVecLike};
 
-/// A zero-copy, two-dimensional map datastructure .
+/// A zero-copy, two-dimensional map data structure.
 ///
 /// This is an extension of [`ZeroMap`] that supports two layers of keys. For example,
 /// to map a pair of an integer and a string to a buffer, you can write:
@@ -195,8 +195,8 @@ where
         self.values.zvl_reserve(additional);
     }
 
-    /// Produce an ordered iterator over keys0, which can then be used to get an iterator
-    /// over keys1 for a particular key0.
+    /// Produce an ordered iterator over `keys0`, which can then be used to get an iterator
+    /// over `keys1` for a particular `key0`.
     ///
     /// # Example
     ///
@@ -229,12 +229,12 @@ where
 
     // INTERNAL ROUTINES FOLLOW //
 
-    /// Given an index into the joiner array, returns the corresponding range of keys1
+    /// Given an index into the joiner array, returns the corresponding range of `keys1`
     fn get_range_for_key0_index(&self, key0_index: usize) -> Range<usize> {
         ZeroMap2dCursor::from_cow(self, key0_index).get_range()
     }
 
-    /// Removes `key0_index` from the keys0 array and the joiner array
+    /// Removes `key0_index` from the `keys0` array and the joiner array
     fn remove_key0_index(&mut self, key0_index: usize) {
         self.keys0.zvl_remove(key0_index);
         self.joiner.with_mut(|v| v.remove(key0_index));
@@ -552,7 +552,7 @@ where
 
     // INTERNAL ROUTINES FOLLOW //
 
-    /// Same as `get_range_for_key0`, but creates key0 if it doesn't already exist
+    /// Same as `get_range_for_key0`, but creates `key0` if it doesn't already exist
     fn get_or_insert_range_for_key0(&mut self, key0: &K0) -> (usize, Range<usize>) {
         match self.keys0.zvl_binary_search(key0) {
             Ok(key0_index) => (key0_index, self.get_range_for_key0_index(key0_index)),

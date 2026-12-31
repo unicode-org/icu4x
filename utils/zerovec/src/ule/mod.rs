@@ -68,13 +68,13 @@ use alloc::boxed::Box;
 ///
 /// # Equality invariant
 ///
-/// A non-safety invariant is that if `Self` implements `PartialEq`, the it *must* be logically
+/// A non-safety invariant is that if `Self` implements `PartialEq`, then it *must* be logically
 /// equivalent to byte equality on [`Self::slice_as_bytes()`].
 ///
 /// It may be necessary to introduce a "canonical form" of the ULE if logical equality does not
 /// equal byte equality. In such a case, [`Self::validate_bytes()`] should return an error
-/// for any values that are not in canonical form. For example, the decimal strings "1.23e4" and
-/// "12.3e3" are logically equal, but not byte-for-byte equal, so we could define a canonical form
+/// for any values that are not in canonical form. For example, the decimal strings `1.23e4` and
+/// `12.3e3` are logically equal, but not byte-for-byte equal, so we could define a canonical form
 /// where only a single digit is allowed before `.`.
 ///
 /// Failure to follow this invariant will cause surprising behavior in `PartialEq`, which may
@@ -120,7 +120,7 @@ where
     /// Callers of this method must take care to ensure that `bytes` was previously passed through
     /// [`Self::validate_bytes()`] with success (and was not changed since then).
     ///
-    /// ## Implementors
+    /// ## Implementers
     ///
     /// Implementations of this method may call unsafe functions to cast the pointer to the correct
     /// type, assuming the "Callers" invariant above.
@@ -262,7 +262,7 @@ where
 /// additional documentation on how this type can be implemented on custom types.
 ///
 /// If deserialization with `VarZeroVec` is desired is recommended to implement `Deserialize` for
-/// `Box<T>` (serde does not do this automatically for unsized `T`).
+/// `Box<T>` (`serde` does not do this automatically for unsized `T`).
 ///
 /// For convenience it is typically desired to implement [`EncodeAsVarULE`] and [`ZeroFrom`](zerofrom::ZeroFrom)
 /// on some stack type to convert to and from the ULE type efficiently when necessary.
@@ -285,21 +285,21 @@ where
 /// 8. The type **must** be a unsized, slice like type. Specifically this trait requires that a fat
 ///    pointer to this type is represented by the pointer to the first element and the number of elements.
 ///
-/// If the ULE type is a struct only containing other ULE/VarULE types (or other types which satisfy invariants 1 and 2,
+/// If the ULE type is a struct only containing other `ULE`/`VarULE` types (or other types which satisfy invariants 1 and 2,
 /// like `[u8; N]`), invariants 1 and 2 can be achieved via `#[repr(C, packed)]` or `#[repr(transparent)]`.
 ///
 /// # Equality invariant
 ///
-/// A non-safety invariant is that if `Self` implements `PartialEq`, the it *must* be logically
+/// A non-safety invariant is that if `Self` implements `PartialEq`, then it *must* be logically
 /// equivalent to byte equality on [`Self::as_bytes()`].
 ///
 /// It may be necessary to introduce a "canonical form" of the ULE if logical equality does not
 /// equal byte equality. In such a case, [`Self::validate_bytes()`] should return an error
-/// for any values that are not in canonical form. For example, the decimal strings "1.23e4" and
-/// "12.3e3" are logically equal, but not byte-for-byte equal, so we could define a canonical form
+/// for any values that are not in canonical form. For example, the decimal strings `1.23e4` and
+/// `12.3e3` are logically equal, but not byte-for-byte equal, so we could define a canonical form
 /// where only a single digit is allowed before `.`.
 ///
-/// There may also be cases where a `VarULE` has muiltiple canonical forms, such as a faster
+/// There may also be cases where a `VarULE` has multiple canonical forms, such as a faster
 /// version and a smaller version. The cleanest way to handle this case would be separate types.
 /// However, if this is not feasible, then the application should ensure that the data it is
 /// deserializing is in the expected form. For example, if the data is being loaded from an
@@ -344,7 +344,7 @@ pub unsafe trait VarULE: 'static {
     /// Callers of this method must take care to ensure that `bytes` was previously passed through
     /// [`Self::validate_bytes()`] with success (and was not changed since then).
     ///
-    /// ## Implementors
+    /// ## Implementers
     ///
     /// Implementations of this method may call unsafe functions to cast the pointer to the correct
     /// type, assuming the "Callers" invariant above.

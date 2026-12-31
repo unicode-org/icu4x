@@ -2,12 +2,12 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-//! Documentation on implementing custom VarULE types.
+//! Documentation on implementing custom `VarULE` types.
 //!
-//! This module contains documentation for defining custom VarULE types,
+//! This module contains documentation for defining custom `VarULE` types,
 //! especially those using complex custom dynamically sized types.
 //!
-//! In *most cases* you should be able to create custom VarULE types using
+//! In *most cases* you should be able to create custom `VarULE` types using
 //! [`#[make_varule]`](crate::make_ule).
 //!
 //! # Example

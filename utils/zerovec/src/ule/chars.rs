@@ -10,9 +10,9 @@ use crate::impl_ule_from_array;
 use core::cmp::Ordering;
 use core::convert::TryFrom;
 
-/// A u8 array of little-endian data corresponding to a Unicode scalar value.
+/// A `u8` array of little-endian data corresponding to a Unicode scalar value.
 ///
-/// The bytes of a `CharULE` are guaranteed to represent a little-endian-encoded u32 that is a
+/// The bytes of a `CharULE` are guaranteed to represent a little-endian-encoded `u32` that is a
 /// valid `char` and can be converted without validation.
 ///
 /// # Examples

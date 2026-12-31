@@ -78,7 +78,7 @@ where
         }
     }
 
-    /// Returns the key0 corresponding to the cursor position.
+    /// Returns the `key0` corresponding to the cursor position.
     ///
     /// ```rust
     /// use zerovec::ZeroMap2d;
@@ -92,7 +92,7 @@ where
         self.keys0.zvl_get(self.key0_index).unwrap()
     }
 
-    /// Borrow an ordered iterator over keys1 and values for a particular key0.
+    /// Borrow an ordered iterator over `keys1` and values for a particular `key0`.
     ///
     /// To get the values as copy types, see [`Self::iter1_copied`].
     ///
@@ -116,7 +116,7 @@ where
         })
     }
 
-    /// Transform this cursor into an ordered iterator over keys1 for a particular key0.
+    /// Transform this cursor into an ordered iterator over `keys1` for a particular `key0`.
     pub fn into_iter1(
         self,
     ) -> impl DoubleEndedIterator<
@@ -135,7 +135,7 @@ where
         })
     }
 
-    /// Given `key0_index`, returns the corresponding range of keys1, which will be valid
+    /// Given `key0_index`, returns the corresponding range of `keys1`, which will be valid
     pub(super) fn get_range(&self) -> Range<usize> {
         debug_assert!(self.key0_index < self.joiner.len());
         let start = if self.key0_index == 0 {
@@ -162,7 +162,7 @@ where
     K1: ?Sized,
     V: Copy,
 {
-    /// Borrow an ordered iterator over keys1 and values for a particular key0.
+    /// Borrow an ordered iterator over `keys1` and values for a particular `key0`.
     ///
     /// The values are returned as copy types.
     ///
@@ -199,7 +199,7 @@ where
             )
         })
     }
-    /// Transform this cursor into an ordered iterator over keys1 for a particular key0.
+    /// Transform this cursor into an ordered iterator over `keys1` for a particular `key0`.
     ///
     /// The values are returned as copy types.
     ///
@@ -255,7 +255,7 @@ where
     K1: ?Sized,
     V: ?Sized,
 {
-    /// Gets the value for a key1 from this cursor, or `None` if key1 is not in the map.
+    /// Gets the value for a `key1` from this cursor, or `None` if `key1` is not in the map.
     ///
     /// ```rust
     /// use zerovec::ZeroMap2d;
@@ -271,7 +271,7 @@ where
         Some(self.values.zvl_get(key1_index).unwrap())
     }
 
-    /// Gets the value for a predicate from this cursor, or `None` if key1 is not in the map.
+    /// Gets the value for a predicate from this cursor, or `None` if `key1` is not in the map.
     ///
     /// ```rust
     /// use zerovec::ZeroMap2d;

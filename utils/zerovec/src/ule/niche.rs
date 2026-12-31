@@ -15,10 +15,10 @@ use super::{AsULE, ULE};
 /// can never occur as a valid byte representation of the type.
 ///
 /// Guarantees for a valid implementation.
-/// 1. N must be equal to `core::mem::sizeo_of::<Self>()` or else it will
+/// 1. N must be equal to `core::mem::size_of::<Self>()` or else it will
 ///    cause panics.
 /// 2. The bit pattern [`NicheBytes::NICHE_BIT_PATTERN`] must not be incorrect as it would lead to
-///    weird behaviour.
+///    weird behavior.
 /// 3. The abstractions built on top of this trait must panic on an invalid N.
 /// 4. The abstractions built on this trait that use type punning must ensure that type being
 ///    punned is [`ULE`].
@@ -156,7 +156,7 @@ unsafe impl<U: NicheBytes<N> + ULE, const N: usize> ULE for NichedOptionULE<U, N
 
 /// Optional type which uses [`NichedOptionULE<U,N>`] as ULE type.
 ///
-/// The implementors guarantee that `N == size_of::<Self>()`
+/// The implementers guarantee that `N == size_of::<Self>()`
 /// `#[repr(transparent)]` guarantees that the layout is same as [`Option<U>`]
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
 #[repr(transparent)]

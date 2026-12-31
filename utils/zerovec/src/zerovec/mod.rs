@@ -95,7 +95,7 @@ where
 {
     vector: EyepatchHackVector<T::ULE>,
 
-    /// Marker type, signalling variance and dropck behavior
+    /// Marker type, signaling variance and dropck behavior
     /// by containing all potential types this type represents
     marker1: PhantomData<T::ULE>,
     marker2: PhantomData<&'a T::ULE>,
@@ -128,7 +128,7 @@ impl<'a, T: AsULE> Deref for ZeroVec<'a, T> {
 struct EyepatchHackVector<U> {
     /// Pointer to data
     /// This pointer is *always* valid, the reason it is represented as a raw pointer
-    /// is that it may logically represent an `&[T::ULE]` or the ptr,len of a `Vec<T::ULE>`
+    /// is that it may logically represent an `&[T::ULE]` or the `ptr` and `len` of a `Vec<T::ULE>`
     buf: NonNull<[U]>,
     #[cfg(feature = "alloc")]
     /// Borrowed if zero. Capacity of buffer above if not
@@ -1164,7 +1164,7 @@ impl<T: AsULE> FromIterator<T> for ZeroVec<'_, T> {
 /// # Arguments
 ///
 /// * `$aligned` - The type of an element in its canonical, aligned form, e.g., `char`.
-/// * `$convert` - A const function that converts an `$aligned` into its unaligned equivalent, e.g.,
+/// * `$convert` - A `const` function that converts an `$aligned` into its unaligned equivalent, e.g.,
 ///   `const fn from_aligned(a: CanonicalType) -> CanonicalType::ULE`.
 /// * `$x` - The elements that the `ZeroSlice` will hold.
 ///

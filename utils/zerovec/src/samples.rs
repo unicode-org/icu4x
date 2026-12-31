@@ -23,7 +23,7 @@ const ALIGNED_TEST_BUFFER_LE: Aligned<[u8; 80]> = Aligned([
 /// An example byte array intended to be used in `ZeroVec<u32>`.
 pub const TEST_BUFFER_LE: &[u8] = &ALIGNED_TEST_BUFFER_LE.0;
 
-/// u32 numbers corresponding to the above byte array.
+/// `u32` numbers corresponding to the above byte array.
 pub const TEST_SLICE: &[u32] = &[
     0x020100, 0x060504, 0x0a0908, 0x0e0d0c, 0x121110, 0x161514, 0x1a1918, 0x1e1d1c, 0x222120,
     0x262524, 0x2a2928, 0x2e2d2c, 0x323130, 0x363534, 0x3a3938, 0x3e3d3c, 0x424140, 0x464544,
@@ -36,7 +36,7 @@ pub const TEST_SUM: u32 = 52629240;
 /// Representation of `TEST_SLICE` in JSON.
 pub const JSON_STR: &str = "[131328,394500,657672,920844,1184016,1447188,1710360,1973532,2236704,2499876,2763048,3026220,3289392,3552564,3815736,4078908,4342080,4605252,4868424,5131596]";
 
-/// Representation of `TEST_SLICE` in Bincode.
+/// Representation of `TEST_SLICE` in `bincode`.
 pub const BINCODE_BUF: &[u8] = &[
     80, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 0, 4, 5, 6, 0, 8, 9, 10, 0, 12, 13, 14, 0, 16, 17, 18, 0, 20,
     21, 22, 0, 24, 25, 26, 0, 28, 29, 30, 0, 32, 33, 34, 0, 36, 37, 38, 0, 40, 41, 42, 0, 44, 45,

@@ -11,7 +11,7 @@ use core::cmp::Ordering;
 use core::fmt;
 use core::iter::FromIterator;
 
-/// A zero-copy map datastructure, built on sorted binary-searchable [`ZeroVec`]
+/// A zero-copy map data structure, built on sorted binary-searchable [`ZeroVec`]
 /// and [`VarZeroVec`].
 ///
 /// This type, like [`ZeroVec`] and [`VarZeroVec`], is able to zero-copy

@@ -272,7 +272,7 @@ impl<T: VarULE + ?Sized, F: VarZeroVecFormat> VarZeroVecOwned<T, F> {
     ///
     /// ## Safety
     /// - `index` must be a valid index, or, if `shift_type == ShiftType::Insert`, `index == self.len()` is allowed.
-    /// - `new_size` musn't result in the data segment growing larger than `F::Index::MAX_VALUE`.
+    /// - `new_size` mustn't result in the data segment growing larger than `F::Index::MAX_VALUE`.
     unsafe fn shift(&mut self, index: usize, new_size: usize, shift_type: ShiftType) -> &mut [u8] {
         // The format of the encoded data is:
         //  - four bytes of "len"
@@ -428,7 +428,7 @@ impl<T: VarULE + ?Sized, F: VarZeroVecFormat> VarZeroVecOwned<T, F> {
         &mut self.entire_slice[element_pos..element_pos + new_size]
     }
 
-    /// Checks the internal invariants of the vec to ensure safe code will not cause UB.
+    /// Checks the internal invariants of the vector to ensure safe code will not cause UB.
     /// Returns whether integrity was verified.
     ///
     /// Note: an index is valid if it doesn't point to data past the end of the slice and is

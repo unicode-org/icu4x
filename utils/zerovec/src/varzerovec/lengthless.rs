@@ -101,7 +101,7 @@ impl<T: VarULE + ?Sized, F: VarZeroVecFormat> VarZeroLengthlessSlice<T, F> {
     ///
     /// # Panics
     ///
-    ///  Panics when idx is not in bounds for this slice
+    ///  Panics when `idx` is not in bounds for this slice
     pub(crate) unsafe fn get_bytes_at_mut(&mut self, len: u32, idx: usize) -> &mut [u8] {
         let components = self.as_components(len);
         let range = components.get_things_range(idx);

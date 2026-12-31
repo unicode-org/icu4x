@@ -39,11 +39,11 @@ pub trait VarZeroVecFormat: 'static + Sized {
 /// and all of its associated items are hidden from the docs.
 #[doc(hidden)]
 pub unsafe trait IntegerULE: ULE {
-    /// The error to show when unable to construct a vec
+    /// The error to show when unable to construct a vector
     #[doc(hidden)]
     const TOO_LARGE_ERROR: &'static str;
 
-    /// Safety: must be sizeof(self)
+    /// Safety: must be `sizeof(self)`
     #[doc(hidden)]
     const SIZE: usize;
 
@@ -51,7 +51,7 @@ pub unsafe trait IntegerULE: ULE {
     #[doc(hidden)]
     const MAX_VALUE: u32;
 
-    /// Safety: Must roundtrip with from_usize and represent the correct
+    /// Safety: Must roundtrip with `from_usize` and represent the correct
     /// integral value
     #[doc(hidden)]
     fn iule_to_usize(self) -> usize;
@@ -65,7 +65,7 @@ pub unsafe trait IntegerULE: ULE {
     fn iule_from_bytes_unchecked_mut(bytes: &mut [u8]) -> &mut [Self];
 }
 
-/// This is a [`VarZeroVecFormat`] that stores u8s in the index array, and a u8 for a length.
+/// This is a [`VarZeroVecFormat`] that stores `u8`s in the index array, and a `u8` for a length.
 ///
 /// Will have a smaller data size, but it's *extremely* likely for larger arrays
 /// to be unrepresentable (and error on construction). Should probably be used
@@ -74,7 +74,7 @@ pub unsafe trait IntegerULE: ULE {
 #[allow(clippy::exhaustive_structs)] // marker
 pub struct Index8;
 
-/// This is a [`VarZeroVecFormat`] that stores u16s in the index array, and a u16 for a length.
+/// This is a [`VarZeroVecFormat`] that stores `u16`s in the index array, and a `u16` for a length.
 ///
 /// Will have a smaller data size, but it's more likely for larger arrays
 /// to be unrepresentable (and error on construction)
@@ -84,7 +84,7 @@ pub struct Index8;
 #[allow(clippy::exhaustive_structs)] // marker
 pub struct Index16;
 
-/// This is a [`VarZeroVecFormat`] that stores u32s in the index array, and a u32 for a length.
+/// This is a [`VarZeroVecFormat`] that stores `u32`s in the index array, and a `u32` for a length.
 /// Will have a larger data size, but will support large arrays without
 /// problems.
 #[derive(Copy, Clone, Debug, Hash, PartialEq, Eq, PartialOrd, Ord)]
@@ -180,7 +180,7 @@ pub struct VarZeroVecComponents<'a, T: ?Sized, F> {
     /// The number of elements
     len: u32,
     /// The list of indices into the `things` slice
-    /// Since the first element is always at things[0], the first element of the indices array is for the *second* element
+    /// Since the first element is always at `things[0]`, the first element of the indices array is for the *second* element
     indices: &'a [u8],
     /// The contiguous list of `T::VarULE`s
     things: &'a [u8],
@@ -217,7 +217,7 @@ impl<'a, T: VarULE + ?Sized, F> VarZeroVecComponents<'a, T, F> {
 impl<'a, T: VarULE + ?Sized, F: VarZeroVecFormat> VarZeroVecComponents<'a, T, F> {
     /// Construct a new [`VarZeroVecComponents`], checking invariants about the overall buffer size:
     ///
-    /// - There must be either zero or at least four bytes (if four, this is the "length" parsed as a usize)
+    /// - There must be either zero or at least four bytes (if four, this is the "length" parsed as a `usize`)
     /// - There must be at least `4*(length - 1) + 4` bytes total, to form the array `indices` of indices
     /// - `0..indices[0]` must index into a valid section of
     ///   `things` (the data after `indices`), such that it parses to a `T::VarULE`
@@ -345,7 +345,7 @@ impl<'a, T: VarULE + ?Sized, F: VarZeroVecFormat> VarZeroVecComponents<'a, T, F>
     /// object as one would get from calling [`VarZeroVecComponents::parse_bytes()`].
     ///
     /// # Safety
-    /// The len,bytes must have previously successfully run through
+    /// The `len` and bytes must have previously successfully run through
     /// [`VarZeroVecComponents::parse_bytes_with_length()`]
     pub unsafe fn from_bytes_unchecked_with_length(len: u32, slice: &'a [u8]) -> Self {
         let len_minus_one = len.checked_sub(1);
@@ -385,7 +385,7 @@ impl<'a, T: VarULE + ?Sized, F: VarZeroVecFormat> VarZeroVecComponents<'a, T, F>
         self.len == 0
     }
 
-    /// Get the idx'th element out of this slice. Returns `None` if out of bounds.
+    /// Get the element at `idx` out of this slice. Returns `None` if out of bounds.
     #[inline]
     pub fn get(self, idx: usize) -> Option<&'a T> {
         if idx >= self.len() {
@@ -394,7 +394,7 @@ impl<'a, T: VarULE + ?Sized, F: VarZeroVecFormat> VarZeroVecComponents<'a, T, F>
         Some(unsafe { self.get_unchecked(idx) })
     }
 
-    /// Get the idx'th element out of this slice. Does not bounds check.
+    /// Get the element at `idx` out of this slice. Does not bounds check.
     ///
     /// Safety:
     /// - `idx` must be in bounds (`idx < self.len()`)
@@ -656,7 +656,7 @@ where
         )
     }
 
-    /// Safety: range must be in range for the slice (start <= len, end <= len, start <= end)
+    /// Safety: `range` must be in range for the slice (`start <= len`, `end <= len`, `start <= end`)
     unsafe fn binary_search_in_range_unchecked(
         &self,
         mut predicate: impl FnMut(&T) -> Ordering,

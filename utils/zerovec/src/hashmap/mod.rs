@@ -14,7 +14,7 @@ use algorithms::*;
 #[cfg(feature = "serde")]
 mod serde;
 
-/// A perfect zerohashmap optimized for lookups over immutable keys.
+/// A perfect zero-copy hash map optimized for lookups over immutable keys.
 ///
 /// # Examples
 /// ```
@@ -32,10 +32,10 @@ where
     K: ZeroMapKV<'a> + ?Sized,
     V: ZeroMapKV<'a> + ?Sized,
 {
-    /// Array of (d0, d1) which splits the keys with same first level hash into distinct
+    /// Array of `(d0, d1)` which splits the keys with same first level hash into distinct
     /// slots.
-    /// The ith index of the array splits the keys with first level hash i.
-    /// If no key with first level hash is found in the original keys, (0, 0) is used as an empty
+    /// Index `i` of the array splits the keys with first level hash `i`.
+    /// If no key with first level hash is found in the original keys, `(0, 0)` is used as an empty
     /// placeholder.
     displacements: ZeroVec<'a, (u32, u32)>,
     keys: K::Container,
@@ -107,7 +107,7 @@ where
         self.index(key).and_then(|i| self.values.zvl_get(i))
     }
 
-    /// Returns whether `key` is contained in this hashmap
+    /// Returns whether `key` is contained in this hash map
     ///
     /// # Example
     /// ```rust

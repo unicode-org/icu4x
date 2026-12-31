@@ -50,7 +50,7 @@ use alloc::vec::Vec;
 /// [`Iterator::eq`], since it is somewhat expensive at runtime to convert from a [`Vec<T>`] to a
 /// [`VarZeroVec<T>`] or vice-versa.
 ///
-/// Prior to zerovec reaching 1.0, the precise byte representation of [`VarZeroVec`] is still
+/// Prior to `zerovec` reaching 1.0, the precise byte representation of [`VarZeroVec`] is still
 /// under consideration, with different options along the space-time spectrum. See
 /// [#1410](https://github.com/unicode-org/icu4x/issues/1410).
 ///
@@ -125,11 +125,11 @@ use alloc::vec::Vec;
 /// `VarZeroVec<T>`, when used with non-human-readable serializers (like `bincode`), will
 /// serialize to a specially formatted list of bytes. The format is:
 ///
-/// -  2 bytes for `length` (interpreted as a little-endian u16)
-/// - `2 * (length - 1)` bytes of `indices` (interpreted as little-endian u16s)
+/// -  2 bytes for `length` (interpreted as a little-endian `u16`)
+/// - `2 * (length - 1)` bytes of `indices` (interpreted as little-endian `u16`s)
 /// - Remaining bytes for actual `data`
 ///
-/// The format is tweakable by setting the `F` parameter, by default it uses u16 indices and lengths but other
+/// The format is tweakable by setting the `F` parameter, by default it uses `u16` indices and lengths but other
 /// `VarZeroVecFormat` types can set other sizes.
 ///
 /// Each element in the `indices` array points to the ending index of its corresponding

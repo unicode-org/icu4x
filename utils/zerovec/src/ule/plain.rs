@@ -10,7 +10,7 @@ use crate::impl_ule_from_array;
 use crate::ZeroSlice;
 use core::num::{NonZeroI8, NonZeroU8};
 
-/// A u8 array of little-endian data with infallible conversions to and from &[u8].
+/// A `u8` array of little-endian data with infallible conversions to and from `&[u8]`.
 #[repr(transparent)]
 #[derive(Debug, PartialEq, Eq, Clone, Copy, PartialOrd, Ord, Hash)]
 #[allow(clippy::exhaustive_structs)] // newtype

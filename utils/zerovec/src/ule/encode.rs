@@ -21,7 +21,7 @@ use alloc::{vec, vec::Vec};
 /// of the [`VarULE`] type to the callback, in order. For an implementation to be safe, the slices
 /// to the callback must, when concatenated, be a valid instance of the [`VarULE`] type.
 ///
-/// See the [custom `VarULEdocumentation`](crate::ule::custom) for examples.
+/// See the [custom `VarULE` documentation](crate::ule::custom) for examples.
 ///
 /// [`Self::encode_var_ule_as_slices()`] is only used to provide default implementations for [`Self::encode_var_ule_write()`]
 /// and [`Self::encode_var_ule_len()`]. If you override the default implementations it is totally valid to
@@ -64,7 +64,7 @@ pub unsafe trait EncodeAsVarULE<T: VarULE + ?Sized> {
     /// Calls `cb` with a piecewise list of byte slices that when concatenated
     /// produce the memory pattern of the corresponding instance of `T`.
     ///
-    /// Do not call this function directly; instead use the other two. Some implementors
+    /// Do not call this function directly; instead use the other two. Some implementers
     /// may define this function to panic.
     fn encode_var_ule_as_slices<R>(&self, cb: impl FnOnce(&[&[u8]]) -> R) -> R;
 

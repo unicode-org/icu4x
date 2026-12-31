@@ -57,7 +57,7 @@ impl<const LEN: usize, Format: VarZeroVecFormat> MultiFieldsULE<LEN, Format> {
         }
     }
 
-    /// Given a buffer of size obtained by [`Self::compute_encoded_len_for()`], write element A to index idx
+    /// Given a buffer of size obtained by [`Self::compute_encoded_len_for()`], write element `A` to index `idx`
     ///
     /// # Safety
     /// - `idx` must be in range

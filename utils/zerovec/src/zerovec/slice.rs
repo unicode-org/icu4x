@@ -21,7 +21,7 @@ use core::ops::Range;
 ///
 /// # Examples
 ///
-/// Const-construct a [`ZeroSlice`] of u16:
+/// Const-construct a [`ZeroSlice`] of `u16`:
 ///
 /// ```
 /// use zerovec::ule::AsULE;
@@ -76,7 +76,7 @@ where
 
     /// Construct a `&ZeroSlice<T>` from a slice of ULEs.
     ///
-    /// This function can be used for constructing [`ZeroVec`]s in a const context, avoiding
+    /// This function can be used for constructing [`ZeroVec`]s in a `const` context, avoiding
     /// parsing checks.
     ///
     /// See [`ZeroSlice`] for an example.
