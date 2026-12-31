@@ -58,7 +58,7 @@ enum SliceOrString<'a> {
     String(String),
 }
 
-/// This is an infallible impl. Functions always return Ok, not Err.
+/// This is an infallible impl. Functions always return `Ok`, not `Err`.
 impl fmt::Write for SliceOrString<'_> {
     #[inline]
     fn write_str(&mut self, other: &str) -> fmt::Result {

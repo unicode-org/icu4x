@@ -11,7 +11,7 @@ struct WriteComparator<'a> {
     result: Ordering,
 }
 
-/// This is an infallible impl. Functions always return Ok, not Err.
+/// This is an infallible impl. Functions always return `Ok`, not `Err`.
 impl fmt::Write for WriteComparator<'_> {
     #[inline]
     fn write_str(&mut self, other: &str) -> fmt::Result {
@@ -60,7 +60,7 @@ pub fn cmp_utf8(writeable: &impl Writeable, other: &[u8]) -> Ordering {
 /// Compares the contents of a `Writeable` to the given bytes
 /// without allocating a String to hold the `Writeable` contents.
 ///
-/// This returns a lexicographical comparison, the same as if the Writeable
+/// This returns a lexicographical comparison, the same as if the `Writeable`
 /// were first converted to a String and then compared with `Ord`. For a
 /// string ordering suitable for display to end users, use a localized
 /// collation crate, such as `icu_collator`.

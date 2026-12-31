@@ -179,7 +179,7 @@ pub mod _internal {
 /// lower bound, and the second element is the upper bound. If the upper bound is `None`
 /// either there is no known upper bound, or the upper bound is larger than `usize`.
 ///
-/// `LengthHint` implements std`::ops::{Add, Mul}` and similar traits for easy composition.
+/// `LengthHint` implements `std::ops::{Add, Mul}` and similar traits for easy composition.
 /// During computation, the lower bound will saturate at `usize::MAX`, while the upper
 /// bound will become `None` if `usize::MAX` is exceeded.
 #[derive(Debug, PartialEq, Eq, Copy, Clone)]
@@ -359,7 +359,7 @@ pub trait Writeable {
     /// }
     /// ```
     ///
-    /// # Note to implementors
+    /// # Note to implementers
     ///
     /// This method has a default implementation in terms of `writeable_borrow`,
     /// `writeable_length_hint`, and `write_to`. The only case
@@ -403,7 +403,7 @@ pub trait Writeable {
 /// writeable::assert_writeable_eq!(MyStruct("hello".to_string()), "hello");
 /// ```
 ///
-/// With a cfg on fn `write_to_string`:
+/// With a `cfg` on `fn write_to_string`:
 ///
 /// ```
 /// struct MyStruct(String);

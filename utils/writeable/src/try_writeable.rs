@@ -186,7 +186,7 @@ pub trait TryWriteable {
     ///
     /// In the failure case, this function returns the error and the best-effort string ("lossy mode").
     ///
-    /// # Note to implementors
+    /// # Note to implementers
     ///
     /// See the note in [`Writeable::write_to_string`].
     ///
@@ -408,7 +408,7 @@ where
 /// );
 /// ```
 ///
-/// With an error mapping fn:
+/// With an error mapping function:
 ///
 /// ```
 /// struct MyStruct(Result<String, String>);
@@ -432,7 +432,7 @@ where
 /// );
 /// ```
 ///
-/// With a cfg on fn `write_to_string`:
+/// With a `cfg` on `fn write_to_string`:
 ///
 /// ```
 /// struct MyStruct(Result<String, String>);
