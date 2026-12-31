@@ -8,6 +8,11 @@ use core::num::NonZeroU8;
 
 use crate::encoding::EncodingType;
 
+/// The maximum number of fractional digits stored in [`Fraction::value`].
+pub(crate) const MAX_FRACTION_DIGITS: u8 = 18;
+/// The number of fractional digits represented by nanoseconds.
+pub(crate) const NANOSECOND_DIGITS: u8 = 9;
+
 /// An `IxdtfParseRecord` is an intermediary record returned by `IxdtfParser`.
 #[non_exhaustive]
 #[derive(Default, Debug, PartialEq)]
@@ -327,19 +332,22 @@ impl Fraction {
     /// assert_eq!(fraction.to_nanoseconds(), None);
     /// ```
     pub fn to_nanoseconds(&self) -> Option<u32> {
-        if self.digits.get() <= 9 {
-            Some(10u32.pow(9 - u32::from(self.digits.get())) * (self.value as u32))
+        if self.digits.get() <= NANOSECOND_DIGITS {
+            Some(
+                10u32.pow(u32::from(NANOSECOND_DIGITS) - u32::from(self.digits.get()))
+                    * (self.value as u32),
+            )
         } else {
             None
         }
     }
 
-    /// Returns a `u32` representing the `Fraction` as it's computed
+    /// Returns a `u32` representing the `Fraction` as its computed
     /// nanosecond value, truncating any value beyond 9 digits to
     /// nanoseconds.
     ///
-    /// This method will return `None` if the value exceeds a represented
-    /// range or the underlying `Fraction` is malformed.
+    /// The first 9 digits of the fraction are always present in the stored
+    /// value, so this method works for arbitrarily long fractions.
     ///
     /// ```rust
     /// use ixdtf::parsers::IxdtfParser;
@@ -353,9 +361,19 @@ impl Fraction {
     ///
     /// assert_eq!(fraction.to_truncated_nanoseconds(), 123456789);
     /// assert_eq!(fraction.to_nanoseconds(), None);
+    ///
+    /// // Fraction is 19 digits.
+    /// let fraction_str = "2025-02-17T05:41:32.1111111111111111111";
+    /// let result = IxdtfParser::from_str(fraction_str).parse().unwrap();
+    /// let time = result.time.unwrap();
+    /// let fraction = time.fraction.unwrap();
+    ///
+    /// assert_eq!(fraction.to_truncated_nanoseconds(), 111111111);
     /// ```
     pub fn to_truncated_nanoseconds(&self) -> u32 {
-        self.to_nanoseconds()
-            .unwrap_or_else(|| (self.value / 10u64.pow(u32::from(self.digits.get() - 9))) as u32)
+        self.to_nanoseconds().unwrap_or_else(|| {
+            let stored_digits = self.digits.get().min(MAX_FRACTION_DIGITS);
+            (self.value / 10u64.pow(u32::from(stored_digits - NANOSECOND_DIGITS))) as u32
+        })
     }
 }

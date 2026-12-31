@@ -1626,3 +1626,32 @@ fn annotation_and_timezone_validation_regression_8620() {
         assert_eq!(err, expected_err, "{input}");
     }
 }
+
+#[test]
+fn to_truncated_nanoseconds_long_fraction() {
+    let parse = |s: &str| {
+        IxdtfParser::from_str(s)
+            .parse()
+            .unwrap()
+            .time
+            .unwrap()
+            .fraction
+            .unwrap()
+    };
+    for digits in [9usize, 13, 18, 19, 28, 29, 72, 73, 300] {
+        let s = alloc::format!("2025-02-17T05:41:32.{}", "1".repeat(digits));
+        assert_eq!(
+            parse(&s).to_truncated_nanoseconds(),
+            111_111_111,
+            "digits={digits}"
+        );
+    }
+
+    let fraction = parse("2025-02-17T05:41:32.1234567898765432100");
+    assert_eq!(fraction.to_nanoseconds(), None);
+    assert_eq!(fraction.to_truncated_nanoseconds(), 123_456_789);
+
+    let fraction_18 = parse("2025-02-17T05:41:32.123456789876543210");
+    assert_eq!(fraction_18.to_nanoseconds(), None);
+    assert_eq!(fraction_18.to_truncated_nanoseconds(), 123_456_789);
+}
