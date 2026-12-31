@@ -20,7 +20,7 @@ export class DateTime {
 
 
     /**
-     * Creates a new {@link DateTime} from an IXDTF string.
+     * Creates a new {@link DateTime} from an RFC-9557 string.
      *
      * See the [Rust documentation for `try_from_str`](https://docs.rs/icu/2.4.0/icu/time/struct.DateTime.html#method.try_from_str) for more information.
      */

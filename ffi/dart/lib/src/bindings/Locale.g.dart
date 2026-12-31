@@ -3,7 +3,7 @@
 
 part of 'lib.g.dart';
 
-/// An ICU4X Locale, capable of representing strings like `"en-US"`.
+/// An ICU4X Locale, capable of representing strings like `en-US`.
 ///
 /// See the [Rust documentation for `Locale`](https://docs.rs/icu/2.4.0/icu/locale/struct.Locale.html) for more information.
 final class Locale implements core.Comparable<Locale>, ffi.Finalizable {
@@ -48,7 +48,7 @@ final class Locale implements core.Comparable<Locale>, ffi.Finalizable {
     return Locale._fromFfi(result.union.ok, []);
   }
 
-  /// Construct a unknown [Locale] "und".
+  /// Construct an unknown [Locale] `und`.
   ///
   /// See the [Rust documentation for `UNKNOWN`](https://docs.rs/icu/2.4.0/icu/locale/struct.Locale.html#associatedconstant.UNKNOWN) for more information.
   factory Locale.unknown() {
@@ -74,7 +74,7 @@ final class Locale implements core.Comparable<Locale>, ffi.Finalizable {
     return write.finalize();
   }
 
-  /// Returns a string representation of the unicode extension.
+  /// Returns a string representation of the Unicode extension.
   ///
   /// See the [Rust documentation for `extensions`](https://docs.rs/icu/2.4.0/icu/locale/struct.Locale.html#structfield.extensions) for more information.
   String? getUnicodeExtension(String s) {

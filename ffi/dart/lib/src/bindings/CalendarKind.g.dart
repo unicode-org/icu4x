@@ -7,7 +7,7 @@ part of 'lib.g.dart';
 ///
 /// See the [Rust documentation for `AnyCalendarKind`](https://docs.rs/icu/2.4.0/icu/calendar/enum.AnyCalendarKind.html) for more information.
 enum CalendarKind {
-  /// The kind of an Iso calendar
+  /// The kind of an ISO-8601 calendar
   iso,
   /// The kind of a Gregorian calendar
   gregorian,
@@ -44,7 +44,7 @@ enum CalendarKind {
   julian,
   /// The kind of a Persian calendar
   persian,
-  /// The kind of a Roc calendar
+  /// The kind of an ROC calendar
   roc;
 
   int get _ffi {

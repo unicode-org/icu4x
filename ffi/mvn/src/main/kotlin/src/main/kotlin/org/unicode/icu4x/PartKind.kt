@@ -138,7 +138,7 @@ enum class PartKind(val inner: Int) {
     
     /**
      * Returns the string value of this [PartKind], corresponding to
-     * [writeable::Part::value] (for example `"element"`, `"literal"`, `"integer"`).
+     * [writeable::Part::value] (for example `element`, `literal`, `integer`).
      *
      * Returns `None` for [PartKind::Unknown] or if the corresponding component feature
      * is not enabled in this build.

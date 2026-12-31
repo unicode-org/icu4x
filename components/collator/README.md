@@ -47,7 +47,7 @@ for [`CollatorOptions`] for more details.  Some basic descriptions and examples 
 ### Strength
 
 The collation strength indicates how many levels to compare. The primary
-level considers base letters, i.e. 'a' and 'b' are unequal but 'E' and 'é'
+level considers base letters, i.e. `'a'` and `'b'` are unequal but `'E'` and `'é'`
 are equal, with higher levels dealing with distinctions such as accents
 and case.
 
@@ -69,9 +69,9 @@ sort algorithm or the internal details of a sorting algorithm that doesn't
 provide the stability property) affect the relative order of strings that
 do have user-perceptible differences particularly in accents or case.
 
-Lowering the strength is less of a perfomance optimization than it may seem
+Lowering the strength is less of a performance optimization than it may seem
 directly from the above description. As described above, in the case
-of identical strings to be compared, the algorithm has to work though all
+of identical strings to be compared, the algorithm has to work through all
 the levels, from primary up to the provided strength value given to collator, without an early exit. However, this
 collator implements an identical prefix optimization, which examines the
 code units of the strings to be compared to skip the identical prefix before

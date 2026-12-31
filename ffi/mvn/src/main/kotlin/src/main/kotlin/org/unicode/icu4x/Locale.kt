@@ -33,7 +33,7 @@ internal interface LocaleLib: Library {
     fun icu4x_Locale_compare_to_mv1(handle: Pointer, other: Pointer): Byte
 }
 /**
- * An ICU4X Locale, capable of representing strings like `"en-US"`.
+ * An ICU4X Locale, capable of representing strings like `en-US`.
  *
  * See the [Rust documentation for `Locale`](https://docs.rs/icu/2.4.0/icu/locale/struct.Locale.html) for more information.
  */
@@ -95,7 +95,7 @@ class Locale internal constructor (
         @JvmStatic
         
         /**
-         * Construct a unknown [Locale] "und".
+         * Construct an unknown [Locale] `und`.
          *
          * See the [Rust documentation for `UNKNOWN`](https://docs.rs/icu/2.4.0/icu/locale/struct.Locale.html#associatedconstant.UNKNOWN) for more information.
          */
@@ -162,7 +162,7 @@ class Locale internal constructor (
     }
     
     /**
-     * Returns a string representation of the unicode extension.
+     * Returns a string representation of the Unicode extension.
      *
      * See the [Rust documentation for `extensions`](https://docs.rs/icu/2.4.0/icu/locale/struct.Locale.html#structfield.extensions) for more information.
      */

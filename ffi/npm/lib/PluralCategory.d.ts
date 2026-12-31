@@ -26,7 +26,7 @@ export class PluralCategory {
 
     /**
      * Construct from a string in the format
-     * [specified in TR35](https://unicode.org/reports/tr35/tr35-numbers.html#Language_Plural_Rules)
+     * [specified in UTS 35](https://unicode.org/reports/tr35/tr35-numbers.html#Language_Plural_Rules)
      *
      * See the [Rust documentation for `get_for_cldr_string`](https://docs.rs/icu/2.4.0/icu/plurals/enum.PluralCategory.html#method.get_for_cldr_string) for more information.
      *

@@ -11,7 +11,7 @@ const Bidi_box_destroy_registry = new FinalizationRegistry((ptr) => {
 });
 
 /**
- * An ICU4X Bidi object, containing loaded bidi data
+ * An ICU4X Bidi object, containing loaded Bidi data
  *
  * See the [Rust documentation for `BidiClass`](https://docs.rs/icu/2.4.0/icu/properties/props/struct.BidiClass.html) for more information.
  */
@@ -84,7 +84,7 @@ export class Bidi {
     }
 
     /**
-     * Use the data loaded in this object to process a string and calculate bidi information
+     * Use the data loaded in this object to process a string and calculate Bidi information
      *
      * Takes in a Level for the default level, if it is an invalid value it will default to LTR
      *

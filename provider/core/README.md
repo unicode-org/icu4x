@@ -27,12 +27,12 @@ use icu_provider::prelude::*;
 ### Dynamic Data Providers
 
 If the type system cannot be leveraged to load data (such as when dynamically loading from I/O),
-there's another form of the [`DataProvider`]: [`DynamicDataProvider`]. While [`DataProvider`] is parametrized
+there's another form of the [`DataProvider`]: [`DynamicDataProvider`]. While [`DataProvider`] is parameterized
 on the type-system level by a [`DataMarker`] (which are distinct types implementing this trait),
-[`DynamicDataProvider`]s are parametrized at runtime by a [`DataMarkerInfo`] struct, which essentially is the runtime
+[`DynamicDataProvider`]s are parameterized at runtime by a [`DataMarkerInfo`] struct, which essentially is the runtime
 representation of the [`DataMarker`] type.
 
-The [`DynamicDataProvider`] is still type-level parametrized by the type that it loads, and there are two
+The [`DynamicDataProvider`] is still type-level parameterized by the type that it loads, and there are two
 implementations that should be called out
 
 - [`DynamicDataProvider<BufferMarker>`], a.k.a. [`BufferProvider`](buf::BufferProvider) returns data as `[u8]` buffers.
@@ -41,7 +41,7 @@ implementations that should be called out
 
 These providers are able to return unstructured data typically represented as
 [`serde`]-serialized buffers. Users can call [`as_deserializing()`] to get an object
-implementing [`DataProvider`] by invoking Serde Deserialize.
+implementing [`DataProvider`] by invoking `serde::Deserialize`.
 
 Examples of [`BufferProvider`](prelude::BufferProvider)s:
 

@@ -2,7 +2,7 @@
 
 <!-- cargo-rdme start -->
 
-`icu_provider_source` defines [`SourceDataProvider`], the authorative ICU4X [`DataProvider`] that produces data from
+`icu_provider_source` defines [`SourceDataProvider`], the authoritative ICU4X [`DataProvider`] that produces data from
 CLDR and ICU sources.
 
 [`SourceDataProvider`] is mainly intended as a source for the `icu_provider_export` crate,

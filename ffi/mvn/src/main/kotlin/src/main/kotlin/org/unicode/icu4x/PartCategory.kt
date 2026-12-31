@@ -49,7 +49,7 @@ enum class PartCategory {
     
     /**
      * Returns the string name of this [PartCategory], corresponding to
-     * [writeable::Part::category] (for example `"list"`, `"decimalDigits"`, `"datetime"`).
+     * [writeable::Part::category] (for example `list`, `decimalDigits`, `datetime`).
      *
      * Returns `None` for [PartCategory::Unknown] or if the corresponding component feature
      * is not enabled in this build.

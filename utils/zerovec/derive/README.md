@@ -2,7 +2,7 @@
 
 <!-- cargo-rdme start -->
 
-Proc macros for generating `ULE`, `VarULE` impls and types for the `zerovec` crate
+Procedural macros for generating `ULE`, `VarULE` impls and types for the `zerovec` crate
 
 <!-- cargo-rdme end -->
 

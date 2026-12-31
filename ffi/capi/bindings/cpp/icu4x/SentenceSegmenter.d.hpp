@@ -63,7 +63,7 @@ public:
   /**
    * Segments a string.
    *
-   * Ill-formed input is treated as if errors had been replaced with REPLACEMENT CHARACTERs according
+   * Ill-formed input is treated as if errors had been replaced with `REPLACEMENT CHARACTER`s according
    * to the WHATWG Encoding Standard.
    *
    * See the [Rust documentation for `segment_utf8`](https://docs.rs/icu/2.4.0/icu/segmenter/struct.SentenceSegmenterBorrowed.html#method.segment_utf8) for more information.
@@ -73,7 +73,7 @@ public:
   /**
    * Segments a string.
    *
-   * Ill-formed input is treated as if errors had been replaced with REPLACEMENT CHARACTERs according
+   * Ill-formed input is treated as if errors had been replaced with `REPLACEMENT CHARACTER`s according
    * to the WHATWG Encoding Standard.
    *
    * See the [Rust documentation for `segment_utf16`](https://docs.rs/icu/2.4.0/icu/segmenter/struct.SentenceSegmenterBorrowed.html#method.segment_utf16) for more information.

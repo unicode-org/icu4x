@@ -29,7 +29,7 @@ export class PartCategory {
      */
     static Unknown : PartCategory;
     /**
-     * The `"writeable"` category (used for {@link PartKind::WriteableError}).
+     * The `writeable` category (used for {@link PartKind::WriteableError}).
      *
      * Additional information: [1](https://docs.rs/writeable/0.6.4/writeable/struct.Part.html#associatedconstant.ERROR)
      *
@@ -37,7 +37,7 @@ export class PartCategory {
      */
     static Writeable : PartCategory;
     /**
-     * The `"list"` category (`icu_list::parts`).
+     * The `list` category (`icu_list::parts`).
      *
      * See the [Rust documentation for `parts`](https://docs.rs/icu/2.4.0/icu/list/parts/index.html) for more information.
      *
@@ -45,7 +45,7 @@ export class PartCategory {
      */
     static List : PartCategory;
     /**
-     * The `"decimalDigits"` category (`icu_decimal::parts`; split from `"decimal"` in FFI early,
+     * The `decimalDigits` category (`icu_decimal::parts`; split from `decimal` in FFI early,
      * see <https://github.com/unicode-org/icu4x/issues/8811>).
      *
      * See the [Rust documentation for `parts`](https://docs.rs/icu/2.4.0/icu/decimal/parts/index.html) for more information.
@@ -54,7 +54,7 @@ export class PartCategory {
      */
     static DecimalDigits : PartCategory;
     /**
-     * The `"decimalSymbols"` category (`icu_decimal::parts`; split from `"decimal"` in FFI early,
+     * The `decimalSymbols` category (`icu_decimal::parts`; split from `decimal` in FFI early,
      * see <https://github.com/unicode-org/icu4x/issues/8811>).
      *
      * See the [Rust documentation for `parts`](https://docs.rs/icu/2.4.0/icu/decimal/parts/index.html) for more information.
@@ -63,7 +63,7 @@ export class PartCategory {
      */
     static DecimalSymbols : PartCategory;
     /**
-     * The `"datetime"` category (`icu_datetime::parts`).
+     * The `datetime` category (`icu_datetime::parts`).
      *
      * See the [Rust documentation for `parts`](https://docs.rs/icu/2.4.0/icu/datetime/parts/index.html) for more information.
      *
@@ -71,13 +71,13 @@ export class PartCategory {
      */
     static Datetime : PartCategory;
     /**
-     * The `"datetimeRange"` category (`icu_datetime::parts`).
+     * The `datetimeRange` category (`icu_datetime::parts`).
      *
      * @experimental
      */
     static DatetimeRange : PartCategory;
     /**
-     * The `"datetimeRelative"` category (`icu_experimental::relativetime::parts`).
+     * The `datetimeRelative` category (`icu_experimental::relativetime::parts`).
      *
      * See the [Rust documentation for `parts`](https://docs.rs/icu/2.4.0/icu/experimental/relativetime/parts/index.html) for more information.
      *
@@ -85,7 +85,7 @@ export class PartCategory {
      */
     static Relativetime : PartCategory;
     /**
-     * The `"duration"` category (`icu_experimental::duration::parts`).
+     * The `duration` category (`icu_experimental::duration::parts`).
      *
      * See the [Rust documentation for `parts`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/index.html) for more information.
      *
@@ -93,7 +93,7 @@ export class PartCategory {
      */
     static Duration : PartCategory;
     /**
-     * The `"percent"` category (`icu_experimental::dimension::percent::parts`).
+     * The `percent` category (`icu_experimental::dimension::percent::parts`).
      *
      * See the [Rust documentation for `parts`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/percent/format/parts/index.html) for more information.
      *
@@ -104,7 +104,7 @@ export class PartCategory {
 
     /**
      * Returns the string name of this {@link PartCategory}, corresponding to
-     * {@link writeable::Part::category} (for example `"list"`, `"decimalDigits"`, `"datetime"`).
+     * {@link writeable::Part::category} (for example `list`, `decimalDigits`, `datetime`).
      *
      * Returns `None` for {@link PartCategory::Unknown} or if the corresponding component feature
      * is not enabled in this build.

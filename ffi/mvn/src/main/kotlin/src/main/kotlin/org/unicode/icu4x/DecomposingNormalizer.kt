@@ -119,7 +119,7 @@ class DecomposingNormalizer internal constructor (
     /**
      * Normalize a string
      *
-     * Ill-formed input is treated as if errors had been replaced with REPLACEMENT CHARACTERs according
+     * Ill-formed input is treated as if errors had been replaced with `REPLACEMENT CHARACTER`s according
      * to the WHATWG Encoding Standard.
      *
      * See the [Rust documentation for `normalize_utf16`](https://docs.rs/icu/2.4.0/icu/normalizer/struct.DecomposingNormalizerBorrowed.html#method.normalize_utf16) for more information.
@@ -140,7 +140,7 @@ class DecomposingNormalizer internal constructor (
     /**
      * Check if a string is normalized
      *
-     * Ill-formed input is treated as if errors had been replaced with REPLACEMENT CHARACTERs according
+     * Ill-formed input is treated as if errors had been replaced with `REPLACEMENT CHARACTER`s according
      * to the WHATWG Encoding Standard.
      *
      * See the [Rust documentation for `is_normalized_utf16`](https://docs.rs/icu/2.4.0/icu/normalizer/struct.DecomposingNormalizerBorrowed.html#method.is_normalized_utf16) for more information.

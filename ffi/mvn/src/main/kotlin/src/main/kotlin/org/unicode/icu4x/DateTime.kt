@@ -85,7 +85,7 @@ class DateTime (var date: Date, var time: Time) {
         @JvmStatic
         
         /**
-         * Creates a new [DateTime] from an IXDTF string.
+         * Creates a new [DateTime] from an RFC-9557 string.
          *
          * See the [Rust documentation for `try_from_str`](https://docs.rs/icu/2.4.0/icu/time/struct.DateTime.html#method.try_from_str) for more information.
          */

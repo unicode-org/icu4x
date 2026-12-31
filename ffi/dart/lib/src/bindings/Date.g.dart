@@ -178,7 +178,7 @@ final class Date implements ffi.Finalizable {
   }
 
   /// Returns the month code for this date. Typically something
-  /// like "M01", "M02", but can be more complicated for lunar calendars.
+  /// like `M01`, `M02`, but can be more complicated for lunar calendars.
   ///
   /// See the [Rust documentation for `code`](https://docs.rs/icu/2.4.0/icu/calendar/types/struct.Month.html#method.code) for more information.
   ///

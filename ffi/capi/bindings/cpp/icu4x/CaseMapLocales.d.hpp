@@ -25,7 +25,7 @@ namespace capi {
 
 namespace icu4x {
 /**
- * A type that provides access to preconstructred Locales, to avoid
+ * A type that provides access to preconstructed Locales, to avoid
  * needing to parse user locales when the code knows what locale it wants.
  *
  * In most cases, you should be taking a locale from the user, but in some
@@ -40,32 +40,32 @@ class CaseMapLocales {
 public:
 
   /**
-   * Returns a borrowed "az" {@link Locale}, without allocating.
+   * Returns a borrowed `az` {@link Locale}, without allocating.
    */
   inline static const icu4x::Locale& az();
 
   /**
-   * Returns a borrowed "el" {@link Locale}, without allocating.
+   * Returns a borrowed `el` {@link Locale}, without allocating.
    */
   inline static const icu4x::Locale& el();
 
   /**
-   * Returns a borrowed "hy" {@link Locale}, without allocating.
+   * Returns a borrowed `hy` {@link Locale}, without allocating.
    */
   inline static const icu4x::Locale& hy();
 
   /**
-   * Returns a borrowed "lt" {@link Locale}, without allocating.
+   * Returns a borrowed `lt` {@link Locale}, without allocating.
    */
   inline static const icu4x::Locale& lt();
 
   /**
-   * Returns a borrowed "nl" {@link Locale}, without allocating.
+   * Returns a borrowed `nl` {@link Locale}, without allocating.
    */
   inline static const icu4x::Locale& nl();
 
   /**
-   * Returns a borrowed "tr" {@link Locale}, without allocating.
+   * Returns a borrowed `tr` {@link Locale}, without allocating.
    */
   inline static const icu4x::Locale& tr();
 

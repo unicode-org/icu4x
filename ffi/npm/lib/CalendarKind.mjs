@@ -104,7 +104,7 @@ export class CalendarKind {
     };
 
     /**
-     * The kind of an Iso calendar
+     * The kind of an ISO-8601 calendar
      */
     static Iso = CalendarKind.#objectValues[0];
     /**
@@ -178,7 +178,7 @@ export class CalendarKind {
      */
     static Persian = CalendarKind.#objectValues[16];
     /**
-     * The kind of a Roc calendar
+     * The kind of an ROC calendar
      */
     static Roc = CalendarKind.#objectValues[17];
 

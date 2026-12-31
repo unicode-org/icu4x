@@ -31,7 +31,7 @@ export class PartKind {
      */
     static Unknown : PartKind;
     /**
-     * The `"error"` part in category `"writeable"`.
+     * The `error` part in category `writeable`.
      *
      * See the [Rust documentation for `ERROR`](https://docs.rs/writeable/0.6.4/writeable/struct.Part.html#associatedconstant.ERROR) for more information.
      *
@@ -39,7 +39,7 @@ export class PartKind {
      */
     static WriteableError : PartKind;
     /**
-     * The `"element"` part in category `"list"`.
+     * The `element` part in category `list`.
      *
      * See the [Rust documentation for `ELEMENT`](https://docs.rs/icu/2.4.0/icu/list/parts/constant.ELEMENT.html) for more information.
      *
@@ -47,7 +47,7 @@ export class PartKind {
      */
     static ListElement : PartKind;
     /**
-     * The `"literal"` part in category `"list"`.
+     * The `literal` part in category `list`.
      *
      * See the [Rust documentation for `LITERAL`](https://docs.rs/icu/2.4.0/icu/list/parts/constant.LITERAL.html) for more information.
      *
@@ -55,7 +55,7 @@ export class PartKind {
      */
     static ListLiteral : PartKind;
     /**
-     * The `"integer"` part in category `"decimalDigits"` (category `"decimal"` in Rust 2.x).
+     * The `integer` part in category `decimalDigits` (category `decimal` in Rust 2.x).
      *
      * See the [Rust documentation for `INTEGER`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.INTEGER.html) for more information.
      *
@@ -63,7 +63,7 @@ export class PartKind {
      */
     static DecimalDigitsInteger : PartKind;
     /**
-     * The `"fraction"` part in category `"decimalDigits"` (category `"decimal"` in Rust 2.x).
+     * The `fraction` part in category `decimalDigits` (category `decimal` in Rust 2.x).
      *
      * See the [Rust documentation for `FRACTION`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.FRACTION.html) for more information.
      *
@@ -71,7 +71,7 @@ export class PartKind {
      */
     static DecimalDigitsFraction : PartKind;
     /**
-     * The `"plusSign"` part in category `"decimalSymbols"` (category `"decimal"` in Rust 2.x).
+     * The `plusSign` part in category `decimalSymbols` (category `decimal` in Rust 2.x).
      *
      * See the [Rust documentation for `PLUS_SIGN`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.PLUS_SIGN.html) for more information.
      *
@@ -79,7 +79,7 @@ export class PartKind {
      */
     static DecimalSymbolsPlusSign : PartKind;
     /**
-     * The `"minusSign"` part in category `"decimalSymbols"` (category `"decimal"` in Rust 2.x).
+     * The `minusSign` part in category `decimalSymbols` (category `decimal` in Rust 2.x).
      *
      * See the [Rust documentation for `MINUS_SIGN`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.MINUS_SIGN.html) for more information.
      *
@@ -87,7 +87,7 @@ export class PartKind {
      */
     static DecimalSymbolsMinusSign : PartKind;
     /**
-     * The `"group"` part in category `"decimalSymbols"` (category `"decimal"` in Rust 2.x).
+     * The `group` part in category `decimalSymbols` (category `decimal` in Rust 2.x).
      *
      * See the [Rust documentation for `GROUP`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.GROUP.html) for more information.
      *
@@ -95,7 +95,7 @@ export class PartKind {
      */
     static DecimalSymbolsGroup : PartKind;
     /**
-     * The `"decimal"` part in category `"decimalSymbols"` (category `"decimal"` in Rust 2.x).
+     * The `decimal` part in category `decimalSymbols` (category `decimal` in Rust 2.x).
      *
      * See the [Rust documentation for `DECIMAL`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.DECIMAL.html) for more information.
      *
@@ -103,7 +103,7 @@ export class PartKind {
      */
     static DecimalSymbolsDecimal : PartKind;
     /**
-     * The `"era"` part in category `"datetime"`.
+     * The `era` part in category `datetime`.
      *
      * See the [Rust documentation for `ERA`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.ERA.html) for more information.
      *
@@ -111,7 +111,7 @@ export class PartKind {
      */
     static DatetimeEra : PartKind;
     /**
-     * The `"year"` part in category `"datetime"`.
+     * The `year` part in category `datetime`.
      *
      * See the [Rust documentation for `YEAR`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.YEAR.html) for more information.
      *
@@ -119,7 +119,7 @@ export class PartKind {
      */
     static DatetimeYear : PartKind;
     /**
-     * The `"relatedYear"` part in category `"datetime"`.
+     * The `relatedYear` part in category `datetime`.
      *
      * See the [Rust documentation for `RELATED_YEAR`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.RELATED_YEAR.html) for more information.
      *
@@ -127,7 +127,7 @@ export class PartKind {
      */
     static DatetimeRelatedYear : PartKind;
     /**
-     * The `"yearName"` part in category `"datetime"`.
+     * The `yearName` part in category `datetime`.
      *
      * See the [Rust documentation for `YEAR_NAME`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.YEAR_NAME.html) for more information.
      *
@@ -135,7 +135,7 @@ export class PartKind {
      */
     static DatetimeYearName : PartKind;
     /**
-     * The `"month"` part in category `"datetime"`.
+     * The `month` part in category `datetime`.
      *
      * See the [Rust documentation for `MONTH`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.MONTH.html) for more information.
      *
@@ -143,7 +143,7 @@ export class PartKind {
      */
     static DatetimeMonth : PartKind;
     /**
-     * The `"day"` part in category `"datetime"`.
+     * The `day` part in category `datetime`.
      *
      * See the [Rust documentation for `DAY`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.DAY.html) for more information.
      *
@@ -151,7 +151,7 @@ export class PartKind {
      */
     static DatetimeDay : PartKind;
     /**
-     * The `"extendedYear"` part in category `"datetime"`.
+     * The `extendedYear` part in category `datetime`.
      *
      * See the [Rust documentation for `EXTENDED_YEAR`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.EXTENDED_YEAR.html) for more information.
      *
@@ -159,7 +159,7 @@ export class PartKind {
      */
     static DatetimeExtendedYear : PartKind;
     /**
-     * The `"julianDay"` part in category `"datetime"`.
+     * The `julianDay` part in category `datetime`.
      *
      * See the [Rust documentation for `JULIAN_DAY`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.JULIAN_DAY.html) for more information.
      *
@@ -167,7 +167,7 @@ export class PartKind {
      */
     static DatetimeJulianDay : PartKind;
     /**
-     * The `"weekday"` part in category `"datetime"`.
+     * The `weekday` part in category `datetime`.
      *
      * See the [Rust documentation for `WEEKDAY`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.WEEKDAY.html) for more information.
      *
@@ -175,7 +175,7 @@ export class PartKind {
      */
     static DatetimeWeekday : PartKind;
     /**
-     * The `"dayPeriod"` part in category `"datetime"`.
+     * The `dayPeriod` part in category `datetime`.
      *
      * See the [Rust documentation for `DAY_PERIOD`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.DAY_PERIOD.html) for more information.
      *
@@ -183,7 +183,7 @@ export class PartKind {
      */
     static DatetimeDayPeriod : PartKind;
     /**
-     * The `"hour"` part in category `"datetime"`.
+     * The `hour` part in category `datetime`.
      *
      * See the [Rust documentation for `HOUR`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.HOUR.html) for more information.
      *
@@ -191,7 +191,7 @@ export class PartKind {
      */
     static DatetimeHour : PartKind;
     /**
-     * The `"minute"` part in category `"datetime"`.
+     * The `minute` part in category `datetime`.
      *
      * See the [Rust documentation for `MINUTE`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.MINUTE.html) for more information.
      *
@@ -199,7 +199,7 @@ export class PartKind {
      */
     static DatetimeMinute : PartKind;
     /**
-     * The `"second"` part in category `"datetime"`.
+     * The `second` part in category `datetime`.
      *
      * See the [Rust documentation for `SECOND`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.SECOND.html) for more information.
      *
@@ -207,7 +207,7 @@ export class PartKind {
      */
     static DatetimeSecond : PartKind;
     /**
-     * The `"timeZoneName"` part in category `"datetime"`.
+     * The `timeZoneName` part in category `datetime`.
      *
      * See the [Rust documentation for `TIME_ZONE_NAME`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.TIME_ZONE_NAME.html) for more information.
      *
@@ -215,7 +215,7 @@ export class PartKind {
      */
     static DatetimeTimeZoneName : PartKind;
     /**
-     * The `"start"` part in category `"datetimeRange"`.
+     * The `start` part in category `datetimeRange`.
      *
      * See the [Rust documentation for `RANGE_START`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.RANGE_START.html) for more information.
      *
@@ -223,7 +223,7 @@ export class PartKind {
      */
     static DatetimeRangeStart : PartKind;
     /**
-     * The `"end"` part in category `"datetimeRange"`.
+     * The `end` part in category `datetimeRange`.
      *
      * See the [Rust documentation for `RANGE_END`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.RANGE_END.html) for more information.
      *
@@ -231,7 +231,7 @@ export class PartKind {
      */
     static DatetimeRangeEnd : PartKind;
     /**
-     * The `"literal"` part in category `"datetimeRelative"`.
+     * The `literal` part in category `datetimeRelative`.
      *
      * See the [Rust documentation for `LITERAL`](https://docs.rs/icu/2.4.0/icu/experimental/relativetime/parts/constant.LITERAL.html) for more information.
      *
@@ -239,7 +239,7 @@ export class PartKind {
      */
     static RelativetimeLiteral : PartKind;
     /**
-     * The `"number"` part in category `"datetimeRelative"`.
+     * The `number` part in category `datetimeRelative`.
      *
      * See the [Rust documentation for `NUMBER`](https://docs.rs/icu/2.4.0/icu/experimental/relativetime/parts/constant.NUMBER.html) for more information.
      *
@@ -247,7 +247,7 @@ export class PartKind {
      */
     static RelativetimeNumber : PartKind;
     /**
-     * The `"literal"` part in category `"duration"`.
+     * The `literal` part in category `duration`.
      *
      * See the [Rust documentation for `LITERAL`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.LITERAL.html) for more information.
      *
@@ -255,7 +255,7 @@ export class PartKind {
      */
     static DurationLiteral : PartKind;
     /**
-     * The `"year"` part in category `"duration"`.
+     * The `year` part in category `duration`.
      *
      * See the [Rust documentation for `YEAR`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.YEAR.html) for more information.
      *
@@ -263,7 +263,7 @@ export class PartKind {
      */
     static DurationYear : PartKind;
     /**
-     * The `"month"` part in category `"duration"`.
+     * The `month` part in category `duration`.
      *
      * See the [Rust documentation for `MONTH`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.MONTH.html) for more information.
      *
@@ -271,7 +271,7 @@ export class PartKind {
      */
     static DurationMonth : PartKind;
     /**
-     * The `"week"` part in category `"duration"`.
+     * The `week` part in category `duration`.
      *
      * See the [Rust documentation for `WEEK`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.WEEK.html) for more information.
      *
@@ -279,7 +279,7 @@ export class PartKind {
      */
     static DurationWeek : PartKind;
     /**
-     * The `"day"` part in category `"duration"`.
+     * The `day` part in category `duration`.
      *
      * See the [Rust documentation for `DAY`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.DAY.html) for more information.
      *
@@ -287,7 +287,7 @@ export class PartKind {
      */
     static DurationDay : PartKind;
     /**
-     * The `"hour"` part in category `"duration"`.
+     * The `hour` part in category `duration`.
      *
      * See the [Rust documentation for `HOUR`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.HOUR.html) for more information.
      *
@@ -295,7 +295,7 @@ export class PartKind {
      */
     static DurationHour : PartKind;
     /**
-     * The `"minute"` part in category `"duration"`.
+     * The `minute` part in category `duration`.
      *
      * See the [Rust documentation for `MINUTE`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.MINUTE.html) for more information.
      *
@@ -303,7 +303,7 @@ export class PartKind {
      */
     static DurationMinute : PartKind;
     /**
-     * The `"second"` part in category `"duration"`.
+     * The `second` part in category `duration`.
      *
      * See the [Rust documentation for `SECOND`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.SECOND.html) for more information.
      *
@@ -311,7 +311,7 @@ export class PartKind {
      */
     static DurationSecond : PartKind;
     /**
-     * The `"millisecond"` part in category `"duration"`.
+     * The `millisecond` part in category `duration`.
      *
      * See the [Rust documentation for `MILLISECOND`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.MILLISECOND.html) for more information.
      *
@@ -319,7 +319,7 @@ export class PartKind {
      */
     static DurationMillisecond : PartKind;
     /**
-     * The `"microsecond"` part in category `"duration"`.
+     * The `microsecond` part in category `duration`.
      *
      * See the [Rust documentation for `MICROSECOND`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.MICROSECOND.html) for more information.
      *
@@ -327,7 +327,7 @@ export class PartKind {
      */
     static DurationMicrosecond : PartKind;
     /**
-     * The `"nanosecond"` part in category `"duration"`.
+     * The `nanosecond` part in category `duration`.
      *
      * See the [Rust documentation for `NANOSECOND`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.NANOSECOND.html) for more information.
      *
@@ -335,7 +335,7 @@ export class PartKind {
      */
     static DurationNanosecond : PartKind;
     /**
-     * The `"percentSign"` part in category `"percent"`.
+     * The `percentSign` part in category `percent`.
      *
      * See the [Rust documentation for `PERCENT_SIGN`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/percent/format/parts/constant.PERCENT_SIGN.html) for more information.
      *
@@ -343,7 +343,7 @@ export class PartKind {
      */
     static PercentPercentSign : PartKind;
     /**
-     * The `"approximatelySign"` part in category `"percent"`.
+     * The `approximatelySign` part in category `percent`.
      *
      * See the [Rust documentation for `APPROXIMATELY_SIGN`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/percent/format/parts/constant.APPROXIMATELY_SIGN.html) for more information.
      *
@@ -363,7 +363,7 @@ export class PartKind {
 
     /**
      * Returns the string value of this {@link PartKind}, corresponding to
-     * {@link writeable::Part::value} (for example `"element"`, `"literal"`, `"integer"`).
+     * {@link writeable::Part::value} (for example `element`, `literal`, `integer`).
      *
      * Returns `None` for {@link PartKind::Unknown} or if the corresponding component feature
      * is not enabled in this build.

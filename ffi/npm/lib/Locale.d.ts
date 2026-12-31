@@ -5,7 +5,7 @@ import type { pointer, codepoint } from "./diplomat-runtime.d.ts";
 
 
 /**
- * An ICU4X Locale, capable of representing strings like `"en-US"`.
+ * An ICU4X Locale, capable of representing strings like `en-US`.
  *
  * See the [Rust documentation for `Locale`](https://docs.rs/icu/2.4.0/icu/locale/struct.Locale.html) for more information.
  */
@@ -28,7 +28,7 @@ export class Locale {
     static fromString(name: string): Locale;
 
     /**
-     * Construct a unknown {@link Locale} "und".
+     * Construct an unknown {@link Locale} `und`.
      *
      * See the [Rust documentation for `UNKNOWN`](https://docs.rs/icu/2.4.0/icu/locale/struct.Locale.html#associatedconstant.UNKNOWN) for more information.
      */
@@ -50,7 +50,7 @@ export class Locale {
     get basename(): string;
 
     /**
-     * Returns a string representation of the unicode extension.
+     * Returns a string representation of the Unicode extension.
      *
      * See the [Rust documentation for `extensions`](https://docs.rs/icu/2.4.0/icu/locale/struct.Locale.html#structfield.extensions) for more information.
      */

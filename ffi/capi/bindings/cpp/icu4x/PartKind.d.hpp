@@ -87,7 +87,7 @@ public:
          */
         Unknown = 0,
         /**
-         * The `"error"` part in category `"writeable"`.
+         * The `error` part in category `writeable`.
          *
          * See the [Rust documentation for `ERROR`](https://docs.rs/writeable/0.6.4/writeable/struct.Part.html#associatedconstant.ERROR) for more information.
          *
@@ -95,7 +95,7 @@ public:
          */
         WriteableError = 256,
         /**
-         * The `"element"` part in category `"list"`.
+         * The `element` part in category `list`.
          *
          * See the [Rust documentation for `ELEMENT`](https://docs.rs/icu/2.4.0/icu/list/parts/constant.ELEMENT.html) for more information.
          *
@@ -103,7 +103,7 @@ public:
          */
         ListElement = 512,
         /**
-         * The `"literal"` part in category `"list"`.
+         * The `literal` part in category `list`.
          *
          * See the [Rust documentation for `LITERAL`](https://docs.rs/icu/2.4.0/icu/list/parts/constant.LITERAL.html) for more information.
          *
@@ -111,7 +111,7 @@ public:
          */
         ListLiteral = 513,
         /**
-         * The `"integer"` part in category `"decimalDigits"` (category `"decimal"` in Rust 2.x).
+         * The `integer` part in category `decimalDigits` (category `decimal` in Rust 2.x).
          *
          * See the [Rust documentation for `INTEGER`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.INTEGER.html) for more information.
          *
@@ -119,7 +119,7 @@ public:
          */
         DecimalDigitsInteger = 768,
         /**
-         * The `"fraction"` part in category `"decimalDigits"` (category `"decimal"` in Rust 2.x).
+         * The `fraction` part in category `decimalDigits` (category `decimal` in Rust 2.x).
          *
          * See the [Rust documentation for `FRACTION`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.FRACTION.html) for more information.
          *
@@ -127,7 +127,7 @@ public:
          */
         DecimalDigitsFraction = 769,
         /**
-         * The `"plusSign"` part in category `"decimalSymbols"` (category `"decimal"` in Rust 2.x).
+         * The `plusSign` part in category `decimalSymbols` (category `decimal` in Rust 2.x).
          *
          * See the [Rust documentation for `PLUS_SIGN`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.PLUS_SIGN.html) for more information.
          *
@@ -135,7 +135,7 @@ public:
          */
         DecimalSymbolsPlusSign = 1024,
         /**
-         * The `"minusSign"` part in category `"decimalSymbols"` (category `"decimal"` in Rust 2.x).
+         * The `minusSign` part in category `decimalSymbols` (category `decimal` in Rust 2.x).
          *
          * See the [Rust documentation for `MINUS_SIGN`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.MINUS_SIGN.html) for more information.
          *
@@ -143,7 +143,7 @@ public:
          */
         DecimalSymbolsMinusSign = 1025,
         /**
-         * The `"group"` part in category `"decimalSymbols"` (category `"decimal"` in Rust 2.x).
+         * The `group` part in category `decimalSymbols` (category `decimal` in Rust 2.x).
          *
          * See the [Rust documentation for `GROUP`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.GROUP.html) for more information.
          *
@@ -151,7 +151,7 @@ public:
          */
         DecimalSymbolsGroup = 1026,
         /**
-         * The `"decimal"` part in category `"decimalSymbols"` (category `"decimal"` in Rust 2.x).
+         * The `decimal` part in category `decimalSymbols` (category `decimal` in Rust 2.x).
          *
          * See the [Rust documentation for `DECIMAL`](https://docs.rs/icu/2.4.0/icu/decimal/parts/constant.DECIMAL.html) for more information.
          *
@@ -159,7 +159,7 @@ public:
          */
         DecimalSymbolsDecimal = 1027,
         /**
-         * The `"era"` part in category `"datetime"`.
+         * The `era` part in category `datetime`.
          *
          * See the [Rust documentation for `ERA`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.ERA.html) for more information.
          *
@@ -167,7 +167,7 @@ public:
          */
         DatetimeEra = 1280,
         /**
-         * The `"year"` part in category `"datetime"`.
+         * The `year` part in category `datetime`.
          *
          * See the [Rust documentation for `YEAR`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.YEAR.html) for more information.
          *
@@ -175,7 +175,7 @@ public:
          */
         DatetimeYear = 1281,
         /**
-         * The `"relatedYear"` part in category `"datetime"`.
+         * The `relatedYear` part in category `datetime`.
          *
          * See the [Rust documentation for `RELATED_YEAR`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.RELATED_YEAR.html) for more information.
          *
@@ -183,7 +183,7 @@ public:
          */
         DatetimeRelatedYear = 1282,
         /**
-         * The `"yearName"` part in category `"datetime"`.
+         * The `yearName` part in category `datetime`.
          *
          * See the [Rust documentation for `YEAR_NAME`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.YEAR_NAME.html) for more information.
          *
@@ -191,7 +191,7 @@ public:
          */
         DatetimeYearName = 1283,
         /**
-         * The `"month"` part in category `"datetime"`.
+         * The `month` part in category `datetime`.
          *
          * See the [Rust documentation for `MONTH`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.MONTH.html) for more information.
          *
@@ -199,7 +199,7 @@ public:
          */
         DatetimeMonth = 1284,
         /**
-         * The `"day"` part in category `"datetime"`.
+         * The `day` part in category `datetime`.
          *
          * See the [Rust documentation for `DAY`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.DAY.html) for more information.
          *
@@ -207,7 +207,7 @@ public:
          */
         DatetimeDay = 1285,
         /**
-         * The `"extendedYear"` part in category `"datetime"`.
+         * The `extendedYear` part in category `datetime`.
          *
          * See the [Rust documentation for `EXTENDED_YEAR`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.EXTENDED_YEAR.html) for more information.
          *
@@ -215,7 +215,7 @@ public:
          */
         DatetimeExtendedYear = 1286,
         /**
-         * The `"julianDay"` part in category `"datetime"`.
+         * The `julianDay` part in category `datetime`.
          *
          * See the [Rust documentation for `JULIAN_DAY`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.JULIAN_DAY.html) for more information.
          *
@@ -223,7 +223,7 @@ public:
          */
         DatetimeJulianDay = 1287,
         /**
-         * The `"weekday"` part in category `"datetime"`.
+         * The `weekday` part in category `datetime`.
          *
          * See the [Rust documentation for `WEEKDAY`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.WEEKDAY.html) for more information.
          *
@@ -231,7 +231,7 @@ public:
          */
         DatetimeWeekday = 1288,
         /**
-         * The `"dayPeriod"` part in category `"datetime"`.
+         * The `dayPeriod` part in category `datetime`.
          *
          * See the [Rust documentation for `DAY_PERIOD`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.DAY_PERIOD.html) for more information.
          *
@@ -239,7 +239,7 @@ public:
          */
         DatetimeDayPeriod = 1289,
         /**
-         * The `"hour"` part in category `"datetime"`.
+         * The `hour` part in category `datetime`.
          *
          * See the [Rust documentation for `HOUR`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.HOUR.html) for more information.
          *
@@ -247,7 +247,7 @@ public:
          */
         DatetimeHour = 1290,
         /**
-         * The `"minute"` part in category `"datetime"`.
+         * The `minute` part in category `datetime`.
          *
          * See the [Rust documentation for `MINUTE`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.MINUTE.html) for more information.
          *
@@ -255,7 +255,7 @@ public:
          */
         DatetimeMinute = 1291,
         /**
-         * The `"second"` part in category `"datetime"`.
+         * The `second` part in category `datetime`.
          *
          * See the [Rust documentation for `SECOND`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.SECOND.html) for more information.
          *
@@ -263,7 +263,7 @@ public:
          */
         DatetimeSecond = 1292,
         /**
-         * The `"timeZoneName"` part in category `"datetime"`.
+         * The `timeZoneName` part in category `datetime`.
          *
          * See the [Rust documentation for `TIME_ZONE_NAME`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.TIME_ZONE_NAME.html) for more information.
          *
@@ -271,7 +271,7 @@ public:
          */
         DatetimeTimeZoneName = 1293,
         /**
-         * The `"start"` part in category `"datetimeRange"`.
+         * The `start` part in category `datetimeRange`.
          *
          * See the [Rust documentation for `RANGE_START`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.RANGE_START.html) for more information.
          *
@@ -279,7 +279,7 @@ public:
          */
         DatetimeRangeStart = 1536,
         /**
-         * The `"end"` part in category `"datetimeRange"`.
+         * The `end` part in category `datetimeRange`.
          *
          * See the [Rust documentation for `RANGE_END`](https://docs.rs/icu/2.4.0/icu/datetime/parts/constant.RANGE_END.html) for more information.
          *
@@ -287,7 +287,7 @@ public:
          */
         DatetimeRangeEnd = 1537,
         /**
-         * The `"literal"` part in category `"datetimeRelative"`.
+         * The `literal` part in category `datetimeRelative`.
          *
          * See the [Rust documentation for `LITERAL`](https://docs.rs/icu/2.4.0/icu/experimental/relativetime/parts/constant.LITERAL.html) for more information.
          *
@@ -295,7 +295,7 @@ public:
          */
         RelativetimeLiteral = 1792,
         /**
-         * The `"number"` part in category `"datetimeRelative"`.
+         * The `number` part in category `datetimeRelative`.
          *
          * See the [Rust documentation for `NUMBER`](https://docs.rs/icu/2.4.0/icu/experimental/relativetime/parts/constant.NUMBER.html) for more information.
          *
@@ -303,7 +303,7 @@ public:
          */
         RelativetimeNumber = 1793,
         /**
-         * The `"literal"` part in category `"duration"`.
+         * The `literal` part in category `duration`.
          *
          * See the [Rust documentation for `LITERAL`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.LITERAL.html) for more information.
          *
@@ -311,7 +311,7 @@ public:
          */
         DurationLiteral = 2048,
         /**
-         * The `"year"` part in category `"duration"`.
+         * The `year` part in category `duration`.
          *
          * See the [Rust documentation for `YEAR`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.YEAR.html) for more information.
          *
@@ -319,7 +319,7 @@ public:
          */
         DurationYear = 2049,
         /**
-         * The `"month"` part in category `"duration"`.
+         * The `month` part in category `duration`.
          *
          * See the [Rust documentation for `MONTH`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.MONTH.html) for more information.
          *
@@ -327,7 +327,7 @@ public:
          */
         DurationMonth = 2050,
         /**
-         * The `"week"` part in category `"duration"`.
+         * The `week` part in category `duration`.
          *
          * See the [Rust documentation for `WEEK`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.WEEK.html) for more information.
          *
@@ -335,7 +335,7 @@ public:
          */
         DurationWeek = 2051,
         /**
-         * The `"day"` part in category `"duration"`.
+         * The `day` part in category `duration`.
          *
          * See the [Rust documentation for `DAY`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.DAY.html) for more information.
          *
@@ -343,7 +343,7 @@ public:
          */
         DurationDay = 2052,
         /**
-         * The `"hour"` part in category `"duration"`.
+         * The `hour` part in category `duration`.
          *
          * See the [Rust documentation for `HOUR`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.HOUR.html) for more information.
          *
@@ -351,7 +351,7 @@ public:
          */
         DurationHour = 2053,
         /**
-         * The `"minute"` part in category `"duration"`.
+         * The `minute` part in category `duration`.
          *
          * See the [Rust documentation for `MINUTE`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.MINUTE.html) for more information.
          *
@@ -359,7 +359,7 @@ public:
          */
         DurationMinute = 2054,
         /**
-         * The `"second"` part in category `"duration"`.
+         * The `second` part in category `duration`.
          *
          * See the [Rust documentation for `SECOND`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.SECOND.html) for more information.
          *
@@ -367,7 +367,7 @@ public:
          */
         DurationSecond = 2055,
         /**
-         * The `"millisecond"` part in category `"duration"`.
+         * The `millisecond` part in category `duration`.
          *
          * See the [Rust documentation for `MILLISECOND`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.MILLISECOND.html) for more information.
          *
@@ -375,7 +375,7 @@ public:
          */
         DurationMillisecond = 2056,
         /**
-         * The `"microsecond"` part in category `"duration"`.
+         * The `microsecond` part in category `duration`.
          *
          * See the [Rust documentation for `MICROSECOND`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.MICROSECOND.html) for more information.
          *
@@ -383,7 +383,7 @@ public:
          */
         DurationMicrosecond = 2057,
         /**
-         * The `"nanosecond"` part in category `"duration"`.
+         * The `nanosecond` part in category `duration`.
          *
          * See the [Rust documentation for `NANOSECOND`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/constant.NANOSECOND.html) for more information.
          *
@@ -391,7 +391,7 @@ public:
          */
         DurationNanosecond = 2058,
         /**
-         * The `"percentSign"` part in category `"percent"`.
+         * The `percentSign` part in category `percent`.
          *
          * See the [Rust documentation for `PERCENT_SIGN`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/percent/format/parts/constant.PERCENT_SIGN.html) for more information.
          *
@@ -399,7 +399,7 @@ public:
          */
         PercentPercentSign = 2304,
         /**
-         * The `"approximatelySign"` part in category `"percent"`.
+         * The `approximatelySign` part in category `percent`.
          *
          * See the [Rust documentation for `APPROXIMATELY_SIGN`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/percent/format/parts/constant.APPROXIMATELY_SIGN.html) for more information.
          *
@@ -427,7 +427,7 @@ public:
 
   /**
    * Returns the string value of this {@link PartKind}, corresponding to
-   * {@link writeable::Part::value} (for example `"element"`, `"literal"`, `"integer"`).
+   * {@link writeable::Part::value} (for example `element`, `literal`, `integer`).
    *
    * Returns `None` for {@link PartKind::Unknown} or if the corresponding component feature
    * is not enabled in this build.

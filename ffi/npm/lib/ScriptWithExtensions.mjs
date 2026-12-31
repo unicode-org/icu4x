@@ -11,7 +11,7 @@ const ScriptWithExtensions_box_destroy_registry = new FinalizationRegistry((ptr)
 });
 
 /**
- * An ICU4X `ScriptWithExtensions` map object, capable of holding a map of codepoints to scriptextensions values
+ * An ICU4X `ScriptWithExtensions` map object, capable of holding a map of codepoints to `Script_Extensions` values
  *
  * See the [Rust documentation for `ScriptWithExtensions`](https://docs.rs/icu/2.4.0/icu/properties/script/struct.ScriptWithExtensions.html) for more information.
  */

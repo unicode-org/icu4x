@@ -85,7 +85,7 @@ class IsoDateTime (var date: IsoDate, var time: Time) {
         @JvmStatic
         
         /**
-         * Creates a new [IsoDateTime] from an IXDTF string.
+         * Creates a new [IsoDateTime] from an RFC-9557 string.
          *
          * See the [Rust documentation for `try_from_str`](https://docs.rs/icu/2.4.0/icu/time/struct.DateTime.html#method.try_from_str) for more information.
          */

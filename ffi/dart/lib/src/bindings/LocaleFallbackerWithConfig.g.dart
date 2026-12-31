@@ -32,7 +32,7 @@ final class LocaleFallbackerWithConfig implements ffi.Finalizable {
 
   static final _finalizer = ffi.NativeFinalizer(ffi.Native.addressOf(_internal_icu4x_LocaleFallbackerWithConfig_destroy_mv1));
 
-  /// Returns the associated config.
+  /// Returns the associated configuration.
   ///
   /// See the [Rust documentation for `config`](https://docs.rs/icu/2.4.0/icu/locale/fallback/struct.LocaleFallbackerWithConfig.html#method.config) for more information.
   LocaleFallbackConfig config() {

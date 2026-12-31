@@ -2,7 +2,7 @@
 
 <!-- cargo-rdme start -->
 
-This crate is a shim that enables one to use icu4x on Cortex-M + FreeRTOS by setting up the
+This crate is a shim that enables one to use ICU4X on Cortex-M + FreeRTOS by setting up the
 relevant Rust runtime hooks.
 
 Note that compiling to this platform needs Rust nightly, and this crate attempts to

@@ -18,8 +18,8 @@ This crate has four main types:
 - [`ZeroMap<'a, K, V>`] to map from `K` to `V`
 - [`ZeroMap2d<'a, K0, K1, V>`] to map from the pair `(K0, K1)` to `V`
 
-The first two are intended as close-to-drop-in replacements for `Vec<T>` in Serde structs. The third and fourth are
-intended as a replacement for `HashMap` or [`LiteMap`](https://docs.rs/litemap). When used with Serde derives, **be sure to apply
+The first two are intended as close-to-drop-in replacements for `Vec<T>` in `serde` structs. The third and fourth are
+intended as a replacement for `HashMap` or [`LiteMap`](https://docs.rs/litemap). When used with `serde` derives, **be sure to apply
 `#[serde(borrow)]` to these types**, same as one would for [`Cow<'a, T>`].
 
 [`ZeroVec<'a, T>`], [`VarZeroVec<'a, T>`], [`ZeroMap<'a, K, V>`], and [`ZeroMap2d<'a, K0, K1, V>`] all behave like
@@ -51,7 +51,7 @@ This crate has several optional Cargo features:
 
 ## Examples
 
-Serialize and deserialize a struct with [`ZeroVec`] and [`VarZeroVec`] with Bincode:
+Serialize and deserialize a struct with [`ZeroVec`] and [`VarZeroVec`] with `bincode`:
 
 ```rust
 use zerovec::{VarZeroVec, ZeroVec};
@@ -175,7 +175,7 @@ Benchmark results on `x86_64`:
 | Count chars in vec of 100 strings (read every element) | 747.50 ns | 955.28 ns |
 | Binary search vec of 500 strings 10 times | 466.09 ns | 790.33 ns |
 
-\* *This result is reported for `Vec<String>`. However, Serde also supports deserializing to the partially-zero-copy `Vec<&str>`; this gives 1.8420 μs, much faster than `Vec<String>` but a bit slower than `zerovec`.*
+\* *This result is reported for `Vec<String>`. However, `serde` also supports deserializing to the partially-zero-copy `Vec<&str>`; this gives 1.8420 μs, much faster than `Vec<String>` but a bit slower than `zerovec`.*
 
 | Operation | `HashMap<K,V>`  | `LiteMap<K,V>` | `ZeroMap<K,V>` |
 |---|---|---|---|

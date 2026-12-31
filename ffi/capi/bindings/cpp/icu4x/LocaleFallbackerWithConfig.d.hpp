@@ -36,7 +36,7 @@ class LocaleFallbackerWithConfig {
 public:
 
   /**
-   * Returns the associated config.
+   * Returns the associated configuration.
    *
    * See the [Rust documentation for `config`](https://docs.rs/icu/2.4.0/icu/locale/fallback/struct.LocaleFallbackerWithConfig.html#method.config) for more information.
    */

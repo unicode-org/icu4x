@@ -4,8 +4,8 @@
 
 Data for the `icu_casemap` crate
 
-This data was generated with CLDR version 49.0.0, Unicode version 18.0.0, and
-LSTM segmenter version v0.1.0.
+This data was generated with CLDR version `49.0.0`, Unicode version `18.0.0`, and
+LSTM segmenter version `v0.1.0`.
 
 <!-- cargo-rdme end -->
 

@@ -16,16 +16,16 @@ to be panic-free.
 
 ## Build configuration
 
-This crate has two primary modes it can be used in: `"wasm"` and `"icu4c"`, exposed as
+This crate has two primary modes it can be used in: `wasm` and `icu4c`, exposed as
 Cargo features. If both are enabled, the code will internally use the Wasm code path.
 
-The `"wasm"` mode uses a Wasm module packaged into this Rust crate that contains
+The `wasm` mode uses a Wasm module packaged into this Rust crate that contains
 pre-compiled ICU4C [`CodePointTrie`] builder code. It evaluates the Wasm module using
 the `wasmi` runtime, which "just works", but it requires a large number of
 Rust/Cargo dependencies.
 
-The `"icu4c"` mode reduces the number of Rust dependencies, but it requires having a local copy
-of ICU4C available. To configure `"icu4c"` mode in Cargo, set the following environment variables:
+The `icu4c` mode reduces the number of Rust dependencies, but it requires having a local copy
+of ICU4C available. To configure `icu4c` mode in Cargo, set the following environment variables:
 
 - Set `ICU4C_LIB_PATH` to a directory full of ICU4C static or shared libraries.
 - Set `ICU4C_LINK_STATICALLY` to any value to use the static libraries.

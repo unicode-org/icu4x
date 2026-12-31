@@ -26,7 +26,7 @@ namespace capi {
 
 namespace icu4x {
 /**
- * An ICU4X Locale, capable of representing strings like `"en-US"`.
+ * An ICU4X Locale, capable of representing strings like `en-US`.
  *
  * See the [Rust documentation for `Locale`](https://docs.rs/icu/2.4.0/icu/locale/struct.Locale.html) for more information.
  */
@@ -45,14 +45,14 @@ public:
   inline static icu4x::diplomat::result<std::unique_ptr<icu4x::Locale>, icu4x::LocaleParseError> from_string(std::string_view name);
 
   /**
-   * Construct a unknown {@link Locale} "und".
+   * Construct an unknown {@link Locale} `und`.
    *
    * See the [Rust documentation for `UNKNOWN`](https://docs.rs/icu/2.4.0/icu/locale/struct.Locale.html#associatedconstant.UNKNOWN) for more information.
    */
   inline static std::unique_ptr<icu4x::Locale> unknown();
 
   /**
-   * Returns a borrowed unknown ("und") {@link Locale}, without allocating.
+   * Returns a borrowed unknown (`und`) {@link Locale}, without allocating.
    *
    * See the [Rust documentation for `UNKNOWN`](https://docs.rs/icu/2.4.0/icu/locale/struct.Locale.html#associatedconstant.UNKNOWN) for more information.
    */
@@ -76,7 +76,7 @@ public:
   inline void basename_write(W& writeable_output) const;
 
   /**
-   * Returns a string representation of the unicode extension.
+   * Returns a string representation of the Unicode extension.
    *
    * See the [Rust documentation for `extensions`](https://docs.rs/icu/2.4.0/icu/locale/struct.Locale.html#structfield.extensions) for more information.
    */

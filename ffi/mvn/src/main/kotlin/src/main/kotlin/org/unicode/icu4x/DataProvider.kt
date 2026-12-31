@@ -54,7 +54,7 @@ class DataProvider internal constructor (
         /**
          * Constructs an `FsDataProvider` and returns it as an [DataProvider].
          * Requires the `provider_fs` Cargo feature.
-         * Not supported in WASM.
+         * Not supported in Wasm.
          *
          * See the [Rust documentation for `FsDataProvider`](https://docs.rs/icu_provider_fs/2.4.0/icu_provider_fs/struct.FsDataProvider.html) for more information.
          */

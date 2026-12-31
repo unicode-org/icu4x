@@ -20,7 +20,7 @@ export class CalendarKind {
     get ffiValue(): number;
 
     /**
-     * The kind of an Iso calendar
+     * The kind of an ISO-8601 calendar
      */
     static Iso : CalendarKind;
     /**
@@ -94,7 +94,7 @@ export class CalendarKind {
      */
     static Persian : CalendarKind;
     /**
-     * The kind of a Roc calendar
+     * The kind of an ROC calendar
      */
     static Roc : CalendarKind;
 

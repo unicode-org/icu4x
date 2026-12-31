@@ -12,45 +12,45 @@ part of 'lib.g.dart';
 enum PartCategory {
   /// An unknown part category.
   unknown,
-  /// The `"writeable"` category (used for [PartKind::WriteableError]).
+  /// The `writeable` category (used for [PartKind::WriteableError]).
   ///
   /// Additional information: [1](https://docs.rs/writeable/0.6.4/writeable/struct.Part.html#associatedconstant.ERROR)
   writeable,
-  /// The `"list"` category (`icu_list::parts`).
+  /// The `list` category (`icu_list::parts`).
   ///
   /// See the [Rust documentation for `parts`](https://docs.rs/icu/2.4.0/icu/list/parts/index.html) for more information.
   list,
-  /// The `"decimalDigits"` category (`icu_decimal::parts`; split from `"decimal"` in FFI early,
+  /// The `decimalDigits` category (`icu_decimal::parts`; split from `decimal` in FFI early,
   /// see <https://github.com/unicode-org/icu4x/issues/8811>).
   ///
   /// See the [Rust documentation for `parts`](https://docs.rs/icu/2.4.0/icu/decimal/parts/index.html) for more information.
   decimalDigits,
-  /// The `"decimalSymbols"` category (`icu_decimal::parts`; split from `"decimal"` in FFI early,
+  /// The `decimalSymbols` category (`icu_decimal::parts`; split from `decimal` in FFI early,
   /// see <https://github.com/unicode-org/icu4x/issues/8811>).
   ///
   /// See the [Rust documentation for `parts`](https://docs.rs/icu/2.4.0/icu/decimal/parts/index.html) for more information.
   decimalSymbols,
-  /// The `"datetime"` category (`icu_datetime::parts`).
+  /// The `datetime` category (`icu_datetime::parts`).
   ///
   /// See the [Rust documentation for `parts`](https://docs.rs/icu/2.4.0/icu/datetime/parts/index.html) for more information.
   datetime,
-  /// The `"datetimeRange"` category (`icu_datetime::parts`).
+  /// The `datetimeRange` category (`icu_datetime::parts`).
   datetimeRange,
-  /// The `"datetimeRelative"` category (`icu_experimental::relativetime::parts`).
+  /// The `datetimeRelative` category (`icu_experimental::relativetime::parts`).
   ///
   /// See the [Rust documentation for `parts`](https://docs.rs/icu/2.4.0/icu/experimental/relativetime/parts/index.html) for more information.
   relativetime,
-  /// The `"duration"` category (`icu_experimental::duration::parts`).
+  /// The `duration` category (`icu_experimental::duration::parts`).
   ///
   /// See the [Rust documentation for `parts`](https://docs.rs/icu/2.4.0/icu/experimental/duration/parts/index.html) for more information.
   duration,
-  /// The `"percent"` category (`icu_experimental::dimension::percent::parts`).
+  /// The `percent` category (`icu_experimental::dimension::percent::parts`).
   ///
   /// See the [Rust documentation for `parts`](https://docs.rs/icu/2.4.0/icu/experimental/dimension/percent/format/parts/index.html) for more information.
   percent;
 
   /// Returns the string name of this [PartCategory], corresponding to
-  /// [writeable::Part::category] (for example `"list"`, `"decimalDigits"`, `"datetime"`).
+  /// [writeable::Part::category] (for example `list`, `decimalDigits`, `datetime`).
   ///
   /// Returns `None` for [PartCategory::Unknown] or if the corresponding component feature
   /// is not enabled in this build.

@@ -27,7 +27,7 @@ export class Collator {
     /**
      * Compare two strings.
      *
-     * Ill-formed input is treated as if errors had been replaced with REPLACEMENT CHARACTERs according
+     * Ill-formed input is treated as if errors had been replaced with `REPLACEMENT CHARACTER`s according
      * to the WHATWG Encoding Standard.
      *
      * See the [Rust documentation for `compare_utf16`](https://docs.rs/icu/2.4.0/icu/collator/struct.CollatorBorrowed.html#method.compare_utf16) for more information.
