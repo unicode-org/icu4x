@@ -14,7 +14,7 @@
 )]
 #![allow(missing_docs, missing_debug_implementations)]
 
-//! # host_info
+//! # `host_info`
 //!
 //! `host_info` is a library providing functionality to retrieve regional preferences
 //! from host environments - primarily the operating system the program is running in.
@@ -152,10 +152,10 @@
 //! the most appropriate locales for the given user and target modality, 2) apply regional preferences onto that
 //! locale.
 //!
-//! The need to allow `icu_host_info` to be pluggable into locale negotiation and multi source merging (see next section)
+//! The need to allow `icu_host_info` to be pluggable into locale negotiation and multi-source merging (see next section)
 //! guided many design choices in this library. This section will be extended once locale negotiation is implemented.
 //!
-//! # Multi Source Merging
+//! # Multi-Source Merging
 //!
 //! In simple systems the user will most often use ICU to format
 //! some information in a selected locale, and use this library to augment

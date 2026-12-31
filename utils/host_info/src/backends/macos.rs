@@ -134,7 +134,7 @@ impl RawHostInfoBackend for MacOSHostInfoBackend {
 
     /// Gets the current system calendar identifier.
     fn raw_calendar() -> Result<Option<String>, HostInfoError> {
-        /// RAII wrapper for CFCalendarRef
+        /// RAII wrapper for `CFCalendarRef`
         struct CFCalendarWrapper(core_foundation_sys::calendar::CFCalendarRef);
 
         impl CFCalendarWrapper {
@@ -273,13 +273,13 @@ impl RawHostInfoBackend for MacOSHostInfoBackend {
     }
 
     fn raw_collation() -> Result<Option<(String, String)>, HostInfoError> {
-        /// Parse macOS "AppleCollationOrder" style locale strings into (language, collation).
+        /// Parse macOS `AppleCollationOrder` style locale strings into `(language, collation)`.
         /// Accepts:
-        /// - "zh@collation=stroke"
-        /// - "zh-Hant@collation=zhuyin;foo=bar"
-        /// - "zh-u-co-pinyin"
+        /// - `zh@collation=stroke`
+        /// - `zh-Hant@collation=zhuyin;foo=bar`
+        /// - `zh-u-co-pinyin`
         ///
-        /// Returns None if no collation is present or language is invalid.
+        /// Returns `None` if no collation is present or language is invalid.
         pub fn parse_mac_collation_locale(input: &str) -> Option<(String, String)> {
             if input.is_empty() {
                 return None;
@@ -371,7 +371,7 @@ impl RawHostInfoBackend for MacOSHostInfoBackend {
     }
 }
 
-/// RAII wrapper for CFLocaleRef to ensure proper cleanup
+/// RAII wrapper for `CFLocaleRef` to ensure proper cleanup
 struct CFLocaleWrapper(CFLocaleRef);
 
 impl CFLocaleWrapper {
@@ -407,8 +407,8 @@ where
     Ok(locale.and_then(|loc| f(loc.as_ref())))
 }
 
-/// Converts a CFStringRef to a Rust String.
-/// Returns None if the CFStringRef is null or conversion fails.
+/// Converts a `CFStringRef` to a Rust `String`.
+/// Returns `None` if the `CFStringRef` is null or conversion fails.
 fn cfstring_to_string(cf_string: CFStringRef) -> Option<String> {
     if cf_string.is_null() {
         return None;

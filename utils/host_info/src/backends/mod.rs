@@ -9,12 +9,12 @@
 //! When compiling for any given host architecture, the developer
 //! may access the per-backend implementation via `icu_host_info::backends::{arch}::{Arch}HostInfoBackend`.
 //!
-//! # RawHostInfoBackend
+//! # `RawHostInfoBackend`
 //!
 //! This trait provides low level implementation of per-host bindings to retrieve regional preferences in their
 //! original form.
 //!
-//! # HostInfoBackend
+//! # `HostInfoBackend`
 //!
 //! This trait provides high level implementation of per-host bindings to convert raw values into their ICU4X
 //! types.
@@ -74,7 +74,7 @@ mod unavailable;
 /// High level implementation of per-host bindings to convert raw values into their ICU4X types.
 pub trait HostInfoBackend: RawHostInfoBackend {
     /// The implementation should attempt to collect all relevant regional preferences available in the given
-    /// host environment into a unicode extensions bag.
+    /// host environment into a Unicode extensions bag.
     fn unicode_extensions() -> Result<Unicode, HostInfoError> {
         let mut result = Unicode::new();
         if let Some(calendar) = Self::calendar()? {
@@ -143,7 +143,7 @@ pub trait HostInfoBackend: RawHostInfoBackend {
         Ok(Self::raw_region()?.and_then(|raw| Region::try_from_str(&raw).ok()))
     }
 
-    /// The implementation should attempt to retrieve hour_cycle set by the user in the host system.
+    /// The implementation should attempt to retrieve hour cycle set by the user in the host system.
     fn hour_cycle() -> Result<Option<HourCycle>, HostInfoError> {
         Ok(Self::raw_hour_cycle()?
             .and_then(|raw| unicode::Value::from_str(&raw).ok())

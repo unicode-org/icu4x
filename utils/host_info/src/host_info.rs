@@ -119,7 +119,7 @@ pub fn region() -> Result<Option<Region>, HostInfoError> {
     backends::Impl::region()
 }
 
-/// Retrieves an hour_cycle preference.
+/// Retrieves an hour cycle preference.
 ///
 /// In `::unicode_extensions()` this field is being encoded as `hc`.
 ///

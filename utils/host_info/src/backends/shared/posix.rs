@@ -98,8 +98,8 @@ fn non_c_like_env(name: &str) -> Option<String> {
     })
 }
 
-/// POSIX precedence: LC_ALL > LC_<CAT> > LANG.
-/// Returns Some(non-C/POSIX) or None if unset/C-like.
+/// POSIX precedence: `LC_ALL` > `LC_<CAT>` > `LANG`.
+/// Returns `Some(non-C/POSIX)` or `None` if unset/C-like.
 fn resolve_env_for_category(cat: LocaleCategory) -> Option<String> {
     if let Some(v) = non_c_like_env("LC_ALL") {
         return Some(v);
@@ -113,9 +113,9 @@ fn resolve_env_for_category(cat: LocaleCategory) -> Option<String> {
 }
 
 /// Attempt to parse `setlocale(LC_ALL, NULL)` into a map.
-/// Returns None if NULL or C/POSIX-like (uninformative), to trigger env fallback.
-/// Note: We only check LC_ALL because if libc is uninitialized, all categories return "C".
-/// If initialized, LC_ALL contains the composite snapshot of all category values.
+/// Returns `None` if `NULL` or C/POSIX-like (uninformative), to trigger environment fallback.
+/// Note: We only check `LC_ALL` because if `libc` is uninitialized, all categories return `C`.
+/// If initialized, `LC_ALL` contains the composite snapshot of all category values.
 fn parse_setlocale_snapshot() -> Option<HashMap<LocaleCategory, String>> {
     // SAFETY: read-only query of current thread's locale snapshot
     let ptr = unsafe { setlocale(LC_ALL, ptr::null()) };
@@ -157,8 +157,8 @@ fn parse_setlocale_snapshot() -> Option<HashMap<LocaleCategory, String>> {
 
 // --- public ---
 
-/// Retrieves locales for LC_ALL and any explicitly-set categories in this thread.
-/// If libc is uninitialized (NULL/C/POSIX), falls back to env precedence.
+/// Retrieves locales for `LC_ALL` and any explicitly-set categories in this thread.
+/// If `libc` is uninitialized (`NULL`/C/POSIX), falls back to environment precedence.
 /// If nothing resolves, returns `{ LC_ALL: "en-US-posix" }`.
 pub(crate) fn raw_locale_categories() -> Result<HashMap<LocaleCategory, String>, HostInfoError> {
     if let Some(map) = parse_setlocale_snapshot() {
