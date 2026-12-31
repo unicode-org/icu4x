@@ -57,7 +57,7 @@ where
 
 #[cfg(feature = "alloc")]
 impl<K, V> LiteMap<K, V> {
-    /// Construct a new [`LiteMap`] backed by Vec
+    /// Construct a new [`LiteMap`] backed by `Vec`
     ///
     /// ✨ *Enabled with the `alloc` Cargo feature.*
     pub const fn new_vec() -> Self {
@@ -1029,9 +1029,9 @@ where
 }
 
 impl<'a, K, V> LiteMap<K, V, &'a [(K, V)]> {
-    /// Const version of [`LiteMap::len()`] for a slice store.
+    /// `const` version of [`LiteMap::len()`] for a slice store.
     ///
-    /// Note: This function will no longer be needed if const trait behavior is stabilized.
+    /// Note: This function will no longer be needed if `const` trait behavior is stabilized.
     ///
     /// # Examples
     ///
@@ -1047,9 +1047,9 @@ impl<'a, K, V> LiteMap<K, V, &'a [(K, V)]> {
         self.values.len()
     }
 
-    /// Const version of [`LiteMap::is_empty()`] for a slice store.
+    /// `const` version of [`LiteMap::is_empty()`] for a slice store.
     ///
-    /// Note: This function will no longer be needed if const trait behavior is stabilized.
+    /// Note: This function will no longer be needed if `const` trait behavior is stabilized.
     ///
     /// # Examples
     ///
@@ -1065,9 +1065,9 @@ impl<'a, K, V> LiteMap<K, V, &'a [(K, V)]> {
         self.values.is_empty()
     }
 
-    /// Const version of [`LiteMap::get_indexed()`] for a slice store.
+    /// `const` version of [`LiteMap::get_indexed()`] for a slice store.
     ///
-    /// Note: This function will no longer be needed if const trait behavior is stabilized.
+    /// Note: This function will no longer be needed if `const` trait behavior is stabilized.
     ///
     /// # Panics
     ///
@@ -1113,11 +1113,11 @@ const fn const_cmp_bytes(a: &[u8], b: &[u8]) -> Ordering {
 }
 
 impl<'a, V> LiteMap<&'a str, V, &'a [(&'a str, V)]> {
-    /// Const function to get the value associated with a `&str` key, if it exists.
+    /// `const` function to get the value associated with a `&str` key, if it exists.
     ///
     /// Also returns the index of the value.
     ///
-    /// Note: This function will no longer be needed if const trait behavior is stabilized.
+    /// Note: This function will no longer be needed if `const` trait behavior is stabilized.
     ///
     /// # Examples
     ///
@@ -1155,11 +1155,11 @@ impl<'a, V> LiteMap<&'a str, V, &'a [(&'a str, V)]> {
 }
 
 impl<'a, V> LiteMap<&'a [u8], V, &'a [(&'a [u8], V)]> {
-    /// Const function to get the value associated with a `&[u8]` key, if it exists.
+    /// `const` function to get the value associated with a `&[u8]` key, if it exists.
     ///
     /// Also returns the index of the value.
     ///
-    /// Note: This function will no longer be needed if const trait behavior is stabilized.
+    /// Note: This function will no longer be needed if `const` trait behavior is stabilized.
     ///
     /// # Examples
     ///
@@ -1200,9 +1200,9 @@ impl<'a, V> LiteMap<&'a [u8], V, &'a [(&'a [u8], V)]> {
 macro_rules! impl_const_get_with_index_for_integer {
     ($integer:ty) => {
         impl<'a, V> LiteMap<$integer, V, &'a [($integer, V)]> {
-            /// Const function to get the value associated with an integer key, if it exists.
+            /// `const` function to get the value associated with an integer key, if it exists.
             ///
-            /// Note: This function will no longer be needed if const trait behavior is stabilized.
+            /// Note: This function will no longer be needed if `const` trait behavior is stabilized.
             ///
             /// Also returns the index of the value.
             pub const fn const_get_with_index(&self, key: $integer) -> Option<(usize, &'a V)> {

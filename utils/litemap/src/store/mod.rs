@@ -18,7 +18,7 @@
 //! - [`StoreIterable`] for methods that return iterators
 //! - [`StoreFromIterator`] to enable `FromIterator` for [`LiteMap`]
 //!
-//! To test your implementation, enable the `"testing"` Cargo feature and use [`check_store()`].
+//! To test your implementation, enable the `testing` Cargo feature and use [`check_store()`].
 //!
 //! [`check_store()`]: crate::testing::check_store
 
@@ -34,7 +34,7 @@ use core::iter::FromIterator;
 use core::iter::Iterator;
 use core::ops::Range;
 
-/// Trait to enable const construction of empty store.
+/// Trait to enable `const` construction of empty store.
 pub trait StoreConstEmpty<K: ?Sized, V: ?Sized> {
     /// An empty store
     const EMPTY: Self;

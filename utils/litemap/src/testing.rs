@@ -112,7 +112,7 @@ where
     assert_eq!(20, map.len());
 }
 
-/// Tests that a litemap that uses the given store as backend has behavior consistent with the
+/// Tests that a [`LiteMap`] that uses the given store as backend has behavior consistent with the
 /// reference impl.
 ///
 /// Call this function in a test with the store impl to test as a valid backend for [`LiteMap`].
@@ -156,7 +156,7 @@ where
     check_equivalence(litemap_test.values, litemap_std.values);
 }
 
-/// Similar to [`check_store`] function, but also checks the validitiy of [`StoreIterableMut`]
+/// Similar to [`check_store`] function, but also checks the validity of [`StoreIterableMut`]
 /// and [`StoreBulkMut`] traits.
 // Test code
 #[expect(clippy::expect_used)]

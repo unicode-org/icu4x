@@ -31,7 +31,7 @@
 //! ## Performance characteristics
 //!
 //! [`LiteMap`] is a data structure with similar characteristics as [`std::collections::BTreeMap`] but
-//! with slightly different trade-offs as it's implemented on top of a flat storage (e.g. Vec).
+//! with slightly different trade-offs as it's implemented on top of a flat storage (e.g. `Vec`).
 //!
 //! * [`LiteMap`] iteration is generally faster than `BTreeMap` because of the flat storage.
 //! * [`LiteMap`] can be pre-allocated whereas `BTreeMap` can't.
@@ -48,9 +48,9 @@
 //! random-access data store, giving that data store a map-like interface. See the [`store`]
 //! module for more details.
 //!
-//! ## Const construction
+//! ## `const` construction
 //!
-//! [`LiteMap`] supports const construction from any store that is const-constructible, such as a
+//! [`LiteMap`] supports `const` construction from any store that is `const`-constructible, such as a
 //! static slice, via [`LiteMap::from_sorted_store_unchecked()`]. This also makes [`LiteMap`]
 //! suitable for use with [`databake`]. See [`impl Bake for LiteMap`] for more details.
 //!

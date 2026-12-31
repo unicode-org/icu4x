@@ -109,7 +109,7 @@ impl<K: Ord, V> StoreBulkMut<K, V> for Vec<(K, V)> {
 
     /// Extends this store with items from an iterator.
     ///
-    /// It uses a two-pass (sort + dedup) approach to avoid any potential quadratic costs.
+    /// It uses a two-pass (sort + deduplicate) approach to avoid any potential quadratic costs.
     ///
     /// The asymptotic worst case complexity is O((n + m) log(n + m)), where `n`
     /// is the number of elements already in `self` and `m` is the number of elements
