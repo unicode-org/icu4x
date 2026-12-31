@@ -10,10 +10,10 @@
 //! This module is far from the first stack-or-heap vector in the Rust ecosystem. It was created
 //! with the following value proposition:
 //!
-//! 1. Enable safe const construction of stack collections.
+//! 1. Enable safe `const` construction of stack collections.
 //! 2. Avoid stack size penalties common with stack-or-heap collections.
 //!
-//! As of this writing, `heapless` and `tinyvec` don't support const construction except
+//! As of this writing, `heapless` and `tinyvec` don't support `const` construction except
 //! for empty vectors, and `smallvec` supports it on unstable.
 //!
 //! Additionally, [`ShortBoxSlice`] has a smaller stack size than any of these:
@@ -73,7 +73,7 @@ impl<T> Default for ShortBoxSliceInner<T> {
 
 /// A boxed slice that supports no-allocation, constant values if length 0 or 1.
 ///
-/// Supports mutation but always reallocs when mutated.
+/// Supports mutation but always reallocates when mutated.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct ShortBoxSlice<T>(ShortBoxSliceInner<T>);
 
@@ -129,7 +129,7 @@ impl<T> ShortBoxSlice<T> {
 
     /// Pushes an element onto this [`ShortBoxSlice`].
     ///
-    /// Reallocs if more than 1 item is already in the collection.
+    /// Reallocates if more than 1 item is already in the collection.
     #[cfg(feature = "alloc")]
     pub fn push(&mut self, item: T) {
         use ShortBoxSliceInner::*;
@@ -190,7 +190,7 @@ impl<T> ShortBoxSlice<T> {
 
     /// Inserts an element at the specified index into the collection.
     ///
-    /// Reallocs if more than 1 item is already in the collection.
+    /// Reallocates if more than 1 item is already in the collection.
     #[cfg(feature = "alloc")]
     pub fn insert(&mut self, index: usize, elt: T) {
         use ShortBoxSliceInner::*;
@@ -221,7 +221,7 @@ impl<T> ShortBoxSlice<T> {
 
     /// Removes the element at the specified index from the collection.
     ///
-    /// Reallocs if more than 2 items are in the collection.
+    /// Reallocates if more than 2 items are in the collection.
     pub fn remove(&mut self, index: usize) -> T {
         use ShortBoxSliceInner::*;
         assert!(

@@ -3,7 +3,7 @@
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
 impl_tinystr_subtag!(
-    /// A variant subtag (examples: `"macos"`, `"posix"`, `"1996"` etc.)
+    /// A variant subtag (examples: `macos`, `posix`, `1996` etc.)
     ///
     /// [`Variant`] represents a Unicode base language code conformant to the
     /// [`unicode_variant_subtag`] field of the Language and Locale Identifier.

@@ -5,7 +5,7 @@
 use crate::subtags::Subtag;
 
 impl_tinystr_subtag!(
-    /// A script subtag (examples: `"Latn"`, `"Arab"`, etc.)
+    /// A script subtag (examples: `Latn`, `Arab`, etc.)
     ///
     /// [`Script`] represents a Unicode script code conformant to the
     /// [`unicode_script_subtag`] field of the Language and Locale Identifier,

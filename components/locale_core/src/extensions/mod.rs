@@ -161,7 +161,7 @@ impl Extensions {
         }
     }
 
-    /// Function to create a new map of extensions containing exactly one unicode extension, callable in `const`
+    /// Function to create a new map of extensions containing exactly one Unicode extension, callable in `const`
     /// context.
     #[inline]
     pub const fn from_unicode(unicode: Unicode) -> Self {

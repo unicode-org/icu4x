@@ -24,7 +24,7 @@ macro_rules! impl_tinystr_subtag {
         pub struct $name(tinystr::TinyAsciiStr<$len_end>);
 
         impl $name {
-            /// A constructor which takes a str slice, parses it and
+            /// A constructor which takes a `str` slice, parses it and
             #[doc = concat!("produces a well-formed [`", stringify!($name), "`].")]
             ///
             /// # Examples

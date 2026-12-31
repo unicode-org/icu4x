@@ -4,7 +4,7 @@
 
 //! Errors related to parsing of Preferences.
 
-/// Error returned by parsers of unicode extensions as preferences.
+/// Error returned by parsers of Unicode extensions as preferences.
 #[non_exhaustive]
 #[derive(Debug, displaydoc::Display)]
 pub enum PreferencesParseError {

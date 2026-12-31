@@ -10,7 +10,7 @@ enum_keyword!(
     /// The valid values are listed in [LDML](https://unicode.org/reports/tr35/#UnicodeCurrencyFormatIdentifier).
     [Default]
     CurrencyFormatStyle {
-        /// Negative numbers use the minusSign symbol (the default)
+        /// Negative numbers use the `minusSign` symbol (the default)
         [default]
         ("standard" => Standard),
         /// Negative numbers use parentheses or equivalent

@@ -13,8 +13,8 @@ enum_keyword!(
     MeasurementSystem {
         /// Metric System
         ("metric" => Metric),
-        /// US System of measurement: feet, pints, etc.; pints are 16oz
+        /// US System of measurement: feet, pints, etc.; pints are 16 oz
         ("ussystem" => USSystem),
-        /// UK System of measurement: feet, pints, etc.; pints are 20oz
+        /// UK System of measurement: feet, pints, etc.; pints are 20 oz
         ("uksystem" => UKSystem)
 }, "ms");

@@ -5,19 +5,19 @@
 use crate::preferences::extensions::unicode::enum_keyword;
 
 enum_keyword!(
-    /// A Unicode Hour Cycle Identifier defines the preferred time cycle. Specifying "hc" in a locale identifier overrides the default value specified by supplemental time data for the region.
+    /// A Unicode Hour Cycle Identifier defines the preferred time cycle. Specifying `hc` in a locale identifier overrides the default value specified by supplemental time data for the region.
     ///
     /// The valid values are listed in [LDML](https://unicode.org/reports/tr35/#UnicodeHourCycleIdentifier).
     HourCycle {
-        /// The 12-hour clock used in much of the world. Hours are numbered 1–12.
+        /// The 12-hour clock used in much of the world. Hours are numbered 1-12.
         /// 
         /// Corresponds to 'h' in UTS #35 pattern strings.
         ("h12" => H12),
-        /// The 24-hour clock. Hour are numbered 0–23.
+        /// The 24-hour clock. Hours are numbered 0-23.
         /// 
         /// Corresponds to 'H' in UTS #35 pattern strings.
         ("h23" => H23),
-        /// Variant of the 12-hour clock, sometimes used in Japan. Hours are numbered 0–11.
+        /// Variant of the 12-hour clock, sometimes used in Japan. Hours are numbered 0-11.
         /// 
         /// Corresponds to 'K' in UTS #35 pattern strings.
         ("h11" => H11),

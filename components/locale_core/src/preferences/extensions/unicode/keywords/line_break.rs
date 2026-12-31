@@ -12,10 +12,10 @@ enum_keyword!(
     ///
     /// The valid values are listed in [LDML](https://unicode.org/reports/tr35/#UnicodeLineBreakStyleIdentifier).
     LineBreakStyle {
-        /// CSS level 3 line-break=strict, e.g. treat CJ as NS
+        /// CSS level 3 line-break=strict, e.g. treat `CJ` as `NS`
         ("strict" => Strict),
-        /// CSS level 3 line-break=normal, e.g. treat CJ as ID, break before hyphens for ja,zh
+        /// CSS level 3 line-break=normal, e.g. treat `CJ` as `ID`, break before hyphens for `ja`, `zh`
         ("normal" => Normal),
-        /// CSS lev 3 line-break=loose
+        /// CSS level 3 line-break=loose
         ("loose" => Loose),
 }, "lb");

@@ -40,7 +40,7 @@ pub struct Value(ShortBoxSlice<Subtag>);
 const TRUE_VALUE: Subtag = subtag!("true");
 
 impl Value {
-    /// A constructor which str slice, parses it and
+    /// A constructor which takes a `str` slice, parses it and
     /// produces a well-formed [`Value`].
     ///
     /// # Examples

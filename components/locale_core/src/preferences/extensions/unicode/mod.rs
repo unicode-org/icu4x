@@ -2,7 +2,7 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-//! A set of unicode extensions which correspond to preferences.
+//! A set of Unicode extensions which correspond to preferences.
 //!
 //! The module contains a set structs corresponding to Locale [`unicode`](crate::extensions::unicode)
 //! extensions for which ICU4X provides implementations of preferences.

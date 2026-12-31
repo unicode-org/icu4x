@@ -18,7 +18,7 @@ use core::str::FromStr;
 ///  * A set of Unicode Extensions
 ///
 /// [`Locale`] exposes all of the same fields and methods as [`LanguageIdentifier`], and
-/// on top of that is able to parse, manipulate and serialize unicode extension fields.
+/// on top of that is able to parse, manipulate and serialize Unicode extension fields.
 ///
 /// # Ordering
 ///
@@ -43,13 +43,13 @@ use core::str::FromStr;
 /// This operation normalizes syntax to be well-formed. No legacy subtag replacements is performed.
 /// For validation and canonicalization, see `LocaleCanonicalizer`.
 ///
-/// ICU4X's Locale parsing does not allow for non-BCP-47-compatible locales [allowed by UTS 35 for backwards compatability][tr35-bcp].
+/// ICU4X's Locale parsing does not allow for non-BCP-47-compatible locales [allowed by UTS 35 for backwards compatibility][tr35-bcp].
 /// Furthermore, it currently does not allow for language tags to have more than three characters.
 ///
-/// # Serde
+/// # `serde`
 ///
 /// This type implements `serde::Serialize` and `serde::Deserialize` if the
-/// `"serde"` Cargo feature is enabled on the crate.
+/// `serde` Cargo feature is enabled on the crate.
 ///
 /// The value will be serialized as a string and parsed when deserialized.
 /// For tips on efficient storage and retrieval of locales, see [`crate::zerovec`].
@@ -131,10 +131,10 @@ fn test_sizes() {
 }
 
 impl Locale {
-    /// The unknown locale "und".
+    /// The unknown locale `und`.
     pub const UNKNOWN: Self = crate::locale!("und");
 
-    /// A constructor which takes a utf8 slice, parses it and
+    /// A constructor which takes a UTF-8 slice, parses it and
     /// produces a well-formed [`Locale`].
     ///
     /// ✨ *Enabled with the `alloc` Cargo feature.*

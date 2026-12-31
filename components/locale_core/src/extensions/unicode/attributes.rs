@@ -55,7 +55,7 @@ impl Attributes {
         Self(ShortBoxSlice::new())
     }
 
-    /// A constructor which takes a str slice, parses it and
+    /// A constructor which takes a `str` slice, parses it and
     /// produces a well-formed [`Attributes`].
     ///
     /// ✨ *Enabled with the `alloc` Cargo feature.*

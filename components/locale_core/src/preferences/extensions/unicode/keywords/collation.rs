@@ -47,7 +47,7 @@ enum_keyword!(
     /// If set to upper, causes upper case to sort before lower case. If set to lower, causes lower case to sort before upper case.
     /// Useful for locales that have already supported ordering but require different order of cases. Affects case and tertiary levels.
     ///
-    /// The defails see [LDML](https://unicode.org/reports/tr35/tr35-collation.html#Case_Parameters).
+    /// For details, see [LDML](https://unicode.org/reports/tr35/tr35-collation.html#Case_Parameters).
     [Default]
     CollationCaseFirst {
         /// Upper case to be sorted before lower case
@@ -62,7 +62,7 @@ enum_keyword!(
 enum_keyword!(
     /// Collation parameter key for numeric handling.
     ///
-    /// If set to on, any sequence of Decimal Digits (`General_Category = Nd` in the UAX44) is sorted at a primary level with
+    /// If set to on, any sequence of Decimal Digits (`General_Category = Nd` in UAX #44) is sorted at a primary level with
     /// its numeric value. For example, "1" < "2" < "10". The computed primary weights are all at the start of the digit
     /// reordering group.
     [Default]

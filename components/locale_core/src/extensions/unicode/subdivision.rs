@@ -56,7 +56,7 @@ impl SubdivisionSuffix {
     }
 }
 
-/// A Subivision Id as defined in [`Unicode Locale Identifier`].
+/// A Subdivision Id as defined in [`Unicode Locale Identifier`].
 ///
 /// Subdivision Id is used in [`Unicode`] extensions:
 ///  * `rg` - Regional Override
@@ -115,7 +115,7 @@ impl SubdivisionId {
         Self { region, suffix }
     }
 
-    /// A constructor which takes a str slice, parses it and
+    /// A constructor which takes a `str` slice, parses it and
     /// produces a well-formed [`SubdivisionId`].
     ///
     /// # Examples

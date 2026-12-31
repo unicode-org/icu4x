@@ -37,7 +37,7 @@ const TYPE_LENGTH: RangeInclusive<usize> = 3..=8;
 const TRUE_TVALUE: Subtag = subtag!("true");
 
 impl Value {
-    /// A constructor which takes a str slice, parses it and
+    /// A constructor which takes a `str` slice, parses it and
     /// produces a well-formed [`Value`].
     ///
     /// ✨ *Enabled with the `alloc` Cargo feature.*

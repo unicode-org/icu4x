@@ -92,7 +92,7 @@
 //! store a BCP-47 string and parse it when needed.
 //!
 //! Since the string is stored in an unparsed state, it is not safe to `unwrap` the result from
-//! `Locale::try_from_utf8()`. See [icu4x#831](https://github.com/unicode-org/icu4x/issues/831)
+//! `Locale::try_from_utf8()`. See [`icu4x#831`](https://github.com/unicode-org/icu4x/issues/831)
 //! for a discussion on potential data models that could ensure that the locale is valid during
 //! deserialization.
 //!

@@ -3,7 +3,7 @@
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
 impl_tinystr_subtag!(
-    /// A language subtag (examples: `"en"`, `"csb"`, `"zh"`, `"und"`, etc.)
+    /// A language subtag (examples: `en`, `csb`, `zh`, `und`, etc.)
     ///
     /// [`Language`] represents a Unicode base language code conformant to the
     /// [`unicode_language_subtag`] field of the Language and Locale Identifier,
@@ -18,7 +18,7 @@ impl_tinystr_subtag!(
     ///     "en".parse().expect("Failed to parse a language subtag.");
     /// ```
     ///
-    /// If the [`Language`] has no value assigned, it serializes to a string `"und"`, which
+    /// If the [`Language`] has no value assigned, it serializes to a string `und`, which
     /// can be then parsed back to an empty [`Language`] field.
     ///
     /// # Examples
@@ -50,7 +50,7 @@ impl_tinystr_subtag!(
 );
 
 impl Language {
-    /// The unknown language "und".
+    /// The unknown language `und`.
     pub const UNKNOWN: Self = language!("und");
 
     /// Whether this [`Language`] equals [`Language::UNKNOWN`].

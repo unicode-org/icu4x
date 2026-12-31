@@ -8,7 +8,7 @@ enum_keyword!(
     /// A Unicode Emoji Presentation Style Identifier
     ///
     /// It specifies a request for the preferred emoji
-    /// presentation style. This can be used as part of the value for an HTML lang attribute,
+    /// presentation style. This can be used as part of the value for an HTML `lang` attribute,
     /// for example `<html lang="sr-Latn-u-em-emoji">`.
     /// The valid values are listed in [LDML](https://unicode.org/reports/tr35/#UnicodeEmojiPresentationStyleIdentifier).
     [Default]

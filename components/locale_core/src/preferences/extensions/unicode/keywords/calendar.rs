@@ -41,7 +41,7 @@ enum_keyword!(
     /// A Unicode Calendar Identifier defines a type of calendar.
     ///
     /// This selects calendar-specific data within a locale used for formatting and parsing,
-    /// such as date/time symbols and patterns; it also selects supplemental calendarData used
+    /// such as date/time symbols and patterns; it also selects supplemental `calendarData` used
     /// for calendrical calculations. The value can affect the computation of the first day of the week.
     ///
     /// The valid values are listed in [LDML](https://unicode.org/reports/tr35/#UnicodeCalendarIdentifier).

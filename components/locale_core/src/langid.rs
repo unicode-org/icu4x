@@ -40,10 +40,10 @@ use alloc::borrow::Cow;
 /// This operation normalizes syntax to be well-formed. No legacy subtag replacements is performed.
 /// For validation and canonicalization, see `LocaleCanonicalizer`.
 ///
-/// # Serde
+/// # `serde`
 ///
 /// This type implements `serde::Serialize` and `serde::Deserialize` if the
-/// `"serde"` Cargo feature is enabled on the crate.
+/// `serde` Cargo feature is enabled on the crate.
 ///
 /// The value will be serialized as a string and parsed when deserialized.
 /// For tips on efficient storage and retrieval of locales, see [`crate::zerovec`].
@@ -97,10 +97,10 @@ pub struct LanguageIdentifier {
 }
 
 impl LanguageIdentifier {
-    /// The unknown language identifier "und".
+    /// The unknown language identifier `und`.
     pub const UNKNOWN: Self = crate::langid!("und");
 
-    /// A constructor which takes a utf8 slice, parses it and
+    /// A constructor which takes a UTF-8 slice, parses it and
     /// produces a well-formed [`LanguageIdentifier`].
     ///
     /// ✨ *Enabled with the `alloc` Cargo feature.*
@@ -151,7 +151,7 @@ impl LanguageIdentifier {
         )
     }
 
-    /// A constructor which takes a utf8 slice which may contain extension keys,
+    /// A constructor which takes a UTF-8 slice which may contain extension keys,
     /// parses it and produces a well-formed [`LanguageIdentifier`].
     ///
     /// ✨ *Enabled with the `alloc` Cargo feature.*
@@ -235,7 +235,7 @@ impl LanguageIdentifier {
     ///
     /// # Examples
     ///
-    /// Sorting a list of langids with this method requires converting one of them to a string:
+    /// Sorting a list of language identifiers with this method requires converting one of them to a string:
     ///
     /// ```
     /// use icu::locale::LanguageIdentifier;
@@ -443,10 +443,10 @@ impl LanguageIdentifier {
     }
 
     /// Executes `f` on each subtag string of this `LanguageIdentifier`, with every string in
-    /// lowercase ascii form.
+    /// lowercase ASCII form.
     ///
     /// The default normalization of language identifiers uses titlecase scripts and uppercase
-    /// regions. However, this differs from [RFC6497 (BCP 47 Extension T)], which specifies:
+    /// regions. However, this differs from [RFC 6497 (BCP 47 Extension T)], which specifies:
     ///
     /// > _The canonical form for all subtags in the extension is lowercase, with the fields
     /// > ordered by the separators, alphabetically._
@@ -458,7 +458,7 @@ impl LanguageIdentifier {
     /// **en-Latn-CA-t-en-latn-ca**, with the script and region parts lowercased inside T extensions,
     /// but titlecased and uppercased outside T extensions respectively.
     ///
-    /// [RFC6497 (BCP 47 Extension T)]: https://www.ietf.org/rfc/rfc6497.txt
+    /// [RFC 6497 (BCP 47 Extension T)]: https://www.ietf.org/rfc/rfc6497.txt
     /// [`Transform extensions`]: crate::extensions::transform
     pub(crate) fn for_each_subtag_str_lowercased<E, F>(&self, f: &mut F) -> Result<(), E>
     where
@@ -477,11 +477,11 @@ impl LanguageIdentifier {
         Ok(())
     }
 
-    /// Writes this `LanguageIdentifier` to a sink, replacing uppercase ascii chars with
-    /// lowercase ascii chars.
+    /// Writes this `LanguageIdentifier` to a sink, replacing uppercase ASCII chars with
+    /// lowercase ASCII chars.
     ///
     /// The default normalization of language identifiers uses titlecase scripts and uppercase
-    /// regions. However, this differs from [RFC6497 (BCP 47 Extension T)], which specifies:
+    /// regions. However, this differs from [RFC 6497 (BCP 47 Extension T)], which specifies:
     ///
     /// > _The canonical form for all subtags in the extension is lowercase, with the fields
     /// > ordered by the separators, alphabetically._
@@ -493,7 +493,7 @@ impl LanguageIdentifier {
     /// **en-Latn-CA-t-en-latn-ca**, with the script and region parts lowercased inside T extensions,
     /// but titlecased and uppercased outside T extensions respectively.
     ///
-    /// [RFC6497 (BCP 47 Extension T)]: https://www.ietf.org/rfc/rfc6497.txt
+    /// [RFC 6497 (BCP 47 Extension T)]: https://www.ietf.org/rfc/rfc6497.txt
     /// [`Transform extensions`]: crate::extensions::transform
     pub(crate) fn write_lowercased_to<W: core::fmt::Write + ?Sized>(
         &self,

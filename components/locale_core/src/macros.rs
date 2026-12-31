@@ -18,7 +18,7 @@
 /// assert_eq!(DE_AT, de_at);
 /// ```
 ///
-/// *Note*: The macro cannot produce language identifiers with more than one variants due to const
+/// *Note*: The macro cannot produce language identifiers with more than one variant due to `const`
 /// limitations (see [`Heap Allocations in Constants`]):
 ///
 /// ```compile_fail,E0080
@@ -69,7 +69,7 @@ macro_rules! langid {
 /// ```
 ///
 /// *Note*: The macro cannot produce locales with more than one variant or multiple extensions
-/// (only single keyword unicode extension is supported) due to const
+/// (only single keyword Unicode extension is supported) due to `const`
 /// limitations (see [`Heap Allocations in Constants`]):
 ///
 /// ```compile_fail,E0080

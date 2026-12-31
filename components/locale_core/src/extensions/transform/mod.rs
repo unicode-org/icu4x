@@ -113,7 +113,7 @@ impl Transform {
         }
     }
 
-    /// A constructor which takes a str slice, parses it and
+    /// A constructor which takes a `str` slice, parses it and
     /// produces a well-formed [`Transform`].
     ///
     /// ✨ *Enabled with the `alloc` Cargo feature.*
@@ -138,7 +138,7 @@ impl Transform {
         Err(ParseError::InvalidExtension)
     }
 
-    /// Returns `true` if there are no tfields and no tlang in the `TransformExtensionList`.
+    /// Returns `true` if there are no `tfield`s and no `tlang` in the `TransformExtensionList`.
     ///
     /// # Examples
     ///

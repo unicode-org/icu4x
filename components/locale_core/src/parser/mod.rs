@@ -24,7 +24,7 @@ const fn skip_before_separator(slice: &[u8]) -> &[u8] {
         // Invariant at end of loop: end ≤ slice.len()
     }
 
-    // Notice: this slice may be empty for cases like `"en-"` or `"en--US"`
+    // Notice: this slice may be empty for cases like `en-` or `en--US`
     // SAFETY: end ≤ slice.len() by while loop
     // Safety-usable invariant upheld: returned a prefix of the slice
     unsafe { slice.split_at_unchecked(end).0 }
@@ -35,8 +35,8 @@ const fn skip_before_separator(slice: &[u8]) -> &[u8] {
 // It is quite extraordinary due to focus on performance and Rust limitations for `const`
 // functions.
 //
-// The iterator is eager and fallible allowing it to reject invalid slices such as `"-"`, `"-en"`,
-// `"en-"` etc.
+// The iterator is eager and fallible allowing it to reject invalid slices such as `-`, `-en`,
+// `en-` etc.
 //
 // The iterator provides methods available for static users - `next_manual` and `peek_manual`,
 // as well as typical `Peekable` iterator APIs - `next` and `peek`.

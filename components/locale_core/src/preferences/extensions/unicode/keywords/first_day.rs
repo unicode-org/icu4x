@@ -7,7 +7,7 @@ use crate::preferences::extensions::unicode::enum_keyword;
 enum_keyword!(
     /// A Unicode First Day Identifier defines the preferred first day of the week for calendar display.
     ///
-    /// Specifying "fw" in a locale identifier overrides the default value specified by
+    /// Specifying `fw` in a locale identifier overrides the default value specified by
     /// supplemental week data for the region.
     ///
     /// The valid values are listed in [LDML](https://unicode.org/reports/tr35/#UnicodeFirstDayIdentifier).

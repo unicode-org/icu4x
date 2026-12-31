@@ -17,7 +17,7 @@ use core::fmt;
 use core::hash::Hash;
 use core::str::FromStr;
 
-/// A locale type optimized for use in fallbacking and the ICU4X data pipeline.
+/// A locale type optimized for use in fallback and the ICU4X data pipeline.
 ///
 /// [`DataLocale`] contains less functionality than [`Locale`] but more than
 /// [`LanguageIdentifier`] for better size and performance while still meeting
@@ -80,7 +80,7 @@ pub struct DataLocale {
     pub region: Option<Region>,
     /// Variant subtag
     pub variant: Option<Variant>,
-    /// Subivision (-u-sd-) subtag
+    /// Subdivision (`-u-sd-`) subtag
     // TODO(3.0): Use `SubdivisionSuffix` type
     pub subdivision: Option<Subtag>,
 }

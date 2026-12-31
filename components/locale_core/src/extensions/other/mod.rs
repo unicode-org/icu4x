@@ -2,7 +2,7 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-//! Other Use Extensions is a list of extensions other than unicode,
+//! Other Use Extensions is a list of extensions other than Unicode,
 //! transform or private.
 //!
 //! Those extensions are treated as a pass-through, and no Unicode related
@@ -62,7 +62,7 @@ pub struct Other {
 }
 
 impl Other {
-    /// A constructor which takes a str slice, parses it and
+    /// A constructor which takes a `str` slice, parses it and
     /// produces a well-formed [`Other`].
     ///
     /// ✨ *Enabled with the `alloc` Cargo feature.*
@@ -144,7 +144,7 @@ impl Other {
         }
     }
 
-    /// Gets the tag character for this extension as a &str.
+    /// Gets the tag character for this extension as a `&str`.
     ///
     /// # Examples
     ///

@@ -3,7 +3,7 @@
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
 impl_tinystr_subtag!(
-    /// A region subtag (examples: `"US"`, `"CN"`, `"001"` etc.)
+    /// A region subtag (examples: `US`, `CN`, `001` etc.)
     ///
     /// [`Region`] represents a Unicode region code conformant to the
     /// [`unicode_region_subtag`] field of the Language and Locale Identifier,

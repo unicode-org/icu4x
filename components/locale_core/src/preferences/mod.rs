@@ -319,13 +319,13 @@ pub use locale::*;
 /// [`PreferenceKey`] has to be implemented on
 /// preferences that are to be included in Formatter preferences.
 /// The trait may be implemented to indicate that the given preference has
-/// a unicode key corresponding to it or be a custom one.
+/// a Unicode key corresponding to it or be a custom one.
 ///
 /// `ICU4X` provides an implementation of [`PreferenceKey`] for all
 /// Unicode Extension Keys. The only external use of this trait is to implement
 /// it on custom preferences that are to be included in a component preferences bag.
 ///
-/// The below example show cases a manual generation of an `em` (emoji) unicode extension key
+/// The below example showcases a manual generation of an `em` (emoji) Unicode extension key
 /// and a custom struct to showcase the difference in their behavior. For all use purposes,
 /// the [`EmojiPresentationStyle`](crate::preferences::extensions::unicode::keywords::EmojiPresentationStyle) preference exposed by this crate should be used.
 ///
@@ -399,7 +399,7 @@ pub use locale::*;
 /// [`ICU4X`]: ../icu/index.html
 pub trait PreferenceKey: Sized {
     /// Optional constructor of the given preference. It takes the
-    /// unicode extension key and if the key matches it attemptes to construct
+    /// Unicode extension key and if the key matches it attempts to construct
     /// the preference based on the given value.
     /// If the value is not a valid value for the given key, the constructor throws.
     fn try_from_key_value(
@@ -409,12 +409,12 @@ pub trait PreferenceKey: Sized {
         Ok(None)
     }
 
-    /// Retrieve unicode extension key corresponding to a given preference.
+    /// Retrieve Unicode extension key corresponding to a given preference.
     fn unicode_extension_key() -> Option<crate::extensions::unicode::Key> {
         None
     }
 
-    /// Retrieve unicode extension value corresponding to the given instance of the preference.
+    /// Retrieve Unicode extension value corresponding to the given instance of the preference.
     fn unicode_extension_value(&self) -> Option<crate::extensions::unicode::Value> {
         None
     }
