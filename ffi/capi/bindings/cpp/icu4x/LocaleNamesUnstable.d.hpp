@@ -46,16 +46,16 @@ class LocaleNamesUnstable {
 public:
 
   /**
-   * See the [Rust documentation for `new_light_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.new_light_with_fallback) for more information.
+   * See the [Rust documentation for `try_new_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.try_new_light) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
    */
-  inline static std::string for_region_light(const icu4x::Locale& locale, std::string_view region);
+  inline static std::optional<std::string> for_region_light(const icu4x::Locale& locale, std::string_view region);
   template<typename W>
-  inline static void for_region_light_write(const icu4x::Locale& locale, std::string_view region, W& writeable_output);
+  inline static std::optional<std::monostate> for_region_light_write(const icu4x::Locale& locale, std::string_view region, W& writeable_output);
 
   /**
-   * See the [Rust documentation for `new_light_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.new_light_with_fallback) for more information.
+   * See the [Rust documentation for `try_new_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.try_new_light) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
    */
@@ -64,16 +64,16 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_region_light_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, std::string_view region, W& writeable_output);
 
   /**
-   * See the [Rust documentation for `new_tiny_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.new_tiny_with_fallback) for more information.
+   * See the [Rust documentation for `try_new_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.try_new_tiny) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
    */
-  inline static std::string for_region_tiny(const icu4x::Locale& locale, std::string_view region);
+  inline static std::optional<std::string> for_region_tiny(const icu4x::Locale& locale, std::string_view region);
   template<typename W>
-  inline static void for_region_tiny_write(const icu4x::Locale& locale, std::string_view region, W& writeable_output);
+  inline static std::optional<std::monostate> for_region_tiny_write(const icu4x::Locale& locale, std::string_view region, W& writeable_output);
 
   /**
-   * See the [Rust documentation for `new_tiny_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.new_tiny_with_fallback) for more information.
+   * See the [Rust documentation for `try_new_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.try_new_tiny) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
    */
@@ -82,16 +82,16 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_region_tiny_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, std::string_view region, W& writeable_output);
 
   /**
-   * See the [Rust documentation for `new_short_tiny_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.new_short_tiny_with_fallback) for more information.
+   * See the [Rust documentation for `try_new_short_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.try_new_short_tiny) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
    */
-  inline static std::string for_region_short_tiny(const icu4x::Locale& locale, std::string_view region);
+  inline static std::optional<std::string> for_region_short_tiny(const icu4x::Locale& locale, std::string_view region);
   template<typename W>
-  inline static void for_region_short_tiny_write(const icu4x::Locale& locale, std::string_view region, W& writeable_output);
+  inline static std::optional<std::monostate> for_region_short_tiny_write(const icu4x::Locale& locale, std::string_view region, W& writeable_output);
 
   /**
-   * See the [Rust documentation for `new_short_tiny_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.new_short_tiny_with_fallback) for more information.
+   * See the [Rust documentation for `try_new_short_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.try_new_short_tiny) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
    */
@@ -100,16 +100,16 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_region_short_tiny_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, std::string_view region, W& writeable_output);
 
   /**
-   * See the [Rust documentation for `new_short_light_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.new_short_light_with_fallback) for more information.
+   * See the [Rust documentation for `try_new_short_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.try_new_short_light) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
    */
-  inline static std::string for_region_short_light(const icu4x::Locale& locale, std::string_view region);
+  inline static std::optional<std::string> for_region_short_light(const icu4x::Locale& locale, std::string_view region);
   template<typename W>
-  inline static void for_region_short_light_write(const icu4x::Locale& locale, std::string_view region, W& writeable_output);
+  inline static std::optional<std::monostate> for_region_short_light_write(const icu4x::Locale& locale, std::string_view region, W& writeable_output);
 
   /**
-   * See the [Rust documentation for `new_short_light_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.new_short_light_with_fallback) for more information.
+   * See the [Rust documentation for `try_new_short_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.RegionDisplayName.html#method.try_new_short_light) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
    */
@@ -118,16 +118,16 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_region_short_light_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, std::string_view region, W& writeable_output);
 
   /**
-   * See the [Rust documentation for `new_light_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.new_light_with_fallback) for more information.
+   * See the [Rust documentation for `try_new_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.try_new_light) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
    */
-  inline static std::string for_script_light(const icu4x::Locale& locale, std::string_view script);
+  inline static std::optional<std::string> for_script_light(const icu4x::Locale& locale, std::string_view script);
   template<typename W>
-  inline static void for_script_light_write(const icu4x::Locale& locale, std::string_view script, W& writeable_output);
+  inline static std::optional<std::monostate> for_script_light_write(const icu4x::Locale& locale, std::string_view script, W& writeable_output);
 
   /**
-   * See the [Rust documentation for `new_light_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.new_light_with_fallback) for more information.
+   * See the [Rust documentation for `try_new_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.try_new_light) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
    */
@@ -136,16 +136,16 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_script_light_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, std::string_view script, W& writeable_output);
 
   /**
-   * See the [Rust documentation for `new_tiny_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.new_tiny_with_fallback) for more information.
+   * See the [Rust documentation for `try_new_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.try_new_tiny) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
    */
-  inline static std::string for_script_tiny(const icu4x::Locale& locale, std::string_view script);
+  inline static std::optional<std::string> for_script_tiny(const icu4x::Locale& locale, std::string_view script);
   template<typename W>
-  inline static void for_script_tiny_write(const icu4x::Locale& locale, std::string_view script, W& writeable_output);
+  inline static std::optional<std::monostate> for_script_tiny_write(const icu4x::Locale& locale, std::string_view script, W& writeable_output);
 
   /**
-   * See the [Rust documentation for `new_tiny_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.new_tiny_with_fallback) for more information.
+   * See the [Rust documentation for `try_new_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.try_new_tiny) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
    */
@@ -154,16 +154,16 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_script_tiny_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, std::string_view script, W& writeable_output);
 
   /**
-   * See the [Rust documentation for `new_heavy_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.new_heavy_with_fallback) for more information.
+   * See the [Rust documentation for `try_new_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.try_new_heavy) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
    */
-  inline static std::string for_script_heavy(const icu4x::Locale& locale, std::string_view script);
+  inline static std::optional<std::string> for_script_heavy(const icu4x::Locale& locale, std::string_view script);
   template<typename W>
-  inline static void for_script_heavy_write(const icu4x::Locale& locale, std::string_view script, W& writeable_output);
+  inline static std::optional<std::monostate> for_script_heavy_write(const icu4x::Locale& locale, std::string_view script, W& writeable_output);
 
   /**
-   * See the [Rust documentation for `new_heavy_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.new_heavy_with_fallback) for more information.
+   * See the [Rust documentation for `try_new_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.try_new_heavy) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
    */
@@ -172,16 +172,16 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_script_heavy_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, std::string_view script, W& writeable_output);
 
   /**
-   * See the [Rust documentation for `new_short_heavy_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.new_short_heavy_with_fallback) for more information.
+   * See the [Rust documentation for `try_new_short_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.try_new_short_heavy) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
    */
-  inline static std::string for_script_short_heavy(const icu4x::Locale& locale, std::string_view script);
+  inline static std::optional<std::string> for_script_short_heavy(const icu4x::Locale& locale, std::string_view script);
   template<typename W>
-  inline static void for_script_short_heavy_write(const icu4x::Locale& locale, std::string_view script, W& writeable_output);
+  inline static std::optional<std::monostate> for_script_short_heavy_write(const icu4x::Locale& locale, std::string_view script, W& writeable_output);
 
   /**
-   * See the [Rust documentation for `new_short_heavy_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.new_short_heavy_with_fallback) for more information.
+   * See the [Rust documentation for `try_new_short_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.ScriptDisplayName.html#method.try_new_short_heavy) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
    */
@@ -190,16 +190,16 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_script_short_heavy_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, std::string_view script, W& writeable_output);
 
   /**
-   * See the [Rust documentation for `new_heavy_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.VariantDisplayName.html#method.new_heavy_with_fallback) for more information.
+   * See the [Rust documentation for `try_new_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.VariantDisplayName.html#method.try_new_heavy) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
    */
-  inline static std::string for_variant_heavy(const icu4x::Locale& locale, std::string_view variant);
+  inline static std::optional<std::string> for_variant_heavy(const icu4x::Locale& locale, std::string_view variant);
   template<typename W>
-  inline static void for_variant_heavy_write(const icu4x::Locale& locale, std::string_view variant, W& writeable_output);
+  inline static std::optional<std::monostate> for_variant_heavy_write(const icu4x::Locale& locale, std::string_view variant, W& writeable_output);
 
   /**
-   * See the [Rust documentation for `new_heavy_with_fallback`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.VariantDisplayName.html#method.new_heavy_with_fallback) for more information.
+   * See the [Rust documentation for `try_new_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.VariantDisplayName.html#method.try_new_heavy) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
    */
@@ -208,6 +208,8 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_variant_heavy_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, std::string_view variant, W& writeable_output);
 
   /**
+   * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+   *
    * See the [Rust documentation for `try_new_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_light) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -217,6 +219,8 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_light_write(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
 
   /**
+   * Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+   *
    * See the [Rust documentation for `try_new_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_light) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -226,6 +230,30 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_light_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
 
   /**
+   * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+   *
+   * See the [Rust documentation for `try_new_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_light) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline static icu4x::diplomat::result<std::string, icu4x::DataError> for_language_identifier_light_with_fallback(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display);
+  template<typename W>
+  inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_light_with_fallback_write(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
+
+  /**
+   * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+   *
+   * See the [Rust documentation for `try_new_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_light) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline static icu4x::diplomat::result<std::string, icu4x::DataError> for_language_identifier_light_with_fallback_with_provider(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display);
+  template<typename W>
+  inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_light_with_fallback_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
+
+  /**
+   * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+   *
    * See the [Rust documentation for `try_new_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_tiny) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -235,6 +263,8 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_tiny_write(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
 
   /**
+   * Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+   *
    * See the [Rust documentation for `try_new_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_tiny) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -244,6 +274,30 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_tiny_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
 
   /**
+   * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+   *
+   * See the [Rust documentation for `try_new_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_tiny) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline static icu4x::diplomat::result<std::string, icu4x::DataError> for_language_identifier_tiny_with_fallback(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display);
+  template<typename W>
+  inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_tiny_with_fallback_write(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
+
+  /**
+   * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+   *
+   * See the [Rust documentation for `try_new_tiny`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_tiny) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline static icu4x::diplomat::result<std::string, icu4x::DataError> for_language_identifier_tiny_with_fallback_with_provider(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display);
+  template<typename W>
+  inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_tiny_with_fallback_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
+
+  /**
+   * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+   *
    * See the [Rust documentation for `try_new_short_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_light) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -253,6 +307,8 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_short_light_write(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
 
   /**
+   * Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+   *
    * See the [Rust documentation for `try_new_short_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_light) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -262,6 +318,30 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_short_light_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
 
   /**
+   * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+   *
+   * See the [Rust documentation for `try_new_short_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_light) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline static icu4x::diplomat::result<std::string, icu4x::DataError> for_language_identifier_short_light_with_fallback(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display);
+  template<typename W>
+  inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_short_light_with_fallback_write(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
+
+  /**
+   * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+   *
+   * See the [Rust documentation for `try_new_short_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_light) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline static icu4x::diplomat::result<std::string, icu4x::DataError> for_language_identifier_short_light_with_fallback_with_provider(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display);
+  template<typename W>
+  inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_short_light_with_fallback_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
+
+  /**
+   * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+   *
    * See the [Rust documentation for `try_new_long_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_long_light) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -271,6 +351,8 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_long_light_write(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
 
   /**
+   * Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+   *
    * See the [Rust documentation for `try_new_long_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_long_light) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -280,6 +362,30 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_long_light_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
 
   /**
+   * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+   *
+   * See the [Rust documentation for `try_new_long_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_long_light) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline static icu4x::diplomat::result<std::string, icu4x::DataError> for_language_identifier_long_light_with_fallback(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display);
+  template<typename W>
+  inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_long_light_with_fallback_write(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
+
+  /**
+   * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+   *
+   * See the [Rust documentation for `try_new_long_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_long_light) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline static icu4x::diplomat::result<std::string, icu4x::DataError> for_language_identifier_long_light_with_fallback_with_provider(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display);
+  template<typename W>
+  inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_long_light_with_fallback_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
+
+  /**
+   * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+   *
    * See the [Rust documentation for `try_new_menu_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_menu_light) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -289,6 +395,8 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_menu_light_write(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
 
   /**
+   * Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+   *
    * See the [Rust documentation for `try_new_menu_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_menu_light) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -298,6 +406,30 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_menu_light_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
 
   /**
+   * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+   *
+   * See the [Rust documentation for `try_new_menu_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_menu_light) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline static icu4x::diplomat::result<std::string, icu4x::DataError> for_language_identifier_menu_light_with_fallback(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display);
+  template<typename W>
+  inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_menu_light_with_fallback_write(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
+
+  /**
+   * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+   *
+   * See the [Rust documentation for `try_new_menu_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_menu_light) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline static icu4x::diplomat::result<std::string, icu4x::DataError> for_language_identifier_menu_light_with_fallback_with_provider(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display);
+  template<typename W>
+  inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_menu_light_with_fallback_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
+
+  /**
+   * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+   *
    * See the [Rust documentation for `try_new_short_menu_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_light) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -307,6 +439,8 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_short_menu_light_write(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
 
   /**
+   * Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+   *
    * See the [Rust documentation for `try_new_short_menu_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_light) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -316,6 +450,30 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_short_menu_light_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
 
   /**
+   * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+   *
+   * See the [Rust documentation for `try_new_short_menu_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_light) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline static icu4x::diplomat::result<std::string, icu4x::DataError> for_language_identifier_short_menu_light_with_fallback(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display);
+  template<typename W>
+  inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_short_menu_light_with_fallback_write(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
+
+  /**
+   * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+   *
+   * See the [Rust documentation for `try_new_short_menu_light`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_light) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline static icu4x::diplomat::result<std::string, icu4x::DataError> for_language_identifier_short_menu_light_with_fallback_with_provider(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display);
+  template<typename W>
+  inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_short_menu_light_with_fallback_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
+
+  /**
+   * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+   *
    * See the [Rust documentation for `try_new_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_heavy) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -325,6 +483,8 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_heavy_write(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
 
   /**
+   * Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+   *
    * See the [Rust documentation for `try_new_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_heavy) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -334,6 +494,30 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_heavy_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
 
   /**
+   * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+   *
+   * See the [Rust documentation for `try_new_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_heavy) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline static icu4x::diplomat::result<std::string, icu4x::DataError> for_language_identifier_heavy_with_fallback(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display);
+  template<typename W>
+  inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_heavy_with_fallback_write(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
+
+  /**
+   * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+   *
+   * See the [Rust documentation for `try_new_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_heavy) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline static icu4x::diplomat::result<std::string, icu4x::DataError> for_language_identifier_heavy_with_fallback_with_provider(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display);
+  template<typename W>
+  inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_heavy_with_fallback_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
+
+  /**
+   * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+   *
    * See the [Rust documentation for `try_new_short_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_heavy) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -343,6 +527,8 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_short_heavy_write(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
 
   /**
+   * Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+   *
    * See the [Rust documentation for `try_new_short_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_heavy) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -352,6 +538,30 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_short_heavy_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
 
   /**
+   * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+   *
+   * See the [Rust documentation for `try_new_short_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_heavy) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline static icu4x::diplomat::result<std::string, icu4x::DataError> for_language_identifier_short_heavy_with_fallback(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display);
+  template<typename W>
+  inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_short_heavy_with_fallback_write(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
+
+  /**
+   * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+   *
+   * See the [Rust documentation for `try_new_short_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_heavy) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline static icu4x::diplomat::result<std::string, icu4x::DataError> for_language_identifier_short_heavy_with_fallback_with_provider(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display);
+  template<typename W>
+  inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_short_heavy_with_fallback_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
+
+  /**
+   * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+   *
    * See the [Rust documentation for `try_new_long_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_long_heavy) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -361,6 +571,8 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_long_heavy_write(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
 
   /**
+   * Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+   *
    * See the [Rust documentation for `try_new_long_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_long_heavy) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -370,6 +582,30 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_long_heavy_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
 
   /**
+   * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+   *
+   * See the [Rust documentation for `try_new_long_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_long_heavy) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline static icu4x::diplomat::result<std::string, icu4x::DataError> for_language_identifier_long_heavy_with_fallback(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display);
+  template<typename W>
+  inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_long_heavy_with_fallback_write(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
+
+  /**
+   * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+   *
+   * See the [Rust documentation for `try_new_long_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_long_heavy) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline static icu4x::diplomat::result<std::string, icu4x::DataError> for_language_identifier_long_heavy_with_fallback_with_provider(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display);
+  template<typename W>
+  inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_long_heavy_with_fallback_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
+
+  /**
+   * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+   *
    * See the [Rust documentation for `try_new_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_menu_heavy) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -379,6 +615,8 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_menu_heavy_write(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
 
   /**
+   * Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+   *
    * See the [Rust documentation for `try_new_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_menu_heavy) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -388,6 +626,30 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_menu_heavy_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
 
   /**
+   * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+   *
+   * See the [Rust documentation for `try_new_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_menu_heavy) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline static icu4x::diplomat::result<std::string, icu4x::DataError> for_language_identifier_menu_heavy_with_fallback(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display);
+  template<typename W>
+  inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_menu_heavy_with_fallback_write(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
+
+  /**
+   * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+   *
+   * See the [Rust documentation for `try_new_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_menu_heavy) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline static icu4x::diplomat::result<std::string, icu4x::DataError> for_language_identifier_menu_heavy_with_fallback_with_provider(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display);
+  template<typename W>
+  inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_menu_heavy_with_fallback_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
+
+  /**
+   * Loads the display name for a language identifier using compiled data, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+   *
    * See the [Rust documentation for `try_new_short_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_heavy) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -397,6 +659,8 @@ public:
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_short_menu_heavy_write(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
 
   /**
+   * Loads the display name for a language identifier using a data provider, returning `DataError::IdentifierNotFound` if any subtag falls back to its raw BCP-47 code.
+   *
    * See the [Rust documentation for `try_new_short_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_heavy) for more information.
    *
    * 🚧 This API is unstable and may experience breaking changes outside major releases.
@@ -404,6 +668,28 @@ public:
   inline static icu4x::diplomat::result<std::string, icu4x::DataError> for_language_identifier_short_menu_heavy_with_provider(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display);
   template<typename W>
   inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_short_menu_heavy_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
+
+  /**
+   * Loads the display name for a language identifier using compiled data, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+   *
+   * See the [Rust documentation for `try_new_short_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_heavy) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline static icu4x::diplomat::result<std::string, icu4x::DataError> for_language_identifier_short_menu_heavy_with_fallback(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display);
+  template<typename W>
+  inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_short_menu_heavy_with_fallback_write(const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
+
+  /**
+   * Loads the display name for a language identifier using a data provider, falling back to raw BCP-47 subtags when localized names are missing (e.g. formatting `"it-Qabc-150"` in `en` as `"Italian (Qabc, Europe)"`).
+   *
+   * See the [Rust documentation for `try_new_short_menu_heavy`](https://docs.rs/icu/2.4.0/icu/locale/names/struct.LanguageIdentifierDisplayName.html#method.try_new_short_menu_heavy) for more information.
+   *
+   * 🚧 This API is unstable and may experience breaking changes outside major releases.
+   */
+  inline static icu4x::diplomat::result<std::string, icu4x::DataError> for_language_identifier_short_menu_heavy_with_fallback_with_provider(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display);
+  template<typename W>
+  inline static icu4x::diplomat::result<std::monostate, icu4x::DataError> for_language_identifier_short_menu_heavy_with_fallback_with_provider_write(const icu4x::DataProvider& provider, const icu4x::Locale& locale, const icu4x::Locale& langid, icu4x::LanguageDisplayUnstable language_display, W& writeable_output);
 
     inline const icu4x::capi::LocaleNamesUnstable* AsFFI() const;
     inline icu4x::capi::LocaleNamesUnstable* AsFFI();
