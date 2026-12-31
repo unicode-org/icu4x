@@ -228,7 +228,7 @@ pub(crate) fn new_year_in_sui<C: ChineseBased>(prior_solstice: RataDie) -> (Rata
     // s1 is prior_solstice
     // Using 370 here since solstices are ~365 days apart
     // Both solstices should fall on December 20, 21, 22, or 23. The calendrical calculations
-    // drift away from this for large positive and negative years, so we artifically bind them
+    // drift away from this for large positive and negative years, so we artificially bind them
     // to this range in order for other code invariants to be upheld.
     let prior_solstice = bind_winter_solstice::<C>(prior_solstice);
     let following_solstice =
@@ -390,11 +390,11 @@ pub fn days_in_provided_year<C: ChineseBased>(year: i32) -> u16 {
 #[derive(Debug)]
 #[non_exhaustive]
 pub struct ChineseFromFixedResult {
-    /// The chinese year
+    /// The Chinese year
     pub year: i32,
-    /// The chinese month
+    /// The Chinese month
     pub month: u8,
-    /// The chinese day
+    /// The Chinese day
     pub day: u8,
     /// The bounds of the current lunar year
     pub year_bounds: YearBounds,
@@ -402,7 +402,7 @@ pub struct ChineseFromFixedResult {
     pub leap_month: Option<NonZeroU8>,
 }
 
-/// Get a chinese based date from a fixed date, with the related Gregorian year
+/// Get a Chinese-based date from a fixed date, with the related Gregorian year
 ///
 /// Months are calculated by iterating through the dates of new moons until finding the last month which
 /// does not exceed the given fixed date. The day of month is calculated by subtracting the fixed date

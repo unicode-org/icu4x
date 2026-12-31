@@ -281,7 +281,7 @@ fn test_invert_angular() {
     }
 }
 
-/// Error returned when casting from an i32
+/// Error returned when casting from an `i32`
 #[derive(Copy, Clone, Debug, displaydoc::Display)]
 #[allow(clippy::exhaustive_enums)] // enum is specific to function and has a closed set of possible values
 pub enum I32CastError {
@@ -294,7 +294,7 @@ pub enum I32CastError {
 impl core::error::Error for I32CastError {}
 
 impl I32CastError {
-    /// Recovers the value saturated to `i32:::MIN..=i32::MAX`.
+    /// Recovers the value saturated to `i32::MIN..=i32::MAX`.
     pub const fn saturate(self) -> i32 {
         match self {
             I32CastError::BelowMin => i32::MIN,
@@ -303,7 +303,7 @@ impl I32CastError {
     }
 }
 
-/// Convert an i64 to i32 and with information on which way it was out of bounds if so
+/// Convert an `i64` to `i32` and with information on which way it was out of bounds if so
 #[inline]
 pub const fn i64_to_i32(input: i64) -> Result<i32, I32CastError> {
     if input < i32::MIN as i64 {
@@ -315,7 +315,7 @@ pub const fn i64_to_i32(input: i64) -> Result<i32, I32CastError> {
     }
 }
 
-/// Convert an i64 to i32 but saturate at th ebounds
+/// Convert an `i64` to `i32` but saturate at the bounds
 #[inline]
 pub(crate) fn i64_to_saturated_i32(input: i64) -> i32 {
     i64_to_i32(input).unwrap_or_else(|i| i.saturate())

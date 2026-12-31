@@ -49,7 +49,7 @@ pub const fn days_before_month(year: i32, month: u8) -> u16 {
 
 /// Lisp code reference: <https://github.com/EdReingold/calendar-code2/blob/1ee51ecfaae6f856b0d7de3e36e9042100b4f424/calendar.l#L1191-L1217>
 const fn year_from_fixed(date: RataDie) -> Result<i32, I32CastError> {
-    // Shouldn't overflow because it's not possbile to construct extreme values of RataDie
+    // Shouldn't overflow because it's not possible to construct extreme values of RataDie
     let date = date.since(JULIAN_EPOCH);
 
     let (n_4, date) = (
@@ -98,12 +98,12 @@ pub fn julian_from_fixed(date: RataDie) -> Result<(i32, u8, u8), I32CastError> {
     Ok((year, month, day))
 }
 
-/// Get a fixed date from the ymd of a Julian date.
+/// Get a fixed date from the year, month, and day of a Julian date.
 ///
 /// Years are counted as in _Calendrical Calculations_ by Reingold & Dershowitz,
 /// meaning there is no year 0. For instance, near the epoch date, years are counted: -3, -2, -1, 1, 2, 3 instead of -2, -1, 0, 1, 2, 3.
 ///
-/// Primarily useful for use with code constructing epochs specified in the bookg
+/// Primarily useful for use with code constructing epochs specified in the book
 pub const fn fixed_from_julian_book_version(book_year: i32, month: u8, day: u8) -> RataDie {
     debug_assert!(book_year != 0);
     // TODO: Should we check the bounds here?

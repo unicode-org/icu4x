@@ -9,7 +9,7 @@
 
 // The algorithms in this file are rather well-published in multiple places,
 // though the resource that was primarily used was
-// J Jean Adler's _A Short History of the Jewish Fixed Calendar_, found
+// J Jean Ajdler's _A Short History of the Jewish Fixed Calendar_, found
 // at <https://hakirah.org/vol20Ajdler.pdf>, with more detailed appendices
 // at <https://www.hakirah.org/vol20AjdlerAppendices.pdf>.
 // Most of the math can be found on Wikipedia as well,
@@ -54,7 +54,7 @@
 //! See also: the [`Keviyah`] type.
 //!
 //! This is the core concept being used here. Everything you need to know about the characteristics
-//! of a hebrew year can be boiled down to a notion called the "keviyah" of a year. This
+//! of a Hebrew year can be boiled down to a notion called the "keviyah" of a year. This
 //! encapsulates three bits of information:
 //!
 //! - What day of the week the year starts on
@@ -89,8 +89,8 @@ use crate::rata_die::RataDie;
 //
 // Hebrew timekeeping has some differences from standard timekeeping. A Hebrew day is split into 24
 // hours, each split into 1080 ḥalakim ("parts", abbreviated "ḥal" or "p"). Furthermore, the Hebrew
-// day for calendrical purposes canonically starts at 6PM the previous evening, e.g. Hebrew Monday
-// starts on Sunday 6PM. (For non-calendrical observational purposes this varies and is based on
+// day for calendrical purposes canonically starts at 6 PM the previous evening, e.g. Hebrew Monday
+// starts on Sunday 6 PM. (For non-calendrical observational purposes this varies and is based on
 // the sunset, but that is not too relevant for the algorithms here.)
 //
 // In this file an unqualified day of the week will refer to a standard weekday, and Hebrew weekdays
@@ -104,19 +104,19 @@ use crate::rata_die::RataDie;
 // Some resources will use ḥalakim notation when talking about time during a standard day. This
 // document will use standard `:` notation for this, as used above with 23h:204ḥal being equal to
 // 5h 204ḥal. In other words, if a time is notated using dashes or spaces, it is relative to the
-// hebrew start of day, whereas if it is notated using a colon, it is relative to midnight.
+// Hebrew start of day, whereas if it is notated using a colon, it is relative to midnight.
 //
-// Finally, Adjler, the resource we are using, uses both inclusive and exclusive time notation. It
+// Finally, Ajdler, the resource we are using, uses both inclusive and exclusive time notation. It
 // is typical across resources using the 2-5-204 notation for the 2 to be "second day" as opposed
 // to "two full days have passed" (i.e., on the first day). However *in the context of
-// calculations* Adjler will use 1-5-204 to refer to stuff happening on Hebrew Monday, and clarify
+// calculations* Ajdler will use 1-5-204 to refer to stuff happening on Hebrew Monday, and clarify
 // it as (2)-5-204. This is because zero-indexing works better in calculations.
 //
-// Comparing these algorithms with the source in Adjler should be careful about this. All other
+// Comparing these algorithms with the source in Ajdler should be careful about this. All other
 // resources seem to universally 1-index in the dashes notation. This file will only use
 // zero-indexed notation when explicitly disambiguated, usually when talking about intervals.
 
-/// Calculate the number of months preceding the molad Tishrei for a given hebrew year
+/// Calculate the number of months preceding the molad Tishrei for a given Hebrew year
 /// (Tishrei is the first month), along with the Metonic cycle remainder `(235 * (h_year - 1) + 1) mod 19`.
 #[inline]
 fn months_preceding_molad(h_year: i32) -> (i64, u8) {
@@ -142,15 +142,15 @@ macro_rules! ḥal {
     }};
 }
 
-/// The molad Beherad is the first molad, i.e. the molad of the epoch year.
+/// The molad Beharad is the first molad, i.e. the molad of the epoch year.
 /// It occurred on Oct 6, 3761 BC, 23h:204ḥal (Jerusalem Time, Julian Calendar)
 ///
 /// Which is the second Hebrew day of the week (Hebrew Monday), 5h 204ḥal, 2-5-204.
 /// ("Beharad" בהרד is just a way of writing 2-5-204, ב-ה-רד using Hebrew numerals)
 ///
-/// This is 31524ḥal after the start of the week (Saturday 6PM)
+/// This is 31524ḥal after the start of the week (Saturday 6 PM)
 ///
-/// From Adjler Appendix A
+/// From Ajdler Appendix A
 const MOLAD_BEHERAD_OFFSET: i32 = ḥal!(2 - 5 - 204);
 
 /// The amount of time a Hebrew lunation takes (in ḥalakim). This is not exactly the amount of time
@@ -161,7 +161,7 @@ const MOLAD_BEHERAD_OFFSET: i32 = ḥal!(2 - 5 - 204);
 /// calendar.
 ///
 /// This is 29-12-793 in zero-indexed notation. It is equal to 765433ḥal.
-/// From Adjler Appendix A
+/// From Ajdler Appendix A
 const HEBREW_LUNATION_TIME: i32 = ḥal!(0-indexed 29-12-793);
 
 /// The number of ḥalakim in a week
@@ -169,12 +169,12 @@ const HEBREW_LUNATION_TIME: i32 = ḥal!(0-indexed 29-12-793);
 /// (This is 181440)
 const ḤALAKIM_IN_WEEK: i64 = 1080 * 24 * 7;
 
-/// The minumum hebrew year supported by this code (this is the minimum value for i32)
+/// The minimum Hebrew year supported by this code (this is the minimum value for `i32`)
 pub const HEBREW_MIN_YEAR: i32 = i32::MIN;
-/// The minumum R.D. supported by this code (this code will clamp outside of it)
+/// The minimum R.D. supported by this code (this code will clamp outside of it)
 // (this constant is verified by tests)
 pub const HEBREW_MIN_RD: RataDie = RataDie::new(-784362951979);
-/// The maximum hebrew year supported by this code (this is the maximum alue for i32)
+/// The maximum Hebrew year supported by this code (this is the maximum value for `i32`)
 // (this constant is verified by tests)
 pub const HEBREW_MAX_YEAR: i32 = i32::MAX;
 /// The maximum R.D. supported by this code (this is the last day in [`HEBREW_MAX_YEAR`])
@@ -191,7 +191,7 @@ fn molad_details(h_year: i32) -> (i64, i32, u8) {
     let (months_preceding, metonic_rem) = months_preceding_molad(h_year);
 
     // The molad tishri expressed in parts since the beginning of the week containing Molad of Beharad
-    // Formula from Adjler Appendix A
+    // Formula from Ajdler Appendix A
     let molad = MOLAD_BEHERAD_OFFSET as i64 + months_preceding * HEBREW_LUNATION_TIME as i64;
 
     // Split into quotient and remainder
@@ -204,7 +204,7 @@ fn molad_details(h_year: i32) -> (i64, i32, u8) {
     (weeks_since_beharad, in_week.unwrap_or(0), metonic_rem)
 }
 
-/// Everything about a given year. Can be conveniently packed down into an i64 if needed.
+/// Everything about a given year. Can be conveniently packed down into an `i64` if needed.
 #[derive(Copy, Clone, Eq, PartialEq, Debug)]
 #[allow(clippy::exhaustive_structs)] // This may change but we're fine breaking this crate
 pub struct YearInfo {
@@ -239,7 +239,7 @@ impl YearInfo {
 
     /// Returns the [`YearInfo`] and `h_year` for the year containing `date`
     ///
-    /// This will clamp the R.D. such that the hebrew year is within range for i32
+    /// This will clamp the R.D. such that the Hebrew year is within range for `i32`
     #[inline]
     pub fn year_containing_rd(date: RataDie) -> (Self, i32) {
         // 35975351/98496 is the mean year length for a Hebrew year
@@ -290,10 +290,10 @@ impl YearInfo {
 /// with the leap year ones being offset by 7. We don't directly rely on this
 /// property but it is useful for potential bitpacking, and we use it as a way
 /// to double-check that the four gates code is set up correctly. We do directly
-/// rely on the leap-keviyot being after the regular ones (and starting with בחה) in `is_leap`.
+/// rely on the leap-keviyot being after the regular ones (and starting with `בחה`) in `is_leap`.
 ///
 /// For people unsure if their editor supports bidirectional text,
-/// the first Keviyah (2D3) is Bet (ב), Ḥet (ח), Gimel (ג).
+/// the first Keviyah (`2D3`) is Bet (ב), Ḥet (ח), Gimel (ג).
 ///
 /// (The Hebrew values are used in code for two reasons: firstly, Rust identifiers
 /// can't start with a number, and secondly, sources differ on the Latin alphanumeric notation
@@ -302,35 +302,35 @@ impl YearInfo {
 #[allow(clippy::exhaustive_enums)] // There are only 14 keviyot (and always have been)
 pub enum Keviyah {
     // Regular years
-    /// 2D3
+    /// `2D3`
     בחג = 0,
-    /// 2C5
+    /// `2C5`
     בשה = 1,
-    /// 3R5
+    /// `3R5`
     גכה = 2,
-    /// 5R7
+    /// `5R7`
     הכז = 3,
-    /// 5C1
+    /// `5C1`
     השא = 4,
-    /// 7D1
+    /// `7D1`
     זחא = 5,
-    /// 7C3
+    /// `7C3`
     זשג = 6,
 
     // Leap years
-    /// 2D5
+    /// `2D5`
     בחה = 7,
-    /// 2C7
+    /// `2C7`
     בשז = 8,
-    /// 3R7
+    /// `3R7`
     גכז = 9,
-    /// 5D1
+    /// `5D1`
     החא = 10,
-    /// 5C3
+    /// `5C3`
     השג = 11,
-    /// 7D3
+    /// `7D3`
     זחג = 12,
-    /// 7C5
+    /// `7C5`
     זשה = 13,
 }
 
@@ -519,7 +519,7 @@ impl Keviyah {
         self >= Self::בחה
     }
 
-    /// Given the hebrew year for this Keviyah, calculate the [`YearInfo`]
+    /// Given the Hebrew year for this Keviyah, calculate the [`YearInfo`]
     #[inline]
     pub fn year_info(self, h_year: i32) -> YearInfo {
         let (mut weeks_since_beharad, ḥalakim, _metonic_rem) = molad_details(h_year);
@@ -624,7 +624,7 @@ impl MetonicCycleType {
 // The regular-year tables only differ by their third and last entries (We may be able to write this as more compact code)
 //
 // You can reference these tables from https://en.wikipedia.org/wiki/Hebrew_calendar#The_four_gates
-// or from Adjler (Appendix 4). Be sure to look at the Adjler table referring the "modern calendar", older tables
+// or from Ajdler (Appendix 4). Be sure to look at the Ajdler table referring the "modern calendar", older tables
 // use slightly different numbers.
 const FOUR_GATES_LMINUSONE: [i32; 7] = [
     ḥal!(7 - 18 - 0),
@@ -745,8 +745,8 @@ mod test {
     fn test_consts() {
         assert_eq!(MOLAD_BEHERAD_OFFSET, 31524);
         assert_eq!(ḤALAKIM_IN_WEEK, 181440);
-        // Adjler's printed value for this constant is incorrect (as confirmed by Adjler over email).
-        // Adjler is correct about the value being ḥal!(0-indexed 29-12-793).
+        // Ajdler's printed value for this constant is incorrect (as confirmed by Ajdler over email).
+        // Ajdler is correct about the value being ḥal!(0-indexed 29-12-793).
         // which matches the math used in `crate::hebrew::molad()` from Calendrical Calculations.
         //
         // The correct constant is seen in <https://en.wikibooks.org/wiki/Computer_Programming/Hebrew_calendar>
