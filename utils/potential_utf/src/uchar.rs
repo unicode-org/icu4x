@@ -51,7 +51,7 @@ impl PotentialCodePoint {
         Self([u0, u1, u2])
     }
 
-    /// Create [`PotentialCodePoint`] from a u32 value, ignoring the most significant 8 bits.
+    /// Create [`PotentialCodePoint`] from a `u32` value, ignoring the most significant 8 bits.
     #[inline]
     pub const fn from_u24(c: u32) -> Self {
         let [u0, u1, u2, _u3] = c.to_le_bytes();
@@ -114,9 +114,9 @@ impl PotentialCodePoint {
         char::from_u32_unchecked(u32::from(self))
     }
 
-    /// For converting to the ULE type in a const context
+    /// For converting to the ULE type in a `const` context
     ///
-    /// Can be removed once const traits are a thing
+    /// Can be removed once `const` traits are a thing
     #[inline]
     #[cfg(feature = "zerovec")]
     pub const fn to_unaligned(self) -> zerovec::ule::RawBytesULE<3> {

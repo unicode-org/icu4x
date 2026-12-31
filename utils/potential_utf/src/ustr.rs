@@ -85,7 +85,7 @@ impl PotentialUtf8 {
         // to create a new Box instance out of it.
         //
         // We cannot directly transmute the `Box` here as
-        // there is no gurantee about the layout of `Box` with
+        // there is no guarantee about the layout of `Box` with
         // unsized types.
         unsafe { Box::from_raw(Box::into_raw(other) as *mut Self) }
     }
@@ -278,7 +278,7 @@ impl fmt::Debug for PotentialUtf16 {
 }
 
 impl PotentialUtf16 {
-    /// Create a [`PotentialUtf16`] from a u16 slice.
+    /// Create a [`PotentialUtf16`] from a `u16` slice.
     #[inline]
     pub const fn from_slice(other: &[u16]) -> &Self {
         // Safety: PotentialUtf16 is transparent over [u16]
