@@ -102,9 +102,9 @@ pub struct CheckResult {
 /// Checks if a type uses the yokeable type's lifetime parameter or type parameters,
 /// given the local context of named type parameters and the lifetime parameter.
 ///
-/// Crucially, the idents in `lt_param` and `typarams` are required to not have leading `r#`s.
+/// Crucially, the `Ident`s in `lt_param` and `typarams` are required to not have leading `r#`s.
 ///
-/// Usage of const generic parameters is not checked.
+/// Usage of `const` generic parameters is not checked.
 pub fn check_type_for_parameters(
     lt_param: &Ident,
     typarams: &HashSet<Ident>,
