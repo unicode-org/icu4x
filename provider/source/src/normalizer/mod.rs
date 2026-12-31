@@ -961,6 +961,7 @@ pub(crate) struct NormalizerData {
     uts46: DecompositionTrieValues,
     nfd_tables: DecompositionTables<'static>,
     nfkd_tables: DecompositionTables<'static>,
+    compositions: Vec<(char, char, char)>,
     canonical_compositions: CanonicalCompositionsV2<'static>,
     non_recursive: NonRecursiveValues,
 }
@@ -1188,6 +1189,7 @@ impl NormalizerData {
             // The supplementary tables also contain the UTS 46 decompositions that are not
             // in the NFD or NFKD tables.
             nfkd_tables: tables.supplementary,
+            compositions,
             canonical_compositions,
             non_recursive: NonRecursiveValues::new(&nfd, &nfd_mapping, ccc)?,
         })
@@ -1310,6 +1312,9 @@ normalization_provider!(NormalizerUts46DataV1, |p, data| data
 normalization_provider!(NormalizerNfdTablesV1, |_p, data| data.nfd_tables.clone());
 // No UTS 46 tables, because that data is also in the NFKD tables.
 normalization_provider!(NormalizerNfkdTablesV1, |_p, data| data.nfkd_tables.clone());
+normalization_provider!(NormalizerNfcV1, |_p, data| {
+    CanonicalCompositions::from_compositions(data.compositions.iter().copied())
+});
 normalization_provider!(NormalizerNfcV2, |_p, data| data
     .canonical_compositions
     .clone());
