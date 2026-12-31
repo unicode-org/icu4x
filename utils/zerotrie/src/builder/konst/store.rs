@@ -2,13 +2,13 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-//! This module contains internal collections for the const builder.
+//! This module contains internal collections for the `const` builder.
 
 use super::super::branch_meta::BranchMeta;
 
 /// A const-friendly slice type. It is backed by a full slice but is primarily intended
 /// to represent subslices of the full slice. We need this only because we can't take
-/// subslices in const Rust.
+/// subslices in `const` Rust.
 #[derive(Debug, Copy, Clone)]
 pub(crate) struct ConstSlice<'a, T> {
     /// The full slice.
@@ -210,7 +210,7 @@ impl<const N: usize, T: Copy> ConstArrayBuilder<N, T> {
     }
 }
 
-/// Evaluates a block over each element of a const slice. Takes three arguments:
+/// Evaluates a block over each element of a `const` slice. Takes three arguments:
 ///
 /// 1. Expression that resolves to the [`ConstSlice`].
 /// 2. Token that will be assigned the value of the element.

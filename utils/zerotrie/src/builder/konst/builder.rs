@@ -9,7 +9,7 @@ use super::store::ConstLengthsStack;
 use super::store::ConstSlice;
 use crate::varint;
 
-/// A low-level builder for [`ZeroTrieSimpleAscii`]. Works in const contexts.
+/// A low-level builder for [`ZeroTrieSimpleAscii`]. Works in `const` contexts.
 ///
 /// All methods that grow the trie will panic if the capacity N is not enough.
 pub(crate) struct ZeroTrieBuilderConst<const N: usize> {

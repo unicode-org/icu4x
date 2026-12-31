@@ -191,7 +191,7 @@ impl<Store> PerfectByteHashMap<Store>
 where
     Store: AsRef<[u8]> + ?Sized,
 {
-    /// Gets the usize for the given byte, or `None` if it is not in the map.
+    /// Gets the `usize` for the given byte, or `None` if it is not in the map.
     pub fn get(&self, key: u8) -> Option<usize> {
         let (p, buffer) = self.0.as_ref().split_first()?;
         // Note: there are N buckets followed by N keys

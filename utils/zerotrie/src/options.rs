@@ -48,7 +48,7 @@ impl AsciiMode {
 /// Whether to enforce a limit to the capacity of the [`ZeroTrie`](crate::ZeroTrie).
 #[derive(Copy, Clone)]
 pub(crate) enum CapacityMode {
-    /// Return an error if the trie requires a branch of more than 2^32 bytes.
+    /// Return an error if the trie requires a branch of more than `2^32` bytes.
     Normal,
     /// Construct the trie without returning an error.
     Extended,
@@ -64,7 +64,7 @@ impl CapacityMode {
     }
 }
 
-/// How to handle strings with mixed ASCII case at a node, such as "abc" and "Abc"
+/// How to handle strings with mixed ASCII case at a node, such as `abc` and `Abc`
 #[derive(Copy, Clone)]
 pub(crate) enum CaseSensitivity {
     /// Allow all strings and sort them by byte value.

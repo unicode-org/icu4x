@@ -25,7 +25,7 @@ use litemap::LiteMap;
 ///   Only stores ASCII-encoded strings. Can be const-constructed!
 /// - [`ZeroTriePerfectHash`] is also compact, but it also supports arbitrary binary
 ///   strings. It also scales better to large data. Cannot be const-constructed.
-/// - [`ZeroTrieExtendedCapacity`] can be used if more than 2^32 bytes are required.
+/// - [`ZeroTrieExtendedCapacity`] can be used if more than `2^32` bytes are required.
 ///
 /// You can create a [`ZeroTrie`] directly, in which case the most appropriate
 /// backing implementation will be chosen.
@@ -37,7 +37,7 @@ use litemap::LiteMap;
 /// [`ZeroTrie`] types:
 ///
 /// - `ZeroTrie<[u8]>` (dynamically sized type: must be stored in a reference or Box)
-/// - `ZeroTrie<&[u8]>` (borrows its data from a u8 buffer)
+/// - `ZeroTrie<&[u8]>` (borrows its data from a `u8` buffer)
 /// - `ZeroTrie<Vec<u8>>` (fully owned data)
 /// - `ZeroTrie<ZeroVec<u8>>` (the recommended borrowed-or-owned signature)
 /// - `Cow<ZeroTrie<[u8]>>` (another borrowed-or-owned signature)
@@ -379,7 +379,7 @@ macro_rules! impl_zerotrie_subtype {
         where
         Store: AsRef<[u8]> + ?Sized,
         {
-            /// Converts a possibly-borrowed $name to an owned one.
+            /// Converts a possibly-borrowed trie to an owned one.
             ///
             /// ✨ *Enabled with the `alloc` Cargo feature.*
             ///
@@ -843,7 +843,7 @@ where
         impl_dispatch!(&self, to_litemap_bytes())
     }
 
-    /// Exports the data from this [`ZeroTrie`] into a `LiteMap` for Serde.
+    /// Exports the data from this [`ZeroTrie`] into a `LiteMap` for `serde`.
     #[cfg(feature = "serde")]
     pub(crate) fn to_litemap_serde(&self) -> LiteMap<crate::serde::SerdeByteStrOwned, usize> {
         impl_dispatch!(&self, to_litemap_serde())

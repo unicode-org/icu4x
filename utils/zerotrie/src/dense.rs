@@ -27,13 +27,13 @@ pub(crate) type DenseType = u16;
 ///
 /// This structure is best for data with the following properties:
 ///
-/// 1. Suffixes are commonly repeated. For example, the two-dimentional keys
-///    "aa/ZZ" and "bb/ZZ" have the same suffix (second-level key).
+/// 1. Suffixes are commonly repeated. For example, the two-dimensional keys
+///    `aa/ZZ` and `bb/ZZ` have the same suffix (second-level key).
 /// 1. Some prefixes are sparse (contain just a few suffixes) while others are
 ///    dense (contain many/most of the suffixes).
 /// 1. Values are mostly in a compact range within a prefix. For example, for
-///    the keys "qq/AA", "qq/BB", and "qq/CC", the values 100, 101, and 103
-///    are in a compact range, but the values 1, 500, and 7e8 are not.
+///    the keys `qq/AA`, `qq/BB`, and `qq/CC`, the values 100, 101, and 103
+///    are in a compact range, but the values 1, 500, and `7e8` are not.
 ///
 /// Instead of having a pluggable store like [`ZeroTrie`], there are three
 /// separate versions of this type:
@@ -96,7 +96,7 @@ pub struct ZeroAsciiDenseSparse2dTrieOwned {
     /// values that are tight in a certain range, but when that range exceeds
     /// the capacity of [`DenseType`], such as 100000, 100001, and 100002.
     ///
-    /// For example: suppose you are looking up "ddd/ZZ".
+    /// For example: suppose you are looking up `ddd/ZZ`.
     ///
     /// 1. Check the primary matrix. Row index is 4, row value offset 100.
     /// 2. Check the suffixes matrix. Column index is 19.

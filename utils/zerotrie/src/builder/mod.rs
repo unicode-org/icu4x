@@ -6,8 +6,8 @@
 //!
 //! There are two implementations of the [`ZeroTrie`](crate::ZeroTrie) Builder:
 //!
-//! - [`konst::ZeroTrieBuilderConst`] allows for human-readable const construction
-//! - [`nonconst::ZeroTrieBuilder`] has the full feaure set but requires `alloc`
+//! - [`konst::ZeroTrieBuilderConst`] allows for human-readable `const` construction
+//! - [`nonconst::ZeroTrieBuilder`] has the full feature set but requires `alloc`
 //!
 //! The two builders follow the same algorithm but have different capabilities.
 //!
@@ -18,7 +18,7 @@
 //!
 //! In the simple case of [`ZeroTrieSimpleAscii`], all nodes are binary-search, so if the input
 //! strings are provided in lexicographic order, there is a simple, deterministic method for
-//! identifying the next node. This insight is what enables us to make the const builder.
+//! identifying the next node. This insight is what enables us to make the `const` builder.
 //!
 //! The builder works with the following intermediate state variables:
 //!
@@ -29,13 +29,13 @@
 //!
 //! Consider a trie containing the following strings and values:
 //!
-//! - "" → 11
-//! - "ad" → 22
-//! - "adef" → 33
-//! - "adghk" → 44
+//! - (empty string) → 11
+//! - `ad` → 22
+//! - `adef` → 33
+//! - `adghk` → 44
 //!
 //! Suppose `prefix_len = 2`, `i = 1`, and `j = 4`. This would indicate that we
-//! have are evaluating the strings with the "ad" prefix, which extend from
+//! are evaluating the strings with the `ad` prefix, which extend from
 //! index 1 (inclusive) to index 4 (exclusive).
 //!
 //! What follows is a verbal explanation of the build steps for the above trie.
@@ -48,16 +48,16 @@
 //!    `current_len` to 2.
 //! 3. Reduce `prefix_len` to 4, read our `key_ascii="k"`, and recalculate `i` and `j`
 //!    _(this calculation is a long chunk of code in the builder impls)_. Since there is no
-//!    other string with the prefix "adgh", `i` and `j` stay the same, we prepend an
+//!    other string with the prefix `adgh`, `i` and `j` stay the same, we prepend an
 //!    **ASCII node "k"**, increase `current_len` to 3, and continue the main loop.
 //! 4. Top of loop. The string at `i` is of length 5, but `prefix_len` is 4, so there is
 //!    no value node to prepend.
 //! 5. Reduce `prefix_len` to 3, read our `key_ascii="h"`, and recalculate `i` and `j`.
-//!    There are no other strings sharing the prefix "abg", so we prepend an
+//!    There are no other strings sharing the prefix `adg`, so we prepend an
 //!    **ASCII node "h"**, increase `current_len` to 4, and continue the main loop.
 //! 6. Top of loop. There is still no value node to prepend.
 //! 7. Reduce `prefix_len` to 2, read our `key_ascii="g"`, and recalculate `i` and `j`.
-//!    We find that `i=1` and `j=4`, the range of strings sharing the prefix "ad". Since
+//!    We find that `i=1` and `j=4`, the range of strings sharing the prefix `ad`. Since
 //!    `i` or `j` changed, proceed to evaluate the branch node.
 //! 8. The last branch byte `ascii_j` for this prefix is "g", which is the same as `key_ascii`,
 //!    so we are the _last_ target of a branch node. Push an entry onto `lengths_stack`:
@@ -79,7 +79,7 @@
 //!     the lengths stack and use it to push another entry onto the stack:
 //!     `BranchMeta { ascii: "e", cumulative_length: 7, local_length: 3, count: 2 }`
 //! 15. The first branch byte `ascii_i` for this prefix is "e", which is the same as `key_ascii`,
-//!     wo we are the _first_ target of a branch node. We can therefore proceed to prepend the
+//!     so we are the _first_ target of a branch node. We can therefore proceed to prepend the
 //!     metadata for the branch node. We peek at the top of the stack and find that there are 2
 //!     tries reachable from this branch and they have a total byte length of 5. We then pull off
 //!     2 entries from the stack into a local variable `branch_metas`. From here, we write out
@@ -166,10 +166,10 @@ use slice_indices::ByteSliceWithIndices;
 use super::ZeroTrieSimpleAscii;
 
 impl<const N: usize> ZeroTrieSimpleAscii<[u8; N]> {
-    /// **Const Constructor:** Creates an [`ZeroTrieSimpleAscii`] from a sorted slice of keys and values.
+    /// **`const` Constructor:** Creates an [`ZeroTrieSimpleAscii`] from a sorted slice of keys and values.
     ///
     /// This function needs to know the exact length of the resulting trie at compile time. To
-    /// figure out `N`, first set `N` to be too large (say 0xFFFF), then look at the resulting
+    /// figure out `N`, first set `N` to be too large (say `0xFFFF`), then look at the resulting
     /// compile error which will tell you how to set `N`, like this:
     ///
     /// > the evaluated program panicked at 'Buffer too large. Size needed: 17'
@@ -242,10 +242,10 @@ impl<const N: usize> ZeroTrieSimpleAscii<[u8; N]> {
         Self::from_store(s.build_or_panic())
     }
 
-    /// **Const Constructor:** Creates an [`ZeroTrieSimpleAscii`] from a sorted slice of keys and values.
+    /// **`const` Constructor:** Creates an [`ZeroTrieSimpleAscii`] from a sorted slice of keys and values.
     ///
     /// This function needs to know the exact length of the resulting trie at compile time. To
-    /// figure out `N`, first set `N` to be too large (say 0xFFFF), then look at the resulting
+    /// figure out `N`, first set `N` to be too large (say `0xFFFF`), then look at the resulting
     /// compile error which will tell you how to set `N`, like this:
     ///
     /// > the evaluated program panicked at 'Buffer too large. Size needed: 17'

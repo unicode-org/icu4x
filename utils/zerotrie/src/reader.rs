@@ -69,7 +69,7 @@
 //! - Bits 9 and 10: width of the offset table (`W`)
 //!
 //! Note that N is always in the range [1, 256]. There can't be more than 256 edges because
-//! there are only 256 unique u8 values.
+//! there are only 256 unique `u8` values.
 //!
 //! A few examples of the head node of the branch:
 //!
@@ -110,7 +110,7 @@
 //!
 //! The _offset table_ encodes the range of the remaining buffer containing the trie reachable
 //! from the byte matched in the branch node. Both types of branch nodes include an offset
-//! table followig the key lookup. Given the index `i` from the first step, the range
+//! table following the key lookup. Given the index `i` from the first step, the range
 //! `[s_i, s_(i+1))` brackets the next step in the trie.
 //!
 //! Offset tables utilize the `W` parameter stored in the branch head node. The special case
@@ -132,15 +132,15 @@
 //! The following trie encodes the following map. It has multiple varints and branch nodes, which
 //! are all binary search with W = 0. Note that there is a value for the empty string.
 //!
-//! - "" → 0
-//! - "axb" → 100
-//! - "ayc" → 2
-//! - "azd" → 3
-//! - "bxe" → 4
-//! - "bxefg" → 500
-//! - "bxefh" → 6
-//! - "bxei" → 7
-//! - "bxeikl" → 8
+//! - (empty string) → 0
+//! - `axb` → 100
+//! - `ayc` → 2
+//! - `azd` → 3
+//! - `bxe` → 4
+//! - `bxefg` → 500
+//! - `bxefh` → 6
+//! - `bxei` → 7
+//! - `bxeikl` → 8
 //!
 //! ```
 //! use zerotrie::ZeroTrieSimpleAscii;

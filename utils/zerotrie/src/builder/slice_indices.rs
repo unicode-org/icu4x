@@ -5,7 +5,7 @@
 #[cfg(feature = "alloc")]
 use alloc::vec::Vec;
 
-/// Const function to evaluate `a < b` lexicographically.
+/// A `const` function to evaluate `a < b` lexicographically.
 const fn is_less_than(a: &[u8], b: &[u8]) -> bool {
     let mut i = 0;
     #[allow(clippy::indexing_slicing, reason = "bounds checked in while loop")]
@@ -21,7 +21,7 @@ const fn is_less_than(a: &[u8], b: &[u8]) -> bool {
     a.len() < b.len()
 }
 
-/// Const function to evaluate `a[..prefix_len] == b[..prefix_len]`
+/// A `const` function to evaluate `a[..prefix_len] == b[..prefix_len]`
 ///
 /// # Panics
 ///
