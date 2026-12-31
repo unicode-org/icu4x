@@ -8,32 +8,14 @@ version = "0.0.0"
 publish = false
 edition.workspace = true
 
-[package.metadata.workspaces]
-independent = true
-
-[features]
-# Use the wasm builder
-default = ["wasm"]
-wasm = ["dep:wasmi", "dep:wat", "dep:zerovec"]
-# Use the ICU4C builder
-# needs the ICU4C_LIB_PATH variable set and pointing to an ICU4C lib folder
-# containing dylibs. If you want to use staticlibs, set ICU4C_LINK_STATICALLY.
-# Will be silently disabled if the wasm feature is enabled
-icu4c = ["dep:zerovec"]
-
 [dependencies]
 icu_collections = { workspace = true }
-wasmi = { workspace = true, optional = true }
-wat = { workspace = true, optional = true }
-zerovec = { workspace = true, optional = true, features = ["alloc"] }
+wasmi = { workspace = true }
+wat = { workspace = true }
+zerovec = { workspace = true, features = ["alloc"] }
 
 [dev-dependencies]
 icu = { path = "../../icu" }
-
-[package.metadata.cargo-all-features]
-skip_optional_dependencies = true
-# these need env vars. They still get `cargo check'd` when doing `--all-features`
-denylist = ["icu4c"]
 
 [lints]
 workspace = true
