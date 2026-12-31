@@ -129,7 +129,7 @@ pub struct Options {
     pub use_internal_fallback: bool,
     /// Whether to run `rustfmt` on the generated files.
     pub pretty: bool,
-    /// Whether to use separate crates to name types instead of the `icu` metacrate.
+    /// Whether to use separate crates to name types instead of the `icu` meta-crate.
     ///
     /// By default, types will be named through the `icu` crate, like `icu::list::provider::ListJoinerPattern`.
     /// With this enabled, the alternative name from the component crates will be used: `icu_list::provider::ListJoinerPattern`.
@@ -200,7 +200,7 @@ impl std::fmt::Debug for BakedExporter {
 }
 
 /// Rewrites `icu_<crate>` identifiers to `icu::<crate>` for crates re-exported
-/// through the `icu` metacrate, leaving literals and other tokens untouched.
+/// through the `icu` meta-crate, leaving literals and other tokens untouched.
 fn rewrite_icu_crate_paths(stream: TokenStream) -> TokenStream {
     stream
         .into_iter()
@@ -986,7 +986,7 @@ mod tests {
     #[test]
     fn test_rewrite_icu_crate_paths() {
         let input = quote! {
-            #[doc = "Uses `icu_calendar` and icu_"]
+            #[doc = "Uses `icu_calendar` and `icu_`"]
             macro_rules! __impl_test {
                 ($provider:ty) => {
                     const A: icu_calendar::provider::Foo = icu_locale::fallback::provider::LocaleParentsV1 {
@@ -1004,7 +1004,7 @@ mod tests {
         };
 
         let expected = quote! {
-            #[doc = "Uses `icu_calendar` and icu_"]
+            #[doc = "Uses `icu_calendar` and `icu_`"]
             macro_rules! __impl_test {
                 ($provider:ty) => {
                     const A: icu::calendar::provider::Foo = icu::locale::fallback::provider::LocaleParentsV1 {
