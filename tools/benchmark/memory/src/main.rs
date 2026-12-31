@@ -89,13 +89,13 @@ fn parse_dhat_json_str(json: &str) -> (u64, u64, u64) {
 ///
 /// The workflow for this program is as follows:
 ///
-/// 1. Process the CLI arguments to get the os, and examples.
+/// 1. Process the CLI arguments to get the OS, and examples.
 /// 2. Loop through each example and:
 ///    a. Create the directory for the benchmarks to go in.
 ///    b. Run `cargo run --example {example}` with the appropriate settings.
-///    c. Parse the dhat JSON, and process out the interesting bytes.
+///    c. Parse the `dhat` JSON, and process out the interesting bytes.
 ///    d. Add the output to an `ndjson` file.
-///    e. Move the dhat-heap.json file to the benchmark folder.
+///    e. Move the `dhat-heap.json` file to the benchmark folder.
 fn main() {
     let ProcessedArgs { os, examples } = process_cli_args();
 
