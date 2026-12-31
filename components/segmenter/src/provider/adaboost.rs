@@ -7,108 +7,75 @@
 use icu_provider::prelude::*;
 use zerovec::ZeroMap;
 
-/// The data powering an `AdaBoost` segmentation model.
+/// The weak learners of an `AdaBoost` word segmentation model.
 ///
-/// Each variant holds the set of weak learner features used by a family of models.
+/// A model fills only the feature groups it was trained with; the others are `None`.
+///
+/// Features are positioned relative to a candidate boundary between the scalars at
+/// offsets `-1` and `0`. The score of a boundary is `bias` plus the weights of every
+/// matching feature, and the boundary is a break if the score is positive.
 ///
 /// <div class="stab unstable">
 /// 🚧 This code is considered unstable; it may change at any time, in breaking or non-breaking ways,
 /// including in SemVer minor releases. While the serde representation of data structs is guaranteed
 /// to be stable, their Rust representation might not be. Use with caution.
 /// </div>
-#[derive(Debug, PartialEq, Clone, yoke::Yokeable, zerofrom::ZeroFrom)]
+#[derive(Default, Clone, PartialEq, Debug, yoke::Yokeable, zerofrom::ZeroFrom)]
 #[cfg_attr(feature = "datagen", derive(serde::Serialize, databake::Bake))]
-#[cfg_attr(
-    feature = "datagen",
-    databake(path = icu_segmenter::provider::adaboost)
-)]
+#[cfg_attr(feature = "datagen", databake(path = icu_segmenter::provider::adaboost))]
 #[cfg_attr(feature = "serde", derive(serde::Deserialize))]
 #[yoke(prove_covariance_manually)]
-#[non_exhaustive]
-#[allow(clippy::large_enum_variant)] // loaded once per model, not moved around in hot code
-pub enum AdaboostData<'data> {
-    /// Scalar and radical features, used by the Chinese model.
-    ///
-    /// The score of a candidate boundary is the bias plus the matching weights.
-    Radical {
-        /// The model bias.
-        bias: i32,
-        /// Weights for the scalar two positions to the left of a candidate boundary.
-        #[cfg_attr(feature = "serde", serde(borrow))]
-        uw2: ZeroMap<'data, char, i16>,
-        /// Weights for the scalar immediately to the left of a candidate boundary.
-        #[cfg_attr(feature = "serde", serde(borrow))]
-        uw3: ZeroMap<'data, char, i16>,
-        /// Weights for the scalar immediately to the right of a candidate boundary.
-        #[cfg_attr(feature = "serde", serde(borrow))]
-        uw4: ZeroMap<'data, char, i16>,
-        /// Weights for the scalar two positions to the right of a candidate boundary.
-        #[cfg_attr(feature = "serde", serde(borrow))]
-        uw5: ZeroMap<'data, char, i16>,
-        /// Weights for the scalar pair surrounding a candidate boundary.
-        #[cfg_attr(feature = "serde", serde(borrow))]
-        bw2: ZeroMap<'data, (char, char), i16>,
-        /// Weights for the radical pair surrounding a candidate boundary.
-        #[cfg_attr(feature = "serde", serde(borrow))]
-        rad: ZeroMap<'data, (u8, u8), i16>,
-        /// Weights for the left radical and right scalar pair.
-        #[cfg_attr(feature = "serde", serde(borrow))]
-        lsrid: ZeroMap<'data, (u8, char), i16>,
-        /// Weights for the left scalar and right radical pair.
-        #[cfg_attr(feature = "serde", serde(borrow))]
-        rsrid: ZeroMap<'data, (char, u8), i16>,
-    },
-    /// Unigram, bigram, and trigram features, used by the Japanese and Thai models.
-    ///
-    /// The score of a candidate boundary is the bias plus twice the matching weights.
-    Ngram {
-        /// The doubled model bias.
-        bias: i32,
-        /// Unigram weights three positions to the left of a candidate boundary.
-        #[cfg_attr(feature = "serde", serde(borrow))]
-        uw1: ZeroMap<'data, char, i16>,
-        /// Unigram weights two positions to the left of a candidate boundary.
-        #[cfg_attr(feature = "serde", serde(borrow))]
-        uw2: ZeroMap<'data, char, i16>,
-        /// Unigram weights immediately to the left of a candidate boundary.
-        #[cfg_attr(feature = "serde", serde(borrow))]
-        uw3: ZeroMap<'data, char, i16>,
-        /// Unigram weights immediately to the right of a candidate boundary.
-        #[cfg_attr(feature = "serde", serde(borrow))]
-        uw4: ZeroMap<'data, char, i16>,
-        /// Unigram weights two positions to the right of a candidate boundary.
-        #[cfg_attr(feature = "serde", serde(borrow))]
-        uw5: ZeroMap<'data, char, i16>,
-        /// Unigram weights three positions to the right of a candidate boundary.
-        #[cfg_attr(feature = "serde", serde(borrow))]
-        uw6: ZeroMap<'data, char, i16>,
-        /// Bigram weights immediately to the left of a candidate boundary.
-        #[cfg_attr(feature = "serde", serde(borrow))]
-        bw1: ZeroMap<'data, (char, char), i16>,
-        /// Bigram weights surrounding a candidate boundary.
-        #[cfg_attr(feature = "serde", serde(borrow))]
-        bw2: ZeroMap<'data, (char, char), i16>,
-        /// Bigram weights immediately to the right of a candidate boundary.
-        #[cfg_attr(feature = "serde", serde(borrow))]
-        bw3: ZeroMap<'data, (char, char), i16>,
-        /// Trigram weights to the left of a candidate boundary.
-        ///
-        /// These remain string-keyed to preserve the source model exactly.
-        #[cfg_attr(feature = "serde", serde(borrow))]
-        tw1: ZeroMap<'data, str, i16>,
-        /// Trigram weights centered immediately to the left of a candidate boundary.
-        #[cfg_attr(feature = "serde", serde(borrow))]
-        tw2: ZeroMap<'data, str, i16>,
-        /// Trigram weights centered immediately to the right of a candidate boundary.
-        #[cfg_attr(feature = "serde", serde(borrow))]
-        tw3: ZeroMap<'data, str, i16>,
-        /// Trigram weights to the right of a candidate boundary.
-        #[cfg_attr(feature = "serde", serde(borrow))]
-        tw4: ZeroMap<'data, str, i16>,
-    },
-    // new variants should go BELOW existing ones
-    // Serde serializes based on variant name and index in the enum
-    // https://docs.rs/serde/latest/serde/trait.Serializer.html#tymethod.serialize_unit_variant
+pub struct AdaboostData<'data> {
+    /// The model bias.
+    pub bias: i32,
+    /// Weights for the scalar at offset `-3`, or `None` if not used.
+    #[cfg_attr(feature = "serde", serde(borrow))]
+    pub uw1: Option<ZeroMap<'data, char, i16>>,
+    /// Weights for the scalar at offset `-2`, or `None` if not used.
+    #[cfg_attr(feature = "serde", serde(borrow))]
+    pub uw2: Option<ZeroMap<'data, char, i16>>,
+    /// Weights for the scalar at offset `-1`, or `None` if not used.
+    #[cfg_attr(feature = "serde", serde(borrow))]
+    pub uw3: Option<ZeroMap<'data, char, i16>>,
+    /// Weights for the scalar at offset `0`, or `None` if not used.
+    #[cfg_attr(feature = "serde", serde(borrow))]
+    pub uw4: Option<ZeroMap<'data, char, i16>>,
+    /// Weights for the scalar at offset `1`, or `None` if not used.
+    #[cfg_attr(feature = "serde", serde(borrow))]
+    pub uw5: Option<ZeroMap<'data, char, i16>>,
+    /// Weights for the scalar at offset `2`, or `None` if not used.
+    #[cfg_attr(feature = "serde", serde(borrow))]
+    pub uw6: Option<ZeroMap<'data, char, i16>>,
+    /// Weights for the scalars at offsets `-2..=-1`, or `None` if not used.
+    #[cfg_attr(feature = "serde", serde(borrow))]
+    pub bw1: Option<ZeroMap<'data, (char, char), i16>>,
+    /// Weights for the scalars at offsets `-1..=0`, or `None` if not used.
+    #[cfg_attr(feature = "serde", serde(borrow))]
+    pub bw2: Option<ZeroMap<'data, (char, char), i16>>,
+    /// Weights for the scalars at offsets `0..=1`, or `None` if not used.
+    #[cfg_attr(feature = "serde", serde(borrow))]
+    pub bw3: Option<ZeroMap<'data, (char, char), i16>>,
+    /// Weights for the scalars at offsets `-3..=-1`, or `None` if not used.
+    #[cfg_attr(feature = "serde", serde(borrow))]
+    pub tw1: Option<ZeroMap<'data, (char, char, char), i16>>,
+    /// Weights for the scalars at offsets `-2..=0`, or `None` if not used.
+    #[cfg_attr(feature = "serde", serde(borrow))]
+    pub tw2: Option<ZeroMap<'data, (char, char, char), i16>>,
+    /// Weights for the scalars at offsets `-1..=1`, or `None` if not used.
+    #[cfg_attr(feature = "serde", serde(borrow))]
+    pub tw3: Option<ZeroMap<'data, (char, char, char), i16>>,
+    /// Weights for the scalars at offsets `0..=2`, or `None` if not used.
+    #[cfg_attr(feature = "serde", serde(borrow))]
+    pub tw4: Option<ZeroMap<'data, (char, char, char), i16>>,
+    /// Weights for the radicals at offsets `-1` and `0`, or `None` if not used.
+    #[cfg_attr(feature = "serde", serde(borrow))]
+    pub rad: Option<ZeroMap<'data, (u8, u8), i16>>,
+    /// Weights for the radical at offset `-1` and the scalar at offset `0`, or `None` if not used.
+    #[cfg_attr(feature = "serde", serde(borrow))]
+    pub lsrid: Option<ZeroMap<'data, (u8, char), i16>>,
+    /// Weights for the scalar at offset `-1` and the radical at offset `0`, or `None` if not used.
+    #[cfg_attr(feature = "serde", serde(borrow))]
+    pub rsrid: Option<ZeroMap<'data, (char, u8), i16>>,
 }
 
 icu_provider::data_struct!(
@@ -140,94 +107,41 @@ mod tests {
     }
 
     #[test]
-    fn baked_chinese_model() {
-        let response = load("Chinese_adaboost").expect("the baked model should load");
-        let AdaboostData::Radical {
-            bias,
-            uw2,
-            uw3,
-            uw4,
-            uw5,
-            bw2,
-            rad,
-            lsrid,
-            rsrid,
-        } = response.payload.get()
-        else {
-            panic!("the Chinese model should use radical features");
-        };
-
-        assert_eq!(*bias, 4);
-        assert_eq!(
-            uw2.len()
-                + uw3.len()
-                + uw4.len()
-                + uw5.len()
-                + bw2.len()
-                + rad.len()
-                + lsrid.len()
-                + rsrid.len(),
-            5291
-        );
-    }
-
-    #[test]
-    fn baked_ngram_models() {
-        for (attributes, expected_bias, expected_len, tw3_entry, tw4_entry) in [
-            ("Thai_adaboost", -3755, 3901, None, Some(("ละ", 870))),
-            (
-                "Japanese_adaboost",
-                -3331,
-                1710,
-                Some(("という", 377)),
-                None,
-            ),
+    fn baked_models() {
+        for (attributes, radical, expected_bias, expected_len) in [
+            ("Chinese_adaboost", true, 4, 5291),
+            ("Japanese_adaboost", false, -1665, 1710),
+            ("Thai_adaboost", false, -1877, 3890),
         ] {
             let response = load(attributes).expect("the baked model should load");
-            let AdaboostData::Ngram {
-                bias,
-                uw1,
-                uw2,
-                uw3,
-                uw4,
-                uw5,
-                uw6,
-                bw1,
-                bw2,
-                bw3,
-                tw1,
-                tw2,
-                tw3,
-                tw4,
-            } = response.payload.get()
-            else {
-                panic!("the {attributes} model should use n-gram features");
-            };
+            let data = response.payload.get();
 
-            assert_eq!(*bias, expected_bias);
+            assert_eq!(data.bias, expected_bias, "{attributes}");
+            macro_rules! total_len {
+                ($($field:ident),+) => { 0 $(+ data.$field.as_ref().map_or(0, |m| m.len()))+ };
+            }
             assert_eq!(
-                uw1.len()
-                    + uw2.len()
-                    + uw3.len()
-                    + uw4.len()
-                    + uw5.len()
-                    + uw6.len()
-                    + bw1.len()
-                    + bw2.len()
-                    + bw3.len()
-                    + tw1.len()
-                    + tw2.len()
-                    + tw3.len()
-                    + tw4.len(),
-                expected_len
+                total_len!(
+                    uw1, uw2, uw3, uw4, uw5, uw6, bw1, bw2, bw3, tw1, tw2, tw3, tw4, rad, lsrid,
+                    rsrid
+                ),
+                expected_len,
+                "{attributes}"
             );
-            if let Some((trigram, weight)) = tw3_entry {
-                assert_eq!(tw3.get_copied(trigram), Some(weight));
-            }
-            if let Some((trigram, weight)) = tw4_entry {
-                assert_eq!(tw4.get_copied(trigram), Some(weight));
-            }
+            assert_eq!(data.rad.is_some(), radical, "{attributes}");
+            assert_eq!(data.tw1.is_some(), !radical, "{attributes}");
         }
+
+        let japanese = load("Japanese_adaboost").unwrap();
+        assert_eq!(
+            japanese
+                .payload
+                .get()
+                .tw3
+                .as_ref()
+                .and_then(|tw3| tw3.get_copied(&('と', 'い', 'う'))),
+            Some(377)
+        );
     }
 
     #[test]
