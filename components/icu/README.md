@@ -85,7 +85,7 @@ The following [`DataProvider`]s are available in separate crates:
 * [`BlobDataProvider`]: deserializes data from an in-memory blob, which can be updated at runtime.
 * `BakedDataProvider`: a code-generated provider that contains the data directly in Rust code. This is the
   same provider that is used internally by compiled data.
-* [`FsDataProvider`]: uses a file system tree of Serde files. This is mostly useful for development and
+* [`FsDataProvider`]: uses a file system tree of `serde` files. This is mostly useful for development and
   not recommended in production for performance reasons.
 * [`icu_provider_adapters`]: this crate contains provider adapters to combine providers,
   provide additional functionality such as locale fallback, and more.
