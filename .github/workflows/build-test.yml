@@ -517,6 +517,10 @@ jobs:
         tool: cargo-binstall
     - name: Install cargo-rdme
       run: cargo binstall --no-confirm cargo-rdme@1.5.1
+    - name: Install cargo-spellcheck
+      uses: taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
+      with:
+        tool: cargo-spellcheck@0.15.7
 
     # Actual job
     - name: Tidy

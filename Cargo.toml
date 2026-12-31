@@ -425,3 +425,6 @@ trait_method_marked_deprecated = "allow" # allow deprecation in patch releases
 type_associated_const_marked_deprecated = "allow" # allow deprecation in patch releases
 type_marked_deprecated = "allow" # allow deprecation in patch releases
 type_method_marked_deprecated = "allow" # allow deprecation in patch releases
+
+[workspace.metadata.spellcheck]
+config = ".cargo/spellcheck.toml"

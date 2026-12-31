@@ -1,0 +1,52 @@
+# This file is part of ICU4X. For terms of use, please see the file
+# called LICENSE at the top level of the ICU4X source tree
+# (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
+
+# Skip the README.md file as defined in the cargo manifest
+skip_readme = true
+
+[Hunspell]
+lang = "en_US"
+
+# Adds additional dictionaries, can be specified as
+# absolute paths or relative in the search dirs (in this order).
+# Relative paths are resolved relative to the configuration file
+# which is used.
+# Refer to `man 5 hunspell`
+# or https://www.systutorials.com/docs/linux/man/4-hunspell/#lbAE
+# on how to define a custom dictionary file.
+search_dirs = ["../tools/make"]
+extra_dictionaries = ["dictionary.dic"]
+
+skip_os_lookups = true
+use_builtin = true
+tokenization_splitchars = '''",;:.!?#(){}[]|/_-‒'`&@§¶…=+<>~\$%×±−→↦—–“”‘’'''
+
+
+[Hunspell.quirks]
+# Accepts `alphabeta` variants if the checker provides a replacement suggestion
+# of `alpha-beta`.
+allow_concatenation = true
+# And the counterpart, which accepts words with dashes, when the suggestion has
+# recommendations without the dashes. This is less common.
+allow_dashes = true
+# Check the expressions in the footnote references. By default this is turned on
+# to remain backwards compatible but disabling it could be particularly useful
+# when one uses abbreviations instead of numbers as footnote references.  For
+# instance by default the fragment `hello[^xyz]` would be spellchecked as
+# `helloxyz` which is obviously a misspelled word, but by turning this check
+# off, it will skip validating the reference altogether and will only check the
+# word `hello`.
+check_footnote_references = false
+transform_regex = [
+    # Ignore pure symbols, numbers, and non-Latin script tokens
+    "^[^A-Za-z]+$",
+    # Ignore numeric values with unit/ordinal suffixes (e.g. 0h, 12h, 1990s, 1a, 1080ths, 204ḥal)
+    "^\\d+[a-zḥ]+$",
+    # Strip signed numeric offsets attached to timezone prefixes (e.g. GMT−8 -> GMT)
+    "\\b([A-Z]+)[−-]\\d+\\b",
+]
+
+[Reflow]
+# Reflows doc comments to adhere to adhere to a given maximum line width limit.
+max_line_length = 80

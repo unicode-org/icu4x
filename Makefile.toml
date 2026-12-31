@@ -217,6 +217,7 @@ dependencies = [
     "license-file-check",
     "depcheck",
     "codegen-check",
+    "spellcheck",
 ]
 
 [tasks.ci-job-clippy]

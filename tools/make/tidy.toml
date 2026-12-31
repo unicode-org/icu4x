@@ -303,3 +303,11 @@ if greater_than ${output_length} 0
     trigger_error ${msg}
 end
 '''
+
+[tasks.spellcheck]
+description = "Check documentation spelling with cargo-spellcheck."
+install_crate = { crate_name = "cargo-spellcheck", binary = "cargo-spellcheck", test_arg = ["--help"] }
+install_crate_args = ["--version", "0.15.7"]
+category = "ICU4X Development"
+command = "cargo"
+args = ["spellcheck", "check", "--code", "1", "${@}"]
