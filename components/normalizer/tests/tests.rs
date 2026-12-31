@@ -2702,3 +2702,106 @@ fn test_reject_invalid_replacement_character_trie_value() {
     assert!(ComposingNormalizer::try_new_nfkc_unstable(&BogusProvider).is_err());
     assert!(Uts46Mapper::try_new(&BogusProvider).is_err());
 }
+
+/// `DecomposingNormalizerBorrowed::new_with_data` is the infallible sibling of
+/// the `try_new_*_unstable` constructors. Baked data satisfies the invariants
+/// those constructors check, so it must behave exactly like `new_nfd`.
+#[test]
+fn test_new_with_data_matches_compiled_data() {
+    use icu_normalizer::provider::{NormalizerNfdDataV1, NormalizerNfdTablesV1};
+    use icu_provider::prelude::*;
+
+    let decompositions: DataPayload<NormalizerNfdDataV1> = icu_normalizer::provider::Baked
+        .load(Default::default())
+        .unwrap()
+        .payload;
+    let tables: DataPayload<NormalizerNfdTablesV1> = icu_normalizer::provider::Baked
+        .load(Default::default())
+        .unwrap()
+        .payload;
+
+    // SAFETY: baked NFD data satisfies the invariants that `try_new_nfd_unstable`
+    // checks (fast trie, `NON_ROUND_TRIP_MARKER` on U+FFFD, matching tables).
+    let from_data =
+        unsafe { DecomposingNormalizerBorrowed::new_with_data(decompositions.get(), tables.get()) };
+    let compiled = DecomposingNormalizerBorrowed::new_nfd();
+
+    let inputs = [
+        "",
+        "ascii",
+        "\u{00E4}\u{00C5}\u{1E0B}\u{0323}",
+        "a\u{0301}\u{0323}\u{0308}",
+        "\u{D55C}\u{AE00}\u{1100}\u{1161}\u{11A8}",
+        "\u{0344}\u{0F73}\u{0F75}\u{0F81}",
+        "\u{FFFD}\u{10FFFF}",
+    ];
+    for input in inputs {
+        assert_eq!(from_data.normalize(input), compiled.normalize(input));
+        let utf16: Vec<u16> = input.encode_utf16().collect();
+        assert_eq!(
+            from_data.normalize_utf16(&utf16),
+            compiled.normalize_utf16(&utf16)
+        );
+    }
+    // Ill-formed UTF-8 exercises the path that relies on the
+    // `NON_ROUND_TRIP_MARKER` invariant.
+    for utf8 in [&b"a\xED\xA0\x80"[..], &b"\xFFascii"[..]] {
+        assert_eq!(
+            from_data.normalize_utf8(utf8),
+            compiled.normalize_utf8(utf8)
+        );
+        assert_eq!(
+            from_data.split_normalized_utf8(utf8),
+            compiled.split_normalized_utf8(utf8)
+        );
+    }
+}
+
+/// The unsafe `new_with_data` constructor documents two data invariants and
+/// checks them with debug assertions, since it cannot report an error.
+#[cfg(debug_assertions)]
+#[test]
+fn test_new_with_data_asserts_replacement_character_marker() {
+    use icu_collections::codepointtrie::{CodePointTrie, CodePointTrieHeader, TrieType};
+    use icu_normalizer::provider::{DecompositionData, DecompositionTables};
+    use zerovec::ZeroVec;
+
+    // A valid fast trie that maps everything, including U+FFFD, to 0, so the
+    // `NON_ROUND_TRIP_MARKER` invariant is violated.
+    let header = CodePointTrieHeader {
+        high_start: 0,
+        shifted12_high_start: 0,
+        index3_null_offset: 0,
+        data_null_offset: 0,
+        null_value: 0,
+        trie_type: TrieType::Fast,
+    };
+    let mut index_arr = [0u16; 1024];
+    index_arr[1] = 64;
+    let trie = CodePointTrie::<u32>::try_new(
+        header,
+        ZeroVec::alloc_from_slice(&index_arr),
+        ZeroVec::alloc_from_slice(&[0u32; 128]),
+    )
+    .unwrap();
+    assert_eq!(trie.get(char::REPLACEMENT_CHARACTER), 0);
+    let decompositions = DecompositionData {
+        trie,
+        passthrough_cap: 0xC0,
+    };
+    let tables = DecompositionTables {
+        scalars16: ZeroVec::new(),
+        scalars24: ZeroVec::new(),
+    };
+
+    let result = std::panic::catch_unwind(|| {
+        // SAFETY: this deliberately violates the documented invariants to check
+        // that the debug assertion catches it. The normalizer is dropped without
+        // being used, so no code runs on the invalid data.
+        unsafe { DecomposingNormalizerBorrowed::new_with_data(&decompositions, &tables) }
+    });
+    assert!(
+        result.is_err(),
+        "U+FFFD without the marker must be rejected"
+    );
+}
