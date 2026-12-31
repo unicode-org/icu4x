@@ -189,7 +189,7 @@ mod tests {
             )
             .unwrap();
         assert_eq!(pattern_cow, pattern_deserialized);
-        assert!(matches!(pattern_deserialized, Cow::Owned(_)));
+        core::assert_matches!(pattern_deserialized, Cow::Owned(_));
     }
 
     #[test]
@@ -204,7 +204,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!(pattern_cow, pattern_deserialized);
-        assert!(matches!(pattern_deserialized, Cow::Borrowed(_)));
+        core::assert_matches!(pattern_deserialized, Cow::Borrowed(_));
     }
 
     #[test]
@@ -219,6 +219,6 @@ mod tests {
         )
         .unwrap();
         assert_eq!(pattern_cow, pattern_deserialized);
-        assert!(matches!(pattern_deserialized, Cow::Borrowed(_)));
+        core::assert_matches!(pattern_deserialized, Cow::Borrowed(_));
     }
 }

@@ -414,16 +414,15 @@ mod tests {
     }
 
     #[test]
-    #[expect(clippy::redundant_pattern_matching)]
     fn test_get_single() {
         let mut vec = ShortBoxSlice::new();
-        assert!(matches!(vec.single(), None));
+        core::assert_matches!(vec.single(), None);
 
         vec.push(100);
-        assert!(matches!(vec.single(), Some(_)));
+        core::assert_matches!(vec.single(), Some(_));
 
         vec.push(200);
-        assert!(matches!(vec.single(), None));
+        core::assert_matches!(vec.single(), None);
     }
 
     #[test]
@@ -436,6 +435,6 @@ mod tests {
         assert_eq!(a.cmp(&b), [1, 2].as_slice().cmp([9].as_slice()));
         // Ensure `StructuralPartialEq` is preserved for matching `const` values.
         const EMPTY: ShortBoxSlice<i32> = ShortBoxSlice::new();
-        assert!(matches!(ShortBoxSlice::new(), EMPTY));
+        core::assert_matches!(ShortBoxSlice::new(), EMPTY);
     }
 }

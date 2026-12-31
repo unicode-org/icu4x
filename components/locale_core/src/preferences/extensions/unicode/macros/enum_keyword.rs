@@ -239,27 +239,13 @@ macro_rules! __enum_keyword {
             pub const fn try_from_utf8(
                 code_units: &[u8],
             ) -> Result<Self, $crate::preferences::extensions::unicode::errors::PreferencesParseError> {
-                // TODO(MSRV 1.89): use `[u8]::eq_ignore_ascii_case` directly.
-                const fn eq_ignore_ascii_case(mut a: &[u8], mut b: &[u8]) -> bool {
-                    if a.len() != b.len() {
-                        return false;
-                    }
-                    while let ([x, a_rest @ ..], [y, b_rest @ ..]) = (a, b) {
-                        if !x.eq_ignore_ascii_case(y) {
-                            return false;
-                        }
-                        a = a_rest;
-                        b = b_rest;
-                    }
-                    true
-                }
                 $(
-                    if eq_ignore_ascii_case(code_units, $key.as_bytes()) {
+                    if code_units.eq_ignore_ascii_case($key.as_bytes()) {
                         return Ok($crate::__enum_keyword_none!($name, $variant $(, $v2)?));
                     }
                     $(
                         $(
-                            if eq_ignore_ascii_case(code_units, concat!($key, '-', $subk).as_bytes()) {
+                            if code_units.eq_ignore_ascii_case(concat!($key, '-', $subk).as_bytes()) {
                                 return Ok($name::$variant(Some($v2::$subv)));
                             }
                         )*

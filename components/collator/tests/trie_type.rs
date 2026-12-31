@@ -117,10 +117,10 @@ impl DataProvider<NormalizerNfdDataV1> for RebuiltSmallTrieProvider {
             builder.set_range_value(range.range, range.value);
         }
         let rebuilt = builder.build();
-        assert!(matches!(
+        core::assert_matches!(
             rebuilt.as_typed_ref(),
             icu_collections::codepointtrie::Typed::Small(_)
-        ));
+        );
         Ok(DataResponse {
             metadata: baked.metadata,
             payload: DataPayload::from_owned(DecompositionData {

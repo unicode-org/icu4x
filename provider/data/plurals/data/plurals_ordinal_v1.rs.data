@@ -18,9 +18,9 @@
 #[macro_export]
 macro_rules! __impl_plurals_ordinal_v1 {
     ($ provider : ty) => {
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         const _: () = <$provider>::MUST_USE_MAKE_PROVIDER_MACRO;
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl $provider {
             const DATA_PLURALS_ORDINAL_V1: icu_provider::baked::zerotrie::Data<icu::plurals::provider::PluralsOrdinalV1> = {
                 const TRIE: icu_provider::baked::zerotrie::ZeroTrieSimpleAscii<&'static [u8]> = icu_provider::baked::zerotrie::ZeroTrieSimpleAscii { store: b"\xD2abcefghiklmnorstuv\t\x1F%+2;JLfr}\x80\x83\x85\x93\x96\x9F\xC3fsz\x01\x02\x80\x81\x82\xC5aegln\x07\x08\t\x0Bl-Latn\x83\x84\x85o\x86\x81\xC2ay\x01\x87\x88\xC2ns\x01\x89\x8A\xC2ir\x02l\x83\x83\xC3adu\x01\x02\x83\x8B\x8C\xC3iuy\x07\x08\x8C-Latn\x8C\x8D\x83t\x8E\xC3ako\x01\n\x8F\x90\0-Arab\x90\0k\x90\x01-Latn\x90\x01\xC3ilo\x03\x05j\x90\x02d\x8E\x83\xC3krs\x02\x04\x90\x03\x90\x01\x83e\x90\x04r\x90\x05o\x83\xC3cqv\x04\x06\x8En\x90\x02\x90\x06\x90\x07k\x90\x08\xC2kn\x02\x90\td\x90\n\xC2ei\x02c\x8E\x83" };
@@ -28,7 +28,7 @@ macro_rules! __impl_plurals_ordinal_v1 {
                 unsafe { icu_provider::baked::zerotrie::Data::from_trie_and_values_unchecked(TRIE, VALUES) }
             };
         }
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::DataProvider<icu::plurals::provider::PluralsOrdinalV1> for $provider {
             fn load(&self, req: icu_provider::DataRequest) -> Result<icu_provider::DataResponse<icu::plurals::provider::PluralsOrdinalV1>, icu_provider::DataError> {
                 let mut metadata = icu_provider::DataResponseMetadata::default();
@@ -54,7 +54,7 @@ macro_rules! __impl_plurals_ordinal_v1 {
     };
     ($ provider : ty , ITER) => {
         __impl_plurals_ordinal_v1!($provider);
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::IterableDataProvider<icu::plurals::provider::PluralsOrdinalV1> for $provider {
             fn iter_ids(&self) -> Result<std::collections::BTreeSet<icu_provider::DataIdentifierCow<'static>>, icu_provider::DataError> {
                 Ok(icu_provider::baked::DataStore::iter(&Self::DATA_PLURALS_ORDINAL_V1).collect())

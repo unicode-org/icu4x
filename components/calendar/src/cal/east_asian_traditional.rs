@@ -1919,10 +1919,10 @@ mod test {
         };
 
         let cal = ChineseTraditional::new();
-        assert!(matches!(
+        core::assert_matches!(
             Date::try_from_fields(fields, options, cal).unwrap_err(),
             DateFromFieldsError::Overflow
-        ));
+        );
     }
 
     #[test]

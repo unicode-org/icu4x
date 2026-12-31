@@ -12,16 +12,16 @@ use zerovec::ule::AsULE;
 
 /// Returns whether the vector is sorted ascending non inclusive, of even length,
 /// and within the bounds of `0x0 -> 0x10FFFF + 1` inclusive.
-#[expect(clippy::indexing_slicing)] // windows
-#[expect(clippy::unwrap_used)] // by is_empty check
 pub fn is_valid_zv(inv_list_zv: &ZeroVec<'_, PotentialCodePoint>) -> bool {
-    inv_list_zv.is_empty()
-        || (inv_list_zv.len().is_multiple_of(2)
-            && inv_list_zv.as_ule_slice().windows(2).all(|chunk| {
-                <PotentialCodePoint as AsULE>::from_unaligned(chunk[0])
-                    < <PotentialCodePoint as AsULE>::from_unaligned(chunk[1])
-            })
-            && u32::from(inv_list_zv.last().unwrap()) <= char::MAX as u32 + 1)
+    let Some(last) = inv_list_zv.last() else {
+        return true;
+    };
+    inv_list_zv.len().is_multiple_of(2)
+        && inv_list_zv.as_ule_slice().array_windows().all(|&[a, b]| {
+            <PotentialCodePoint as AsULE>::from_unaligned(a)
+                < <PotentialCodePoint as AsULE>::from_unaligned(b)
+        })
+        && u32::from(last) <= char::MAX as u32 + 1
 }
 
 /// Returns start (inclusive) and end (exclusive) bounds of [`RangeBounds`]

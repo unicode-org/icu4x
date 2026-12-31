@@ -339,10 +339,7 @@ mod tests {
 
         let cpilsl = CodePointInversionListAndStringList::try_from(cp_list, str_list);
 
-        assert!(matches!(
-            cpilsl,
-            Err(InvalidStringList::InvalidStringLength(_))
-        ));
+        core::assert_matches!(cpilsl, Err(InvalidStringList::InvalidStringLength(_)));
     }
 
     #[test]
@@ -354,10 +351,7 @@ mod tests {
 
         let cpilsl = CodePointInversionListAndStringList::try_from(cp_list, str_list);
 
-        assert!(matches!(
-            cpilsl,
-            Err(InvalidStringList::StringListNotUnique(_))
-        ));
+        core::assert_matches!(cpilsl, Err(InvalidStringList::StringListNotUnique(_)));
     }
 
     #[test]
@@ -369,10 +363,7 @@ mod tests {
 
         let cpilsl = CodePointInversionListAndStringList::try_from(cp_list, str_list);
 
-        assert!(matches!(
-            cpilsl,
-            Err(InvalidStringList::StringListNotSorted(_, _))
-        ));
+        core::assert_matches!(cpilsl, Err(InvalidStringList::StringListNotSorted(_, _)));
     }
 
     #[test]

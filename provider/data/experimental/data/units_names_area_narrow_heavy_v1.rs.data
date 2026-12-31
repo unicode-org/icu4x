@@ -18,9 +18,9 @@
 #[macro_export]
 macro_rules! __impl_units_names_area_narrow_heavy_v1 {
     ($ provider : ty) => {
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         const _: () = <$provider>::MUST_USE_MAKE_PROVIDER_MACRO;
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl $provider {
             const DATA_UNITS_NAMES_AREA_NARROW_HEAVY_V1: icu_provider::baked::zerotrie::DataForVarULEs<icu::experimental::dimension::provider::units::categorized_display_names::UnitsNamesAreaNarrowHeavyV1> = {
                 const TRIE: icu_provider::baked::zerotrie::ZeroTrieSimpleAscii<&'static [u8]> = icu_provider::baked::zerotrie::ZeroTrieSimpleAscii { store: b"\xE1tabcefghijkmoprstuvyz\0\0\0\0\x01\x01\x01\x01\x01\x01\x01\x02\x02\x02\x02\x02\x03\x03\x03\x10Jb\xA66M\x8E\xA6\xCA\xEE\xFD\x15$;\x99\xFD\x15-Dst\x1Esquare-yard\x90\x0F\xC3lnr\x17\x1Eo\x1E\xC2ds\x05unam\x86quare-yard\x90\x10\x1Edunam\x87\x1E\xC2ds\x05unam\x88quare-yard\x90\x0Fhr\x1E\xC2ds\x05unam\x89quare-yard\x90\x0F\xC2ns*\x1E\xC4bcds\x05\x08\ru-jp\x80ho\x83unam\x8A\xC2eq\x05-jp\x90\x0Cuare-yard\x90\x0F\x1E\xC2ds\x05unam\x8Aquare-yard\x90\x0F\xC5afior\x161G]\x1E\xC2ds\x05unam\x8Bquare-yard\x90\x0F-Adlm\x1E\xC2ds\x05unam\x8Cquare-yard\x90\x11\x1E\xC2ds\x05unam\x8Aquare-yard\x90\x0F\x1E\xC2ds\x05unam\x8Aquare-yard\x90\x0F\xC2\x1E-\x15\xC2ds\x05unam\x8Dquare-yard\x90\x0FCA\x1Esquare-yard\x90\x12d\x1E\xC2ds\x05unam\x8Equare-yard\x90\x0F\xC3aiy\x16$\x1E\xC2ds\x05unam\x8Fquare-yard\x90\x10\x1Esquare-yard\x90\x13\x1E\xC2ds\x06unam\x90\0quare-yard\x90\x14t\x1E\xC2ds\x06unam\x90\x01quare-yard\x90\x0Fa\x1E\xC3bcs\x05\x08u-jp\x81ho\x84\xC2eq\x05-jp\x90\ruare-yard\x90\x0F\xC2no\x08\x1Edunam\x90\x02k\x1E\xC2ds\x06unam\x90\x03quare-yard\x90\x15l\x1Esquare-yard\x90\x0Fr\x1E\xC2ds\x06unam\x90\x04quare-yard\x90\x16l\x1Esquare-yard\x90\x17m\x1E\xC2ds\x05unam\x8Aquare-yard\x90\x0F\xC3chv\x16B\x1E\xC2ds\x05unam\x8Aquare-yard\x90\x0Fn\x1E\xC4bcds\x05\x08\x0Eu-jp\x82ho\x85unam\x90\x05\xC2eq\x05-jp\x90\x0Euare-yard\x90\x18\x1E\xC2ds\x05unam\x8Aquare-yard\x90\x0F\xC4ahio\x17.E\x1E\xC2ds\x06unam\x90\x06quare-yard\x90\x0F\x1E\xC2ds\x06unam\x90\x07quare-yard\x90\x19\x1E\xC2ds\x06unam\x90\x08quare-yard\x90\x1A\x1E\xC2ds\x06unam\x90\tquare-yard\x90\x1Bk\x1E\xC2ds\x06unam\x90\nquare-yard\x90\x1Cec\x1E\xC2ds\x05unam\x8Aquare-yard\x90\x0Fo\x1E\xC2ds\x05unam\x8Aquare-yard\x90\x0F\xC2hu4\xC2\x1E-\x15\xC2ds\x05unam\x8Aquare-yard\x90\x0FHant\x1E\xC2ds\x06unam\x90\x0Bquare-yard\x90\x0F\x1E\xC2ds\x05unam\x8Aquare-yard\x90\x0F" };
@@ -28,7 +28,7 @@ macro_rules! __impl_units_names_area_narrow_heavy_v1 {
                 unsafe { icu_provider::baked::zerotrie::DataForVarULEs::from_trie_and_values_unchecked(TRIE, VALUES) }
             };
         }
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::DataProvider<icu::experimental::dimension::provider::units::categorized_display_names::UnitsNamesAreaNarrowHeavyV1> for $provider {
             fn load(&self, req: icu_provider::DataRequest) -> Result<icu_provider::DataResponse<icu::experimental::dimension::provider::units::categorized_display_names::UnitsNamesAreaNarrowHeavyV1>, icu_provider::DataError> {
                 let mut metadata = icu_provider::DataResponseMetadata::default();
@@ -54,7 +54,7 @@ macro_rules! __impl_units_names_area_narrow_heavy_v1 {
     };
     ($ provider : ty , ITER) => {
         __impl_units_names_area_narrow_heavy_v1!($provider);
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::IterableDataProvider<icu::experimental::dimension::provider::units::categorized_display_names::UnitsNamesAreaNarrowHeavyV1> for $provider {
             fn iter_ids(&self) -> Result<std::collections::BTreeSet<icu_provider::DataIdentifierCow<'static>>, icu_provider::DataError> {
                 Ok(icu_provider::baked::DataStore::iter(&Self::DATA_UNITS_NAMES_AREA_NARROW_HEAVY_V1).collect())

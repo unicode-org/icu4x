@@ -18,9 +18,9 @@
 #[macro_export]
 macro_rules! __impl_collation_tailoring_v2 {
     ($ provider : ty) => {
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         const _: () = <$provider>::MUST_USE_MAKE_PROVIDER_MACRO;
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl $provider {
             const DATA_COLLATION_TAILORING_V2: icu_provider::baked::zerotrie::Data<icu::collator::provider::CollationTailoringV2> = {
                 const TRIE: icu_provider::baked::zerotrie::ZeroTrieSimpleAscii<&'static [u8]> = icu_provider::baked::zerotrie::ZeroTrieSimpleAscii { store: b"az\x80" };
@@ -36,7 +36,7 @@ macro_rules! __impl_collation_tailoring_v2 {
                 unsafe { icu_provider::baked::zerotrie::Data::from_trie_and_values_unchecked(TRIE, VALUES) }
             };
         }
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::DataProvider<icu::collator::provider::CollationTailoringV2> for $provider {
             fn load(&self, req: icu_provider::DataRequest) -> Result<icu_provider::DataResponse<icu::collator::provider::CollationTailoringV2>, icu_provider::DataError> {
                 let mut metadata = icu_provider::DataResponseMetadata::default();
@@ -62,7 +62,7 @@ macro_rules! __impl_collation_tailoring_v2 {
     };
     ($ provider : ty , ITER) => {
         __impl_collation_tailoring_v2!($provider);
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::IterableDataProvider<icu::collator::provider::CollationTailoringV2> for $provider {
             fn iter_ids(&self) -> Result<std::collections::BTreeSet<icu_provider::DataIdentifierCow<'static>>, icu_provider::DataError> {
                 Ok(icu_provider::baked::DataStore::iter(&Self::DATA_COLLATION_TAILORING_V2).collect())

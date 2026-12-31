@@ -1929,8 +1929,9 @@ mod tests {
 
     fn assert_cow_borrowed(t: &Transliterator, input: &str) {
         let res = t.transliterate_cow(input);
-        assert!(
-            matches!(res, Cow::Borrowed(_)),
+        core::assert_matches!(
+            res,
+            Cow::Borrowed(_),
             "expected Cow::Borrowed for {input:?}, got Cow::Owned({res:?})"
         );
         assert_eq!(res.as_ref(), input);
@@ -1940,8 +1941,9 @@ mod tests {
 
     fn assert_cow_owned(t: &Transliterator, input: &str, expected: &str) {
         let res = t.transliterate_cow(input);
-        assert!(
-            matches!(res, Cow::Owned(_)),
+        core::assert_matches!(
+            res,
+            Cow::Owned(_),
             "expected Cow::Owned({expected:?}) for {input:?}, got {res:?}"
         );
         assert_eq!(res.as_ref(), expected);

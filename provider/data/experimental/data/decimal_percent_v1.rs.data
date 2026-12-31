@@ -19,9 +19,9 @@
 #[macro_export]
 macro_rules! __impl_decimal_percent_v1 {
     ($ provider : ty) => {
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         const _: () = <$provider>::MUST_USE_MAKE_PROVIDER_MACRO;
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl $provider {
             const DATA_DECIMAL_PERCENT_V1: icu_provider::baked::zerotrie::Data<icu::experimental::dimension::provider::percent::DecimalPercentV1> = {
                 const TRIE: icu_provider::baked::zerotrie::ZeroTrieSimpleAscii<&'static [u8]> = icu_provider::baked::zerotrie::ZeroTrieSimpleAscii { store: b"\xE1xabcdefghjklmnopqrstuwxyz\0\x01\x01\x01\x01\x01\x01\x01\x01\x02\x02\x02\x02\x02\x02\x02\x02\x02\x02\x03\x03\x03\x03\xE9&:V\x82\xAA\xB5\xC7\xC9 /\\y\x85\x98\x9A\xAC\xD2\xF7#&.S\xC3drs\x02\xDDy\x80\x81\xC2\x1E-\x05arab\x82\xCEBDEIJKLMOPQSTY\x08\x10\"4<NV^fnv\xA5\xADH\x82\x1Elatn\x81J\x82\x1Elatn\x81\xC2GR\x07\x82\x1Elatn\x81\x82\x1Elatn\x81\xC2LQ\x07\x82\x1Elatn\x81\x82\x1Elatn\x81O\x82\x1Elatn\x81\xC2MW\x07\x82\x1Elatn\x81\x82\x1Elatn\x81B\x82\x1Elatn\x81R\x82\x1Elatn\x81M\x82\x1Elatn\x81S\x82\x1Elatn\x81A\x82\x1Elatn\x81\xC5ADOSY\x08\x0F\x17\x1E\x82\x1Elatn\x90\x06\x82\x1Elatn\x81\x82\x1Elatn\x90\x06\x82\x1Elatn\x81\x82\x1Elatn\x81D\x82\x1Elatn\x81E\x82\x1Elatn\x81\x1Elatn\x87\xC8eghlnrsu\x01\x08\x0F\x11\"*+\x83c\x1Elatn\x87o\x1Elatn\x87o\x84\xC2\x1E-\x05latn\x87IN\x1Ebeng\x87\x85x\x1Edeva\x87\x80a\x85\xC4aksv\x01\n\x0B\x85b\x86\x1Elatn\x90\n\x85\x85\xC4aeos\x01\x0B\x12\x85\x83-\xC2CL\x02H\x80I\x80i\x1Edeva\x87b\x83\xC5nostu\x19\x1A !-\xC5ADFNS\x02\x08\n\x0CT\x85\xC2EK\x01\x85\x85I\x85O\x85E\x85\x80\x85-419\x87\x88\x89\xC5afior\x08\x13\x14\x15\x8A\x1Elatn\x90\x0B-Adlm\x1Elatn\x87\x8B\x8B\x8C-C\xC2AH\x01\x83\x8D\xC2lu\x01\x85\x1Egujr\x87\xC4eirs\x01\x07\x08\x8E\x1Edeva\x87\x8Bb\x83a\x8F\xC8abmnosux\x01\x03\t\x0F\x16\"$\x80d\x80\x1Ekhmr\x87\x1Eknda\x87k\x1Edeva\x87\x90\0\xC2\x1Eh\x05latn\x87\x8B\x90\x01v-\xC3DOT\t\x12eva\x1Edeva\x87rya\x1Eorya\x87elu\x1Etelu\x87\xC3bot\x01\x07\x85\x1Elaoo\x87\x90\x02\xC6aklnry\x07\x08\x0E\x15\x1Bi\x1Edeva\x87\x83\x1Emlym\x87i\x1Elatn\x87\x1Elatn\x87\x1Elatn\x87\xC5denoq\x02\x08\n\x0Cs\x85\x1Elatn\x87\x90\x03\x90\x04o\x1Elatn\x87\xC2cr\x02\x90\x05\x1Eorya\x87\xC2as\x06\x1Eguru\x87\x90\0\x1Elatn\x90\x0Bu\x85\xC4amou\x07\x08\tj\x1Elatn\x87\x80\x85\x83\xC6adklqv\x0F\x16\x17\x18\x19\xC2\x1Et\x05latn\x87\x1Elatn\x87\x82\x1Elatn\x87\x85\x8B\x80\x8B\xC6aehkrt\t\x0F\x15\x16\x18\x1Etamldec\x87\x1Etelu\x87\x1Ethai\x87\x85\x90\x01\x85\xC3gnr\n\x0C\x1Earabext\x90\0d\x87\x90\x06\xC2\x1E-\tarabext\x90\0IN\x90\0\x1Elatn\x90\x06o\x90\x07nr\x1Edeva\x87\xC2ou\x07\x90\x08-BJ\x90\te\xC2\x1E-\x08hanidec\x87Hans\x1Ehanidec\x87h\xC2\x1E-\x08hanidec\x87Hant\x1Ehanidec\x87" };
@@ -29,7 +29,7 @@ macro_rules! __impl_decimal_percent_v1 {
                 unsafe { icu_provider::baked::zerotrie::Data::from_trie_and_values_unchecked(TRIE, VALUES) }
             };
         }
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::DataProvider<icu::experimental::dimension::provider::percent::DecimalPercentV1> for $provider {
             fn load(&self, req: icu_provider::DataRequest) -> Result<icu_provider::DataResponse<icu::experimental::dimension::provider::percent::DecimalPercentV1>, icu_provider::DataError> {
                 let mut metadata = icu_provider::DataResponseMetadata::default();
@@ -55,7 +55,7 @@ macro_rules! __impl_decimal_percent_v1 {
     };
     ($ provider : ty , ITER) => {
         __impl_decimal_percent_v1!($provider);
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::IterableDataProvider<icu::experimental::dimension::provider::percent::DecimalPercentV1> for $provider {
             fn iter_ids(&self) -> Result<std::collections::BTreeSet<icu_provider::DataIdentifierCow<'static>>, icu_provider::DataError> {
                 Ok(icu_provider::baked::DataStore::iter(&Self::DATA_DECIMAL_PERCENT_V1).collect())

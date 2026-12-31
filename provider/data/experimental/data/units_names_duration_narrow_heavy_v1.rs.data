@@ -18,9 +18,9 @@
 #[macro_export]
 macro_rules! __impl_units_names_duration_narrow_heavy_v1 {
     ($ provider : ty) => {
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         const _: () = <$provider>::MUST_USE_MAKE_PROVIDER_MACRO;
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl $provider {
             const DATA_UNITS_NAMES_DURATION_NARROW_HEAVY_V1: icu_provider::baked::zerotrie::DataForVarULEs<icu::experimental::dimension::provider::units::categorized_display_names::UnitsNamesDurationNarrowHeavyV1> = {
                 const TRIE: icu_provider::baked::zerotrie::ZeroTrieSimpleAscii<&'static [u8]> = icu_provider::baked::zerotrie::ZeroTrieSimpleAscii { store: b"\xE1wabcdefghijklmnoprstuvyz\0\0\x01\x01\x01\x02\x02\x03\x03\x03\x04\x04\x04\x05\x05\x05\x05\x06\x06\x07\x07\x07K\xBB+W\xED}\xD0\x1Ae\x99i\x80\xBF\x02\r.UY\xF5)Q\x8D\xC5fmrsz\x13'/9\x1E\xC2cd\x07entury\x80ecade\x90\x13\x1E\xC2cq\x07entury\x81uarter\x90j\x1Enight\x909\x1Equarter\x90k\x1Enight\x90:\xC4glnr\n0C\x1Equarter\x90lo\x1E\xC4cdnq\x07\x0E\x14entury\x82ecade\x90\x14ight\x90;uarter\x90m\x1E\xC2nq\x06ight\x90<uarter\x90n\x1E\xC4cdnq\x07\x0E\x14entury\x83ecade\x90\x15ight\x90=uarter\x90o\xC4ahsy\x128L\x1E\xC2cn\x07entury\x84ight\x90>r\x1E\xC4cdnq\x07\x0E\x14entury\x85ecade\x90\x16ight\x90?uarter\x90p\x1E\xC2dq\x07ecade\x90\x17uarter\x90q\x1E\xC3cnq\x07\rentury\x86ight\x90@uarter\x90r\xC3aes\x08\x1B\x1Enight\x90A\x1E\xC2nq\x06ight\x90Buarter\x90sb\x1Equarter\x90t\xC4lnsu\nI|\x1Equarter\x90u\xC2\x1E-0\xC5cdfnq\x07\x0E\x18\x1Eentury\x86ecade\x90\x18ortnight\x905ight\x90Cuarter\x90vAU\x1Ecentury\x87\xC2\x1E-$\xC4cdnq\x07\x0E\x14entury\x88ecade\x90\x19ight\x90Duarter\x90w419\x1Enight\x90E\x1E\xC2cn\x07entury\x89ight\x90F\xC5afior\n\"5H\x1Equarter\x90x-Adlm\x1E\xC2cd\x07entury\x8Aecade\x90\x1A\xC2\x1El\x07night\x90G\x1Enight\x90H\x1E\xC2nq\x06ight\x90Iuarter\x90y\xC2\x1E-$\xC4cdnq\x07\x0E\x14entury\x8Becade\x90\x1Bight\x90Juarter\x90zCA\x1E\xC2dq\x07ecade\x90\x19uarter\x90{\xC3adl\x13C\x1E\xC2nq\x06ight\x90Kuarter\x90|\x1E\xC5cdfnq\x07\x0E\x18\x1Eentury\x8Cecade\x90\x1Cortnight\x906ight\x90Luarter\x86\x1Equarter\x90}\xC4aisy\x1D/:\x1E\xC3cdq\x07\x0Eentury\x8Decade\x90\x1Duarter\x90~\x1E\xC2cn\x07entury\x8Eight\x90Mb\x1Equarter\x90t\x1Enight\x90N\xC4dgst\n\x1D/\x1Equarter\x90\x7F\x1E\xC2nq\x06ight\x90Ouarter\x90v\x1E\xC2cn\x07entury\x8Fight\x90P\x1E\xC2cd\x08entury\x90\0ecade\x90\x1E\xC2av&\x1E\xC4cdnq\x08\x0F\x15entury\x90\x01ecade\x90\x1Fight\x90Quarter\x91\0\x1Equarter\x91\x01\xC6ekmnoy\x14\x1C&D\xB0k\x1E\xC2nq\x06ight\x90Ruarter\x91\x02\x1Enight\x90S\x1Equarter\x91\x03\x1E\xC3cdq\x08\x0Fentury\x90\x02ecade\x90 uarter\x91\x04k\xC2\x1E-1\xC5cdfnq\x08\x0F\x19\x1Fentury\x90\x03ecade\x90!ortnight\x907ight\x90Tuarter\x91\x05Latn\x1E\xC5cdfnq\x08\x0F\x19\x1Fentury\x90\x04ecade\x90\"ortnight\x908ight\x90Uuarter\x91\x06\x1E\xC2dq\x07ecade\x90#uarter\x91\x07\xC2iv\tj\x1Enight\x90V\x1Equarter\x91\x08\xC4klnr\x13%-\x1E\xC2nq\x06ight\x90Wuarter\x91\t\x1E\xC2dn\x07ecade\x90$ight\x90X\x1Enight\x90Y\x1Equarter\x91\n\xC4eloq\x12\x1C&\x1E\xC2dn\x07ecade\x90%ight\x90Z\x1Equarter\x90t\x1Equarter\x91\x0Bo\x1E\xC2cd\x08entury\x90\x05ecade\x90&r\x1Ecentury\x90\x06\xC2ac\t\x1Edecade\x90'm\x1E\xC2cn\x08entury\x90\x07ight\x90[m\x1E\xC4cdnq\x08\x0F\x15entury\x90\x08ecade\x90\x1Eight\x90\\uarter\x91\0\xC9cdhloqrvy\x1EDOl~\x92\xAD\xD3\x1E\xC3cdq\x08\x0Fentury\x90\tecade\x90(uarter\x91\x0C\x1E\xC4cdnq\x08\x0F\x15entury\x90\necade\x90)ight\x90]uarter\x91\rn\x1Equarter\x91\x0E\x1E\xC3cnq\x08\x0Eentury\x90\x0Bight\x90^uarter\x91\x0F\x1E\xC2dn\x07ecade\x90*ight\x90_\x1E\xC2dq\x07ecade\x90\x17uarter\x91\x10\xC2\x1E-\tquarter\x91\x11Latn\x1Equarter\x91\x12\x1E\xC4cdnq\x08\x0F\x15entury\x90\x0Cecade\x90+ight\x90`uarter\x90\x7Fr\x1E\xC3cdq\x08\x0Fentury\x90\recade\x90,uarter\x91\x13\xC6aehiko&9_hr\x1E\xC4cdnq\x08\x0F\x15entury\x90\x0Eecade\x90-ight\x90auarter\x91\x14\x1E\xC2nq\x06ight\x90buarter\x91\x15\x1E\xC4cdnq\x08\x0F\x15entury\x90\x0Fecade\x90.ight\x90cuarter\x91\x16\x1Edecade\x90/\x1Equarter\x91\x17\x1E\xC3cdq\x08\x0Fentury\x90\x10ecade\x900uarter\x91\x18\xC2kr&\x1E\xC4cdnq\x08\x0F\x15entury\x90\x11ecade\x901ight\x90duarter\x91\x19\x1Equarter\x90vec\x1E\xC4cdnq\x08\x0F\x15entury\x90\x12ecade\x902ight\x90euarter\x90w\xC2ou \xC2\x1E-\x12\xC2nq\x06ight\x90fuarter\x91\x1ABJ\x1Enight\x90ge\xC2\x1E-\x07night\x90hHans\x1Enight\x90h\xC2hu.-H\xC2Ka\x1E\x1E\xC3cdq\x08\x0Fentury\x90\x01ecade\x903uarter\x91\x1Bnt\x1Enight\x90i\x1E\xC2cd\x07entury\x86ecade\x904" };
@@ -28,7 +28,7 @@ macro_rules! __impl_units_names_duration_narrow_heavy_v1 {
                 unsafe { icu_provider::baked::zerotrie::DataForVarULEs::from_trie_and_values_unchecked(TRIE, VALUES) }
             };
         }
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::DataProvider<icu::experimental::dimension::provider::units::categorized_display_names::UnitsNamesDurationNarrowHeavyV1> for $provider {
             fn load(&self, req: icu_provider::DataRequest) -> Result<icu_provider::DataResponse<icu::experimental::dimension::provider::units::categorized_display_names::UnitsNamesDurationNarrowHeavyV1>, icu_provider::DataError> {
                 let mut metadata = icu_provider::DataResponseMetadata::default();
@@ -54,7 +54,7 @@ macro_rules! __impl_units_names_duration_narrow_heavy_v1 {
     };
     ($ provider : ty , ITER) => {
         __impl_units_names_duration_narrow_heavy_v1!($provider);
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::IterableDataProvider<icu::experimental::dimension::provider::units::categorized_display_names::UnitsNamesDurationNarrowHeavyV1> for $provider {
             fn iter_ids(&self) -> Result<std::collections::BTreeSet<icu_provider::DataIdentifierCow<'static>>, icu_provider::DataError> {
                 Ok(icu_provider::baked::DataStore::iter(&Self::DATA_UNITS_NAMES_DURATION_NARROW_HEAVY_V1).collect())

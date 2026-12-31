@@ -18,9 +18,9 @@
 #[macro_export]
 macro_rules! __impl_datetime_patterns_range_glue_v1 {
     ($ provider : ty) => {
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         const _: () = <$provider>::MUST_USE_MAKE_PROVIDER_MACRO;
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl $provider {
             const DATA_DATETIME_PATTERNS_RANGE_GLUE_V1: icu_provider::baked::zerotrie::Data<icu::datetime::provider::range_patterns::DatetimePatternsRangeGlueV1> = {
                 const TRIE: icu_provider::baked::zerotrie::ZeroTrieSimpleAscii<&'static [u8]> = icu_provider::baked::zerotrie::ZeroTrieSimpleAscii { store: b"\xD7abcdefghijklmnoprstuvyz\x06\x16\x1E%=CENW]su\x84\x8A\x8C\x92\x94\xAB\xBA\xCF\xD2\xDB\xC2mr\x01\x80\x80\xC5aegnu\x01\x02\x03\x04\x80\x80\x80\x80a\x80\xC2hk\x02r\x80b\x80\xC2ao\x01\x81i\x80\xC3lns\x01\x05\x82-CA\x83-\xC2AC\x02R\x84\xC2LO\x01\x84\x85\xC2ai\x01\x86\x83u\x80\xC3eiy\x01\x02\x80\x80\x80\xC3dei\x01\x02\x83\x87\x80\xC2av\x01\x88\x83\xC7aekmnoy\x01\x03\x04\x05\x06\x07\x80k\x89\x82\x82\x80\x8A\x82o\x80\xC5ilnry\x01\x02\x03\x04\x8B\x82\x80\x80\x80\xC2eo\x01\x80\x83r\x80\xC2as\x01\x80\x80u\x8C\xC7adilrvz\x02\x03\x04\x05\x06\x07h\x80\x80\x80\x83\x80\x83l\x83\xC5eghit\x01\x02\x03\x04\x80\x80\x80\x80\x80\xC5gknrz\x01\x02\x04\x05\x80\x80d\x8D\x80-Cyrl\x80mw\x8Eue\x8F-Hans\x8Fh\x80-\xC2HS\x0Cans-\xC2HM\x02K\x83O\x83G\x8F" };
@@ -28,7 +28,7 @@ macro_rules! __impl_datetime_patterns_range_glue_v1 {
                 unsafe { icu_provider::baked::zerotrie::Data::from_trie_and_values_unchecked(TRIE, VALUES) }
             };
         }
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::DataProvider<icu::datetime::provider::range_patterns::DatetimePatternsRangeGlueV1> for $provider {
             fn load(&self, req: icu_provider::DataRequest) -> Result<icu_provider::DataResponse<icu::datetime::provider::range_patterns::DatetimePatternsRangeGlueV1>, icu_provider::DataError> {
                 let mut metadata = icu_provider::DataResponseMetadata::default();
@@ -54,7 +54,7 @@ macro_rules! __impl_datetime_patterns_range_glue_v1 {
     };
     ($ provider : ty , ITER) => {
         __impl_datetime_patterns_range_glue_v1!($provider);
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::IterableDataProvider<icu::datetime::provider::range_patterns::DatetimePatternsRangeGlueV1> for $provider {
             fn iter_ids(&self) -> Result<std::collections::BTreeSet<icu_provider::DataIdentifierCow<'static>>, icu_provider::DataError> {
                 Ok(icu_provider::baked::DataStore::iter(&Self::DATA_DATETIME_PATTERNS_RANGE_GLUE_V1).collect())

@@ -277,10 +277,10 @@ impl FormattedDuration<'_> {
     ) {
         // 1. Let secondsStyle be durationFormat.[[SecondsStyle]].
         // 2. Assert: secondsStyle is "numeric" or secondsStyle is "2-digit".
-        debug_assert!(matches!(
+        core::debug_assert_matches!(
             self.fmt.options.second,
             FieldStyle::Numeric | FieldStyle::TwoDigit
-        ));
+        );
 
         // 3. Let result be a new empty List.
 
@@ -348,10 +348,7 @@ impl FormattedDuration<'_> {
         sign_displayed: &mut bool,
     ) -> DigitalDuration {
         // 1. Assert: firstNumericUnit is "hours", "minutes", or "seconds".
-        debug_assert!(matches!(
-            first_numeric_unit,
-            Unit::Hour | Unit::Minute | Unit::Second
-        ));
+        core::debug_assert_matches!(first_numeric_unit, Unit::Hour | Unit::Minute | Unit::Second);
 
         // 3. Let hoursValue be duration.[[Hours]].
         // 4. Let hoursDisplay be durationFormat.[[HoursDisplay]].
@@ -443,10 +440,7 @@ impl FormattedDuration<'_> {
     /// Returns true if the next smallest unit uses the "fractional" style.
     fn next_unit_fractional(&self, unit: Unit) -> bool {
         // 1. Assert: unit is "seconds", "milliseconds", or "microseconds".
-        debug_assert!(matches!(
-            unit,
-            Unit::Second | Unit::Millisecond | Unit::Microsecond
-        ));
+        core::debug_assert_matches!(unit, Unit::Second | Unit::Millisecond | Unit::Microsecond);
 
         match unit {
             // 2. If unit is "seconds" and durationFormat.[[MillisecondsStyle]] is "fractional", return true.

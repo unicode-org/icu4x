@@ -18,9 +18,9 @@
 #[macro_export]
 macro_rules! __impl_locale_names_language_medium_heavy_v1 {
     ($ provider : ty) => {
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         const _: () = <$provider>::MUST_USE_MAKE_PROVIDER_MACRO;
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl $provider {
             const DATA_LOCALE_NAMES_LANGUAGE_MEDIUM_HEAVY_V1: icu_provider::baked::zerotrie::DataForVarULEs<icu::locale::provider::names::LocaleNamesLanguageMediumHeavyV1> = {
                 const TRIE: icu_provider::baked::zerotrie::ZeroTrieSimpleAscii<&'static [u8]> = icu_provider::baked::zerotrie::ZeroTrieSimpleAscii {
@@ -30,7 +30,7 @@ macro_rules! __impl_locale_names_language_medium_heavy_v1 {
                 unsafe { icu_provider::baked::zerotrie::DataForVarULEs::from_trie_and_values_unchecked(TRIE, VALUES) }
             };
         }
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::DataProvider<icu::locale::provider::names::LocaleNamesLanguageMediumHeavyV1> for $provider {
             fn load(&self, req: icu_provider::DataRequest) -> Result<icu_provider::DataResponse<icu::locale::provider::names::LocaleNamesLanguageMediumHeavyV1>, icu_provider::DataError> {
                 let mut metadata = icu_provider::DataResponseMetadata::default();
@@ -56,7 +56,7 @@ macro_rules! __impl_locale_names_language_medium_heavy_v1 {
     };
     ($ provider : ty , ITER) => {
         __impl_locale_names_language_medium_heavy_v1!($provider);
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::IterableDataProvider<icu::locale::provider::names::LocaleNamesLanguageMediumHeavyV1> for $provider {
             fn iter_ids(&self) -> Result<std::collections::BTreeSet<icu_provider::DataIdentifierCow<'static>>, icu_provider::DataError> {
                 Ok(icu_provider::baked::DataStore::iter(&Self::DATA_LOCALE_NAMES_LANGUAGE_MEDIUM_HEAVY_V1).collect())

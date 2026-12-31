@@ -327,13 +327,10 @@ impl Bag {
             });
         }
 
-        {
-            #![allow(clippy::indexing_slicing)] // debug
-            debug_assert!(
-                fields.windows(2).all(|f| f[0] < f[1]),
-                "The fields are sorted and unique."
-            );
-        }
+        debug_assert!(
+            fields.array_windows().all(|[a, b]| a < b),
+            "The fields are sorted and unique."
+        );
 
         fields
     }

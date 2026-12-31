@@ -568,24 +568,24 @@ mod test {
     fn test_warehouse_owned() {
         let warehouse = get_warehouse(DATA);
         let hello_data = get_payload_v1(&warehouse).unwrap();
-        assert!(matches!(
+        core::assert_matches!(
             hello_data.get(),
             HelloWorld {
                 message: Cow::Borrowed(_),
             }
-        ));
+        );
     }
 
     #[test]
     fn test_warehouse_owned_dyn_generic() {
         let warehouse = get_warehouse(DATA);
         let hello_data = get_payload_v1(&warehouse as &dyn DataProvider<HelloWorldV1>).unwrap();
-        assert!(matches!(
+        core::assert_matches!(
             hello_data.get(),
             HelloWorld {
                 message: Cow::Borrowed(_),
             }
-        ));
+        );
     }
 
     #[test]
@@ -593,12 +593,12 @@ mod test {
         let warehouse = get_warehouse(DATA);
         let provider = DataProvider2::from(warehouse);
         let hello_data = get_payload_v1(&provider).unwrap();
-        assert!(matches!(
+        core::assert_matches!(
             hello_data.get(),
             HelloWorld {
                 message: Cow::Borrowed(_),
             }
-        ));
+        );
     }
 
     #[test]
@@ -606,12 +606,12 @@ mod test {
         let warehouse = get_warehouse(DATA);
         let provider = DataProvider2::from(warehouse);
         let hello_data = get_payload_v1(&provider as &dyn DataProvider<HelloWorldV1>).unwrap();
-        assert!(matches!(
+        core::assert_matches!(
             hello_data.get(),
             HelloWorld {
                 message: Cow::Borrowed(_),
             }
-        ));
+        );
     }
 
     #[test]
@@ -619,7 +619,7 @@ mod test {
         let warehouse = get_warehouse(DATA);
         let provider = DataProvider2::from(warehouse);
         let hello_data = get_payload_alt(&provider as &dyn DataProvider<HelloAltMarkerV1>).unwrap();
-        assert!(matches!(hello_data.get(), HelloAlt { .. }));
+        core::assert_matches!(hello_data.get(), HelloAlt { .. });
     }
 
     fn check_v1_v2<P>(d: &P)

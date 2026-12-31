@@ -121,10 +121,10 @@ impl Other {
 
     #[cfg(feature = "alloc")]
     pub(crate) fn try_from_iter(ext: u8, iter: &mut SubtagIterator) -> Result<Self, ParseError> {
-        debug_assert!(matches!(
+        core::debug_assert_matches!(
             ExtensionType::try_from_byte(ext),
             Ok(ExtensionType::Other(_)),
-        ));
+        );
 
         let mut keys = ShortBoxSlice::new();
         while let Some(subtag) = iter.peek() {

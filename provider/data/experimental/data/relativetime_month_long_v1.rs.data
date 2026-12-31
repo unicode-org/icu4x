@@ -19,9 +19,9 @@
 #[macro_export]
 macro_rules! __impl_relativetime_month_long_v1 {
     ($ provider : ty) => {
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         const _: () = <$provider>::MUST_USE_MAKE_PROVIDER_MACRO;
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl $provider {
             const DATA_RELATIVETIME_MONTH_LONG_V1: icu_provider::baked::zerotrie::Data<icu::experimental::relativetime::provider::RelativetimeMonthLongV1> = {
                 const TRIE: icu_provider::baked::zerotrie::ZeroTrieSimpleAscii<&'static [u8]> = icu_provider::baked::zerotrie::ZeroTrieSimpleAscii { store: b"\xE1vabcdefghiklmnoprstuwxz\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\x01\x01\x01\x01\x01\x10#4@Ynv\x8B\x97\xB0\xC0\xD0\xE1\xE9\xEC\xF4(8ILO\xC5fkmrs\x01\x02\x03\x04\x80\x81\x82\x83t\x84\xC4egls\x01\x02\x04\x85\x86o\x87\x88-Cyrl\x89\xC5hosvy\x02\x04\x05\x06r\x8Ap\x8B\x8C\x8D\x8E\xC3aes\x01\x03\x8F\x90\0b\x90\x01\xC5lnost\x02\x04\x06\r\x90\x02\x90\x03\x90\x04\x90\x05-MX\x90\x06\x90\x07\xC4fior\x07\t\x0B-Adlm\x90\x08\x90\t\x90\n\x90\x0B\xC2ad\x02\x90\x0C\x90\r\xC4airs\x02\t\n\x90\x0E-Latn\x90\x0F\x88b\x90\x10\xC3ads\x02\x04\x90\x11\x90\x12\x90\x13\xC4enoy\x03\x05\x0Fk\x90\x14\x90\x15k\x90\x16-Latn\x90\x17\x90\x18\xC4botv\x02\x04\x06\x90\x19\x90\x1A\x90\x1B\x90\x1C\xC4irst\x02\x04\x06\x90\x1D\x90\x1E\x90\x1F\x90 \xC4enoq\x02\x04\x06\x90!\x90\"\x90#o\x90$\xC2mr\x02\x90%\x90&l\x90'\xC2mu\x02\x90(\x90)\xC8ciklorvy\x03\x05\x07\t\x0B\x1F!n\x90*\x90+\x90,\x90-\x90.\x90/-\xC2BL\x03A\x900atn\x901-BA\x902\x903r\x904\xC4agho\x02\x04\x06\x905\x906\x907\x908\xC3krz\x02\t\x909\x90:-IN\x90;\x90<o\x90=h\x90>u\x90?" };
@@ -29,7 +29,7 @@ macro_rules! __impl_relativetime_month_long_v1 {
                 unsafe { icu_provider::baked::zerotrie::Data::from_trie_and_values_unchecked(TRIE, VALUES) }
             };
         }
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::DataProvider<icu::experimental::relativetime::provider::RelativetimeMonthLongV1> for $provider {
             fn load(&self, req: icu_provider::DataRequest) -> Result<icu_provider::DataResponse<icu::experimental::relativetime::provider::RelativetimeMonthLongV1>, icu_provider::DataError> {
                 let mut metadata = icu_provider::DataResponseMetadata::default();
@@ -55,7 +55,7 @@ macro_rules! __impl_relativetime_month_long_v1 {
     };
     ($ provider : ty , ITER) => {
         __impl_relativetime_month_long_v1!($provider);
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::IterableDataProvider<icu::experimental::relativetime::provider::RelativetimeMonthLongV1> for $provider {
             fn iter_ids(&self) -> Result<std::collections::BTreeSet<icu_provider::DataIdentifierCow<'static>>, icu_provider::DataError> {
                 Ok(icu_provider::baked::DataStore::iter(&Self::DATA_RELATIVETIME_MONTH_LONG_V1).collect())

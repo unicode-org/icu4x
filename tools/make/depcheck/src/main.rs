@@ -101,15 +101,15 @@ fn test_dep_list(
     println!("Testing `cargo tree -p {package} -e {edge_kind} --no-default-features {extra_args}`");
     let mut errors = Vec::new();
     let dep_list = get_dep_list(package, edge_kind, extra_args);
-    for i in dep_list.windows(2) {
-        if i[0].crate_name == "syn" {
+    for [a, b] in dep_list.array_windows() {
+        if a.crate_name == "syn" {
             // Temporary for syn v3 upgrade: https://github.com/unicode-org/icu4x/issues/8293
             continue;
         }
-        if i[0].crate_name == i[1].crate_name {
+        if a.crate_name == b.crate_name {
             errors.push(format!(
                 "Found two versions for `{0}` ({1} & {2})",
-                i[0].crate_name, i[0].crate_version, i[1].crate_version
+                a.crate_name, a.crate_version, b.crate_version
             ));
         }
     }

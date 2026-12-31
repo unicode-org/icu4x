@@ -110,7 +110,7 @@ exclude = [
 
 [workspace.package]
 version = "2.4.0"
-rust-version = "1.88"
+rust-version = "1.96"
 authors = ["The ICU4X Project Developers"]
 edition = "2024"
 repository = "https://github.com/unicode-org/icu4x"
