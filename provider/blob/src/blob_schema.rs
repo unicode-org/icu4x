@@ -9,7 +9,7 @@ use writeable::Writeable;
 use zerotrie::ZeroTrieSimpleAscii;
 use zerovec::vecs::{Index16, Index32, VarZeroSlice, VarZeroVecFormat, ZeroSlice};
 
-/// A versioned Serde schema for ICU4X data blobs.
+/// A versioned `serde` schema for ICU4X data blobs.
 #[derive(serde::Deserialize, yoke::Yokeable)]
 #[yoke(prove_covariance_manually)]
 #[cfg_attr(feature = "export", derive(serde::Serialize))]
@@ -98,7 +98,7 @@ impl<'de> Deserialize<'de> for NeverSchema {
 ///
 /// This itself has two modes, using [`Index16`] or [`Index32`] buffers for the locales array.
 ///
-/// The exporter will autoupgrade to the larger buffer as needed.
+/// The exporter will auto-upgrade to the larger buffer as needed.
 #[derive(Clone, Copy, Debug, serde::Deserialize, yoke::Yokeable)]
 #[yoke(prove_covariance_manually)]
 #[cfg_attr(feature = "export", derive(serde::Serialize))]

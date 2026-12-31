@@ -108,7 +108,7 @@ impl DataExporter for BlobExporter<'_> {
 }
 
 struct FinalizedBuffers {
-    /// Sorted list of blob to old ID; the index in the vec is the new ID
+    /// Sorted list of blob to old ID; the index in the vector is the new ID
     vzv: VarZeroVec<'static, [u8], Index32>,
     /// Map from old ID to new ID
     remap: HashMap<usize, usize>,
