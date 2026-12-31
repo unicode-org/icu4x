@@ -119,13 +119,13 @@ fn collect_public_types(krate: &str) -> impl Iterator<Item = (Vec<String>, ast::
         if CRATES.get(krate).is_none() {
             eprintln!("Parsing crate {krate}");
             std::process::Command::new("rustup")
-                .args(["install", "nightly-2025-09-27"])
+                .args(["install", "nightly-2026-06-01"])
                 .output()
                 .expect("failed to install nightly");
             let output = std::process::Command::new("rustup")
                 .args([
                     "run",
-                    "nightly-2025-09-27",
+                    "nightly-2026-06-01",
                     "cargo",
                     "rustdoc",
                     "-p",

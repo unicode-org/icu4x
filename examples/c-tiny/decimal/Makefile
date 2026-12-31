@@ -22,9 +22,9 @@ ALL_RUST_SRC = $(wildcard ../../../components/**/*.rs) $(wildcard ../../../provi
 $(ALL_HEADERS):
 
 GCC := gcc
-CLANG := clang-20
-LLD := lld-20
-LLVM_COMPATIBLE_NIGHTLY = "nightly-2025-07-01"
+CLANG := clang-22
+LLD := lld-22
+LLVM_COMPATIBLE_NIGHTLY = "nightly-2026-06-01"
 
 
 target/release/icu4x-datagen: $(ALL_RUST_SRC)

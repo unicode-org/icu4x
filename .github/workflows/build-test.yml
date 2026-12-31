@@ -248,7 +248,7 @@ jobs:
 
   # ci-job-test-c
   test-c:
-    runs-on: ubuntu-24.04 # Includes LLVM 16,17,18
+    runs-on: ubuntu-26.04 # Includes LLVM 20,21,22
 
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -269,7 +269,7 @@ jobs:
     - name: Install LLD and Clang
       run: |
         sudo apt-get update
-        sudo apt-get install lld-20 clang-20
+        sudo apt-get install lld-22 clang-22
 
     # Actual job
     - name: Run `cargo make ci-job-test-c`
@@ -284,7 +284,7 @@ jobs:
 
   # ci-job-test-js
   test-js:
-    runs-on: ubuntu-24.04 # Includes LLVM 16,17,18
+    runs-on: ubuntu-26.04 # Includes LLVM 20,21,22
 
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -305,7 +305,7 @@ jobs:
     - name: Install LLD
       run: |
         sudo apt-get update
-        sudo apt-get install lld-20
+        sudo apt-get install lld-22
 
     # Actual job
     - name: Run `cargo make ci-job-test-js`
