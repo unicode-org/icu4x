@@ -2,16 +2,16 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-//! Methods for normalizing Latin1 input into a UTF-16 sink.
+//! Methods for normalizing Latin-1 input into a UTF-16 sink.
 //!
-//! NFC is not available, since Latin1 input is already known to be
+//! NFC is not available, since Latin-1 input is already known to be
 //! in NFC.
 //!
 //! ✨ *Enabled with the `latin1` Cargo feature.*
 
 use write16::Write16;
 
-/// Entries start from U+00A0 NO-BREAK SPACE. If the character is
+/// Entries start from `U+00A0` NO-BREAK SPACE. If the character is
 /// always its own normalization, the value in the table is 0.
 /// If the character has a compatibility decomposition, the value
 /// in the table is the index into `COMPATIBILITY_DECOMPOSITIONS`
@@ -19,7 +19,7 @@ use write16::Write16;
 /// `COMPATIBILITY_DECOMPOSITIONS` in the low 2 bits. This means
 /// that the high half is zero. Otherwise, the high 8 bits are the
 /// first character of the canonical decomposition and the low 8
-/// bits are the offset that needs to be added to U+0300 to get the
+/// bits are the offset that needs to be added to `U+0300` to get the
 /// second character of the canonical decomposition.
 static TABLE: [u16; 96] = [
     0x01,   // nbsp
@@ -126,7 +126,7 @@ static COMPATIBILITY_DECOMPOSITIONS: [u16; 20] = [
     0x2044, 0x0034, 0x0031, 0x2044, 0x0032, 0x0033, 0x2044, 0x0034,
 ];
 
-/// Bitfield for indicating which characters in the U+00A0..=U+00BF range change under NFKC.
+/// Bitfield for indicating which characters in the `U+00A0..=U+00BF` range change under NFKC.
 //
 // Indexing is OK, because it is evaluated at compile time.
 #[expect(clippy::indexing_slicing)]
@@ -142,7 +142,7 @@ const NFKC_BITS: u32 = const {
     accu
 };
 
-/// Bitfield for indicating which characters in the U+00C0..=U+00FF range change under NFD.
+/// Bitfield for indicating which characters in the `U+00C0..=U+00FF` range change under NFD.
 //
 // Indexing is OK, because it is evaluated at compile time.
 #[expect(clippy::indexing_slicing)]
@@ -158,7 +158,7 @@ const NFD_BITS: u64 = const {
     accu
 };
 
-/// Bitfield for indicating which characters in the U+0080..=U+00FF range change under NFKD.
+/// Bitfield for indicating which characters in the `U+0080..=U+00FF` range change under NFKD.
 //
 // Indexing is OK, because it is evaluated at compile time.
 #[expect(clippy::indexing_slicing)]
@@ -189,11 +189,11 @@ fn compatibility_decomposition(val: u16) -> &'static [u16] {
         })
 }
 
-/// Normalize UTF-16-encoded Latin1 `text` to NFD UTF-16 written to `sink`.
+/// Normalize UTF-16-encoded Latin-1 `text` to NFD UTF-16 written to `sink`.
 ///
-/// The output is bogus if the input does not, in fact, stay in the Latin1
+/// The output is bogus if the input does not, in fact, stay in the Latin-1
 /// range. With debug assertions enabled, panics if the input is not in
-/// the Latin1 range.
+/// the Latin-1 range.
 ///
 /// Note: The input is `&[u16]` instead of `&[u8]`, because expanding the
 /// input first using SIMD is more efficient than expanding it piece-wise.
@@ -227,11 +227,11 @@ pub fn normalize_nfd_to<W: Write16 + ?Sized>(text: &[u16], sink: &mut W) -> core
     Ok(())
 }
 
-/// Normalize UTF-16-encoded Latin1 `text` to NFKD UTF-16 written to `sink`.
+/// Normalize UTF-16-encoded Latin-1 `text` to NFKD UTF-16 written to `sink`.
 ///
-/// The output is bogus if the input does not, in fact, stay in the Latin1
+/// The output is bogus if the input does not, in fact, stay in the Latin-1
 /// range. With debug assertions enabled, panics if the input is not in
-/// the Latin1 range.
+/// the Latin-1 range.
 ///
 /// Note: The input is `&[u16]` instead of `&[u8]`, because expanding the
 /// input first using SIMD is more efficient than expanding it piece-wise.
@@ -269,11 +269,11 @@ pub fn normalize_nfkd_to<W: Write16 + ?Sized>(text: &[u16], sink: &mut W) -> cor
     Ok(())
 }
 
-/// Normalize UTF-16-encoded Latin1 `text` to NFKC UTF-16 written to `sink`.
+/// Normalize UTF-16-encoded Latin-1 `text` to NFKC UTF-16 written to `sink`.
 ///
-/// The output is bogus if the input does not, in fact, stay in the Latin1
+/// The output is bogus if the input does not, in fact, stay in the Latin-1
 /// range. With debug assertions enabled, panics if the input is not in
-/// the Latin1 range.
+/// the Latin-1 range.
 ///
 /// Note: The input is `&[u16]` instead of `&[u8]`, because expanding the
 /// input first using SIMD is more efficient than expanding it piece-wise.
@@ -307,7 +307,7 @@ pub fn normalize_nfkc_to<W: Write16 + ?Sized>(text: &[u16], sink: &mut W) -> cor
     Ok(())
 }
 
-/// Split Latin1 `text` into `(head, tail)` such that the first
+/// Split Latin-1 `text` into `(head, tail)` such that the first
 /// byte of `tail` is the first byte of input that is not in NFD.
 /// If `text` is fully in NFD, `tail` is empty.
 ///
@@ -333,7 +333,7 @@ pub fn split_normalized_nfd(text: &[u8]) -> (&[u8], &[u8]) {
     (text, &[])
 }
 
-/// Split Latin1 `text` into `(head, tail)` such that the first
+/// Split Latin-1 `text` into `(head, tail)` such that the first
 /// byte of `tail` is the first byte of input that is not in NFKD.
 /// If `text` is fully in NFKD, `tail` is empty.
 ///
@@ -359,7 +359,7 @@ pub fn split_normalized_nfkd(text: &[u8]) -> (&[u8], &[u8]) {
     (text, &[])
 }
 
-/// Split Latin1 `text` into `(head, tail)` such that the first
+/// Split Latin-1 `text` into `(head, tail)` such that the first
 /// byte of `tail` is the first byte of input that is not in NFKC.
 /// If `text` is fully in NFKC, `tail` is empty.
 ///

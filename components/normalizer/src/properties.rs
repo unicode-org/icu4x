@@ -617,7 +617,7 @@ impl CanonicalCombiningClassMapBorrowed<'_> {
     /// Look up the canonical combining class for a scalar value.
     ///
     /// The return value is a `u8` representing the canonical combining class,
-    /// you may enable the `"icu_properties"` feature if you would like to use a typed
+    /// you may enable the `icu_properties` feature if you would like to use a typed
     /// `CanonicalCombiningClass`.
     #[inline(always)]
     pub fn get_u8(&self, c: char) -> u8 {
@@ -629,7 +629,7 @@ impl CanonicalCombiningClassMapBorrowed<'_> {
     /// value range, `0` is returned.
     ///
     /// The return value is a `u8` representing the canonical combining class,
-    /// you may enable the `"icu_properties"` feature if you would like to use a typed
+    /// you may enable the `icu_properties` feature if you would like to use a typed
     /// `CanonicalCombiningClass`.
     pub fn get32_u8(&self, c: u32) -> u8 {
         self.get32_internal(c).0

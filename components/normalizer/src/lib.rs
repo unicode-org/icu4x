@@ -34,14 +34,14 @@
 //! [`idna`](https://docs.rs/idna/latest/idna/) crate.
 //!
 //! The `properties` module provides the non-recursive canonical decomposition operation on a per `char` basis and
-//! the canonical compositon operation given two `char`s. It also provides access to the Canonical Combining Class
+//! the canonical composition operation given two `char`s. It also provides access to the Canonical Combining Class
 //! property. These operations are primarily meant for [HarfBuzz](https://harfbuzz.github.io/), the types
 //! [`CanonicalComposition`](properties::CanonicalComposition), [`CanonicalDecomposition`](properties::CanonicalDecomposition),
 //! and [`CanonicalCombiningClassMap`](properties::CanonicalCombiningClassMap) implement the [`harfbuzz_traits`] if
 //! the `harfbuzz_traits` Cargo feature is enabled.
 //!
-//! The `latin1` module provides fast paths for normalizing Latin1 input into UTF-16 and for finding the
-//! normalized prefix of Latin1 input. It is available if the `latin1` Cargo feature is enabled.
+//! The `latin1` module provides fast paths for normalizing Latin-1 input into UTF-16 and for finding the
+//! normalized prefix of Latin-1 input. It is available if the `latin1` Cargo feature is enabled.
 //!
 //! Notably, this normalizer does _not_ provide the normalization “quick check” that can result in “maybe” in
 //! addition to “yes” and “no”. The normalization checks provided by this crate always give a definitive
@@ -170,10 +170,10 @@ const LEAD_FOR_NFC_PASSTHROUGH_BOUND: LeadForMultiByte = const {
     }
 };
 
-/// Treatment of the ignorable marker (0xFFFFFFFF) in data.
+/// Treatment of the ignorable marker (`0xFFFFFFFF`) in data.
 #[derive(Debug, PartialEq, Eq)]
 enum IgnorableBehavior {
-    /// 0xFFFFFFFF in data is not supported.
+    /// `0xFFFFFFFF` in data is not supported.
     Unsupported,
     /// Ignorables are ignored.
     Ignored,
@@ -196,7 +196,7 @@ impl IteratorPolicy for Uax15Policy {
 /// Checks if a trie value carries a (non-zero) canonical
 /// combining class.
 ///
-/// See trie-value-format.md
+/// See `trie-value-format.md`
 #[inline]
 fn trie_value_has_ccc(trie_value: u32) -> bool {
     (trie_value & 0x3FFFFE00) == DecompositionData::NON_STARTER_MARKER
@@ -204,14 +204,14 @@ fn trie_value_has_ccc(trie_value: u32) -> bool {
 
 /// Checks if the trie signifies a special non-starter decomposition.
 ///
-/// See trie-value-format.md
+/// See `trie-value-format.md`
 fn trie_value_indicates_special_non_starter_decomposition(trie_value: u32) -> bool {
     (trie_value & 0x3FFFFF00) == DecompositionData::SPECIAL_NON_STARTER_MARKER
 }
 
 /// Checks if the trie signifies a non-decomposing non-starter.
 ///
-/// See trie-value-format.md
+/// See `trie-value-format.md`
 fn trie_value_indicates_non_decomposing_non_starter(trie_value: u32) -> bool {
     (trie_value & 0x3FFFFF00) == DecompositionData::NON_STARTER_MARKER
 }
@@ -219,14 +219,14 @@ fn trie_value_indicates_non_decomposing_non_starter(trie_value: u32) -> bool {
 /// Checks if a trie value signifies a character whose decomposition
 /// starts with a non-starter.
 ///
-/// See trie-value-format.md
+/// See `trie-value-format.md`
 fn decomposition_starts_with_non_starter(trie_value: u32) -> bool {
     trie_value_has_ccc(trie_value)
 }
 
 /// Extracts a canonical combining class (possibly zero) from a trie value.
 ///
-/// See trie-value-format.md
+/// See `trie-value-format.md`
 fn ccc_from_trie_value(trie_value: u32) -> CanonicalCombiningClass {
     if trie_value_has_ccc(trie_value) {
         CanonicalCombiningClass(trie_value as u8)
@@ -238,23 +238,23 @@ fn ccc_from_trie_value(trie_value: u32) -> CanonicalCombiningClass {
 // These constants originate from page 143 of Unicode 14.0
 /// Syllable base
 const HANGUL_S_BASE: u32 = 0xAC00;
-/// Lead jamo base
+/// Lead Jamo base
 const HANGUL_L_BASE: u32 = 0x1100;
-/// Vowel jamo base
+/// Vowel Jamo base
 const HANGUL_V_BASE: u32 = 0x1161;
-/// Trail jamo base (deliberately off by one to account for the absence of a trail)
+/// Trail Jamo base (deliberately off by one to account for the absence of a trail)
 const HANGUL_T_BASE: u32 = 0x11A7;
-/// Lead jamo count
+/// Lead Jamo count
 const HANGUL_L_COUNT: u32 = 19;
-/// Vowel jamo count
+/// Vowel Jamo count
 const HANGUL_V_COUNT: u32 = 21;
-/// Trail jamo count (deliberately off by one to account for the absence of a trail)
+/// Trail Jamo count (deliberately off by one to account for the absence of a trail)
 const HANGUL_T_COUNT: u32 = 28;
-/// Vowel jamo count times trail jamo count
+/// Vowel Jamo count times trail Jamo count
 const HANGUL_N_COUNT: u32 = 588;
 /// Syllable count
 const HANGUL_S_COUNT: u32 = 11172;
-/// One past the conjoining jamo block
+/// One past the conjoining Jamo block
 #[cfg(feature = "serde")]
 const HANGUL_JAMO_LIMIT: u32 = 0x1200;
 /// Trie value base corresponding for L
@@ -323,7 +323,7 @@ pub(crate) enum CanonicalCompositionsPayload {
 
 impl<'data> CanonicalCompositionsPayload {
     /// Loads `NormalizerNfcV2` data, falling back to `NormalizerNfcV1` data
-    /// if the provider doesn't have V2 data.
+    /// if the provider doesn't have `V2` data.
     #[cfg(feature = "serde")]
     pub(crate) fn try_load_with_legacy_fallback<D>(provider: &D) -> Result<Self, DataError>
     where
@@ -414,7 +414,7 @@ impl<'data> CanonicalCompositionsRef<'data> {
     /// * We can return the linear search slice when we search through it but don't find anything.
     /// * We can know that no further matches are possible.
     /// * We can know that the starter was a special ASCII vowel.
-    /// * We can know that we just formed a Hangul LV syllable.
+    /// * We can know that we just formed a Hangul `LV` syllable.
     pub(crate) fn compose(&self, starter: char, second: char) -> Option<char> {
         match self {
             CanonicalCompositionsRef::Current(trie, linear16, linear24) => {
@@ -522,7 +522,7 @@ impl<'data> CanonicalCompositionsRef<'data> {
     /// or returns `None` if these characters don't compose.
     /// Composition exclusions are taken into account.
     ///
-    /// The returned boolean can be true only if `char` a Hangul LV syllable.
+    /// The returned boolean can be true only if `char` is a Hangul `LV` syllable.
     ///
     /// The argument `starter_is_lv` must be set either to false or to the value
     /// that this method previously returned alongside `starter`.
@@ -710,7 +710,7 @@ impl<'data> CanonicalCompositionsRef<'data> {
     }
 }
 
-/// See trie-value-format.md
+/// See `trie-value-format.md`
 #[inline(always)]
 fn starter_and_decomposes_to_self_impl(trie_val: u32) -> bool {
     // The REPLACEMENT CHARACTER has `DecompositionData::NON_ROUND_TRIP_MARKER` set,
@@ -787,7 +787,7 @@ fn push_special_decomposition(buffer: &mut CombiningBuffer, c: char) {
     buffer.push(mapped);
 }
 
-/// See trie-value-format.md
+/// See `trie-value-format.md`
 #[inline(always)]
 #[cfg(feature = "utf8_iter")]
 fn starter_and_decomposes_to_self_except_replacement(c: char, trie_val: u32) -> bool {
@@ -803,7 +803,7 @@ fn starter_and_decomposes_to_self_except_replacement(c: char, trie_val: u32) -> 
         || (u32::from(c).wrapping_sub(HANGUL_L_BASE) < HANGUL_L_COUNT)
 }
 
-/// See trie-value-format.md
+/// See `trie-value-format.md`
 #[inline(always)]
 fn potential_passthrough_and_cannot_combine_backwards(trie_val: u32) -> bool {
     (trie_val
@@ -818,7 +818,7 @@ fn potential_passthrough_and_cannot_combine_backwards(trie_val: u32) -> bool {
 #[derive(Debug, PartialEq, Eq)]
 struct CharacterAndTrieValue {
     character: char,
-    /// See trie-value-format.md
+    /// See `trie-value-format.md`
     trie_val: u32,
 }
 
@@ -836,12 +836,12 @@ impl CharacterAndTrieValue {
         starter_and_decomposes_to_self_impl(self.trie_val)
     }
 
-    /// See trie-value-format.md
+    /// See `trie-value-format.md`
     #[inline(always)]
     pub fn can_combine_backwards(&self) -> bool {
         (self.trie_val & DecompositionData::BACKWARD_COMBINING_MARKER) != 0
     }
-    /// See trie-value-format.md
+    /// See `trie-value-format.md`
     #[inline(always)]
     pub fn potential_passthrough(&self) -> bool {
         (self.trie_val & DecompositionData::NON_ROUND_TRIP_MARKER) == 0
@@ -851,7 +851,7 @@ impl CharacterAndTrieValue {
 /// Pack a `char` and a `CanonicalCombiningClass` in
 /// 32 bits (the former in the lower 24 bits and the
 /// latter in the high 8 bits). The latter can be
-/// initialized to 0xFF upon creation, in which case
+/// initialized to `0xFF` upon creation, in which case
 /// it can be actually set later by calling
 /// `set_ccc_from_trie_if_not_already_set`. This is
 /// a micro optimization to avoid the Canonical
@@ -862,8 +862,8 @@ impl CharacterAndTrieValue {
 /// instance on which it is intended to be set
 /// and not on a temporary copy.
 ///
-/// Note that 0xFF is won't be assigned to an actual
-/// canonical combining class per definition D104
+/// Note that `0xFF` won't be assigned to an actual
+/// canonical combining class per definition `D104`
 /// in The Unicode Standard.
 //
 // NOTE: The Pernosco debugger has special knowledge
@@ -918,7 +918,7 @@ impl<'data> CharacterAndClass {
     }
 }
 
-/// An iterator adaptor that turns an `Iterator` over `char` into
+/// An iterator adapter that turns an `Iterator` over `char` into
 /// a lazily-decomposed `char` sequence.
 #[derive(Debug)]
 pub struct Decomposition<'data, I>
@@ -1418,7 +1418,7 @@ where
     }
 }
 
-/// An iterator adaptor that turns an `Iterator` over `char` into
+/// An iterator adapter that turns an `Iterator` over `char` into
 /// a lazily-decomposed and then canonically composed `char` sequence.
 #[derive(Debug)]
 pub struct Composition<'data, I>
@@ -1527,7 +1527,7 @@ where
     /// or returns `None` if these characters don't compose.
     /// Composition exclusions are taken into account.
     ///
-    /// The returned boolean can be true only if `char` a Hangul LV syllable.
+    /// The returned boolean can be true only if `char` is a Hangul `LV` syllable.
     ///
     /// The argument `starter_is_lv` must be set either to false or to the value
     /// that this method previously returned alongside `starter`.
@@ -3218,7 +3218,7 @@ impl DecomposingNormalizer {
     ///
     /// This is a special building block normalization for IDNA. It is the decomposed counterpart of
     /// ICU4C's UTS 46 normalization with two exceptions: characters that UTS 46 disallows and
-    /// ICU4C maps to U+FFFD and characters that UTS 46 maps to the empty string normalize as in
+    /// ICU4C maps to `U+FFFD` and characters that UTS 46 maps to the empty string normalize as in
     /// NFD in this normalization. In both cases, the previous UTS 46 processing before using
     /// normalization is expected to deal with these characters. Making the disallowed characters
     /// behave like this is beneficial to data size, and this normalizer implementation cannot

@@ -103,14 +103,14 @@ impl Uts46MapperBorrowed<'_> {
         }
     }
 
-    /// Returns an iterator adaptor that turns an `Iterator` over `char`
+    /// Returns an iterator adapter that turns an `Iterator` over `char`
     /// into an iterator yielding a `char` sequence that gets the following
     /// operations from the "Map" and "Normalize" steps of the "Processing"
     /// section of UTS 46 lazily applied to it:
     ///
     /// 1. The `ignored` characters are ignored.
     /// 2. The `mapped` characters are mapped.
-    /// 3. The `disallowed` characters are replaced with U+FFFD,
+    /// 3. The `disallowed` characters are replaced with `U+FFFD`,
     ///    which itself is a disallowed character.
     /// 4. The `deviation` characters are treated as `mapped` or `valid`
     ///    as appropriate.
@@ -139,14 +139,14 @@ impl Uts46MapperBorrowed<'_> {
         ret
     }
 
-    /// Returns an iterator adaptor that turns an `Iterator` over `char`
+    /// Returns an iterator adapter that turns an `Iterator` over `char`
     /// into an iterator yielding a `char` sequence that gets the following
-    /// operations from the NFC check and statucs steps of the "Validity
+    /// operations from the NFC check and status steps of the "Validity
     /// Criteria" section of UTS 46 lazily applied to it:
     ///
     /// 1. The `ignored` characters are treated as `disallowed`.
     /// 2. The `mapped` characters are mapped.
-    /// 3. The `disallowed` characters are replaced with U+FFFD,
+    /// 3. The `disallowed` characters are replaced with `U+FFFD`,
     ///    which itself is a disallowed character.
     /// 4. The `deviation` characters are treated as `mapped` or `valid`
     ///    as appropriate.

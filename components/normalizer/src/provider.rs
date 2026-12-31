@@ -140,7 +140,7 @@ pub struct DecompositionData<'data> {
     pub trie: CodePointTrie<'data, u32>,
     /// The passthrough bounds of NFD/NFC are lowered to this
     /// maximum instead. (16-bit, because cannot be higher
-    /// than 0x0300, which is the bound for NFC.)
+    /// than `0x0300`, which is the bound for NFC.)
     pub passthrough_cap: u16,
 }
 
@@ -299,7 +299,7 @@ impl DecompositionData<'_> {
         Self::NON_ROUND_TRIP_MARKER | u32::from(Self::FDFA_MARKER)
     }
 
-    /// Encodes a singleton decomposition to a BMP starter > U+001F.
+    /// Encodes a singleton decomposition to a BMP starter > `U+001F`.
     ///
     /// Returns `None` if the decomposition cannot be encoded this way.
     pub fn encode_singleton(c: char, backward_combining: bool) -> Option<u32> {
@@ -310,8 +310,8 @@ impl DecompositionData<'_> {
         Some(c | Self::encode_flags(false, backward_combining))
     }
 
-    /// Encodes a decomposition to a starter <= U+7FFF and > U+001F that cannot combine
-    /// backwards, followed by a non-starter <= U+7FFF and > U+001F.
+    /// Encodes a decomposition to a starter <= `U+7FFF` and > `U+001F` that cannot combine
+    /// backwards, followed by a non-starter <= `U+7FFF` and > `U+001F`.
     ///
     /// Returns `None` if the characters are out of range.
     pub fn encode_pair(starter: char, non_starter: char, round_trips: bool) -> Option<u32> {
