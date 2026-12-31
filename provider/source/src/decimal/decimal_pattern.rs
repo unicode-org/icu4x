@@ -12,7 +12,7 @@ use icu_provider::DataError;
 use crate::cldr_serde::numbers::NumberPattern;
 use crate::cldr_serde::numbers::NumberPatternItem;
 
-/// Representation of a UTS-35 number subpattern (part of a number pattern between ';'s).
+/// Representation of a UTS-35 number subpattern (part of a number pattern between `;` characters).
 #[derive(Debug, PartialEq)]
 pub(crate) struct DecimalSubPattern {
     pub(crate) prefix: String,

@@ -2,9 +2,9 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-//! Serde structs representing CLDR JSON date time display name files.
+//! [`serde`] structs representing CLDR JSON date time display name files.
 //!
-//! CLDR JSON files having this structure include "ca-gregorian.json", "ca-buddhist.json", etc.
+//! CLDR JSON files having this structure include `ca-gregorian.json`, `ca-buddhist.json`, etc.
 //!
 //! Sample file:
 //! <https://github.com/unicode-org/cldr-json/blob/main/cldr-json/cldr-dates-full/main/en/ca-gregorian.json>
@@ -350,8 +350,8 @@ pub(crate) struct CyclicNameSets {
     pub(crate) years: Option<Contexts<BTreeMap<u8, String>>>,
 }
 
-/// This struct represents a 1:1 mapping of the CLDR ca-gregorian.json data at the key
-/// "main.LANGID.dates.calendars.gregorian" where "LANGID" is the identifier.
+/// This struct represents a 1:1 mapping of the CLDR `ca-gregorian.json` data at the key
+/// `main.LANGID.dates.calendars.gregorian` where `LANGID` is the identifier.
 ///
 /// e.g.
 /// <https://github.com/unicode-org/cldr-json/blob/master/cldr-json/cldr-dates-full/main/en/ca-gregorian.json>

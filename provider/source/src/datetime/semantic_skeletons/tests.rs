@@ -440,7 +440,7 @@ mod date_skeleton_consistency_tests {
     use icu::datetime::provider::skeleton::reference::Skeleton;
     use std::collections::BTreeMap;
 
-    /// When canonicalizing the pattern, normalize only (G=GGG) or be more aggressive
+    /// When canonicalizing the pattern, normalize only (`G=GGG`) or be more aggressive
     /// (such as ignoring whitespace and certain punctuation characters)
     #[derive(Copy, Clone)]
     enum PatternCanonicalizationStrategy {

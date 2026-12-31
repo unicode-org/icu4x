@@ -2,7 +2,7 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-//! Serde structs representing CLDR JSON weekData.json files.
+//! [`serde`] structs representing CLDR JSON `weekData.json` files.
 //!
 //! Sample file:
 //! `<https://github.com/unicode-org/cldr-json/blob/main/cldr-json/cldr-core/supplemental/weekData.json>`
@@ -46,7 +46,7 @@ impl From<Weekday> for icu::calendar::types::Weekday {
 
 /// The territory that data is keyed by.
 ///
-/// For example the "AD" in "weekData": { "minDays": { "AD": 4, } }
+/// For example the `AD` in `"weekData": { "minDays": { "AD": 4, } }`
 ///
 /// The contained types are strings rather than [`icu::locale::subtags::Region`]
 /// to avoid an extra parsing step of the variant in data providers.
@@ -55,8 +55,8 @@ pub(crate) enum Territory {
     // A territory string, e.g. "AD" for Andorra.
     Region(Region),
     // An alternative variant for a given territory (e.g. the first day of the
-    // week can be sunday rather than monday GB). The string is set to the region
-    // with the "-alt-variant" suffix present in the json.
+    // week can be Sunday rather than Monday GB). The string is set to the region
+    // with the "-alt-variant" suffix present in the JSON.
     AltVariantRegion(Region),
 }
 

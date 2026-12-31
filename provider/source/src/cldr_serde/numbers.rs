@@ -2,7 +2,7 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-//! Serde structs representing CLDR JSON numbers.json files.
+//! [`serde`] structs representing CLDR JSON `numbers.json` files.
 //!
 //! Sample file:
 //! <https://github.com/unicode-org/cldr-json/blob/master/cldr-json/cldr-numbers-full/main/en/numbers.json>
@@ -316,7 +316,7 @@ pub(crate) struct CurrencyFormattingPatterns {
     #[serde(rename = "short")]
     pub(crate) compact_short: Option<ShortCompactCurrencyPatterns>,
 
-    /// Standard alphaNextToNumber pattern
+    /// Standard `alphaNextToNumber` pattern
     #[serde(rename = "standard-alphaNextToNumber")]
     pub(crate) standard_alpha_next_to_number: Option<NumberPattern>,
 

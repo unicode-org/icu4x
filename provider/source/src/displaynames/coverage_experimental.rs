@@ -460,7 +460,7 @@ pub(super) trait CheckAltCoverage {
 
 /// Test helper that iterates over all display name entries across all locales in CLDR in deterministic order.
 ///
-/// For each entry found in `file_name` (e.g., `"languages.json"`), this function:
+/// For each entry found in `file_name` (e.g., `languages.json`), this function:
 /// 1. Extracts the map of subtag keys (`WithAlt<T>`) via `extract_keys`.
 /// 2. Looks up the coverage tier (`CoverageLevelForXPath`) for that entry in the given locale using `get_category`.
 /// 3. Invokes `callback(locale, key, tier)`.

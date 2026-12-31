@@ -154,7 +154,7 @@ fn skeleton_has_time_fields(skeleton: &Skeleton) -> bool {
     })
 }
 
-/// Extracts the glue string from a CLDR fallback pattern (e.g. "{0} – {1}").
+/// Extracts the glue string from a CLDR fallback pattern (e.g. `{0} – {1}`).
 ///
 /// Returns `None` if the pattern is invalid or if `{0}` and `{1}` are not at the ends
 /// of the pattern (no prefix/suffix).
@@ -238,7 +238,7 @@ fn find_glue_in_items(items: &[PatternItem], glue: &str) -> Option<usize> {
 
 /// Helper to parse patterns by greatest difference from CLDR raw data.
 ///
-/// Takes a mapping closure to convert field strings to their u8 representation,
+/// Takes a mapping closure to convert field strings to their `u8` representation,
 /// and a description for logging.
 fn parse_pgd_generic(
     field_patterns: &HashMap<String, cldr_serde::ca::CldrPatternString>,

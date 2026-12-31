@@ -418,7 +418,7 @@ impl SourceDataProvider {
 
     /// Returns a map from time zone long identifier to time zone BCP-47 ID.
     ///
-    /// For example: "America/Chicago" to "uschi"
+    /// For example: `America/Chicago` to `uschi`
     fn iana_to_bcp47_map(&self) -> Result<&BTreeMap<String, TimeZone>, DataError> {
         self.cldr()?
             .tz_caches
@@ -480,7 +480,7 @@ impl SourceDataProvider {
 
     /// Returns a map from BCP-47 ID to a single canonical long identifier.
     ///
-    /// For example: "inccu" to "Asia/Kolkata"
+    /// For example: `inccu` to `Asia/Kolkata`
     fn bcp47_to_canonical_iana_map(&self) -> Result<&BTreeMap<TimeZone, String>, DataError> {
         self.cldr()?
             .tz_caches

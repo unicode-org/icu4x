@@ -13,7 +13,7 @@ use icu_provider::prelude::*;
 use std::collections::BTreeMap;
 use std::collections::HashSet;
 
-/// calendarData.json
+/// `calendarData.json`
 impl SourceDataProvider {
     #[expect(clippy::type_complexity)]
     pub(crate) fn all_eras(
@@ -90,7 +90,7 @@ impl SourceDataProvider {
     }
 }
 
-/// Aplies some fixes to the data
+/// Applies some fixes to the data
 fn process_era_dates_map(
     mut data: BTreeMap<String, cldr_serde::eras::CalendarData>,
 ) -> BTreeMap<String, cldr_serde::eras::CalendarData> {

@@ -31,17 +31,17 @@ use zerovec::ZeroVec;
 // These constants originate from page 143 of Unicode 14.0
 /// Syllable base
 const HANGUL_S_BASE: u32 = 0xAC00;
-/// Lead jamo base
+/// Lead Jamo base
 const HANGUL_L_BASE: u32 = 0x1100;
-/// Lead jamo count
+/// Lead Jamo count
 const HANGUL_L_COUNT: u32 = 19;
-/// Vowel jamo base
+/// Vowel Jamo base
 const HANGUL_V_BASE: u32 = 0x1161;
-/// Trail jamo base (deliberately off by one to account for the absence of a trail)
+/// Trail Jamo base (deliberately off by one to account for the absence of a trail)
 const HANGUL_T_BASE: u32 = 0x11A7;
-/// Trail jamo count (deliberately off by one to account for the absence of a trail)
+/// Trail Jamo count (deliberately off by one to account for the absence of a trail)
 const HANGUL_T_COUNT: u32 = 28;
-/// Vowel jamo count times trail jamo count
+/// Vowel Jamo count times trail Jamo count
 const HANGUL_N_COUNT: u32 = 588;
 /// Syllable count
 const HANGUL_S_COUNT: u32 = 11172;
@@ -103,10 +103,10 @@ fn full_decomposition(
 enum Decomposition {
     /// A starter that decomposes to itself and can combine backwards.
     BackwardCombiningStarter,
-    /// U+FFFD, a starter that decomposes to itself. In the potentially-ill-formed UTF-8
-    /// case, UTF-8 errors return U+FFFD from the iterator, and errors need to be treated
-    /// as ineligible for passthrough on the slice fast path. Giving U+FFFD a trie value
-    /// whose flags make it ineligible for passthrough avoids a specific U+FFFD branch on
+    /// `U+FFFD`, a starter that decomposes to itself. In the potentially-ill-formed UTF-8
+    /// case, UTF-8 errors return `U+FFFD` from the iterator, and errors need to be treated
+    /// as ineligible for passthrough on the slice fast path. Giving `U+FFFD` a trie value
+    /// whose flags make it ineligible for passthrough avoids a specific `U+FFFD` branch on
     /// the passthrough fast path.
     ReplacementCharacter,
     /// A non-starter that decomposes to itself.

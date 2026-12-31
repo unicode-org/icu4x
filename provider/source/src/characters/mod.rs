@@ -67,9 +67,9 @@ fn string_to_prop_unicodeset(s: &str) -> ExemplarCharactersData<'static> {
 }
 
 /// In the occurrence of subsequences that are used to represent character literals,
-/// like "\\\\:" or "\\\\\\\\[", excise the subsequence from the input string
-/// and prepopulate the set with the corresponding characters like ":" and "[".
-/// But since Unicode code point escape sequences, like "\\\\\\\\U00011000" can & should
+/// like `\\\\:` or `\\\\\\\\[`, excise the subsequence from the input string
+/// and prepopulate the set with the corresponding characters like `:` and `[`.
+/// But since Unicode code point escape sequences, like `\\\\\\\\U00011000` can & should
 /// be handled in a later step by the TOML parser, leave those subsequences alone.
 fn preprocess_char_literal_notation(set: &mut HashSet<String>, input: &mut String) {
     let mut result = input.to_string();
@@ -92,10 +92,10 @@ fn preprocess_char_literal_notation(set: &mut HashSet<String>, input: &mut Strin
 
                 // Skip if we're looking at a Unicode code point escape sequence (ex: "\\\\Uxxxxxxxx")
                 // rather than a Unix/bash-style escaped character literal (ex: "\\\\:", "\\\\-").
-                // Also skip if we're seeing a suprious result, ex: we are looking for a double backslash
+                // Also skip if we're seeing a spurious result, ex: we are looking for a double backslash
                 // (ex: "\\\\" in the presence of quad backslashes like "\\\\\\\\Uxxxxxxxx") that should
                 // be left alone.
-                // Also skip if there is whitespace after the backslahses. Let's assume that this
+                // Also skip if there is whitespace after the backslashes. Let's assume that this
                 // is part of a token of all backslashes. Allow that to be fully parsed and
                 // handled later in `unescape_exemplar_chars()`.
                 if char_literal_str == "U"
@@ -123,7 +123,7 @@ fn preprocess_char_literal_notation(set: &mut HashSet<String>, input: &mut Strin
     input.push_str(&result);
 }
 
-/// Predicate fn that returns whether a character should be used in `.split()` to tokenize
+/// Predicate `fn` that returns whether a character should be used in `.split()` to tokenize
 /// the exemplar characters JSON string.
 fn is_exemplar_string_split_char(c: char) -> bool {
     // Don't include the close brace in the split criteria so that, after we split,

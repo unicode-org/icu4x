@@ -2,10 +2,10 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-//! Serde structs representing CLDR JSON tailorings.json files.
+//! `serde` structs representing CLDR JSON `tailorings.json` files.
 //!
 //! Sample file:
-//! icu4x/provider/source/data/segmenter/neo/cldr-json/cldr-segments-full/segments/el/tailorings.json
+//! `icu4x/provider/source/data/segmenter/neo/cldr-json/cldr-segments-full/segments/el/tailorings.json`
 
 use icu::locale::{
     Locale,

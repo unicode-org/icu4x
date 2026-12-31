@@ -16,7 +16,7 @@ pub(crate) fn compute_day_periods<'a>(
     names: &'a std::collections::BTreeMap<String, Cow<'a, str>>,
     locale: DataLocale,
 ) -> Result<(DayPeriodRules, impl Iterator<Item = &'a str>), DataError> {
-    /// Parses a "HH:MM" time string and returns the hour as a u8.
+    /// Parses a `HH:MM` time string and returns the hour as a `u8`.
     /// Logs a warning if the minute value is non-zero, as precision will be lost.
     fn parse_hour(s: &str) -> u8 {
         let mut parts = s.split(':');

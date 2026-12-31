@@ -2,7 +2,7 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-//! Serde structs representing CLDR JSON unitPreferenceData.json file.
+//! [`serde`] structs representing CLDR JSON `unitPreferenceData.json` file.
 //!
 //! The file:
 //! <https://github.com/unicode-org/cldr-json/blob/main/cldr-json/cldr-core/supplemental/unitPreferenceData.json>
@@ -42,7 +42,7 @@ pub(crate) struct Supplemental {
     pub(crate) unit_preference_data: CategoryPreferences,
 }
 
-/// Root structure for the unitPreferenceData.json file
+/// Root structure for the `unitPreferenceData.json` file
 #[derive(Deserialize)]
 pub(crate) struct Resource {
     /// The supplemental data section

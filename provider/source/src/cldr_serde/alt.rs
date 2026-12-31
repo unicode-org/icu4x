@@ -25,7 +25,7 @@ pub(crate) enum Alt {
     Biot,
     /// Alternate name for territory code `IO` (British Indian Ocean Territory) mapping to "Chagos Archipelago".
     Chagos,
-    /// "menu" variant, which is being replaced by menu=core|extension, but is still in CLDR.
+    /// "menu" variant, which is being replaced by `menu=core|extension`, but is still in CLDR.
     Menu,
 }
 

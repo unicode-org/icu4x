@@ -208,10 +208,10 @@ impl CldrCache {
     /// Otherwise, the likely region is inferred from the language.
     ///
     /// # Example
-    ///  - "en-US" -> "US"
-    ///  - "en" -> "US"
-    ///  - "ar" -> "EG"
-    ///  - "und" -> "001"
+    ///  - `en-US` -> `US`
+    ///  - `en` -> `US`
+    ///  - `ar` -> `EG`
+    ///  - `und` -> `001`
     #[cfg(feature = "unstable")]
     pub(crate) fn extract_or_infer_region(&self, locale: &DataLocale) -> Result<Region, DataError> {
         if let Some(region) = locale.region {
@@ -231,16 +231,16 @@ impl CldrCache {
     /// (keeping the script if it's not the default for that language).
     ///
     /// Example:
-    /// - "en-US" -> "en-Latn-US" -> "und-Latn" -> "en-Latn-US" -> "en"
-    /// - "es-US" ->  "es-Latn-US" -> "und-Latn" -> "en-Latn-US" -> "en"
-    /// - "fr-FR" -> "fr-Latn-FR" -> "und-Latn" -> "en-Latn-US" -> "en"
-    /// - "ar-SA" -> "ar-Arab-SA" -> "und-Arab" -> "ar-Arab-EG" -> "ar"
-    /// - "bm-Nkoo" -> "bm-Nkoo-ML" -> "und-Nkoo" -> "man-Nkoo-GN" -> "man-Nkoo"
-    /// - "nqo" -> "nqo-Nkoo-GN" -> "und-Nkoo" -> "man-Nkoo-GN" -> "man-Nkoo"
-    /// - "und-Latn" -> "en-Latn-US" -> "en"
-    /// - "und-Arab" -> "ar-Arab-EG" -> "ar"
-    /// - "und-US" -> "en-Latn-US" -> "en"
-    /// - "und" -> "und"
+    /// - `en-US` -> `en-Latn-US` -> `und-Latn` -> `en-Latn-US` -> `en`
+    /// - `es-US` -> `es-Latn-US` -> `und-Latn` -> `en-Latn-US` -> `en`
+    /// - `fr-FR` -> `fr-Latn-FR` -> `und-Latn` -> `en-Latn-US` -> `en`
+    /// - `ar-SA` -> `ar-Arab-SA` -> `und-Arab` -> `ar-Arab-EG` -> `ar`
+    /// - `bm-Nkoo` -> `bm-Nkoo-ML` -> `und-Nkoo` -> `man-Nkoo-GN` -> `man-Nkoo`
+    /// - `nqo` -> `nqo-Nkoo-GN` -> `und-Nkoo` -> `man-Nkoo-GN` -> `man-Nkoo`
+    /// - `und-Latn` -> `en-Latn-US` -> `en`
+    /// - `und-Arab` -> `ar-Arab-EG` -> `ar`
+    /// - `und-US` -> `en-Latn-US` -> `en`
+    /// - `und` -> `und`
     pub(crate) fn script_based_locale_group(
         &self,
         locale: &DataLocale,

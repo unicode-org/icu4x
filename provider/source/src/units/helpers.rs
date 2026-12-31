@@ -326,12 +326,12 @@ pub(crate) fn flatten_fraction(fraction: IcuRatio) -> (Vec<u8>, Vec<u8>, Sign) {
 
 /// Converts slices of numerator and denominator strings to a fraction.
 /// Examples:
-/// - ["1"], ["2"] is converted to 1/2
-/// - ["1", "2"], ["3", "1E2"] is converted to 1*2/(3*1E2) --> 2/300
-/// - ["1", "2"], ["3", "1E-2"] is converted to 1*2/(3*1E-2) --> 200/3
-/// - ["1", "2"], ["3", "1E-2.5"] is an invalid scientific notation number
-/// - ["1E2"], ["2"] is converted to 1E2/2 --> 100/2 --> 50/1
-/// - ["1E2", "2"], ["3", "1E2"] is converted to 1E2*2/(3*1E2) --> 2/3
+/// - `["1"]`, `["2"]` is converted to `1/2`
+/// - `["1", "2"]`, `["3", "1E2"]` is converted to `1*2/(3*1E2)` --> `2/300`
+/// - `["1", "2"]`, `["3", "1E-2"]` is converted to `1*2/(3*1E-2)` --> `200/3`
+/// - `["1", "2"]`, `["3", "1E-2.5"]` is an invalid scientific notation number
+/// - `["1E2"]`, `["2"]` is converted to `1E2/2` --> `100/2` --> `50/1`
+/// - `["1E2", "2"]`, `["3", "1E2"]` is converted to `1E2*2/(3*1E2)` --> `2/3`
 pub(crate) fn convert_slices_to_fraction(
     numerator_strings: &[String],
     denominator_strings: &[String],

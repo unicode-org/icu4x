@@ -94,7 +94,7 @@ fn extract_percent_essentials<'data>(
     })
 }
 
-/// Splits leading and trailing bidi control marks (LRM, RLM, ALM) from a symbol
+/// Splits leading and trailing Bidi control marks (`LRM`, `RLM`, `ALM`) from a symbol
 /// so they become pattern literals while the symbol itself can be tagged as its own part.
 fn split_bidi_marks(s: &str) -> (&str, &str, &str) {
     let is_bidi_mark = |c: char| matches!(c, '\u{200E}' | '\u{200F}' | '\u{061C}');

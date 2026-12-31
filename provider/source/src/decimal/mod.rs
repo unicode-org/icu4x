@@ -50,7 +50,7 @@ impl SourceDataProvider {
         })
     }
 
-    /// Get all numbering systems supported by a langid, potentially excluding the default one
+    /// Get all numbering systems supported by a language identifier, potentially excluding the default one
     pub(crate) fn get_supported_numsys_for_langid(
         &self,
         locale: &DataLocale,
@@ -72,8 +72,8 @@ impl SourceDataProvider {
             .collect())
     }
 
-    /// Produce `DataIdentifier`'s for all locale-numbering system pairs in the form <locale>/<numsys>
-    /// This also includes a bare <locale>
+    /// Produce `DataIdentifier`'s for all locale-numbering system pairs in the form `<locale>/<numsys>`
+    /// This also includes a bare `<locale>`
     pub(crate) fn iter_ids_for_numbers_with_locales(
         &self,
     ) -> Result<HashSet<DataIdentifierCow<'static>>, DataError> {
@@ -98,7 +98,7 @@ impl SourceDataProvider {
             .collect())
     }
 
-    /// Produce `DataIdentifier`'s for all digit-based numbering systems in the form und/<numsys>
+    /// Produce `DataIdentifier`'s for all digit-based numbering systems in the form `und/<numsys>`
     fn iter_all_number_ids(&self) -> Result<HashSet<DataIdentifierCow<'static>>, DataError> {
         use cldr_serde::numbering_systems::NumberingSystemType;
         let resource: &cldr_serde::numbering_systems::Resource = self

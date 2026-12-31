@@ -29,7 +29,7 @@ mod semantic_skeletons;
 use semantic_skeletons::Trio;
 mod week_data;
 
-/// These are the calendars that datetime needs names for. They are roughly the
+/// These are the calendars that `datetime` needs names for. They are roughly the
 /// CLDR calendars, with the Hijri calendars merged.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 pub(crate) enum DatagenCalendar {
@@ -247,8 +247,8 @@ pub(crate) fn iter_skeleton_supported_locales(
 ///   "invalid_skeleton": "pattern"
 /// }
 /// ```
-/// For `"yMd"`, it parses it into a `Skeleton` and calls `map_fn` with it and `"y/M/d"`.
-/// `"invalid_skeleton"` will be skipped.
+/// For `yMd`, it parses it into a `Skeleton` and calls `map_fn` with it and `y/M/d`.
+/// `invalid_skeleton` will be skipped.
 ///
 /// # Arguments
 /// * `raw_patterns` - An iterator over `(skeleton_string, value)` pairs.

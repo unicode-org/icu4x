@@ -15,7 +15,7 @@
 // )]
 #![warn(missing_docs)]
 
-//! `icu_provider_source` defines [`SourceDataProvider`], the authorative ICU4X [`DataProvider`] that produces data from
+//! `icu_provider_source` defines [`SourceDataProvider`], the authoritative ICU4X [`DataProvider`] that produces data from
 //! CLDR and ICU sources.
 //!
 //! [`SourceDataProvider`] is mainly intended as a source for the `icu_provider_export` crate,
@@ -786,15 +786,15 @@ pub enum AltVariantKind {
 #[non_exhaustive]
 #[serde(rename_all = "camelCase")]
 pub enum CoverageLevel {
-    /// Locales listed as modern coverage targets by the CLDR subcomittee.
+    /// Locales listed as modern coverage targets by the CLDR subcommittee.
     ///
     /// This is the highest level of coverage.
     Modern,
-    /// Locales listed as moderate, but not modern, coverage targets by the CLDR subcomittee.
+    /// Locales listed as moderate, but not modern, coverage targets by the CLDR subcommittee.
     ///
     /// This is a medium level of coverage.
     Moderate,
-    /// Locales listed as basic, but not moderate or modern, coverage targets by the CLDR subcomittee.
+    /// Locales listed as basic, but not moderate or modern, coverage targets by the CLDR subcommittee.
     ///
     /// This is the lowest level of coverage.
     Basic,

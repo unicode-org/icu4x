@@ -111,7 +111,7 @@ mod test {
     }
 
     /// This is an initial smoke test to verify the skeleton machinery is working. For more in-depth
-    /// testing see components/datetime/tests/fixtures/tests/components-*.json
+    /// testing see `components/datetime/tests/fixtures/tests/components-*.json`
     #[test]
     fn test_skeleton_matching() {
         let mut components = components::Bag::empty();

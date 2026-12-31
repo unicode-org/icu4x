@@ -122,7 +122,7 @@ impl SourceDataProvider {
         )
     }
 
-    /// Returns the v1 data for the tailoring identified by `id`.
+    /// Returns the `v1` data for the tailoring identified by `id`.
     fn converted_collation_tailoring(
         &self,
         id: DataIdentifierBorrowed,
@@ -146,7 +146,7 @@ impl SourceDataProvider {
         )
     }
 
-    /// Upgrades v1 data to v2 using the canonical combining classes from
+    /// Upgrades `v1` data to `v2` using the canonical combining classes from
     /// the NFD data.
     fn upgrade_collation_data(
         &self,

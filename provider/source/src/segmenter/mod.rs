@@ -145,8 +145,8 @@ fn generate_rule_break_data(
     /// The state names in `word.toml` are built as `<left>_<right>`, so a state that
     /// extends one of those properties (`ALetter_ZWJ`, `Katakana_ZWJ`,
     /// `ALetter_Extended_Pictographic`, `Hebrew_Letter_Single_Quote_ZWJ`, ...) reports
-    /// the type of the longest named property it starts with. That keeps WB4 intact:
-    /// a trailing ZWJ or Extend does not change the type of the word before it.
+    /// the type of the longest named property it starts with. That keeps `WB4` intact:
+    /// a trailing `ZWJ` or `Extend` does not change the type of the word before it.
     fn word_type_for_property(name: &str) -> WordType {
         const TYPED_PROPERTIES: &[(&str, WordType)] = &[
             ("Numeric", WordType::Number),

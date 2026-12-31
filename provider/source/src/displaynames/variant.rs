@@ -111,7 +111,7 @@ mod tests {
         assert_eq!(&**data.get(), "Computer");
     }
 
-    /// The cartesian product of Variant x (Short | Medium) x (Minimal | Core | Extended)
+    /// The Cartesian product of Variant x (Short | Medium) x (Minimal | Core | Extended)
     /// contains some data markers that are uninhabited. This test ensures that every variant display name
     /// key and coverage tier combination in CLDR is covered by an existing marker, so if future CLDR releases
     /// add data for uninhabited markers, we learn about it and can take action.

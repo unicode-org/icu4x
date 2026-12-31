@@ -129,7 +129,7 @@ where
 /// Parameters:
 /// - `$marker`: The data marker type.
 /// - `$subtag_ty`: The subtag type (e.g., `Language`, `Script`).
-/// - `$resource`: The CLDR serde resource type.
+/// - `$resource`: The CLDR `serde` resource type.
 /// - `$file`: The JSON file name in CLDR.
 /// - `$field`: The field name in `LocaleDisplayNames` containing the data.
 /// - `$alt_variant`: The alt variant (e.g., `None`, `Some(Alt::Short)`).
@@ -227,7 +227,7 @@ macro_rules! impl_displaynames_v1 {
 /// Parameters:
 /// - `$marker`: The data marker type.
 /// - `$subtag_ty`: The subtag type.
-/// - `$resource`: The CLDR serde resource type.
+/// - `$resource`: The CLDR `serde` resource type.
 /// - `$file`: The JSON file name in CLDR.
 /// - `$field`: The field name in `LocaleDisplayNames` containing the data.
 /// - `$category`: The category field on `CoverageByXPathLevels` (`language`, `territory`, `script`, or `variant`).
@@ -377,7 +377,7 @@ macro_rules! impl_displaynames_menu_v1 {
 /// Parameters:
 /// - `$marker`: The data marker type.
 /// - `$subtag_ty`: The subtag type.
-/// - `$resource`: The CLDR serde resource type.
+/// - `$resource`: The CLDR `serde` resource type.
 /// - `$file`: The JSON file name in CLDR.
 /// - `$field`: The field name in `LocaleDisplayNames` containing the data.
 /// - `$alt_variant`: The alt variant (e.g., `None`, `Some(Alt::Short)`).
