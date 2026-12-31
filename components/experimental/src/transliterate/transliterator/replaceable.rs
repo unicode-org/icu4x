@@ -1233,7 +1233,7 @@ mod tests {
             ins.push_str("hello");
         }
         let out = buffer.into_cow();
-        assert!(matches!(out, Cow::Borrowed(_)));
+        core::assert_matches!(out, Cow::Borrowed(_));
         assert!(core::ptr::eq(out.as_ptr(), input.as_ptr()));
     }
 }

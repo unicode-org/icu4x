@@ -3154,7 +3154,7 @@ mod test {
         let collator = collator_en(Strength::Identical);
         let mut k = [0u8; 0];
         let res = collator.write_sort_key_to("áAbc", &mut k[..]);
-        assert!(matches!(res, Err(TooSmall { .. })));
+        core::assert_matches!(res, Err(TooSmall { .. }));
     }
 
     #[test]
@@ -3163,7 +3163,7 @@ mod test {
         let collator = collator_en(Strength::Identical);
         let mut k = [0u8; 5];
         let res = collator.write_sort_key_to("áAbc", &mut k[..]);
-        assert!(matches!(res, Err(TooSmall { .. })));
+        core::assert_matches!(res, Err(TooSmall { .. }));
     }
 
     #[test]
@@ -3172,7 +3172,7 @@ mod test {
         let collator = collator_en(Strength::Identical);
         let mut k = [0u8; 20];
         let res = collator.write_sort_key_to("áAbc", &mut k[..]);
-        assert!(matches!(res, Err(TooSmall { .. })));
+        core::assert_matches!(res, Err(TooSmall { .. }));
     }
 
     #[test]
@@ -3200,7 +3200,7 @@ mod test {
         const STR16: &[u16] = &[0x68, 0x65, 0x6c, 0x6c, 0x6f];
         let mut k = [0u8; 4];
         let res = collator.write_sort_key_utf16_to(STR16, &mut k[..]);
-        assert!(matches!(res, Err(TooSmall { .. })));
+        core::assert_matches!(res, Err(TooSmall { .. }));
     }
 
     #[test]

@@ -378,13 +378,13 @@ fn test_script_locales() {
 
     // A script locale that is not in CLDR's parent locales has no data.
     assert!(!ids.contains(&DataIdentifierCow::from_locale(data_locale!("ru-Latn"))));
-    assert!(matches!(
+    core::assert_matches!(
         load(data_locale!("ru-Latn")),
         Err(DataError {
             kind: DataErrorKind::IdentifierNotFound,
             ..
         })
-    ));
+    );
 }
 
 #[test]

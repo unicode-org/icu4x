@@ -657,8 +657,8 @@ fn test_utf8_errors_not_borrowed() {
     ] {
         let normalized_nfc = nfc.normalize_utf8(input);
         let normalized_nfd = nfd.normalize_utf8(input);
-        assert!(matches!(normalized_nfc, Cow::Owned(_)));
-        assert!(matches!(normalized_nfd, Cow::Owned(_)));
+        core::assert_matches!(normalized_nfc, Cow::Owned(_));
+        core::assert_matches!(normalized_nfd, Cow::Owned(_));
         assert_eq!(normalized_nfc, expected);
         assert_eq!(normalized_nfd, expected);
         let suffix = input.strip_prefix(prefix.as_bytes()).unwrap();
@@ -669,10 +669,10 @@ fn test_utf8_errors_not_borrowed() {
     }
 
     // Literal U+FFFD is well-formed and may stay borrowed.
-    assert!(matches!(
+    core::assert_matches!(
         nfc.normalize_utf8("a\u{FFFD}b".as_bytes()),
         Cow::Borrowed("a\u{FFFD}b")
-    ));
+    );
     assert_eq!(
         nfc.split_normalized_utf8(b"a\xEF\xBF\xBD\xFFb"),
         ("a\u{FFFD}", &b"\xFFb"[..])
@@ -962,8 +962,8 @@ fn test_utf16_errors_not_borrowed() {
     ] {
         let normalized_nfc = nfc.normalize_utf16(input);
         let normalized_nfd = nfd.normalize_utf16(input);
-        assert!(matches!(normalized_nfc, Cow::Owned(_)));
-        assert!(matches!(normalized_nfd, Cow::Owned(_)));
+        core::assert_matches!(normalized_nfc, Cow::Owned(_));
+        core::assert_matches!(normalized_nfd, Cow::Owned(_));
         assert_eq!(&*normalized_nfc, expected);
         assert_eq!(&*normalized_nfd, expected);
         let suffix = input.strip_prefix(prefix).unwrap();
@@ -974,10 +974,10 @@ fn test_utf16_errors_not_borrowed() {
     }
 
     // Literal U+FFFD is well-formed and may stay borrowed.
-    assert!(matches!(
+    core::assert_matches!(
         nfc.normalize_utf16(&[0x0061, 0xFFFD, 0x0062]),
         Cow::Borrowed(&[0x0061, 0xFFFD, 0x0062])
-    ));
+    );
     assert_eq!(
         nfc.split_normalized_utf16(&[0x0061, 0xFFFD, 0xD800, 0x0062]),
         (&[0x0061u16, 0xFFFDu16][..], &[0xD800u16, 0x0062u16][..])

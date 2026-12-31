@@ -802,7 +802,7 @@ mod tests {
     fn test_codepointinversionlist_try_from_vec_error() {
         let check = vec![0x1, 0x1, 0x2, 0x3, 0x4];
         let set = CodePointInversionList::try_from_u32_inversion_list_slice(&check);
-        assert!(matches!(set, Err(InvalidSetError(_))));
+        core::assert_matches!(set, Err(InvalidSetError(_)));
         if let Err(InvalidSetError(actual)) = set {
             assert_eq!(
                 &check,

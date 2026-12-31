@@ -52,7 +52,7 @@ fn test_option() {
     let json = serde_json::to_string(&data_orig).expect("serialize");
     let data_new = serde_json::from_str::<Demo>(&json).expect("deserialize");
     assert_eq!(data_orig, data_new);
-    assert!(matches!(data_new.0, Some(Cow::Borrowed(_))));
+    core::assert_matches!(data_new.0, Some(Cow::Borrowed(_)));
 }
 
 #[test]
@@ -66,7 +66,7 @@ fn test_tuple() {
     let json = serde_json::to_string(&data_orig).expect("serialize");
     let data_new = serde_json::from_str::<Demo>(&json).expect("deserialize");
     assert_eq!(data_orig, data_new);
-    assert!(matches!(data_new.0, (Cow::Borrowed(_), Cow::Borrowed(_))));
+    core::assert_matches!(data_new.0, (Cow::Borrowed(_), Cow::Borrowed(_)));
 }
 
 #[test]
@@ -78,5 +78,5 @@ fn test_array() {
     let json = serde_json::to_string(&data_orig).expect("serialize");
     let data_new = serde_json::from_str::<Demo>(&json).expect("deserialize");
     assert_eq!(data_orig, data_new);
-    assert!(matches!(data_new.0, [Cow::Borrowed(_)]));
+    core::assert_matches!(data_new.0, [Cow::Borrowed(_)]);
 }

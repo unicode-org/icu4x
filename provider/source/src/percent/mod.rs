@@ -307,13 +307,13 @@ fn test_numbering_systems() {
             ),
             ..Default::default()
         });
-        assert!(matches!(
+        core::assert_matches!(
             result,
             Err(DataError {
                 kind: DataErrorKind::IdentifierNotFound,
                 ..
             })
-        ));
+        );
     }
 }
 

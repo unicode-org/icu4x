@@ -327,9 +327,9 @@ fn test_concatenate() {
             let result = formatter.of(cas.input_1);
             assert_eq!(result, cas.expected, "{cas:?}");
             if cas.should_borrow {
-                assert!(matches!(result, Cow::Borrowed(_)), "{cas:?}");
+                core::assert_matches!(result, Cow::Borrowed(_), "{cas:?}");
             } else {
-                assert!(matches!(result, Cow::Owned(_)), "{cas:?}");
+                core::assert_matches!(result, Cow::Owned(_), "{cas:?}");
                 let result = result.into_owned();
                 assert_eq!(result.capacity(), result.len(), "{cas:?}");
             }
@@ -375,9 +375,9 @@ fn test_concatenate() {
             assert_try_writeable_eq!(borrowed, cas.expected, cas.single_result, "{cas:?}");
             let cow = borrowed.write_to_string();
             if cas.should_borrow {
-                assert!(matches!(cow, Cow::Borrowed(_)), "{cas:?}");
+                core::assert_matches!(cow, Cow::Borrowed(_), "{cas:?}");
             } else {
-                assert!(matches!(cow, Cow::Owned(_)), "{cas:?}");
+                core::assert_matches!(cow, Cow::Owned(_), "{cas:?}");
                 let result = cow.into_owned();
                 assert_eq!(result.capacity(), result.len(), "{cas:?}");
             }

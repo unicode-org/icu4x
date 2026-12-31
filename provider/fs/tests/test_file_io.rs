@@ -55,14 +55,12 @@ fn test_errors() {
                 ..Default::default()
             });
 
-        assert!(
-            matches!(
-                err,
-                Err(DataError {
-                    kind: DataErrorKind::IdentifierNotFound,
-                    ..
-                })
-            ),
+        core::assert_matches!(
+            err,
+            Err(DataError {
+                kind: DataErrorKind::IdentifierNotFound,
+                ..
+            }),
             "{err:?}"
         );
 
@@ -71,14 +69,12 @@ fn test_errors() {
         let err: Result<DataResponse<WrongV1>, DataError> =
             provider.as_deserializing().load(Default::default());
 
-        assert!(
-            matches!(
-                err,
-                Err(DataError {
-                    kind: DataErrorKind::MarkerNotFound,
-                    ..
-                })
-            ),
+        core::assert_matches!(
+            err,
+            Err(DataError {
+                kind: DataErrorKind::MarkerNotFound,
+                ..
+            }),
             "{err:?}"
         );
     }
@@ -199,11 +195,11 @@ fn test_singleton() {
     };
     let err = DataProvider::<HelloSingletonV1>::load(&provider.as_deserializing(), req_invalid)
         .unwrap_err();
-    assert!(matches!(err.kind, DataErrorKind::InvalidRequest));
+    core::assert_matches!(err.kind, DataErrorKind::InvalidRequest);
 
     // Missing singleton MarkerNotFound
     let err = DataProvider::<HelloMissingV1>::load(&provider.as_deserializing(), req).unwrap_err();
-    assert!(matches!(err.kind, DataErrorKind::MarkerNotFound));
+    core::assert_matches!(err.kind, DataErrorKind::MarkerNotFound);
 
     std::fs::remove_dir_all(&tmp_dir).unwrap();
 }

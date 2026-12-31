@@ -108,7 +108,7 @@ mod tests {
     #[test]
     fn test_try_from_range_error() {
         let check = CodePointInversionList::try_from('A'..'A');
-        assert!(matches!(check, Err(RangeError(65, 65))));
+        core::assert_matches!(check, Err(RangeError(65, 65)));
     }
 
     #[test]
@@ -123,7 +123,7 @@ mod tests {
     #[test]
     fn test_try_from_range_inclusive_err() {
         let check = CodePointInversionList::try_from('B'..'A');
-        assert!(matches!(check, Err(RangeError(66, 65))));
+        core::assert_matches!(check, Err(RangeError(66, 65)));
     }
 
     #[test]
@@ -145,7 +145,7 @@ mod tests {
     #[test]
     fn test_try_from_range_to_err() {
         let check = CodePointInversionList::try_from(..(0x0 as char));
-        assert!(matches!(check, Err(RangeError(0, 0))));
+        core::assert_matches!(check, Err(RangeError(0, 0)));
     }
 
     #[test]

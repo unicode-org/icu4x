@@ -189,14 +189,12 @@ mod test {
 
         let provider = BlobDataProvider::try_new_from_blob(blob.into()).unwrap();
 
-        assert!(
-            matches!(
-                provider.load_data(HelloWorldV1::INFO, Default::default()),
-                Err(DataError {
-                    kind: DataErrorKind::IdentifierNotFound,
-                    ..
-                })
-            ),
+        core::assert_matches!(
+            provider.load_data(HelloWorldV1::INFO, Default::default()),
+            Err(DataError {
+                kind: DataErrorKind::IdentifierNotFound,
+                ..
+            }),
             "Empty blob test"
         );
     }
@@ -217,33 +215,27 @@ mod test {
 
         let provider = BlobDataProvider::try_new_from_blob(blob.into()).unwrap();
 
-        assert!(
-            matches!(
-                provider.load_data(
-                    HelloSingletonV1::INFO,
-                    DataRequest {
-                        id: DataIdentifierBorrowed::for_locale(&icu_locale_core::data_locale!(
-                            "de"
-                        )),
-                        ..Default::default()
-                    }
-                ),
-                Err(DataError {
-                    kind: DataErrorKind::InvalidRequest,
-                    ..
-                })
+        core::assert_matches!(
+            provider.load_data(
+                HelloSingletonV1::INFO,
+                DataRequest {
+                    id: DataIdentifierBorrowed::for_locale(&icu_locale_core::data_locale!("de")),
+                    ..Default::default()
+                }
             ),
+            Err(DataError {
+                kind: DataErrorKind::InvalidRequest,
+                ..
+            }),
             "Singleton blob test"
         );
 
-        assert!(
-            matches!(
-                provider.load_data(HelloSingletonV1::INFO, Default::default()),
-                Err(DataError {
-                    kind: DataErrorKind::IdentifierNotFound,
-                    ..
-                })
-            ),
+        core::assert_matches!(
+            provider.load_data(HelloSingletonV1::INFO, Default::default()),
+            Err(DataError {
+                kind: DataErrorKind::IdentifierNotFound,
+                ..
+            }),
             "Singleton blob test"
         );
     }

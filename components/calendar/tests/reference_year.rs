@@ -114,17 +114,14 @@ where
                 options.overflow = Some(Overflow::Reject);
                 let reject_result = Date::try_from_fields(fields, options, cal);
                 if md_validity == ValidityState::ChineseConstrain {
-                    assert!(matches!(
-                        reject_result,
-                        Err(DateFromFieldsError::MonthNotInYear)
-                    ))
+                    core::assert_matches!(reject_result, Err(DateFromFieldsError::MonthNotInYear))
                 } else if valid_day_number == day_number {
                     assert_eq!(reject_result, Ok(reference_date));
                 } else {
-                    assert!(matches!(
+                    core::assert_matches!(
                         reject_result,
                         Err(DateFromFieldsError::InvalidDay { .. })
-                    ))
+                    )
                 }
 
                 // Constrain *must* constrain to the last valid day in
@@ -145,10 +142,7 @@ where
                 // Test that ordinal months cause it to fail (even if the month code is still set)
                 fields.ordinal_month = Some(month_number);
                 let ordinal_result = Date::try_from_fields(fields, options, cal);
-                assert!(matches!(
-                    ordinal_result,
-                    Err(DateFromFieldsError::NotEnoughFields)
-                ));
+                core::assert_matches!(ordinal_result, Err(DateFromFieldsError::NotEnoughFields));
             }
         }
     }
