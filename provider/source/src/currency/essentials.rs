@@ -2,6 +2,7 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
+use super::symbols::currency_patterns;
 use crate::IterableDataProviderCached;
 use crate::SourceDataProvider;
 use crate::cldr_serde;
@@ -29,13 +30,18 @@ impl DataProvider<CurrencyEssentialsV1> for SourceDataProvider {
             .numbers()
             .read_and_parse(req.id.locale, "numbers.json")?;
 
-        let nsname = if !req.id.marker_attributes.is_empty() {
-            req.id.marker_attributes.as_str()
-        } else {
+        // The attributes are a numbering system, or a currency that has its own pattern.
+        let attributes = req.id.marker_attributes.as_str();
+        let own_pattern = currency_patterns(self, req.id.locale)?
+            .get(attributes)
+            .and_then(|currency| currency.pattern.as_ref());
+        let nsname = if attributes.is_empty() || own_pattern.is_some() {
             &numbers_resource.main.value.numbers.default_numbering_system
+        } else {
+            attributes
         };
 
-        let result = extract_currency_essentials(numbers_resource, nsname);
+        let result = extract_currency_essentials(numbers_resource, nsname, own_pattern);
 
         Ok(DataResponse {
             metadata: Default::default(),
@@ -46,13 +52,56 @@ impl DataProvider<CurrencyEssentialsV1> for SourceDataProvider {
 
 impl IterableDataProviderCached<CurrencyEssentialsV1> for SourceDataProvider {
     fn iter_ids_cached(&self) -> Result<HashSet<DataIdentifierCow<'static>>, DataError> {
-        super::iter_numsys_pattern_ids(self, |patterns| !patterns.standard.positive.is_empty())
+        let mut ids = super::iter_numsys_pattern_ids(self, |patterns| {
+            !patterns.standard.positive.is_empty()
+        })?;
+
+        // The currencies that have their own pattern.
+        for locale in self.cldr()?.numbers().list_locales()? {
+            for (iso_code, currency) in currency_patterns(self, &locale)? {
+                if currency.pattern.is_some()
+                    && let Ok(attributes) = DataMarkerAttributes::try_from_string(iso_code.clone())
+                {
+                    ids.insert(DataIdentifierCow::from_owned(attributes, locale));
+                }
+            }
+        }
+        Ok(ids)
     }
 }
 
+/// Adds a space between the currency and the number, if there is none. This is what the
+/// `alphaNextToNumber` patterns do, but CLDR has no such variant for a currency's own pattern.
+///
+/// The space is the `<insertBetween>` of `<currencySpacing>`, which is the same in all locales.
+fn alpha_next_to_number(pattern: &NumberPattern) -> NumberPattern {
+    use NumberPatternItem::{Currency, Literal, MandatoryDigit, OptionalDigit};
+
+    let add_space = |items: &Vec<NumberPatternItem>| {
+        let mut result = Vec::new();
+        for item in items {
+            if let (Some(Currency), MandatoryDigit | OptionalDigit)
+            | (Some(MandatoryDigit | OptionalDigit), Currency) = (result.last(), item)
+            {
+                result.push(Literal("\u{a0}".into()));
+            }
+            result.push(item.clone());
+        }
+        result
+    };
+
+    NumberPattern {
+        positive: add_space(&pattern.positive),
+        negative: pattern.negative.as_ref().map(add_space),
+    }
+}
+
+/// Builds the patterns of a locale and numbering system, or of a currency that has its own
+/// pattern there.
 fn extract_currency_essentials<'data>(
     numbers_resource: &cldr_serde::numbers::Resource,
     numsys_name: &str,
+    own_pattern: Option<&NumberPattern>,
 ) -> Result<CurrencyEssentials<'data>, DataError> {
     let numbers_block = &numbers_resource.main.value.numbers;
     let currency_formats = numbers_block
@@ -65,13 +114,23 @@ fn extract_currency_essentials<'data>(
     // currency pattern (verified during ID iteration in `iter_ids_cached`). Therefore, if this pattern
     // is missing or empty when `load` is called directly, the requested locale data is unsupported
     // or malformed, so we treat the identifier as not found.
-    let standard = &currency_formats.standard;
-    if standard.positive.is_empty() {
+    if currency_formats.standard.positive.is_empty() {
         return Err(DataErrorKind::IdentifierNotFound.into_error());
     }
-    let standard_alpha_next_to_number = currency_formats.standard_alpha_next_to_number.as_ref();
-    let accounting = currency_formats.accounting.as_ref();
-    let accounting_alpha_next_to_number = currency_formats.accounting_alpha_next_to_number.as_ref();
+
+    // A currency's own pattern replaces all the patterns of the locale, also the accounting
+    // ones, so that the symbol is always on the same side of the number. If it is the same as
+    // the standard pattern (`TRY` in `tr`), it replaces nothing.
+    let own_pattern = own_pattern.filter(|own| **own != currency_formats.standard);
+    let own_alpha_next_to_number = own_pattern.map(alpha_next_to_number);
+    let own_alpha_next_to_number = own_alpha_next_to_number.as_ref();
+
+    let standard = own_pattern.unwrap_or(&currency_formats.standard);
+    let standard_alpha_next_to_number =
+        own_alpha_next_to_number.or(currency_formats.standard_alpha_next_to_number.as_ref());
+    let accounting = own_pattern.or(currency_formats.accounting.as_ref());
+    let accounting_alpha_next_to_number =
+        own_alpha_next_to_number.or(currency_formats.accounting_alpha_next_to_number.as_ref());
 
     let (minus_sign, plus_sign) =
         if let Some(symbols) = numbers_block.numsys_data.symbols.get(numsys_name) {
@@ -286,4 +345,60 @@ fn test_essentials() {
     // `en` has no explicit standard negative subpattern, so `get_negative` is `None`
     // and the formatter falls back to the positive pattern, applying the sign itself.
     assert!(en.get().get_negative(dollar).is_none());
+}
+
+#[test]
+fn test_own_pattern() {
+    use icu::locale::data_locale;
+    use writeable::assert_writeable_eq;
+
+    let provider = SourceDataProvider::new_testing();
+
+    // `fr` has the symbol after the number, and parentheses for accounting. The own pattern
+    // of a currency replaces both.
+    let numbers = provider.cldr().unwrap().numbers();
+    let fr = numbers
+        .read_and_parse(&data_locale!("fr"), "numbers.json")
+        .unwrap();
+    let own = NumberPattern::try_from_str("¤#,##0.00").unwrap();
+    let essentials = extract_currency_essentials(fr, "latn", Some(&own)).unwrap();
+
+    let euro = SymbolEdgeLetters::Neither;
+    let eur = SymbolEdgeLetters::Both;
+    assert_writeable_eq!(essentials.get_positive(euro).interpolate((3, "€")), "€3");
+    assert_writeable_eq!(
+        essentials.get_positive(eur).interpolate((3, "EUR")),
+        "EUR 3"
+    );
+    let accounting = essentials.get_positive_accounting(euro);
+    assert_writeable_eq!(accounting.interpolate((3, "€")), "€3");
+    let accounting = essentials.get_positive_accounting(eur);
+    assert_writeable_eq!(accounting.interpolate((3, "EUR")), "EUR 3");
+    assert!(essentials.get_negative(euro).is_none());
+    assert!(essentials.get_negative_accounting(euro).is_none());
+
+    // The space goes on the side of the number, also in a negative subpattern.
+    let own = NumberPattern::try_from_str("#,##0.00¤;(#,##0.00¤)").unwrap();
+    assert_eq!(
+        alpha_next_to_number(&own).to_string(),
+        "#,##0.00 ¤;(#,##0.00 ¤)"
+    );
+
+    // The own pattern of `TRY` in `tr` is the same as the standard one, so `TRY` has all the
+    // patterns of the locale, with parentheses for accounting.
+    let load = |attributes| -> DataPayload<CurrencyEssentialsV1> {
+        let id = DataIdentifierBorrowed::for_marker_attributes_and_locale(
+            attributes,
+            &data_locale!("tr"),
+        );
+        let req = DataRequest {
+            id,
+            ..Default::default()
+        };
+        provider.load(req).unwrap().payload
+    };
+    let lira = load(data_marker_attributes!("TRY"));
+    assert_eq!(lira.get(), load(Default::default()).get());
+    let negative = lira.get().get_negative_accounting(euro).unwrap();
+    assert_writeable_eq!(negative.interpolate((3, "₺")), "(₺3)");
 }

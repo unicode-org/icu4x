@@ -7,6 +7,7 @@
 //! Sample file:
 //! <https://github.com/unicode-org/cldr-json/blob/master/cldr-json/cldr-numbers-full/main/en/currencies.json>
 
+use super::super::numbers::NumberPattern;
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
@@ -44,6 +45,9 @@ pub(crate) struct CurrencyPatterns {
 
     #[serde(rename = "displayName-count-other")]
     pub(crate) other: Option<String>,
+
+    /// Pattern override for this currency (UTS 35 `<currency><pattern>`).
+    pub(crate) pattern: Option<NumberPattern>,
 
     /// Decimal separator override for this currency (UTS 35 `<currency><decimal>`).
     pub(crate) decimal: Option<String>,

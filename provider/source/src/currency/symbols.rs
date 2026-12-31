@@ -108,7 +108,7 @@ impl IterableDataProviderCached<CurrencySymbolsV1> for SourceDataProvider {
 }
 
 /// Returns the `currencies.json` entries of `locale`, keyed by ISO code.
-fn currency_patterns<'a>(
+pub(super) fn currency_patterns<'a>(
     provider: &'a SourceDataProvider,
     locale: &DataLocale,
 ) -> Result<&'a BTreeMap<String, CurrencyPatterns>, DataError> {
