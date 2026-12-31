@@ -16,9 +16,9 @@
 #[macro_export]
 macro_rules! __impl_normalizer_nfc_v2 {
     ($ provider : ty) => {
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         const _: () = <$provider>::MUST_USE_MAKE_PROVIDER_MACRO;
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl $provider {
             #[doc(hidden)]
             pub const SINGLETON_NORMALIZER_NFC_V2: &'static <icu::normalizer::provider::NormalizerNfcV2 as icu_provider::DynamicDataMarker>::DataStruct = &icu::normalizer::provider::CanonicalCompositionsV2 {
@@ -30,7 +30,7 @@ macro_rules! __impl_normalizer_nfc_v2 {
                 linear24: unsafe { zerovec::ZeroVec::from_bytes_unchecked(b"\x07\x03\0\xC9\x05\x01\x07\x03\0\xE4\x05\x01\xBA\x10\x01\x9A\x10\x01\xBA\x10\x01\x9C\x10\x01\xBA\x10\x01\xAB\x10\x01'\x11\x01.\x11\x01'\x11\x01/\x11\x01>\x13\x01K\x13\x01W\x13\x01L\x13\x01\xC9\x13\x01\x83\x13\x01\xBB\x13\x01\x85\x13\x01\xC2\x13\x01\x8E\x13\x01\xC9\x13\x01\x91\x13\x01\xB8\x13\x01\xC7\x13\x01\xC2\x13\x01\xC5\x13\x01\xC9\x13\x01\xC8\x13\x01\xB0\x14\x01\xBC\x14\x01\xBA\x14\x01\xBB\x14\x01\xBD\x14\x01\xBE\x14\x01\xAF\x15\x01\xBA\x15\x01\xAF\x15\x01\xBB\x15\x010\x19\x018\x19\x01\x1Ea\x01!a\x01\x1Fa\x01#a\x01 a\x01%a\x01)a\x01\"a\x01\x1Fa\x01&a\x01 a\x01(a\x01\x1Fa\x01'a\x01\x1Fa\x01$a\x01gm\x01im\x01gm\x01hm\x01gm\x01jm\x01") },
             };
         }
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::DataProvider<icu::normalizer::provider::NormalizerNfcV2> for $provider {
             fn load(&self, req: icu_provider::DataRequest) -> Result<icu_provider::DataResponse<icu::normalizer::provider::NormalizerNfcV2>, icu_provider::DataError> {
                 if req.id.locale.is_unknown() {
@@ -43,7 +43,7 @@ macro_rules! __impl_normalizer_nfc_v2 {
     };
     ($ provider : ty , ITER) => {
         __impl_normalizer_nfc_v2!($provider);
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::IterableDataProvider<icu::normalizer::provider::NormalizerNfcV2> for $provider {
             fn iter_ids(&self) -> Result<std::collections::BtreeSet<icu_provider::DataIdentifierCow<'static>>, icu_provider::DataError> {
                 Ok([Default::default()].into_iter().collect())
@@ -52,7 +52,7 @@ macro_rules! __impl_normalizer_nfc_v2 {
     };
     ($ provider : ty , DRY) => {
         __impl_normalizer_nfc_v2!($provider);
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::DryDataProvider<icu::normalizer::provider::NormalizerNfcV2> for $provider {
             fn dry_load(&self, req: icu_provider::DataRequest) -> Result<icu_provider::DataResponseMetadata, icu_provider::DataError> {
                 if req.id.locale.is_unknown() {
@@ -65,7 +65,7 @@ macro_rules! __impl_normalizer_nfc_v2 {
     };
     ($ provider : ty , DRY , ITER) => {
         __impl_normalizer_nfc_v2!($provider);
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::DryDataProvider<icu::normalizer::provider::NormalizerNfcV2> for $provider {
             fn dry_load(&self, req: icu_provider::DataRequest) -> Result<icu_provider::DataResponseMetadata, icu_provider::DataError> {
                 if req.id.locale.is_unknown() {
@@ -75,7 +75,7 @@ macro_rules! __impl_normalizer_nfc_v2 {
                 }
             }
         }
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::IterableDataProvider<icu::normalizer::provider::NormalizerNfcV2> for $provider {
             fn iter_ids(&self) -> Result<std::collections::BtreeSet<icu_provider::DataIdentifierCow<'static>>, icu_provider::DataError> {
                 Ok([Default::default()].into_iter().collect())

@@ -18,9 +18,9 @@
 #[macro_export]
 macro_rules! __impl_locale_names_language_short_heavy_v1 {
     ($ provider : ty) => {
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         const _: () = <$provider>::MUST_USE_MAKE_PROVIDER_MACRO;
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl $provider {
             const DATA_LOCALE_NAMES_LANGUAGE_SHORT_HEAVY_V1: icu_provider::baked::zerotrie::DataForVarULEs<icu::locale::provider::names::LocaleNamesLanguageShortHeavyV1> = {
                 const TRIE: icu_provider::baked::zerotrie::ZeroTrieSimpleAscii<&'static [u8]> = icu_provider::baked::zerotrie::ZeroTrieSimpleAscii { store: b"\xE1yabcdefghijklmnopqrstuvxyz\0\0\0\0\0\0\0\0\x01\x01\x01\x01\x01\x01\x01\x02\x02\x02\x02\x02\x02\x02\x02\x02\x19Pjo\x8F\xBC\xD0\xE9\x02\x08o|\xBA\xD5\xE3\x08\x0E\x13]\x87\xA8\xB7\xBE\xC4\xC4fmrs\x04\x08\x0C\x1Eaz\x80\x1Eaz\x81\x1Eaz\x82t\x1Eaz\x83\xC6aglnrs\x04\x08\r\x11\x1C\x1Eaz\x84\x1Eaz\x85o\x1Eaz\x86\x1Eaz\x87\xC2\x1Ex\x03az\x88\x1Eaz\x89\xC2\x1E-\x03az\x8ACyrl\x1Eaz\x85\xC4ahos\x04\t\x0E\x1Eaz\x8Br\x1Eaz\x8Cp\x1Eaz\x8D\x1Eaz\x8Ea\x1Eaz\x88\xC5lnost\x04\x08\r\x11\x1Eaz\x8F\x1Eaz\x80\x1Eaz\x90\0\x1Eaz\x83\x1Eaz\x90\x01\xC6afiory\x05\x0F\x14\x18\x1D\x1Eaz\x90\x02-Adlm\x1Eaz\x90\x03l\x1Eaz\x80\x1Eaz\x88\x1Eaz\x90\x04\x1Eaz\x80\xC3adu\x05\t\x1Eaz\x90\x05\x1Eaz\x80\x1Eaz\x90\x06\xC4airu\x04\t\r\x1Eaz\x80\x1Eaz\x90\x07\x1Eaz\x8A\x1Eaz\x88\xC4adgt\x04\x08\x0C\x1Eaz\x88\x1Eaz\x80\x1Eaz\x80\x1Eaz\x90\x08a\x1Eaz\x90\t\xC7emnosxy\x05\n\x0F'-Ta\x1Eaz\x88\x1Eaz\x90\n\x1Eaz\x90\x0B\xC2\x1Ek\x04az\x90\x0C\xC2\x1E-\x04az\x90\rLatn\x1Eaz\x80h\x1Eaz\x90\x0Ev\xC2\x1E-\x04az\x90\x0F\xC3DOT\x08\x10eva\x1Eaz\x90\x07rya\x1Eaz\x90\x10elu\x1Eaz\x90\x11\x1Eaz\x90\x12\xC2ot\x05\x1Eaz\x90\x13\x1Eaz\x88\xC9aiklnrsty\x06\x0B\x0F\x14\x19\x1E\"'i\x1Eaz\x90\x14\x1Eaz\x90\x15\x1Eaz\x85\x1Eaz\x90\x16\x1Eaz\x90\x17\x1Eaz\x90\r\x1Eaz\x80\x1Eaz\x90\x18\x1Eaz\x90\x19\xC4eloq\x05\t\r\x1Eaz\x90\x14\x1Eaz\x80\x1Eaz\x88o\x1Eaz\x90\x1A\xC2mr\x05\x1Eaz\x90\x1B\x1Eaz\x90\x1C\xC5aclst\x05\x0B\x0F\x14\x1Eaz\x90\x1Dm\x1Eaz\x90\x1E\x1Eaz\x8A\x1Eaz\x90\x1F-PT\x1Eaz\x88u\x1Eaz\x90 m\x1Eaz\x88\xC9cdilqrvwy\x05\n\x0F\x14\x19(-2\x1Eaz\x90!\x1Eaz\x90\"\x1Eaz\x90#\x1Eaz\x90$\x1Eaz\x90%\xC2\x1E-\x03az\x85Latn\x1Eaz\x8A\x1Eaz\x90&\x1Eaz\x90'r\x1Eaz\x90(\xC6aehiko\x05\n\x0F\x14\x19\x1Eaz\x90)\x1Eaz\x90*\x1Eaz\x90+\x1Eaz\x90,\x1Eaz\x90-\x1Eaz\x90.\xC3krz\x05\n\x1Eaz\x90/\x1Eaz\x900\xC2\x1E-\x04az\x901Cyrl\x1Eaz\x902\xC2ei\x06c\x1Eaz\x90\x08\x1Eaz\x903nr\x1Eaz\x90\x07o\x1Eaz\x904\xC2hu\x05\x1Eaz\x905\x1Eaz\x906" };
@@ -28,7 +28,7 @@ macro_rules! __impl_locale_names_language_short_heavy_v1 {
                 unsafe { icu_provider::baked::zerotrie::DataForVarULEs::from_trie_and_values_unchecked(TRIE, VALUES) }
             };
         }
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::DataProvider<icu::locale::provider::names::LocaleNamesLanguageShortHeavyV1> for $provider {
             fn load(&self, req: icu_provider::DataRequest) -> Result<icu_provider::DataResponse<icu::locale::provider::names::LocaleNamesLanguageShortHeavyV1>, icu_provider::DataError> {
                 let mut metadata = icu_provider::DataResponseMetadata::default();
@@ -54,7 +54,7 @@ macro_rules! __impl_locale_names_language_short_heavy_v1 {
     };
     ($ provider : ty , ITER) => {
         __impl_locale_names_language_short_heavy_v1!($provider);
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::IterableDataProvider<icu::locale::provider::names::LocaleNamesLanguageShortHeavyV1> for $provider {
             fn iter_ids(&self) -> Result<std::collections::BTreeSet<icu_provider::DataIdentifierCow<'static>>, icu_provider::DataError> {
                 Ok(icu_provider::baked::DataStore::iter(&Self::DATA_LOCALE_NAMES_LANGUAGE_SHORT_HEAVY_V1).collect())

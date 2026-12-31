@@ -18,9 +18,9 @@
 #[macro_export]
 macro_rules! __impl_timezone_names_generic_long_v1 {
     ($ provider : ty) => {
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         const _: () = <$provider>::MUST_USE_MAKE_PROVIDER_MACRO;
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl $provider {
             #[doc(hidden)]
             pub const TIMEZONE_NAMES_GENERIC_LONG_V1_CHECKSUM: u64 = 17900563160711936613u64;
@@ -1821,7 +1821,7 @@ macro_rules! __impl_timezone_names_generic_long_v1 {
                 unsafe { icu_provider::baked::zerotrie::Data::from_trie_and_values_unchecked(TRIE, VALUES) }
             };
         }
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::DataProvider<icu::datetime::provider::time_zones::TimezoneNamesGenericLongV1> for $provider {
             fn load(&self, req: icu_provider::DataRequest) -> Result<icu_provider::DataResponse<icu::datetime::provider::time_zones::TimezoneNamesGenericLongV1>, icu_provider::DataError> {
                 let mut metadata = icu_provider::DataResponseMetadata::default().with_checksum(Self::TIMEZONE_NAMES_GENERIC_LONG_V1_CHECKSUM);
@@ -1847,7 +1847,7 @@ macro_rules! __impl_timezone_names_generic_long_v1 {
     };
     ($ provider : ty , ITER) => {
         __impl_timezone_names_generic_long_v1!($provider);
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::IterableDataProvider<icu::datetime::provider::time_zones::TimezoneNamesGenericLongV1> for $provider {
             fn iter_ids(&self) -> Result<std::collections::BTreeSet<icu_provider::DataIdentifierCow<'static>>, icu_provider::DataError> {
                 Ok(icu_provider::baked::DataStore::iter(&Self::DATA_TIMEZONE_NAMES_GENERIC_LONG_V1).collect())

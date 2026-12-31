@@ -19,9 +19,9 @@
 #[macro_export]
 macro_rules! __impl_relativetime_minute_narrow_v1 {
     ($ provider : ty) => {
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         const _: () = <$provider>::MUST_USE_MAKE_PROVIDER_MACRO;
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl $provider {
             const DATA_RELATIVETIME_MINUTE_NARROW_V1: icu_provider::baked::zerotrie::Data<icu::experimental::relativetime::provider::RelativetimeMinuteNarrowV1> = {
                 const TRIE: icu_provider::baked::zerotrie::ZeroTrieSimpleAscii<&'static [u8]> = icu_provider::baked::zerotrie::ZeroTrieSimpleAscii { store: b"\xD6abcdefghijklmnoprstuvz\x02\x10\x1B\"9HPbjm\x82\x8F\x97\x9F\xA2\xA8\xB0\xC0\xC3\xC6\xCAz\x80\xC3grs\x01\x02\x81\x82-Cyrl\x83\xC3hoy\x02\x04r\x84p\x85\x86\xC2es\x01\x87b\x88\xC3lno\x01\x10\x89\x8A-\xC30AC\x03\x0501\x8BU\x8CA\x8C\x8D\xC3for\x06\x07-Adlm\x8E\x8F\x90\0\xC2ad\x02\x90\x01\x90\x02\xC3isu\x07\n-Latn\x90\x03b\x90\x04\x90\x05\xC2gs\x02\x90\x06\x90\x07a\x90\x08\xC3eoy\x03\ra\x90\tk\x90\n-Latn\x90\x0B\x90\x0C\xC3blv\x02\x05\x90\rd\x90\x0E\x90\x0F\xC2it\x02\x90\x10\x90\x11\xC2no\x02\x90\x12\x90\x13m\x90\x14t-PT\x90\x15\xC2ou\x02\x90\x16\x90\x17\xC4cdlv\x02\x04\x06\x90\x18\x90\x19\x90\x1A\x90\x1Ba\x90\x1Ck\x90\x1Dec\x90\x1E\xC2hu\x05-HK\x90\x1F\x90 " };
@@ -29,7 +29,7 @@ macro_rules! __impl_relativetime_minute_narrow_v1 {
                 unsafe { icu_provider::baked::zerotrie::Data::from_trie_and_values_unchecked(TRIE, VALUES) }
             };
         }
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::DataProvider<icu::experimental::relativetime::provider::RelativetimeMinuteNarrowV1> for $provider {
             fn load(&self, req: icu_provider::DataRequest) -> Result<icu_provider::DataResponse<icu::experimental::relativetime::provider::RelativetimeMinuteNarrowV1>, icu_provider::DataError> {
                 let mut metadata = icu_provider::DataResponseMetadata::default();
@@ -55,7 +55,7 @@ macro_rules! __impl_relativetime_minute_narrow_v1 {
     };
     ($ provider : ty , ITER) => {
         __impl_relativetime_minute_narrow_v1!($provider);
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::IterableDataProvider<icu::experimental::relativetime::provider::RelativetimeMinuteNarrowV1> for $provider {
             fn iter_ids(&self) -> Result<std::collections::BTreeSet<icu_provider::DataIdentifierCow<'static>>, icu_provider::DataError> {
                 Ok(icu_provider::baked::DataStore::iter(&Self::DATA_RELATIVETIME_MINUTE_NARROW_V1).collect())

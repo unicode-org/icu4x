@@ -18,9 +18,9 @@
 #[macro_export]
 macro_rules! __impl_locale_names_variant_v0 {
     ($ provider : ty) => {
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         const _: () = <$provider>::MUST_USE_MAKE_PROVIDER_MACRO;
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl $provider {
             const DATA_LOCALE_NAMES_VARIANT_V0: icu_provider::baked::zerotrie::Data<icu::experimental::displaynames::provider::LocaleNamesVariantV0> = {
                 const TRIE: icu_provider::baked::zerotrie::ZeroTrieSimpleAscii<&'static [u8]> = icu_provider::baked::zerotrie::ZeroTrieSimpleAscii { store: b"\xE1xabcdefghijklmnoprstuvxyz\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\x01\x01\x01\x01\x01\x01\x01\x01\x07%17Oo{\x8F\x97\x9A\xBD\xCD\xE5\xF5\xF8\x05\x119MU^b~\xC2rs\x01\x80t\x81\xC5agnrs\x08\t\n\r\x82l-Latn\x83\x84\x85\x86x\x87\x88-Cyrl\x89\xC4asvy\x01\x02\x03\x8A\x8B\x8C\x8D\xC2ae\x01\x8E\x8F\xC6lnostu\x02\x04\x06\x08\n\x90\0\x90\x01\x90\x02\x90\x03\x90\x04\x90\x05\xC6afiory\x02\t\x0E\x10\x12\x90\x06-Adlm\x90\x07\x90\x08l\x90\t\x90\n\x90\x0B\x90\x0C\xC3adu\x02\x04\x90\r\x90\x0E\x90\x0F\xC5eiruy\x02\x04\x06\x08\x90\x10\x90\x11\x90\x12\x90\x13\x90\x14\xC2dt\x02\x90\x15\x90\x16a\x90\x17\xC6gknosu\x03\x0C\x0E\x10\x15p\x90\x18\x90\x19-Arab\x90\x1A\x90\x1B\x90\x1C\x90\x1Dh\x90\x1E\x90\x1F\xC4botv\x02\x04\x06\x90 \x90!\x90\"\x90#\xC6klrsty\x02\x04\x06\x08\n\x90$\x90%\x90&\x90'\x90(\x90)\xC4elno\x02\x04\x06\x90*\x90+\x90,\x90-r\x90.\xC2lt\x02\x90/\x900-PT\x901\xC3mou\x02\x04\x902\x903\x904\xC8cdhklorv\x02\x04\x07\t\x0B\r\x16\x905\x906n\x907\x908\x909\x90:\x90;-Latn\x90<\x90=\xC5aehir\x02\x04\x06\x08\x90>\x90?\x90@\x90A\x90B\xC2gk\x02\x90C\x90D\xC2ei\x03c\x90E\x90Fnr\x90G\xC2ru\x0El\x90H-\xC2CV\x03O\x90IE\x90Ie\x90J-Hans\x90K\xC2hu\x0E\x90L-H\xC2Ka\x02\x90Mnt\x90N\x90O" };
@@ -605,7 +605,7 @@ macro_rules! __impl_locale_names_variant_v0 {
                 unsafe { icu_provider::baked::zerotrie::Data::from_trie_and_values_unchecked(TRIE, VALUES) }
             };
         }
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::DataProvider<icu::experimental::displaynames::provider::LocaleNamesVariantV0> for $provider {
             fn load(&self, req: icu_provider::DataRequest) -> Result<icu_provider::DataResponse<icu::experimental::displaynames::provider::LocaleNamesVariantV0>, icu_provider::DataError> {
                 let mut metadata = icu_provider::DataResponseMetadata::default();
@@ -631,7 +631,7 @@ macro_rules! __impl_locale_names_variant_v0 {
     };
     ($ provider : ty , ITER) => {
         __impl_locale_names_variant_v0!($provider);
-        #[clippy::msrv = "1.88"]
+        #[clippy::msrv = "1.96"]
         impl icu_provider::IterableDataProvider<icu::experimental::displaynames::provider::LocaleNamesVariantV0> for $provider {
             fn iter_ids(&self) -> Result<std::collections::BTreeSet<icu_provider::DataIdentifierCow<'static>>, icu_provider::DataError> {
                 Ok(icu_provider::baked::DataStore::iter(&Self::DATA_LOCALE_NAMES_VARIANT_V0).collect())
