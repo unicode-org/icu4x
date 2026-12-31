@@ -18,6 +18,22 @@ pub use icu_locale_core::preferences::extensions::unicode::keywords::HijriCalend
 
 use icu_locale_core::preferences::define_preferences;
 
+#[cfg(feature = "unstable")]
+define_preferences!(
+    /// The preferences for calendar display names.
+    ///
+    /// <div class="stab unstable">
+    /// 🚧 This code is considered unstable; it may change at any time, in breaking or non-breaking ways,
+    /// including in SemVer minor releases. It can be enabled with the `unstable` Cargo feature.
+    /// Use with caution.
+    ///
+    /// Graduation tracking issue: [issue #8903](https://github.com/unicode-org/icu4x/issues/8903).
+    /// </div>
+    [Copy]
+    CalendarNamesPreferences,
+    {}
+);
+
 define_preferences!(
     /// The preferences for calendars formatting.
     [Copy]

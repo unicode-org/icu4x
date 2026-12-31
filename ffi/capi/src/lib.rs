@@ -113,6 +113,8 @@ pub mod unstable {
     pub mod bidi;
     #[cfg(feature = "calendar")]
     pub mod calendar;
+    #[cfg(all(feature = "calendar", feature = "unstable"))]
+    pub mod calendar_names;
     #[cfg(feature = "casemap")]
     pub mod casemap;
     #[cfg(feature = "collator")]

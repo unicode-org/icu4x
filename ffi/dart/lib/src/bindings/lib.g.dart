@@ -25,6 +25,7 @@ part 'CalendarDateFromFieldsError.g.dart';
 part 'CalendarError.g.dart';
 part 'CalendarKind.g.dart';
 part 'CalendarMismatchedCalendarError.g.dart';
+part 'CalendarNamesUnstable.g.dart';
 part 'CanonicalCombiningClass.g.dart';
 part 'CanonicalCombiningClassMap.g.dart';
 part 'CanonicalComposition.g.dart';
