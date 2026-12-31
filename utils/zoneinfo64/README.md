@@ -2,7 +2,7 @@
 
 <!-- cargo-rdme start -->
 
-This crate contains utilities for working with ICU4C's zoneinfo64 format
+This crate contains utilities for working with ICU4C's `zoneinfo64` format
 
 ```rust
 

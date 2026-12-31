@@ -15,7 +15,7 @@
 )]
 #![warn(missing_docs)]
 
-//! This crate contains utilities for working with ICU4C's zoneinfo64 format
+//! This crate contains utilities for working with ICU4C's `zoneinfo64` format
 //!
 //! ```rust
 //! # use zoneinfo64::{Offset, PossibleOffset, ZoneInfo64, UtcOffset};
@@ -119,7 +119,7 @@ enum TzZone<'a> {
 struct TzZoneData<'a> {
     /// Transitions before the epoch of `i32::MIN`
     trans_pre32: &'a [I32Pair],
-    /// Transitions with epoch values that can fit in an i32
+    /// Transitions with epoch values that can fit in an `i32`
     trans: &'a [i32],
     /// Transitions after the epoch of `i32::MAX`
     trans_post32: &'a [I32Pair],
@@ -348,7 +348,7 @@ pub enum PossibleOffset {
 impl<'a> TzZoneData<'a> {
     /// Returns the index of the previous transition.
     ///
-    /// As this can be -1, it returns an isize.
+    /// As this can be -1, it returns an `isize`.
     ///
     /// Does not consider rule transitions
     fn prev_transition_offset_idx(&self, seconds_since_epoch: i64) -> isize {
@@ -388,9 +388,9 @@ impl<'a> TzZoneData<'a> {
         self.type_map.len() as isize
     }
 
-    /// Gets the information for the transition offset at idx.
+    /// Gets the information for the transition offset at `idx`.
     ///
-    /// Invariant: idx must be in-range for the transitions table. It is allowed to be 0
+    /// Invariant: `idx` must be in-range for the transitions table. It is allowed to be 0
     /// when the table is empty, and it is allowed to be -1 to refer to the offsets before the transitions table.
     ///
     /// Does not handle rule transitions

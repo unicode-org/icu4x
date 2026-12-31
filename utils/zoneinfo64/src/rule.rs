@@ -75,7 +75,7 @@ enum TimeMode {
     ///
     /// For example, America/Santiago transitions to STD on the first Sunday after April 2.
     /// at UTC 03:00:00, which is `2025-04-06T03:00:00+00:00[UTC]`. This ends up being
-    /// a transition from`2025-04-05T23:59:59-03:00[America/Santiago]` to
+    /// a transition from `2025-04-05T23:59:59-03:00[America/Santiago]` to
     /// `2025-04-05T23:00:00-04:00[America/Santiago]`).
     ///
     /// This can be turned into Standard by subtracting the standard-offset-from-UTC of the
@@ -88,18 +88,18 @@ enum TimeMode {
 #[allow(non_camel_case_types, clippy::upper_case_acronyms)]
 /// How to interpret `{day}` `{weekday}` and `{month}`
 enum RuleMode {
-    /// The {day}th {weekday} in {month}
+    /// The `{day}th` `{weekday}` in `{month}`
     ///
-    /// Current zoneinfo64 does not use this, instead
+    /// Current `zoneinfo64` does not use this, instead
     /// choosing to represent this as `DOW_GEQ_DOM` with `day = 1/8/15/22`
     DOW_IN_MONTH,
-    /// {month} {day}
+    /// `{month}` `{day}`
     ///
-    /// Current zoneinfo64 does not use this
+    /// Current `zoneinfo64` does not use this
     DOM,
-    /// The first {weekday} on or after {month} {day}
+    /// The first `{weekday}` on or after `{month}` `{day}`
     DOW_GEQ_DOM,
-    /// The first {weekday} on or before {month} {day}
+    /// The first `{weekday}` on or before `{month}` `{day}`
     ///
     /// Typically, this represents rules like "Last Sunday in March" (Europe/London)
     DOW_LEQ_DOM,
