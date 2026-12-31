@@ -8,6 +8,11 @@ use core::num::NonZeroU8;
 
 use crate::encoding::EncodingType;
 
+/// The maximum number of fractional digits stored in [`Fraction::value`].
+pub(crate) const MAX_FRACTION_DIGITS: u8 = 18;
+/// The number of fractional digits represented by nanoseconds.
+pub(crate) const NANOSECOND_DIGITS: u8 = 9;
+
 /// An `IxdtfParseRecord` is an intermediary record returned by `IxdtfParser`.
 #[non_exhaustive]
 #[derive(Default, Debug, PartialEq)]
@@ -327,8 +332,11 @@ impl Fraction {
     /// assert_eq!(fraction.to_nanoseconds(), None);
     /// ```
     pub fn to_nanoseconds(&self) -> Option<u32> {
-        if self.digits.get() <= 9 {
-            Some(10u32.pow(9 - u32::from(self.digits.get())) * (self.value as u32))
+        if self.digits.get() <= NANOSECOND_DIGITS {
+            Some(
+                10u32.pow(u32::from(NANOSECOND_DIGITS) - u32::from(self.digits.get()))
+                    * (self.value as u32),
+            )
         } else {
             None
         }
@@ -364,7 +372,8 @@ impl Fraction {
     /// ```
     pub fn to_truncated_nanoseconds(&self) -> u32 {
         self.to_nanoseconds().unwrap_or_else(|| {
-            (self.value / 10u64.pow(u32::from(self.digits.get().min(18) - 9))) as u32
+            let stored_digits = self.digits.get().min(MAX_FRACTION_DIGITS);
+            (self.value / 10u64.pow(u32::from(stored_digits - NANOSECOND_DIGITS))) as u32
         })
     }
 }

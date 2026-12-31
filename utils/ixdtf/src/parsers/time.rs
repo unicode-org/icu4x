@@ -14,7 +14,7 @@ use crate::{
         grammar::{is_decimal_separator, is_time_designator, is_time_separator},
         Cursor,
     },
-    records::{Annotation, Fraction, IxdtfParseRecord, TimeRecord},
+    records::{Annotation, Fraction, IxdtfParseRecord, TimeRecord, MAX_FRACTION_DIGITS},
     ParseError, ParserResult,
 };
 
@@ -178,7 +178,7 @@ pub(crate) fn parse_fraction<T: EncodingType>(
     let mut digits: u8 = 0;
     while let Some(ch) = cursor.next_if(|ch| ch.is_ascii_digit())? {
         let next_value = u64::from(ch - b'0');
-        if digits < 18 {
+        if digits < MAX_FRACTION_DIGITS {
             value = value * 10 + next_value;
         }
         digits = digits.saturating_add(1);
