@@ -9,13 +9,13 @@ use crate::Decimal;
 use crate::ParseError;
 
 /// A struct containing a [`Decimal`] significand together with an exponent, representing a
-/// number written in compact notation (such as 1.2M).
+/// number written in compact notation (such as `1.2M`).
 /// This represents a _source number_, as defined
 /// [in UTS #35](https://www.unicode.org/reports/tr35/tr35-numbers.html#Plural_rules_syntax).
 /// The value exponent=0 represents a number in non-compact
 /// notation (such as 1 200 000).
 ///
-/// This is distinct from [`crate::ScientificDecimal`] because it does not represent leading 0s
+/// This is distinct from [`crate::ScientificDecimal`] because it does not represent leading zeros
 /// nor a sign in the exponent, and behaves differently in pluralization.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CompactDecimal {
@@ -77,7 +77,7 @@ impl CompactDecimal {
     }
 }
 
-/// Render the [`CompactDecimal`] in sampleValue syntax.
+/// Render the [`CompactDecimal`] in `sampleValue` syntax.
 /// The letter c is used, rather than the deprecated e.
 ///
 /// # Examples

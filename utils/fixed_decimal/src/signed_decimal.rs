@@ -212,17 +212,17 @@ impl_from_unsigned_integer_type!(u8);
 
 #[cfg(feature = "ryu")]
 impl Decimal {
-    /// Constructs a [`Decimal`] from an f64.
+    /// Constructs a [`Decimal`] from an `f64`.
     ///
-    /// Since f64 values do not carry a notion of their precision, the second argument to this
-    /// function specifies the type of precision associated with the f64. For more information,
+    /// Since `f64` values do not carry a notion of their precision, the second argument to this
+    /// function specifies the type of precision associated with the `f64`. For more information,
     /// see [`FloatPrecision`].
     ///
     /// This function uses `ryu`, which is an efficient double-to-string algorithm, but other
     /// implementations may yield higher performance; for more details, see
-    /// [icu4x#166](https://github.com/unicode-org/icu4x/issues/166).
+    /// [`icu4x#166`](https://github.com/unicode-org/icu4x/issues/166).
     ///
-    /// This function can be made available with the `"ryu"` Cargo feature.
+    /// This function can be made available with the `ryu` Cargo feature.
     ///
     /// ```rust
     /// use fixed_decimal::{Decimal, FloatPrecision};
@@ -280,7 +280,7 @@ impl DerefMut for Decimal {
     }
 }
 
-/// All the rounding and rounding related logic is implmented in this implmentation block.
+/// All the rounding and rounding related logic is implemented in this implementation block.
 impl Decimal {
     /// Rounds this number at a particular digit position.
     ///
@@ -1004,7 +1004,7 @@ fn test_from_str() {
     #[derive(Debug)]
     struct TestCase {
         pub input_str: &'static str,
-        /// The output str, `None` for roundtrip
+        /// The output `str`, `None` for roundtrip
         pub output_str: Option<&'static str>,
         /// [upper magnitude, upper nonzero magnitude, lower nonzero magnitude, lower magnitude]
         pub magnitudes: [i16; 4],

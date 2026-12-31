@@ -86,7 +86,7 @@ compile_error!("The fixed_decimal crate only works if usizes are at least the si
 /// ```````
 #[derive(Debug, Clone, PartialEq)]
 pub struct UnsignedDecimal {
-    /// List of digits; digits\[0\] is the most significant.
+    /// List of digits; `digits[0]` is the most significant.
     ///
     /// Invariants:
     /// - Must not include leading or trailing zeros
@@ -94,7 +94,7 @@ pub struct UnsignedDecimal {
     // TODO: Consider using a nibble array
     digits: SmallVec<[u8; 8]>,
 
-    /// Power of 10 of digits\[0\].
+    /// Power of 10 of `digits[0]`.
     ///
     /// Invariants:
     /// - `<= upper_magnitude`
@@ -293,7 +293,7 @@ impl UnsignedDecimal {
         }
     }
 
-    /// Returns the relative ordering of the digits from `magnitude` onwards
+    /// Returns the relative ordering of the digits from `magnitude` onward
     /// with respect to the half increment of `increment`.
     fn half_increment_at_magnitude<R: IncrementLike>(
         &self,
@@ -2125,17 +2125,17 @@ impl FromStr for UnsignedDecimal {
 
 #[cfg(feature = "ryu")]
 impl UnsignedDecimal {
-    /// Constructs a [`UnsignedDecimal`] from an f64.
+    /// Constructs a [`UnsignedDecimal`] from an `f64`.
     ///
-    /// Since f64 values do not carry a notion of their precision, the second argument to this
-    /// function specifies the type of precision associated with the f64. For more information,
+    /// Since `f64` values do not carry a notion of their precision, the second argument to this
+    /// function specifies the type of precision associated with the `f64`. For more information,
     /// see [`FloatPrecision`].
     ///
     /// This function uses `ryu`, which is an efficient double-to-string algorithm, but other
     /// implementations may yield higher performance; for more details, see
-    /// [icu4x#166](https://github.com/unicode-org/icu4x/issues/166).
+    /// [`icu4x#166`](https://github.com/unicode-org/icu4x/issues/166).
     ///
-    /// This function can be made available with the `"ryu"` Cargo feature.
+    /// This function can be made available with the `ryu` Cargo feature.
     ///
     /// NOTE:
     ///   Negative numbers are not supported.
@@ -2198,7 +2198,7 @@ impl UnsignedDecimal {
         Ok(decimal)
     }
 
-    /// Internal function for parsing directly from floats using ryū
+    /// Internal function for parsing directly from floats using `ryu`
     fn new_from_f64_raw(float: f64) -> Result<Self, LimitError> {
         if !float.is_finite() || float.is_sign_negative() {
             return Err(LimitError);
@@ -2485,7 +2485,7 @@ fn test_from_str() {
     #[derive(Debug)]
     struct TestCase {
         pub input_str: &'static str,
-        /// The output str, `None` for roundtrip
+        /// The output `str`, `None` for roundtrip
         pub output_str: Option<&'static str>,
         /// [upper magnitude, upper nonzero magnitude, lower nonzero magnitude, lower magnitude]
         pub magnitudes: [i16; 4],
