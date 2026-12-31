@@ -72,6 +72,26 @@ public:
   inline int8_t compare16(std::u16string_view left, std::u16string_view right) const;
 
   /**
+   * Compare two Latin-1 strings.
+   *
+   * See the [Rust documentation for `compare_latin1`](https://docs.rs/icu/2.4.0/icu/collator/struct.CollatorBorrowed.html#method.compare_latin1) for more information.
+   */
+  inline int8_t compare_latin1(icu4x::diplomat::span<const uint8_t> left, icu4x::diplomat::span<const uint8_t> right) const;
+
+  /**
+   * Compare a Latin-1 string with a UTF-16 string.
+   *
+   * Ill-formed UTF-16 input is treated as if errors had been replaced with REPLACEMENT CHARACTERs
+   * according to the WHATWG Encoding Standard.
+   *
+   * If you need to compare a UTF-16 string with a Latin-1 string, swap the arguments and
+   * negate the return value.
+   *
+   * See the [Rust documentation for `compare_latin1_utf16`](https://docs.rs/icu/2.4.0/icu/collator/struct.CollatorBorrowed.html#method.compare_latin1_utf16) for more information.
+   */
+  inline int8_t compare_latin1_utf16(icu4x::diplomat::span<const uint8_t> left, std::u16string_view right) const;
+
+  /**
    * The resolved options showing how the default options, the requested options,
    * and the options from locale data were combined. None of the struct fields
    * will have `Auto` as the value.
