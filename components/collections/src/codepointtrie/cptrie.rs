@@ -328,7 +328,7 @@ pub struct CodePointTrieHeader {
     /// For the property value data for many Unicode properties,
     /// often times, `high_start` is `U+10000` or lower. In such cases, not
     /// reserving space in the `index` array for duplicate values is a large
-    /// savings. The "`highValue`" associated with the `high_start` range is
+    /// savings. The `highValue` associated with the `high_start` range is
     /// stored at the second-to-last position of the `data` array.
     /// (See `impl_const::HIGH_VALUE_NEG_DATA_OFFSET`.)
     pub high_start: u32,
@@ -656,7 +656,7 @@ impl<'trie, T: TrieValue> CodePointTrie<'trie, T> {
 
     /// Returns the position in the `data` array for the given code point,
     /// where this code point is at or above the fast limit associated for the
-    /// `trie_type`. We will refer to that limit as "`fastMax`" here.
+    /// `trie_type`. We will refer to that limit as `fastMax` here.
     ///
     /// A lookup of the value in the code point trie for a code point in the
     /// code point space range [`fastMax`, `high_start`) will be a 4-step
@@ -674,7 +674,7 @@ impl<'trie, T: TrieValue> CodePointTrie<'trie, T> {
 
     /// Returns the position in the `data` array for the given code point,
     /// where this code point is below the fast limit associated for the
-    /// `trie type`. We will refer to that limit as "`fastMax`" here.
+    /// `trie type`. We will refer to that limit as `fastMax` here.
     ///
     /// A lookup of the value in the code point trie for a code point in the
     /// code point space range [0, `fastMax`) will be a 2-step lookup: 1
