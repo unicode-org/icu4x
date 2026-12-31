@@ -32,7 +32,7 @@ const SCRIPT_X_SCRIPT_VAL: u16 = (1 << SCRIPT_VAL_LENGTH) - 1;
 /// the trie of the special data structure [`ScriptWithExtensionsProperty`].
 ///
 /// Note: The will assume a 12-bit layout. The 2 higher order bits in positions
-/// 11..10 will indicate how to deduce the Script value and Script_Extensions,
+/// 11..10 will indicate how to deduce the Script value and `Script_Extensions`,
 /// and the lower 10 bits 9..0 indicate either the Script value or the index
 /// into the `extensions` structure.
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]

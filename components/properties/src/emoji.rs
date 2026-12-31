@@ -175,7 +175,7 @@ impl EmojiSetDataBorrowed<'static> {
 ///
 /// <div class="stab unstable">
 /// 🚫 This trait is sealed; it cannot be implemented by user code. If an API requests an item that implements this
-/// trait, please consider using a type from the implementors listed below.
+/// trait, please consider using a type from the implementers listed below.
 /// </div>
 pub trait EmojiSet: crate::private::Sealed + Sized {
     #[doc(hidden)]

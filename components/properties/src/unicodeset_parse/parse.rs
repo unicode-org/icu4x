@@ -50,7 +50,7 @@ pub enum ParseErrorKind {
     UnknownVariable,
     /// A variable of a certain type occurring in an unexpected context.
     UnexpectedVariable,
-    /// The source is an incomplete unicode set.
+    /// The source is an incomplete Unicode set.
     Eof,
     /// Something unexpected went wrong with our code. Please file a bug report on GitHub.
     Internal,
@@ -1646,10 +1646,10 @@ where
 /// # Limitations
 ///
 /// * Currently, we only support the [ECMA-262 properties](https://tc39.es/ecma262/#table-nonbinary-unicode-properties).
-///   The property names must match the exact spelling listed in ECMA-262. Note that we do support UTS35 syntax for elided `General_Category`
+///   The property names must match the exact spelling listed in ECMA-262. Note that we do support UTS-35 syntax for elided `General_Category`
 ///   and `Script` property names, i.e., `[:Latn:]` and `[:Ll:]` are both valid, with the former implying the `Script` property, and the latter the
 ///   `General_Category` property.
-/// * We do not support `\N{Unicode code point name}` character escaping. Use any other escape method described in UTS35.
+/// * We do not support `\N{Unicode code point name}` character escaping. Use any other escape method described in UTS-35.
 ///
 /// ✨ *Enabled with the `compiled_data` Cargo feature.*
 ///

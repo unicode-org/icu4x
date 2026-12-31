@@ -638,109 +638,109 @@ icu_provider::data_marker!(
     is_singleton = true
 );
 icu_provider::data_marker!(
-    /// Data marker for the 'BidiClass' Unicode property
+    /// Data marker for the `BidiClass` Unicode property
     PropertyEnumBidiClassV1,
     PropertyCodePointMap<'static, BidiClass>,
     is_singleton = true,
 );
 icu_provider::data_marker!(
-    /// Data marker for the 'Block' Unicode property
+    /// Data marker for the `Block` Unicode property
     PropertyEnumBlockV1,
     PropertyCodePointMap<'static, Block>,
     is_singleton = true,
 );
 icu_provider::data_marker!(
-    /// Data marker for the 'CanonicalCombiningClass' Unicode property
+    /// Data marker for the `CanonicalCombiningClass` Unicode property
     PropertyEnumCanonicalCombiningClassV1,
     PropertyCodePointMap<'static, CanonicalCombiningClass>,
     is_singleton = true,
 );
 icu_provider::data_marker!(
-    /// Data marker for the 'EastAsianWidth' Unicode property
+    /// Data marker for the `EastAsianWidth` Unicode property
     PropertyEnumEastAsianWidthV1,
     PropertyCodePointMap<'static, EastAsianWidth>,
     is_singleton = true,
 );
 icu_provider::data_marker!(
-    /// Data marker for the 'GeneralCategory' Unicode property
+    /// Data marker for the `GeneralCategory` Unicode property
     PropertyEnumGeneralCategoryV1,
     PropertyCodePointMap<'static, GeneralCategory>,
     is_singleton = true,
 );
 icu_provider::data_marker!(
-    /// Data marker for the 'GraphemeClusterBreak' Unicode property
+    /// Data marker for the `GraphemeClusterBreak` Unicode property
     PropertyEnumGraphemeClusterBreakV1,
     PropertyCodePointMap<'static, GraphemeClusterBreak>,
     is_singleton = true,
 );
 icu_provider::data_marker!(
-    /// Data marker for the 'HangulSyllableType' Unicode property
+    /// Data marker for the `HangulSyllableType` Unicode property
     PropertyEnumHangulSyllableTypeV1,
     PropertyCodePointMap<'static, HangulSyllableType>,
     is_singleton = true,
 );
 icu_provider::data_marker!(
-    /// Data marker for the 'IndicConjunctBreak' Unicode property
+    /// Data marker for the `IndicConjunctBreak` Unicode property
     PropertyEnumIndicConjunctBreakV1,
     PropertyCodePointMap<'static, IndicConjunctBreak>,
     is_singleton = true,
 );
 icu_provider::data_marker!(
-    /// Data marker for the 'IndicSyllabicCategory' Unicode property
+    /// Data marker for the `IndicSyllabicCategory` Unicode property
     PropertyEnumIndicSyllabicCategoryV1,
     PropertyCodePointMap<'static, IndicSyllabicCategory>,
     is_singleton = true,
 );
 icu_provider::data_marker!(
-    /// Data marker for the 'JoiningGroup' Unicode property
+    /// Data marker for the `JoiningGroup` Unicode property
     PropertyEnumJoiningGroupV1,
     PropertyCodePointMap<'static, JoiningGroup>,
     is_singleton = true,
 );
 icu_provider::data_marker!(
-    /// Data marker for the 'JoiningType' Unicode property
+    /// Data marker for the `JoiningType` Unicode property
     PropertyEnumJoiningTypeV1,
     PropertyCodePointMap<'static, JoiningType>,
     is_singleton = true,
 );
 icu_provider::data_marker!(
-    /// Data marker for the 'LineBreak' Unicode property
+    /// Data marker for the `LineBreak` Unicode property
     PropertyEnumLineBreakV1,
     PropertyCodePointMap<'static, LineBreak>,
     is_singleton = true,
 );
 icu_provider::data_marker!(
-    /// Data marker for the 'NumericValue' Unicode property
+    /// Data marker for the `NumericValue` Unicode property
     PropertyEnumNumericTypeV1,
     PropertyCodePointMap<'static, NumericType>,
     is_singleton = true,
 );
 icu_provider::data_marker!(
-    /// Data marker for the 'Script' Unicode property
+    /// Data marker for the `Script` Unicode property
     PropertyEnumScriptV1,
     PropertyCodePointMap<'static, Script>,
     is_singleton = true,
 );
 icu_provider::data_marker!(
-    /// Data marker for the 'SentenceBreak' Unicode property
+    /// Data marker for the `SentenceBreak` Unicode property
     PropertyEnumSentenceBreakV1,
     PropertyCodePointMap<'static, SentenceBreak>,
     is_singleton = true,
 );
 icu_provider::data_marker!(
-    /// Data marker for the 'Vertical_Orientation' Unicode property
+    /// Data marker for the `Vertical_Orientation` Unicode property
     PropertyEnumVerticalOrientationV1,
     PropertyCodePointMap<'static, VerticalOrientation>,
     is_singleton = true,
 );
 icu_provider::data_marker!(
-    /// Data marker for the 'WordBreak' Unicode property
+    /// Data marker for the `WordBreak` Unicode property
     PropertyEnumWordBreakV1,
     PropertyCodePointMap<'static, WordBreak>,
     is_singleton = true,
 );
 icu_provider::data_marker!(
-    /// Data marker for the 'BidiMirroringGlyph' Unicode property
+    /// Data marker for the `BidiMirroringGlyph` Unicode property
     PropertyEnumBidiMirroringGlyphV1,
     PropertyCodePointMap<'static, BidiMirroringGlyph>,
     is_singleton = true,

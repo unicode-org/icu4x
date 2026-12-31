@@ -59,7 +59,7 @@
 //! assert_eq!(CodePointMapData::<Script>::new().get('木'), Script::Han); // U+6728
 //! ```
 //!
-//! # Harfbuzz
+//! # HarfBuzz
 //!
 //! The `harfbuzz_traits` Cargo feature can be used to add implementations of the [`harfbuzz_traits`] to
 //! `CodePointMap<GeneralCategory>`, `CodePointMap<BidiMirroringGlyph>`, and to enable the

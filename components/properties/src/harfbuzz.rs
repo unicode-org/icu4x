@@ -117,7 +117,7 @@ impl From<GeneralCategory> for harfbuzz_traits::GeneralCategory {
     }
 }
 
-/// Harfbuzz data for the [`ScriptFunc`] implementation
+/// HarfBuzz data for the [`ScriptFunc`] implementation
 ///
 /// ✨ *Enabled with the `harfbuzz_traits` Cargo feature.*
 #[derive(Debug)]
@@ -126,7 +126,7 @@ pub struct HarfbuzzScriptDataBorrowed<'a> {
     script_names: PropertyNamesShortBorrowed<'a, Script>,
 }
 
-/// Harfbuzz data for the [`ScriptFunc`] implementation
+/// HarfBuzz data for the [`ScriptFunc`] implementation
 ///
 /// ✨ *Enabled with the `harfbuzz_traits` Cargo feature.*
 #[derive(Debug)]

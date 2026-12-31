@@ -119,7 +119,7 @@ make_enumerated_property! {
 
 /// Enumerated property `Block`.
 ///
-/// See Section 3.4, D10B in The Unicode Standard.
+/// See Section 3.4, `D10B` in The Unicode Standard.
 ///
 /// # Example
 ///
@@ -218,8 +218,8 @@ make_enumerated_property! {
 /// determined based on the primary characteristic of the assigned character. For example, is the
 /// character a letter, a mark, a number, punctuation, or a symbol, and if so, of what type?
 ///
-/// `GeneralCategory` only supports specific subcategories (eg `UppercaseLetter`).
-/// It does not support grouped categories (eg `Letter`). For grouped categories, use [`GeneralCategoryGroup`].
+/// `GeneralCategory` only supports specific subcategories (e.g. `UppercaseLetter`).
+/// It does not support grouped categories (e.g. `Letter`). For grouped categories, use [`GeneralCategoryGroup`].
 ///
 /// # Example
 ///
@@ -366,7 +366,7 @@ impl GeneralCategoryGroup {
         | (1 << (GC::ParagraphSeparator as u32)));
     pub const Z: Self = Self::Separator;
 
-    /// A C0 or C1 control code
+    /// A `C0` or `C1` control code
     pub const Control: GeneralCategoryGroup = GCG(1 << (GC::Control as u32));
     pub const Cc: Self = Self::Control;
     /// A format control character
@@ -2111,7 +2111,7 @@ make_binary_property! {
     /// Property used together with the definition of Standard Korean Syllable Block to define
     /// "Grapheme base".
     ///
-    /// See D58 in Chapter 3, Conformance in the Unicode Standard.
+    /// See `D58` in Chapter 3, Conformance in the Unicode Standard.
     ///
     /// # Example
     ///
@@ -2136,7 +2136,7 @@ make_binary_property! {
     singleton: SINGLETON_PROPERTY_BINARY_GRAPHEME_EXTEND_V1;
     /// Property used to define "Grapheme extender".
     ///
-    /// See D59 in Chapter 3, Conformance in the
+    /// See `D59` in Chapter 3, Conformance in the
     /// Unicode Standard.
     ///
     /// # Example

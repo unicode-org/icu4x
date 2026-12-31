@@ -9,7 +9,7 @@
 //! is not known at compile time.
 //!
 //! For regex engines, [`crate::sets::load_for_ecma262_unstable()`] is a convenient API for working
-//! with properties at runtime tailored for the use case of ECMA262-compatible regex engines.
+//! with properties at runtime tailored for the use case of ECMA-262-compatible regex engines.
 
 use crate::CodePointSetData;
 use crate::provider::*;
@@ -23,7 +23,7 @@ use icu_provider::prelude::*;
 
 /// This type can represent any binary Unicode property.
 ///
-/// This is intended to be used in situations where the exact unicode property needed is
+/// This is intended to be used in situations where the exact Unicode property needed is
 /// only known at runtime, for example in regex engines.
 ///
 /// The values are intended to be identical to ICU4C's `UProperty` enum
@@ -105,7 +105,7 @@ enum BinaryProperty {
 
 /// This type can represent any binary property over strings.
 ///
-/// This is intended to be used in situations where the exact unicode property needed is
+/// This is intended to be used in situations where the exact Unicode property needed is
 /// only known at runtime, for example in regex engines.
 ///
 /// The values are intended to be identical to ICU4C's `UProperty` enum
@@ -125,7 +125,7 @@ enum StringBinaryProperty {
 
 /// This type can represent any enumerated Unicode property.
 ///
-/// This is intended to be used in situations where the exact unicode property needed is
+/// This is intended to be used in situations where the exact Unicode property needed is
 /// only known at runtime, for example in regex engines.
 ///
 /// The values are intended to be identical to ICU4C's `UProperty` enum
@@ -164,7 +164,7 @@ enum EnumeratedProperty {
 
 /// This type can represent any Unicode mask property.
 ///
-/// This is intended to be used in situations where the exact unicode property needed is
+/// This is intended to be used in situations where the exact Unicode property needed is
 /// only known at runtime, for example in regex engines.
 ///
 /// The values are intended to be identical to ICU4C's `UProperty` enum
@@ -178,7 +178,7 @@ enum MaskProperty {
 
 /// This type can represent any numeric Unicode property.
 ///
-/// This is intended to be used in situations where the exact unicode property needed is
+/// This is intended to be used in situations where the exact Unicode property needed is
 /// only known at runtime, for example in regex engines.
 ///
 /// The values are intended to be identical to ICU4C's `UProperty` enum
@@ -192,7 +192,7 @@ enum NumericProperty {
 
 /// This type can represent any Unicode string property.
 ///
-/// This is intended to be used in situations where the exact unicode property needed is
+/// This is intended to be used in situations where the exact Unicode property needed is
 /// only known at runtime, for example in regex engines.
 ///
 /// The values are intended to be identical to ICU4C's `UProperty` enum
@@ -237,11 +237,11 @@ impl CodePointSetData {
     /// - `Script_Extensions`: handle this directly using APIs from [`crate::script::ScriptWithExtensions`]
     /// - `General_Category` mask values: Handle this alongside `General_Category` using [`GeneralCategoryGroup`],
     ///   using property values parsed via [`PropertyParser<GeneralCategory>`] if necessary
-    /// - `Assigned`, `All`, and `ASCII` pseudoproperties: Handle these using their equivalent sets:
+    /// - `Assigned`, `All`, and `ASCII` pseudo-properties: Handle these using their equivalent sets:
     ///    - `Any` can be expressed as the range `[\u{0}-\u{10FFFF}]`
     ///    - `Assigned` can be expressed as the inverse of the set `gc=Cn` (i.e., `\P{gc=Cn}`).
     ///    - `ASCII` can be expressed as the range `[\u{0}-\u{7F}]`
-    /// - `General_Category` property values can themselves be treated like properties using a shorthand in ECMA262,
+    /// - `General_Category` property values can themselves be treated like properties using a shorthand in ECMA-262,
     ///   simply create the corresponding `GeneralCategory` set.
     ///
     /// ✨ *Enabled with the `compiled_data` Cargo feature.*

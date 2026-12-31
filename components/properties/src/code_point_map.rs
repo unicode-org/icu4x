@@ -384,7 +384,7 @@ impl<'a> CodePointMapDataBorrowed<'a, GeneralCategory> {
 ///
 /// <div class="stab unstable">
 /// 🚫 This trait is sealed; it cannot be implemented by user code. If an API requests an item that implements this
-/// trait, please consider using a type from the implementors listed below.
+/// trait, please consider using a type from the implementers listed below.
 /// </div>
 ///
 /// [`TR44`]: https://www.unicode.org/reports/tr44

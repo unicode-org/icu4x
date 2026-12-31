@@ -128,7 +128,7 @@ impl<T> PropertyParser<T> {
 }
 
 impl<T: TrieValue> PropertyParserBorrowed<'_, T> {
-    /// Get the property value as a u16, doing a strict search looking for
+    /// Get the property value as a `u16`, doing a strict search looking for
     /// names that match exactly
     ///
     /// # Example
@@ -190,9 +190,9 @@ impl<T: TrieValue> PropertyParserBorrowed<'_, T> {
         T::try_from_u32(self.get_strict_u16_utf8(name)? as u32).ok()
     }
 
-    /// Get the property value as a u16, doing a loose search looking for
+    /// Get the property value as a `u16`, doing a loose search looking for
     /// names that match case-insensitively, ignoring ASCII hyphens, underscores, and
-    /// whitespaces.
+    /// whitespace.
     ///
     /// # Example
     ///
@@ -227,7 +227,7 @@ impl<T: TrieValue> PropertyParserBorrowed<'_, T> {
 
     /// Get the property value as a `T`, doing a loose search looking for
     /// names that match case-insensitively, ignoring ASCII hyphens, underscores, and
-    /// whitespaces.
+    /// whitespace.
     ///
     /// # Example
     ///
@@ -487,7 +487,7 @@ impl<T: NamedEnumeratedProperty> PropertyNamesLongBorrowed<'static, T> {
     /// compile-time optimizations that are possible with [`PropertyNamesLongBorrowed`].
     ///
     /// This is currently not `const` unlike other `static_to_owned()` functions since it needs
-    /// const traits to do that safely
+    /// `const` traits to do that safely
     pub fn static_to_owned(self) -> PropertyNamesLong<T> {
         PropertyNamesLong {
             map: DataPayload::from_static_ref(T::nep_long_identity_static(self.map)),
@@ -660,7 +660,7 @@ impl<T: NamedEnumeratedProperty> PropertyNamesShortBorrowed<'static, T> {
     /// compile-time optimizations that are possible with [`PropertyNamesShortBorrowed`].
     ///
     /// This is currently not `const` unlike other `static_to_owned()` functions since it needs
-    /// const traits to do that safely
+    /// `const` traits to do that safely
     pub fn static_to_owned(self) -> PropertyNamesShort<T> {
         PropertyNamesShort {
             map: DataPayload::from_static_ref(T::nep_short_identity_static(self.map)),
