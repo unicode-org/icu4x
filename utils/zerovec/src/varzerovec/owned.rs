@@ -72,6 +72,20 @@ impl<T: VarULE + ?Sized, F> VarZeroVecOwned<T, F> {
 }
 
 impl<T: VarULE + ?Sized, F: VarZeroVecFormat> VarZeroVecOwned<T, F> {
+    /// Validate and take ownership of a buffer produced by [`Self::into_bytes`]
+    /// without copying its contents. On failure, return the original buffer
+    /// together with the validation error.
+    pub fn try_from_bytes(bytes: Vec<u8>) -> Result<Self, (Vec<u8>, UleError)> {
+        if let Err(error) = VarZeroSlice::<T, F>::validate_bytes(&bytes) {
+            return Err((bytes, error));
+        }
+        Ok(Self {
+            marker1: PhantomData,
+            marker2: PhantomData,
+            entire_slice: bytes,
+        })
+    }
+
     /// Construct a [`VarZeroVecOwned`] from a [`VarZeroSlice`] by cloning the internal data
     pub fn from_slice(slice: &VarZeroSlice<T, F>) -> Self {
         Self {
@@ -624,6 +638,35 @@ impl<'a, T: ?Sized + VarULE, F: VarZeroVecFormat> From<&'a VarZeroSlice<T, F>>
 #[cfg(test)]
 mod test {
     use super::VarZeroVecOwned;
+
+    #[test]
+    fn test_try_from_bytes() {
+        let mut bytes = VarZeroVecOwned::<str>::try_from_elements(&["first", "second"])
+            .unwrap()
+            .into_bytes();
+        bytes.reserve(64);
+        let ptr = bytes.as_ptr();
+        let capacity = bytes.capacity();
+        let mut owned = VarZeroVecOwned::<str>::try_from_bytes(bytes).unwrap();
+        assert_eq!(owned.get(1), Some("second"));
+        assert_eq!(owned.as_bytes().as_ptr(), ptr);
+        owned.insert(1, "middle");
+        assert_eq!(owned.get(1), Some("middle"));
+        let bytes = owned.into_bytes();
+        assert_eq!(bytes.capacity(), capacity);
+
+        let mut invalid = bytes;
+        *invalid.last_mut().unwrap() = 0xff;
+        let (returned, _) = VarZeroVecOwned::<str>::try_from_bytes(invalid).unwrap_err();
+        assert_eq!(returned.as_ptr(), ptr);
+        assert_eq!(returned.last(), Some(&0xff));
+
+        assert!(VarZeroVecOwned::<str>::try_from_bytes(Vec::new())
+            .unwrap()
+            .is_empty());
+        assert!(VarZeroVecOwned::<str>::try_from_bytes(vec![1]).is_err());
+    }
+
     #[test]
     fn test_insert_integrity() {
         let mut items: Vec<String> = Vec::new();
