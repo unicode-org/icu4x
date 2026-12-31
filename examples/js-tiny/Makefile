@@ -32,7 +32,7 @@ target/wasm32-unknown-unknown/release/icu_capi.wasm: FORCE
 	# Build the WASM library.
 	# This Makefile uses the following flags to reduce binary size.
 	# Some of these are shared by ffi/npm/Makefile and ffi/capi/build.sh.
-	# -Cpanic=abort: makes panics abort instead of unwinding
+	# -Zunstable-options -Cpanic=immediate-abort: makes panics abort immediately without formatting messages
 	# -Copt-level=s: optimize for size, analagous to "clang -Os"
 	# -C link-args=-zstack-size=${WASM_STACK_SIZE}: see https://github.com/unicode-org/icu4x/issues/2753
 	# -Clinker-plugin-lto: add symbols to object files that allows the linker to perform LTO
@@ -42,12 +42,9 @@ target/wasm32-unknown-unknown/release/icu_capi.wasm: FORCE
 	# -Clto: run link-time optimization (when building Rust object files)
 	# -Cembed-bitcode: retain llvm bitcode in the object files, required for LTO
 	# -Zwasm-c-abi=spec: use the standard Rust-Wasm interface (default since Rust 1.89)
-	# -Z build-std-features=panic_immediate_abort: older version of -Cpanic=immediate-abort,
-	#   with the side-effect of disabling other optional std features that cause bloat. See:
-	#   <https://github.com/rust-lang/rust/issues/147257>
-	RUSTFLAGS="-Cpanic=abort -Copt-level=s -C link-arg=-zstack-size=${WASM_STACK_SIZE} -Clinker-plugin-lto -Ccodegen-units=1 -C linker=${BASEDIR}/ld.py -C linker-flavor=wasm-ld -Clto -Cembed-bitcode -Zwasm-c-abi=spec" \
+	RUSTFLAGS="-Zunstable-options -Cpanic=immediate-abort -Copt-level=s -C link-arg=-zstack-size=${WASM_STACK_SIZE} -Clinker-plugin-lto -Ccodegen-units=1 -C linker=${BASEDIR}/ld.py -C linker-flavor=wasm-ld -Clto -Cembed-bitcode -Zwasm-c-abi=spec" \
 	cargo +${LLVM_COMPATIBLE_NIGHTLY} rustc \
-		-Z build-std=std,panic_abort -Z build-std-features=panic_immediate_abort \
+		-Z build-std=std,panic_abort \
 		--target wasm32-unknown-unknown \
 		-p icu_capi \
 		--crate-type cdylib \

@@ -38,14 +38,14 @@ LLVM_COMPATIBLE_NIGHTLY = "nightly-2026-06-01"
 # ============
 
 
-# Enable LTO, -Os, and panic=abort
-RUSTFLAGS="-Clto -Cembed-bitcode -Clinker-plugin-lto -Clinker=$(CLANG) -Ccodegen-units=1 -Clink-arg=-flto -Cpanic=abort -Copt-level=s" \
+# Enable LTO, -Os, and panic=immediate-abort
+RUSTFLAGS="-Clto -Cembed-bitcode -Clinker-plugin-lto -Clinker=$(CLANG) -Ccodegen-units=1 -Clink-arg=-flto -Zunstable-options -Cpanic=immediate-abort -Copt-level=s" \
 `# Use the optimal baked data including the locales we care about` \
 ICU4X_DATA_DIR=$(shell pwd)/baked_data \
 `# Build ICU4X with the optimized looping panic handler` \
 cargo +${LLVM_COMPATIBLE_NIGHTLY} rustc -p icu_capi --crate-type staticlib --no-default-features --features icu_capi/compiled_data,icu_capi/${CAPI_COMPONENT},icu_capi/looping_panic_handler,icu_capi/libc_alloc \
-`# Build the standard library in panic-abort mode with panic-immediate-abort.` \
--Z build-std=std,panic_abort -Z build-std-features=panic_immediate_abort --target x86_64-unknown-linux-gnu --release  --target-dir target-panic-abort-linker-plugin-lto 
+`# Build the standard library in panic-abort mode.` \
+-Z build-std=std,panic_abort --target x86_64-unknown-linux-gnu --release  --target-dir target-panic-abort-linker-plugin-lto 
 
 
 # Clang build
@@ -81,7 +81,7 @@ Tradeoff: Unwinding will no longer work in this scenario.
 
 # panic-immediate-abort
 
-`cargo rustc ... -- -Z build-std=std,panic_abort -Z build-std-features=panic_immediate_abort`
+`RUSTFLAGS="-Zunstable-options -Cpanic=immediate-abort" cargo rustc -Z build-std=std,panic_abort ...`
 
 This requires Rust nightly, using `-Zbuild-std`, and setting `RUSTFLAGS`, but will make errors _immediately_ abort instead of attempting to format the panic message. This gets rid of a lot of formatting code in the final binary, which tends to take up a fair amount of space.
 
