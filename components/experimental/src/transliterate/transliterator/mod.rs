@@ -29,6 +29,7 @@ use icu_provider::prelude::*;
 use litemap::LiteMap;
 use replaceable::*;
 use rule_index::RuleGroupIndex;
+use smallvec::SmallVec;
 use zerofrom::ZeroFrom;
 use zerovec::VarZeroSlice;
 use zerovec::vecs::Index32;
@@ -962,9 +963,9 @@ impl<'a> RuleGroup<'a> {
 }
 
 impl Rule<'_> {
-    /// Applies this rule's replacement using the given [`MatchData`]. Updates the cursor of the
+    /// Applies this rule's replacement using the given [`SegmentText`]. Updates the cursor of the
     /// current run.
-    fn apply(&self, mut dest: Insertable<'_, '_, '_>, data: MatchData, vt: &VarTable, env: &Env) {
+    fn apply(&self, mut dest: Insertable<'_, '_, '_>, data: SegmentText, vt: &VarTable, env: &Env) {
         // note: this could be precomputed ignoring segments and function calls.
         // A `rule.used_segments` ZeroVec<u16> could be added at compile time,
         // which would make it easier to take segments into account at runtime.
@@ -978,13 +979,13 @@ impl Rule<'_> {
     }
 
     /// Returns `None` if there is no match. If there is a match, returns the associated
-    /// [`MatchData`] and [`RepMatcher`].
+    /// [`SegmentText`] and [`RepMatcher`].
     // Thought: RepMatcher<true> could be "FinishedRepMatcher"? but we can still match post..
     fn matches<'r1, 'r2, 'buf>(
         &self,
         mut matcher: RepMatcher<'r1, 'r2, 'buf, false>,
         vt: &VarTable,
-    ) -> Option<(MatchData, RepMatcher<'r1, 'r2, 'buf, true>)> {
+    ) -> Option<(SegmentText, RepMatcher<'r1, 'r2, 'buf, true>)> {
         let mut match_data = MatchData::new();
 
         if !self.ante_matches(&mut matcher, &mut match_data, vt) {
@@ -1001,7 +1002,8 @@ impl Rule<'_> {
             return None;
         }
 
-        Some((match_data, matcher))
+        // The replacement overwrites the text that the ranges point into, so copy the segments now.
+        Some((SegmentText::new(match_data, &matcher), matcher))
     }
 
     /// Returns whether the ante context matches or not. Fills in `match_data` if applicable.
@@ -1075,7 +1077,7 @@ fn rev_find_special(s: &str) -> Option<usize> {
 }
 
 /// Recursively estimates the size of the replacement string.
-fn estimate_replacement_size(replacement: &str, data: &MatchData, vt: &VarTable) -> usize {
+fn estimate_replacement_size(replacement: &str, data: &SegmentText, vt: &VarTable) -> usize {
     let mut size;
     let replacement_tail;
 
@@ -1114,7 +1116,7 @@ fn estimate_replacement_size(replacement: &str, data: &MatchData, vt: &VarTable)
 fn replace_str_with_specials(
     replacement: &str,
     dest: &mut Insertable<'_, '_, '_>,
-    data: &MatchData,
+    data: &SegmentText,
     vt: &VarTable,
     env: &Env,
 ) {
@@ -1250,25 +1252,48 @@ fn rev_match_str_with_specials(
     true
 }
 
-/// Stores the state for a single conversion rule.
+/// Stores the state for a single conversion rule while it is being matched.
+///
+/// A rule can still fail after some of its segments have matched, so this only records where the
+/// segments are. [`SegmentText`] copies them once the whole rule has matched.
 #[derive(Debug)]
 struct MatchData {
-    /// Stored matches of segments.
-    segments: Vec<String>,
+    /// The matched range of each segment, for use with [`Utf8Matcher::str_range`].
+    ///
+    /// 4 is enough for all CLDR transforms as of December 2026. More also works, but allocates.
+    segments: SmallVec<[Range<usize>; 4]>,
 }
 
 impl MatchData {
     fn new() -> Self {
         Self {
-            segments: Vec::new(),
+            segments: SmallVec::new(),
         }
     }
 
-    fn update_segment(&mut self, i: usize, s: String) {
+    fn update_segment(&mut self, i: usize, range: Range<usize>) {
         if i >= self.segments.len() {
             self.segments.resize_with(i + 1, Default::default);
         }
-        self.segments[i] = s;
+        self.segments[i] = range;
+    }
+}
+
+/// The text of the segments of a matched conversion rule, used to fill in backreferences.
+#[derive(Debug)]
+struct SegmentText {
+    segments: Vec<String>,
+}
+
+impl SegmentText {
+    fn new(match_data: MatchData, matcher: &impl Utf8Matcher<Forward>) -> Self {
+        Self {
+            segments: match_data
+                .segments
+                .into_iter()
+                .map(|range| matcher.str_range(range).unwrap().to_string())
+                .collect(),
+        }
     }
 
     fn get_segment(&self, i: usize) -> &str {
@@ -1371,9 +1396,7 @@ impl SpecialMatcher<'_> {
                     return false;
                 }
                 let end = matcher.cursor();
-                let matched = matcher.str_range(start..end).unwrap();
-                // note: at the moment we could just store start..end
-                match_data.update_segment(segment.idx as usize, matched.to_string());
+                match_data.update_segment(segment.idx as usize, start..end);
                 true
             }
             Self::Quantifier(kind, query) => {
@@ -1463,9 +1486,7 @@ impl SpecialMatcher<'_> {
                     return false;
                 }
                 let start = matcher.cursor();
-                let matched = &matcher.str_range(start..end).unwrap();
-                // note: at the moment we could just store start..end
-                match_data.update_segment(segment.idx as usize, matched.to_string());
+                match_data.update_segment(segment.idx as usize, start..end);
                 true
             }
             Self::Quantifier(kind, query) => {
@@ -1508,7 +1529,7 @@ enum SpecialReplacer<'a> {
 
 impl SpecialReplacer<'_> {
     /// Estimates the size of the replacement string produced by this Replacer.
-    fn estimate_size(&self, data: &MatchData, vt: &VarTable) -> usize {
+    fn estimate_size(&self, data: &SegmentText, vt: &VarTable) -> usize {
         match self {
             Self::Compound(replacer) => estimate_replacement_size(replacer, data, vt),
             Self::FunctionCall(call) => {
@@ -1527,7 +1548,7 @@ impl SpecialReplacer<'_> {
     fn replace(
         &self,
         dest: &mut Insertable<'_, '_, '_>,
-        data: &MatchData,
+        data: &SegmentText,
         vt: &VarTable,
         env: &Env,
     ) {
@@ -1925,6 +1946,41 @@ mod tests {
             &"und-x-test".parse().unwrap(),
         )
         .unwrap()
+    }
+
+    #[test]
+    fn test_segments() {
+        let cases = [
+            // The first rule matches both segments, then fails on the missing digit
+            ("(a) (n+) 1 > $2 $1; (a) > X $1 Y;", "ann1 ann", "nna XaYnn"),
+            // Segments in the ante, key, and post contexts, with the ante matched in reverse
+            (
+                "(x) (y+) { (b) } (z) > $4 $3 $2 $1;",
+                "xyybz xyyb",
+                "xyyzbyyxz xyyb",
+            ),
+            // Multi-byte segments, reordered, repeated, and passed to a function call
+            (
+                "(ä) (\\u{10FFFF}) > $2 $1 $2 &Upper($1);",
+                "ä\u{10FFFF}",
+                "\u{10FFFF}ä\u{10FFFF}Ä",
+            ),
+            // Segments that did not take part in the match are empty
+            ("(a)? (b) (c)? > X $1 $2 $3 Y;", "b ab bc", "XbY XabY XbcY"),
+            // A repeated segment keeps its last match, a nested one is part of its parent
+            ("([a-c])+ > X $1 Y; ((x) y) > $2 $1;", "abc xy", "XcY xxy"),
+            // More segments than are stored inline
+            (
+                "(a) (b) (c) (d) (e) > $5 $4 $3 $2 $1;",
+                "abcde abcd",
+                "edcba abcd",
+            ),
+        ];
+
+        for (rules, input, output) in cases {
+            let t = transliterator_from_rules(rules);
+            assert_eq!(t.transliterate(input.to_string()), output, "{rules}");
+        }
     }
 
     fn assert_cow_borrowed(t: &Transliterator, input: &str) {
