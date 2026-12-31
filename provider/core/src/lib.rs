@@ -133,6 +133,8 @@ pub use marker_full::{DataMarker, DataMarkerInfo, DynamicDataMarker};
 pub mod marker {
     //! Additional [`DataMarker`](super::DataMarker) helpers.
 
+    #[cfg(feature = "export")]
+    pub use super::marker_full::OverlayBase;
     #[doc(inline)]
     pub use super::marker_full::impl_data_provider_never_marker;
     pub use super::marker_full::{
