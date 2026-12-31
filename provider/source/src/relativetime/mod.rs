@@ -64,7 +64,8 @@ impl SourceDataProvider {
                 let resource: &cldr_serde::date_fields::Resource =
                     dates.read_and_parse(loc, "dateFields.json")?;
                 let fields = &resource.main.value.dates.fields.0;
-                Ok((fields.get(field), fields.get(short_field)))
+                let get_rt = |k: &str| fields.get(k).map(|f| (&f.relatives, &f.past, &f.future));
+                Ok((get_rt(field), get_rt(short_field)))
             })? {
                 ids.insert(DataIdentifierCow::from_locale(locale));
             }

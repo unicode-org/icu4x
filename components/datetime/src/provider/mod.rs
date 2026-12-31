@@ -18,6 +18,8 @@
 #[cfg(feature = "serde")]
 pub(crate) mod compat;
 pub mod day_periods;
+#[cfg(feature = "unstable")]
+pub mod field_names;
 pub mod fields;
 pub mod names;
 pub mod packed_pattern;
@@ -132,6 +134,78 @@ const _: () = {
     impl_datetime_patterns_range_date_persian_v1!(Baked);
     #[cfg(feature = "unstable")]
     impl_datetime_patterns_range_date_roc_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_era_long_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_era_short_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_era_narrow_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_year_long_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_year_short_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_year_narrow_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_quarter_long_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_quarter_short_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_quarter_narrow_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_month_long_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_month_short_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_month_narrow_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_week_long_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_week_short_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_week_narrow_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_weekday_long_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_weekday_short_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_weekday_narrow_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_day_long_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_day_short_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_day_narrow_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_dayperiod_long_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_dayperiod_short_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_dayperiod_narrow_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_hour_long_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_hour_short_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_hour_narrow_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_minute_long_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_minute_short_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_minute_narrow_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_second_long_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_second_short_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_second_narrow_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_zone_long_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_zone_short_v1!(Baked);
+    #[cfg(feature = "unstable")]
+    impl_datetime_field_names_zone_narrow_v1!(Baked);
 };
 
 #[cfg(feature = "compiled_data")]
@@ -229,4 +303,76 @@ pub const MARKERS: &[DataMarkerInfo] = &[
     range_patterns::DatetimePatternsRangeDatePersianV1::INFO,
     #[cfg(feature = "unstable")]
     range_patterns::DatetimePatternsRangeDateRocV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesEraLongV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesEraShortV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesEraNarrowV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesYearLongV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesYearShortV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesYearNarrowV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesQuarterLongV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesQuarterShortV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesQuarterNarrowV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesMonthLongV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesMonthShortV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesMonthNarrowV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesWeekLongV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesWeekShortV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesWeekNarrowV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesWeekdayLongV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesWeekdayShortV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesWeekdayNarrowV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesDayLongV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesDayShortV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesDayNarrowV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesDayperiodLongV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesDayperiodShortV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesDayperiodNarrowV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesHourLongV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesHourShortV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesHourNarrowV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesMinuteLongV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesMinuteShortV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesMinuteNarrowV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesSecondLongV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesSecondShortV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesSecondNarrowV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesZoneLongV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesZoneShortV1::INFO,
+    #[cfg(feature = "unstable")]
+    field_names::DatetimeFieldNamesZoneNarrowV1::INFO,
 ];

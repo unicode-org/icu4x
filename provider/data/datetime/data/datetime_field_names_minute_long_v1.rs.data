@@ -1,0 +1,70 @@
+// @generated
+/// Implement `DataProvider<DatetimeFieldNamesMinuteLongV1>` on the given struct using the data
+/// hardcoded in this file. This allows the struct to be used with
+/// `icu`'s `_unstable` constructors.
+///
+/// Using this implementation will embed the following data in the binary's data segment:
+/// * 540B for the lookup data structure (111 data identifiers)
+/// * 2334B[^1] for the actual data (69 unique structs)
+///
+/// [^1]: these numbers can be smaller in practice due to linker deduplication
+///
+/// This macro requires the following crates:
+/// * `icu`
+/// * `icu_provider`
+/// * `icu_provider/baked`
+/// * `zerovec`
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __impl_datetime_field_names_minute_long_v1 {
+    ($ provider : ty) => {
+        #[clippy::msrv = "1.88"]
+        const _: () = <$provider>::MUST_USE_MAKE_PROVIDER_MACRO;
+        #[clippy::msrv = "1.88"]
+        impl $provider {
+            const DATA_DATETIME_FIELD_NAMES_MINUTE_LONG_V1: icu_provider::baked::zerotrie::DataForVarULEs<icu::datetime::provider::field_names::DatetimeFieldNamesMinuteLongV1> = {
+                const TRIE: icu_provider::baked::zerotrie::ZeroTrieSimpleAscii<&'static [u8]> = icu_provider::baked::zerotrie::ZeroTrieSimpleAscii { store: b"\xE1xabcdefghiklmnoprstuvwxyz\0\0\0\0\0\0\0\0\0\0\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\n#7E^u\x84\x97\xA9\xEF\x04\x1D)17@q\x8F\x97\x9B\x9E\xA7\xAA\xC3fsz\x01\x03\x80t\x81\x82\xC6aeglrs\x01\x02\x03\x05\x06\x83\x84\x85o\x86\x87\x88-Cyrl\x83\xC6aehsvy\x01\x03\x05\x06\x07\x89b\x8Ar\x8B\x88\x83\x8C\xC4aeos\x01\x02\x04\x89\x8Di\x8Eb\x88\xC6lnostu\x01\x03\x04\n\x0B\x8F\x90\0\x8A\x8A-DO\x90\x01\x89\x90\x02\xC4fior\x07\x0B\r-Adlm\x90\x03\x90\x04l\x8A\x90\x05\x90\0\xC4adlu\x02\x04\x05\x90\x06\x90\x07\x8A\x90\x08\xC5eirsy\x02\x04\x05\x07\x90\t\x90\n\x88b\x88\x90\x0B\xC5adest\x01\x03\x05\x07\x88\x90\x0C\x90\0\x90\r\x8A\xC9aegkosuxy\x02\t\x0C\r\x14\x17\x192\x90\x0E\xC2ak\x01\x81\x90\x0Fp\x90\x10\x83k-Latn\x89h\x90\x11\x90\x12v\x90\x13-\xC3DOT\x05\neva\x90\x14rya\x90\x15elu\x90\x16\x90\x17\xC5blotv\x02\x05\x07\t\x90\x18d\x90\x19\x90\x1A\x90\x1B\x90\x1C\xC7iklnrst\x02\x03\x05\x06\x08\n\x90\x1D\x85\x90\x1E\x83\x90\x14\x90\x1F\x88\xC3loq\x01\x03\x80\x90 o\x90!\xC2mr\x02\x90\"\x90#\xC2lt\x01\x88\x8A\xC3mou\x01\x02\x88\x89\x85\xCBcikloqruvwy\x03\x05\x07\x08\n\x0C\x13\x15\x16\x18\x81n\x81\x90$\x90%\x88\x90&\x90'\x83-Latn\x89\x90\x0C\x89\x90(r\x90)\xC8aegkorty\x02\x04\x06\x07\t\x0B\x0C\x90*\x90\x16\x90+\x89\x90,\x90(\x83v\x85\xC2kz\x02\x90-\x90.ec\x90/o\x900\xC2hn\x02\x901r\x902rl\x81h\x903-Hant\x904" };
+                const VALUES: &'static zerovec::VarZeroSlice<<<icu::datetime::provider::field_names::DatetimeFieldNamesMinuteLongV1 as icu_provider::baked::zerotrie::DynamicDataMarker>::DataStruct as icu_provider::ule::MaybeAsVarULE>::EncodedStruct, zerovec::vecs::Index32> = unsafe { zerovec::vecs::VarZeroSlice32::from_bytes_unchecked(b"E\0\0\0\x06\0\0\0\x0C\0\0\0\x14\0\0\0\x1E\0\0\0,\0\0\08\0\0\0@\0\0\0E\0\0\0K\0\0\0P\0\0\0V\0\0\0k\0\0\0p\0\0\0v\0\0\0\x8B\0\0\0\x95\0\0\0\x9B\0\0\0\xA1\0\0\0\xA8\0\0\0\xCC\0\0\0\xD4\0\0\0\xDC\0\0\0\xE5\0\0\0\xEC\0\0\0\xFB\0\0\0\x01\x01\0\0\r\x01\0\0\x15\x01\0\0\x1A\x01\0\0\"\x01\0\0.\x01\0\x005\x01\0\0=\x01\0\0C\x01\0\0J\x01\0\0Q\x01\0\0`\x01\0\0o\x01\0\0\x84\x01\0\0\x8E\x01\0\0\x94\x01\0\0\x9A\x01\0\0\xA6\x01\0\0\xAD\x01\0\0\xB5\x01\0\0\xBB\x01\0\0\xD3\x01\0\0\xD8\x01\0\0\xDE\x01\0\0\xEA\x01\0\0\xF2\x01\0\0\x04\x02\0\0\x19\x02\0\0 \x02\0\0(\x02\0\0/\x02\0\x005\x02\0\0A\x02\0\0V\x02\0\0b\x02\0\0h\x02\0\0v\x02\0\0|\x02\0\0\x82\x02\0\0\x88\x02\0\0\x8E\x02\0\0\x9A\x02\0\0\xA0\x02\0\0minuutminutud\xC9\x99qiq\xC9\x99\xD0\xBC\xD0\xB8\xD0\xBD\xD1\x83\xD1\x82\xD1\x85\xD0\xB2\xD1\x96\xD0\xBB\xD1\x96\xD0\xBD\xD0\xB0\xD0\xBC\xD0\xB8\xD0\xBD\xD1\x83\xD1\x82\xD0\xB0g\xCA\x8Ana\xC5\x8Bamunutminutaminutminuto\xE1\x8E\xA2\xE1\x8F\xAF\xE1\x8F\x94\xE1\x8F\xAC\xE1\x8F\x8D\xE1\x8F\x94\xE1\x8F\x85munudMinute\xE0\xA4\xAE\xE0\xA4\xBF\xE0\xA4\x82\xE0\xA4\x9F\xE0\xA5\x8D\xE2\x80\x8C\xE0\xA4\x9F\xCE\xBB\xCE\xB5\xCF\x80\xCF\x84\xCF\x8CminuteMinutominutua\xF0\x9E\xA4\xB8\xF0\x9E\xA4\xAE\xF0\x9E\xA4\xB6\xF0\x9E\xA4\xAE\xF0\x9E\xA4\xA5\xF0\x9E\xA4\xA2\xF0\x9E\xA5\x84\xF0\x9E\xA4\xAA\xF0\x9E\xA4\xABminuuttiminutturn\xC3\xB3im\xC3\xA9admionaid\xE0\xAA\xAE\xE0\xAA\xBF\xE0\xAA\xA8\xE0\xAA\xBF\xE0\xAA\x9F\xD7\x93\xD7\xA7\xD7\x94\xE0\xA4\xAE\xE0\xA4\xBF\xE0\xA4\xA8\xE0\xA4\x9F\xD6\x80\xD5\xB8\xD5\xBA\xD5\xA5menitm\xC3\xADn\xC3\xBAta\xE1\x83\xAC\xE1\x83\xA3\xE1\x83\x97\xE1\x83\x98k\xCA\xBCasalm\xC4\xA9n\xC5\xA9tuMenuttdeq\xC3\xAEqemini\xE1\xB9\xAD\xE0\xA4\xAE\xE0\xA4\xBF\xE0\xA4\xA8\xE0\xA4\xBF\xE0\xA4\x9F\xE0\xAC\xAE\xE0\xAC\xBF\xE0\xAC\xA8\xE0\xAC\xBF\xE0\xAC\x9F\xE0\xB0\xA8\xE0\xB0\xBF\xE0\xB0\xAE\xE0\xB0\xBF\xE0\xB0\xB7\xE0\xB0\xAE\xE0\xB1\x81\xD0\xBC\xD2\xAF\xD0\xBD\xD3\xA9\xD1\x82Minuttmen\xC3\xBCt\xE0\xBA\x99\xE0\xBA\xB2\xE0\xBA\x97\xE0\xBA\xB5minut\xC4\x97min\xC5\xABtesmeneti\xE0\xB4\xAE\xE0\xB4\xBF\xE0\xB4\xA8\xE0\xB4\xBF\xE0\xB4\xB1\xE0\xB5\x8D\xE0\xB4\xB1\xE0\xB5\x8Dminitminutt\xDF\xA1\xDF\x8C\xDF\xAC\xDF\x9B\xDF\x8D\xDF\xB2daqiiqaa\xE0\xAC\xAE\xE0\xAC\xBF\xE0\xAC\xA8\xE0\xAC\xBF\xE0\xAC\x9F\xE0\xAD\x8D\xE0\xB7\x80\xE0\xB7\x92\xE0\xB6\xB1\xE0\xB7\x8F\xE0\xB6\xA9\xE0\xB7\x92\xE0\xB6\xBAmin\xC3\xBAtadaqiiqadminut\xC3\xABdakika\xDC\xA9\xDC\x9B\xDC\x9D\xDC\xA2\xDC\xAC\xDC\x90\xE0\xAE\xA8\xE0\xAE\xBF\xE0\xAE\xAE\xE0\xAE\xBF\xE0\xAE\x9F\xE0\xAE\xAE\xE0\xAF\x8D\xD0\xB4\xD0\xB0\xD2\x9B\xD0\xB8\xD2\x9B\xD0\xB0miniti\xD1\x85\xD0\xB2\xD0\xB8\xD0\xBB\xD0\xB8\xD0\xBD\xD0\xB0daqiqamenutosimiliumzuzu\xE0\xA4\xAE\xE0\xA4\xBF\xE0\xA4\x82\xE0\xA4\x9F\xE5\x88\x86\xE9\x92\x9F\xE5\x88\x86\xE9\x90\x98") };
+                unsafe { icu_provider::baked::zerotrie::DataForVarULEs::from_trie_and_values_unchecked(TRIE, VALUES) }
+            };
+        }
+        #[clippy::msrv = "1.88"]
+        impl icu_provider::DataProvider<icu::datetime::provider::field_names::DatetimeFieldNamesMinuteLongV1> for $provider {
+            fn load(&self, req: icu_provider::DataRequest) -> Result<icu_provider::DataResponse<icu::datetime::provider::field_names::DatetimeFieldNamesMinuteLongV1>, icu_provider::DataError> {
+                let mut metadata = icu_provider::DataResponseMetadata::default();
+                let payload = if let Some(payload) = icu_provider::baked::DataStore::get(&Self::DATA_DATETIME_FIELD_NAMES_MINUTE_LONG_V1, req.id, req.metadata.attributes_prefix_match) {
+                    payload
+                } else {
+                    const FALLBACKER: icu_locale_fallback::LocaleFallbackerWithConfig<'static> = icu_locale_fallback::LocaleFallbacker::new().for_config(<icu::datetime::provider::field_names::DatetimeFieldNamesMinuteLongV1 as icu_provider::DataMarker>::INFO.fallback_config);
+                    let mut fallback_iterator = FALLBACKER.fallback_for(req.id.locale.clone());
+                    loop {
+                        if let Some(payload) = icu_provider::baked::DataStore::get(&Self::DATA_DATETIME_FIELD_NAMES_MINUTE_LONG_V1, icu_provider::DataIdentifierBorrowed::for_marker_attributes_and_locale(req.id.marker_attributes, fallback_iterator.get()), req.metadata.attributes_prefix_match) {
+                            metadata.locale = Some(fallback_iterator.take());
+                            break payload;
+                        }
+                        if fallback_iterator.get().is_unknown() {
+                            return Err(icu_provider::DataErrorKind::IdentifierNotFound.with_req(<icu::datetime::provider::field_names::DatetimeFieldNamesMinuteLongV1 as icu_provider::DataMarker>::INFO, req));
+                        }
+                        fallback_iterator.step();
+                    }
+                };
+                Ok(icu_provider::DataResponse { payload, metadata })
+            }
+        }
+    };
+    ($ provider : ty , ITER) => {
+        __impl_datetime_field_names_minute_long_v1!($provider);
+        #[clippy::msrv = "1.88"]
+        impl icu_provider::IterableDataProvider<icu::datetime::provider::field_names::DatetimeFieldNamesMinuteLongV1> for $provider {
+            fn iter_ids(&self) -> Result<std::collections::BTreeSet<icu_provider::DataIdentifierCow<'static>>, icu_provider::DataError> {
+                Ok(icu_provider::baked::DataStore::iter(&Self::DATA_DATETIME_FIELD_NAMES_MINUTE_LONG_V1).collect())
+            }
+        }
+    };
+    ($ provider : ty , DRY) => {};
+    ($ provider : ty , DRY , ITER) => {
+        __impl_datetime_field_names_minute_long_v1!($provider, ITER);
+    };
+}
+#[doc(inline)]
+pub use __impl_datetime_field_names_minute_long_v1 as impl_datetime_field_names_minute_long_v1;

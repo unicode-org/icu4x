@@ -122,6 +122,8 @@ export { DateTimeRangeFormatter } from "./DateTimeRangeFormatter"
 
 export { DateTimeRangeFormatterGregorian } from "./DateTimeRangeFormatterGregorian"
 
+export { DateTimeFieldNamesUnstable } from "./DateTimeFieldNamesUnstable"
+
 export { DecimalFormatter } from "./DecimalFormatter"
 
 export { LocaleDisplayNamesFormatter } from "./LocaleDisplayNamesFormatter"

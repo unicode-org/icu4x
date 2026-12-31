@@ -1,0 +1,70 @@
+// @generated
+/// Implement `DataProvider<DatetimeFieldNamesWeekdayLongV1>` on the given struct using the data
+/// hardcoded in this file. This allows the struct to be used with
+/// `icu`'s `_unstable` constructors.
+///
+/// Using this implementation will embed the following data in the binary's data segment:
+/// * 373B for the lookup data structure (64 data identifiers)
+/// * 2716B[^1] for the actual data (62 unique structs)
+///
+/// [^1]: these numbers can be smaller in practice due to linker deduplication
+///
+/// This macro requires the following crates:
+/// * `icu`
+/// * `icu_provider`
+/// * `icu_provider/baked`
+/// * `zerovec`
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __impl_datetime_field_names_weekday_long_v1 {
+    ($ provider : ty) => {
+        #[clippy::msrv = "1.88"]
+        const _: () = <$provider>::MUST_USE_MAKE_PROVIDER_MACRO;
+        #[clippy::msrv = "1.88"]
+        impl $provider {
+            const DATA_DATETIME_FIELD_NAMES_WEEKDAY_LONG_V1: icu_provider::baked::zerotrie::DataForVarULEs<icu::datetime::provider::field_names::DatetimeFieldNamesWeekdayLongV1> = {
+                const TRIE: icu_provider::baked::zerotrie::ZeroTrieSimpleAscii<&'static [u8]> = icu_provider::baked::zerotrie::ZeroTrieSimpleAscii { store: b"\xE1vabcdefghijklmnoprstuvy\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\x01\x01\x06\"/2HUan\x82\x85\x98\x9C\xA8\xAB\xB6\xBE\xC6\xEE\xFE\x01\x05\xC2fz\x01\x80\x81\xC5aglrs\x07\x08\n\x0Bl-Latn\x82\x83o\x84\x85\x86-Cyrl\x87\xC4ahsv\x01\x03\x04\x88r\x89\x8A\x8Boi\x8C\xC5lnost\x01\x02\x03\n\x8D\x8E\x8F\x90\0-DO\x90\x01\x90\x02\xC2fr\x07-Adlm\x90\x03\x90\x04\xC3adl\x02\x04\x90\x05\x90\x06\x90\x07\xC2ir\x07-Latn\x90\x08\x90\t\xC5adgst\x02\x04\x06\x08\x90\n\x90\x0B\x90\x0C\x90\r\x90\x0Ev\x90\x0F\xC3aeg\x02\n\x90\x10\xC2ak\x02\x90\x11\x90\x12p\x90\x13ld\x90\x14\xC3ikl\x02\x04\x90\x15\x90\x16\x90\x17l\x90\x18\xC2cm\x05-ES\x90\x19\x90\x1A\xC2lt\x02\x90\x1B\x90\x1C\xC2ou\x02\x90\x1D\x90\x1E\xC6ckorvy\x05\x07\t\x17\x19\x90\x1Fn\x90 \x90!\x90\"-\xC2BL\x02A\x87atn-BA\x86\x90#r\x90$\xC4agko\x02\x04\x06\x90%\x90&\x90'\x90(k\x90)ec\x90*\xC2or\x07\x90+-BJ\x90,l\x90-" };
+                const VALUES: &'static zerovec::VarZeroSlice<<<icu::datetime::provider::field_names::DatetimeFieldNamesWeekdayLongV1 as icu_provider::baked::zerotrie::DynamicDataMarker>::DataStruct as icu_provider::ule::MaybeAsVarULE>::EncodedStruct, zerovec::vecs::Index32> = unsafe { zerovec::vecs::VarZeroSlice32::from_bytes_unchecked(b">\0\0\0\x10\0\0\0!\0\0\0/\0\0\0M\0\0\0_\0\0\0m\0\0\0z\0\0\0\x92\0\0\0\xA3\0\0\0\xB9\0\0\0\xC5\0\0\0\xD8\0\0\0\xF8\0\0\0\x0C\x01\0\0\x1B\x01\0\0*\x01\0\0;\x01\0\0L\x01\0\0X\x01\0\0\xA6\x01\0\0\xB8\x01\0\0\xCA\x01\0\0\xDD\x01\0\0\xEB\x01\0\0\xF7\x01\0\0\x03\x02\0\0\x14\x02\0\0'\x02\0\x007\x02\0\0@\x02\0\0V\x02\0\0k\x02\0\0\x87\x02\0\0\x94\x02\0\0\xA3\x02\0\0\xBA\x02\0\0\xC7\x02\0\0\xD4\x02\0\0\xF0\x02\0\0\x18\x03\0\0'\x03\0\x006\x03\0\0G\x03\0\0V\x03\0\0c\x03\0\0y\x03\0\0\x8E\x03\0\0\x9D\x03\0\0\xAD\x03\0\0\xBB\x03\0\0\xCF\x03\0\0\xD7\x03\0\0\xEC\x03\0\0\x14\x04\0\0'\x04\0\x007\x04\0\0G\x04\0\0Z\x04\0\0l\x04\0\0\x95\x04\0\0\xBA\x04\0\0dag van die weekh\xC9\x99ft\xC9\x99nin g\xC3\xBCn\xC3\xBCHaptagay r\xC3\xB3ch\xD0\xB4\xD0\xB5\xD0\xBD \xD0\xBE\xD1\x82 \xD1\x81\xD0\xB5\xD0\xB4\xD0\xBC\xD0\xB8\xD1\x86\xD0\xB0\xD1\x82\xD0\xB0b\xC9\x94k\xC9\x94\xC9\xA9 k\xCA\x8Ashil\xC3\xA9deiz ar sizhundan u sedmici\xD0\xB4\xD0\xB0\xD0\xBD \xD1\x83 \xD1\x81\xD0\xB5\xD0\xB4\xD0\xBC\xD0\xB8\xD1\x86\xD0\xB8dia de la setmana\xE1\x8E\xA2\xE1\x8E\xA6 \xE1\x8F\x95\xE1\x8E\xA8\xE1\x8F\x8C\xE1\x8F\x97\xE1\x8F\x92den v t\xC3\xBDdnu\xD1\x8D\xD1\x80\xD0\xBD\xD0\xB5\xD0\xBD \xD0\xBA\xD1\x83\xD0\xBD\xD3\x97\xE0\xA4\xB9\xE0\xA4\xAB\xE0\xA5\x8D\xE0\xA4\xA4\xE0\xA5\x87 \xE0\xA4\xA6\xE0\xA4\xBE \xE0\xA4\xA6\xE0\xA4\xBF\xE0\xA4\xA8\xCE\xBA\xCE\xB1\xCE\xB8\xCE\xB7\xCE\xBC\xCE\xB5\xCF\x81\xCE\xB9\xCE\xBD\xCE\xAEday of the weektago de semajnod\xC3\xADa de la semanaD\xC3\xADa de la semanan\xC3\xA4dalap\xC3\xA4ev\xF0\x9E\xA4\xBB\xF0\x9E\xA4\xA2\xF0\x9E\xA4\xA4\xF0\x9E\xA4\xA2\xF0\x9E\xA5\x84\xF0\x9E\xA4\xB2\xF0\x9E\xA4\xA3\xF0\x9E\xA4\xAB \xF0\x9E\xA4\xB2\xF0\x9E\xA4\xA3\xF0\x9E\xA4\xAB\xF0\x9E\xA4\xAA \xF0\x9E\xA4\xB4\xF0\x9E\xA4\xAE\xF0\x9E\xA4\xB2\xF0\x9E\xA4\xBC\xF0\x9E\xA4\xAB\xF0\x9E\xA4\xAA\xF0\x9E\xA4\xABjour de la semainel\xC3\xA1 den tseachtainlatha na seachdained\xC3\xADa da semanaWeek kaa dindan u tjednudie del septimanahari dalam seminggu\xE1\xBB\xA4b\xE1\xBB\x8Dch\xE1\xBB\x8B izuvikudagurgiorno della settimanadina sajrone seminggu\xE1\x83\x99\xE1\x83\x95\xE1\x83\x98\xE1\x83\xA0\xE1\x83\x98\xE1\x83\xA1 \xE1\x83\x93\xE1\x83\xA6\xE1\x83\x94dia di simanakutan re xamaansim\xE1\xBB\xB9n\xE1\xBB\xB9 kur\xC3\xA3 \xC5\xA9 k\xC3\xA3de dl\xE2\x80\x99edemar\xC4\x81 o te wiki\xD0\xB4\xD0\xB5\xD0\xBD \xD0\xBE\xD0\xB4 \xD0\xBD\xD0\xB5\xD0\xB4\xD0\xB5\xD0\xBB\xD0\xB0\xD1\x82\xD0\xB0\xE0\xB4\x86\xE0\xB4\xB4\xE0\xB5\x8D\xE0\xB4\x9A\xE0\xB4\xAF\xE0\xB4\xBF\xE0\xB4\xB2\xE0\xB5\x86 \xE0\xB4\xA6\xE0\xB4\xBF\xE0\xB4\xB5\xE0\xB4\xB8\xE0\xB4\x82dag van de weekDay of the Weekguyyaa kan torbeedzie\xC5\x84 tygodniadia da semanaziua din s\xC4\x83pt\xC4\x83m\xC3\xA2n\xC4\x83\xD0\xB4\xD0\xB5\xD0\xBD\xD1\x8C \xD0\xBD\xD0\xB5\xD0\xB4\xD0\xB5\xD0\xBB\xD0\xB8die de sa chidajornu d\xC3\xA2 simanade\xC5\x88 t\xC3\xBD\xC5\xBEd\xC5\x88amaalinta toddobaadkaveckodag\xDC\x9D\xDC\x98\xDC\xA1\xDC\x90 \xDC\x95\xDC\xAB\xDC\x92\xDC\x98\xDC\xA5\xDC\x90\xE0\xAE\xB5\xE0\xAE\xBE\xE0\xAE\xB0\xE0\xAE\xA4\xE0\xAF\x8D\xE0\xAE\xA4\xE0\xAE\xBF\xE0\xAE\xA9\xE0\xAF\x8D \xE0\xAE\xA8\xE0\xAE\xBE\xE0\xAE\xB3\xE0\xAF\x8D\xD1\x80\xD3\xAF\xD0\xB7\xD0\xB8 \xD2\xB3\xD0\xB0\xD1\x84\xD1\x82\xD0\xB0hepd\xC3\xA4ni\xC5\x88 g\xC3\xBCni\xCA\xBBaho \xCA\xBBo e uike\xD0\xB4\xD0\xB5\xD0\xBD\xD1\x8C \xD1\x82\xD0\xB8\xD0\xB6\xD0\xBD\xD1\x8Fd\xC3\xAC de la setemana\xE1\xBB\x8Cj\xE1\xBB\x8D\xCC\x81 t\xC3\xB3 w\xC3\xA0 l\xC3\xA1\xC3\xA0\xC3\xA1r\xC3\xADn \xE1\xBB\x8D\xCC\x80s\xE1\xBA\xB9\xCC\x80\xC6\x86j\xC9\x94\xCC\x81 t\xC3\xB3 w\xC3\xA0 l\xC3\xA1\xC3\xA0\xC3\xA1r\xC3\xADn \xC9\x94\xCC\x80s\xC9\x9B\xCC\x80ara s\xE1\xBA\xBDm\xC3\xA3na su\xC3\xAD") };
+                unsafe { icu_provider::baked::zerotrie::DataForVarULEs::from_trie_and_values_unchecked(TRIE, VALUES) }
+            };
+        }
+        #[clippy::msrv = "1.88"]
+        impl icu_provider::DataProvider<icu::datetime::provider::field_names::DatetimeFieldNamesWeekdayLongV1> for $provider {
+            fn load(&self, req: icu_provider::DataRequest) -> Result<icu_provider::DataResponse<icu::datetime::provider::field_names::DatetimeFieldNamesWeekdayLongV1>, icu_provider::DataError> {
+                let mut metadata = icu_provider::DataResponseMetadata::default();
+                let payload = if let Some(payload) = icu_provider::baked::DataStore::get(&Self::DATA_DATETIME_FIELD_NAMES_WEEKDAY_LONG_V1, req.id, req.metadata.attributes_prefix_match) {
+                    payload
+                } else {
+                    const FALLBACKER: icu_locale_fallback::LocaleFallbackerWithConfig<'static> = icu_locale_fallback::LocaleFallbacker::new().for_config(<icu::datetime::provider::field_names::DatetimeFieldNamesWeekdayLongV1 as icu_provider::DataMarker>::INFO.fallback_config);
+                    let mut fallback_iterator = FALLBACKER.fallback_for(req.id.locale.clone());
+                    loop {
+                        if let Some(payload) = icu_provider::baked::DataStore::get(&Self::DATA_DATETIME_FIELD_NAMES_WEEKDAY_LONG_V1, icu_provider::DataIdentifierBorrowed::for_marker_attributes_and_locale(req.id.marker_attributes, fallback_iterator.get()), req.metadata.attributes_prefix_match) {
+                            metadata.locale = Some(fallback_iterator.take());
+                            break payload;
+                        }
+                        if fallback_iterator.get().is_unknown() {
+                            return Err(icu_provider::DataErrorKind::IdentifierNotFound.with_req(<icu::datetime::provider::field_names::DatetimeFieldNamesWeekdayLongV1 as icu_provider::DataMarker>::INFO, req));
+                        }
+                        fallback_iterator.step();
+                    }
+                };
+                Ok(icu_provider::DataResponse { payload, metadata })
+            }
+        }
+    };
+    ($ provider : ty , ITER) => {
+        __impl_datetime_field_names_weekday_long_v1!($provider);
+        #[clippy::msrv = "1.88"]
+        impl icu_provider::IterableDataProvider<icu::datetime::provider::field_names::DatetimeFieldNamesWeekdayLongV1> for $provider {
+            fn iter_ids(&self) -> Result<std::collections::BTreeSet<icu_provider::DataIdentifierCow<'static>>, icu_provider::DataError> {
+                Ok(icu_provider::baked::DataStore::iter(&Self::DATA_DATETIME_FIELD_NAMES_WEEKDAY_LONG_V1).collect())
+            }
+        }
+    };
+    ($ provider : ty , DRY) => {};
+    ($ provider : ty , DRY , ITER) => {
+        __impl_datetime_field_names_weekday_long_v1!($provider, ITER);
+    };
+}
+#[doc(inline)]
+pub use __impl_datetime_field_names_weekday_long_v1 as impl_datetime_field_names_weekday_long_v1;
