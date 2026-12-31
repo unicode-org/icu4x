@@ -12,8 +12,8 @@ use zerovec::ule::AsULE;
 /// A `D`-dimensional, heap-allocated matrix.
 ///
 /// This matrix implementation supports slicing matrices into tightly-packed
-/// submatrices. For example, indexing into a matrix of size 5x4x3 returns a
-/// matrix of size 4x3. For more information, see [`MatrixOwned::submatrix`].
+/// submatrices. For example, indexing into a matrix of size 5×4×3 returns a
+/// matrix of size 4×3. For more information, see [`MatrixOwned::submatrix`].
 #[derive(Debug, Clone)]
 pub(super) struct MatrixOwned<const D: usize> {
     data: Vec<f32>,
@@ -38,8 +38,8 @@ impl<const D: usize> MatrixOwned<D> {
 
     /// Returns the tightly packed submatrix at _index_, or `None` if _index_ is out of range.
     ///
-    /// For example, if the matrix is 5x4x3, this function returns a matrix sized 4x3. If the
-    /// matrix is 4x3, then this function returns a linear matrix of length 3.
+    /// For example, if the matrix is 5×4×3, this function returns a matrix sized 4×3. If the
+    /// matrix is 4×3, then this function returns a linear matrix of length 3.
     ///
     /// The type parameter `M` should be `D - 1`.
     #[inline]
@@ -464,11 +464,11 @@ macro_rules! f32c {
     };
 }
 
-/// Compute the dot product of an aligned and an unaligned f32 slice.
+/// Compute the dot product of an aligned and an unaligned `f32` slice.
 ///
 /// `xs` and `ys` must be the same length
 ///
-/// (Based on ndarray 0.15.6)
+/// (Based on `ndarray` 0.15.6)
 fn unrolled_dot_1(xs: &[f32], ys: &ZeroSlice<f32>) -> f32 {
     debug_assert_eq!(xs.len(), ys.len());
     // eightfold unrolled so that floating point can be vectorized
@@ -491,11 +491,11 @@ fn unrolled_dot_1(xs: &[f32], ys: &ZeroSlice<f32>) -> f32 {
     sum + (p.0 + p.4) + (p.1 + p.5) + (p.2 + p.6) + (p.3 + p.7)
 }
 
-/// Compute the dot product of two unaligned f32 slices.
+/// Compute the dot product of two unaligned `f32` slices.
 ///
 /// `xs` and `ys` must be the same length
 ///
-/// (Based on ndarray 0.15.6)
+/// (Based on `ndarray` 0.15.6)
 fn unrolled_dot_2(xs: &ZeroSlice<f32>, ys: &ZeroSlice<f32>) -> f32 {
     debug_assert_eq!(xs.len(), ys.len());
     // eightfold unrolled so that floating point can be vectorized

@@ -9,7 +9,7 @@ pub use utf8_iter::Utf8CharIndices;
 ///
 /// Contrary to [`core::str::CharIndices`], the second element of the
 /// [`Iterator::Item`] is a [`u8`], representing a Unicode scalar value in the
-/// range U+0000–U+00FF.
+/// range `U+0000`–`U+00FF`.
 #[derive(Clone, Debug)]
 pub struct Latin1Indices<'a> {
     front_offset: usize,

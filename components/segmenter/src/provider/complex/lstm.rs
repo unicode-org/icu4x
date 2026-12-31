@@ -128,23 +128,23 @@ pub struct LstmDataFloat32<'data> {
     pub(crate) model: ModelType,
     /// The grapheme cluster dictionary used to train the model
     pub(crate) dic: ZeroMap<'data, PotentialUtf8, u16>,
-    /// The embedding layer. Shape (dic.len + 1, e)
+    /// The embedding layer. Shape `(dic.len + 1, e)`
     pub(crate) embedding: LstmMatrix2<'data>,
-    /// The forward layer's first matrix. Shape (h, 4, e)
+    /// The forward layer's first matrix. Shape `(h, 4, e)`
     pub(crate) fw_w: LstmMatrix3<'data>,
-    /// The forward layer's second matrix. Shape (h, 4, h)
+    /// The forward layer's second matrix. Shape `(h, 4, h)`
     pub(crate) fw_u: LstmMatrix3<'data>,
-    /// The forward layer's bias. Shape (h, 4)
+    /// The forward layer's bias. Shape `(h, 4)`
     pub(crate) fw_b: LstmMatrix2<'data>,
-    /// The backward layer's first matrix. Shape (h, 4, e)
+    /// The backward layer's first matrix. Shape `(h, 4, e)`
     pub(crate) bw_w: LstmMatrix3<'data>,
-    /// The backward layer's second matrix. Shape (h, 4, h)
+    /// The backward layer's second matrix. Shape `(h, 4, h)`
     pub(crate) bw_u: LstmMatrix3<'data>,
-    /// The backward layer's bias. Shape (h, 4)
+    /// The backward layer's bias. Shape `(h, 4)`
     pub(crate) bw_b: LstmMatrix2<'data>,
-    /// The output layer's weights. Shape (2, 4, h)
+    /// The output layer's weights. Shape `(2, 4, h)`
     pub(crate) time_w: LstmMatrix3<'data>,
-    /// The output layer's bias. Shape (4)
+    /// The output layer's bias. Shape `(4)`
     pub(crate) time_b: LstmMatrix1<'data>,
 }
 
@@ -357,7 +357,7 @@ impl databake::BakeSize for LstmDataFloat32<'_> {
 #[yoke(prove_covariance_manually)]
 #[non_exhaustive]
 pub enum LstmData<'data> {
-    /// The data as matrices of zerovec f32 values.
+    /// The data as matrices of `ZeroVec` `f32` values.
     Float32(#[cfg_attr(feature = "serde", serde(borrow))] LstmDataFloat32<'data>),
     // new variants should go BELOW existing ones
     // Serde serializes based on variant name and index in the enum

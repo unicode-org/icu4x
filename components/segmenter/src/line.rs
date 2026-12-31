@@ -41,10 +41,10 @@ pub enum LineBreakStrictness {
     /// Breaks text using the most stringent set of line-breaking rules.
     /// <https://drafts.csswg.org/css-text-3/#valdef-line-break-strict>
     ///
-    /// This is the default behaviour of the Unicode Line Breaking Algorithm,
-    /// resolving class [CJ](https://www.unicode.org/reports/tr14/#CJ) to
-    /// [NS](https://www.unicode.org/reports/tr14/#NS);
-    /// see rule [LB1](https://www.unicode.org/reports/tr14/#LB1).
+    /// This is the default behavior of the Unicode Line Breaking Algorithm,
+    /// resolving class [`CJ`](https://www.unicode.org/reports/tr14/#CJ) to
+    /// [`NS`](https://www.unicode.org/reports/tr14/#NS);
+    /// see rule [`LB1`](https://www.unicode.org/reports/tr14/#LB1).
     #[default]
     Strict,
 
@@ -214,13 +214,13 @@ impl LineBreakOptions<'_> {
 /// Most segmentation methods live on [`LineSegmenterBorrowed`], which can be obtained via
 /// [`LineSegmenter::new_auto()`] (etc) or [`LineSegmenter::as_borrowed()`].
 ///
-/// The segmenter returns mandatory breaks (as defined by [definition LD7][LD7] of
+/// The segmenter returns mandatory breaks (as defined by [definition `LD7`][LD7] of
 /// Unicode Standard Annex #14, _Unicode Line Breaking Algorithm_) as well as
-/// line break opportunities ([definition LD3][LD3]).
+/// line break opportunities ([definition `LD3`][LD3]).
 /// It does not distinguish them.  Callers requiring that distinction can check
 /// the `Line_Break` property of the code point preceding the break against those
-/// listed in rules [LB4][LB4] and [LB5][LB5], special-casing the end of text
-/// according to [LB3][LB3].
+/// listed in rules [`LB4`][LB4] and [`LB5`][LB5], special-casing the end of text
+/// according to [`LB3`][LB3].
 ///
 /// For consistency with the grapheme, word, and sentence segmenters, there is
 /// always a breakpoint returned at index 0, but this breakpoint is not a
@@ -299,7 +299,7 @@ impl LineBreakOptions<'_> {
 /// assert_eq!(&breakpoints, &[0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11]);
 /// ```
 ///
-/// Segment a Latin1 byte string:
+/// Segment a Latin-1 byte string:
 ///
 /// ```rust
 /// use icu::segmenter::LineSegmenter;
@@ -892,7 +892,7 @@ impl<'data> LineSegmenterBorrowed<'data> {
             )),
         })
     }
-    /// Creates a line break iterator for a potentially ill-formed UTF8 string
+    /// Creates a line break iterator for a potentially ill-formed UTF-8 string
     ///
     /// Invalid characters are treated as REPLACEMENT CHARACTER
     ///

@@ -13,7 +13,7 @@ use icu_provider::prelude::*;
 #[cfg_attr(feature = "datagen", databake(path = icu_segmenter::provider))]
 #[cfg_attr(feature = "serde", derive(serde::Deserialize))]
 pub struct UnihanRadicalsData<'data> {
-    /// Trie mapping code points to their IRG source radical ID (u8).
+    /// Trie mapping code points to their IRG source radical ID (`u8`).
     #[cfg_attr(feature = "serde", serde(borrow))]
     pub trie: CodePointTrie<'data, u8>,
 }

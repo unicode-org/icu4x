@@ -33,7 +33,7 @@ pub(crate) enum GraphemeClusterBreakIteratorInner<'data, 's, Y: RuleBreakType> {
 }
 
 impl<'data, 's, Y: RuleBreakType> GraphemeClusterBreakIterator<'data, 's, Y> {
-    /// TODO(#8196): do we want to expose clone on this?
+    // TODO(#8196): do we want to expose clone on this?
     pub(crate) fn clone_internal(&self) -> Self {
         let inner = match &self.0 {
             GraphemeClusterBreakIteratorInner::V1(iter) => {
@@ -106,7 +106,7 @@ impl<Y: RuleBreakType> Iterator for GraphemeClusterBreakIterator<'_, '_, Y> {
 /// assert_eq!(&breakpoints, &[0, 1, 2, 3, 4, 5, 6, 10]);
 /// ```
 ///
-/// Segment a Latin1 byte string:
+/// Segment a Latin-1 byte string:
 ///
 /// ```rust
 /// use icu::segmenter::GraphemeClusterSegmenter;
@@ -289,7 +289,7 @@ impl<'data> GraphemeClusterSegmenterBorrowed<'data> {
     pub fn segment_str<'s>(self, input: &'s str) -> GraphemeClusterBreakIterator<'data, 's, Utf8> {
         self.segment(input.char_indices(), input.len())
     }
-    /// Creates a grapheme cluster break iterator for a potentially ill-formed UTF8 string
+    /// Creates a grapheme cluster break iterator for a potentially ill-formed UTF-8 string
     ///
     /// Invalid characters are treated as REPLACEMENT CHARACTER
     ///

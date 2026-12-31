@@ -118,7 +118,7 @@ impl<Y: RuleBreakType> Iterator for SentenceBreakIterator<'_, '_, Y> {
 /// have information on the language of the text being segmented, providing this hint can
 /// produce higher-quality results.
 ///
-/// If you have a content locale, use [`SentenceBreakOptions`] and a constructor begining with `new`.
+/// If you have a content locale, use [`SentenceBreakOptions`] and a constructor beginning with `new`.
 /// If you do not have a content locale use [`SentenceBreakInvariantOptions`] and a constructor
 /// beginning with `try_new`.
 ///
@@ -136,7 +136,7 @@ impl<Y: RuleBreakType> Iterator for SentenceBreakIterator<'_, '_, Y> {
 /// assert_eq!(&breakpoints, &[0, 11]);
 /// ```
 ///
-/// Segment a Latin1 byte string with a content locale:
+/// Segment a Latin-1 byte string with a content locale:
 ///
 /// ```rust
 /// use icu::locale::langid;
@@ -392,7 +392,7 @@ impl<'data> SentenceSegmenterBorrowed<'data> {
     pub fn segment_str<'s>(self, input: &'s str) -> SentenceBreakIterator<'data, 's, Utf8> {
         self.segment(input.char_indices(), input.len())
     }
-    /// Creates a sentence break iterator for a potentially ill-formed UTF8 string
+    /// Creates a sentence break iterator for a potentially ill-formed UTF-8 string
     ///
     /// Invalid characters are treated as REPLACEMENT CHARACTER
     ///

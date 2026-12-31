@@ -323,7 +323,7 @@ impl Iterator for BiesIterator<'_> {
     }
 }
 
-/// `compute_hc1` implemens the evaluation of one LSTM layer.
+/// `compute_hc1` implements the evaluation of one LSTM layer.
 fn compute_hc<'a>(
     x_t: MatrixZero<'a, 1>,
     mut h_tm1: MatrixBorrowedMut<'a, 1>,
@@ -375,7 +375,7 @@ mod tests {
     use serde::Deserialize;
 
     /// `TestCase` is a struct used to store a single test case.
-    /// Each test case has two attributes: `unseg` which denotes the unsegmented line, and `true_bies` which indicates the Bies
+    /// Each test case has two attributes: `unseg` which denotes the unsegmented line, and `true_bies` which indicates the BIES
     /// sequence representing the true segmentation.
     #[derive(PartialEq, Debug, Deserialize)]
     struct TestCase {

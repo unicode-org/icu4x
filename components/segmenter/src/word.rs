@@ -185,7 +185,7 @@ impl<Y: RuleBreakType> Iterator for WordBreakIteratorWithWordType<'_, '_, Y> {
 /// assert_eq!(&breakpoints, &[0, 5, 6, 11]);
 /// ```
 ///
-/// Segment a Latin1 byte string with a content locale:
+/// Segment a Latin-1 byte string with a content locale:
 ///
 /// ```rust
 /// use icu::locale::langid;
@@ -750,7 +750,7 @@ impl<'data> WordSegmenterBorrowed<'data> {
         })
     }
 
-    /// Creates a word break iterator for a potentially ill-formed UTF8 string
+    /// Creates a word break iterator for a potentially ill-formed UTF-8 string
     ///
     /// Invalid characters are treated as REPLACEMENT CHARACTER
     ///
