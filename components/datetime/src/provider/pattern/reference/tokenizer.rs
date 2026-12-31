@@ -19,8 +19,8 @@ pub(crate) enum Token<'a> {
     /// `(symbol_char, byte_len)`.
     ///
     /// # Examples
-    /// - `"yyyy"` produces `Token::Symbol('y', 4)`.
-    /// - `"G"` produces `Token::Symbol('G', 1)`.
+    /// - `yyyy` produces `Token::Symbol('y', 4)`.
+    /// - `G` produces `Token::Symbol('G', 1)`.
     Symbol(char, usize),
     /// A literal byte slice, either from unquoted non-alphabetic bytes,
     /// a single-quoted literal (`'...'`), or an escaped single quote (`''`).

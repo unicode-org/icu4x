@@ -68,8 +68,8 @@ impl From<&[Field]> for Skeleton {
 
 /// Convert a Pattern into a Skeleton. This will remove all of the string literals, and sort
 /// the fields into the canonical sort order. Not all fields are supported by Skeletons, so map
-/// fields into skeleton-appropriate ones. For instance, in the "ja" locale the pattern "aK:mm"
-/// gets transformed into the skeleton "hmm".
+/// fields into skeleton-appropriate ones. For instance, in the `ja` locale the pattern `aK:mm`
+/// gets transformed into the skeleton `hmm`.
 ///
 /// At the time of this writing, it's being used for applying hour cycle preferences and should not
 /// be exposed as a public API for end users.

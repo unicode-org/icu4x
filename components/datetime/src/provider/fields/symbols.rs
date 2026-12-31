@@ -200,7 +200,7 @@ impl FieldSymbol {
     }
 
     /// UTS 35 defines several 1 and 2 symbols to be the same as 3 symbols (abbreviated).
-    /// For example, 'a' represents an abbreviated day period, the same as 'aaa'.
+    /// For example, `a` represents an abbreviated day period, the same as `aaa`.
     ///
     /// This function maps field lengths 1 and 2 to field length 3.
     #[cfg(feature = "datagen")]
@@ -278,8 +278,8 @@ pub(crate) trait LengthType {
 }
 
 impl FieldSymbol {
-    /// Skeletons are a Vec<Field>, and represent the Fields that can be used to match to a
-    /// specific pattern. The order of the Vec does not affect the Pattern that is output.
+    /// Skeletons are a `Vec<Field>`, and represent the Fields that can be used to match to a
+    /// specific pattern. The order of the `Vec` does not affect the Pattern that is output.
     /// However, it's more performant when matching these fields, and it's more deterministic
     /// when serializing them to present them in a consistent order.
     ///
@@ -427,8 +427,10 @@ macro_rules! field_type {
         pub enum $i {
             $(
                 $(#[$variant_attr])*
-                #[doc = core::concat!("\n\nThis field symbol is represented by the character `", $key, "` in a date formatting pattern string.")]
-                #[doc = "\n\nFor more details, see documentation on [date field symbols](https://unicode.org/reports/tr35/tr35-dates.html#table-date-field-symbol-table)."]
+                #[doc = ""]
+                #[doc = core::concat!("This field symbol is represented by the character `", $key, "` in a date formatting pattern string.")]
+                #[doc = ""]
+                #[doc = "For more details, see documentation on [date field symbols](https://unicode.org/reports/tr35/tr35-dates.html#table-date-field-symbol-table)."]
                 $val = $idx,
             )*
         }
@@ -581,7 +583,7 @@ field_type!(
         'D' => DayOfYear = 1,
         /// Field symbol for the day of week occurrence relative to the month (numeric).
         ///
-        /// For the example `"2nd Wed in July"`, this field would provide `"2"`.  Should likely be paired with the [`Weekday`] field.
+        /// For the example `2nd Wed in July`, this field would provide `2`.  Should likely be paired with the [`Weekday`] field.
         'F' => DayOfWeekInMonth = 2,
         /// Field symbol for the modified Julian day (numeric).
         ///

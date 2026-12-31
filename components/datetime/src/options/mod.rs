@@ -293,7 +293,7 @@ pub enum YearStyle {
     WithEra,
     /// Display the century but never display the era.
     ///
-    /// Corresponds to `eraDisplay: "never"` in the ECMA-402 Intl.eraDisplay proposal.
+    /// Corresponds to `eraDisplay: "never"` in the ECMA-402 `Intl.eraDisplay` proposal.
     ///
     /// Examples:
     ///

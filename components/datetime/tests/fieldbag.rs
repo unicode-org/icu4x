@@ -199,7 +199,7 @@ fn expected_bag_after_builder_roundtrip(bag: &DateTimeFieldBag) -> DateTimeField
 /// `DateTimeFieldBag` (`builder -> bag -> expected_builder`).
 fn expected_builder_after_bag_roundtrip(builder: &FieldSetBuilder) -> FieldSetBuilder {
     let mut expected = builder.clone();
-    // When `builder` filled in missing `YMD` fields (e.g. from `""`, `"yd"`, or `"Mz"`),
+    // When `builder` filled in missing `YMD` fields (e.g. from an empty string, `yd`, or `Mz`),
     // converting to `DateTimeFieldBag` materializes `Month::Short` (`Length::Medium`) and
     // `Year::Numeric` (`YearStyle::Full`) where `builder` had `None`.
     if expected.date_fields == Some(DateFields::YMD) {

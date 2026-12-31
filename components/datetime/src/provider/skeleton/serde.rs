@@ -13,7 +13,7 @@ pub mod reference {
 
     use ::serde::{Serialize, ser};
     use serde::{Deserialize, Deserializer, de};
-    /// This is an implementation of the serde deserialization visitor pattern.
+    /// This is an implementation of the `serde` deserialization visitor pattern.
     pub(super) struct DeserializeSkeletonUTS35String;
 
     impl de::Visitor<'_> for DeserializeSkeletonUTS35String {
@@ -78,7 +78,7 @@ pub mod runtime {
     use ::serde::{Serialize, ser};
     use serde::{Deserialize, Deserializer, de};
     use zerovec::ZeroVec;
-    /// This is an implementation of the serde deserialization visitor pattern.
+    /// This is an implementation of the `serde` deserialization visitor pattern.
     struct DeserializeSkeletonUTS35String;
 
     impl<'de> de::Visitor<'de> for DeserializeSkeletonUTS35String {

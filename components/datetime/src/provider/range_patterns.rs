@@ -184,7 +184,7 @@ impl<'a> ZeroFrom<'a, RangePatternInfoBorrowed<'a>> for RangePatternInfo<'a> {
 pub struct GreatestDifferenceHeader(pub u8);
 
 impl GreatestDifferenceHeader {
-    /// Creates a new `GreatestDifferenceHeader` from a u8 value.
+    /// Creates a new `GreatestDifferenceHeader` from a `u8` value.
     pub const fn new(val: u8) -> Self {
         Self(val)
     }
@@ -252,9 +252,9 @@ impl GreatestDifferenceHeader {
 #[cfg_attr(feature = "serde", zerovec::derive(Deserialize))]
 #[cfg_attr(feature = "datagen", zerovec::derive(Serialize))]
 pub struct PatternsByGreatestDifference<'data> {
-    /// The bitset header marking which greatestDifference fields are present in the patterns list.
+    /// The bitset header marking which `greatestDifference` fields are present in the patterns list.
     pub header: GreatestDifferenceHeader,
-    /// The list of greatestDifference patterns.
+    /// The list of `greatestDifference` patterns.
     #[cfg_attr(feature = "serde", serde(borrow))]
     pub patterns: VarZeroVec<'data, PatternULE>,
 }

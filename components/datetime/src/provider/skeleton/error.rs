@@ -8,7 +8,7 @@ use displaydoc::Display;
 /// These strings follow the recommendations for the [`serde::de::Unexpected::Other`] type.
 /// <https://docs.serde.rs/serde/de/enum.Unexpected.html#variant.Other>
 ///
-/// Serde will generate an error such as:
+/// `serde` will generate an error such as:
 /// "invalid value: unclosed literal in pattern, expected a valid UTS 35 pattern string at line 1 column 12"
 ///
 /// <div class="stab unstable">

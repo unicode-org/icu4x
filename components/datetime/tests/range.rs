@@ -1298,7 +1298,7 @@ fn test_time_range_hour_cycle_adjustment() {
     .unwrap();
     assert_writeable_eq!(fmt_ja_h12_hour.format(&t0, &t2), "午前12時～1時");
 
-    // `ja-u-hc-h11`, `ja-JP-u-hc-c12`, and `en-u-hc-h11` share the `"h"` data payload
+    // `ja-u-hc-h11`, `ja-JP-u-hc-c12`, and `en-u-hc-h11` share the `h` data payload
     // with `h12` and must apply `Hour::H11` at runtime (0-based midnight).
     let fmt_ja_h11 =
         NoCalendarRangeFormatter::try_new(locale!("ja-u-hc-h11").into(), fieldsets::T::hm())

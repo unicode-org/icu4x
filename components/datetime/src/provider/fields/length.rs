@@ -113,7 +113,7 @@ impl FieldLength {
     }
 
     /// UTS 35 defines several 1 and 2 symbols to be the same as 3 symbols (abbreviated).
-    /// For example, 'a' represents an abbreviated day period, the same as 'aaa'.
+    /// For example, `a` represents an abbreviated day period, the same as `aaa`.
     ///
     /// This function maps field lengths 1 and 2 to field length 3.
     pub(crate) fn numeric_to_abbr(self) -> Self {

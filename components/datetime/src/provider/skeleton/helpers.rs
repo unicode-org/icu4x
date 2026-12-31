@@ -103,7 +103,7 @@ pub enum BestSkeleton<T> {
 
 /// A measure of the quality of a skeleton.
 ///
-/// Internally, this is a u32, a "distance" value. This value is highly
+/// Internally, this is a `u32`, a "distance" value. This value is highly
 /// unstable and should not be compared across versions. It should be used
 /// only for comparing against other distances in the same version of ICU4X.
 ///
@@ -362,9 +362,9 @@ fn group_fields_by_type(fields: &[Field]) -> FieldsByType {
     FieldsByType { date, time }
 }
 
-/// Alters given Pattern so that its fields have the same length as 'fields'.
+/// Alters given Pattern so that its fields have the same length as `fields`.
 ///
-///  For example the "d MMM y" pattern will be changed to "d MMMM y" given fields ["y", "MMMM", "d"].
+///  For example the `d MMM y` pattern will be changed to `d MMMM y` given fields `["y", "MMMM", "d"]`.
 fn adjust_pattern_field_lengths(fields: &[Field], pattern: &mut runtime::Pattern) {
     runtime::helpers::maybe_replace(pattern, |item| {
         if let PatternItem::Field(pattern_field) = item
@@ -391,7 +391,7 @@ fn adjust_pattern_field_lengths(fields: &[Field], pattern: &mut runtime::Pattern
 
 /// Alters given Pattern so that it will have a fractional second field if it was requested.
 ///
-/// If the requested skeleton included both seconds and fractional seconds and the dateFormatItem
+/// If the requested skeleton included both seconds and fractional seconds and the `dateFormatItem`
 /// skeleton included seconds but not fractional seconds, then the seconds field of the corresponding
 /// pattern should be adjusted by appending the locale’s decimal separator, followed by the sequence
 /// of ‘S’ characters from the requested skeleton.
@@ -557,14 +557,14 @@ pub fn is_bad_match_for_single_field(fields: &[Field], distance: u32) -> bool {
 ///  * Compute a score based on the best possible match for the given fields.
 ///  * Select the skeleton with highest score.
 ///  * Modify the resulting pattern to have fields of the same length. For example requesting
-///    a skeleton "yMMMMd" can have a best match of ["yMMMd", "d MMM y"]. This pattern should
-///    then be modified to use the requested length to produce a pattern "d MMMM y".
+///    a skeleton `yMMMMd` can have a best match of `["yMMMd", "d MMM y"]`. This pattern should
+///    then be modified to use the requested length to produce a pattern `d MMMM y`.
 ///    However, fields should not be changed from numeric to text.
 ///
 /// The following is not implemented:
 ///
 ///  * 2.6.2.2 Missing Skeleton Fields
-///    - TODO(#586) - Using the CLDR appendItems field. Note: There is not agreement yet on how
+///    - TODO(#586) - Using the CLDR `appendItems` field. Note: There is not agreement yet on how
 ///      much of this step to implement. See the issue for more information.
 ///
 /// # Panics

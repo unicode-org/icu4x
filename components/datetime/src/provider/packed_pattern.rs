@@ -61,14 +61,14 @@ size_test!(PackedPatterns, packed_skeleton_data_size, 32);
 /// The header byte encodes which pattern in the patterns array corresponds to
 /// a particular cell in the table. It contains the following information:
 ///
-/// - Bits 0-1: "LMS" value of the standard column
+/// - Bits 0-1: `LMS` value of the standard column
 /// - Bit 2: "Q" value: 1 for directly-indexed variants; 0 for per-cell offsets
 /// - Bits 3-20: Packed offset into patterns table for each variant cell
 /// - Bits 21-31: unused/reserved
 ///
-/// The LMS value determines which pattern index is used for the first column:
+/// The `LMS` value determines which pattern index is used for the first column:
 ///
-/// | LMS Value   | Long Index | Medium Index | Short Index |
+/// | `LMS` Value | Long Index | Medium Index | Short Index |
 /// |-------------|------------|--------------|-------------|
 /// | 0 (L=M=S)   | 0          | 0            | 0           |
 /// | 1 (L, M=S)  | 0          | 1            | 1           |
@@ -164,7 +164,7 @@ pub(crate) mod constants {
     pub(crate) const M_DIFFERS: u32 = 0x1;
     /// Bit that indicates that standard short differs from standard medium
     pub(crate) const S_DIFFERS: u32 = 0x2;
-    /// Bitmask over all LMS values
+    /// Bitmask over all `LMS` values
     pub(crate) const LMS_MASK: u32 = 0x3;
     /// Bit that indicates whether there are per-cell chunks
     pub(crate) const Q_BIT: u32 = 0x4;

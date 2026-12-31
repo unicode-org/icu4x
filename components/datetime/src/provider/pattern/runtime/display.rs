@@ -15,7 +15,7 @@ use writeable::{Writeable, impl_display_with_writeable};
 
 /// A helper function optimized to dump string buffers into `Pattern`
 /// serialization wrapping minimal chunks of the buffer in escaping `'`
-/// literals to produce valid UTF35 pattern string.
+/// literals to produce valid UTS 35 pattern string.
 fn dump_buffer_into_formatter<W: Write + ?Sized>(literal: &str, formatter: &mut W) -> fmt::Result {
     if literal.is_empty() {
         return Ok(());

@@ -2,7 +2,7 @@
 // called LICENSE at the top level of the ICU4X source tree
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
-//! High-level entrypoints for Neo [`DateTimeFormatter`]
+//! High-level entry points for Neo [`DateTimeFormatter`]
 
 use crate::MismatchedCalendarError;
 use crate::error::DateTimeFormatterLoadError;
@@ -750,7 +750,7 @@ impl<C: CldrCalendar, FSet: DateTimeMarkers> FixedCalendarDateTimeFormatter<C, F
     /// This is useful if you need a [`DateTimeFormatter`] but know the calendar system ahead of time,
     /// so that you do not need to link extra data you aren't using.
     ///
-    /// [`DateTimeFormatter`] does not necesarily support all calendars that are supported by
+    /// [`DateTimeFormatter`] does not necessarily support all calendars that are supported by
     /// [`FixedCalendarDateTimeFormatter`], which is why this function can fail.
     ///
     /// # Examples

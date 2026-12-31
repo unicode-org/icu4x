@@ -17,8 +17,8 @@ use icu_locale_core::preferences::extensions::unicode::keywords::HourCycle;
 use icu_plurals::PluralElements;
 use icu_provider::prelude::*;
 
-/// Used to represent either H11/H12, or H23. Skeletons only store these
-/// hour cycles as H12 or H23.
+/// Used to represent either `H11`/`H12`, or `H23`. Skeletons only store these
+/// hour cycles as `H12` or `H23`.
 #[derive(Debug, PartialEq, Clone, Copy, yoke::Yokeable, zerofrom::ZeroFrom)]
 #[cfg_attr(feature = "datagen", derive(serde::Serialize, databake::Bake))]
 #[cfg_attr(feature = "datagen", databake(path = icu_datetime::provider::pattern))]
@@ -31,7 +31,7 @@ pub enum CoarseHourCycle {
     H23,
 }
 
-/// Default is required for serialization. H23 is the more locale-agnostic choice, as it's
+/// Default is required for serialization. `H23` is the more locale-agnostic choice, as it's
 /// less likely to have a day period in it.
 impl Default for CoarseHourCycle {
     fn default() -> Self {
@@ -60,7 +60,7 @@ impl CoarseHourCycle {
     }
 
     /// Invoke the pattern matching machinery to transform the hour cycle of a pattern. This provides
-    /// a safe mapping from a h11/h12 to h23/h24 for transforms.
+    /// a safe mapping from a `h11`/`h12` to `h23`/`h24` for transforms.
     #[doc(hidden)]
     #[cfg(feature = "datagen")]
     pub fn apply_on_pattern<'data>(
@@ -120,7 +120,7 @@ impl CoarseHourCycle {
         }
     }
 
-    /// Get the other coarse hour cycle (map h11/h12 to h23/h24, and vice versa)
+    /// Get the other coarse hour cycle (map `h11`/`h12` to `h23`/`h24`, and vice versa)
     pub fn invert(self) -> Self {
         match self {
             CoarseHourCycle::H11H12 => CoarseHourCycle::H23,
@@ -129,9 +129,9 @@ impl CoarseHourCycle {
     }
 }
 
-/// The hour cycle can be set by preferences. This function switches between h11 and h12,
-/// and between h23 and h24. This function is naive as it is assumed that this application of
-/// the hour cycle will not change between h1x to h2x.
+/// The hour cycle can be set by preferences. This function switches between `h11` and `h12`,
+/// and between `h23` and `h24`. This function is naive as it is assumed that this application of
+/// the hour cycle will not change between `h1x` to `h2x`.
 #[cfg(feature = "datagen")]
 pub(crate) fn naively_apply_hour_cycle(pattern: &mut Pattern, hour_cycle: Option<HourCycle>) {
     // If there is a preference overriding the hour cycle, apply it now.

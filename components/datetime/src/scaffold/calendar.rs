@@ -24,12 +24,12 @@ use icu_time::{
 
 /// A calendar that can be found in CLDR.
 ///
-/// New implementors of this trait will likely also wish to modify `get_era_code_map()`
+/// New implementers of this trait will likely also wish to modify `get_era_code_map()`
 /// in the CLDR transformer to support any new era maps.
 ///
 /// <div class="stab unstable">
 /// 🚫 This trait is sealed; it cannot be implemented by user code. If an API requests an item that implements this
-/// trait, please consider using a type from the implementors listed below.
+/// trait, please consider using a type from the implementers listed below.
 /// </div>
 pub trait CldrCalendar: UnstableSealed {
     /// The data marker for loading year symbols for this calendar.
@@ -257,7 +257,7 @@ where
     type Hebrew: DataMarker<DataStruct = M::DataStruct>;
     /// The type for a [`Indian`](cal::Indian) calendar
     type Indian: DataMarker<DataStruct = M::DataStruct>;
-    /// The type for Hirji calendars
+    /// The type for Hijri calendars
     type Hijri: DataMarker<DataStruct = M::DataStruct>;
     /// The type for a [`Japanese`](cal::Japanese) calendar
     type Japanese: DataMarker<DataStruct = M::DataStruct>;

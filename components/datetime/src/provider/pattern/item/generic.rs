@@ -14,7 +14,7 @@
 #[cfg_attr(feature = "datagen", databake(path = icu_datetime::provider::pattern))]
 #[cfg_attr(feature = "serde", derive(serde::Deserialize))]
 pub enum GenericPatternItem {
-    /// A single digit, 0..=9
+    /// A single digit, `0..=9`
     Placeholder(u8),
     /// A literal code point
     Literal(char),

@@ -284,7 +284,7 @@ pub mod marker_attrs {
 
 size_test!(GluePattern, glue_pattern_v1_size, 24);
 
-/// The default per-length patterns used for combining dates, times, and timezones into formatted strings.
+/// The default per-length patterns used for combining dates, times, and time zones into formatted strings.
 #[doc = glue_pattern_v1_size!()]
 ///
 /// <div class="stab unstable">

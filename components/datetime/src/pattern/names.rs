@@ -47,7 +47,7 @@ pub enum YearNameLength {
     /// - "Anno Domini"
     /// - "甲子"
     Wide,
-    /// A narrow calendar-dependent year or era name. Not necesarily unique.
+    /// A narrow calendar-dependent year or era name. Not necessarily unique.
     ///
     /// Examples:
     ///
@@ -107,13 +107,13 @@ pub enum MonthNameLength {
     Numeric,
     /// An abbreviated calendar-dependent month name for formatting with other fields.
     ///
-    /// Example: "Sep"
+    /// Example: `Sep`
     Abbreviated,
     /// A wide calendar-dependent month name for formatting with other fields.
     ///
     /// Example: "September"
     Wide,
-    /// A narrow calendar-dependent month name for formatting with other fields. Not necesarily unique.
+    /// A narrow calendar-dependent month name for formatting with other fields. Not necessarily unique.
     ///
     /// Example: "S"
     Narrow,
@@ -123,13 +123,13 @@ pub enum MonthNameLength {
     StandaloneNumeric,
     /// An abbreviated calendar-dependent month name for stand-alone display.
     ///
-    /// Example: "Sep"
+    /// Example: `Sep`
     StandaloneAbbreviated,
     /// A wide calendar-dependent month name for stand-alone display.
     ///
     /// Example: "September"
     StandaloneWide,
-    /// A narrow calendar-dependent month name for stand-alone display. Not necesarily unique.
+    /// A narrow calendar-dependent month name for stand-alone display. Not necessarily unique.
     ///
     /// Example: "S"
     StandaloneNarrow,
@@ -206,7 +206,7 @@ pub enum WeekdayNameLength {
     ///
     /// Example: "Tuesday"
     Wide,
-    /// A narrow weekday name for formatting with other fields. Not necesarily unique.
+    /// A narrow weekday name for formatting with other fields. Not necessarily unique.
     ///
     /// Example: "T"
     Narrow,
@@ -222,7 +222,7 @@ pub enum WeekdayNameLength {
     ///
     /// Example: "Tuesday"
     StandaloneWide,
-    /// A narrow weekday name for stand-alone display. Not necesarily unique.
+    /// A narrow weekday name for stand-alone display. Not necessarily unique.
     ///
     /// Example: "T"
     StandaloneNarrow,
@@ -312,12 +312,12 @@ pub enum DayPeriodNameLength {
     /// A wide 12-hour day period name, including display names for 0h and 12h.
     ///
     /// The wide form may be the same as the abbreviated form if the "real" long form
-    /// (eg "ante meridiem") is not customarily used.
+    /// (e.g. "ante meridiem") is not customarily used.
     ///
     /// Examples:
     ///
     /// - "AM"
-    /// - "mignight"
+    /// - "midnight"
     Wide,
     /// An abbreviated 12-hour day period name, including display names for 0h and 12h.
     ///
@@ -326,7 +326,7 @@ pub enum DayPeriodNameLength {
     /// Examples:
     ///
     /// - "AM"
-    /// - "md"
+    /// - `md`
     Narrow,
 }
 
@@ -3922,7 +3922,7 @@ impl RawDateTimeNamesBorrowed<'_> {
     /// Gets the era symbol, or `None` if data is loaded but symbol isn't found.
     ///
     /// `None` should fall back to the era code directly, if, for example,
-    /// a japanext datetime is formatted with a `DateTimeFormat<Japanese>`
+    /// a `japanext` datetime is formatted with a `DateTimeFormat<Japanese>`
     pub(crate) fn get_name_for_era(
         &self,
         field_length: FieldLength,
@@ -4031,11 +4031,11 @@ pub(crate) struct TimeZoneDataPayloadsBorrowed<'a> {
     pub(crate) essentials: Option<&'a tz::Essentials<'a>>,
     /// The root location names, e.g. Italy
     pub(crate) locations_root: Option<&'a tz::Locations<'a>>,
-    /// The language specific location names, e.g. Italia
+    /// The language specific location names, e.g. `Italia`
     pub(crate) locations: Option<&'a tz::Locations<'a>>,
     /// The root exemplar city names, e.g. Rome
     pub(crate) exemplars_root: Option<&'a tz::ExemplarCities<'a>>,
-    /// The language specific exemplar names, e.g. Roma
+    /// The language specific exemplar names, e.g. `Roma`
     pub(crate) exemplars: Option<&'a tz::ExemplarCities<'a>>,
     /// The generic long metazone names, e.g. Pacific Time
     pub(crate) mz_generic_long: Option<&'a tz::MzGeneric<'a>>,

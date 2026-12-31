@@ -329,7 +329,7 @@ pub enum BuilderError {
 
 impl core::error::Error for BuilderError {}
 
-/// Serde impls: We can't directly use `derive(Serialize)` and also hide null fields
+/// `serde` impls: We can't directly use `derive(Serialize)` and also hide null fields
 /// due to <https://github.com/serde-rs/serde/issues/2191>
 #[cfg(all(feature = "serde", feature = "unstable"))]
 mod _serde {

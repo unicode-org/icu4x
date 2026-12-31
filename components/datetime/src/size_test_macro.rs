@@ -17,9 +17,9 @@
 /// #[doc = my_type_size!()]
 /// ```
 ///
-/// The size should correspond to the Rust version in rust-toolchain.toml.
+/// The size should correspond to the Rust version in `rust-toolchain.toml`.
 ///
-/// If the size on latest beta differs from rust-toolchain.toml, use the
+/// If the size on latest beta differs from `rust-toolchain.toml`, use the
 /// named arguments version of this macro to specify both sizes:
 ///
 /// ```text

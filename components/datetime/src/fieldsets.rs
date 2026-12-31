@@ -77,7 +77,7 @@ use icu_time::{
 #[cfg(doc)]
 use icu_time::TimeZoneInfo;
 
-/// Maps the token `yes` to the given ident
+/// Maps the token `yes` to the given `ident`
 macro_rules! yes_to {
     ($any:expr, $nonempty:expr) => {
         $any

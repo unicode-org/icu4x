@@ -27,15 +27,15 @@ impl<'p> Parser<'p> {
         Self { source }
     }
 
-    /// Parses a [UTS #35 Date Format Pattern] (such as `"yyyy-MM-dd HH:mm:ss.SSS"`) into
+    /// Parses a [UTS #35 Date Format Pattern] (such as `yyyy-MM-dd HH:mm:ss.SSS`) into
     /// a sequence of [`PatternItem`]s (date/time fields and literal characters).
     ///
     /// # Syntax Summary
     /// - **Field symbols**: Runs of identical ASCII letters (`a`–`z`, `A`–`Z`) are parsed into
     ///   a [`Field`] whose [`FieldSymbol`] is determined by the character (e.g. `'y'` for year,
     ///   `'M'` for month, `'d'` for day) and whose [`FieldLength`] is determined by the number
-    ///   of repetitions (e.g. `"yyyy"` has length 4).
-    /// - **Fractional seconds**: An `'s'` field immediately followed by `'S'` (or `".S"`) is
+    ///   of repetitions (e.g. `yyyy` has length 4).
+    /// - **Fractional seconds**: An `'s'` field immediately followed by `'S'` (or `.S`) is
     ///   combined into a [`FieldSymbol::DecimalSecond`].
     /// - **Quoted literals**: Text enclosed in single quotes (`'...'`) is emitted as literal
     ///   characters (`PatternItem::Literal`). Two consecutive single quotes (`''`), either inside
@@ -124,7 +124,7 @@ impl<'p> Parser<'p> {
         Ok(result)
     }
 
-    /// Parses a [UTS #35 date-time combination ("glue") pattern] (such as `"{1} 'at' {0}"`) into
+    /// Parses a [UTS #35 date-time combination ("glue") pattern] (such as `{1} 'at' {0}`) into
     /// a sequence of [`GenericPatternItem`]s (numbered placeholders and literal characters).
     ///
     /// Unlike [`Self::parse`], which interprets unquoted ASCII letters as date/time field symbols

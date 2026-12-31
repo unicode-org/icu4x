@@ -44,7 +44,7 @@ pub(crate) const ZERO_ONE_TWO_SLICE: &zerovec::ZeroSlice<GenericPatternItem> = z
 );
 
 impl<'data> GenericPattern<'data> {
-    /// The function allows for creation of new DTF pattern from a generic pattern
+    /// The function allows for creation of a new datetime format pattern from a generic pattern
     /// and replacement patterns.
     ///
     /// # Examples

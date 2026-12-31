@@ -62,7 +62,7 @@ icu_provider::data_marker!(
 icu_provider::data_marker!(
     /// `TimezoneNamesGenericLongV1`
     ///
-    /// Checksumed to ensure consistency with [`TimezoneMetazonePeriodsV1`].
+    /// Checksummed to ensure consistency with [`TimezoneMetazonePeriodsV1`].
     TimezoneNamesGenericLongV1,
     MetazoneGenericNames<'static>,
     has_checksum = true
@@ -70,7 +70,7 @@ icu_provider::data_marker!(
 icu_provider::data_marker!(
     /// `TimezoneNamesGenericShortV1`
     ///
-    /// Checksumed to ensure consistency with [`TimezoneMetazonePeriodsV1`].
+    /// Checksummed to ensure consistency with [`TimezoneMetazonePeriodsV1`].
     TimezoneNamesGenericShortV1,
     MetazoneGenericNames<'static>,
     has_checksum = true
@@ -78,7 +78,7 @@ icu_provider::data_marker!(
 icu_provider::data_marker!(
     /// `TimezoneNamesStandardLongV1`
     ///
-    /// Checksumed to ensure consistency with [`TimezoneMetazonePeriodsV1`].
+    /// Checksummed to ensure consistency with [`TimezoneMetazonePeriodsV1`].
     TimezoneNamesStandardLongV1,
     MetazoneGenericNames<'static>,
     has_checksum = true
@@ -86,7 +86,7 @@ icu_provider::data_marker!(
 icu_provider::data_marker!(
     /// `TimezoneNamesSpecificLongV1`
     ///
-    /// Checksumed to ensure consistency with [`TimezoneMetazonePeriodsV1`].
+    /// Checksummed to ensure consistency with [`TimezoneMetazonePeriodsV1`].
     TimezoneNamesSpecificLongV1,
     MetazoneSpecificNames<'static>,
     has_checksum = true
@@ -94,14 +94,14 @@ icu_provider::data_marker!(
 icu_provider::data_marker!(
     /// `TimezoneNamesSpecificShortV1`
     ///
-    /// Checksumed to ensure consistency with [`TimezoneMetazonePeriodsV1`].
+    /// Checksummed to ensure consistency with [`TimezoneMetazonePeriodsV1`].
     TimezoneNamesSpecificShortV1,
     MetazoneSpecificNames<'static>,
     has_checksum = true,
 );
 
-/// An ICU4X mapping to the CLDR timeZoneNames format strings.
-/// See CLDR-JSON timeZoneNames.json and <https://cldr.unicode.org/translation/time-zones-and-city-names>
+/// An ICU4X mapping to the CLDR `timeZoneNames` format strings.
+/// See CLDR-JSON `timeZoneNames.json` and <https://cldr.unicode.org/translation/time-zones-and-city-names>
 /// for more context.
 ///
 /// <div class="stab unstable">
@@ -189,8 +189,8 @@ icu_provider::data_struct!(
     #[cfg(feature = "datagen")]
 );
 
-/// An ICU4X mapping to the CLDR timeZoneNames exemplar cities.
-/// See CLDR-JSON timeZoneNames.json for more context.
+/// An ICU4X mapping to the CLDR `timeZoneNames` exemplar cities.
+/// See CLDR-JSON `timeZoneNames.json` for more context.
 ///
 /// <div class="stab unstable">
 /// 🚧 This code is considered unstable; it may change at any time, in breaking or non-breaking ways,
@@ -249,8 +249,8 @@ icu_provider::data_struct!(
     #[cfg(feature = "datagen")]
 );
 
-/// An ICU4X mapping to the CLDR timeZoneNames exemplar cities.
-/// See CLDR-JSON timeZoneNames.json for more context.
+/// An ICU4X mapping to the CLDR `timeZoneNames` exemplar cities.
+/// See CLDR-JSON `timeZoneNames.json` for more context.
 ///
 /// <div class="stab unstable">
 /// 🚧 This code is considered unstable; it may change at any time, in breaking or non-breaking ways,
@@ -275,7 +275,7 @@ icu_provider::data_struct!(
 );
 
 /// An ICU4X mapping to generic metazone names.
-/// See CLDR-JSON timeZoneNames.json for more context.
+/// See CLDR-JSON `timeZoneNames.json` for more context.
 ///
 /// <div class="stab unstable">
 /// 🚧 This code is considered unstable; it may change at any time, in breaking or non-breaking ways,
@@ -303,7 +303,7 @@ icu_provider::data_struct!(
 
 /// An ICU4X mapping to specific metazone names.
 /// Specific names include time variants such as "daylight."
-/// See CLDR-JSON timeZoneNames.json for more context.
+/// See CLDR-JSON `timeZoneNames.json` for more context.
 ///
 /// These markers use a checksum to ensure consistency with [`icu_time::provider::TimezonePeriodsV1`].
 ///
@@ -350,7 +350,7 @@ pub(crate) mod legacy {
     );
 
     /// An ICU4X mapping to the metazones at a given period.
-    /// See CLDR-JSON metaZones.json for more context.
+    /// See CLDR-JSON `metaZones.json` for more context.
     ///
     /// <div class="stab unstable">
     /// 🚧 This code is considered unstable; it may change at any time, in breaking or non-breaking ways,

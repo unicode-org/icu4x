@@ -697,7 +697,7 @@ pub enum TimeZoneName {
     /// assert_eq!(bag.to_string().parse::<DateTimeFieldBag>(), Ok(bag));
     /// ```
     ShortSpecific,
-    /// Long localized form (example: Pacific Standard Time, Nordamerikanische Westküsten-Normalzeit).
+    /// Long localized form (example: `Pacific Standard Time`, `Nordamerikanische Westküsten-Normalzeit`).
     ///
     /// Skeleton: `zzzz`
     ///
@@ -753,7 +753,7 @@ pub enum TimeZoneName {
     /// assert_eq!(bag.to_string().parse::<DateTimeFieldBag>(), Ok(bag));
     /// ```
     LongOffset,
-    /// Short generic non-location format (example: PT, Los Angeles Zeit).
+    /// Short generic non-location format (example: `PT`, `Los Angeles Zeit`).
     ///
     /// Skeleton: `v`
     ///
@@ -771,7 +771,7 @@ pub enum TimeZoneName {
     /// assert_eq!(bag.to_string().parse::<DateTimeFieldBag>(), Ok(bag));
     /// ```
     ShortGeneric,
-    /// Long generic non-location format (example: Pacific Time, Nordamerikanische Westküstenzeit).
+    /// Long generic non-location format (example: `Pacific Time`, `Nordamerikanische Westküstenzeit`).
     ///
     /// Skeleton: `vvvv`
     ///
@@ -789,7 +789,7 @@ pub enum TimeZoneName {
     /// assert_eq!(bag.to_string().parse::<DateTimeFieldBag>(), Ok(bag));
     /// ```
     LongGeneric,
-    /// Generic location format (example: Los Angeles time, Los Angeles Zeit).
+    /// Generic location format (example: `Los Angeles time`, `Los Angeles Zeit`).
     ///
     /// Skeleton: `VVVV`
     ///

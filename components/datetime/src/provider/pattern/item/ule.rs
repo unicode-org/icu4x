@@ -13,7 +13,7 @@ use zerovec::ule::{AsULE, ULE, UleError};
 ///
 /// The serialization model packages the pattern item in three bytes.
 ///
-/// The first bit is used to disriminate the item variant. If the bit is
+/// The first bit is used to discriminate the item variant. If the bit is
 /// set, then the value is the `PatternItem::Field` variant. Otherwise,
 /// the `PatternItem::Literal` is used.
 ///
@@ -153,7 +153,7 @@ impl AsULE for PatternItem {
 ///
 /// The serialization model packages the pattern item in three bytes.
 ///
-/// The first bit is used to disriminate the item variant. If the bit is
+/// The first bit is used to discriminate the item variant. If the bit is
 /// set, then the value is the `GenericPatternItem::Placeholder` variant. Otherwise,
 /// the `GenericPatternItem::Literal` is used.
 ///
@@ -187,12 +187,12 @@ impl AsULE for PatternItem {
 /// # Optimization
 ///
 /// This model is optimized for efficient packaging of the `GenericPatternItem` elements
-/// and performant deserialization from the `GernericPatternItemULE` to `GenericPatternItem` type.
+/// and performant deserialization from the `GenericPatternItemULE` to `GenericPatternItem` type.
 ///
 /// # Constraints
 ///
 /// The model leaves at most 8 `PatternItem` variants, and limits the placeholder
-/// to a single u8.
+/// to a single `u8`.
 ///
 /// [`Unicode Code Point`]: https://unicode.org/versions/latest/
 #[derive(Copy, Clone, Debug, PartialEq)]

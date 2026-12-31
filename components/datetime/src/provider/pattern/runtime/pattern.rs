@@ -34,7 +34,7 @@ pub struct Pattern<'data> {
     pub items: ZeroVec<'data, PatternItem>,
     /// Pre-computed metadata about the pattern.
     ///
-    /// This field should contain the smallest time unit from the `items` vec.
+    /// This field should contain the smallest time unit from the `items` vector.
     /// If it doesn't, unexpected results for day periods may be encountered.
     pub metadata: PatternMetadata,
 }

@@ -681,11 +681,11 @@ impl FormatTimeZone for Iso8601Format {
     /// Writes a [`UtcOffset`](crate::input::UtcOffset) in ISO-8601 format according to the
     /// given formatting options.
     ///
-    /// [`IsoFormat`] determines whether the format should be Basic or Extended,
+    /// [`IsoFormat`] determines whether the format should be _basic_ or _extended_,
     /// and whether a zero-offset should be formatted numerically or with
-    /// The UTC indicator: "Z"
-    /// - Basic    e.g. +0800
-    /// - Extended e.g. +08:00
+    /// The UTC indicator: `Z`
+    /// - basic    e.g. `+0800`
+    /// - extended e.g. `+08:00`
     ///
     /// [`Minutes`] can be required or optional.
     /// [`Seconds`] can be optional or never.

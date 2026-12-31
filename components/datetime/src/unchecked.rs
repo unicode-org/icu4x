@@ -348,7 +348,7 @@ pub enum FormattedDateTimeUncheckedError {
     ///
     /// Error conditions:
     ///
-    /// - **Locale data:** for example, year style patterns contain inconsistant field lengths
+    /// - **Locale data:** for example, year style patterns contain inconsistent field lengths
     /// - **Trait impls:** for example, a custom field set does not include the correct names data
     ///
     /// The output will contain fallback values using field identifiers (such as `tue` for `Weekday::Tuesday`,

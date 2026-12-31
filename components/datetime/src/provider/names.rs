@@ -613,20 +613,20 @@ size_test!(MonthNames, month_names_v1_size, 32);
 #[cfg_attr(feature = "serde", derive(serde::Deserialize))]
 #[yoke(prove_covariance_manually)]
 pub enum MonthNames<'data> {
-    /// Month codes M01, M02, M03, .. (can allow for M13 onwards)
+    /// Month codes `M01`, `M02`, `M03`, .. (can allow for `M13` onward)
     ///
     /// Found for solar and pure lunar calendars
     Linear(#[cfg_attr(feature = "serde", serde(borrow))] VarZeroVec<'data, str>),
 
     #[cfg(feature = "serde")]
-    /// Month codes M01, M02, M03, .. M01L, M02L, ...
+    /// Month codes `M01`, `M02`, `M03`, .. `M01L`, `M02L`, ...
     ///
     /// Empty entries for non-present month codes. Will have an equal number of leap and non-leap
     /// entries.
     ///
     /// Found for lunisolar and lunisidereal calendars
     ///
-    /// Not used anymore, but kept around for serde stabililty.
+    /// Not used anymore, but kept around for `serde` stability.
     LeapLinear(#[cfg_attr(feature = "serde", serde(borrow))] VarZeroVec<'data, str>),
 
     /// This represents the formatting to apply to numeric values to produce the corresponding
@@ -647,7 +647,7 @@ pub enum MonthNames<'data> {
     /// This represents the formatting to apply to numeric values to produce the corresponding
     /// leap month symbol.
     ///
-    /// The VZV contains two elements, the pattern for leap months and the pattern for base months. The
+    /// The `VarZeroVec` contains two elements, the pattern for leap months and the pattern for base months. The
     /// associated `i8` is the offset to apply to the month number before interpolating it into the pattern.
     ///
     /// For numeric formatting only, on calendars with leap months.
@@ -747,7 +747,7 @@ impl serde::Serialize for MonthNames<'_> {
 }
 
 /// Converts the `LeapPattern` variant into the less efficient `LeapLinear` variant that
-/// is supported by serde.
+/// is supported by `serde`.
 #[cfg(feature = "datagen")]
 fn leap_pattern_to_leap_linear(l: &VarZeroVec<'_, str>) -> VarZeroVec<'static, str> {
     use alloc::string::String;

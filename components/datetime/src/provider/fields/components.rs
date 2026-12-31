@@ -450,7 +450,7 @@ pub enum Month {
 
 /// Options for displaying the current week number for the `components::`[`Bag`].
 ///
-/// Week numbers are relative to either a month or year, e.g. 'week 3 of January' or 'week 40 of 2000'.
+/// Week numbers are relative to either a month or year, e.g. "week 3 of January" or "week 40 of 2000".
 ///
 /// <div class="stab unstable">
 /// 🚧 This code is unstable; it may change at any time, in breaking or non-breaking ways,
@@ -527,7 +527,7 @@ pub enum TimeZoneName {
 
     // UTS-35 fields: zzzz
     // Per UTS-35: [long form] specific non-location (falling back to long localized offset)
-    /// Long localized form, without the location (e.g., Pacific Standard Time, Nordamerikanische Westküsten-Normalzeit)
+    /// Long localized form, without the location (e.g., `Pacific Standard Time`, `Nordamerikanische Westküsten-Normalzeit`)
     LongSpecific,
 
     // UTS-35 fields: OOOO
@@ -543,13 +543,13 @@ pub enum TimeZoneName {
     // UTS-35 fields: v
     //   * falling back to generic location (See UTS 35 for more specific rules)
     //   * falling back to short localized offset
-    /// Short generic non-location format (e.g.: PT, Los Angeles, Zeit).
+    /// Short generic non-location format (e.g.: `PT`, `Los Angeles Zeit`).
     ShortGeneric,
 
     // UTS-35 fields: vvvv
     //  * falling back to generic location (See UTS 35 for more specific rules)
     //  * falling back to long localized offset
-    /// Long generic non-location format (e.g.: Pacific Time, Nordamerikanische Westküstenzeit),
+    /// Long generic non-location format (e.g.: `Pacific Time`, `Nordamerikanische Westküstenzeit`),
     LongGeneric,
 }
 
