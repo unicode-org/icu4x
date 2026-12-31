@@ -5,10 +5,10 @@
 //! These arrays all list dependencies that are allowed in various contexts
 
 /// Dependencies that are always allowed as runtime dependencies
-/// In general it is fine to add new ICU4X components or utils here
+/// In general it is fine to add new ICU4X components or utilities here
 /// For other crates, please get approval from @unicode-org/icu4x-owners
 ///
-/// Keep in sync with Cargo.toml crates.io dependencies.
+/// Keep in sync with `Cargo.toml` `crates.io` dependencies.
 pub const BASIC_RUNTIME_DEPS: &[&str] = &[
     // ICU4X components
     "icu",
@@ -54,8 +54,8 @@ pub const BASIC_RUNTIME_DEPS: &[&str] = &[
     "write16",
 ];
 
-/// Dependencies that are always allowed as buildtime dependencies
-/// In general it is fine to add new ICU4X components or utils here
+/// Dependencies that are always allowed as build-time dependencies
+/// In general it is fine to add new ICU4X components or utilities here
 /// For other crates, please get approval from @unicode-org/icu4x-owners
 pub const BASIC_BUILD_DEPS: &[&str] = &[
     "displaydoc",
@@ -72,7 +72,7 @@ pub const BASIC_BUILD_DEPS: &[&str] = &[
 /// Dependencies allowed when opting in to serialization
 /// This should almost never change
 ///
-/// Keep in sync with Cargo.toml crates.io dependencies.
+/// Keep in sync with `Cargo.toml` `crates.io` dependencies.
 pub const EXTRA_SERDE_DEPS: &[&str] = &["serde", "serde_core", "serde_derive"];
 
 /// Dependencies allowed when opting in to compiled data
@@ -96,7 +96,7 @@ pub const EXTRA_DATA_DEPS: &[&str] = &[
 /// Dependencies allowed when opting in to experimental code
 /// This will likely grow when we add experimental crates
 ///
-/// Keep in sync with Cargo.toml crates.io dependencies.
+/// Keep in sync with `Cargo.toml` `crates.io` dependencies.
 pub const EXTRA_EXPERIMENTAL_DEPS: &[&str] = &[
     "icu_experimental",
     "icu_pattern",
@@ -112,19 +112,19 @@ pub const EXTRA_EXPERIMENTAL_DATA_DEPS: &[&str] = &["icu_experimental_data"];
 
 /// Dependencies allowed when opting in to LSTM segmenter
 ///
-/// Keep in sync with Cargo.toml crates.io dependencies.
+/// Keep in sync with `Cargo.toml` `crates.io` dependencies.
 pub const EXTRA_LSTM_DEPS: &[&str] = &[];
 
 /// Dependencies allowed when opting in to `fixed_decimal`'s `ryu` backend
 /// This should never change
 ///
-/// Keep in sync with Cargo.toml crates.io dependencies.
+/// Keep in sync with `Cargo.toml` `crates.io` dependencies.
 pub const EXTRA_RYU_DEPS: &[&str] = &["ryu"];
 
 /// Runtime dependencies allowed when building `icu_capi`
-/// This shuld almost never change
+/// This should almost never change
 ///
-/// Keep in sync with Cargo.toml crates.io dependencies.
+/// Keep in sync with `Cargo.toml` `crates.io` dependencies.
 pub const EXTRA_CAPI_DEPS: &[&str] = &[
     "diplomat-runtime",
     "icu_provider_adapters",
@@ -137,9 +137,9 @@ pub const EXTRA_CAPI_DEPS: &[&str] = &[
 pub const EXTRA_CAPI_BUILD_DEPS: &[&str] = &["diplomat", "diplomat_core", "strck", "strck_ident"];
 
 /// Dependencies allowed when opting in to blob providers on FFI
-/// This shuld rarely change
+/// This should rarely change
 ///
-/// Keep in sync with Cargo.toml crates.io dependencies.
+/// Keep in sync with `Cargo.toml` `crates.io` dependencies.
 pub const EXTRA_BLOB_DEPS: &[&str] = &[
     "cobs",
     "icu_provider_blob",
@@ -148,10 +148,10 @@ pub const EXTRA_BLOB_DEPS: &[&str] = &[
     "thiserror-impl",
 ];
 
-/// Dependencies allowed when opting in to FS providers on FFI
-/// This shuld rarely change
+/// Dependencies allowed when opting in to filesystem providers on FFI
+/// This should rarely change
 ///
-/// Keep in sync with Cargo.toml crates.io dependencies.
+/// Keep in sync with `Cargo.toml` `crates.io` dependencies.
 pub const EXTRA_FS_DEPS: &[&str] = &[
     "databake-derive",
     "databake",
@@ -162,7 +162,7 @@ pub const EXTRA_FS_DEPS: &[&str] = &[
     "typeid",
 ];
 
-/// Dependencies needed by datagen provider (not counting `log` and `zip` deps)
+/// Dependencies needed by datagen provider (not counting `log` and `zip` dependencies)
 /// This might change semi frequently but we should try and keep this small.
 pub const EXTRA_SOURCE_DEPS: &[&str] = &[
     "databake",
@@ -202,7 +202,7 @@ pub const EXTRA_SOURCE_DEPS: &[&str] = &[
     "zmij",
 ];
 
-/// Dependencies needed by datagen (not counting `log` and `rayon` deps)
+/// Dependencies needed by datagen (not counting `log` and `rayon` dependencies)
 /// This might change semi frequently but we should try and keep this small.
 pub const EXTRA_EXPORT_DEPS: &[&str] = &[
     "cobs",
@@ -218,7 +218,7 @@ pub const EXTRA_EXPORT_DEPS: &[&str] = &[
 /// Dependencies needed by the `log` crate
 /// This should rarely change, and if it does consider toggling features until it doesn't
 ///
-/// Keep in sync with Cargo.toml crates.io dependencies.
+/// Keep in sync with `Cargo.toml` `crates.io` dependencies.
 pub const EXTRA_LOGGING_DEPS: &[&str] = &["cfg-if", "log"];
 
 /// Dependencies needed by the `zip` crate

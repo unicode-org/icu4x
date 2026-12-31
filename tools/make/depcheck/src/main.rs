@@ -88,9 +88,9 @@ fn get_dep_list(package: &str, edge_kind: &str, extra_args: &str) -> Vec<DepSpec
     spec
 }
 
-/// Given a `cargo tree` invocation and the dependency sets to check, checks for any unlisted or duplicated deps
+/// Given a `cargo tree` invocation and the dependency sets to check, checks for any unlisted or duplicated dependencies
 ///
-/// `dep_list_name_for_error` is the name of the const above to show in the error suggestion
+/// `dep_list_name_for_error` is the name of the `const` above to show in the error suggestion
 fn test_dep_list(
     package: &str,
     edge_kind: &str,
