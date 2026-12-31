@@ -27,30 +27,10 @@
 //! Unlike most of ICU4X, due in large part to the native dependency, this crate is not guaranteed
 //! to be panic-free.
 //!
-//! # Build configuration
-//!
-//! This crate has two primary modes it can be used in: `"wasm"` and `"icu4c"`, exposed as
-//! Cargo features. If both are enabled, the code will internally use the wasm codepath.
-//!
-//! The `"wasm"` mode uses a Wasm module packaged into this Rust crate that contains
+//! This crate uses a Wasm module packaged into this Rust crate that contains
 //! pre-compiled ICU4C [`CodePointTrie`] builder code. It evaluates the Wasm module using
-//! the Wasmer runtime, which "just works", but it requires a large number of
+//! the `wasmi` runtime, which "just works", but it requires a large number of
 //! Rust/Cargo dependencies.
-//!
-//! The `"icu4c"` mode reduces the number of Rust dependencies, but it requires having a local copy
-//! of ICU4C available. To configure `"icu4c"` mode in Cargo, set the following environment variables:
-//!
-//! - Set `ICU4C_LIB_PATH` to a directory full of ICU4C static or shared libraries.
-//! - Set `ICU4C_LINK_STATICALLY` to any value to use the static libraries.
-//! - Set `ICU4C_RENAME_VERSION` to the integer ICU4C version if ICU4C has renaming
-//!   enabled. By default, we attempt to link non-renamed symbols.
-//!
-//! If using dynamic linking, at runtime, you may need to set `[DY]LD_LIBRARY_PATH`
-//! to the `ICU4C_LIB_PATH`.
-//!
-//! If _not_ using Cargo, make sure to pass `ICU4C_LIB_PATH` to the linker via `-L`, link against
-//! `icuuc`, `icui18n` and `icudata` via `-l` flags, and set `--cfg icu4c_enable_renaming` if you need
-//! renamed ICU4C symbols.
 //!
 //! # Examples
 //!
@@ -81,44 +61,27 @@
 //! [`CodePointTrie`]: icu_collections::codepointtrie::CodePointTrie
 //! [`UMutableCPTrie`]: (https://unicode-org.github.io/icu-docs/apidoc/dev/icu4c/umutablecptrie_8h.html#ad8945cf34ca9d40596a66a1395baa19b)
 
-#[cfg(any(feature = "wasm", feature = "icu4c"))]
 use core::ops::RangeInclusive;
 
-#[cfg(any(feature = "wasm", feature = "icu4c"))]
 use icu_collections::codepointtrie::CodePointTrie;
-#[cfg(any(feature = "wasm", feature = "icu4c"))]
 use icu_collections::codepointtrie::TrieType;
-#[cfg(any(feature = "wasm", feature = "icu4c"))]
 use icu_collections::codepointtrie::TrieValue;
 
-#[cfg(feature = "wasm")]
 mod wasm;
 
-#[cfg(feature = "icu4c")]
-mod native;
-
-#[cfg(feature = "wasm")]
 use wasm::Builder;
-
-#[cfg(all(feature = "icu4c", not(feature = "wasm")))]
-use native::Builder;
 
 /// Builder for a [`CodePointTrie`].
 ///
-/// Under the hood, this runs ICU4C code compiled into WASM,
-/// or links natively to ICU4C as specified by the `ICU4C_LIB_PATH` env var
-///
-/// ✨ *Enabled with either the `wasm` or the `icu4c` Cargo feature.*
+/// Under the hood, this runs ICU4C code compiled into WASM.
 #[allow(clippy::exhaustive_structs)]
 #[derive(Debug)]
-#[cfg(any(feature = "wasm", feature = "icu4c"))]
 pub struct CodePointTrieBuilder<T: TrieValue> {
     inner: Builder<T>,
     trie_type: TrieType,
     default_value: T,
 }
 
-#[cfg(any(feature = "wasm", feature = "icu4c"))]
 impl<T: TrieValue> CodePointTrieBuilder<T> {
     /// Creates a new [`CodePointTrieBuilder`] with the given defaults.
     pub fn new(default_value: T, error_value: T, trie_type: TrieType) -> Self {
@@ -130,7 +93,6 @@ impl<T: TrieValue> CodePointTrieBuilder<T> {
     }
 
     /// Sets a value for a codepoint.
-    #[cfg(any(feature = "wasm", feature = "icu4c"))]
     pub fn set_value(&mut self, cp: u32, value: T) {
         if value == self.default_value || cp > char::MAX as u32 {
             return;
@@ -139,7 +101,6 @@ impl<T: TrieValue> CodePointTrieBuilder<T> {
     }
 
     /// Adds a set of codepoints with the same value.
-    #[cfg(any(feature = "wasm", feature = "icu4c"))]
     pub fn set_range_value(&mut self, cps: RangeInclusive<u32>, value: T) {
         if value == self.default_value {
             return;
@@ -151,7 +112,6 @@ impl<T: TrieValue> CodePointTrieBuilder<T> {
     }
 
     /// Build the [`CodePointTrie`].
-    #[cfg(any(feature = "wasm", feature = "icu4c"))]
     pub fn build(self) -> CodePointTrie<'static, T> {
         let width = match size_of::<T::ULE>() {
             1 => 2,     // UCPTRIE_VALUE_BITS_8
@@ -165,7 +125,6 @@ impl<T: TrieValue> CodePointTrieBuilder<T> {
 }
 
 #[test]
-#[cfg(any(feature = "wasm", feature = "icu4c"))]
 fn test_cpt_builder() {
     let mut builder = CodePointTrieBuilder::new(100, 0xFFF, TrieType::Fast);
 

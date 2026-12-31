@@ -343,10 +343,6 @@ name = "icu_casemap_data"
 version = "2.3.0"
 
 [[patch.unused]]
-name = "icu_codepointtrie_builder"
-version = "0.6.2"
-
-[[patch.unused]]
 name = "icu_collator"
 version = "2.3.1"
 

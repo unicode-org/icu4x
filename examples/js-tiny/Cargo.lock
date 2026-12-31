@@ -881,10 +881,6 @@ name = "icu_benchmark_macros"
 version = "0.0.0"
 
 [[patch.unused]]
-name = "icu_codepointtrie_builder"
-version = "0.6.2"
-
-[[patch.unused]]
 name = "icu_freertos"
 version = "2.3.0"
 
