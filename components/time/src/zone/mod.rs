@@ -19,8 +19,8 @@
 //!
 //! There are two mostly-interchangeable standards for time zone IDs:
 //!
-//! 1. IANA time zone IDs, like `"America/Chicago"`
-//! 2. BCP-47 time zone IDs, like `"uschi"`
+//! 1. IANA time zone IDs, like `America/Chicago`
+//! 2. BCP-47 time zone IDs, like `uschi`
 //!
 //! ICU4X uses BCP-47 time zone IDs for all of its APIs. To get a BCP-47 time zone from an
 //! IANA time zone, use [`IanaParser`].
@@ -93,7 +93,7 @@ pub mod models {
     ///
     /// <div class="stab unstable">
     /// 🚫 This trait is sealed; it cannot be implemented by user code. If an API requests an item that implements this
-    /// trait, please consider using a type from the implementors listed below.
+    /// trait, please consider using a type from the implementers listed below.
     /// </div>
     pub trait TimeZoneModel: private::Sealed {
         /// The zone variant, if required for this time zone model.
@@ -309,7 +309,7 @@ impl<Model: models::TimeZoneModel> Clone for TimeZoneInfo<Model> {
 impl<Model: models::TimeZoneModel> Copy for TimeZoneInfo<Model> {}
 
 impl<Model: models::TimeZoneModel> TimeZoneInfo<Model> {
-    /// The BCP47 time-zone identifier.
+    /// The BCP-47 time-zone identifier.
     pub fn id(self) -> TimeZone {
         self.id
     }
@@ -502,7 +502,7 @@ impl TimeZoneInfo<models::AtTime> {
     /// Sets the zone variant by calculating it using a [`VariantOffsetsCalculator`].
     ///
     /// If `offset()` is `None`, or if it doesn't match either of the
-    /// timezone's standard or daylight offset around [`zone_name_timestamp`](Self::zone_name_timestamp),
+    /// time zone's standard or daylight offset around [`zone_name_timestamp`](Self::zone_name_timestamp),
     /// the variant will be set to [`TimeZoneVariant::Standard`] and the time zone
     /// to [`TimeZone::UNKNOWN`].
     ///
@@ -597,7 +597,7 @@ impl TimeZoneVariant {
     /// `DATAFORM=rearguard`.
     ///
     /// If it is known that the database was *not* built with `rearguard`, a caller can try to adjust
-    /// for the differences. This is a moving target, for example the known differences for 2025a are:
+    /// for the differences. This is a moving target, for example the known differences for `2025a` are:
     ///
     /// * `Europe/Dublin` since 1968-10-27
     /// * `Africa/Windhoek` between 1994-03-20 and 2017-10-24

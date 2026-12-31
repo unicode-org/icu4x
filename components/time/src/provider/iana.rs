@@ -70,7 +70,7 @@ pub struct IanaToBcp47Map<'data> {
     /// - Lowest bit: 1 if canonical, 0 if not canonical
     /// - All remaining bits: index into `bcp47_ids`
     ///
-    /// For example, in CLDR 44, `"Africa/Abidjan"` has value 221, which means it is canonical
+    /// For example, in CLDR 44, `Africa/Abidjan` has value 221, which means it is canonical
     /// (low bit is 1 == odd number) and the index into `bcp47_ids` is 110 (221 >> 1).
     #[cfg_attr(feature = "serde", serde(borrow))]
     pub map: ZeroAsciiIgnoreCaseTrie<ZeroVec<'data, u8>>,

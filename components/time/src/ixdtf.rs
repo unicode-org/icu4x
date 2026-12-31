@@ -146,19 +146,19 @@ impl<'a> Intermediate<'a> {
                 tz: None,
                 ..
             } => (None, false, None),
-            // -0800
+            // `-0800`
             IxdtfParseRecord {
                 offset: Some(UtcOffsetRecordOrZ::Offset(offset)),
                 tz: None,
                 ..
             } => (Some(*offset), false, None),
-            // Z
+            // `Z`
             IxdtfParseRecord {
                 offset: Some(UtcOffsetRecordOrZ::Z),
                 tz: None,
                 ..
             } => (None, true, None),
-            // [-0800]
+            // `[-0800]`
             IxdtfParseRecord {
                 offset: None,
                 tz:
@@ -168,7 +168,7 @@ impl<'a> Intermediate<'a> {
                     }),
                 ..
             } => (Some(UtcOffsetRecord::MinutePrecision(*offset)), false, None),
-            // -0800[-0800]
+            // `-0800[-0800]`
             IxdtfParseRecord {
                 offset: Some(UtcOffsetRecordOrZ::Offset(offset)),
                 tz:
@@ -184,7 +184,7 @@ impl<'a> Intermediate<'a> {
                 }
                 (Some(*offset), false, None)
             }
-            // -0800[America/Los_Angeles]
+            // `-0800[America/Los_Angeles]`
             IxdtfParseRecord {
                 offset: Some(UtcOffsetRecordOrZ::Offset(offset)),
                 tz:
@@ -194,7 +194,7 @@ impl<'a> Intermediate<'a> {
                     }),
                 ..
             } => (Some(*offset), false, Some(*iana_identifier)),
-            // Z[-0800]
+            // `Z[-0800]`
             IxdtfParseRecord {
                 offset: Some(UtcOffsetRecordOrZ::Z),
                 tz:
@@ -204,7 +204,7 @@ impl<'a> Intermediate<'a> {
                     }),
                 ..
             } => (Some(UtcOffsetRecord::MinutePrecision(*offset)), true, None),
-            // Z[America/Los_Angeles]
+            // `Z[America/Los_Angeles]`
             IxdtfParseRecord {
                 offset: Some(UtcOffsetRecordOrZ::Z),
                 tz:
@@ -214,7 +214,7 @@ impl<'a> Intermediate<'a> {
                     }),
                 ..
             } => (None, true, Some(*iana_identifier)),
-            // [America/Los_Angeles]
+            // `[America/Los_Angeles]`
             IxdtfParseRecord {
                 offset: None,
                 tz:
@@ -224,7 +224,7 @@ impl<'a> Intermediate<'a> {
                     }),
                 ..
             } => (None, false, Some(*iana_identifier)),
-            // non_exhaustive match: maybe something like [u-tz=uslax] in the future
+            // `non_exhaustive` match: maybe something like `[u-tz=uslax]` in the future
             IxdtfParseRecord {
                 tz: Some(TimeZoneAnnotation { tz, .. }),
                 ..

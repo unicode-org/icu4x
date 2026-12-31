@@ -24,11 +24,11 @@ use crate::{
 ///
 /// For instance, Central Standard Time can vary depending on the provided regions listed below:
 ///
-/// - Central Standard Time/001
-/// - Central Standard Time/US
-/// - Central Standard Time/CA
-/// - Central Standard Time/MX
-/// - Central Standard Time/ZZ
+/// - `Central Standard Time/001`
+/// - `Central Standard Time/US`
+/// - `Central Standard Time/CA`
+/// - `Central Standard Time/MX`
+/// - `Central Standard Time/ZZ`
 ///
 /// As such, a [`Region`] may be provided to further specify a desired territory/region when
 /// querying a BCP-47 identifier. If no region is provided or the specificity is not required,

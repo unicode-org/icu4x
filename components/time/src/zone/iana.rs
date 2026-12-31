@@ -253,7 +253,7 @@ impl Iterator for TimeZoneIter<'_> {
     }
 }
 
-/// A parser that supplements [`IanaParser`] with about 10kB of additional data to support
+/// A parser that supplements [`IanaParser`] with about 10 kB of additional data to support
 /// returning canonical and case-normalized IANA time zone IDs.
 #[derive(Debug, Clone)]
 pub struct IanaParserExtended<I> {
@@ -416,7 +416,7 @@ impl IanaParserExtendedBorrowed<'static> {
 impl<'a> IanaParserExtendedBorrowed<'a> {
     /// Gets the [`TimeZone`], the canonical IANA ID, and the case-normalized IANA ID from a case-insensitive IANA time zone ID.
     ///
-    /// Returns `TimeZone::UNKNOWN` / `"Etc/Unknown"` if the IANA ID is not found.
+    /// Returns `TimeZone::UNKNOWN` / `Etc/Unknown` if the IANA ID is not found.
     ///
     /// # Examples
     ///
