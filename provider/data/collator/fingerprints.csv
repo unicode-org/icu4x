@@ -180,6 +180,25 @@ collation/reordering/v1, und-Hans, -> und-Hani/pinyin
 collation/reordering/v1, und-Hant, -> und-Hani/stroke
 collation/reordering/v1, ur, -> ar
 collation/root/v2, <singleton>, 134926B, 134801B, 6dcba1b9f4bb4b45
+collation/search/v1, <lookup>, 105B, 17 identifiers
+collation/search/v1, <total>, 54976B, 53112B, 14 unique payloads
+collation/search/v1, az, 4006B, 3873B, 68eb03f0f83134ec
+collation/search/v1, bs, 4080B, 3947B, 8e9a1492f4a280e5
+collation/search/v1, ca, 3658B, 3524B, 4466b53218aac8fc
+collation/search/v1, da, 4190B, 4057B, 2ed4d9fdbb24f823
+collation/search/v1, de, 3500B, 3367B, 67f206b200d4eb5f
+collation/search/v1, es, 3382B, 3248B, e4d08b7585cbbbc2
+collation/search/v1, fi, 4844B, 4711B, d7976d04d9b7efa5
+collation/search/v1, fo, 4230B, 4098B, 246ace892bbecf8e
+collation/search/v1, gl, -> es
+collation/search/v1, hr, -> bs
+collation/search/v1, is, 3970B, 3837B, ad25dd4f4adad3f0
+collation/search/v1, no, 4230B, 4098B, f51686932ace2127
+collation/search/v1, sk, 3862B, 3729B, 830a586b5637800b
+collation/search/v1, sr-Latn, -> bs
+collation/search/v1, sv, 4220B, 4087B, 9fed81688ce47ba6
+collation/search/v1, tr, 3702B, 3569B, ca15d5479d15bcb6
+collation/search/v1, und, 3102B, 2967B, 561509523d06502e
 collation/special/primaries/v1, <singleton>, 96B, 42B, 4926c05315df8486
 collation/tailoring/v2, <lookup>, 595B, 101 identifiers
 collation/tailoring/v2, <total>, 945738B, 933451B, 92 unique payloads

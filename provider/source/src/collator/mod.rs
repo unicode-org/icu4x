@@ -232,7 +232,7 @@ collation_provider!(
 
 #[cfg(test)]
 macro_rules! test_fallback_overrides {
-    ($($marker:ident),+ $(,)?) => {
+    ($($(#[$meta:meta])* $marker:ident),+ $(,)?) => {
         #[test]
         fn test_all_fallback_overrides_handled() {
             let provider = SourceDataProvider::new_testing();
@@ -258,6 +258,7 @@ macro_rules! test_fallback_overrides {
                 let parent = parent.into();
 
                 $(
+                    $(#[$meta])*
                     if !$marker::INFO.is_singleton {
                         for attribute in IterableDataProvider::<$marker>::iter_ids(&provider)
                             .unwrap()
@@ -296,6 +297,8 @@ test_fallback_overrides!(
     CollationTailoringV1,
     CollationRootV2,
     CollationTailoringV2,
+    #[cfg(feature = "unstable")]
+    CollationSearchV1,
 );
 
 impl DataProvider<CollationRootV1> for SourceDataProvider {
@@ -375,6 +378,55 @@ impl DataProvider<CollationTailoringV2> for SourceDataProvider {
 impl IterableDataProviderCached<CollationTailoringV2> for SourceDataProvider {
     fn iter_ids_cached(&self) -> Result<HashSet<DataIdentifierCow<'static>>, DataError> {
         IterableDataProviderCached::<CollationTailoringV1>::iter_ids_cached(self)
+    }
+}
+
+#[cfg(feature = "unstable")]
+impl DataProvider<CollationSearchV1> for SourceDataProvider {
+    fn load(&self, req: DataRequest) -> Result<DataResponse<CollationSearchV1>, DataError> {
+        self.check_req::<CollationSearchV1>(req)?;
+        let search_attr = DataMarkerAttributes::from_str_or_panic("search");
+        let search_id =
+            DataIdentifierBorrowed::for_marker_attributes_and_locale(search_attr, req.id.locale);
+        let search_id_cow = DataIdentifierCow::from_borrowed_and_owned(search_attr, *req.id.locale);
+
+        // Search collations currently use default root metadata (Punctuation max_variable +
+        // tailored bit) and have no tailoring-specific diacritics or reordering tables.
+        // Fail loudly during datagen if CLDR adds them so search constructors can load them too.
+        let meta = self
+            .load_toml::<collator_serde::CollationMetadata>(search_id, "_meta")
+            .map_err(|e| e.with_req(CollationSearchV1::INFO, req))?;
+        if (meta.bits | (1 << 3)) != 0x0009
+            || self.list_ids("_dia")?.contains(&search_id_cow)
+            || self.list_ids("_reord")?.contains(&search_id_cow)
+        {
+            return Err(DataError::custom(
+                "Unexpected search collation metadata or auxiliary table",
+            )
+            .with_req(CollationSearchV1::INFO, req));
+        }
+
+        let mut v2 = self
+            .converted_collation_tailoring(search_id)
+            .and_then(|v1| self.upgrade_collation_data(v1))
+            .map_err(|e| e.with_req(CollationSearchV1::INFO, req))?;
+        v2.prune_trailing_unreferenced_ce32s();
+        Ok(DataResponse {
+            metadata: Default::default(),
+            payload: DataPayload::from_owned(v2),
+        })
+    }
+}
+
+#[cfg(feature = "unstable")]
+impl IterableDataProviderCached<CollationSearchV1> for SourceDataProvider {
+    fn iter_ids_cached(&self) -> Result<HashSet<DataIdentifierCow<'static>>, DataError> {
+        Ok(self
+            .list_ids("_data")?
+            .into_iter()
+            .filter(|id| id.marker_attributes.as_str() == "search")
+            .map(|id| DataIdentifierCow::from_locale(id.locale))
+            .collect())
     }
 }
 
