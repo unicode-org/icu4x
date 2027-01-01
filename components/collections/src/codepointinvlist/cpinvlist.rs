@@ -453,7 +453,7 @@ impl<'data> CodePointInversionList<'data> {
     /// ```
     pub fn iter_ranges_complemented(&self) -> impl Iterator<Item = RangeInclusive<u32>> + '_ {
         let inv_ule = self.inv_list.as_ule_slice();
-        let middle = inv_ule.get(1..inv_ule.len() - 1).unwrap_or(&[]);
+        let middle = inv_ule.get(1..inv_ule.len().saturating_sub(1)).unwrap_or(&[]);
         let beginning = if let Some(first) = self.inv_list.first() {
             let first = u32::from(first);
             if first == 0 {
@@ -462,7 +462,8 @@ impl<'data> CodePointInversionList<'data> {
                 Some(0..=first - 1)
             }
         } else {
-            None
+            // an empty list contains nothing, so the complement is everything
+            Some(0..=char::MAX as u32)
         };
         let end = if let Some(last) = self.inv_list.last() {
             let last = u32::from(last);
@@ -796,6 +797,15 @@ mod tests {
         let check = CodePointInversionList::try_from_u32_inversion_list_slice(&ex).unwrap();
         assert_eq!(ex, check.get_inversion_list_vec());
         assert_eq!(2, check.size());
+    }
+
+    #[test]
+    fn test_codepointinversionlist_iter_ranges_complemented_empty() {
+        let check = CodePointInversionList::try_from_u32_inversion_list_slice(&[]).unwrap();
+        assert_eq!(
+            vec![0..=char::MAX as u32],
+            check.iter_ranges_complemented().collect::<Vec<_>>()
+        );
     }
 
     #[test]
