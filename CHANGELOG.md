@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Components
+  - `icu_collections`
+    - Fix a panic in `CodePointInversionList::iter_ranges_complemented` on an empty list; it now yields the full range (unicode-org#9129)
+
 ## icu4x 2.4.x
 
 Several crates have had patch releases in the 2.4 stream:
