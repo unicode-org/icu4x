@@ -106,6 +106,10 @@ fn test_dep_list(
             // Temporary for syn v3 upgrade: https://github.com/unicode-org/icu4x/issues/8293
             continue;
         }
+        if i[0].crate_name == "postcard" {
+            // postcard 1 is only kept for the public `From<postcard::Error> for DataError` impl
+            continue;
+        }
         if i[0].crate_name == i[1].crate_name {
             errors.push(format!(
                 "Found two versions for `{0}` ({1} & {2})",

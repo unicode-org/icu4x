@@ -106,7 +106,7 @@ pub enum BufferFormat {
     Json,
     /// Serialize using the [`bincode`] crate, version 1.
     Bincode1,
-    /// Serialize using the [`postcard`] crate, version 1.
+    /// Serialize using the Postcard wire format, version 1, using the [`postcard`] crate.
     Postcard1,
 }
 

@@ -235,7 +235,7 @@ mod test {
     fn test_postcard_serialization() {
         let matcher = SerdeDFA::new(Cow::Borrowed("^abc*")).unwrap();
 
-        let mut bytes = postcard::to_stdvec(&matcher).unwrap();
+        let mut bytes = postcard::to_vec(&matcher).unwrap();
         assert_eq!(
             postcard::from_bytes::<OptionSerdeDFA>(&bytes).unwrap().0,
             Some(matcher)

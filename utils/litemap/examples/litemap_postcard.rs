@@ -41,7 +41,7 @@ fn generate() {
         map.try_append(lang, name).ok_or(()).unwrap_err();
     }
 
-    let buf = postcard::to_stdvec(&map).unwrap();
+    let buf = postcard::to_vec(&map).unwrap();
     println!("{buf:?}");
 }
 
