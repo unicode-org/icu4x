@@ -124,7 +124,7 @@ pub trait StoreBulkMut<K, V>: StoreMut<K, V> {
     /// Retains items satisfying a predicate in this store.
     fn lm_retain<F>(&mut self, predicate: F)
     where
-        F: FnMut(&K, &V) -> bool;
+        F: FnMut(&K, &mut V) -> bool;
 
     /// Extends this store with items from an iterator.
     fn lm_extend<I>(&mut self, other: I)

@@ -102,9 +102,9 @@ impl<K: Ord, V> StoreBulkMut<K, V> for Vec<(K, V)> {
     #[inline]
     fn lm_retain<F>(&mut self, mut predicate: F)
     where
-        F: FnMut(&K, &V) -> bool,
+        F: FnMut(&K, &mut V) -> bool,
     {
-        self.retain(|(k, v)| predicate(k, v))
+        self.retain_mut(|(k, v)| predicate(k, v))
     }
 
     /// Extends this store with items from an iterator.

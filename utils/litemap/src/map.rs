@@ -1022,7 +1022,7 @@ where
     #[inline]
     pub fn retain<F>(&mut self, predicate: F)
     where
-        F: FnMut(&K, &V) -> bool,
+        F: FnMut(&K, &mut V) -> bool,
     {
         self.values.lm_retain(predicate)
     }
