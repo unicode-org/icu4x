@@ -7,6 +7,12 @@
 //! By default, [`LiteMap`] is backed by a `Vec`. However, in some environments, it may be desirable
 //! to use a different data store while still using [`LiteMap`] to manage proper ordering of items.
 //!
+//! Built-in store implementations are provided for:
+//!
+//! - `Vec<(K, V)>` (enabled with the `alloc` Cargo feature, on by default)
+//! - `&[(K, V)]` (read-only / `const`-constructible)
+//! - `smallvec::SmallVec<A>` (enabled with the `smallvec` Cargo feature)
+//!
 //! The general guidelines for a performant data store are:
 //!
 //! 1. Must support efficient random access for binary search
@@ -23,6 +29,8 @@
 //! [`check_store()`]: crate::testing::check_store
 
 mod slice_impl;
+#[cfg(feature = "smallvec")]
+mod smallvec_impl;
 #[cfg(feature = "alloc")]
 mod vec_impl;
 
