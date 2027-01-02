@@ -123,7 +123,7 @@ need to run in order to recreate them.  These files may be run in more comprehen
     - `cargo make bakeddata foo` can be used to generate data in `provider/data/foo` only.
 - `cargo make generate-readmes` - generates README files according to Rust docs. Output files must be committed in git for check to pass.
 - `cargo make diplomat-gen` - recreates the Diplomat generated files in the `ffi/capi/bindings` directory.
-- `cargo make codegen` - recreates certain Askama generated files in the `ffi/capi/src` directory based on templates in `tools/make/codegen/templates`.
+- `cargo make codegen` - recreates certain Askama generated files based on templates in `tools/make/codegen/templates`.
 
 ### Testing
 

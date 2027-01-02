@@ -1,0 +1,49 @@
+# This file is part of ICU4X. For terms of use, please see the file
+# called LICENSE at the top level of the ICU4X source tree
+# (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
+
+# The pre-built units of ICU4X, under their categories.
+#
+# `cargo make codegen` generates the code of the categories from this file and from the
+# CLDR files in this directory (see tools/make/codegen/src/units.rs).
+#
+# id: The number of the unit in ICU4X (u16). All the units share one sequence.
+# kind: How the unit is built, in the terms of UTS 35 (Unit Identifiers):
+#   simple: One unit, with no prefix and no power, such as `meter`.
+#   prefixed: A simple unit with a prefix, such as `millisecond`.
+#   single: A simple or prefixed unit with a power, such as `square-meter`.
+#
+# TODO(#8863): The IDs are not final. They can change until the first stable release of the
+# units.
+#
+# TODO(#8863): Add a `status` field, for the units that CLDR deprecates or moves to another
+# category.
+
+[area]
+square-meter = { id = 160, kind = "single" }
+
+[duration]
+day = { id = 30, kind = "simple" }
+hour = { id = 65, kind = "simple" }
+microsecond = { id = 161, kind = "prefixed" }
+millisecond = { id = 162, kind = "prefixed" }
+minute = { id = 88, kind = "simple" }
+month = { id = 90, kind = "simple" }
+nanosecond = { id = 163, kind = "prefixed" }
+second = { id = 127, kind = "simple" }
+week = { id = 150, kind = "simple" }
+year = { id = 153, kind = "simple" }
+
+[length]
+furlong = { id = 53, kind = "simple" }
+meter = { id = 85, kind = "simple" }
+yard = { id = 152, kind = "simple" }
+
+[mass]
+gram = { id = 59, kind = "simple" }
+# TODO(#8863): `prefixed`, when the unit parser reads it as `kilo` and `gram`.
+kilogram = { id = 75, kind = "simple" }
+
+[volume]
+cubic-meter = { id = 164, kind = "single" }
+liter = { id = 82, kind = "simple" }

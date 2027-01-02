@@ -6,10 +6,12 @@ mod capi_currency;
 mod capi_datetime;
 mod capi_relativetime;
 mod properties;
+mod units;
 
 fn main() {
     capi_currency::main();
     capi_datetime::main();
     capi_relativetime::main();
     properties::main();
+    units::main();
 }

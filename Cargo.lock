@@ -503,6 +503,9 @@ dependencies = [
  "askama",
  "heck 0.4.1",
  "icu",
+ "serde",
+ "serde_json",
+ "toml",
 ]
 
 [[package]]

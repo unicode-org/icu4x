@@ -5,24 +5,6 @@
 use crate::SourceDataProvider;
 use crate::cldr_serde;
 use cldr_serde::units::preferences::UnitType;
-use icu::experimental::dimension::provider::units::categorized_display_names::{
-    UnitsNamesAreaLongHeavyV1, UnitsNamesAreaLongLightV1, UnitsNamesAreaLongTinyV1,
-    UnitsNamesAreaNarrowHeavyV1, UnitsNamesAreaNarrowLightV1, UnitsNamesAreaNarrowTinyV1,
-    UnitsNamesAreaShortHeavyV1, UnitsNamesAreaShortLightV1, UnitsNamesAreaShortTinyV1,
-    UnitsNamesDurationLongHeavyV1, UnitsNamesDurationLongLightV1, UnitsNamesDurationLongTinyV1,
-    UnitsNamesDurationNarrowHeavyV1, UnitsNamesDurationNarrowLightV1,
-    UnitsNamesDurationNarrowTinyV1, UnitsNamesDurationShortHeavyV1, UnitsNamesDurationShortLightV1,
-    UnitsNamesDurationShortTinyV1, UnitsNamesLengthLongHeavyV1, UnitsNamesLengthLongLightV1,
-    UnitsNamesLengthLongTinyV1, UnitsNamesLengthNarrowHeavyV1, UnitsNamesLengthNarrowLightV1,
-    UnitsNamesLengthNarrowTinyV1, UnitsNamesLengthShortHeavyV1, UnitsNamesLengthShortLightV1,
-    UnitsNamesLengthShortTinyV1, UnitsNamesMassLongHeavyV1, UnitsNamesMassLongLightV1,
-    UnitsNamesMassLongTinyV1, UnitsNamesMassNarrowHeavyV1, UnitsNamesMassNarrowLightV1,
-    UnitsNamesMassNarrowTinyV1, UnitsNamesMassShortHeavyV1, UnitsNamesMassShortLightV1,
-    UnitsNamesMassShortTinyV1, UnitsNamesVolumeLongHeavyV1, UnitsNamesVolumeLongLightV1,
-    UnitsNamesVolumeLongTinyV1, UnitsNamesVolumeNarrowHeavyV1, UnitsNamesVolumeNarrowLightV1,
-    UnitsNamesVolumeNarrowTinyV1, UnitsNamesVolumeShortHeavyV1, UnitsNamesVolumeShortLightV1,
-    UnitsNamesVolumeShortTinyV1,
-};
 use icu::experimental::dimension::provider::units::display_names::UnitsDisplayNames;
 use icu::locale::fallback::{LocaleFallbacker, LocaleFallbackerWithConfig};
 use icu_provider::DataMarkerAttributes;
@@ -239,43 +221,16 @@ macro_rules! impl_units_display_names_providers {
     };
 }
 
-impl_units_display_names_providers!(
-    "area",
-    long: [UnitsNamesAreaLongTinyV1, UnitsNamesAreaLongLightV1, UnitsNamesAreaLongHeavyV1],
-    short: [UnitsNamesAreaShortTinyV1, UnitsNamesAreaShortLightV1, UnitsNamesAreaShortHeavyV1],
-    narrow: [UnitsNamesAreaNarrowTinyV1, UnitsNamesAreaNarrowLightV1, UnitsNamesAreaNarrowHeavyV1],
-);
-
-impl_units_display_names_providers!(
-    "duration",
-    long: [UnitsNamesDurationLongTinyV1, UnitsNamesDurationLongLightV1, UnitsNamesDurationLongHeavyV1],
-    short: [UnitsNamesDurationShortTinyV1, UnitsNamesDurationShortLightV1, UnitsNamesDurationShortHeavyV1],
-    narrow: [UnitsNamesDurationNarrowTinyV1, UnitsNamesDurationNarrowLightV1, UnitsNamesDurationNarrowHeavyV1],
-);
-
-impl_units_display_names_providers!(
-    "length",
-    long: [UnitsNamesLengthLongTinyV1, UnitsNamesLengthLongLightV1, UnitsNamesLengthLongHeavyV1],
-    short: [UnitsNamesLengthShortTinyV1, UnitsNamesLengthShortLightV1, UnitsNamesLengthShortHeavyV1],
-    narrow: [UnitsNamesLengthNarrowTinyV1, UnitsNamesLengthNarrowLightV1, UnitsNamesLengthNarrowHeavyV1],
-);
-
-impl_units_display_names_providers!(
-    "mass",
-    long: [UnitsNamesMassLongTinyV1, UnitsNamesMassLongLightV1, UnitsNamesMassLongHeavyV1],
-    short: [UnitsNamesMassShortTinyV1, UnitsNamesMassShortLightV1, UnitsNamesMassShortHeavyV1],
-    narrow: [UnitsNamesMassNarrowTinyV1, UnitsNamesMassNarrowLightV1, UnitsNamesMassNarrowHeavyV1],
-);
-
-impl_units_display_names_providers!(
-    "volume",
-    long: [UnitsNamesVolumeLongTinyV1, UnitsNamesVolumeLongLightV1, UnitsNamesVolumeLongHeavyV1],
-    short: [UnitsNamesVolumeShortTinyV1, UnitsNamesVolumeShortLightV1, UnitsNamesVolumeShortHeavyV1],
-    narrow: [UnitsNamesVolumeNarrowTinyV1, UnitsNamesVolumeNarrowLightV1, UnitsNamesVolumeNarrowHeavyV1],
-);
+// The providers of every category are generated from the units file,
+// `components/experimental/data/dimension/unit_ids.toml`.
+#[rustfmt::skip]
+mod generated;
 
 #[test]
 fn test_basic() {
+    use icu::experimental::dimension::provider::units::categorized_display_names::{
+        UnitsNamesLengthLongTinyV1, UnitsNamesLengthShortTinyV1,
+    };
     use icu::locale::{data_locale, locale};
     use icu::plurals::PluralRules;
     use icu_provider::prelude::*;
@@ -374,6 +329,12 @@ where
 /// can't take the short ones.
 #[test]
 fn test_long_and_narrow_differ_from_short() {
+    use icu::experimental::dimension::provider::units::categorized_display_names::{
+        UnitsNamesDurationLongHeavyV1, UnitsNamesDurationLongTinyV1,
+        UnitsNamesDurationNarrowHeavyV1, UnitsNamesDurationNarrowTinyV1,
+        UnitsNamesDurationShortHeavyV1, UnitsNamesDurationShortTinyV1,
+    };
+
     let provider = &SourceDataProvider::new_testing();
     let long_tiny =
         |locale, unit| load_names::<UnitsNamesDurationLongTinyV1>(provider, locale, unit);

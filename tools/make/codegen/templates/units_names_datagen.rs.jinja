@@ -1,0 +1,18 @@
+// This file is part of ICU4X. For terms of use, please see the file
+// called LICENSE at the top level of the ICU4X source tree
+// (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
+
+// {{ crate::units::GENERATED_BY }}
+// To change this file, edit {{ crate::units::UNIT_IDS_PATH }} and run `cargo make codegen`.
+
+use super::*;
+use icu::experimental::dimension::provider::units::categorized_display_names::*;
+{%- for category in categories %}
+{{- "\n" }}
+impl_units_display_names_providers!(
+    "{{ category.name }}",
+    long: [{{ category.markers("Long") }}],
+    short: [{{ category.markers("Short") }}],
+    narrow: [{{ category.markers("Narrow") }}],
+);
+{%- endfor %}
