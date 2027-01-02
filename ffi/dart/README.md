@@ -42,7 +42,19 @@ dart run
 
 ## Optimizing binary size
 
-By default, this package will fetch a platform specific static library from the [ICU4X GitHub releases](https://github.com/unicode-org/icu4x/releases) and link it using `package:hooks`. `package:hooks` performs tree-shaking, meaning only APIs that are used by the final binary are included. This can, however, be customized by building a tailored ICU4X dylib manually and adding the following to your `pubspec.yaml`:
+By default, this package fetches a platform-specific static library from the [ICU4X GitHub releases](https://github.com/unicode-org/icu4x/releases) and links it using `package:hooks`. `package:hooks` performs tree-shaking so only APIs that are used by the final binary are included.
+
+ICU4X releases two sets of prebuilt libraries with compiled data: `with_data` with ICU4X's full recommended locale set, and `with_flutter_data` subsetted to the 116 locales listed in [`flutter_locales.txt`](./flutter_locales.txt), matching Flutter's `flutter_localizations` package. By default, `package:icu4x` fetches `with_flutter_data` to keep app binaries small. If you need additional locales, you can compile from source using a local checkout of the ICU4X repository:
+
+```yaml
+hooks:
+  user_defines:
+    icu4x:
+      buildMode: checkout
+      checkoutPath: path/to/icu4x
+```
+
+You can also point to the `with_data` prebuilt library or a custom-built ICU4X library manually via `local` mode:
 
 ```yaml
 hooks:

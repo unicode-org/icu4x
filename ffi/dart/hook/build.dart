@@ -124,9 +124,13 @@ final class FetchMode extends BuildMode {
   Future<Uri> build() async {
     print('Running in `fetch` mode');
     final rustTarget = _asRustTarget(input.config.code);
-    final libraryType = input.config.buildStatic
-        ? 'static-with_data'
-        : 'dynamic-with_data';
+    final preferredLibraryType = input.config.buildStatic
+        ? 'static-with_flutter_data'
+        : 'dynamic-with_flutter_data';
+    final libraryType =
+        fileHashes.containsKey((rustTarget, preferredLibraryType))
+        ? preferredLibraryType
+        : (input.config.buildStatic ? 'static-with_data' : 'dynamic-with_data');
     final targetFilename = input.config.filename('icu4x');
     final expectedFileHash = fileHashes[(rustTarget, libraryType)];
 
