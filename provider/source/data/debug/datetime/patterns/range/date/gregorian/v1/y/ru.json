@@ -17,8 +17,8 @@
     {
       "header": 96,
       "patterns": [
-        "y—y гг. G",
-        "y г. G"
+        "y—y гг. GGG",
+        "y г. GGG"
       ]
     }
   ]

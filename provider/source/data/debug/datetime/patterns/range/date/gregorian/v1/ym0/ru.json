@@ -6,8 +6,8 @@
     0,
     0,
     4,
-    4,
-    5
+    5,
+    6
   ],
   "elements": [
     {
@@ -33,16 +33,24 @@
     {
       "header": 104,
       "patterns": [
-        "LLL — LLL y г. G",
-        "LLL y г. — LLL y г. G",
-        "LLL y г. G"
+        "LLLL — LLLL y г. GGG",
+        "LLLL y г. — LLLL y г. GGG",
+        "LLLL y г. GGG"
+      ]
+    },
+    {
+      "header": 104,
+      "patterns": [
+        "LLL — LLL y г. GGG",
+        "LLL y г. — LLL y г. GGG",
+        "LLL y г. GGG"
       ]
     },
     {
       "header": 96,
       "patterns": [
-        "MM.y—MM.y G",
-        "MM.y G"
+        "MM.y—MM.y GGG",
+        "MM.y GGG"
       ]
     }
   ]

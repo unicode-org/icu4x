@@ -24,6 +24,7 @@
 use super::*;
 use crate::SourceDataProvider;
 use icu::datetime::provider::semantic_skeletons::*;
+use icu::locale::data_locale;
 
 fn check_ej_coverage<M1, M2>(provider: &SourceDataProvider, calendar: DatagenCalendar)
 where
@@ -182,4 +183,364 @@ fn test_ej_overlap_coverage_testing() {
 fn test_ej_overlap_coverage_all_locales() {
     let provider = SourceDataProvider::new();
     check_all_calendars!(&provider);
+}
+
+#[test]
+fn test_range_skeleton_width_and_hour_cycle_adjustments() {
+    let provider = SourceDataProvider::new_testing();
+
+    // `en` `ym0d`: Long widens MMM->MMMM, Short adjusts y->yy (Variant0 keeps y),
+    // Variant1 widens G->GGG.
+    let en_ym0d: DataPayload<DatetimePatternsRangeDateGregorianV1> = provider
+        .load(DataRequest {
+            id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
+                DataMarkerAttributes::from_str_or_panic("ym0d"),
+                &data_locale!("en"),
+            ),
+            metadata: Default::default(),
+        })
+        .unwrap()
+        .payload;
+    assert_eq!(
+        serde_json::to_string_pretty(en_ym0d.get()).unwrap(),
+        r#"{
+  "has_explicit_medium": true,
+  "has_explicit_short": true,
+  "variant_pattern_indices": [
+    0,
+    0,
+    4,
+    5,
+    6,
+    7
+  ],
+  "elements": [
+    {
+      "header": 26,
+      "patterns": [
+        "MMMM d – d, y",
+        "MMMM d – MMMM d, y",
+        "MMMM d, y"
+      ]
+    },
+    {
+      "header": 26,
+      "patterns": [
+        "MMM d – d, y",
+        "MMM d – MMM d, y",
+        "MMM d, y"
+      ]
+    },
+    {
+      "header": 16,
+      "patterns": [
+        "M/d/yy"
+      ]
+    },
+    {
+      "header": 16,
+      "patterns": [
+        "M/d/y"
+      ]
+    },
+    {
+      "header": 106,
+      "patterns": [
+        "MMMM d – d, y GGG",
+        "MMMM d – MMMM d, y GGG",
+        "MMMM d, y – MMMM d, y GGG",
+        "MMMM d, y GGG"
+      ]
+    },
+    {
+      "header": 106,
+      "patterns": [
+        "MMM d – d, y GGG",
+        "MMM d – MMM d, y GGG",
+        "MMM d, y – MMM d, y GGG",
+        "MMM d, y GGG"
+      ]
+    },
+    {
+      "header": 96,
+      "patterns": [
+        "M/d/y – M/d/y GGG",
+        "M/d/y GGG"
+      ]
+    }
+  ]
+}"#
+    );
+
+    // `en` `ym0de`: Long widens both E->EEEE and MMM->MMMM.
+    let en_ym0de: DataPayload<DatetimePatternsRangeDateGregorianV1> = provider
+        .load(DataRequest {
+            id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
+                DataMarkerAttributes::from_str_or_panic("ym0de"),
+                &data_locale!("en"),
+            ),
+            metadata: Default::default(),
+        })
+        .unwrap()
+        .payload;
+    assert_eq!(
+        serde_json::to_string_pretty(en_ym0de.get()).unwrap(),
+        r#"{
+  "has_explicit_medium": true,
+  "has_explicit_short": true,
+  "variant_pattern_indices": [
+    0,
+    0,
+    4,
+    5,
+    6,
+    7
+  ],
+  "elements": [
+    {
+      "header": 24,
+      "patterns": [
+        "EEEE, MMMM d – EEEE, MMMM d, y",
+        "EEEE, MMMM d, y"
+      ]
+    },
+    {
+      "header": 24,
+      "patterns": [
+        "E, MMM d – E, MMM d, y",
+        "E, MMM d, y"
+      ]
+    },
+    {
+      "header": 16,
+      "patterns": [
+        "E, M/d/yy"
+      ]
+    },
+    {
+      "header": 16,
+      "patterns": [
+        "E, M/d/y"
+      ]
+    },
+    {
+      "header": 104,
+      "patterns": [
+        "EEEE, MMMM d – EEEE, MMMM d, y GGG",
+        "EEEE, MMMM d, y – EEEE, MMMM d, y GGG",
+        "EEEE, MMMM d, y GGG"
+      ]
+    },
+    {
+      "header": 104,
+      "patterns": [
+        "E, MMM d – E, MMM d, y GGG",
+        "E, MMM d, y – E, MMM d, y GGG",
+        "E, MMM d, y GGG"
+      ]
+    },
+    {
+      "header": 96,
+      "patterns": [
+        "E, M/d/y – E, M/d/y GGG",
+        "E, M/d/y GGG"
+      ]
+    }
+  ]
+}"#
+    );
+
+    // `en` `m0`: Long widens MMM->MMMM.
+    let en_m0: DataPayload<DatetimePatternsRangeDateGregorianV1> = provider
+        .load(DataRequest {
+            id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
+                DataMarkerAttributes::from_str_or_panic("m0"),
+                &data_locale!("en"),
+            ),
+            metadata: Default::default(),
+        })
+        .unwrap()
+        .payload;
+    assert_eq!(
+        serde_json::to_string_pretty(en_m0.get()).unwrap(),
+        r#"{
+  "has_explicit_medium": true,
+  "has_explicit_short": true,
+  "variant_pattern_indices": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "elements": [
+    {
+      "header": 4,
+      "patterns": [
+        "MMMM"
+      ]
+    },
+    {
+      "header": 4,
+      "patterns": [
+        "MMM"
+      ]
+    },
+    {
+      "header": 4,
+      "patterns": [
+        "M"
+      ]
+    }
+  ]
+}"#
+    );
+
+    // `en` Japanese `ym0d`: Short adjusts era G->GGGGG.
+    let en_jp_ym0d: DataPayload<DatetimePatternsRangeDateJapaneseV1> = provider
+        .load(DataRequest {
+            id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
+                DataMarkerAttributes::from_str_or_panic("ym0d"),
+                &data_locale!("en"),
+            ),
+            metadata: Default::default(),
+        })
+        .unwrap()
+        .payload;
+    assert_eq!(
+        serde_json::to_string_pretty(en_jp_ym0d.get()).unwrap(),
+        r#"{
+  "has_explicit_medium": true,
+  "has_explicit_short": true,
+  "variant_pattern_indices": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "elements": [
+    {
+      "header": 106,
+      "patterns": [
+        "MMMM d – d, y GGG",
+        "MMMM d – MMMM d, y GGG",
+        "MMMM d, y – MMMM d, y GGG",
+        "MMMM d, y GGG"
+      ]
+    },
+    {
+      "header": 106,
+      "patterns": [
+        "MMM d – d, y GGG",
+        "MMM d – MMM d, y GGG",
+        "MMM d, y – MMM d, y GGG",
+        "MMM d, y GGG"
+      ]
+    },
+    {
+      "header": 96,
+      "patterns": [
+        "M/d/y – M/d/y GGGGG",
+        "M/d/y GGGGG"
+      ]
+    }
+  ]
+}"#
+    );
+
+    // `en` Chinese `ym0d`: era-less calendar strips `G` on Variant1 so Variant1
+    // inherits Long `MMMM` instead of falling back to unadjusted `MMM` or empty.
+    let en_cn_ym0d: DataPayload<DatetimePatternsRangeDateChineseV1> = provider
+        .load(DataRequest {
+            id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
+                DataMarkerAttributes::from_str_or_panic("ym0d"),
+                &data_locale!("en"),
+            ),
+            metadata: Default::default(),
+        })
+        .unwrap()
+        .payload;
+    assert_eq!(
+        serde_json::to_string_pretty(en_cn_ym0d.get()).unwrap(),
+        r#"{
+  "has_explicit_medium": true,
+  "has_explicit_short": true,
+  "variant_pattern_indices": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "elements": [
+    {
+      "header": 26,
+      "patterns": [
+        "MMMM d – d, U",
+        "MMMM d – MMMM d, U",
+        "MMMM d, U"
+      ]
+    },
+    {
+      "header": 26,
+      "patterns": [
+        "MMM d – d, U",
+        "MMM d – MMM d, U",
+        "MMM d, U"
+      ]
+    },
+    {
+      "header": 16,
+      "patterns": [
+        "M/d/y"
+      ]
+    }
+  ]
+}"#
+    );
+
+    // `ja` time `h`: HourCycle::H12 replaces both `K` occurrences with `h`.
+    let ja_h: DataPayload<DatetimePatternsRangeTimeV1> = provider
+        .load(DataRequest {
+            id: DataIdentifierBorrowed::for_marker_attributes_and_locale(
+                DataMarkerAttributes::from_str_or_panic("h"),
+                &data_locale!("ja"),
+            ),
+            metadata: Default::default(),
+        })
+        .unwrap()
+        .payload;
+    assert_eq!(
+        serde_json::to_string_pretty(ja_h.get()).unwrap(),
+        r#"{
+  "variant_pattern_indices": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+  ],
+  "elements": [
+    {
+      "header": 72,
+      "patterns": [
+        "ah時～h時",
+        "ah時"
+      ]
+    },
+    {
+      "header": 72,
+      "patterns": [
+        "ah時mm分～h時mm分",
+        "ah時mm分"
+      ]
+    }
+  ]
+}"#
+    );
 }

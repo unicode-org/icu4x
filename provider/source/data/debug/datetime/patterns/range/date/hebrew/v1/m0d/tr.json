@@ -27,7 +27,7 @@
     {
       "header": 4,
       "patterns": [
-        "dd/MM"
+        "d/MM"
       ]
     }
   ]

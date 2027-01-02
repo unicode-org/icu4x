@@ -4,17 +4,17 @@
   "variant_pattern_indices": [
     0,
     0,
-    0,
     4,
-    4,
-    5
+    5,
+    6,
+    7
   ],
   "elements": [
     {
       "header": 24,
       "patterns": [
-        "E, d 'de' MMMM – E, d 'de' MMMM 'de' y",
-        "E, d 'de' MMMM 'de' y"
+        "EEEE, d 'de' MMMM – EEEE, d 'de' MMMM 'de' y",
+        "EEEE, d 'de' MMMM 'de' y"
       ]
     },
     {
@@ -27,22 +27,36 @@
     {
       "header": 16,
       "patterns": [
+        "E, d/M/yy"
+      ]
+    },
+    {
+      "header": 16,
+      "patterns": [
         "E, d/M/y"
       ]
     },
     {
       "header": 104,
       "patterns": [
-        "E, d MMM – E, d MMM y G",
-        "E, d MMM y – E, d MMM y G",
-        "E, d MMM y G"
+        "EEEE, d MMMM – EEEE, d MMMM y GGG",
+        "EEEE, d MMMM y – EEEE, d MMMM y GGG",
+        "EEEE, d MMMM y GGG"
+      ]
+    },
+    {
+      "header": 104,
+      "patterns": [
+        "E, d MMM – E, d MMM y GGG",
+        "E, d MMM y – E, d MMM y GGG",
+        "E, d MMM y GGG"
       ]
     },
     {
       "header": 96,
       "patterns": [
-        "E, d/M/y – E, d/M/y G",
-        "E, d/M/y G"
+        "E, d/M/y – E, d/M/y GGG",
+        "E, d/M/y GGG"
       ]
     }
   ]

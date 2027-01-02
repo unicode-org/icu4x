@@ -408,6 +408,58 @@ impl<'data> PatternsByGreatestDifference<'data> {
     {
         Self::try_from_patterns(iter.into_iter().map(|(f, p)| (f as u8, p)))
     }
+
+    /// Iterates over all present `(bit_index, RangePatternInfoBorrowed)` entries in
+    /// ascending bit order (`0..=3`), skipping `Absent` entries.
+    #[cfg(any(feature = "datagen", test))]
+    pub(crate) fn iter_patterns(&self) -> impl Iterator<Item = (u8, RangePatternInfoBorrowed<'_>)> {
+        (0..=3u8).filter_map(|bit| {
+            let make_info = match self.header.get_state(bit) {
+                RangeStructure::Absent => return None,
+                RangeStructure::Symmetric => RangePatternInfoBorrowed::Symmetric,
+                RangeStructure::FullRange => RangePatternInfoBorrowed::FullRange,
+            };
+            let idx = self.header.get_pattern_index(bit);
+            #[expect(clippy::expect_used)] // header and patterns invariants must hold in datagen
+            let pat_ule = self
+                .patterns
+                .get(idx)
+                .expect("header and patterns out of sync");
+            Some((bit, make_info(PatternBorrowed::zero_from(pat_ule))))
+        })
+    }
+
+    /// Applies `f` to every stored pattern and re-deduplicates adjacent identical entries.
+    #[cfg(any(feature = "datagen", test))]
+    pub(crate) fn map_patterns(
+        &self,
+        mut f: impl FnMut(&mut Pattern<'_>),
+    ) -> PatternsByGreatestDifference<'static> {
+        use alloc::vec::Vec;
+        let mapped: Vec<_> = self
+            .iter_patterns()
+            .map(|(bit, info)| {
+                let mut info = RangePatternInfo::from(info);
+                match &mut info {
+                    RangePatternInfo::Symmetric(pat) | RangePatternInfo::FullRange(pat) => {
+                        f(pat);
+                    }
+                }
+                (bit, info)
+            })
+            .collect();
+        if mapped.is_empty() {
+            return PatternsByGreatestDifference::default();
+        }
+        #[expect(clippy::expect_used)]
+        // iter_patterns yields unique bits in 0..=3 and mapped is non-empty
+        let pgd = PatternsByGreatestDifference::try_from_patterns(mapped)
+            .expect("iter_patterns yields valid unique bits");
+        PatternsByGreatestDifference {
+            header: pgd.header,
+            patterns: pgd.patterns.into_owned(),
+        }
+    }
 }
 
 impl PackedPatternsBuilderHelper for PatternsByGreatestDifferenceULE {
@@ -925,5 +977,103 @@ mod try_from_patterns_tests {
         // 7. Out of bound keys -> error
         let input = vec![(4, info_a)];
         assert!(PatternsByGreatestDifference::try_from_patterns(input).is_err());
+    }
+
+    #[test]
+    fn test_map_patterns() {
+        use crate::provider::fields::{Field, FieldLength, FieldSymbol, Month};
+        use crate::provider::pattern::PatternItem;
+
+        // 1. Empty PGD stays empty
+        let empty = PatternsByGreatestDifference::default();
+        assert_eq!(empty.map_patterns(|_| {}), empty);
+
+        // 2. Mixed Symmetric + FullRange preserves structures and updates patterns
+        let pgd = PatternsByGreatestDifference::try_from_date_patterns([
+            (
+                DateGreatestDifferenceField::Day,
+                RangePatternInfo::FullRange("MMM d – d, y".parse().unwrap()),
+            ),
+            (
+                DateGreatestDifferenceField::Month,
+                RangePatternInfo::FullRange("MMM d – MMM d, y".parse().unwrap()),
+            ),
+            (
+                DateGreatestDifferenceField::Year,
+                RangePatternInfo::Symmetric("MMM d, y".parse().unwrap()),
+            ),
+        ])
+        .unwrap();
+
+        let widened = pgd.map_patterns(|pat| {
+            let items: Vec<PatternItem> = pat
+                .items
+                .iter()
+                .map(|item| match item {
+                    PatternItem::Field(Field {
+                        symbol: FieldSymbol::Month(Month::Format),
+                        length: FieldLength::Three,
+                    }) => PatternItem::Field(Field {
+                        symbol: FieldSymbol::Month(Month::Format),
+                        length: FieldLength::Four,
+                    }),
+                    other => other,
+                })
+                .collect();
+            *pat = Pattern::from(items);
+        });
+
+        let expected = PatternsByGreatestDifference::try_from_date_patterns([
+            (
+                DateGreatestDifferenceField::Day,
+                RangePatternInfo::FullRange("MMMM d – d, y".parse().unwrap()),
+            ),
+            (
+                DateGreatestDifferenceField::Month,
+                RangePatternInfo::FullRange("MMMM d – MMMM d, y".parse().unwrap()),
+            ),
+            (
+                DateGreatestDifferenceField::Year,
+                RangePatternInfo::Symmetric("MMMM d, y".parse().unwrap()),
+            ),
+        ])
+        .unwrap();
+        assert_eq!(widened, expected);
+
+        // 3. Re-deduplication when mapping makes adjacent entries identical
+        let distinct = PatternsByGreatestDifference::try_from_date_patterns([
+            (
+                DateGreatestDifferenceField::Day,
+                RangePatternInfo::Symmetric("MMM d".parse().unwrap()),
+            ),
+            (
+                DateGreatestDifferenceField::Month,
+                RangePatternInfo::Symmetric("MMMM d".parse().unwrap()),
+            ),
+        ])
+        .unwrap();
+        assert_eq!(distinct.patterns.len(), 2);
+
+        let collapsed = distinct.map_patterns(|pat| {
+            let items: Vec<PatternItem> = pat
+                .items
+                .iter()
+                .map(|item| match item {
+                    PatternItem::Field(Field {
+                        symbol: FieldSymbol::Month(Month::Format),
+                        ..
+                    }) => PatternItem::Field(Field {
+                        symbol: FieldSymbol::Month(Month::Format),
+                        length: FieldLength::Four,
+                    }),
+                    other => other,
+                })
+                .collect();
+            *pat = Pattern::from(items);
+        });
+        assert_eq!(collapsed.patterns.len(), 1);
+        // Only Month (bit 1) remains; Day (bit 0) falls back to Month.
+        assert_eq!(collapsed.header.get_state(0), RangeStructure::Absent);
+        assert_eq!(collapsed.header.get_state(1), RangeStructure::Symmetric);
     }
 }

@@ -1,11 +1,12 @@
 {
+  "has_explicit_short": true,
   "variant_pattern_indices": [
     0,
     0,
-    0,
-    2,
-    2,
-    2
+    1,
+    3,
+    3,
+    3
   ],
   "elements": [
     {
@@ -15,10 +16,16 @@
       ]
     },
     {
+      "header": 32,
+      "patterns": [
+        "yy–yy"
+      ]
+    },
+    {
       "header": 96,
       "patterns": [
-        "y–y G",
-        "y G"
+        "y–y GGG",
+        "y GGG"
       ]
     }
   ]

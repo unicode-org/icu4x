@@ -17,8 +17,8 @@
     {
       "header": 96,
       "patterns": [
-        "Gy年～y年",
-        "Gy年"
+        "GGGy年～y年",
+        "GGGy年"
       ]
     }
   ]

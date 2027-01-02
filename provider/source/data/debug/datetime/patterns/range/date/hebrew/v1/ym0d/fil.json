@@ -1,13 +1,22 @@
 {
+  "has_explicit_medium": true,
   "variant_pattern_indices": [
     0,
     0,
     0,
-    2,
-    2,
-    2
+    3,
+    4,
+    4
   ],
   "elements": [
+    {
+      "header": 26,
+      "patterns": [
+        "d – MMMM d y",
+        "MMMM d – MMMM d y",
+        "MMMM d y"
+      ]
+    },
     {
       "header": 26,
       "patterns": [
@@ -19,10 +28,19 @@
     {
       "header": 106,
       "patterns": [
-        "MMM d – d, y G",
-        "MMM d – MMM d, y G",
-        "MMM d, y – MMM d, y G",
-        "MMM d, y G"
+        "MMMM d – d, y GGG",
+        "MMMM d – MMMM d, y GGG",
+        "MMMM d, y – MMMM d, y GGG",
+        "MMMM d, y GGG"
+      ]
+    },
+    {
+      "header": 106,
+      "patterns": [
+        "MMM d – d, y GGG",
+        "MMM d – MMM d, y GGG",
+        "MMM d, y – MMM d, y GGG",
+        "MMM d, y GGG"
       ]
     }
   ]
