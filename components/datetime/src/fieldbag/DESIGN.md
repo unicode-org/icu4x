@@ -148,7 +148,7 @@ The conversion preserves the closest meaningful mapping for:
 ### What gets approximated or omitted
 
 *   **Empty Bags (#8717):** An all-`None` bag (or a bag with only standalone `hour_kind` and no `hour`) is an incomplete intermediate state and defaults to `DateFields::YMD`, matching ECMA-402 `Intl.DateTimeFormat`.
-*   **Field-Specific Widths:** Narrow month and weekday widths collapse into a broader `Length` choice (#8718).
+*   **Field-Specific Widths:** Standalone `Weekday::Narrow` maps to and from `fieldsets::E::short()` (#8972). In composite field sets, `Month` width takes precedence over `Weekday::Short` / `Weekday::Narrow` (so numeric month + abbreviated/narrow weekday maps to `Length::Short`), while `Month::Narrow` and other `Narrow` widths collapse into `Length::Medium` (#8718).
 *   **Alignment/Padding:** Two-digit (padded) width choices on `month`, `day`, or `hour` map to a builder-wide `Alignment::Column` preference. *(Rationale: In the `fieldsets` model, `Alignment::Column` is the primary mechanism to support 2-digit numeric fields, as column/tabular alignment is the main driver for developers opting into 2-digit widths. This mapping correctly captures this developer intent.)*
 *   **Time Precision:** Minute-only or second-only requests are promoted to a normal time fieldset with the closest `TimePrecision`, and calendar periods (`Y`, `M`, `YM`) combined with time or zone promote to `DateFields::YMD` (#8531).
 *   **Day Period:** Day period requests without an hour imply the presence of an hour.

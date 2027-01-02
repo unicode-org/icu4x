@@ -370,5 +370,40 @@ mod tests {
             with_write(|w| df_lenient_utf8.format_iso(&iso_date, w)),
             "9/23/2026"
         );
+
+        // Standalone narrow weekday ("EEEEE" / "ccccc") formats narrow via E::short(),
+        // while composite narrow weekday skeletons keep abbreviated weekdays.
+        let df_narrow_e = DateFormatter::create_from_skeleton(&locale, b"EEEEE").unwrap();
+        assert_eq!(with_write(|w| df_narrow_e.format_iso(&iso_date, w)), "W");
+
+        let df_narrow_c = DateFormatter::create_from_skeleton(&locale, b"ccccc").unwrap();
+        assert_eq!(with_write(|w| df_narrow_c.format_iso(&iso_date, w)), "W");
+
+        let df_mde_narrow = DateFormatter::create_from_skeleton(&locale, b"MdEEEEE").unwrap();
+        assert_eq!(
+            with_write(|w| df_mde_narrow.format_iso(&iso_date, w)),
+            "Wed, 9/23"
+        );
+
+        let dtf_narrow = DateTimeFormatter::create_from_skeleton(&locale, b"EEEEEjm").unwrap();
+        assert_eq!(
+            with_write(|w| dtf_narrow.format_iso(&iso_date, &time, w)),
+            "Wed 4:05\u{202f}PM"
+        );
+
+        let zdf_narrow = ZonedDateFormatter::create_from_skeleton(&locale, b"EEEEEv").unwrap();
+        assert_eq!(
+            with_write(|w| zdf_narrow.format_iso(&zdt.date, &zdt.zone, w).unwrap()),
+            "Wed PT"
+        );
+
+        let zdtf_narrow =
+            ZonedDateTimeFormatter::create_from_skeleton(&locale, b"EEEEEjmv").unwrap();
+        assert_eq!(
+            with_write(|w| zdtf_narrow
+                .format_iso(&zdt.date, &zdt.time, &zdt.zone, w)
+                .unwrap()),
+            "Wed, 4:05\u{202f}PM PT"
+        );
     }
 }
