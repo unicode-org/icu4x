@@ -3,6 +3,43 @@
 // (online at: https://github.com/unicode-org/icu4x/blob/main/LICENSE ).
 
 //! Tools for parsing IANA time zone IDs.
+//!
+//! This module provides [`IanaParser`] for mapping IANA time zone identifiers to BCP-47
+//! [`TimeZone`] identifiers, and [`IanaParserExtended`] for also retrieving canonical and
+//! case-normalized IANA identifiers.
+//!
+//! # IANA and BCP-47 identifiers
+//!
+//! There are approximately 600 IANA identifiers and 450 [`TimeZone`] identifiers, so multiple
+//! IANA identifiers map to the same [`TimeZone`]. For example, the following four IANA
+//! identifiers all map to the same [`TimeZone`]:
+//!
+//! - `America/Fort_Wayne`
+//! - `America/Indiana/Indianapolis`
+//! - `America/Indianapolis`
+//! - `US/East-Indiana`
+//!
+//! For each [`TimeZone`], CLDR defines one canonical IANA identifier (for the above example,
+//! `America/Indiana/Indianapolis`). Note that CLDR's equivalence classes differ from TZDB's
+//! links (see [`TimeZone`]), and canonical identifiers can change over time (for example,
+//! `Europe/Kiev` was renamed to `Europe/Kyiv` in 2022).
+//!
+//! # Data synchronization with TZDB
+//!
+//! The data used by parsers in this module is derived from CLDR and is synchronized to the
+//! CLDR version in your ICU4X release (when using compiled data) or custom data provider. It
+//! is **not** synchronized to the host system's or the latest upstream IANA Time Zone Database
+//! (TZDB).
+//!
+//! Although these lists grow very slowly (typically 2-3 new identifiers per year), newly added
+//! TZDB zones, aliases (links), or canonical renames may not be reflected until CLDR includes
+//! them and a newer ICU4X release or regenerated data payload is used. Unrecognized identifiers
+//! parse to [`TimeZone::UNKNOWN`] (and `"Etc/Unknown"` in [`IanaParserExtended`]).
+//!
+//! Clients that need IANA identifier parsing or normalization synchronized directly to TZDB
+//! (for example, to stay in lockstep with TZDB offset and transition data) should use a
+//! TZDB-backed crate such as [`timezone_provider`](https://docs.rs/timezone_provider) (used by
+//! [`temporal`](https://docs.rs/temporal)).
 
 use icu_provider::prelude::*;
 use zerovec::vecs::{VarZeroSliceIter, ZeroSliceIter};
@@ -17,20 +54,9 @@ use crate::{
 
 /// A parser for parsing an IANA time zone ID to a [`TimeZone`] type.
 ///
-/// There are approximately 600 IANA identifiers and 450 [`TimeZone`] identifiers.
-/// These lists grow very slowly; in a typical year, 2-3 new identifiers are added.
-///
-/// This means that multiple IANA identifiers map to the same [`TimeZone`]. For example, the
-/// following four IANA identifiers all map to the same [`TimeZone`]:
-///
-/// - `America/Fort_Wayne`
-/// - `America/Indiana/Indianapolis`
-/// - `America/Indianapolis`
-/// - `US/East-Indiana`
-///
-/// For each [`TimeZone`], there is one "canonical" IANA time zone ID (for the above example, it is
-/// `America/Indiana/Indianapolis`). Note that the canonical identifier can change over time.
-/// For example, the identifier `Europe/Kiev` was renamed to the newly-added identifier `Europe/Kyiv` in 2022.
+/// This parser uses CLDR-derived data (synchronized to the ICU4X release when using compiled
+/// data) rather than the latest TZDB; see the [module-level documentation](crate::zone::iana)
+/// for details on aliases, canonicalization, and TZDB-synchronized alternatives.
 ///
 /// # Examples
 ///
@@ -255,6 +281,10 @@ impl Iterator for TimeZoneIter<'_> {
 
 /// A parser that supplements [`IanaParser`] with about 10kB of additional data to support
 /// returning canonical and case-normalized IANA time zone IDs.
+///
+/// This parser uses CLDR-derived data (synchronized to the ICU4X release when using compiled
+/// data) rather than the latest TZDB; see the [module-level documentation](crate::zone::iana)
+/// for details on aliases, canonicalization, and TZDB-synchronized alternatives.
 #[derive(Debug, Clone)]
 pub struct IanaParserExtended<I> {
     inner: I,
